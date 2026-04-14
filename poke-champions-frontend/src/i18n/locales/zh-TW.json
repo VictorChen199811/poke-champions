@@ -10,7 +10,10 @@
     "toolsMenu": "屬性與工具",
     "speedTiers": "速度線",
     "speedCompare": "速度比較",
-    "damageCalc": "傷害計算"
+    "damageCalc": "傷害計算",
+    "themeSystem": "跟隨系統",
+    "themeLight": "淺色模式",
+    "themeDark": "深色模式"
   },
   "common": {
     "loading": "載入中",
@@ -38,11 +41,27 @@
     "badgeNew": "最新",
     "versions": [
       {
+        "version": "v1.3.0",
+        "headline": "淺色主題 & 招式排序",
+        "date": "2026-04-15",
+        "items": [
+          "新增淺色／深色／跟隨系統三段主題切換",
+          "招式列表支援點擊表頭排序（名稱、屬性、分類、威力、命中、PP）",
+          "組隊工具招式選擇器新增排序選單",
+          "傷害計算器招式列表新增排序選單",
+          "所有頁面預設依屬性排序",
+          "首頁標題漸層在淺色模式下更清晰",
+          "傷害計算器能力值標籤間距調整"
+        ]
+      },
+      {
         "version": "v1.2.1",
-        "headline": "洛托姆招式修復",
+        "headline": "招式資料修復",
         "date": "2026-04-14",
         "items": [
-          "修復洛托姆特殊型態（加熱／清洗／結霜／旋轉／割草）無法顯示招式的問題"
+          "修復洛托姆特殊型態（加熱／清洗／結霜／旋轉／割草）無法顯示招式的問題",
+          "修復帕底亞肯泰羅、鬃岩狼人、莫魯貝可、海豚俠等寶可夢缺少招式資料的問題",
+          "永恆之花花葉蒂名稱與圖片修正"
         ]
       },
       {
@@ -114,6 +133,9 @@
     "defender": "防御側",
     "selectPokemon": "選擇寶可夢",
     "selectMove": "選擇招式",
+    "sortByName": "依名稱",
+    "sortByPower": "依威力",
+    "sortByType": "依屬性",
     "megaForm": "形態（含 Mega）",
     "swap": "交換攻守",
     "evPoints": "能力點數 {used}/{total}",
@@ -301,7 +323,8 @@
       "type": "屬性",
       "category": "分類",
       "power": "威力",
-      "accuracy": "命中"
+      "accuracy": "命中",
+      "sortHint": "點擊表頭排序"
     },
     "noMatchupData": "無相剋資料或 API 未回傳",
     "effectDesc": "效果說明",
@@ -328,7 +351,9 @@
       "type": "屬性",
       "category": "分類",
       "power": "威力",
-      "accuracy": "命中"
+      "accuracy": "命中",
+      "pp": "PP",
+      "sortHint": "點擊表頭排序"
     }
   },
   "typesPage": {
@@ -357,6 +382,10 @@
     "moveSlot": "招式 {n}",
     "selectMove": "選擇招式（插槽 {n}）",
     "searchMove": "搜尋招式名稱…",
+    "sortByName": "名稱",
+    "sortByPower": "威力",
+    "sortByType": "屬性",
+    "sortLabel": "排序",
     "noLearnableMoves": "此寶可夢無可學招式資料",
     "noItem": "尚未選擇持有物",
     "changeItem": "更換道具",

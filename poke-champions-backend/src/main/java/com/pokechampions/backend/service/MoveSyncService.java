@@ -670,6 +670,39 @@ public class MoveSyncService {
     private static String manualNameToSlug(String name) {
         if (name == null) return null;
 
+        // Paldean Tauros breeds: "Paldean Tauros (Aqua Breed)" → "tauros-paldea-aqua-breed"
+        if (name.startsWith("Paldean Tauros")) {
+            if (name.contains("Aqua")) return "tauros-paldea-aqua-breed";
+            if (name.contains("Blaze")) return "tauros-paldea-blaze-breed";
+            if (name.contains("Combat")) return "tauros-paldea-combat-breed";
+            return "tauros-paldea-combat-breed";
+        }
+
+        // "{Form} Form Lycanroc" → "lycanroc-{form}"
+        if (name.endsWith("Lycanroc") && name.contains("Form")) {
+            if (name.contains("Midday")) return "lycanroc-midday";
+            if (name.contains("Midnight")) return "lycanroc-midnight";
+            if (name.contains("Dusk")) return "lycanroc-dusk";
+        }
+
+        // "Eternal Flower Floette" → "floette"
+        if (name.contains("Eternal") && name.contains("Floette")) return "floette";
+
+        // "Palafin (Zero Form)" → "palafin-zero"
+        if (name.startsWith("Palafin")) return "palafin-zero";
+
+        // "Morpeko (Full Belly Mode)" → "morpeko-full-belly"
+        if (name.startsWith("Morpeko")) return "morpeko-full-belly";
+
+        // "Maushold (Family of Four/Three)" → "maushold-family-of-four"（DB 只有一筆）
+        if (name.startsWith("Maushold")) return "maushold-family-of-four";
+
+        // "Aegislash (Blade Forme)" → DB 只有 Shield 形態
+        if (name.contains("Aegislash") && name.contains("Blade")) return "aegislash-shield";
+
+        // "Mega Meowstic (Male/Female)" → "meowstic-mega"
+        if (name.startsWith("Mega Meowstic")) return "meowstic-mega";
+
         if (name.startsWith("Mega ") && name.endsWith(" X")) {
             return toSlug(name.replace("Mega ", "").replace(" X", "")) + "-mega-x";
         }

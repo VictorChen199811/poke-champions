@@ -232,7 +232,7 @@ const features = computed(() => [
   font-weight: 900;
   letter-spacing: -0.04em;
   line-height: 1.1;
-  background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+  background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;

@@ -4,12 +4,20 @@ import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { setLocale, SUPPORTED_LOCALES } from './i18n'
 import { useLocalePath } from './composables/useLocalePath'
+import { useTheme } from './composables/useTheme'
 import ChangelogBell from './components/ChangelogBell.vue'
 
 const { t, locale } = useI18n()
 const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
+const { preference: themePreference, cycleTheme } = useTheme()
+const themeIcon = computed(() => {
+  if (themePreference.value === 'light') return 'light_mode'
+  if (themePreference.value === 'dark') return 'dark_mode'
+  return 'contrast'
+})
+const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).toUpperCase() + themePreference.value.slice(1)}`))
 const mobileMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
@@ -187,6 +195,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
         <div class="nav-actions">
           <ChangelogBell @panel-open="closeMenus" />
+          <button type="button" class="theme-toggle" :title="themeLabel" @click="cycleTheme">
+            <span class="material-symbols-rounded">{{ themeIcon }}</span>
+          </button>
           <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select">
           <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
         </select>
@@ -229,7 +240,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(15, 16, 35, 0.75);
+  background: var(--navbar-bg, rgba(15, 16, 35, 0.75));
   border-bottom: 1px solid var(--border);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
@@ -371,10 +382,10 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   left: 0;
   min-width: 200px;
   padding: 6px;
-  background: rgba(22, 24, 48, 0.98);
+  background: var(--dropdown-bg, rgba(22, 24, 48, 0.98));
   border: 1px solid var(--border);
   border-radius: 12px;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--shadow-lg);
   z-index: 200;
 }
 
@@ -406,6 +417,26 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  transition: all 0.2s;
+}
+.theme-toggle:hover {
+  color: var(--text-primary);
+  background: var(--bg-card-hover);
+}
+.theme-toggle .material-symbols-rounded {
+  font-size: 18px;
 }
 
 .lang-select {
@@ -521,7 +552,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
     left: 0;
     right: 0;
     flex-direction: column;
-    background: rgba(15, 16, 35, 0.95);
+    background: var(--navbar-bg, rgba(15, 16, 35, 0.95));
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     border-bottom: 1px solid var(--border);
@@ -541,7 +572,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
     margin-bottom: 8px;
     box-shadow: none;
     border: 1px solid var(--border);
-    background: rgba(15, 16, 35, 0.6);
+    background: var(--bg-glass);
   }
 
   .nav-dropdown-trigger {

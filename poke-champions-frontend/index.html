@@ -39,6 +39,13 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+    <script>
+      (function(){
+        var t=localStorage.getItem('poke-theme')||'system';
+        if(t==='system')t=window.matchMedia('(prefers-color-scheme:light)').matches?'light':'dark';
+        document.documentElement.setAttribute('data-theme',t);
+      })();
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3273152247689370" crossorigin="anonymous"></script>
 
     <!-- Google tag (gtag.js) -->

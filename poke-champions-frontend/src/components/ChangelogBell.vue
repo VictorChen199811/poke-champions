@@ -215,7 +215,7 @@ watch(latestVersionId, () => {
   height: 8px;
   border-radius: 50%;
   background: #e53935;
-  box-shadow: 0 0 0 2px rgba(15, 16, 35, 0.95);
+  box-shadow: 0 0 0 2px var(--bg-primary);
 }
 
 .changelog-panel {
@@ -226,7 +226,7 @@ watch(latestVersionId, () => {
   max-height: min(72vh, 520px);
   display: flex;
   flex-direction: column;
-  background: rgba(22, 24, 48, 0.98);
+  background: var(--dropdown-bg, rgba(22, 24, 48, 0.98));
   border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);

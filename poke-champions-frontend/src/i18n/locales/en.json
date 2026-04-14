@@ -10,7 +10,10 @@
     "toolsMenu": "Types & tools",
     "speedTiers": "Speed tiers",
     "speedCompare": "Speed compare",
-    "damageCalc": "Damage calc"
+    "damageCalc": "Damage calc",
+    "themeSystem": "System theme",
+    "themeLight": "Light mode",
+    "themeDark": "Dark mode"
   },
   "common": {
     "loading": "Loading",
@@ -38,11 +41,27 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.3.0",
+        "headline": "Light theme & move sorting",
+        "date": "2026-04-15",
+        "items": [
+          "Added light / dark / system theme toggle",
+          "Move lists now support click-to-sort table headers (name, type, category, power, accuracy, PP)",
+          "Team Builder move picker now includes a sort dropdown",
+          "Damage Calculator move list now includes a sort dropdown",
+          "All pages default to sorting by type",
+          "Improved hero title gradient visibility in light mode",
+          "Adjusted stat label spacing in Damage Calculator"
+        ]
+      },
+      {
         "version": "v1.2.1",
-        "headline": "Rotom forms move fix",
+        "headline": "Move data fixes",
         "date": "2026-04-14",
         "items": [
-          "Fixed Rotom appliance forms (Heat/Wash/Frost/Fan/Mow) not displaying learnable moves"
+          "Fixed Rotom appliance forms (Heat/Wash/Frost/Fan/Mow) not displaying learnable moves",
+          "Fixed missing move data for Paldean Tauros, Lycanroc, Morpeko, Palafin, and others",
+          "Corrected Eternal Flower Floette name and image"
         ]
       },
       {
@@ -114,6 +133,9 @@
     "defender": "Defender",
     "selectPokemon": "Select Pokémon",
     "selectMove": "Select move",
+    "sortByName": "By Name",
+    "sortByPower": "By Power",
+    "sortByType": "By Type",
     "megaForm": "Form (incl. Mega)",
     "swap": "Swap sides",
     "evPoints": "Effort points {used}/{total}",
@@ -301,7 +323,8 @@
       "type": "Type",
       "category": "Category",
       "power": "Power",
-      "accuracy": "Accuracy"
+      "accuracy": "Accuracy",
+      "sortHint": "Click header to sort"
     },
     "noMatchupData": "No matchup data available",
     "effectDesc": "Effect",
@@ -328,7 +351,9 @@
       "type": "Type",
       "category": "Category",
       "power": "Power",
-      "accuracy": "Accuracy"
+      "accuracy": "Accuracy",
+      "pp": "PP",
+      "sortHint": "Click header to sort"
     }
   },
   "typesPage": {
@@ -357,6 +382,10 @@
     "moveSlot": "Move {n}",
     "selectMove": "Select Move (Slot {n})",
     "searchMove": "Search move name…",
+    "sortByName": "Name",
+    "sortByPower": "Power",
+    "sortByType": "Type",
+    "sortLabel": "Sort",
     "noLearnableMoves": "No learnable move data for this Pokémon",
     "noItem": "No held item",
     "changeItem": "Change Item",

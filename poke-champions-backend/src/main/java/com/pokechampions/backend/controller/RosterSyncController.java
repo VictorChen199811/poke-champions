@@ -9,9 +9,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @RestController
@@ -77,6 +75,32 @@ public class RosterSyncController {
     @GetMapping("/health")
     public ResponseEntity<Map<String, String>> health() {
         return ResponseEntity.ok(Map.of("status", "ok"));
+    }
+
+    // ═══════════════════════════════════════════════════
+    //  資料修正
+    // ═══════════════════════════════════════════════════
+
+    private static final Map<String, String[]> POKEMON_NAME_FIXES = Map.of(
+            "0670-005", new String[]{"Floette (Eternal Flower)", "永恆之花花葉蒂", "えいえんのはなフラエッテ"}
+    );
+
+    @Operation(summary = "套用已知資料修正", description = "修正已知的寶可夢名稱等資料問題。")
+    @PostMapping("/apply-data-fixes")
+    public ResponseEntity<Map<String, Object>> applyDataFixes() {
+        List<String> applied = new ArrayList<>();
+        for (var entry : POKEMON_NAME_FIXES.entrySet()) {
+            String formId = entry.getKey();
+            String[] names = entry.getValue();
+            pokemonRepository.findByFormId(formId).ifPresent(p -> {
+                p.setDisplayName(names[0]);
+                p.setChineseName(names[1]);
+                p.setJapaneseName(names[2]);
+                pokemonRepository.save(p);
+                applied.add(formId + " → " + names[0]);
+            });
+        }
+        return ResponseEntity.ok(Map.of("applied", applied, "total", applied.size()));
     }
 
     // ═══════════════════════════════════════════════════

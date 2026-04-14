@@ -1,5 +1,6 @@
 <script setup>
 import { computed, ref, nextTick } from 'vue'
+import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
@@ -17,6 +18,7 @@ import ShareTeamModal from '../components/ShareTeamModal.vue'
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, pokemonDisplayName } = useTeamStore()
+const { resolvedTheme } = useTheme()
 
 const filledMembers = computed(() =>
   teamMembers
@@ -131,7 +133,7 @@ async function downloadOverviewPng() {
     const canvas = await html2canvas(overviewRoot.value, {
       scale: Math.min(2, window.devicePixelRatio || 2),
       useCORS: true,
-      backgroundColor: '#0f1023',
+      backgroundColor: resolvedTheme.value === 'light' ? '#f0f1f8' : '#0f1023',
       logging: false,
       /** 略過操作列；略過整段頭像區（不占位） */
       ignoreElements: el =>

@@ -7,6 +7,7 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { getMoveCatalog, mergeMoveChineseFromCatalog } from '../utils/moveCatalog'
 import { pokemonTypesForDisplay, typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription } from '../utils/localizedName'
+import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -25,6 +26,19 @@ const abilities = ref([])
 const tab = ref('stats')
 const natureExpanded = ref(false)
 const selectedMove = ref(null)
+const moveSortKey = ref('type')
+const moveSortDir = ref('asc')
+
+function toggleMoveSort(key) {
+  if (moveSortKey.value === key) {
+    moveSortDir.value = moveSortDir.value === 'asc' ? 'desc' : 'asc'
+  } else {
+    moveSortKey.value = key
+    moveSortDir.value = key === 'power' || key === 'accuracy' || key === 'pp' ? 'desc' : 'asc'
+  }
+}
+
+const sortedMoves = computed(() => sortMoves(learnedMoves.value, moveSortKey.value, moveSortDir.value))
 
 
 function moveRowKey(m) {
@@ -355,11 +369,11 @@ const matchupSections = computed(() => {
           <p class="hero-en">{{ pokemon.displayName }}</p>
           <div class="hero-types">
             <span
-              v-for="t in pokemonTypesForDisplay(pokemon)"
-              :key="t.name"
-              :class="typeBadgeClasses(t.name)"
+              v-for="tp in pokemonTypesForDisplay(pokemon)"
+              :key="tp.name"
+              :class="typeBadgeClasses(tp.name)"
             >
-              {{ localizedTypeName(t) }}
+              {{ t('pokemon.types.' + tp.name, tp.name) }}
             </span>
           </div>
           <div v-if="abilities.length" class="hero-abilities">
@@ -501,17 +515,35 @@ const matchupSections = computed(() => {
           <table class="detail-moves-table">
             <thead>
               <tr>
-                <th>{{ t('pokemonDetail.moveTable.name') }}</th>
-                <th>{{ t('pokemonDetail.moveTable.type') }}</th>
-                <th>{{ t('pokemonDetail.moveTable.category') }}</th>
-                <th>{{ t('pokemonDetail.moveTable.power') }}</th>
-                <th>{{ t('pokemonDetail.moveTable.accuracy') }}</th>
-                <th>PP</th>
+                <th class="sortable-th" @click="toggleMoveSort('name')">
+                  {{ t('pokemonDetail.moveTable.name') }}
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'name' }">{{ moveSortKey === 'name' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
+                <th class="sortable-th" @click="toggleMoveSort('type')">
+                  {{ t('pokemonDetail.moveTable.type') }}
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'type' }">{{ moveSortKey === 'type' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
+                <th class="sortable-th" @click="toggleMoveSort('category')">
+                  {{ t('pokemonDetail.moveTable.category') }}
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'category' }">{{ moveSortKey === 'category' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
+                <th class="sortable-th" @click="toggleMoveSort('power')">
+                  {{ t('pokemonDetail.moveTable.power') }}
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'power' }">{{ moveSortKey === 'power' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
+                <th class="sortable-th" @click="toggleMoveSort('accuracy')">
+                  {{ t('pokemonDetail.moveTable.accuracy') }}
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'accuracy' }">{{ moveSortKey === 'accuracy' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
+                <th class="sortable-th" @click="toggleMoveSort('pp')">
+                  PP
+                  <span class="sort-arrow" :class="{ active: moveSortKey === 'pp' }">{{ moveSortKey === 'pp' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
               <tr
-                v-for="m in learnedMoves"
+                v-for="m in sortedMoves"
                 :key="m.id ?? m.name"
                 class="move-row-click"
                 :class="{ 'move-row-selected': selectedMove && moveRowKey(selectedMove) === moveRowKey(m) }"
@@ -545,7 +577,7 @@ const matchupSections = computed(() => {
               <h3 :class="['matchup-title', sec.cls]">{{ sec.title }}</h3>
               <div class="matchup-badges">
                 <span v-for="item in sec.items" :key="item.type" :class="`type-badge ${item.type}`">
-                  {{ localizedTypeName(item) || t('pokemon.types.' + item.type) }}
+                  {{ t('pokemon.types.' + item.type, item.type) }}
                 </span>
               </div>
             </div>
@@ -1143,6 +1175,25 @@ const matchupSections = computed(() => {
   letter-spacing: 0.5px;
   border-bottom: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.02);
+}
+
+.sortable-th {
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s;
+}
+.sortable-th:hover {
+  color: var(--text-primary, #fff);
+}
+.sort-arrow {
+  font-size: 0.65rem;
+  margin-left: 4px;
+  opacity: 0.35;
+  transition: opacity 0.15s;
+}
+.sort-arrow.active {
+  opacity: 1;
+  color: var(--color-accent, #60a5fa);
 }
 
 .detail-moves-table td {

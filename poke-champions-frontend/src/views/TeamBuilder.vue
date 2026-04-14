@@ -7,6 +7,7 @@ import { itemRosterApi } from '../api/itemRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription, localizedEffect } from '../utils/localizedName'
+import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import {
@@ -246,6 +247,7 @@ const natureEffectSummary = computed(() => {
 // ═══════════════════════════════════════════════════
 const movePickerSlot = ref(-1)
 const moveSearch = ref('')
+const movePickerSortKey = ref('type')
 
 const learnableMoves = computed(() => active.value._learnableMoves || [])
 
@@ -260,6 +262,8 @@ const filteredMoves = computed(() => {
       (m.name || '').toLowerCase().includes(q)
     )
   }
+  const dir = (movePickerSortKey.value === 'power' || movePickerSortKey.value === 'pp') ? 'desc' : 'asc'
+  list = sortMoves(list, movePickerSortKey.value, dir)
   return list.slice(0, 50)
 })
 
@@ -513,12 +517,19 @@ const editTab = ref('stats')
                   <span class="material-symbols-rounded">close</span>
                 </button>
               </div>
-              <input
-                v-model="moveSearch"
-                class="picker-search"
-                :placeholder="t('teamBuilder.searchMove')"
-                autofocus
-              />
+              <div class="picker-toolbar">
+                <input
+                  v-model="moveSearch"
+                  class="picker-search"
+                  :placeholder="t('teamBuilder.searchMove')"
+                  autofocus
+                />
+                <select v-model="movePickerSortKey" class="picker-sort-select">
+                  <option value="name">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByName') }}</option>
+                  <option value="power">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByPower') }}</option>
+                  <option value="type">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByType') }}</option>
+                </select>
+              </div>
               <div class="picker-list">
                 <div
                   v-for="m in filteredMoves"
@@ -1284,18 +1295,35 @@ const editTab = ref('stats')
 .picker-close:hover { background: var(--bg-glass); color: var(--text-primary); }
 .picker-close .material-symbols-rounded { font-size: 18px; }
 
+.picker-toolbar {
+  display: flex;
+  gap: 0;
+  border-bottom: 1px solid var(--border);
+}
+
 .picker-search {
-  width: 100%;
+  flex: 1;
   padding: 10px 14px;
   background: var(--bg-glass);
   border: none;
-  border-bottom: 1px solid var(--border);
   color: var(--text-primary);
   font-size: 0.84rem;
   outline: none;
 }
 
 .picker-search::placeholder { color: var(--text-muted); }
+
+.picker-sort-select {
+  padding: 6px 10px;
+  background: var(--bg-glass);
+  border: none;
+  border-left: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  outline: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
 
 .picker-list {
   max-height: 280px;

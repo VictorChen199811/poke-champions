@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
+import { sortMoves } from '../utils/moveSort'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { getDefenseMultipliers } from '../composables/useTeamStore'
 import {
@@ -48,6 +49,7 @@ const defender = reactive({
 
 const selectedMove = ref(null)
 const moveSearch = ref('')
+const moveSortKey = ref('type')
 const pokePickerOpen = ref(false)
 const pokePickerTarget = ref('attacker')
 const pokeSearch = ref('')
@@ -93,7 +95,9 @@ const filteredMoves = computed(() => {
         (m.apiName || '').toLowerCase().includes(q),
     )
   }
-  return list.filter((m) => !isStatusLikeMove(m))
+  list = list.filter((m) => !isStatusLikeMove(m))
+  const dir = moveSortKey.value === 'power' ? 'desc' : 'asc'
+  return sortMoves(list, moveSortKey.value, dir)
 })
 
 watch(
@@ -411,7 +415,14 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.selectMove') }}</label>
               <p v-if="!learnableMoves.length" class="hint-muted small">{{ t('damageCalc.noLearnableMoves') }}</p>
               <template v-else>
-                <input v-model="moveSearch" type="search" class="field-search" :placeholder="t('common.search')" />
+                <div class="move-search-row">
+                  <input v-model="moveSearch" type="search" class="field-search" :placeholder="t('common.search')" />
+                  <select v-model="moveSortKey" class="move-sort-select">
+                    <option value="power">{{ t('damageCalc.sortByPower') }}</option>
+                    <option value="name">{{ t('damageCalc.sortByName') }}</option>
+                    <option value="type">{{ t('damageCalc.sortByType') }}</option>
+                  </select>
+                </div>
                 <div class="move-chips">
                   <button v-for="m in filteredMoves" :key="m.name" type="button" class="move-chip" :class="{ active: selectedMove?.name === m.name }" @click="selectedMove = m">
                     {{ moveLabel(m) }} <span class="move-pw">{{ m.power }}</span>
@@ -689,10 +700,18 @@ onMounted(async () => {
   color: var(--text-primary); font-size: 0.82rem; font-family: inherit;
 }
 
+.move-search-row {
+  display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
+}
 .field-search {
-  width: 100%; margin-bottom: 8px; padding: 7px 10px; border-radius: 8px;
+  flex: 1; padding: 7px 10px; border-radius: 8px;
   border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary);
   font-size: 0.82rem;
+}
+.move-sort-select {
+  padding: 7px 10px; border-radius: 8px;
+  border: 1px solid var(--border); background: var(--bg-card); color: var(--text-secondary);
+  font-size: 0.75rem; cursor: pointer; white-space: nowrap;
 }
 
 /* ── Pokemon row ── */
@@ -720,7 +739,7 @@ onMounted(async () => {
 /* ── Stats ── */
 .stat-rows { display: flex; flex-direction: column; gap: 8px; }
 .stat-row { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; }
-.stat-label { width: 36px; flex-shrink: 0; font-weight: 600; white-space: nowrap; font-size: 0.72rem; }
+.stat-label { width: 36px; flex-shrink: 0; font-weight: 600; white-space: nowrap; font-size: 0.72rem; margin-right: 10px; }
 
 .nature-arrow {
   width: 28px; height: 28px; flex-shrink: 0;

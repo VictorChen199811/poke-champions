@@ -130,7 +130,7 @@ function getTypeClass(typeName) {
           <p v-if="p.chineseName" class="poke-name-en">{{ p.displayName }}</p>
           <div class="poke-types">
             <span v-for="tp in pokemonTypesForDisplay(p)" :key="tp.name" :class="getTypeClass(tp.name)">
-              {{ localizedTypeName(tp) || tp.name }}
+              {{ t('pokemon.types.' + tp.name, tp.name) }}
             </span>
           </div>
         </div>
