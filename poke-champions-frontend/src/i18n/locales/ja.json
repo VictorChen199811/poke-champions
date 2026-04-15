@@ -6,6 +6,7 @@
     "types": "タイプ相性",
     "teamBuilder": "チーム編成",
     "teams": "チーム探索",
+    "tournaments": "大会一覧",
     "teamMenu": "チーム",
     "toolsMenu": "タイプ・ツール",
     "speedTiers": "素早さの指標",
@@ -40,6 +41,17 @@
     "panelHint": "新しいバージョンが上に表示されます。パネルを開くと未読バッジが消えます。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.4.0",
+        "headline": "大会ページとチーム分析",
+        "date": "2026-04-15",
+        "items": [
+          "大会一覧ページを追加（カードグリッドレイアウト）",
+          "大会詳細ページを追加：順位表とチームスプライト、展開式のフルチーム構成",
+          "展開時に特性・持ち物・テラスタイプ・2×2わざグリッドを多言語対応で表示",
+          "チームビルダーに攻撃カバー範囲分析を追加（概要ページと同じスタイル）"
+        ]
+      },
       {
         "version": "v1.3.0",
         "headline": "ライトテーマ＆わざ並べ替え",
@@ -309,7 +321,30 @@
     "tabs": {
       "stats": "能力値",
       "moves": "習得技",
-      "matchup": "タイプ相性"
+      "matchup": "タイプ相性",
+      "meta": "大会メタ"
+    },
+    "vgcMeta": {
+      "footnote": "Limitless の公開大会データを集計。",
+      "loading": "大会統計を読み込み中…",
+      "loadError": "大会統計を読み込めませんでした",
+      "noData": "集計データがありません（バックエンドで同期／再計算が必要です）",
+      "lowSample": "サンプルが少ないため参考程度に",
+      "summary": "レギュ {format} · 集計期間 {end} まで · チーム {n} 件",
+      "speciesKey": "対応 id：{id}",
+      "bringTitle": "チーム採用率（Bring）",
+      "bringValue": "約 {pct} のチームが採用",
+      "movesTitle": "技の選択（このポケモンを採用した試合）",
+      "itemsTitle": "持ち物の分布",
+      "colMove": "技",
+      "colPresence": "採用率",
+      "colItem": "道具",
+      "colItemRate": "比率",
+      "itemNone": "持ち物なし",
+      "teammatesTitle": "よく組む仲間（上位5）",
+      "teammatesFootnote": "このポケモンを採用したチームのうち、同じチームに多く入っていた他ポケモンです。表示名は図鑑の言語設定に合わせます。",
+      "colTeammate": "仲間",
+      "colTeammateRate": "同隊率"
     },
     "natureSelect": "性格選択",
     "remainingPoints": "残りポイント",
@@ -378,6 +413,15 @@
       "moves": "技",
       "items": "持ち物"
     },
+    "vgcMeta": {
+      "title": "大会メタ（参考）",
+      "loading": "読み込み中…",
+      "loadError": "読み込み失敗",
+      "noData": "データなし",
+      "bring": "チーム採用率 約{pct}",
+      "topMoves": "よく選ばれる技",
+      "topItems": "よく持たれる道具"
+    },
     "movePower": "· 威力 {power}",
     "moveSlot": "技 {n}",
     "selectMove": "技を選ぶ（スロット {n}）",
@@ -392,6 +436,12 @@
     "selectItem": "アイテムを選ぶ",
     "selectItemTitle": "持ち物を選ぶ",
     "searchItem": "アイテム名で検索…",
+    "attackCoverage": "攻撃カバー範囲",
+    "fullCoverage": "全タイプに効果抜群の技で対応可能",
+    "noCoverage": "効果抜群で突けないタイプ",
+    "superEffective": "抜群",
+    "neutralCoverage": "—",
+    "noEffectCoverage": "✕",
     "defenseAnalysis": "チーム防御分析",
     "addPokemonFirst": "まずチームにポケモンを追加してください",
     "teamWeakness": "チーム {count} 体が弱点の属性",
@@ -534,6 +584,14 @@
     "teamDetail": {
       "title": "チーム詳細 — Poké Champions",
       "description": "共有チームのメンバー構成とステータスを確認。"
+    },
+    "tournamentList": {
+      "title": "VGC 大会一覧 — Poké Champions",
+      "description": "同期済みの VGC 大会を一覧表示し、順位表を確認できます。"
+    },
+    "tournamentDetail": {
+      "title": "大会順位表 — Poké Champions",
+      "description": "順位、W-L-T 戦績、デッキ情報を確認できます。"
     }
   },
   "speedTiers": {
@@ -628,6 +686,33 @@
       "confirm": "認証",
       "invalidPin": "PINが正しくありません",
       "verifyError": "認証に失敗しました。もう一度お試しください"
+    }
+  },
+  "tournaments": {
+    "list": {
+      "title": "VGC 大会一覧",
+      "subtitle": "Limitless から同期した大会データです。大会を開くと順位表と W-L-T 戦績を確認できます。",
+      "formatLabel": "フォーマット",
+      "total": "{count} 件の大会",
+      "empty": "大会データがありません。",
+      "loadError": "大会一覧の読み込みに失敗しました。",
+      "viewOnLimitless": "Limitless で見る"
+    },
+    "detail": {
+      "backToList": "大会一覧に戻る",
+      "formatLabel": "フォーマット",
+      "standingsTitle": "順位表",
+      "colPlacing": "順位",
+      "colPlayer": "プレイヤー",
+      "colRecord": "戦績",
+      "colTeam": "チーム",
+      "ability": "特性",
+      "item": "持ち物",
+      "moves": "技",
+      "tera": "テラス",
+      "viewOnLimitless": "Limitless で見る",
+      "emptyStandings": "この大会の順位データはありません。",
+      "loadError": "大会詳細の読み込みに失敗しました。"
     }
   },
   "langSwitcher": {

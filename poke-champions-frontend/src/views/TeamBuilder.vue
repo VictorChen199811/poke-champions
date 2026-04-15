@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { moveRosterApi } from '../api/moveRoster'
@@ -16,10 +16,27 @@ import {
   getDefenseMultipliers, calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
+import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
+import { useVgcMetaCached } from '../composables/useVgcMetaCached'
+import { buildMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatalog'
+import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, clearSlot, pokemonDisplayName, refreshMemberData } = useTeamStore()
+
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const { fetchSnapshot: fetchVgcTeamMeta } = useVgcMetaCached()
+const vgcTeamMeta = ref(null)
+const vgcTeamMetaLoading = ref(false)
+const vgcTeamMetaErr = ref('')
+let vgcTeamMetaReqId = 0
+let vgcTeamMetaDebounce = null
+
+function formatVgcPct(r) {
+  if (r == null || Number.isNaN(Number(r))) return '—'
+  return `${(Number(r) * 100).toFixed(1)}%`
+}
 
 // ═══════════════════════════════════════════════════
 //  資料載入
@@ -82,6 +99,92 @@ onMounted(async () => {
 // ═══════════════════════════════════════════════════
 const activeSlot = ref(0)
 const active = computed(() => teamMembers[activeSlot.value])
+
+const activeVgcSpeciesId = computed(() => {
+  const p = active.value?.pokemon
+  return p ? limitlessSpeciesIdFromPokemon(p) : ''
+})
+
+const vgcTeamBring = computed(() => {
+  const rows = vgcTeamMeta.value?.speciesBring
+  if (!Array.isArray(rows) || !rows.length) return null
+  const target = (activeVgcSpeciesId.value || '').toLowerCase()
+  if (!target) return null
+  const hit = rows.find((r) => (r.speciesId || '').toLowerCase() === target)
+  return hit ?? null
+})
+
+const vgcTeamTopMoves = computed(() => {
+  const m = vgcTeamMeta.value?.speciesMoves
+  if (!Array.isArray(m)) return []
+  const ok = m.filter((row) => vgcTeamMoveLabel(row.moveName))
+  return ok.slice(0, 5)
+})
+
+const vgcTeamTopItems = computed(() => {
+  const m = vgcTeamMeta.value?.speciesItems
+  if (!Array.isArray(m)) return []
+  const ok = m.filter((row) => vgcTeamItemLabel(row.itemLabel))
+  return ok.slice(0, 4)
+})
+
+const vgcMoveLookup = computed(() => buildMoveLookupMap(allMoves.value))
+const vgcItemLookup = computed(() => buildItemLookupMap(allItems.value))
+
+function vgcTeamMoveLabel(moveName) {
+  void locale.value
+  return localizedMoveLabelFromMeta(moveName, vgcMoveLookup.value)
+}
+
+function vgcTeamItemLabel(itemLabel) {
+  void locale.value
+  const raw = (itemLabel || '').trim()
+  if (raw === 'NONE') return t('pokemonDetail.vgcMeta.itemNone')
+  return localizedItemLabelFromMeta(raw, vgcItemLookup.value)
+}
+
+watch(
+  activeVgcSpeciesId,
+  (speciesId) => {
+    if (vgcTeamMetaDebounce) {
+      clearTimeout(vgcTeamMetaDebounce)
+      vgcTeamMetaDebounce = null
+    }
+    const id = (vgcTeamMetaReqId += 1)
+    if (!speciesId) {
+      vgcTeamMeta.value = null
+      vgcTeamMetaErr.value = ''
+      vgcTeamMetaLoading.value = false
+      return
+    }
+    vgcTeamMetaLoading.value = true
+    vgcTeamMetaErr.value = ''
+    vgcTeamMeta.value = null
+    vgcTeamMetaDebounce = setTimeout(async () => {
+      vgcTeamMetaDebounce = null
+      try {
+        const data = await fetchVgcTeamMeta({ format: VGC_FORMAT, speciesId, compact: true })
+        if (id !== vgcTeamMetaReqId) return
+        vgcTeamMeta.value = data
+      } catch (e) {
+        if (id !== vgcTeamMetaReqId) return
+        vgcTeamMeta.value = null
+        vgcTeamMetaErr.value =
+          e?.response?.data?.message || e?.message || t('teamBuilder.vgcMeta.loadError')
+      } finally {
+        if (id === vgcTeamMetaReqId) vgcTeamMetaLoading.value = false
+      }
+    }, 300)
+  },
+  { immediate: true },
+)
+
+onBeforeUnmount(() => {
+  if (vgcTeamMetaDebounce) {
+    clearTimeout(vgcTeamMetaDebounce)
+    vgcTeamMetaDebounce = null
+  }
+})
 
 // ═══════════════════════════════════════════════════
 //  寶可夢搜尋 / 選擇
@@ -264,7 +367,7 @@ const filteredMoves = computed(() => {
   }
   const dir = (movePickerSortKey.value === 'power' || movePickerSortKey.value === 'pp') ? 'desc' : 'asc'
   list = sortMoves(list, movePickerSortKey.value, dir)
-  return list.slice(0, 50)
+  return list
 })
 
 function openMovePicker(slotIdx) {
@@ -308,6 +411,32 @@ function selectItem(item) {
 function clearItem() {
   active.value.heldItem = null
 }
+
+// ═══════════════════════════════════════════════════
+//  隊伍攻擊覆蓋分析（與 TeamOverview 同邏輯）
+// ═══════════════════════════════════════════════════
+const teamAttackCoverage = computed(() => {
+  const members = teamMembers.filter(m => m.pokemon)
+  if (members.length === 0) return { perType: [], uncovered: [], memberCount: 0 }
+
+  const attackTypes = new Set()
+  members.forEach(m => {
+    m.moves.forEach(mv => {
+      if (!mv) return
+      const typeName = mv.type?.name || mv.typeName || mv.type
+      if (typeName) attackTypes.add(typeName)
+    })
+  })
+
+  const perType = ALL_TYPES.map(tp => ({
+    type: tp,
+    typeZh: t('pokemon.types.' + tp),
+    covered: attackTypes.has(tp),
+  }))
+
+  const uncovered = perType.filter(tp => !tp.covered)
+  return { perType, uncovered, memberCount: members.length }
+})
 
 // ═══════════════════════════════════════════════════
 //  隊伍防禦分析
@@ -404,6 +533,46 @@ const editTab = ref('stats')
               <span class="material-symbols-rounded">swap_horiz</span>
               {{ t('common.change') }}
             </button>
+          </div>
+
+          <div class="vgc-meta-compact">
+            <h3 class="vgc-meta-compact-title">{{ t('teamBuilder.vgcMeta.title') }}</h3>
+            <p v-if="vgcTeamMetaLoading" class="vgc-meta-compact-muted">
+              {{ t('teamBuilder.vgcMeta.loading') }}
+            </p>
+            <p v-else-if="vgcTeamMetaErr" class="vgc-meta-compact-err">{{ vgcTeamMetaErr }}</p>
+            <template v-else-if="vgcTeamMeta">
+              <p v-if="vgcTeamMeta.message" class="vgc-meta-compact-muted">{{ t('teamBuilder.vgcMeta.noData') }}</p>
+              <template v-else>
+                <p v-if="vgcTeamBring" class="vgc-bring-line">
+                  {{ t('teamBuilder.vgcMeta.bring', { pct: formatVgcPct(vgcTeamBring.bringRate) }) }}
+                </p>
+                <p
+                  v-else-if="!vgcTeamTopMoves.length && !vgcTeamTopItems.length"
+                  class="vgc-meta-compact-muted"
+                >
+                  {{ t('teamBuilder.vgcMeta.noData') }}
+                </p>
+                <div v-if="vgcTeamTopMoves.length" class="vgc-mini-block">
+                  <span class="vgc-mini-label">{{ t('teamBuilder.vgcMeta.topMoves') }}</span>
+                  <ul class="vgc-mini-list">
+                    <li v-for="mv in vgcTeamTopMoves" :key="mv.moveName">
+                      <span class="vgc-mini-name">{{ vgcTeamMoveLabel(mv.moveName) }}</span>
+                      <span class="vgc-mini-rate">{{ formatVgcPct(mv.presenceRate) }}</span>
+                    </li>
+                  </ul>
+                </div>
+                <div v-if="vgcTeamTopItems.length" class="vgc-mini-block">
+                  <span class="vgc-mini-label">{{ t('teamBuilder.vgcMeta.topItems') }}</span>
+                  <ul class="vgc-mini-list">
+                    <li v-for="it in vgcTeamTopItems" :key="it.itemLabel">
+                      <span class="vgc-mini-name">{{ vgcTeamItemLabel(it.itemLabel) }}</span>
+                      <span class="vgc-mini-rate">{{ formatVgcPct(it.rate) }}</span>
+                    </li>
+                  </ul>
+                </div>
+              </template>
+            </template>
           </div>
 
           <!-- 特性選擇 -->
@@ -611,8 +780,38 @@ const editTab = ref('stats')
 
       <!-- 右側分析區 -->
       <aside class="synergy-panel">
+        <!-- ─── 攻擊覆蓋 ─── -->
         <h3 class="synergy-title">
-          <span class="material-symbols-rounded">analytics</span>
+          <span class="material-symbols-rounded">swords</span>
+          {{ t('teamBuilder.attackCoverage') }}
+        </h3>
+
+        <template v-if="teamAttackCoverage.memberCount === 0">
+          <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
+        </template>
+        <template v-else>
+          <div class="coverage-grid">
+            <span
+              v-for="entry in teamAttackCoverage.perType"
+              :key="entry.type"
+              :class="[...typeBadgeClasses(entry.type), { 'badge-dim': !entry.covered }]"
+              class="ov-type-badge"
+            >{{ entry.typeZh }}</span>
+          </div>
+          <p v-if="teamAttackCoverage.uncovered.length" class="coverage-note">
+            {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
+          </p>
+          <div v-else class="synergy-ok" style="margin-top:8px">
+            <span class="material-symbols-rounded">check_circle</span>
+            {{ t('teamBuilder.fullCoverage') }}
+          </div>
+        </template>
+
+        <hr class="synergy-divider" />
+
+        <!-- ─── 防禦弱點 ─── -->
+        <h3 class="synergy-title">
+          <span class="material-symbols-rounded">shield</span>
           {{ t('teamBuilder.defenseAnalysis') }}
         </h3>
 
@@ -620,7 +819,6 @@ const editTab = ref('stats')
           <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
         </template>
         <template v-else>
-          <!-- 警告 -->
           <div v-if="teamDefenseAnalysis.warnings.length" class="synergy-warnings">
             <div v-for="w in teamDefenseAnalysis.warnings" :key="w.type" class="synergy-warn-item">
               <span class="material-symbols-rounded warn-icon">warning</span>
@@ -634,7 +832,6 @@ const editTab = ref('stats')
             {{ t('teamBuilder.noCommonWeakness') }}
           </div>
 
-          <!-- 完整表 -->
           <div class="synergy-grid">
             <div
               v-for="entry in teamDefenseAnalysis.perType"
@@ -887,6 +1084,88 @@ const editTab = ref('stats')
 .btn-change-pokemon:hover {
   background: var(--bg-elevated);
   color: var(--text-primary);
+}
+
+.vgc-meta-compact {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.vgc-meta-compact-title {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.35px;
+  color: var(--text-muted);
+}
+
+.vgc-meta-compact-muted,
+.vgc-meta-compact-err {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.vgc-meta-compact-muted {
+  color: var(--text-muted);
+}
+
+.vgc-meta-compact-err {
+  color: var(--danger);
+}
+
+.vgc-bring-line {
+  margin: 0 0 8px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.vgc-mini-block {
+  margin-top: 8px;
+}
+
+.vgc-mini-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.vgc-mini-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.vgc-mini-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.vgc-mini-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vgc-mini-rate {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 /* ═══ 特性選擇 ═══ */
@@ -1561,6 +1840,17 @@ const editTab = ref('stats')
 .cnt-weak { background: rgba(255,60,60,0.15); color: #ff8888; }
 .cnt-resist { background: rgba(74,144,217,0.15); color: #88bbff; }
 .cnt-immune { background: rgba(180,180,180,0.12); color: #aaa; }
+
+.synergy-divider {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 16px 0;
+}
+
+.coverage-grid { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge-dim { opacity: 0.2; }
+.ov-type-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; }
+.coverage-note { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
 
 /* ═══ 響應式 ═══ */
 @media (max-width: 1024px) {

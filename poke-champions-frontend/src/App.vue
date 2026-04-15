@@ -40,7 +40,7 @@ const pathTail = computed(() => {
 
 const isTeamNavActive = computed(() => {
   const p = pathTail.value
-  return p.startsWith('/team-builder') || p.startsWith('/teams')
+  return p.startsWith('/team-builder') || p.startsWith('/teams') || p.startsWith('/tournaments')
 })
 
 const isToolsNavActive = computed(() => {
@@ -62,6 +62,7 @@ const simpleNav = computed(() => [
 const teamNavChildren = computed(() => [
   { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
   { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
+  { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
 ])
 
 const toolsNavChildren = computed(() => [

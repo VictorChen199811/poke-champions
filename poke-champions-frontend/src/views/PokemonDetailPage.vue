@@ -4,21 +4,33 @@ import { useRoute, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
-import { getMoveCatalog, mergeMoveChineseFromCatalog } from '../utils/moveCatalog'
+import {
+  getMoveCatalog,
+  mergeMoveChineseFromCatalog,
+  getMoveLookupMap,
+  localizedMoveLabelFromMeta,
+} from '../utils/moveCatalog'
+import { getItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { pokemonTypesForDisplay, typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription } from '../utils/localizedName'
 import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
+import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
+import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
 const route = useRoute()
 const { localePath } = useLocalePath()
 
 const loading = ref(true)
 const error = ref('')
 const pokemon = ref(null)
+/** 圖鑑名冊（load 時填入），供 VGC 隊友 slug → 多語名稱 */
+const pokemonRosterForVgc = ref([])
 const matchup = ref(null)
 const learnedMoves = ref([])
 const abilities = ref([])
@@ -28,6 +40,51 @@ const natureExpanded = ref(false)
 const selectedMove = ref(null)
 const moveSortKey = ref('type')
 const moveSortDir = ref('asc')
+
+const vgcMeta = ref(null)
+const vgcMetaLoading = ref(false)
+const vgcMetaError = ref('')
+const vgcMoveLookup = ref(null)
+const vgcItemLookup = ref(null)
+let vgcMetaReqId = 0
+
+function vgcMoveDisplay(moveName) {
+  void locale.value
+  return localizedMoveLabelFromMeta(moveName, vgcMoveLookup.value)
+}
+
+function vgcItemDisplay(itemLabel) {
+  void locale.value
+  const raw = (itemLabel || '').trim()
+  if (raw === 'NONE') return t('pokemonDetail.vgcMeta.itemNone')
+  return localizedItemLabelFromMeta(raw, vgcItemLookup.value)
+}
+
+const vgcPokemonByLimitlessSlug = computed(() => buildPokemonByLimitlessSlugMap(pokemonRosterForVgc.value))
+
+function vgcTeammateDisplay(teammateSpeciesId) {
+  void locale.value
+  const raw = (teammateSpeciesId || '').trim()
+  if (!raw) return ''
+  const p = vgcPokemonByLimitlessSlug.value.get(raw.toLowerCase())
+  if (p) return localizedName(p)
+  return ''
+}
+
+function formatMetaRate(r) {
+  if (r == null || Number.isNaN(Number(r))) return '—'
+  return `${(Number(r) * 100).toFixed(1)}%`
+}
+
+function formatMetaWindowEnd(val) {
+  if (val == null || val === '') return '—'
+  const raw = typeof val === 'string' ? val : String(val)
+  const d = new Date(raw)
+  if (Number.isNaN(d.getTime())) return raw
+  const loc =
+    locale.value === 'ja' ? 'ja-JP' : locale.value === 'en' || locale.value === 'en-US' ? 'en-US' : 'zh-TW'
+  return d.toLocaleDateString(loc, { year: 'numeric', month: 'short', day: 'numeric' })
+}
 
 function toggleMoveSort(key) {
   if (moveSortKey.value === key) {
@@ -260,6 +317,7 @@ async function load() {
   try {
     const { data: all } = await pokemonRosterApi.getPokemonList()
     const arr = Array.isArray(all) ? all : []
+    pokemonRosterForVgc.value = arr
     const found = arr.find((x) => x.apiName === apiName)
     if (!found) {
       error.value = t('pokemonDetail.notFound')
@@ -318,6 +376,13 @@ watch(
     tab.value = 'stats'
     selectedMove.value = null
     abilities.value = []
+    pokemonRosterForVgc.value = []
+    vgcMetaReqId += 1
+    vgcMeta.value = null
+    vgcMetaError.value = ''
+    vgcMetaLoading.value = false
+    vgcMoveLookup.value = null
+    vgcItemLookup.value = null
     load()
   },
   { immediate: true },
@@ -327,11 +392,95 @@ watch(tab, (v) => {
   if (v !== 'moves') selectedMove.value = null
 })
 
+watch(
+  [tab, pokemon],
+  async () => {
+    if (tab.value !== 'meta' || !pokemon.value) return
+    const speciesId = limitlessSpeciesIdFromPokemon(pokemon.value)
+    if (!speciesId) {
+      vgcMeta.value = null
+      vgcMetaError.value = ''
+      vgcMoveLookup.value = null
+      vgcItemLookup.value = null
+      return
+    }
+    const id = (vgcMetaReqId += 1)
+    vgcMetaLoading.value = true
+    vgcMetaError.value = ''
+    try {
+      const [data, moveMap, itemMap] = await Promise.all([
+        fetchVgcMetaSnapshot({ format: VGC_FORMAT, speciesId, compact: true }),
+        getMoveLookupMap(),
+        getItemLookupMap(),
+      ])
+      if (id !== vgcMetaReqId) return
+      vgcMeta.value = data
+      vgcMoveLookup.value = moveMap
+      vgcItemLookup.value = itemMap
+    } catch (e) {
+      if (id !== vgcMetaReqId) return
+      vgcMeta.value = null
+      vgcMoveLookup.value = null
+      vgcItemLookup.value = null
+      vgcMetaError.value =
+        e?.response?.data?.message || e?.message || t('pokemonDetail.vgcMeta.loadError')
+    } finally {
+      if (id === vgcMetaReqId) vgcMetaLoading.value = false
+    }
+  },
+  { flush: 'post' },
+)
+
 const tabs = computed(() => [
   { id: 'stats', label: t('pokemonDetail.tabs.stats'), icon: 'bar_chart' },
   { id: 'moves', label: t('pokemonDetail.tabs.moves'), icon: 'bolt' },
   { id: 'matchup', label: t('pokemonDetail.tabs.matchup'), icon: 'shield' },
+  { id: 'meta', label: t('pokemonDetail.tabs.meta'), icon: 'insights' },
 ])
+
+const vgcMetaSummaryLine = computed(() => {
+  const m = vgcMeta.value
+  if (!m || m.message) return ''
+  return t('pokemonDetail.vgcMeta.summary', {
+    format: m.format ?? VGC_FORMAT,
+    end: formatMetaWindowEnd(m.windowEnd),
+    n: m.totalTeams ?? 0,
+  })
+})
+
+const vgcSpeciesIdLine = computed(() => {
+  const p = pokemon.value
+  if (!p) return ''
+  return limitlessSpeciesIdFromPokemon(p)
+})
+
+const vgcBringRow = computed(() => {
+  const rows = vgcMeta.value?.speciesBring
+  if (!Array.isArray(rows) || !rows.length) return null
+  const target = (vgcSpeciesIdLine.value || '').toLowerCase()
+  if (!target) return null
+  const hit = rows.find((r) => (r.speciesId || '').toLowerCase() === target)
+  return hit ?? null
+})
+
+/** 僅顯示可對照圖鑑多語名之列（無對應則捨棄） */
+const vgcSpeciesMovesFiltered = computed(() => {
+  const rows = vgcMeta.value?.speciesMoves
+  if (!Array.isArray(rows)) return []
+  return rows.filter((row) => vgcMoveDisplay(row.moveName))
+})
+
+const vgcSpeciesItemsFiltered = computed(() => {
+  const rows = vgcMeta.value?.speciesItems
+  if (!Array.isArray(rows)) return []
+  return rows.filter((row) => vgcItemDisplay(row.itemLabel))
+})
+
+const vgcSpeciesTeammatesFiltered = computed(() => {
+  const rows = vgcMeta.value?.speciesTeammates
+  if (!Array.isArray(rows)) return []
+  return rows.filter((row) => vgcTeammateDisplay(row.teammateSpeciesId))
+})
 
 const matchupSections = computed(() => {
   if (!matchup.value) return []
@@ -590,6 +739,121 @@ const matchupSections = computed(() => {
           <span class="material-symbols-rounded">info</span>
           {{ t('pokemonDetail.noMatchupData') }}
         </p>
+      </section>
+
+      <!-- VGC / Limitless meta -->
+      <section v-show="tab === 'meta'" class="panel vgc-meta-panel">
+        <p class="meta-footnote">{{ t('pokemonDetail.vgcMeta.footnote') }}</p>
+        <p v-if="vgcMetaLoading" class="empty-hint">
+          <span class="material-symbols-rounded">hourglass_empty</span>
+          {{ t('pokemonDetail.vgcMeta.loading') }}
+        </p>
+        <p v-else-if="vgcMetaError" class="error-msg">{{ vgcMetaError }}</p>
+        <template v-else-if="vgcMeta">
+          <template v-if="vgcMeta.message">
+            <p class="empty-hint">
+              <span class="material-symbols-rounded">info</span>
+              {{ t('pokemonDetail.vgcMeta.noData') }}
+            </p>
+          </template>
+          <template v-else>
+            <p class="vgc-meta-summary">{{ vgcMetaSummaryLine }}</p>
+            <!-- <p v-if="vgcSpeciesIdLine" class="vgc-species-id mono">
+              {{ t('pokemonDetail.vgcMeta.speciesKey', { id: vgcSpeciesIdLine }) }}
+            </p> -->
+            <p v-if="vgcMeta.lowSampleWarning" class="meta-warn">
+              <span class="material-symbols-rounded">warning</span>
+              {{ t('pokemonDetail.vgcMeta.lowSample') }}
+            </p>
+
+            <template v-if="vgcBringRow">
+              <h3 class="vgc-section-title">{{ t('pokemonDetail.vgcMeta.bringTitle') }}</h3>
+              <p class="vgc-bring-line">
+                {{
+                  t('pokemonDetail.vgcMeta.bringValue', {
+                    pct: formatMetaRate(vgcBringRow.bringRate),
+                  })
+                }}
+              </p>
+            </template>
+
+            <template v-if="vgcSpeciesMovesFiltered.length">
+              <h3 class="vgc-section-title">{{ t('pokemonDetail.vgcMeta.movesTitle') }}</h3>
+              <div class="vgc-table-scroll">
+                <table class="vgc-meta-table">
+                  <thead>
+                    <tr>
+                      <th>{{ t('pokemonDetail.vgcMeta.colMove') }}</th>
+                      <th>{{ t('pokemonDetail.vgcMeta.colPresence') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in vgcSpeciesMovesFiltered" :key="row.moveName">
+                      <td class="vgc-move-name-cell">{{ vgcMoveDisplay(row.moveName) }}</td>
+                      <td class="num">{{ formatMetaRate(row.presenceRate) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <template v-if="vgcSpeciesItemsFiltered.length">
+              <h3 class="vgc-section-title">{{ t('pokemonDetail.vgcMeta.itemsTitle') }}</h3>
+              <div class="vgc-table-scroll vgc-table-scroll-short">
+                <table class="vgc-meta-table">
+                  <thead>
+                    <tr>
+                      <th>{{ t('pokemonDetail.vgcMeta.colItem') }}</th>
+                      <th>{{ t('pokemonDetail.vgcMeta.colItemRate') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in vgcSpeciesItemsFiltered" :key="row.itemLabel">
+                      <td>{{ vgcItemDisplay(row.itemLabel) }}</td>
+                      <td class="num">{{ formatMetaRate(row.rate) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <template v-if="vgcSpeciesTeammatesFiltered.length">
+              <h3 class="vgc-section-title">{{ t('pokemonDetail.vgcMeta.teammatesTitle') }}</h3>
+              <p class="vgc-teammates-footnote">{{ t('pokemonDetail.vgcMeta.teammatesFootnote') }}</p>
+              <div class="vgc-table-scroll vgc-table-scroll-short">
+                <table class="vgc-meta-table">
+                  <thead>
+                    <tr>
+                      <th>{{ t('pokemonDetail.vgcMeta.colTeammate') }}</th>
+                      <th>{{ t('pokemonDetail.vgcMeta.colTeammateRate') }}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr v-for="row in vgcSpeciesTeammatesFiltered" :key="row.teammateSpeciesId">
+                      <td class="vgc-teammate-name-cell" :title="row.teammateSpeciesId">
+                        {{ vgcTeammateDisplay(row.teammateSpeciesId) }}
+                      </td>
+                      <td class="num">{{ formatMetaRate(row.teammateRate) }}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </template>
+
+            <p
+              v-if="
+                !vgcBringRow &&
+                !vgcSpeciesMovesFiltered.length &&
+                !vgcSpeciesItemsFiltered.length &&
+                !vgcSpeciesTeammatesFiltered.length
+              "
+              class="empty-hint"
+            >
+              <span class="material-symbols-rounded">info</span>
+              {{ t('pokemonDetail.vgcMeta.noData') }}
+            </p>
+          </template>
+        </template>
       </section>
     </template>
 
@@ -1397,6 +1661,118 @@ const matchupSections = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.vgc-meta-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.meta-footnote {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.vgc-teammates-footnote {
+  margin: -4px 0 10px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.vgc-meta-summary {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.vgc-species-id {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.meta-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgba(250, 180, 50, 0.12);
+  border: 1px solid rgba(250, 180, 50, 0.35);
+  color: #e8b84a;
+  font-size: 0.85rem;
+}
+
+.vgc-section-title {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+
+.vgc-bring-line {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+}
+
+.vgc-table-scroll {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.vgc-table-scroll-short {
+  max-height: 280px;
+}
+
+.vgc-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.vgc-meta-table th,
+.vgc-meta-table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+}
+
+.vgc-meta-table th {
+  position: sticky;
+  top: 0;
+  background: var(--bg-secondary);
+  font-weight: 600;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.vgc-meta-table td.num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  width: 1%;
+}
+
+.vgc-move-name-cell {
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.vgc-teammate-name-cell {
+  font-weight: 500;
+  color: var(--text-primary);
 }
 
 .empty-hint {

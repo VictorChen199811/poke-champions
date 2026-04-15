@@ -11,6 +11,7 @@ import com.pokechampions.backend.repository.PokemonMoveRepository;
 import com.pokechampions.backend.repository.PokemonRepository;
 import com.pokechampions.backend.repository.PokemonTypeRepository;
 import com.pokechampions.backend.util.PokeApiSlugResolver;
+import com.pokechampions.backend.util.RosterSlugUtils;
 import org.jsoup.Jsoup;
 import org.springframework.web.client.RestClient;
 import org.jsoup.nodes.Document;
@@ -97,7 +98,7 @@ public class MoveSyncService {
 
         for (RawMoveEntry raw : rawMoves) {
             try {
-                String slug = toSlug(raw.displayName());
+                String slug = RosterSlugUtils.toSlug(raw.displayName());
                 Optional<PokemonType> typeOpt = typeRepository.findByName(raw.typeName().toLowerCase());
                 if (typeOpt.isEmpty()) {
                     log.warn("  ⚠ 找不到屬性 '{}' for move '{}', 跳過", raw.typeName(), raw.displayName());
@@ -704,30 +705,30 @@ public class MoveSyncService {
         if (name.startsWith("Mega Meowstic")) return "meowstic-mega";
 
         if (name.startsWith("Mega ") && name.endsWith(" X")) {
-            return toSlug(name.replace("Mega ", "").replace(" X", "")) + "-mega-x";
+            return RosterSlugUtils.toSlug(name.replace("Mega ", "").replace(" X", "")) + "-mega-x";
         }
         if (name.startsWith("Mega ") && name.endsWith(" Y")) {
-            return toSlug(name.replace("Mega ", "").replace(" Y", "")) + "-mega-y";
+            return RosterSlugUtils.toSlug(name.replace("Mega ", "").replace(" Y", "")) + "-mega-y";
         }
         if (name.startsWith("Mega ")) {
-            return toSlug(name.replace("Mega ", "")) + "-mega";
+            return RosterSlugUtils.toSlug(name.replace("Mega ", "")) + "-mega";
         }
 
         if (name.contains("(Alolan Form)") || name.startsWith("Alolan ")) {
             String base = name.replace("(Alolan Form)", "").replace("Alolan ", "").trim();
-            return toSlug(base) + "-alola";
+            return RosterSlugUtils.toSlug(base) + "-alola";
         }
         if (name.contains("(Galarian Form)") || name.startsWith("Galarian ")) {
             String base = name.replace("(Galarian Form)", "").replace("Galarian ", "").trim();
-            return toSlug(base) + "-galar";
+            return RosterSlugUtils.toSlug(base) + "-galar";
         }
         if (name.contains("(Hisuian Form)") || name.startsWith("Hisuian ")) {
             String base = name.replace("(Hisuian Form)", "").replace("Hisuian ", "").trim();
-            return toSlug(base) + "-hisui";
+            return RosterSlugUtils.toSlug(base) + "-hisui";
         }
         if (name.contains("(Paldean Form)") || name.startsWith("Paldean ")) {
             String base = name.replace("(Paldean Form)", "").replace("Paldean ", "").trim();
-            return toSlug(base) + "-paldea";
+            return RosterSlugUtils.toSlug(base) + "-paldea";
         }
 
         return null;
@@ -781,15 +782,6 @@ public class MoveSyncService {
         } catch (IOException e) {
             throw new RuntimeException("無法連線: " + url, e);
         }
-    }
-
-    static String toSlug(String displayName) {
-        if (displayName == null) return null;
-        return displayName
-                .toLowerCase()
-                .replaceAll("[''']", "")
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-|-$", "");
     }
 
     private static MoveCategory parseCategory(String raw) {

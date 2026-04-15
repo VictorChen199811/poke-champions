@@ -62,6 +62,11 @@ function buildEffectivenessTable() {
   return t
 }
 
+/** 攻擊屬性 atkType 對防禦屬性 defType 的倍率 */
+export function getAttackEffectiveness(atkType, defType) {
+  return EFF[atkType]?.[defType] ?? 1
+}
+
 export function getDefenseMultipliers(types) {
   const result = {}
   ALL_TYPES.forEach(atk => {

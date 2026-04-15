@@ -6,6 +6,7 @@
     "types": "Type chart",
     "teamBuilder": "Team Builder",
     "teams": "Team browser",
+    "tournaments": "Tournaments",
     "teamMenu": "Teams",
     "toolsMenu": "Types & tools",
     "speedTiers": "Speed tiers",
@@ -40,6 +41,16 @@
     "panelHint": "Newest release at the top. Opening this panel marks updates as read.",
     "badgeNew": "New",
     "versions": [
+      {
+        "version": "v1.4.0",
+        "headline": "Tournament listings & team analysis",
+        "date": "2026-04-15",
+        "items": [
+          "New tournament listing page with card grid layout",
+          "New tournament detail page: standings table with team sprites and expandable full team composition",
+          "Attack coverage analysis added to Team Builder (matching Overview style)"
+        ]
+      },
       {
         "version": "v1.3.0",
         "headline": "Light theme & move sorting",
@@ -309,7 +320,30 @@
     "tabs": {
       "stats": "Stats",
       "moves": "Learnable Moves",
-      "matchup": "Type Matchups"
+      "matchup": "Type Matchups",
+      "meta": "Tournament meta"
+    },
+    "vgcMeta": {
+      "footnote": "Aggregated from public Limitless tournaments.",
+      "loading": "Loading tournament stats…",
+      "loadError": "Could not load tournament stats",
+      "noData": "No aggregated data yet (run sync / recompute on the backend)",
+      "lowSample": "Low sample size — use as a rough guide",
+      "summary": "Format {format} · through {end} · {n} team samples",
+      "speciesKey": "Species id: {id}",
+      "bringTitle": "Team usage (Bring)",
+      "bringValue": "About {pct} of teams included this Pokémon",
+      "movesTitle": "Move picks (when this Pokémon is brought)",
+      "itemsTitle": "Held item distribution",
+      "colMove": "Move",
+      "colPresence": "Presence",
+      "colItem": "Item",
+      "colItemRate": "Share",
+      "itemNone": "No item",
+      "teammatesTitle": "Common teammates (top 5)",
+      "teammatesFootnote": "Among teams that brought this Pokémon, the five most frequent other team members",
+      "colTeammate": "Teammate",
+      "colTeammateRate": "Co-team rate"
     },
     "natureSelect": "Nature",
     "remainingPoints": "Remaining Points",
@@ -378,6 +412,15 @@
       "moves": "Moves",
       "items": "Held Item"
     },
+    "vgcMeta": {
+      "title": "Tournament hints (VGC)",
+      "loading": "Loading…",
+      "loadError": "Could not load",
+      "noData": "No data",
+      "bring": "Team usage ~{pct}",
+      "topMoves": "Popular moves",
+      "topItems": "Popular items"
+    },
     "movePower": "· Power {power}",
     "moveSlot": "Move {n}",
     "selectMove": "Select Move (Slot {n})",
@@ -392,6 +435,12 @@
     "selectItem": "Select Item",
     "selectItemTitle": "Select Held Item",
     "searchItem": "Search item name…",
+    "attackCoverage": "Attack Coverage",
+    "fullCoverage": "All types covered by super-effective moves",
+    "noCoverage": "Missing super-effective coverage",
+    "superEffective": "SE",
+    "neutralCoverage": "—",
+    "noEffectCoverage": "✕",
     "defenseAnalysis": "Team Defense Analysis",
     "addPokemonFirst": "Add Pokémon to your team first",
     "teamWeakness": "{count} members are weak to",
@@ -534,6 +583,14 @@
     "teamDetail": {
       "title": "Team Details — Poké Champions",
       "description": "View shared team members, stats, and move sets."
+    },
+    "tournamentList": {
+      "title": "VGC Tournaments — Poké Champions",
+      "description": "Browse synced VGC tournaments and jump into standings."
+    },
+    "tournamentDetail": {
+      "title": "Tournament Standings — Poké Champions",
+      "description": "View tournament standings, W-L-T records, and decklists."
     }
   },
   "speedTiers": {
@@ -628,6 +685,33 @@
       "confirm": "Verify",
       "invalidPin": "Invalid PIN",
       "verifyError": "Verification failed, please try again"
+    }
+  },
+  "tournaments": {
+    "list": {
+      "title": "VGC Tournaments",
+      "subtitle": "Synced from Limitless. Select one tournament to view standings and W-L-T records.",
+      "formatLabel": "Format",
+      "total": "{count} tournaments",
+      "empty": "No tournaments found.",
+      "loadError": "Failed to load tournaments.",
+      "viewOnLimitless": "View on Limitless"
+    },
+    "detail": {
+      "backToList": "Back to tournaments",
+      "formatLabel": "Format",
+      "standingsTitle": "Standings",
+      "colPlacing": "Placing",
+      "colPlayer": "Player",
+      "colRecord": "Record",
+      "colTeam": "Team",
+      "ability": "Ability",
+      "item": "Item",
+      "moves": "Moves",
+      "tera": "Tera",
+      "viewOnLimitless": "View on Limitless",
+      "emptyStandings": "No standings data for this tournament.",
+      "loadError": "Failed to load tournament details."
     }
   },
   "langSwitcher": {

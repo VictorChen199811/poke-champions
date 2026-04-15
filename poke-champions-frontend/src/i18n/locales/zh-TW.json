@@ -6,6 +6,7 @@
     "types": "屬性相剋",
     "teamBuilder": "組隊",
     "teams": "隊伍探索",
+    "tournaments": "賽事列表",
     "teamMenu": "隊伍",
     "toolsMenu": "屬性與工具",
     "speedTiers": "速度線",
@@ -40,6 +41,16 @@
     "panelHint": "最新版本列於最上方。點開此面板後，小紅點會視為已讀。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.4.0",
+        "headline": "賽事頁面與隊伍分析",
+        "date": "2026-04-15",
+        "items": [
+          "新增賽事列表頁面，卡片式三欄佈局",
+          "新增賽事詳情頁：成績排行表格，精靈圖預覽，點擊展開完整隊伍配置",
+          "組隊工具新增攻擊覆蓋分析（與總覽頁相同風格）"
+        ]
+      },
       {
         "version": "v1.3.0",
         "headline": "淺色主題 & 招式排序",
@@ -309,7 +320,30 @@
     "tabs": {
       "stats": "能力值",
       "moves": "可學招式",
-      "matchup": "屬性相剋"
+      "matchup": "屬性相剋",
+      "meta": "賽場統計"
+    },
+    "vgcMeta": {
+      "footnote": "資料來自 Limitless 公開賽事聚合。",
+      "loading": "載入賽場統計中…",
+      "loadError": "無法載入賽場統計",
+      "noData": "尚無聚合資料（請於後端執行同步／重算）",
+      "lowSample": "樣本數較少，僅供參考",
+      "summary": "賽制 {format} · 統計期間至 {end} · 隊伍樣本 {n}",
+      "speciesKey": "對應 id：{id}",
+      "bringTitle": "隊伍使用率（Bring）",
+      "bringValue": "約 {pct} 的隊伍有帶",
+      "movesTitle": "招式選取（有帶此寶可夢的樣本）",
+      "itemsTitle": "道具分布",
+      "colMove": "招式",
+      "colPresence": "選取率",
+      "colItem": "道具",
+      "colItemRate": "占比",
+      "itemNone": "無道具",
+      "teammatesTitle": "常見隊友（前五名）",
+      "teammatesFootnote": "在有帶此寶可夢的隊伍樣本中，同隊出現比例最高的其他寶可夢。。",
+      "colTeammate": "隊友",
+      "colTeammateRate": "同隊率"
     },
     "natureSelect": "性格選擇",
     "remainingPoints": "剩餘點數",
@@ -378,6 +412,15 @@
       "moves": "招式",
       "items": "持有物"
     },
+    "vgcMeta": {
+      "title": "賽場參考（VGC）",
+      "loading": "載入中…",
+      "loadError": "無法載入",
+      "noData": "尚無資料",
+      "bring": "隊伍使用率約 {pct}",
+      "topMoves": "熱門招式",
+      "topItems": "熱門道具"
+    },
     "movePower": "· 威力 {power}",
     "moveSlot": "招式 {n}",
     "selectMove": "選擇招式（插槽 {n}）",
@@ -392,6 +435,12 @@
     "selectItem": "選擇道具",
     "selectItemTitle": "選擇持有物",
     "searchItem": "搜尋道具名稱…",
+    "attackCoverage": "攻擊覆蓋分析",
+    "fullCoverage": "所有屬性皆有超效招式覆蓋",
+    "noCoverage": "缺少「效果絕佳」打擊的屬性",
+    "superEffective": "超效",
+    "neutralCoverage": "—",
+    "noEffectCoverage": "✕",
     "defenseAnalysis": "隊伍防禦分析",
     "addPokemonFirst": "請先在隊伍中加入寶可夢",
     "teamWeakness": "隊伍有 {count} 位成員弱點為",
@@ -534,6 +583,14 @@
     "teamDetail": {
       "title": "隊伍詳情 — Poké Champions",
       "description": "查看分享隊伍的詳細成員配置與能力值。"
+    },
+    "tournamentList": {
+      "title": "VGC 賽事列表 — Poké Champions",
+      "description": "瀏覽已同步的 VGC 賽事，並查看各賽事排名。"
+    },
+    "tournamentDetail": {
+      "title": "賽事排名 — Poké Champions",
+      "description": "查看賽事排名、W-L-T 戰績與隊伍資料。"
     }
   },
   "speedTiers": {
@@ -628,6 +685,33 @@
       "confirm": "驗證",
       "invalidPin": "PIN 碼錯誤",
       "verifyError": "驗證失敗，請稍後再試"
+    }
+  },
+  "tournaments": {
+    "list": {
+      "title": "VGC 賽事列表",
+      "subtitle": "資料同步自 Limitless。點進賽事可查看排名與 W-L-T 戰績。",
+      "formatLabel": "賽制",
+      "total": "共 {count} 場賽事",
+      "empty": "目前沒有賽事資料。",
+      "loadError": "載入賽事列表失敗。",
+      "viewOnLimitless": "前往 Limitless"
+    },
+    "detail": {
+      "backToList": "返回賽事列表",
+      "formatLabel": "賽制",
+      "standingsTitle": "排名",
+      "colPlacing": "名次",
+      "colPlayer": "選手",
+      "colRecord": "戰績",
+      "colTeam": "隊伍",
+      "ability": "特性",
+      "item": "道具",
+      "moves": "招式",
+      "tera": "太晶",
+      "viewOnLimitless": "前往 Limitless",
+      "emptyStandings": "此賽事暫無排名資料。",
+      "loadError": "載入賽事詳情失敗。"
     }
   },
   "langSwitcher": {

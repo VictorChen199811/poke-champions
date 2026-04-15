@@ -5,6 +5,7 @@ import com.pokechampions.backend.entity.HeldItem.ItemCategory;
 import com.pokechampions.backend.entity.Pokemon;
 import com.pokechampions.backend.repository.HeldItemRepository;
 import com.pokechampions.backend.repository.PokemonRepository;
+import com.pokechampions.backend.util.RosterSlugUtils;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jsoup.Jsoup;
@@ -132,7 +133,7 @@ public class ItemSyncService {
         int created = 0, updated = 0, skipped = 0;
 
         for (RawItemEntry entry : entries) {
-            String slug = toSlug(entry.displayName);
+            String slug = RosterSlugUtils.toSlug(entry.displayName);
             if (slug == null || slug.isBlank()) {
                 log.warn("無法產生 slug: {}", entry.displayName);
                 skipped++;
@@ -183,7 +184,7 @@ public class ItemSyncService {
 
     /**
      * 透過 PokeAPI /item/{slug} 取得繁體中文道具名稱，寫入 HeldItem.chineseName。
-     * slug 須與 PokeAPI 物品識別碼一致（本專案由 Game8 英文名經 {@link ItemSyncService#toSlug(String)} 產生）。
+     * slug 須與 PokeAPI 物品識別碼一致（本專案由 Game8 英文名經 {@link RosterSlugUtils#toSlug(String)} 產生）。
      *
      * @param forceRefresh true 時重抓所有道具；false 時只處理 chineseName 為 null 者
      */
@@ -751,15 +752,6 @@ public class ItemSyncService {
         } catch (IOException e) {
             throw new RuntimeException("無法連線: " + url, e);
         }
-    }
-
-    static String toSlug(String displayName) {
-        if (displayName == null) return null;
-        return displayName
-                .toLowerCase()
-                .replaceAll("[''']", "")
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("^-|-$", "");
     }
 
     // ─── 原始資料載體 ────────────────────────────────────

@@ -1,0 +1,326 @@
+package com.pokechampions.backend.controller;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.pokechampions.backend.entity.*;
+import com.pokechampions.backend.repository.LimitlessStandingRepository;
+import com.pokechampions.backend.repository.LimitlessTournamentRepository;
+import com.pokechampions.backend.service.LimitlessTournamentSyncService;
+import com.pokechampions.backend.service.VgcMetaAggregationService;
+import com.pokechampions.backend.service.VgcMetaSnapshotQueryService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@RestController
+@RequestMapping("/api/meta/vgc")
+@Tag(name = "VGC 環境統計", description = "Limitless 同步之使用率／招式／道具聚合（唯讀查詢與維運觸發）。")
+public class VgcMetaController {
+
+    private final VgcMetaSnapshotQueryService snapshotQueryService;
+    private final LimitlessTournamentSyncService tournamentSyncService;
+    private final VgcMetaAggregationService aggregationService;
+    private final LimitlessTournamentRepository tournamentRepository;
+    private final LimitlessStandingRepository standingRepository;
+    private final String defaultFormat;
+    private final ObjectMapper objectMapper = new ObjectMapper();
+
+    public VgcMetaController(
+            VgcMetaSnapshotQueryService snapshotQueryService,
+            LimitlessTournamentSyncService tournamentSyncService,
+            VgcMetaAggregationService aggregationService,
+            LimitlessTournamentRepository tournamentRepository,
+            LimitlessStandingRepository standingRepository,
+            @Value("${limitless.active-vgc-format:M-A}") String defaultFormat) {
+        this.snapshotQueryService = snapshotQueryService;
+        this.tournamentSyncService = tournamentSyncService;
+        this.aggregationService = aggregationService;
+        this.tournamentRepository = tournamentRepository;
+        this.standingRepository = standingRepository;
+        this.defaultFormat = defaultFormat;
+    }
+
+    private static final int COMPACT_GLOBAL_ITEMS = 12;
+    private static final int COMPACT_MAX_MOVES = 28;
+    private static final int COMPACT_MAX_ITEMS = 16;
+    private static final int TOURNAMENT_MAX_PAGE_SIZE = 100;
+
+    @Operation(summary = "取得最新聚合快照", description = "依 format 回傳最近一次計算結果；可帶 speciesId 僅篩該物種之招式與道具列。compact=true 且帶 speciesId 時縮小 speciesBring／globalItems 以降低傳輸量。")
+    @GetMapping
+    public ResponseEntity<Map<String, Object>> getSnapshot(
+            @Parameter(description = "Limitless format id，如 M-A")
+            @RequestParam(required = false) String format,
+            @Parameter(description = "Limitless 物種 id，如 gengar-mega")
+            @RequestParam(required = false) String speciesId,
+            @Parameter(description = "精簡回傳（需搭配 speciesId）：僅該物種 bring 一筆＋熱門道具前若干筆")
+            @RequestParam(required = false, defaultValue = "false") boolean compact
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        Optional<VgcMetaSnapshot> opt = snapshotQueryService.loadLatestFullyInitialized(f);
+        if (opt.isEmpty()) {
+            return ResponseEntity.ok(Map.of(
+                    "format", f,
+                    "message", "尚無聚合資料，請先執行同步與重算"
+            ));
+        }
+        VgcMetaSnapshot snap = opt.get();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("format", snap.getFormat());
+        body.put("windowStart", snap.getWindowStart());
+        body.put("windowEnd", snap.getWindowEnd());
+        body.put("computedAt", snap.getComputedAt());
+        body.put("totalTeams", snap.getTotalTeams());
+        body.put("lowSampleWarning", snap.isLowSampleWarning());
+
+        String trimmed = speciesId != null && !speciesId.isBlank() ? speciesId.trim() : null;
+        final String sid = trimmed != null && !trimmed.isEmpty() ? trimmed : null;
+        boolean compactMode = compact && sid != null;
+
+        List<Map<String, Object>> bring = snap.getSpeciesBring().stream()
+                .filter(b -> !compactMode || (sid != null && sid.equalsIgnoreCase(b.getSpeciesId())))
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesBring::getBringRate).reversed())
+                .map(b -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("speciesId", b.getSpeciesId());
+                    m.put("teamsWithSpecies", b.getTeamsWithSpecies());
+                    m.put("bringRate", b.getBringRate());
+                    return m;
+                })
+                .collect(Collectors.toList());
+        body.put("speciesBring", bring);
+
+        List<Map<String, Object>> moves = filterMoves(snap, sid);
+        List<Map<String, Object>> items = filterItems(snap, sid);
+        if (compactMode) {
+            if (moves.size() > COMPACT_MAX_MOVES) {
+                moves = new ArrayList<>(moves.subList(0, COMPACT_MAX_MOVES));
+            }
+            if (items.size() > COMPACT_MAX_ITEMS) {
+                items = new ArrayList<>(items.subList(0, COMPACT_MAX_ITEMS));
+            }
+        }
+        body.put("speciesMoves", moves);
+        body.put("speciesItems", items);
+        body.put("speciesTeammates", filterTeammates(snap, sid));
+
+        var globalStream = snap.getGlobalItems().stream()
+                .sorted(Comparator.comparingDouble(VgcMetaGlobalItem::getRate).reversed())
+                .map(this::toGlobalItemMap);
+        if (compactMode) {
+            body.put("globalItems", globalStream.limit(COMPACT_GLOBAL_ITEMS).collect(Collectors.toList()));
+        } else {
+            body.put("globalItems", globalStream.collect(Collectors.toList()));
+        }
+
+        return ResponseEntity.ok(body);
+    }
+
+    @Operation(summary = "賽事列表", description = "依 format 由新到舊分頁回傳已同步賽事。")
+    @GetMapping("/tournaments")
+    public ResponseEntity<Map<String, Object>> listTournaments(
+            @RequestParam(required = false) String format,
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "20") int size
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        int safePage = Math.max(page, 0);
+        int safeSize = Math.max(1, Math.min(size, TOURNAMENT_MAX_PAGE_SIZE));
+
+        Page<LimitlessTournament> result = tournamentRepository
+                .findByFormatIgnoreCaseOrderByTournamentDateDesc(f, PageRequest.of(safePage, safeSize));
+
+        List<Map<String, Object>> items = result.getContent().stream()
+                .map(this::toTournamentListRow)
+                .collect(Collectors.toList());
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("format", f);
+        out.put("content", items);
+        out.put("page", result.getNumber());
+        out.put("size", result.getSize());
+        out.put("totalElements", result.getTotalElements());
+        out.put("totalPages", result.getTotalPages());
+        return ResponseEntity.ok(out);
+    }
+
+    @Operation(summary = "賽事詳情與排名", description = "回傳單一賽事資訊與 standings（含 W-L-T 與 decklist）。")
+    @GetMapping("/tournaments/{tournamentId}")
+    public ResponseEntity<Map<String, Object>> getTournamentDetail(
+            @PathVariable String tournamentId,
+            @RequestParam(required = false) String format
+    ) {
+        Optional<LimitlessTournament> opt = tournamentRepository.findByTournamentId(tournamentId);
+        if (opt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        LimitlessTournament t = opt.get();
+        if (format != null && !format.isBlank() && !format.equalsIgnoreCase(t.getFormat())) {
+            return ResponseEntity.notFound().build();
+        }
+
+        List<Map<String, Object>> standings = standingRepository.findStandingsForTournament(t).stream()
+                .map(this::toStandingRow)
+                .collect(Collectors.toList());
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("tournament", toTournamentDetailRow(t));
+        out.put("standings", standings);
+        out.put("totalStandings", standings.size());
+        return ResponseEntity.ok(out);
+    }
+
+    private List<Map<String, Object>> filterMoves(VgcMetaSnapshot snap, String speciesId) {
+        return snap.getSpeciesMoves().stream()
+                .filter(m -> speciesId == null || speciesId.equalsIgnoreCase(m.getSpeciesId()))
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesMove::getPresenceRate).reversed())
+                .map(m -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("speciesId", m.getSpeciesId());
+                    row.put("moveName", m.getMoveName());
+                    row.put("presenceNumerator", m.getPresenceNumerator());
+                    row.put("presenceDenominator", m.getPresenceDenominator());
+                    row.put("presenceRate", m.getPresenceRate());
+                    row.put("slotNumerator", m.getSlotNumerator());
+                    row.put("slotDenominator", m.getSlotDenominator());
+                    row.put("slotRate", m.getSlotRate());
+                    return row;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private List<Map<String, Object>> filterTeammates(VgcMetaSnapshot snap, String speciesId) {
+        if (speciesId == null) {
+            return List.of();
+        }
+        return snap.getSpeciesTeammates().stream()
+                .filter(t -> speciesId.equalsIgnoreCase(t.getSpeciesId()))
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesTeammate::getTeammateRate).reversed())
+                .map(t -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("speciesId", t.getSpeciesId());
+                    row.put("teammateSpeciesId", t.getTeammateSpeciesId());
+                    row.put("teamsWithBoth", t.getTeamsWithBoth());
+                    row.put("anchorTeamCount", t.getAnchorTeamCount());
+                    row.put("teammateRate", t.getTeammateRate());
+                    return row;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private List<Map<String, Object>> filterItems(VgcMetaSnapshot snap, String speciesId) {
+        return snap.getSpeciesItems().stream()
+                .filter(i -> speciesId == null || speciesId.equalsIgnoreCase(i.getSpeciesId()))
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesItem::getRate).reversed())
+                .map(i -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("speciesId", i.getSpeciesId());
+                    row.put("itemLabel", i.getItemLabel());
+                    row.put("count", i.getCount());
+                    row.put("speciesSamples", i.getSpeciesSamples());
+                    row.put("rate", i.getRate());
+                    return row;
+                })
+                .collect(Collectors.toList());
+    }
+
+    private Map<String, Object> toGlobalItemMap(VgcMetaGlobalItem g) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("itemLabel", g.getItemLabel());
+        m.put("count", g.getCount());
+        m.put("totalSlots", g.getTotalSlots());
+        m.put("rate", g.getRate());
+        return m;
+    }
+
+    private Map<String, Object> toTournamentListRow(LimitlessTournament t) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("tournamentId", t.getTournamentId());
+        m.put("name", t.getName());
+        m.put("format", t.getFormat());
+        m.put("tournamentDate", t.getTournamentDate());
+        m.put("players", t.getPlayers());
+        m.put("decklists", t.getDecklists());
+        m.put("syncedStandingsAt", t.getSyncedStandingsAt());
+        return m;
+    }
+
+    private Map<String, Object> toTournamentDetailRow(LimitlessTournament t) {
+        Map<String, Object> m = toTournamentListRow(t);
+        m.put("organizerId", t.getOrganizerId());
+        m.put("updatedAt", t.getUpdatedAt());
+        return m;
+    }
+
+    private Map<String, Object> toStandingRow(LimitlessStanding s) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("playerName", s.getPlayerName());
+        m.put("placing", s.getTournamentPlacing());
+        m.put("wins", s.getWins());
+        m.put("losses", s.getLosses());
+        m.put("ties", s.getTies());
+        m.put("decklist", parseJson(s.getDecklistJson()));
+        m.put("ingestedAt", s.getIngestedAt());
+        return m;
+    }
+
+    private Object parseJson(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return objectMapper.readValue(raw, Object.class);
+        } catch (Exception ignored) {
+            return raw;
+        }
+    }
+
+    @Operation(summary = "僅同步 Limitless 賽事與隊伍",
+            description = "增量同步：已有 syncedStandingsAt 的舊賽事預設跳過。forceResync=true 強制重算所有資料（用於修正舊資料）。")
+    @PostMapping("/sync-tournaments")
+    public ResponseEntity<LimitlessTournamentSyncService.SyncReport> syncTournamentsOnly(
+            @RequestParam(required = false) String format,
+            @RequestParam(required = false, defaultValue = "false") boolean forceResync
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        return ResponseEntity.ok(tournamentSyncService.syncFormat("VGC", f, forceResync));
+    }
+
+    @Operation(summary = "僅重算聚合", description = "依本地 standings 與 stats-window-days 重算。")
+    @PostMapping("/aggregate")
+    public ResponseEntity<Map<String, Object>> aggregateOnly(
+            @RequestParam(required = false) String format
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        VgcMetaSnapshot snap = aggregationService.aggregateForFormat(f);
+        return ResponseEntity.ok(Map.of(
+                "snapshotId", snap.getId(),
+                "format", snap.getFormat(),
+                "totalTeams", snap.getTotalTeams(),
+                "computedAt", snap.getComputedAt()
+        ));
+    }
+
+    @Operation(summary = "同步後重算", description = "先 sync-tournaments 再 aggregate。forceResync=true 強制重算所有資料。")
+    @PostMapping("/run-full")
+    public ResponseEntity<Map<String, Object>> runFull(
+            @RequestParam(required = false) String format,
+            @RequestParam(required = false, defaultValue = "false") boolean forceResync
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        LimitlessTournamentSyncService.SyncReport report = tournamentSyncService.syncFormat("VGC", f, forceResync);
+        VgcMetaSnapshot snap = aggregationService.aggregateForFormat(f);
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("sync", report);
+        out.put("snapshotId", snap.getId());
+        out.put("totalTeams", snap.getTotalTeams());
+        out.put("computedAt", snap.getComputedAt());
+        return ResponseEntity.ok(out);
+    }
+}

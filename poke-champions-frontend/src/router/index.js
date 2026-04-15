@@ -13,6 +13,8 @@ import TeamBuilder from '../views/TeamBuilder.vue'
 import TeamOverview from '../views/TeamOverview.vue'
 import TeamListPage from '../views/TeamListPage.vue'
 import TeamDetailPage from '../views/TeamDetailPage.vue'
+import TournamentsPage from '../views/TournamentsPage.vue'
+import TournamentDetailPage from '../views/TournamentDetailPage.vue'
 import AboutPage from '../views/AboutPage.vue'
 import PrivacyPage from '../views/PrivacyPage.vue'
 
@@ -103,6 +105,18 @@ const router = createRouter({
           name: 'team-detail',
           component: TeamDetailPage,
           meta: { titleKey: 'routes.teamDetail.title', descKey: 'routes.teamDetail.description' },
+        },
+        {
+          path: 'tournaments',
+          name: 'tournament-list',
+          component: TournamentsPage,
+          meta: { titleKey: 'routes.tournamentList.title', descKey: 'routes.tournamentList.description' },
+        },
+        {
+          path: 'tournaments/:tournamentId',
+          name: 'tournament-detail',
+          component: TournamentDetailPage,
+          meta: { titleKey: 'routes.tournamentDetail.title', descKey: 'routes.tournamentDetail.description' },
         },
         {
           path: 'about',
