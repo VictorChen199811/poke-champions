@@ -42,6 +42,7 @@ public class VgcMetaSnapshotQueryService {
         Hibernate.initialize(s.getSpeciesItems());
         Hibernate.initialize(s.getGlobalItems());
         Hibernate.initialize(s.getSpeciesTeammates());
+        Hibernate.initialize(s.getSpeciesAbilities());
         return Optional.of(s);
     }
 }

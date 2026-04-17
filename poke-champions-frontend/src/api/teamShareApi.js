@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { useAuth } from '../composables/useAuth'
 
 function teamBaseURL() {
   const root = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -13,22 +14,28 @@ const teamClient = axios.create({
     : {},
 })
 
+teamClient.interceptors.request.use(async (config) => {
+  const { getIdToken } = useAuth()
+  const token = await getIdToken()
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
+
 export const teamShareApi = {
   create: (payload) => teamClient.post('', payload),
 
   list: (sort = 'latest', page = 0, size = 20) =>
     teamClient.get('', { params: { sort, page, size } }),
 
-  getByRentalCode: (rentalCode) => teamClient.get(`/${rentalCode}`),
+  getMyTeams: () => teamClient.get('/my'),
 
-  update: (rentalCode, payload) => teamClient.put(`/${rentalCode}`, payload),
+  getByShareCode: (shareCode) => teamClient.get(`/${shareCode}`),
 
-  delete: (rentalCode, pin) =>
-    teamClient.delete(`/${rentalCode}`, { data: { pin } }),
+  update: (shareCode, payload) => teamClient.put(`/${shareCode}`, payload),
 
-  verifyPin: (rentalCode, pin) =>
-    teamClient.post(`/${rentalCode}/verify-pin`, { pin }),
+  delete: (shareCode) => teamClient.delete(`/${shareCode}`),
 
-  report: (rentalCode) =>
-    teamClient.post(`/${rentalCode}/report`),
+  report: (shareCode) => teamClient.post(`/${shareCode}/report`),
 }

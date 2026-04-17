@@ -28,9 +28,9 @@ export const adminApi = {
 
   getTeams: (params = {}) => adminClient.get('/teams', { params }),
 
-  markExpired: (rentalCode, expired = true) =>
-    adminClient.put(`/teams/${rentalCode}/mark-expired`, { expired }),
+  markExpired: (shareCode, expired = true) =>
+    adminClient.put(`/teams/${shareCode}/mark-expired`, { expired }),
 
-  forceDelete: (rentalCode) =>
-    adminClient.delete(`/teams/${rentalCode}`),
+  forceDelete: (shareCode) =>
+    adminClient.delete(`/teams/${shareCode}`),
 }

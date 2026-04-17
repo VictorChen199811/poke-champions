@@ -68,6 +68,8 @@ public class VgcMetaAggregationService {
         Map<String, Integer> speciesSlotDenoms = new HashMap<>();
         // species -> item -> count (per mon instance)
         Map<String, Map<String, Integer>> speciesItem = new HashMap<>();
+        // species -> ability -> count (per mon instance)
+        Map<String, Map<String, Integer>> speciesAbility = new HashMap<>();
         // global item -> count
         Map<String, Integer> globalItem = new HashMap<>();
         /** anchor species -> teammate species -> 同隊隊伍數（同一賽事 decklist 內同時出現） */
@@ -127,6 +129,11 @@ public class VgcMetaAggregationService {
                 speciesItem.computeIfAbsent(sid, k -> new HashMap<>()).merge(item, 1, Integer::sum);
                 globalItem.merge(item, 1, Integer::sum);
                 totalSlots++;
+
+                String abilityRaw = mon.path("ability").asText(null);
+                if (abilityRaw != null && !abilityRaw.isBlank()) {
+                    speciesAbility.computeIfAbsent(sid, k -> new HashMap<>()).merge(abilityRaw.trim(), 1, Integer::sum);
+                }
             }
 
             for (String sid : distinctSpecies) {
@@ -246,11 +253,26 @@ public class VgcMetaAggregationService {
             }
         }
 
+        for (Map.Entry<String, Map<String, Integer>> ae : speciesAbility.entrySet()) {
+            String speciesId = ae.getKey();
+            int samples = speciesSamples.getOrDefault(speciesId, 0);
+            for (Map.Entry<String, Integer> be : ae.getValue().entrySet()) {
+                VgcMetaSpeciesAbility ab = new VgcMetaSpeciesAbility();
+                ab.setSnapshot(snap);
+                ab.setSpeciesId(speciesId);
+                ab.setAbilityName(be.getKey());
+                ab.setCount(be.getValue());
+                ab.setSpeciesSamples(samples);
+                ab.setRate(samples > 0 ? (double) be.getValue() / samples : 0d);
+                snap.getSpeciesAbilities().add(ab);
+            }
+        }
+
         VgcMetaSnapshot saved = snapshotRepository.save(snap);
-        log.info("VGC 聚合完成: snapshotId={} totalTeams={} species={} moves={} items={} globalItems={} teammateRows={}",
+        log.info("VGC 聚合完成: snapshotId={} totalTeams={} species={} moves={} items={} globalItems={} teammateRows={} abilityRows={}",
                 saved.getId(), totalTeams, speciesTeamBring.size(),
                 snap.getSpeciesMoves().size(), snap.getSpeciesItems().size(), snap.getGlobalItems().size(),
-                snap.getSpeciesTeammates().size());
+                snap.getSpeciesTeammates().size(), snap.getSpeciesAbilities().size());
         return saved;
     }
 

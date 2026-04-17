@@ -60,7 +60,7 @@ function goPage(p) {
 
 async function toggleExpired(team) {
   try {
-    await adminApi.markExpired(team.rentalCode, !team.expired)
+    await adminApi.markExpired(team.shareCode, !team.expired)
     team.expired = !team.expired
   } catch (e) {
     console.error('Failed to toggle expired', e)
@@ -75,7 +75,7 @@ async function doDelete() {
   if (!deleteTarget.value) return
   deleting.value = true
   try {
-    await adminApi.forceDelete(deleteTarget.value.rentalCode)
+    await adminApi.forceDelete(deleteTarget.value.shareCode)
     deleteTarget.value = null
     fetchTeams()
   } catch (e) {
@@ -176,8 +176,8 @@ onMounted(fetchTeams)
           </tr>
         </thead>
         <tbody>
-          <tr v-for="t in teams" :key="t.rentalCode" :class="{ 'row-expired': t.expired }">
-            <td class="col-code">{{ t.rentalCode }}</td>
+          <tr v-for="t in teams" :key="t.shareCode" :class="{ 'row-expired': t.expired }">
+            <td class="col-code">{{ t.shareCode }}</td>
             <td class="col-title">{{ t.title }}</td>
             <td class="col-format">{{ formatBattle(t.battleFormat) }}</td>
             <td class="col-num">{{ t.viewCount }}</td>
@@ -231,7 +231,7 @@ onMounted(fetchTeams)
           <div class="modal-box">
             <h3 class="delete-title">確定要刪除隊伍？</h3>
             <p class="delete-msg">
-              將永久刪除 <strong>{{ deleteTarget.rentalCode }}</strong>（{{ deleteTarget.title }}），此操作無法復原。
+              將永久刪除 <strong>{{ deleteTarget.shareCode }}</strong>（{{ deleteTarget.title }}），此操作無法復原。
             </p>
             <div class="modal-actions">
               <button class="btn-cancel" @click="deleteTarget = null">取消</button>

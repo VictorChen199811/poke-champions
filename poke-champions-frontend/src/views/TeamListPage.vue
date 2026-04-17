@@ -107,8 +107,8 @@ onMounted(fetchTeams)
       <div class="teams-grid">
         <router-link
           v-for="team in teams"
-          :key="team.rentalCode"
-          :to="localePath('/teams/' + team.rentalCode)"
+          :key="team.shareCode"
+          :to="localePath('/teams/' + team.shareCode)"
           class="team-card"
         >
           <div class="team-card-header">
@@ -116,14 +116,14 @@ onMounted(fetchTeams)
               <h3 class="team-card-title">{{ team.title }}</h3>
               <span class="bf-tag">{{ battleFormatLabel(team) }}</span>
             </div>
-            <span class="team-card-code">{{ team.rentalCode }}</span>
+            <span v-if="team.ownerDisplayName" class="team-card-owner">{{ team.ownerDisplayName }}</span>
           </div>
           <p v-if="team.description" class="team-card-desc">{{ team.description }}</p>
           <div class="team-card-sprites">
             <img
               v-for="(poke, idx) in previewSprites(team)"
               :key="idx"
-              :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : ''"
+              :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke}.png`"
               class="team-sprite"
               loading="lazy"
             />
@@ -328,15 +328,11 @@ onMounted(fetchTeams)
   color: var(--text-secondary);
 }
 
-.team-card-code {
+.team-card-owner {
   flex-shrink: 0;
   font-size: 0.72rem;
-  font-weight: 700;
-  color: var(--accent);
-  background: var(--accent-soft);
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  letter-spacing: 0.03em;
+  font-weight: 600;
+  color: var(--text-muted);
 }
 
 .team-card-desc {

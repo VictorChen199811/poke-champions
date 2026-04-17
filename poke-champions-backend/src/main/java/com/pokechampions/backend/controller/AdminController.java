@@ -36,8 +36,6 @@ public class AdminController {
         this.adminPassword = adminPassword;
     }
 
-    // ── Login ──────────────────────────────────────
-
     @PostMapping("/login")
     @Operation(summary = "管理員登入")
     public ResponseEntity<?> login(@RequestBody Map<String, Object> body) {
@@ -56,8 +54,6 @@ public class AdminController {
         return ResponseEntity.ok(Map.of("token", token));
     }
 
-    // ── Stats ──────────────────────────────────────
-
     @GetMapping("/stats")
     @Operation(summary = "取得統計數據")
     public ResponseEntity<?> stats(@RequestHeader("Authorization") String auth) {
@@ -72,8 +68,6 @@ public class AdminController {
         stats.put("totalViews", repo.sumViewCount());
         return ResponseEntity.ok(stats);
     }
-
-    // ── Teams list ─────────────────────────────────
 
     @GetMapping("/teams")
     @Operation(summary = "取得全部隊伍列表（含篩選排序）")
@@ -110,20 +104,18 @@ public class AdminController {
         return ResponseEntity.ok(response);
     }
 
-    // ── Mark expired ───────────────────────────────
-
-    @PutMapping("/teams/{rentalCode}/mark-expired")
+    @PutMapping("/teams/{shareCode}/mark-expired")
     @Operation(summary = "標記/取消標記隊伍失效")
     @Transactional
     public ResponseEntity<?> markExpired(
             @RequestHeader("Authorization") String auth,
-            @PathVariable String rentalCode,
+            @PathVariable String shareCode,
             @RequestBody(required = false) Map<String, Object> body) {
 
         ResponseEntity<?> err = checkAuth(auth);
         if (err != null) return err;
 
-        return repo.findByRentalCode(rentalCode)
+        return repo.findByShareCode(shareCode)
                 .map(team -> {
                     boolean expired = true;
                     if (body != null && body.get("expired") instanceof Boolean b) {
@@ -132,25 +124,23 @@ public class AdminController {
                     team.setExpired(expired);
                     repo.save(team);
                     return ResponseEntity.ok(Map.of(
-                            "rentalCode", rentalCode,
+                            "shareCode", shareCode,
                             "expired", team.isExpired()));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ── Force delete ───────────────────────────────
-
-    @DeleteMapping("/teams/{rentalCode}")
-    @Operation(summary = "強制刪除隊伍（不需 PIN）")
+    @DeleteMapping("/teams/{shareCode}")
+    @Operation(summary = "強制刪除隊伍")
     @Transactional
     public ResponseEntity<?> forceDelete(
             @RequestHeader("Authorization") String auth,
-            @PathVariable String rentalCode) {
+            @PathVariable String shareCode) {
 
         ResponseEntity<?> err = checkAuth(auth);
         if (err != null) return err;
 
-        return repo.findByRentalCode(rentalCode)
+        return repo.findByShareCode(shareCode)
                 .map(team -> {
                     repo.delete(team);
                     return ResponseEntity.ok(Map.of("message", "Deleted"));
@@ -162,6 +152,7 @@ public class AdminController {
 
     private Map<String, Object> toAdminItem(SharedTeam t) {
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("shareCode", t.getShareCode());
         m.put("rentalCode", t.getRentalCode());
         m.put("title", t.getTitle());
         m.put("description", t.getDescription());
@@ -172,6 +163,10 @@ public class AdminController {
         m.put("battleFormat", t.getBattleFormat());
         m.put("createdAt", t.getCreatedAt());
         m.put("updatedAt", t.getUpdatedAt());
+        if (t.getOwner() != null) {
+            m.put("ownerDisplayName", t.getOwner().getDisplayName());
+            m.put("ownerEmail", t.getOwner().getEmail());
+        }
         return m;
     }
 
@@ -209,7 +204,7 @@ public class AdminController {
 
             long ts = Long.parseLong(parts[0]);
             long now = System.currentTimeMillis();
-            if (now - ts > 24 * 60 * 60 * 1000) return false; // 24h expiry
+            if (now - ts > 24 * 60 * 60 * 1000) return false;
 
             String expectedSig = hmacSha256(ts + ":" + adminPassword, adminPassword);
             return expectedSig.equals(parts[1]);

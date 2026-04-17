@@ -1,10 +1,12 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
 import { setLocale, SUPPORTED_LOCALES } from './i18n'
 import { useLocalePath } from './composables/useLocalePath'
 import { useTheme } from './composables/useTheme'
+import { useAuth } from './composables/useAuth'
+import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
 
 const { t, locale } = useI18n()
@@ -12,6 +14,7 @@ const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
 const { preference: themePreference, cycleTheme } = useTheme()
+const { user: authUser, isLoggedIn, loading: authLoading, signInWithGoogle, signOut } = useAuth()
 const themeIcon = computed(() => {
   if (themePreference.value === 'light') return 'light_mode'
   if (themePreference.value === 'dark') return 'dark_mode'
@@ -21,8 +24,30 @@ const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).
 const mobileMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
+const userMenuOpen = ref(false)
 const teamDropdownRef = ref(null)
 const toolsDropdownRef = ref(null)
+const userDropdownRef = ref(null)
+
+async function handleGoogleLogin() {
+  try {
+    await signInWithGoogle()
+    await userApi.syncUser()
+  } catch (e) {
+    console.error('Login failed', e)
+  }
+}
+
+async function handleLogout() {
+  await signOut()
+  userMenuOpen.value = false
+}
+
+watch(isLoggedIn, async (val) => {
+  if (val) {
+    try { await userApi.syncUser() } catch { /* ignore */ }
+  }
+})
 
 function switchLocale(newLocale) {
   const currentPath = route.path
@@ -40,7 +65,7 @@ const pathTail = computed(() => {
 
 const isTeamNavActive = computed(() => {
   const p = pathTail.value
-  return p.startsWith('/team-builder') || p.startsWith('/teams') || p.startsWith('/tournaments')
+  return p.startsWith('/team-builder') || p.startsWith('/teams')
 })
 
 const isToolsNavActive = computed(() => {
@@ -56,14 +81,20 @@ const isToolsNavActive = computed(() => {
 const simpleNav = computed(() => [
   { name: t('nav.home'), path: localePath('/'), icon: 'home', exact: true },
   { name: t('nav.pokedex'), path: localePath('/pokemon'), icon: 'menu_book', exact: false },
-  { name: t('nav.moves'), path: localePath('/moves'), icon: 'bolt', exact: false },
+  { name: t('nav.vgcMeta'), path: localePath('/meta'), icon: 'insights', exact: false },
+  { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events', exact: false },
 ])
 
-const teamNavChildren = computed(() => [
-  { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
-  { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
-  { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
-])
+const teamNavChildren = computed(() => {
+  const items = [
+    { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
+    { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
+  ]
+  if (isLoggedIn.value) {
+    items.push({ name: t('nav.myTeams'), path: localePath('/my-teams'), icon: 'folder_shared' })
+  }
+  return items
+})
 
 const toolsNavChildren = computed(() => [
   { name: t('nav.types'), path: localePath('/types'), icon: 'shield' },
@@ -81,6 +112,7 @@ const footerLinks = computed(() => [
 function closeMenus() {
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
+  userMenuOpen.value = false
 }
 
 function toggleTeamMenu() {
@@ -98,11 +130,18 @@ function afterNavClick() {
   closeMenus()
 }
 
+function toggleUserMenu() {
+  teamMenuOpen.value = false
+  toolsMenuOpen.value = false
+  userMenuOpen.value = !userMenuOpen.value
+}
+
 function onGlobalPointerDown(e) {
-  if (!teamMenuOpen.value && !toolsMenuOpen.value) return
+  if (!teamMenuOpen.value && !toolsMenuOpen.value && !userMenuOpen.value) return
   const el = e.target
   if (teamDropdownRef.value?.contains(el)) return
   if (toolsDropdownRef.value?.contains(el)) return
+  if (userDropdownRef.value?.contains(el)) return
   closeMenus()
 }
 
@@ -200,8 +239,42 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
             <span class="material-symbols-rounded">{{ themeIcon }}</span>
           </button>
           <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select">
-          <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
-        </select>
+            <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
+          </select>
+
+          <div v-if="!authLoading" class="user-area">
+            <button v-if="!isLoggedIn" type="button" class="login-btn" @click="handleGoogleLogin">
+              <span class="material-symbols-rounded">login</span>
+              <span class="login-btn-text">{{ t('auth.login') }}</span>
+            </button>
+
+            <div v-else ref="userDropdownRef" class="nav-dropdown user-dropdown">
+              <button type="button" class="user-avatar-btn" @click.stop="toggleUserMenu">
+                <img
+                  v-if="authUser?.photoURL"
+                  :src="authUser.photoURL"
+                  :alt="authUser.displayName"
+                  class="user-avatar"
+                  referrerpolicy="no-referrer"
+                />
+                <span v-else class="material-symbols-rounded user-avatar-fallback">account_circle</span>
+              </button>
+              <div v-show="userMenuOpen" class="nav-dropdown-panel user-panel">
+                <div class="user-info">
+                  <span class="user-name">{{ authUser?.displayName }}</span>
+                  <span class="user-email">{{ authUser?.email }}</span>
+                </div>
+                <router-link :to="localePath('/my-teams')" class="nav-dropdown-link" @click="afterNavClick">
+                  <span class="material-symbols-rounded nav-icon">folder_shared</span>
+                  <span>{{ t('nav.myTeams') }}</span>
+                </router-link>
+                <button type="button" class="nav-dropdown-link logout-link" @click="handleLogout">
+                  <span class="material-symbols-rounded nav-icon">logout</span>
+                  <span>{{ t('auth.logout') }}</span>
+                </button>
+              </div>
+            </div>
+          </div>
         </div>
 
         <button type="button" class="menu-toggle" :aria-label="t('common.close')" @click="mobileMenuOpen = !mobileMenuOpen">
@@ -307,14 +380,15 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .nav-link {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
+  gap: 5px;
+  padding: 8px 12px;
   border-radius: 12px;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--text-secondary);
   transition: all 0.2s ease;
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .nav-icon {
@@ -339,10 +413,10 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .nav-dropdown-trigger {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 14px 8px 16px;
+  gap: 5px;
+  padding: 8px 10px 8px 12px;
   border-radius: 12px;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
@@ -350,6 +424,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   font-family: inherit;
   cursor: pointer;
   transition: all 0.2s ease;
+  white-space: nowrap;
 }
 
 .nav-dropdown-trigger:hover {
@@ -452,6 +527,96 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 }
 .lang-select option {
   background: var(--bg-secondary);
+}
+
+.user-area {
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+}
+
+.login-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.login-btn:hover { opacity: 0.85; }
+.login-btn .material-symbols-rounded { font-size: 18px; }
+
+.user-avatar-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.user-avatar-btn:hover { border-color: var(--accent); }
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.user-avatar-fallback {
+  font-size: 28px;
+  color: var(--text-muted);
+}
+
+.user-dropdown .user-panel {
+  right: 0;
+  left: auto;
+  min-width: 220px;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 4px;
+}
+
+.user-name {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.user-email {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.logout-link {
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text-secondary);
+}
+.logout-link:hover {
+  color: #ef4444;
 }
 
 .menu-toggle {
@@ -579,6 +744,17 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   .nav-dropdown-trigger {
     width: 100%;
     justify-content: flex-start;
+  }
+
+  .login-btn-text {
+    display: none;
+  }
+
+  .user-dropdown .user-panel {
+    position: fixed;
+    top: 56px;
+    right: 8px;
+    left: auto;
   }
 
   .main-content {

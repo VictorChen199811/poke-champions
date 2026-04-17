@@ -52,6 +52,9 @@ public class VgcMetaSnapshot {
     @OneToMany(mappedBy = "snapshot", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<VgcMetaSpeciesTeammate> speciesTeammates = new LinkedHashSet<>();
 
+    @OneToMany(mappedBy = "snapshot", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<VgcMetaSpeciesAbility> speciesAbilities = new LinkedHashSet<>();
+
     public Long getId() {
         return id;
     }
@@ -146,5 +149,13 @@ public class VgcMetaSnapshot {
 
     public void setSpeciesTeammates(Set<VgcMetaSpeciesTeammate> speciesTeammates) {
         this.speciesTeammates = speciesTeammates;
+    }
+
+    public Set<VgcMetaSpeciesAbility> getSpeciesAbilities() {
+        return speciesAbilities;
+    }
+
+    public void setSpeciesAbilities(Set<VgcMetaSpeciesAbility> speciesAbilities) {
+        this.speciesAbilities = speciesAbilities;
     }
 }

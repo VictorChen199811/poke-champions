@@ -274,6 +274,7 @@ const damagePreview = computed(() => {
     status: attacker.status,
     spread: defender.spread,
     isPhysical, moveType, typeMult, isStab,
+    movePower: Number(pw) || 0,
   })
   if (stabOverride && isStab) stab = stabOverride
 
@@ -299,6 +300,24 @@ const damagePreview = computed(() => {
   return {
     ...range, A, D, hp, typeMult, stab, atkKey, defKey,
     pctMin, pctMax, otherMod, srDmg, srPct,
+  }
+})
+
+const damageBar = computed(() => {
+  const preview = damagePreview.value
+  if (!preview) return null
+
+  const min = Math.max(0, Math.min(preview.pctMin, preview.pctMax))
+  const max = Math.max(0, Math.max(preview.pctMin, preview.pctMax))
+  const cappedMin = Math.min(100, min)
+  const cappedMax = Math.min(100, max)
+
+  return {
+    min,
+    max,
+    left: cappedMin,
+    width: Math.max(0, cappedMax - cappedMin),
+    overflow: Math.max(0, Math.round((max - 100) * 10) / 10),
   }
 })
 
@@ -594,7 +613,25 @@ onMounted(async () => {
             <span class="dmg-label">{{ t('damageCalc.damageRange') }}</span>
           </div>
           <div class="result-right">
-            <span class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
+            <div v-if="damageBar" class="damage-bar-wrap">
+              <div class="damage-bar-top">
+                <span class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
+                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">💥 {{ damageBar.overflow }}% over</span>
+              </div>
+              <div class="damage-bar-track" :aria-label="t('damageCalc.hpPercent', { min: damageBar.min, max: damageBar.max })">
+                <!-- 0% → min: 保證最小傷害（實心） -->
+                <div
+                  class="damage-bar-base"
+                  :style="{ width: `${damageBar.left}%` }"
+                />
+                <!-- min → max: 浮動範圍（半透明延伸） -->
+                <div
+                  class="damage-bar-range"
+                  :style="{ left: `${damageBar.left}%`, width: `${damageBar.width}%` }"
+                />
+              </div>
+            </div>
+            <span v-else class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
           </div>
         </div>
         <div v-if="damagePreview.srDmg != null" class="sr-result">
@@ -834,7 +871,50 @@ onMounted(async () => {
 .dmg-range { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
 .dmg-label { font-size: 0.76rem; color: var(--text-muted); }
 .result-right { margin-left: auto; }
-.result-hp { margin: 0; font-size: 0.84rem; color: var(--text-secondary); }
+.result-hp { margin: 0; font-size: 0.84rem; color: var(--text-secondary); white-space: nowrap; }
+.damage-bar-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  width: min(300px, 40vw);
+}
+.damage-bar-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.damage-bar-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+/* 0% → pctMin：保證最小傷害，實心藍 */
+.damage-bar-base {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: #4a90d9;
+  min-width: 0;
+}
+/* pctMin → pctMax：浮動範圍，橘紅半透明 */
+.damage-bar-range {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  background: rgba(229, 115, 83, 0.7);
+  min-width: 3px;
+}
+.damage-bar-overflow {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ff9a9a;
+  white-space: nowrap;
+}
 
 .sr-result {
   display: inline-flex; align-items: center; gap: 6px;
@@ -865,6 +945,16 @@ onMounted(async () => {
   .result-sticky { padding: 10px 14px; }
   .result-top { gap: 10px; }
   .dmg-range { font-size: 1.3rem; }
+  .result-right {
+    width: 100%;
+    margin-left: 0;
+  }
+  .damage-bar-wrap {
+    width: 100%;
+  }
+  .damage-bar-top {
+    flex-wrap: wrap;
+  }
 }
 
 /* ── Picker ── */

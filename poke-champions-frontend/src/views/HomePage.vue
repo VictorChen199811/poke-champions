@@ -3,26 +3,23 @@ import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { typeRosterApi } from '../api/typeRoster'
-import { moveRosterApi } from '../api/moveRoster'
 import { useLocalePath } from '../composables/useLocalePath'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 
-const stats = ref({ pokemon: 0, types: 0, moves: 0 })
+const stats = ref({ pokemon: 0, types: 0 })
 const loading = ref(true)
 
 onMounted(async () => {
   try {
-    const [pokemonRes, typesRes, movesRes] = await Promise.all([
+    const [pokemonRes, typesRes] = await Promise.all([
       pokemonRosterApi.getPokemonList(),
       typeRosterApi.getTypes(),
-      moveRosterApi.getMoves(),
     ])
     stats.value = {
       pokemon: Array.isArray(pokemonRes.data) ? pokemonRes.data.length : 0,
       types: Array.isArray(typesRes.data) ? typesRes.data.length : 0,
-      moves: Array.isArray(movesRes.data) ? movesRes.data.length : 0,
     }
   } catch (e) {
     console.error('Failed to load stats:', e)
@@ -39,14 +36,6 @@ const features = computed(() => [
     link: localePath('/pokemon'),
     gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.15), rgba(255, 150, 65, 0.1))',
     iconColor: '#ff9741',
-  },
-  {
-    icon: 'bolt',
-    title: t('home.feature.moves.title'),
-    desc: t('home.feature.moves.desc'),
-    link: localePath('/moves'),
-    gradient: 'linear-gradient(135deg, rgba(74, 144, 217, 0.15), rgba(116, 206, 192, 0.1))',
-    iconColor: '#4a90d9',
   },
   {
     icon: 'shield',
@@ -87,6 +76,14 @@ const features = computed(() => [
     link: localePath('/team-builder'),
     gradient: 'linear-gradient(135deg, rgba(76, 175, 80, 0.15), rgba(129, 199, 132, 0.1))',
     iconColor: '#4caf50',
+  },
+  {
+    icon: 'insights',
+    title: t('home.feature.vgcMeta.title'),
+    desc: t('home.feature.vgcMeta.desc'),
+    link: localePath('/meta'),
+    gradient: 'linear-gradient(135deg, rgba(255, 179, 71, 0.15), rgba(230, 83, 79, 0.1))',
+    iconColor: '#ffb347',
   },
 ])
 </script>

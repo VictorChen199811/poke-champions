@@ -1,47 +1,59 @@
 package com.pokechampions.backend.service;
 
+import com.pokechampions.backend.entity.AppUser;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.SecureRandom;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 public class TeamShareService {
 
+    private static final String BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    private static final int SHARE_CODE_LENGTH = 8;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
     private final SharedTeamRepository repo;
-    private final BCryptPasswordEncoder encoder = new BCryptPasswordEncoder();
 
     public TeamShareService(SharedTeamRepository repo) {
         this.repo = repo;
     }
 
-    public String hashPin(String rawPin) {
-        return encoder.encode(rawPin);
-    }
-
-    public boolean verifyPin(String rawPin, String hash) {
-        return encoder.matches(rawPin, hash);
+    public String generateShareCode() {
+        for (int attempt = 0; attempt < 10; attempt++) {
+            StringBuilder sb = new StringBuilder(SHARE_CODE_LENGTH);
+            for (int i = 0; i < SHARE_CODE_LENGTH; i++) {
+                sb.append(BASE62.charAt(RANDOM.nextInt(BASE62.length())));
+            }
+            String code = sb.toString();
+            if (!repo.existsByShareCode(code)) {
+                return code;
+            }
+        }
+        throw new RuntimeException("Failed to generate unique share code after 10 attempts");
     }
 
     @Transactional
-    public SharedTeam create(SharedTeam team, String rawPin) {
-        team.setPinHash(hashPin(rawPin));
+    public SharedTeam create(SharedTeam team, AppUser owner) {
+        team.setOwner(owner);
+        team.setShareCode(generateShareCode());
         return repo.save(team);
     }
 
-    public Optional<SharedTeam> findByRentalCode(String rentalCode) {
-        return repo.findByRentalCode(rentalCode);
+    public Optional<SharedTeam> findByShareCode(String shareCode) {
+        return repo.findByShareCode(shareCode);
     }
 
-    public boolean existsByRentalCode(String rentalCode) {
-        return repo.existsByRentalCode(rentalCode);
+    public List<SharedTeam> findByOwner(Long ownerId) {
+        return repo.findByOwnerIdOrderByCreatedAtDesc(ownerId);
     }
 
     public Page<SharedTeam> listPublic(String sort, int page, int size) {
@@ -49,17 +61,17 @@ public class TeamShareService {
                 ? Sort.by(Sort.Direction.DESC, "viewCount")
                 : Sort.by(Sort.Direction.DESC, "createdAt");
         Pageable pageable = PageRequest.of(page, size, ordering);
-        return repo.findByIsPublicTrueAndExpiredFalse(pageable);
+        return repo.findByIsPublicTrueAndExpiredFalseAndOwnerIsNotNull(pageable);
     }
 
     @Transactional
-    public void incrementViewCount(String rentalCode) {
-        repo.incrementViewCount(rentalCode);
+    public void incrementViewCount(String shareCode) {
+        repo.incrementViewCount(shareCode);
     }
 
     @Transactional
-    public void incrementReportCount(String rentalCode) {
-        repo.incrementReportCount(rentalCode);
+    public void incrementReportCount(String shareCode) {
+        repo.incrementReportCount(shareCode);
     }
 
     @Transactional
@@ -70,5 +82,10 @@ public class TeamShareService {
     @Transactional
     public void delete(SharedTeam team) {
         repo.delete(team);
+    }
+
+    public boolean isOwner(SharedTeam team, String firebaseUid) {
+        return team.getOwner() != null
+                && team.getOwner().getFirebaseUid().equals(firebaseUid);
     }
 }

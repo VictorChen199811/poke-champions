@@ -1,10 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
 import { SUPPORTED_LOCALES, detectLocale, setLocale } from '../i18n'
+import { useAuth } from '../composables/useAuth'
 import HomePage from '../views/HomePage.vue'
 import PokemonListPage from '../views/PokemonListPage.vue'
 import PokemonDetailPage from '../views/PokemonDetailPage.vue'
-import MovesPage from '../views/MovesPage.vue'
 import TypesPage from '../views/TypesPage.vue'
 import SpeedTiersPage from '../views/SpeedTiersPage.vue'
 import SpeedComparePage from '../views/SpeedComparePage.vue'
@@ -13,6 +13,7 @@ import TeamBuilder from '../views/TeamBuilder.vue'
 import TeamOverview from '../views/TeamOverview.vue'
 import TeamListPage from '../views/TeamListPage.vue'
 import TeamDetailPage from '../views/TeamDetailPage.vue'
+import VgcMetaPage from '../views/VgcMetaPage.vue'
 import TournamentsPage from '../views/TournamentsPage.vue'
 import TournamentDetailPage from '../views/TournamentDetailPage.vue'
 import AboutPage from '../views/AboutPage.vue'
@@ -55,8 +56,11 @@ const router = createRouter({
         {
           path: 'moves',
           name: 'moves',
-          component: MovesPage,
-          meta: { titleKey: 'routes.moves.title', descKey: 'routes.moves.description' },
+          redirect: (to) => ({
+            name: 'vgc-meta',
+            params: { locale: to.params.locale },
+            query: { ...to.query, tab: 'moves' },
+          }),
         },
         {
           path: 'types',
@@ -101,10 +105,26 @@ const router = createRouter({
           meta: { titleKey: 'routes.teamList.title', descKey: 'routes.teamList.description' },
         },
         {
-          path: 'teams/:rentalCode',
+          path: 'teams/:shareCode',
           name: 'team-detail',
           component: TeamDetailPage,
           meta: { titleKey: 'routes.teamDetail.title', descKey: 'routes.teamDetail.description' },
+        },
+        {
+          path: 'my-teams',
+          name: 'my-teams',
+          component: () => import('../views/MyTeamsPage.vue'),
+          meta: {
+            titleKey: 'routes.myTeams.title',
+            descKey: 'routes.myTeams.description',
+            requiresAuth: true,
+          },
+        },
+        {
+          path: 'meta',
+          name: 'vgc-meta',
+          component: VgcMetaPage,
+          meta: { titleKey: 'routes.vgcMeta.title', descKey: 'routes.vgcMeta.description' },
         },
         {
           path: 'tournaments',
@@ -176,12 +196,20 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   if (to.path.startsWith('/admin')) return
   const locale = to.params.locale
   if (locale && SUPPORTED_LOCALES.includes(locale)) {
     if (i18n.global.locale.value !== locale) {
       setLocale(locale)
+    }
+  }
+
+  if (to.meta.requiresAuth) {
+    const { waitForInit, isLoggedIn } = useAuth()
+    await waitForInit()
+    if (!isLoggedIn.value) {
+      return { name: 'home', params: { locale: locale || detectLocale() } }
     }
   }
 })

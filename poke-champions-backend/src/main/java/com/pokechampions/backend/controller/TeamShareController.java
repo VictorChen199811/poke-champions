@@ -1,57 +1,55 @@
 package com.pokechampions.backend.controller;
 
+import com.pokechampions.backend.config.FirebaseTokenFilter;
+import com.pokechampions.backend.entity.AppUser;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.service.TeamShareService;
+import com.pokechampions.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/teams")
-@Tag(name = "Team Share", description = "無會員制隊伍分享 API")
+@Tag(name = "Team Share", description = "隊伍分享 API（需 Google 登入）")
 public class TeamShareController {
 
     private final TeamShareService service;
+    private final UserService userService;
 
-    public TeamShareController(TeamShareService service) {
+    public TeamShareController(TeamShareService service, UserService userService) {
         this.service = service;
+        this.userService = userService;
     }
 
-    // ──────────────────────────────────────────────
-    //  POST /api/teams — 建立新隊伍
-    // ──────────────────────────────────────────────
     @PostMapping
-    @Operation(summary = "建立分享隊伍")
-    public ResponseEntity<?> create(@RequestBody Map<String, Object> body) {
-        String rentalCode = str(body, "rentalCode");
-        String pin        = str(body, "pin");
+    @Operation(summary = "建立分享隊伍（需登入）")
+    public ResponseEntity<?> create(@RequestBody Map<String, Object> body,
+                                    HttpServletRequest request) {
+        AppUser owner = resolveUser(request);
+        if (owner == null) return unauthorized();
+
         String title      = str(body, "title");
         String description = str(body, "description");
+        String rentalCode = str(body, "rentalCode");
         Object snapshot   = body.get("teamSnapshot");
         Object previewIds = body.get("previewPokemonIds");
         Boolean isPublic  = body.get("isPublic") instanceof Boolean b ? b : true;
-        String battleFmt = normalizeBattleFormat(body.get("battleFormat"));
+        String battleFmt  = normalizeBattleFormat(body.get("battleFormat"));
 
-        if (rentalCode == null || rentalCode.isBlank())
-            return badRequest("rentalCode is required");
-        if (pin == null || pin.length() < 4 || pin.length() > 8)
-            return badRequest("pin must be 4-8 characters");
         if (title == null || title.isBlank())
             return badRequest("title is required");
         if (snapshot == null)
             return badRequest("teamSnapshot is required");
 
-        if (service.existsByRentalCode(rentalCode))
-            return ResponseEntity.status(409)
-                    .body(Map.of("error", "Rental code already exists"));
-
         SharedTeam team = new SharedTeam();
-        team.setRentalCode(rentalCode.trim());
+        team.setRentalCode(rentalCode != null && !rentalCode.isBlank() ? rentalCode.trim() : null);
         team.setTitle(title.trim());
         team.setDescription(description != null ? description.trim() : "");
         team.setTeamSnapshot(toJson(snapshot));
@@ -59,13 +57,10 @@ public class TeamShareController {
         team.setPublic(isPublic);
         team.setBattleFormat(battleFmt);
 
-        SharedTeam saved = service.create(team, pin);
+        SharedTeam saved = service.create(team, owner);
         return ResponseEntity.status(201).body(toPublicMap(saved));
     }
 
-    // ──────────────────────────────────────────────
-    //  GET /api/teams — 公開列表（分頁 + 排序）
-    // ──────────────────────────────────────────────
     @GetMapping
     @Operation(summary = "取得公開隊伍列表")
     public ResponseEntity<?> list(
@@ -87,37 +82,48 @@ public class TeamShareController {
         return ResponseEntity.ok(response);
     }
 
-    // ──────────────────────────────────────────────
-    //  GET /api/teams/{rentalCode} — 隊伍詳情 + 瀏覽數 +1
-    // ──────────────────────────────────────────────
-    @GetMapping("/{rentalCode}")
+    @GetMapping("/my")
+    @Operation(summary = "取得我的隊伍列表（需登入）")
+    public ResponseEntity<?> myTeams(HttpServletRequest request) {
+        AppUser owner = resolveUser(request);
+        if (owner == null) return unauthorized();
+
+        var teams = service.findByOwner(owner.getId());
+        var items = teams.stream().map(this::toListItem).toList();
+        return ResponseEntity.ok(items);
+    }
+
+    @GetMapping("/{shareCode}")
     @Operation(summary = "取得隊伍詳情（自動累加瀏覽數）")
-    public ResponseEntity<?> getOne(@PathVariable String rentalCode) {
-        return service.findByRentalCode(rentalCode)
+    public ResponseEntity<?> getOne(@PathVariable String shareCode,
+                                    HttpServletRequest request) {
+        return service.findByShareCode(shareCode)
                 .map(team -> {
-                    service.incrementViewCount(rentalCode);
+                    service.incrementViewCount(shareCode);
                     team.setViewCount(team.getViewCount() + 1);
-                    return ResponseEntity.ok(toPublicMap(team));
+
+                    Map<String, Object> map = toPublicMap(team);
+                    String uid = (String) request.getAttribute(FirebaseTokenFilter.ATTR_FIREBASE_UID);
+                    map.put("isOwner", uid != null && service.isOwner(team, uid));
+
+                    return ResponseEntity.ok((Object) map);
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ──────────────────────────────────────────────
-    //  PUT /api/teams/{rentalCode} — 更新隊伍（需 PIN）
-    // ──────────────────────────────────────────────
-    @PutMapping("/{rentalCode}")
-    @Operation(summary = "更新隊伍（需驗證 PIN）")
-    public ResponseEntity<?> update(@PathVariable String rentalCode,
-                                    @RequestBody Map<String, Object> body) {
-        String pin = str(body, "pin");
-        if (pin == null || pin.isBlank())
-            return badRequest("pin is required");
+    @PutMapping("/{shareCode}")
+    @Operation(summary = "更新隊伍（需登入且為擁有者）")
+    public ResponseEntity<?> update(@PathVariable String shareCode,
+                                    @RequestBody Map<String, Object> body,
+                                    HttpServletRequest request) {
+        String uid = getFirebaseUid(request);
+        if (uid == null) return unauthorized();
 
-        return service.findByRentalCode(rentalCode)
+        return service.findByShareCode(shareCode)
                 .map(team -> {
-                    if (!service.verifyPin(pin, team.getPinHash()))
+                    if (!service.isOwner(team, uid))
                         return ResponseEntity.status(403)
-                                .body((Object) Map.of("error", "Invalid PIN"));
+                                .body((Object) Map.of("error", "Not the owner"));
 
                     if (body.containsKey("title")) {
                         String t = str(body, "title");
@@ -125,6 +131,10 @@ public class TeamShareController {
                     }
                     if (body.containsKey("description"))
                         team.setDescription(str(body, "description"));
+                    if (body.containsKey("rentalCode")) {
+                        String rc = str(body, "rentalCode");
+                        team.setRentalCode(rc != null && !rc.isBlank() ? rc.trim() : null);
+                    }
                     if (body.containsKey("teamSnapshot"))
                         team.setTeamSnapshot(toJson(body.get("teamSnapshot")));
                     if (body.containsKey("previewPokemonIds"))
@@ -140,56 +150,30 @@ public class TeamShareController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ──────────────────────────────────────────────
-    //  DELETE /api/teams/{rentalCode} — 刪除隊伍（需 PIN）
-    // ──────────────────────────────────────────────
-    @DeleteMapping("/{rentalCode}")
-    @Operation(summary = "刪除隊伍（需驗證 PIN）")
-    public ResponseEntity<?> delete(@PathVariable String rentalCode,
-                                    @RequestBody Map<String, Object> body) {
-        String pin = str(body, "pin");
-        if (pin == null || pin.isBlank())
-            return badRequest("pin is required");
+    @DeleteMapping("/{shareCode}")
+    @Operation(summary = "刪除隊伍（需登入且為擁有者）")
+    public ResponseEntity<?> delete(@PathVariable String shareCode,
+                                    HttpServletRequest request) {
+        String uid = getFirebaseUid(request);
+        if (uid == null) return unauthorized();
 
-        return service.findByRentalCode(rentalCode)
+        return service.findByShareCode(shareCode)
                 .map(team -> {
-                    if (!service.verifyPin(pin, team.getPinHash()))
+                    if (!service.isOwner(team, uid))
                         return ResponseEntity.status(403)
-                                .body((Object) Map.of("error", "Invalid PIN"));
+                                .body((Object) Map.of("error", "Not the owner"));
                     service.delete(team);
                     return ResponseEntity.ok((Object) Map.of("message", "Deleted"));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ──────────────────────────────────────────────
-    //  POST /api/teams/{rentalCode}/verify-pin
-    // ──────────────────────────────────────────────
-    @PostMapping("/{rentalCode}/verify-pin")
-    @Operation(summary = "驗證 PIN 碼")
-    public ResponseEntity<?> verifyPin(@PathVariable String rentalCode,
-                                       @RequestBody Map<String, Object> body) {
-        String pin = str(body, "pin");
-        if (pin == null || pin.isBlank())
-            return badRequest("pin is required");
-
-        return service.findByRentalCode(rentalCode)
-                .map(team -> {
-                    boolean valid = service.verifyPin(pin, team.getPinHash());
-                    return ResponseEntity.ok(Map.of("valid", valid));
-                })
-                .orElse(ResponseEntity.notFound().build());
-    }
-
-    // ──────────────────────────────────────────────
-    //  POST /api/teams/{rentalCode}/report — 回報代碼失效
-    // ──────────────────────────────────────────────
-    @PostMapping("/{rentalCode}/report")
+    @PostMapping("/{shareCode}/report")
     @Operation(summary = "回報隊伍代碼已失效")
-    public ResponseEntity<?> report(@PathVariable String rentalCode) {
-        return service.findByRentalCode(rentalCode)
+    public ResponseEntity<?> report(@PathVariable String shareCode) {
+        return service.findByShareCode(shareCode)
                 .map(team -> {
-                    service.incrementReportCount(rentalCode);
+                    service.incrementReportCount(shareCode);
                     return ResponseEntity.ok(Map.of(
                             "message", "Report submitted",
                             "reportCount", team.getReportCount() + 1));
@@ -197,12 +181,21 @@ public class TeamShareController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    // ──────────────────────────────────────────────
-    //  Helpers
-    // ──────────────────────────────────────────────
+    // ── Helpers ──────────────────────────────────────
+
+    private String getFirebaseUid(HttpServletRequest request) {
+        return (String) request.getAttribute(FirebaseTokenFilter.ATTR_FIREBASE_UID);
+    }
+
+    private AppUser resolveUser(HttpServletRequest request) {
+        String uid = getFirebaseUid(request);
+        if (uid == null) return null;
+        return userService.findByFirebaseUid(uid).orElse(null);
+    }
 
     private Map<String, Object> toPublicMap(SharedTeam t) {
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("shareCode", t.getShareCode());
         m.put("rentalCode", t.getRentalCode());
         m.put("title", t.getTitle());
         m.put("description", t.getDescription());
@@ -215,11 +208,16 @@ public class TeamShareController {
         m.put("battleFormat", t.getBattleFormat());
         m.put("createdAt", t.getCreatedAt());
         m.put("updatedAt", t.getUpdatedAt());
+        if (t.getOwner() != null) {
+            m.put("ownerDisplayName", t.getOwner().getDisplayName());
+            m.put("ownerPhotoUrl", t.getOwner().getPhotoUrl());
+        }
         return m;
     }
 
     private Map<String, Object> toListItem(SharedTeam t) {
         Map<String, Object> m = new LinkedHashMap<>();
+        m.put("shareCode", t.getShareCode());
         m.put("rentalCode", t.getRentalCode());
         m.put("title", t.getTitle());
         m.put("description", t.getDescription());
@@ -227,6 +225,9 @@ public class TeamShareController {
         m.put("viewCount", t.getViewCount());
         m.put("battleFormat", t.getBattleFormat());
         m.put("createdAt", t.getCreatedAt());
+        if (t.getOwner() != null) {
+            m.put("ownerDisplayName", t.getOwner().getDisplayName());
+        }
         return m;
     }
 
@@ -245,6 +246,10 @@ public class TeamShareController {
 
     private static ResponseEntity<?> badRequest(String msg) {
         return ResponseEntity.badRequest().body(Map.of("error", msg));
+    }
+
+    private static ResponseEntity<?> unauthorized() {
+        return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
     }
 
     private static String toJson(Object obj) {

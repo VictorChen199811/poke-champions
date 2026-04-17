@@ -27,8 +27,10 @@ const moveLookup = ref(null)
 const itemLookup = ref(null)
 const abilityLookup = ref(null)
 
+const TOP_N = 16
 const tournamentId = computed(() => String(route.params.tournamentId || ''))
 const hasRows = computed(() => standings.value.length > 0)
+const visibleStandings = computed(() => standings.value.slice(0, TOP_N))
 const limitlessUrl = computed(
   () => `https://play.limitlesstcg.com/tournament/${encodeURIComponent(tournamentId.value)}/standings`,
 )
@@ -255,7 +257,7 @@ onMounted(async () => {
               </tr>
             </thead>
             <tbody>
-              <template v-for="(row, idx) in standings" :key="rowKey(row, idx)">
+              <template v-for="(row, idx) in visibleStandings" :key="rowKey(row, idx)">
                 <tr
                   class="standing-row"
                   :class="{ expanded: isExpanded(rowKey(row, idx)) }"

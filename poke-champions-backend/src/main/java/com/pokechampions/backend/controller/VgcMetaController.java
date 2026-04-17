@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pokechampions.backend.entity.*;
 import com.pokechampions.backend.repository.LimitlessStandingRepository;
 import com.pokechampions.backend.repository.LimitlessTournamentRepository;
+import com.pokechampions.backend.repository.HeldItemRepository;
 import com.pokechampions.backend.service.LimitlessTournamentSyncService;
 import com.pokechampions.backend.service.VgcMetaAggregationService;
 import com.pokechampions.backend.service.VgcMetaSnapshotQueryService;
@@ -29,6 +30,7 @@ public class VgcMetaController {
     private final VgcMetaAggregationService aggregationService;
     private final LimitlessTournamentRepository tournamentRepository;
     private final LimitlessStandingRepository standingRepository;
+    private final HeldItemRepository heldItemRepository;
     private final String defaultFormat;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
@@ -38,19 +40,36 @@ public class VgcMetaController {
             VgcMetaAggregationService aggregationService,
             LimitlessTournamentRepository tournamentRepository,
             LimitlessStandingRepository standingRepository,
+            HeldItemRepository heldItemRepository,
             @Value("${limitless.active-vgc-format:M-A}") String defaultFormat) {
         this.snapshotQueryService = snapshotQueryService;
         this.tournamentSyncService = tournamentSyncService;
         this.aggregationService = aggregationService;
         this.tournamentRepository = tournamentRepository;
         this.standingRepository = standingRepository;
+        this.heldItemRepository = heldItemRepository;
         this.defaultFormat = defaultFormat;
     }
 
     private static final int COMPACT_GLOBAL_ITEMS = 12;
     private static final int COMPACT_MAX_MOVES = 28;
     private static final int COMPACT_MAX_ITEMS = 16;
+    private static final int COMPACT_MAX_ABILITIES = 8;
     private static final int TOURNAMENT_MAX_PAGE_SIZE = 100;
+
+    /** 進化石等非對戰用道具（含 NONE 佔位符） — 小寫匹配 */
+    private static final Set<String> EXCLUDED_ITEM_SLUGS;
+    static {
+        Set<String> s = new HashSet<>();
+        for (String name : List.of(
+                "fire-stone", "water-stone", "thunder-stone", "leaf-stone",
+                "ice-stone", "shiny-stone", "dusk-stone", "dawn-stone",
+                "moon-stone", "sun-stone", "oval-stone", "everstone",
+                "none")) {
+            s.add(name);
+        }
+        EXCLUDED_ITEM_SLUGS = Collections.unmodifiableSet(s);
+    }
 
     @Operation(summary = "取得最新聚合快照", description = "依 format 回傳最近一次計算結果；可帶 speciesId 僅篩該物種之招式與道具列。compact=true 且帶 speciesId 時縮小 speciesBring／globalItems 以降低傳輸量。")
     @GetMapping
@@ -82,6 +101,7 @@ public class VgcMetaController {
         String trimmed = speciesId != null && !speciesId.isBlank() ? speciesId.trim() : null;
         final String sid = trimmed != null && !trimmed.isEmpty() ? trimmed : null;
         boolean compactMode = compact && sid != null;
+        Set<String> megaStoneSlugs = loadMegaStoneSlugs();
 
         List<Map<String, Object>> bring = snap.getSpeciesBring().stream()
                 .filter(b -> !compactMode || (sid != null && sid.equalsIgnoreCase(b.getSpeciesId())))
@@ -97,7 +117,7 @@ public class VgcMetaController {
         body.put("speciesBring", bring);
 
         List<Map<String, Object>> moves = filterMoves(snap, sid);
-        List<Map<String, Object>> items = filterItems(snap, sid);
+        List<Map<String, Object>> items = filterItems(snap, sid, megaStoneSlugs);
         if (compactMode) {
             if (moves.size() > COMPACT_MAX_MOVES) {
                 moves = new ArrayList<>(moves.subList(0, COMPACT_MAX_MOVES));
@@ -106,11 +126,17 @@ public class VgcMetaController {
                 items = new ArrayList<>(items.subList(0, COMPACT_MAX_ITEMS));
             }
         }
+        List<Map<String, Object>> abilities = filterAbilities(snap, sid);
+        if (compactMode && abilities.size() > COMPACT_MAX_ABILITIES) {
+            abilities = new ArrayList<>(abilities.subList(0, COMPACT_MAX_ABILITIES));
+        }
         body.put("speciesMoves", moves);
         body.put("speciesItems", items);
+        body.put("speciesAbilities", abilities);
         body.put("speciesTeammates", filterTeammates(snap, sid));
 
         var globalStream = snap.getGlobalItems().stream()
+                .filter(g -> !isExcludedItem(g.getItemLabel(), megaStoneSlugs))
                 .sorted(Comparator.comparingDouble(VgcMetaGlobalItem::getRate).reversed())
                 .map(this::toGlobalItemMap);
         if (compactMode) {
@@ -195,6 +221,22 @@ public class VgcMetaController {
                 .collect(Collectors.toList());
     }
 
+    private List<Map<String, Object>> filterAbilities(VgcMetaSnapshot snap, String speciesId) {
+        return snap.getSpeciesAbilities().stream()
+                .filter(a -> speciesId == null || speciesId.equalsIgnoreCase(a.getSpeciesId()))
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesAbility::getRate).reversed())
+                .map(a -> {
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("speciesId", a.getSpeciesId());
+                    row.put("abilityName", a.getAbilityName());
+                    row.put("count", a.getCount());
+                    row.put("speciesSamples", a.getSpeciesSamples());
+                    row.put("rate", a.getRate());
+                    return row;
+                })
+                .collect(Collectors.toList());
+    }
+
     private List<Map<String, Object>> filterTeammates(VgcMetaSnapshot snap, String speciesId) {
         if (speciesId == null) {
             return List.of();
@@ -214,9 +256,28 @@ public class VgcMetaController {
                 .collect(Collectors.toList());
     }
 
-    private List<Map<String, Object>> filterItems(VgcMetaSnapshot snap, String speciesId) {
+    private Set<String> loadMegaStoneSlugs() {
+        try {
+            return heldItemRepository.findByCategory(HeldItem.ItemCategory.MEGA_STONE).stream()
+                    .map(HeldItem::getName)
+                    .filter(Objects::nonNull)
+                    .map(s -> s.trim().toLowerCase())
+                    .collect(Collectors.toSet());
+        } catch (Exception ignored) {
+            return Set.of();
+        }
+    }
+
+    private static boolean isExcludedItem(String label, Set<String> megaStoneSlugs) {
+        if (label == null) return true;
+        String slug = label.trim().toLowerCase().replace(' ', '-');
+        return EXCLUDED_ITEM_SLUGS.contains(slug) || megaStoneSlugs.contains(slug);
+    }
+
+    private List<Map<String, Object>> filterItems(VgcMetaSnapshot snap, String speciesId, Set<String> megaStoneSlugs) {
         return snap.getSpeciesItems().stream()
                 .filter(i -> speciesId == null || speciesId.equalsIgnoreCase(i.getSpeciesId()))
+                .filter(i -> !isExcludedItem(i.getItemLabel(), megaStoneSlugs))
                 .sorted(Comparator.comparingDouble(VgcMetaSpeciesItem::getRate).reversed())
                 .map(i -> {
                     Map<String, Object> row = new LinkedHashMap<>();

@@ -577,19 +577,23 @@ const editTab = ref('stats')
 
           <!-- 特性選擇 -->
           <div v-if="active._availableAbilities && active._availableAbilities.length" class="ability-section">
-            <span class="ability-section-label">{{ t('teamBuilder.ability') }}</span>
-            <div class="ability-options">
-              <button
-                v-for="a in active._availableAbilities"
-                :key="`${a.name}-${a.slot ?? ''}`"
-                class="ability-option"
-                :class="{ selected: active.ability && active.ability.name === a.name }"
-                @click="active.ability = a"
-                :title="localizedDescription(a)"
-              >
-                {{ localizedName(a) }}
-              </button>
+            <div class="ability-row">
+              <span class="ability-section-label">{{ t('teamBuilder.ability') }}</span>
+              <div class="ability-options">
+                <button
+                  v-for="a in active._availableAbilities"
+                  :key="`${a.name}-${a.slot ?? ''}`"
+                  class="ability-option"
+                  :class="{ selected: active.ability && active.ability.name === a.name }"
+                  @click="active.ability = a"
+                >
+                  {{ localizedName(a) }}
+                </button>
+              </div>
             </div>
+            <p v-if="active.ability && localizedDescription(active.ability)" class="ability-desc">
+              {{ localizedDescription(active.ability) }}
+            </p>
           </div>
 
           <!-- 編輯分頁 -->
@@ -1171,13 +1175,20 @@ const editTab = ref('stats')
 /* ═══ 特性選擇 ═══ */
 .ability-section {
   display: flex;
-  align-items: center;
-  gap: 12px;
+  flex-direction: column;
+  gap: 6px;
   margin-bottom: 16px;
   padding: 10px 14px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
+}
+
+.ability-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .ability-section-label {
@@ -1216,6 +1227,14 @@ const editTab = ref('stats')
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.ability-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  padding: 2px 0 0;
 }
 
 .slot-ability {

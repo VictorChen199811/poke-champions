@@ -13,11 +13,15 @@ public class SharedTeam {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 20)
+    @Column(nullable = false, unique = true, length = 12)
+    private String shareCode;
+
+    @Column(length = 20)
     private String rentalCode;
 
-    @Column(nullable = false)
-    private String pinHash;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "owner_id", nullable = false)
+    private AppUser owner;
 
     @Column(nullable = false, length = 100)
     private String title;
@@ -41,7 +45,6 @@ public class SharedTeam {
 
     private boolean expired = false;
 
-    /** singles | doubles */
     @Column(name = "battle_format", nullable = false, length = 16)
     private String battleFormat = "singles";
 
@@ -66,11 +69,14 @@ public class SharedTeam {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
+    public String getShareCode() { return shareCode; }
+    public void setShareCode(String shareCode) { this.shareCode = shareCode; }
+
     public String getRentalCode() { return rentalCode; }
     public void setRentalCode(String rentalCode) { this.rentalCode = rentalCode; }
 
-    public String getPinHash() { return pinHash; }
-    public void setPinHash(String pinHash) { this.pinHash = pinHash; }
+    public AppUser getOwner() { return owner; }
+    public void setOwner(AppUser owner) { this.owner = owner; }
 
     public String getTitle() { return title; }
     public void setTitle(String title) { this.title = title; }

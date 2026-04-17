@@ -7,6 +7,8 @@
     "teamBuilder": "チーム編成",
     "teams": "チーム探索",
     "tournaments": "大会一覧",
+    "tournamentMenu": "大会",
+    "vgcMeta": "環境統計",
     "teamMenu": "チーム",
     "toolsMenu": "タイプ・ツール",
     "speedTiers": "素早さの指標",
@@ -14,7 +16,28 @@
     "damageCalc": "ダメージ計算",
     "themeSystem": "システムテーマ",
     "themeLight": "ライトモード",
-    "themeDark": "ダークモード"
+    "themeDark": "ダークモード",
+    "myTeams": "マイチーム"
+  },
+  "auth": {
+    "login": "ログイン",
+    "logout": "ログアウト",
+    "loginWithGoogle": "Google アカウントでログイン"
+  },
+  "myTeams": {
+    "title": "マイチーム",
+    "subtitle": "共有したチームをすべて管理",
+    "createNew": "新しいチームを作成",
+    "createFirst": "最初のチームを作成",
+    "empty": "まだチームを共有していません",
+    "loadError": "読み込みに失敗しました。後でもう一度お試しください",
+    "view": "表示",
+    "delete": "削除",
+    "singles": "シングル",
+    "doubles": "ダブル",
+    "deleteConfirmTitle": "本当に削除しますか？",
+    "deleteConfirmMsg": "「{title}」を完全に削除します。この操作は取り消せません。",
+    "confirmDelete": "削除する"
   },
   "common": {
     "loading": "読み込み中",
@@ -28,7 +51,8 @@
     "clear": "クリア",
     "resultCount": "{count} 件",
     "allTypes": "すべてのタイプ",
-    "allCategories": "すべての分類"
+    "allCategories": "すべての分類",
+    "cancel": "キャンセル"
   },
   "footer": {
     "subtitle": "ポケモンチャンピオンズ データ検索ツール",
@@ -41,6 +65,44 @@
     "panelHint": "新しいバージョンが上に表示されます。パネルを開くと未読バッジが消えます。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.6.0",
+        "headline": "Googleログイン、チーム編集、特性選択率",
+        "date": "2026-04-16",
+        "items": [
+          "Googleアカウントログインを追加（レンタルコード＋PINを廃止）",
+          "ログイン後に共有チームを管理できる「マイチーム」ページを追加",
+          "チーム詳細ページで編集が可能に — ポケモンカードをクリックして編集ウィンドウを開けます",
+          "環境統計に「特性選択率」を追加、ポケモン詳細で各特性の使用割合を確認可能",
+          "チーム詳細ページの3列目はみ出しと日本語能力値ラベルの折り返し問題を修正"
+        ]
+      },
+      {
+        "version": "v1.5.0",
+        "headline": "VGC統計統合とモバイル体験改善",
+        "date": "2026-04-16",
+        "items": [
+          "ナビゲーションを再構成し、「環境統計」と「大会一覧」をトップレベルの直接リンク化",
+          "従来の技検索の主要機能を「環境統計 > 技の選択」に統合（説明文・習得ポケモン・威力/命中/PP表示と並べ替え）",
+          "習得ポケモン一覧は先頭5件を初期表示し、さらに表示/折りたたみを追加",
+          "技分類バッジの視認性を改善し、サブタブを等幅・レスポンシブ・中央揃えに調整",
+          "大会詳細モーダルにセクション折りたたみを追加し、モバイルでの長文スクロールを改善",
+          "モーダル内リンク文言を遷移先に合わせて「ポケモン詳細情報」に修正",
+          "大会詳細の順位表示は上位16名に固定し、進化石/メガストーン系のノイズ道具を継続除外"
+        ]
+      },
+      {
+        "version": "v1.4.1",
+        "headline": "画像エクスポート修正・わざ表示改善",
+        "date": "2026-04-15",
+        "items": [
+          "スマホでのチーム画像エクスポートが縦長になる問題を修正（1280px のデスクトップ幅で出力）",
+          "画像エクスポートを PokeAPI スプライトに切り替え、CORS 制限による出力失敗を解消",
+          "エクスポート画像から「チーム分析」セクションを除外",
+          "エクスポート中にフルスクリーンローディングオーバーレイを表示",
+          "わざ選択で最初の50個しか表示されなかった問題を修正、全わざを表示"
+        ]
+      },
       {
         "version": "v1.4.0",
         "headline": "大会ページとチーム分析",
@@ -155,6 +217,7 @@
     "atkAbilityTitle": "とくせい",
     "atkAbilityHugePower": "ちからもち / ヨガパワー ×2物理",
     "atkAbilityAdaptability": "てきおうりょく STAB→×2",
+    "atkAbilityTechnician": "テクニシャン ≤60威力 ×1.5",
     "atkAbilityToughClaws": "かたいツメ ×1.3",
     "atkAbilitySheerForce": "ちからずく ×1.3",
     "atkAbilityAte": "~スキン系（フェアリースキン等）×1.2",
@@ -307,6 +370,10 @@
       "teamBuilder": {
         "title": "チーム編成",
         "desc": "ポケモンと技を自由に選んで、最強のチャンピオンズチームを作ろう"
+      },
+      "vgcMeta": {
+        "title": "環境統計",
+        "desc": "最近の大会データに基づくポケモン採用率・人気技・道具・チームメイト"
       }
     }
   },
@@ -585,6 +652,14 @@
       "title": "チーム詳細 — Poké Champions",
       "description": "共有チームのメンバー構成とステータスを確認。"
     },
+    "myTeams": {
+      "title": "マイチーム — Poké Champions",
+      "description": "共有したポケモンチームを管理・編集。"
+    },
+    "vgcMeta": {
+      "title": "環境統計 — Poké Champions",
+      "description": "最近の VGC 大会におけるポケモン採用率、人気技、道具、チームメイトの統計。"
+    },
     "tournamentList": {
       "title": "VGC 大会一覧 — Poké Champions",
       "description": "同期済みの VGC 大会を一覧表示し、順位表を確認できます。"
@@ -657,36 +732,63 @@
       "deleteConfirmTitle": "チームを削除しますか？",
       "deleteConfirmMsg": "この操作は取り消せません。チームは完全に削除されます。",
       "deleteBtn": "削除",
-      "battleFormatShort": "ルール"
+      "battleFormatShort": "ルール",
+      "notOwner": "このチームのオーナーではありません",
+      "editMember": "ポケモンを編集",
+      "rentalCodeLabel": "レンタルコード（任意）",
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
     },
     "shareModal": {
       "title": "チームを共有",
       "rentalCode": "チームID",
       "teamTitle": "チーム名",
       "teamDescription": "説明",
-      "pinLabel": "（4〜8桁）",
-      "pinConfirm": "PIN確認",
-      "pinMismatch": "PINが一致しません",
-      "pinHint": "PINはチームの編集・削除に使用します",
       "publicLabel": "チーム探索に公開する",
       "battleFormatSingles": "シングル",
       "battleFormatDoubles": "ダブル",
       "battleFormatHint": "主にシングル／ダブルのどちら向けか表示されます。",
       "submit": "共有",
-      "duplicateError": "このチームIDは既に使用されています",
       "genericError": "エラーが発生しました。もう一度お試しください",
       "successTitle": "共有完了！",
       "viewTeam": "チームを見る",
-      "noTeamWarning": "チームにポケモンがいません。先にチーム編成で追加してください。"
-    },
-    "pinModal": {
-      "title": "PINを入力",
-      "description": "チームを編集するにはPINを入力してください",
-      "placeholder": "PIN",
-      "confirm": "認証",
-      "invalidPin": "PINが正しくありません",
-      "verifyError": "認証に失敗しました。もう一度お試しください"
+      "noTeamWarning": "チームにポケモンがいません。先にチーム編成で追加してください。",
+      "loginRequired": "チームを共有するにはGoogleアカウントでログインしてください",
+      "rentalCodeOptional": "レンタルコード（任意）",
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
     }
+  },
+  "vgcMetaPage": {
+    "title": "環境統計",
+    "subtitle": "最近の Limitless 公開大会から集計したポケモン採用率データ。",
+    "formatLabel": "フォーマット",
+    "summary": "レギュ {format} · 集計期間 {end} まで · チーム {n} 件",
+    "lowSample": "サンプルが少ないため参考程度に",
+    "noData": "集計データがありません。先にバックエンドで同期を実行してください。",
+    "searchPlaceholder": "ポケモンを検索…",
+    "usageTitle": "ポケモン採用率",
+    "usageRate": "{pct}%",
+    "teamsCount": "{n} チーム",
+    "detailTitle": "{name} の大会データ",
+    "abilitiesTitle": "特性の選択",
+    "colAbility": "特性",
+    "colAbilityRate": "選択率",
+    "movesTitle": "技の選択",
+    "itemsTitle": "持ち物の分布",
+    "teammatesTitle": "よく組む仲間",
+    "globalItemsTitle": "全体道具使用率",
+    "colMove": "技",
+    "colPresence": "採用率",
+    "colItem": "道具",
+    "colItemRate": "比率",
+    "colTeammate": "仲間",
+    "colTeammateRate": "同隊率",
+    "itemNone": "持ち物なし",
+    "pokemonDetailLink": "ポケモン詳細情報",
+    "clickHint": "ポケモンをクリックすると技・道具・チームメイトが表示されます",
+    "loadError": "環境統計の読み込みに失敗しました",
+    "allTypes": "全て",
+    "showMoreLearners": "さらに表示（+{n}）",
+    "showLessLearners": "表示をたたむ"
   },
   "tournaments": {
     "list": {

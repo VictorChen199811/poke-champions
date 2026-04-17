@@ -112,6 +112,7 @@ const uncoveredAttackTypes = computed(() =>
 
 const overviewRoot = ref(null)
 const downloading = ref(false)
+const exportOverlayVisible = ref(false)
 const exportMenu = ref(null)
 const shareModalVisible = ref(false)
 
@@ -124,30 +125,98 @@ function onExportSummaryClick(e) {
   if (teamCount.value === 0) e.preventDefault()
 }
 
+// 1×1 透明 PNG，最終備援，避免 canvas 被污染
+const TRANSPARENT_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+
+async function tryFetchDataUrl(src) {
+  try {
+    const res = await fetch(src, { mode: 'cors' })
+    if (!res.ok) return null
+    const blob = await res.blob()
+    return new Promise((resolve) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = () => resolve(null)
+      reader.readAsDataURL(blob)
+    })
+  } catch {
+    return null
+  }
+}
+
+async function imgToDataUrl(dexNumber, apiName) {
+  // PokeAPI JSON → 取得正確形態的 sprite URL
+  if (apiName) {
+    try {
+      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${apiName}`)
+      if (res.ok) {
+        const data = await res.json()
+        const spriteUrl = data.sprites?.front_default
+        if (spriteUrl) {
+          const sprite = await tryFetchDataUrl(spriteUrl)
+          if (sprite) return sprite
+        }
+      }
+    } catch { /* ignore */ }
+  }
+  // 備援：僅用圖鑑號碼（apiName 查不到時）
+  if (dexNumber) {
+    const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexNumber}.png`
+    const secondary = await tryFetchDataUrl(fallback)
+    if (secondary) return secondary
+  }
+  return null
+}
+
 async function downloadOverviewPng() {
   if (teamCount.value === 0 || !overviewRoot.value) return
   downloading.value = true
+  exportOverlayVisible.value = true
   await nextTick()
+
+  const EXPORT_WIDTH = 1280
+  const el = overviewRoot.value
+  const prevMinWidth = el.style.minWidth
+  const prevWidth = el.style.width
+  el.style.minWidth = EXPORT_WIDTH + 'px'
+  el.style.width = EXPORT_WIDTH + 'px'
+
+  const avatarImgs = Array.from(el.querySelectorAll('.mc-avatar'))
+  const originalSrcs = avatarImgs.map(img => img.src)
+  await Promise.all(avatarImgs.map(async (img) => {
+    const dex = img.dataset.dex
+    const apiName = img.dataset.apiname
+    const dataUrl = await imgToDataUrl(dex, apiName)
+    img.src = dataUrl ?? TRANSPARENT_PNG
+  }))
+  await nextTick()
+
   try {
     const { default: html2canvas } = await import('html2canvas')
-    const canvas = await html2canvas(overviewRoot.value, {
-      scale: Math.min(2, window.devicePixelRatio || 2),
-      useCORS: true,
+    const canvas = await html2canvas(el, {
+      scale: 2,
+      useCORS: false,
+      windowWidth: EXPORT_WIDTH,
       backgroundColor: resolvedTheme.value === 'light' ? '#f0f1f8' : '#0f1023',
       logging: false,
-      /** 略過操作列；略過整段頭像區（不占位） */
-      ignoreElements: el =>
-        !!el.closest?.('.overview-export-ignore') || el.classList?.contains('mc-avatar-wrap'),
+      ignoreElements: el => !!el.closest?.('.overview-export-ignore'),
     })
     const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+    const dataUrl = canvas.toDataURL('image/png')
     const link = document.createElement('a')
     link.download = `poke-champions-team-overview-${stamp}.png`
-    link.href = canvas.toDataURL('image/png')
+    link.href = dataUrl
+    document.body.appendChild(link)
     link.click()
+    setTimeout(() => document.body.removeChild(link), 200)
   } catch (err) {
     console.error('overview export failed', err)
   } finally {
+    avatarImgs.forEach((img, i) => { img.src = originalSrcs[i] })
+    el.style.minWidth = prevMinWidth
+    el.style.width = prevWidth
     downloading.value = false
+    exportOverlayVisible.value = false
     closeExportMenu()
   }
 }
@@ -172,7 +241,7 @@ function downloadShowdownTxt() {
     <!-- 頁首 -->
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">summarize</span>
+        <span class="material-symbols-rounded page-title-icon">summarize</span>
         {{ t('teamOverview.title') }}
       </h1>
       <div class="page-header-actions overview-export-ignore">
@@ -234,7 +303,7 @@ function downloadShowdownTxt() {
           <!-- 頭部 -->
           <div class="mc-header">
             <div class="mc-avatar-wrap">
-              <img :src="getPokemonImageUrl(m.pokemon)" class="mc-avatar" />
+              <img :src="getPokemonImageUrl(m.pokemon)" :data-dex="m.pokemon.nationalDexNumber" :data-apiname="m.pokemon.apiName" class="mc-avatar" />
             </div>
             <div class="mc-info">
               <h3 class="mc-name">{{ pokemonDisplayName(m.pokemon) }}</h3>
@@ -297,7 +366,7 @@ function downloadShowdownTxt() {
       </section>
 
       <!-- ═══ 隊伍分析區 ═══ -->
-      <section class="analysis-section">
+      <section class="analysis-section overview-export-ignore">
         <h2 class="section-title">
           <span class="material-symbols-rounded">analytics</span>
           {{ t('teamOverview.analysis') }}
@@ -396,6 +465,13 @@ function downloadShowdownTxt() {
 
     <ShareTeamModal :visible="shareModalVisible" @close="shareModalVisible = false" />
   </div>
+
+  <Teleport to="body">
+    <div v-if="exportOverlayVisible" class="export-overlay">
+      <span class="material-symbols-rounded export-overlay-spinner">downloading</span>
+      <span class="export-overlay-text">{{ t('teamOverview.exporting') }}</span>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -404,10 +480,24 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 32px;
 }
 
-.page-header .page-title { margin-bottom: 0; }
+.page-header .page-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 0;
+  min-width: 0;
+  word-break: keep-all;
+}
+
+.page-title-icon {
+  font-size: 1.6rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
 
 .page-header-actions {
   display: flex;
@@ -949,6 +1039,39 @@ function downloadShowdownTxt() {
 .dfg-r { background: rgba(74,144,217,0.15); color: #88bbff; }
 .dfg-i { background: rgba(180,180,180,0.12); color: #aaa; }
 
+/* ═══ 匯出遮罩 ═══ */
+:global(.export-overlay) {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  pointer-events: all;
+}
+
+:global(.export-overlay-spinner) {
+  font-size: 48px;
+  color: #fff;
+  animation: export-spin 1.2s linear infinite;
+}
+
+:global(.export-overlay-text) {
+  font-size: 1rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  letter-spacing: 0.02em;
+}
+
+@keyframes export-spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
 /* ═══ 響應式 ═══ */
 @media (max-width: 1024px) {
   .analysis-grid {
@@ -965,6 +1088,21 @@ function downloadShowdownTxt() {
 }
 
 @media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    align-items: stretch;
+    margin-bottom: 20px;
+  }
+
+  .page-header .page-title {
+    white-space: nowrap;
+  }
+
+  .page-header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
   .members-grid {
     grid-template-columns: 1fr;
   }

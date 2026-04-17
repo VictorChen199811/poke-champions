@@ -9,18 +9,19 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import org.springframework.data.repository.query.Param;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
 
-    Optional<SharedTeam> findByRentalCode(String rentalCode);
+    Optional<SharedTeam> findByShareCode(String shareCode);
 
-    Page<SharedTeam> findByIsPublicTrue(Pageable pageable);
+    boolean existsByShareCode(String shareCode);
 
-    Page<SharedTeam> findByIsPublicTrueAndExpiredFalse(Pageable pageable);
+    List<SharedTeam> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
-    boolean existsByRentalCode(String rentalCode);
+    Page<SharedTeam> findByIsPublicTrueAndExpiredFalseAndOwnerIsNotNull(Pageable pageable);
 
     long countByIsPublicTrue();
     long countByReportCountGreaterThan(int threshold);
@@ -30,12 +31,12 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
     long sumViewCount();
 
     @Query(value = "SELECT * FROM shared_team t WHERE " +
-           "(CAST(:search AS text) IS NULL OR LOWER(t.rental_code) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')) " +
+           "(CAST(:search AS text) IS NULL OR LOWER(t.share_code) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')) " +
            "OR LOWER(t.title) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))) " +
            "AND (CAST(:filter AS text) = 'all' OR (CAST(:filter AS text) = 'reported' AND t.report_count > 0) " +
            "OR (CAST(:filter AS text) = 'expired' AND t.expired = true))",
            countQuery = "SELECT COUNT(*) FROM shared_team t WHERE " +
-           "(CAST(:search AS text) IS NULL OR LOWER(t.rental_code) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')) " +
+           "(CAST(:search AS text) IS NULL OR LOWER(t.share_code) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%')) " +
            "OR LOWER(t.title) LIKE LOWER(CONCAT('%', CAST(:search AS text), '%'))) " +
            "AND (CAST(:filter AS text) = 'all' OR (CAST(:filter AS text) = 'reported' AND t.report_count > 0) " +
            "OR (CAST(:filter AS text) = 'expired' AND t.expired = true))",
@@ -45,10 +46,10 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
                                      Pageable pageable);
 
     @Modifying
-    @Query("UPDATE SharedTeam t SET t.viewCount = t.viewCount + 1 WHERE t.rentalCode = :rentalCode")
-    void incrementViewCount(String rentalCode);
+    @Query("UPDATE SharedTeam t SET t.viewCount = t.viewCount + 1 WHERE t.shareCode = :shareCode")
+    void incrementViewCount(@Param("shareCode") String shareCode);
 
     @Modifying
-    @Query("UPDATE SharedTeam t SET t.reportCount = t.reportCount + 1 WHERE t.rentalCode = :rentalCode")
-    void incrementReportCount(String rentalCode);
+    @Query("UPDATE SharedTeam t SET t.reportCount = t.reportCount + 1 WHERE t.shareCode = :shareCode")
+    void incrementReportCount(@Param("shareCode") String shareCode);
 }

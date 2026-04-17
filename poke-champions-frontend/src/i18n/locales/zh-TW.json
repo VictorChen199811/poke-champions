@@ -7,6 +7,8 @@
     "teamBuilder": "組隊",
     "teams": "隊伍探索",
     "tournaments": "賽事列表",
+    "tournamentMenu": "賽事",
+    "vgcMeta": "環境統計",
     "teamMenu": "隊伍",
     "toolsMenu": "屬性與工具",
     "speedTiers": "速度線",
@@ -14,7 +16,28 @@
     "damageCalc": "傷害計算",
     "themeSystem": "跟隨系統",
     "themeLight": "淺色模式",
-    "themeDark": "深色模式"
+    "themeDark": "深色模式",
+    "myTeams": "我的隊伍"
+  },
+  "auth": {
+    "login": "登入",
+    "logout": "登出",
+    "loginWithGoogle": "Google 帳號登入"
+  },
+  "myTeams": {
+    "title": "我的隊伍",
+    "subtitle": "管理你分享過的所有隊伍",
+    "createNew": "建立新隊伍",
+    "createFirst": "建立第一支隊伍",
+    "empty": "你還沒有分享過任何隊伍",
+    "loadError": "載入失敗，請稍後再試",
+    "view": "查看",
+    "delete": "刪除",
+    "singles": "單打",
+    "doubles": "雙打",
+    "deleteConfirmTitle": "確定要刪除？",
+    "deleteConfirmMsg": "將永久刪除「{title}」，此操作無法復原。",
+    "confirmDelete": "確定刪除"
   },
   "common": {
     "loading": "載入中",
@@ -28,7 +51,8 @@
     "clear": "清除",
     "resultCount": "{count} 筆",
     "allTypes": "全部屬性",
-    "allCategories": "全部分類"
+    "allCategories": "全部分類",
+    "cancel": "取消"
   },
   "footer": {
     "subtitle": "寶可夢冠軍賽資料查詢工具",
@@ -41,6 +65,44 @@
     "panelHint": "最新版本列於最上方。點開此面板後，小紅點會視為已讀。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.6.0",
+        "headline": "Google 帳號登入、隊伍編輯與特性選取率",
+        "date": "2026-04-16",
+        "items": [
+          "新增 Google 帳號登入，取代原有的租借代碼 + PIN 機制",
+          "新增「我的隊伍」頁面，登入後可管理所有已分享的隊伍",
+          "分享隊伍詳情頁新增編輯功能，點擊寶可夢卡片即可開啟編輯視窗",
+          "環境統計新增「特性選取率」，點擊寶可夢可查看各特性的使用比例",
+          "修正隊伍詳情頁第三欄溢出及日文能力值標籤換行問題"
+        ]
+      },
+      {
+        "version": "v1.5.0",
+        "headline": "VGC 環境統計整併與行動體驗優化",
+        "date": "2026-04-16",
+        "items": [
+          "賽事導覽重整：將「環境統計」與「賽事列表」改為主導航直接入口",
+          "將原本招式頁核心能力整併至「環境統計 > 招式選取」（招式說明、可學習寶可夢、威力/命中/PP 顯示與排序）",
+          "招式可學習者列表改為預設顯示前 5 筆，支援展開更多/收合",
+          "招式分類徽章提升可讀性，並優化子頁籤按鈕等寬伸縮與置中排版",
+          "賽場詳情 modal 新增區塊收折功能，改善手機長內容捲動體驗",
+          "更新賽場詳情連結文案為「寶可夢詳細資訊」，避免與賽場統計語意混淆",
+          "賽事詳細頁排名固定顯示前 16 名，並持續排除進化石與 Mega 石道具噪音"
+        ]
+      },
+      {
+        "version": "v1.4.1",
+        "headline": "匯出圖片修復與招式優化",
+        "date": "2026-04-15",
+        "items": [
+          "修復手機端匯出隊伍圖片過長、畫質壓縮的問題（強制以 1280px 桌面版排版輸出）",
+          "匯出圖片時改用 PokeAPI 標準圖示，解決原始圖片 CORS 限制導致無法輸出的問題",
+          "匯出時自動排除「隊伍分析」區段，讓圖片更精簡",
+          "匯出過程新增全螢幕載入遮罩，避免版面跳動",
+          "修復招式選擇器只顯示前 50 個招式的問題，現已顯示全部可學招式"
+        ]
+      },
       {
         "version": "v1.4.0",
         "headline": "賽事頁面與隊伍分析",
@@ -121,7 +183,7 @@
     "slotEmpty": "位置 {n}",
     "resultTitle": "速度比較結果",
     "sortBy": "排序依據",
-    "sortExtreme": "急速",
+    "sortExtreme": "極速",
     "sortMax": "滿速",
     "sortNoEv": "無努力",
     "sortBase": "種族速度",
@@ -130,7 +192,7 @@
     "colBase": "種族速度",
     "colNoEv": "無努力",
     "colMax": "滿速",
-    "colExtreme": "急速",
+    "colExtreme": "極速",
     "colBar": "相對極速",
     "sideAlly": "我方",
     "sideFoe": "對手",
@@ -154,6 +216,7 @@
     "atkAbilityTitle": "特性",
     "atkAbilityHugePower": "大力士 / 瑜伽之力 ×2物攻",
     "atkAbilityAdaptability": "適應力 STAB→×2",
+    "atkAbilityTechnician": "技術高手 ≤60威力 ×1.5",
     "atkAbilityToughClaws": "硬爪 ×1.3",
     "atkAbilitySheerForce": "強行 ×1.3",
     "atkAbilityAte": "~ate 系（精靈皮膚等）×1.2",
@@ -306,6 +369,10 @@
       "teamBuilder": {
         "title": "隊伍組建",
         "desc": "自由選擇寶可夢與招式，打造你的冠軍賽最強隊伍"
+      },
+      "vgcMeta": {
+        "title": "環境統計",
+        "desc": "依據近期賽事資料統計寶可夢出場率、熱門招式、道具與隊友組合"
       }
     }
   },
@@ -584,6 +651,14 @@
       "title": "隊伍詳情 — Poké Champions",
       "description": "查看分享隊伍的詳細成員配置與能力值。"
     },
+    "myTeams": {
+      "title": "我的隊伍 — Poké Champions",
+      "description": "管理與編輯你分享過的寶可夢隊伍。"
+    },
+    "vgcMeta": {
+      "title": "環境統計 — Poké Champions",
+      "description": "查看近期 VGC 賽事中寶可夢出場率、熱門招式、道具與隊友統計。"
+    },
     "tournamentList": {
       "title": "VGC 賽事列表 — Poké Champions",
       "description": "瀏覽已同步的 VGC 賽事，並查看各賽事排名。"
@@ -599,7 +674,7 @@
     "formulaTitle": "計算方式",
     "formulaNoEv": "無努力速度 = 種族值 + 20",
     "formulaMax": "滿速 = 種族值 + 52",
-    "formulaExtreme": "急速 = floor(滿速 × 1.1)（性格 +速度，無條件捨去）",
+    "formulaExtreme": "極速 = floor(滿速 × 1.1)（性格 +速度，無條件捨去）",
     "formulaNote": "與常見對戰計算表一致：滿速假設 252 速度努力、31 速度個體、中性性格；急速為 +速度性格。",
     "abilitySectionTitle": "天氣／場地／輕裝等速度翻倍（×2）",
     "abilitySectionDesc": "下列為常見「悠遊自如／葉綠素／撥沙／撥雪」等效果之代表寶可夢，並含鬃岩狼人（白晝·撥沙）、摔角鷹人與大狃拉等具「輕裝」者（失去持有道具後速度翻倍；×2 欄數值供與天氣類對照）。「滿速×2」= 2×(種族值+52)；「急速×2」= floor(滿速×2×1.1)。若某列不適用速度×2（僅作單線極速對照），滿速×2／急速×2 以「—」表示。表格列依極速排序：有×2 者以「急速×2」由高到低，無×2 者以「急速」比較。若名冊中無該形態則不顯示。",
@@ -607,12 +682,12 @@
     "colBase": "種族速度",
     "colNoEv": "無努力",
     "colMax": "滿速",
-    "colExtreme": "急速",
+    "colExtreme": "極速",
     "colMaxDouble": "滿速×2",
-    "colExtremeDouble": "急速×2",
+    "colExtremeDouble": "極速×2",
     "shortNoEv": "無努力",
     "shortMax": "滿速",
-    "shortExtreme": "急速",
+    "shortExtreme": "極速",
     "tiers": {
       "t120": "極快（種族速度 ≥ 120）",
       "t110_119": "高速（種族速度 110–119）",
@@ -656,7 +731,11 @@
       "deleteConfirmTitle": "確定要刪除隊伍？",
       "deleteConfirmMsg": "此操作無法復原，隊伍將被永久移除。",
       "deleteBtn": "確定刪除",
-      "battleFormatShort": "模式"
+      "battleFormatShort": "模式",
+      "notOwner": "你不是此隊伍的擁有者",
+      "editMember": "編輯寶可夢",
+      "rentalCodeLabel": "遊戲租借碼（選填）",
+      "rentalCodePlaceholder": "輸入遊戲內的租借碼"
     },
     "shareModal": {
       "title": "分享隊伍",
@@ -672,20 +751,47 @@
       "battleFormatDoubles": "雙打",
       "battleFormatHint": "標註此隊伍主要用於單打或雙打對戰，方便其他玩家瀏覽。",
       "submit": "分享",
-      "duplicateError": "此隊伍 ID 已被使用",
       "genericError": "發生錯誤，請稍後再試",
       "successTitle": "分享成功！",
       "viewTeam": "查看隊伍",
-      "noTeamWarning": "隊伍中沒有寶可夢，請先到組隊頁面加入成員"
-    },
-    "pinModal": {
-      "title": "輸入 PIN 碼",
-      "description": "請輸入此隊伍的 PIN 碼以進行編輯",
-      "placeholder": "PIN 碼",
-      "confirm": "驗證",
-      "invalidPin": "PIN 碼錯誤",
-      "verifyError": "驗證失敗，請稍後再試"
+      "noTeamWarning": "隊伍中沒有寶可夢，請先到組隊頁面加入成員",
+      "loginRequired": "請先登入 Google 帳號才能分享隊伍",
+      "rentalCodeOptional": "遊戲租借碼（選填）",
+      "rentalCodePlaceholder": "輸入遊戲內的租借碼"
     }
+  },
+  "vgcMetaPage": {
+    "title": "環境統計",
+    "subtitle": "依據近期 Limitless 公開賽事聚合的寶可夢出場率統計。",
+    "formatLabel": "賽制",
+    "summary": "賽制 {format} · 統計期間至 {end} · 隊伍樣本 {n}",
+    "lowSample": "樣本數較少，僅供參考",
+    "noData": "尚無聚合資料，請先於後端執行同步。",
+    "searchPlaceholder": "搜尋寶可夢…",
+    "usageTitle": "寶可夢出場率",
+    "usageRate": "{pct}%",
+    "teamsCount": "{n} 組隊伍",
+    "detailTitle": "{name} 的賽場詳情",
+    "abilitiesTitle": "特性選取",
+    "colAbility": "特性",
+    "colAbilityRate": "選取率",
+    "movesTitle": "招式選取",
+    "itemsTitle": "道具分布",
+    "teammatesTitle": "常見隊友",
+    "globalItemsTitle": "全局道具使用率",
+    "colMove": "招式",
+    "colPresence": "選取率",
+    "colItem": "道具",
+    "colItemRate": "占比",
+    "colTeammate": "隊友",
+    "colTeammateRate": "同隊率",
+    "itemNone": "無道具",
+    "pokemonDetailLink": "寶可夢詳細資訊",
+    "clickHint": "點擊寶可夢查看招式、道具與隊友詳情",
+    "loadError": "載入環境統計失敗",
+    "allTypes": "全部",
+    "showMoreLearners": "展開更多（+{n}）",
+    "showLessLearners": "收合可學習者"
   },
   "tournaments": {
     "list": {
