@@ -1,0 +1,131 @@
+---
+description: Spring Boot 後端開發慣例：Controller、Service、Entity、資料同步
+globs: poke-champions-backend/**/*.java
+alwaysApply: false
+---
+
+# 後端開發慣例
+
+## 套件結構
+
+```
+com.pokechampions.backend/
+├── controller/   # REST API（薄層，只做參數驗證與呼叫 service）
+├── service/      # 業務邏輯、資料同步、Jsoup 爬蟲、Gemini 翻譯
+├── entity/       # JPA 實體（對應 PostgreSQL 資料表）
+├── repository/   # Spring Data JPA 介面
+├── config/       # CORS、API Key Filter、OpenAPI/Swagger 設定
+└── util/         # 共用工具類別
+```
+
+## Controller 規範
+
+- Controller 只負責接收請求、驗證參數、呼叫 service、回傳結果
+- 業務邏輯不放在 controller
+
+```java
+// ✅ 正確
+@PostMapping("/sync-moves")
+public ResponseEntity<String> syncMoves() {
+    String result = rosterSyncService.syncMoves();
+    return ResponseEntity.ok(result);
+}
+
+// ❌ 錯誤：業務邏輯寫在 controller
+@PostMapping("/sync-moves")
+public ResponseEntity<String> syncMoves() {
+    // 直接在這裡爬資料...
+}
+```
+
+## 現有 Controller
+
+| Controller | 路徑前綴 | 說明 |
+|-----------|---------|------|
+| `RosterSyncController` | `/api/roster` | 資料同步（爬蟲、翻譯） |
+| `AdminController` | `/api/admin` | 管理功能 |
+| `TeamShareController` | `/api/teams` | 隊伍分享 |
+| `VgcMetaController` | `/api/vgc-meta` | VGC 環境統計 |
+
+## 資料同步流程
+
+資料同步執行順序（首次建置）：
+1. `POST /api/roster/full-sync` — 爬取官方名冊並同步種族值
+2. `POST /api/roster/sync-types` — 屬性相剋表
+3. `POST /api/roster/sync-moves` — 招式資料
+4. `POST /api/roster/sync-pokemon-moves` — 寶可夢可學招式
+5. `POST /api/roster/sync-items` — 持有物
+6. `POST /api/roster/sync-item-chinese-names` — 道具繁中名稱（來源：PokeAPI）
+7. `POST /api/roster/sync-abilities` — 寶可夢特性（`?forceRefresh=true` 可全量重抓）
+8. `POST /api/roster/sync-ability-details` — 特性中文名與描述
+
+## 部署設定
+
+- 本機：`application.properties`
+- GCP：`application-gcp.properties`（`SPRING_PROFILES_ACTIVE=gcp`）
+- GCP 使用 Cloud SQL Unix socket 連線（`GCP_SQL_INSTANCE_CONNECTION_NAME`）
+
+## API 安全性
+
+- 若設定 `APP_API_KEY` 環境變數，所有 `/api/**` 請求需帶 `X-Api-Key` header
+- CORS 允許來源：`APP_CORS_EXTRA_ORIGINS`（逗號分隔）可新增額外來源
+
+## 資料同步來源
+
+| 來源 | 用途 |
+|------|------|
+| **Pokémon Champions 官方名冊**（`web-view.app.pokemonchampions.jp`） | 爬取賽季可用寶可夢列表，解析內嵌 JS 陣列，對照繁中/英文頁取得 `formId` |
+| **Pokémon Home 新聞頁** | 賽制說明、UTC 賽季區間、Mega 名單 |
+| **Game8** | 招式主列表（約 490 招：名稱/屬性/分類/威力/PP/說明）；詳情頁補充 Accuracy 及可學習寶可夢清單；同步需加**請求間隔**（約 1.5s）避免封鎖 |
+| **PokeAPI** | 種族值、屬性槽、屬性相剋、招式／道具／特性多語名稱（`zh-hant`、`ja`）、寶可夢日文名（`/pokemon-species/{id}`）|
+| **Limitless Play API**（`play.limitlesstcg.com/api`） | VGC 賽事清單、成績排行（standings）、參賽者完整隊伍配置；由 `LimitlessClient`（Spring `RestClient`）呼叫 |
+| **Google Gemini API** | 招式英文描述 → 繁中 `chineseDescription`（批次 JSON 翻譯，系統提示要求台灣術語）|
+
+## JPA Entity 清單
+
+| Entity | 資料表 | 說明 |
+|--------|--------|------|
+| `Pokemon` | `pokemon` | 寶可夢主資料（種族值、屬性、formId 等） |
+| `PokemonType` | `pokemon_type` | 寶可夢屬性（槽位） |
+| `PokemonTypeSlot` | `pokemon_type_slot` | 屬性槽對應 |
+| `TypeEffectiveness` | `type_effectiveness` | 18×18 屬性相剋倍率 |
+| `Move` | `move` | 招式（威力、命中、PP、中文說明） |
+| `PokemonMove` | `pokemon_move` | 寶可夢可學招式關聯 |
+| `Ability` | `ability` | 特性（中文名、描述） |
+| `PokemonAbility` | `pokemon_ability` | 寶可夢特性關聯 |
+| `HeldItem` | `held_item` | 持有物（中文名） |
+| `Season` | `season` | 賽季資訊 |
+| `SeasonPokemon` | `season_pokemon` | 賽季可用寶可夢名冊 |
+| `SharedTeam` | `shared_team` | 分享隊伍（rentalCode、pinHash、teamSnapshot JSONB） |
+| `LimitlessTournament` | `limitless_tournament` | Limitless 賽事主檔 |
+| `LimitlessStanding` | `limitless_standing` | 成績排行與隊伍資料 |
+| `VgcMetaSnapshot` | `vgc_meta_snapshot` | VGC 環境統計快照 |
+| `VgcMetaSpeciesBring` | `vgc_meta_species_bring` | 各寶可夢使用率 |
+| `VgcMetaSpeciesMove` | `vgc_meta_species_move` | 各寶可夢招式使用率 |
+| `VgcMetaSpeciesItem` | `vgc_meta_species_item` | 各寶可夢道具使用率 |
+| `VgcMetaSpeciesTeammate` | `vgc_meta_species_teammate` | 各寶可夢隊友使用率 |
+| `VgcMetaGlobalItem` | `vgc_meta_global_item` | 全局道具統計 |
+
+## Gemini 翻譯細節
+
+- API：`generativelanguage.googleapis.com/v1beta/models/{model}:generateContent`
+- `responseMimeType: application/json`
+- 環境變數：`GEMINI_API_KEY`；Spring 設定鍵：`gemini.*`
+- 模型：預設 `gemini-2.5-flash`（`gemini-2.0-flash` 在新帳號可能回傳 404）
+- 遇到 **429 Rate Limit** 時：解析 `retryDelay`，自動等待後最多重試 3 次
+- 翻譯後結果存入 DB，之後以 `forceRefresh=false` 跳過已翻譯項目
+
+## 已知問題與解法
+
+| 問題 | 解法 |
+|------|------|
+| Cloud Run 映像格式錯誤 | `docker build` 必加 `--platform linux/amd64`（Apple Silicon） |
+| Container 啟動後未監聽 PORT | `server.port=${PORT:8080}`、`server.address=0.0.0.0`；執行階段映像改 `eclipse-temurin:21-jre`（避免 Alpine/musl 與 Cloud SQL JDBC 相容問題）|
+| Hibernate 無法辨識方言 | `spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect` |
+| OOM 導致容器無法啟動 | Cloud Run 記憶體至少設 **512 MiB** |
+| Gemini 429 | 自動重試邏輯（解析 retryDelay + 緩衝，最多 3 次）|
+
+## Swagger UI
+
+- 本機開發：http://localhost:8080/swagger-ui
+- 新增 API 請補上 springdoc-openapi 的 `@Operation` 及 `@Tag` 注解（中文描述）

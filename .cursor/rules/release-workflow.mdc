@@ -1,0 +1,76 @@
+---
+description: 發布流程：GCP 部署步驟、Firebase 前端部署、更新紀錄（Changelog）撰寫方式
+globs: "**/Dockerfile,**/firebase.json,**/DEPLOY-GCP.md,poke-champions-frontend/.env*"
+alwaysApply: false
+---
+
+# 發布工作流程
+
+## 後端部署（Cloud Run）
+
+Cloud Run 服務環境變數（在 GCP 控制台設定）：
+
+| 變數 | 值 |
+|------|----|
+| `SPRING_PROFILES_ACTIVE` | `gcp` |
+| `GCP_SQL_INSTANCE_CONNECTION_NAME` | `PROJECT:REGION:INSTANCE` |
+| `GCP_SQL_DATABASE` | `poke-champions-db` |
+| `GCP_SQL_USER` | Cloud SQL 使用者 |
+| `GCP_SQL_PASSWORD` | 建議用 Secret Manager |
+| `APP_CORS_EXTRA_ORIGINS` | 自訂網域（逗號分隔） |
+
+```bash
+export PROJECT_ID=你的GCP專案ID
+export REGION=asia-east1
+
+# Apple Silicon 需加 --platform linux/amd64，否則 Cloud Run 無法執行
+# QEMU 模擬跨平台建置速度較慢，屬正常現象
+cd poke-champions-backend
+docker build --platform linux/amd64 \
+  -t "${REGION}-docker.pkg.dev/${PROJECT_ID}/poke-repo/poke-api:latest" .
+docker push "${REGION}-docker.pkg.dev/${PROJECT_ID}/poke-repo/poke-api:latest"
+```
+
+### 部署常見問題排查
+
+| 症狀 | 原因 | 解法 |
+|------|------|------|
+| `manifest must support amd64/linux` | Apple Silicon 預設建 arm64 | 加 `--platform linux/amd64` |
+| Container 啟動後無法監聽 PORT | server.port 或 address 設定錯誤 | 確認 `server.port=${PORT:8080}`、`server.address=0.0.0.0` |
+| BeanCreationException（EntityManagerFactory） | Cloud SQL 連線失敗 | 確認 `GCP_SQL_INSTANCE_CONNECTION_NAME` 格式正確、服務帳號有 `roles/cloudsql.client` |
+| OOM 後容器立刻結束 | 記憶體不足 | Cloud Run 設定至少 **512 MiB** |
+| Hibernate 方言錯誤 | 未指定 PostgreSQL 方言 | `spring.jpa.database-platform=org.hibernate.dialect.PostgreSQLDialect` |
+| Alpine/musl + Cloud SQL JDBC 問題 | 基礎映像問題 | Dockerfile 改用 `eclipse-temurin:21-jre`（Debian 系）|
+
+## 前端部署（Firebase Hosting）
+
+```bash
+cd poke-champions-frontend
+cp .env.production.example .env.production
+# 填入 VITE_API_BASE_URL=https://你的Cloud-Run-URL
+npm run build
+firebase deploy --only hosting
+```
+
+## 更新紀錄（Changelog）製作
+
+`ChangelogBell.vue` 從 i18n 的 `changelog.versions` 陣列讀取。陣列**第一筆**永遠是最新版本（顯示小紅點）。
+
+### 步驟：在三個語系檔的 `changelog.versions` **最前面**新增一筆
+
+```json
+{
+  "version": "v1.6.0",
+  "headline": "功能標題（一句話摘要）",
+  "date": "2026-04-16",
+  "items": ["具體變更項目一", "具體變更項目二"]
+}
+```
+
+| 類型 | 版本號 |
+|------|--------|
+| 新功能 | minor +1（如 v1.5.0 → v1.6.0） |
+| 修復/小改 | patch +1（如 v1.5.0 → v1.5.1） |
+
+- `version` 不可重複（同時作為 localStorage 已讀識別碼）
+- 三個語系的 `version` 與 `date` 必須完全相同

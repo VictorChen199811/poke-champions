@@ -63,6 +63,7 @@ export function rankMultiplier(rank) {
 export const ATK_ABILITIES = [
   { id: 'hugePower',    mult: 2,    physical: true,  label: 'atkAbilityHugePower' },
   { id: 'adaptability', stab: 2,                     label: 'atkAbilityAdaptability' },
+  { id: 'technician',   mult: 1.5, maxPower: 60,     label: 'atkAbilityTechnician' },
   { id: 'toughClaws',   mult: 1.3,                   label: 'atkAbilityToughClaws' },
   { id: 'sheerForce',   mult: 1.3,                   label: 'atkAbilitySheerForce' },
   { id: 'ateAbility',   mult: 1.2,                   label: 'atkAbilityAte' },
@@ -181,6 +182,7 @@ export function computeModifiers({
   moveType = '',
   typeMult = 1,
   isStab = false,
+  movePower = 0,
 }) {
   let mod = 1
   let stabOverride = null
@@ -200,6 +202,8 @@ export function computeModifiers({
         stabOverride = def.stab
       } else if (def.physical && !isPhysical) {
         /* Huge Power physical only */
+      } else if (def.maxPower && movePower > def.maxPower) {
+        /* Technician: only ≤ maxPower */
       } else {
         mod *= def.mult
       }

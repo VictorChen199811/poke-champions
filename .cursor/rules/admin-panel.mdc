@@ -1,0 +1,35 @@
+---
+description: 管理後台規則：登入驗證、功能範圍、API 存取方式
+globs: poke-champions-frontend/src/views/admin/**/*.vue
+alwaysApply: false
+---
+
+# 管理後台
+
+## 功能範圍
+
+管理後台為**密碼保護**的內部工具，一般使用者不可見。
+
+| 頁面 | 路由 | 功能 |
+|------|------|------|
+| `AdminLogin.vue` | `/admin` | 管理員登入（帳號 + 密碼） |
+| `AdminDashboard.vue` | `/admin/dashboard` | 後台首頁 |
+| `AdminTeams.vue` | `/admin/teams` | 管理被回報失效的分享隊伍 |
+
+## 登入驗證
+
+- 登入方式：**帳號 + 密碼**，登入成功後取得 token
+- Token 存於 `localStorage`，後續 API 呼叫透過 `src/api/adminApi.js` 自動帶入
+- 對應後端：`AdminController`，需驗證 `X-Api-Key` header 或 Bearer token
+
+## 隊伍管理邏輯
+
+- 使用者可在 `TeamDetailPage.vue` 對任何分享隊伍按「回報失效」
+- 後台 `AdminTeams.vue` 可查看所有被回報的隊伍並進行標記或刪除
+- 對應後端：`AdminController`（`/api/admin`）
+
+## 注意事項
+
+- 管理後台路由不加 `/:locale` 前綴（不需要多語系）
+- 管理功能不對外公開，不需要加入 Sitemap 或 SEO 設定
+- 資料同步操作（`rosterAdmin.js`）也透過此後台執行

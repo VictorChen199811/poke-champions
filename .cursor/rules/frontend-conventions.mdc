@@ -1,0 +1,169 @@
+---
+description: Vue 3 前端開發慣例：元件結構、i18n、API 呼叫、Composables
+globs: poke-champions-frontend/**/*.{vue,js}
+alwaysApply: false
+---
+
+# 前端開發慣例
+
+## Vue 元件規範
+
+- 使用 **Vue 3 Composition API**（`<script setup>` 語法）
+- 頁面元件放 `src/views/`，共用 UI 元件放 `src/components/`
+- 可重用邏輯抽成 `src/composables/` 的 composable（命名以 `use` 開頭）
+
+```vue
+<!-- ✅ 正確：使用 <script setup> -->
+<script setup>
+import { ref, computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+
+const { t } = useI18n()
+const count = ref(0)
+</script>
+```
+
+## i18n 多語系
+
+- **所有顯示文字必須走 i18n**，三個語系檔都要同步更新：
+  - `src/i18n/locales/zh-TW.json`（繁體中文，主語系）
+  - `src/i18n/locales/en.json`（英文）
+  - `src/i18n/locales/ja.json`（日文）
+- 不可在 template 或 script 中硬編碼中文或英文字串
+
+```vue
+<!-- ✅ 正確 -->
+<span>{{ t('common.loading') }}</span>
+
+<!-- ❌ 錯誤 -->
+<span>載入中</span>
+```
+
+## API 呼叫
+
+- 所有 API 呼叫透過 `src/api/` 中的封裝模組，不直接使用 axios
+- 各模組對應：
+  - `pokemonRoster.js` — 寶可夢圖鑑
+  - `moveRoster.js` — 招式
+  - `typeRoster.js` — 屬性
+  - `itemRoster.js` — 道具
+  - `abilityRoster.js` — 特性
+  - `vgcMeta.js` — VGC 環境統計
+  - `teamShareApi.js` — 隊伍分享（`/api/teams`，獨立 axios client）
+  - `seasonRoster.js` — 賽季名冊
+  - `adminApi.js` — 管理後台（需帶 Bearer token）
+  - `rosterAdmin.js` — 管理員資料同步操作
+
+```js
+// ✅ 正確
+import { fetchPokemonList } from '@/api/pokemonRoster'
+
+// ❌ 錯誤：直接使用 axios
+import axios from 'axios'
+axios.get('/api/pokemon')
+```
+
+## 隊伍狀態管理
+
+- 隊伍資料使用 `src/composables/useTeamStore.js` 管理
+- 資料存於瀏覽器 **localStorage**，無需後端登入
+
+## Composables 清單
+
+| 檔案 | 用途 |
+|------|------|
+| `useTeamStore.js` | 隊伍狀態管理（成員、EV、招式、持有物、性格） |
+| `useTeamPin.js` | 隊伍 PIN 碼驗證（存入 localStorage `pin_{rentalCode}`） |
+| `useTheme.js` | 深色／淺色／跟隨系統主題切換 |
+| `useLocalePath.js` | 多語系路由路徑生成 |
+| `useVgcMetaCached.js` | VGC 環境統計資料快取（避免重複呼叫 API） |
+
+## 路由規則
+
+- 路由定義集中在 `src/router/index.js`，新增路由需設定 `meta.titleKey`（對應 i18n key）
+- 所有**公開**路由皆有 `/:locale` 前綴（`zh-TW`、`en`、`ja`），語系切換透過 `useLocalePath.js`
+- **管理後台**（`/admin/**`）不加 locale 前綴，不加入 Sitemap
+
+## 新增公開路由的完整清單
+
+新增公開頁面時，**必須同步完成以下四件事**：
+
+**① `src/router/index.js`** — 加入路由定義 + `meta.titleKey`
+
+**② 三個 i18n 檔** — `zh-TW.json` / `en.json` / `ja.json` 補對應文字 key
+
+**③ `public/sitemap.xml`** — 新增 **3 筆**（每個語系一筆），網域：`https://victorpoke-champions.com`
+
+```xml
+<url>
+  <loc>https://victorpoke-champions.com/zh-TW/new-feature</loc>
+  <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/new-feature"/>
+  <xhtml:link rel="alternate" hreflang="en"    href="https://victorpoke-champions.com/en/new-feature"/>
+  <xhtml:link rel="alternate" hreflang="ja"    href="https://victorpoke-champions.com/ja/new-feature"/>
+  <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/new-feature"/>
+  <changefreq>weekly</changefreq>
+  <priority>0.8</priority>
+</url>
+<!-- 再複製兩份，loc 分別改為 /en/... 和 /ja/... -->
+```
+
+priority 參考：首頁 `1.0`、核心功能 `0.8–0.9`、工具頁 `0.7–0.75`、隊伍探索 `0.72`、關於/隱私 `0.2–0.3`
+
+**④ Google Search Console** — 部署後重新提交 `sitemap.xml`
+
+**不加入 Sitemap**：`/admin/**`、動態頁（`/team/:id`）
+
+## 設計系統
+
+- **主題**：深色主題為主，支援淺色；透過 `src/composables/useTheme.js` 切換（深色／淺色／跟隨系統）
+- **設計風格**：玻璃擬態（glassmorphism），使用 CSS 變數
+- **字型**：`Inter`（英數）+ `Noto Sans TC`（中文）
+- **圖示**：Material Symbols Rounded（`<span class="material-symbols-rounded">icon_name</span>`）
+- 樣式直接寫在 `<style scoped>` 中，避免全域汙染
+
+### 常用 CSS 變數
+
+```css
+--bg-primary      /* 主背景 */
+--bg-card         /* 卡片背景 */
+--bg-glass        /* 玻璃擬態背景 */
+--text-primary    /* 主要文字 */
+--text-secondary  /* 次要文字 */
+--text-muted      /* 弱化文字 */
+--accent          /* 主色調 */
+--accent-soft     /* 主色調淡化版 */
+--border          /* 邊框色 */
+--type-{屬性名}   /* 各寶可夢屬性對應色，如 --type-fire */
+```
+
+## 工具函式（`src/utils/`）
+
+| 檔案 | 用途 |
+|------|------|
+| `pokemonImage.js` | `getPokemonImageUrl()` — 寶可夢圖片 URL（建置時優先用 PokeAPI 官方圖，避免 CORS）|
+| `pokemonTypesDisplay.js` | `typeBadgeClasses()` — 屬性 badge CSS class |
+| `localizedName.js` | 依目前語系取得寶可夢／招式在地化名稱 |
+| `damageCalc.js` | 傷害計算公式（Lv.50 簡化版） |
+| `speedTiersCalc.js` | 速度線計算公式 |
+| `moveCatalog.js` | 招式靜態對照資料 |
+| `moveSort.js` | 招式排序邏輯 |
+| `pokemonSort.js` | 寶可夢排序邏輯 |
+| `abilityCatalog.js` | 特性靜態對照資料 |
+| `itemCatalog.js` | 道具靜態對照資料 |
+| `showdownTeamExport.js` | 匯出 Pokémon Showdown 格式隊伍文字 |
+| `limitlessSpeciesId.js` | Limitless 賽事寶可夢 species ID 對照表 |
+
+- `src/data/` — 靜態對照資料（屬性相剋矩陣等）
+
+## 圖片匯出注意事項（html2canvas）
+
+- 匯出隊伍圖片時，強制使用 **1280px 桌面版排版**輸出，避免手機版過長問題
+- 寶可夢圖片來源必須使用 **PokeAPI 官方圖**，避免其他來源的 CORS 限制導致無法輸出
+- 匯出過程需顯示全螢幕載入遮罩，避免版面跳動
+- 匯出時自動排除「隊伍分析」區段
+
+## 前端運算（純前端，不呼叫後端）
+
+- 速度線計算：`src/utils/speedTiersCalc.js`
+- 傷害計算：`src/utils/damageCalc.js`（或對應路徑）
+- 這些邏輯刻意做純前端，避免後端負擔

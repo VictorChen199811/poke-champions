@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "stop": [
+      {
+        "type": "prompt",
+        "prompt": "Review the agent session that just completed. Check if any of the following were implemented or changed:\n- New frontend pages, components, composables, or API modules (Vue/JS files)\n- New backend APIs, controllers, services, or entities (Java files)\n- New game logic or calculation rules\n- Changes to the data sync process or data sources\n- Changes to the deployment process or known issues resolved\n- Changes to the i18n structure or changelog system\n- Changes to admin features or auth flow\n- New routes added (requires sitemap.xml update)\n\nIf significant changes were made, identify which rule files need updating and update them:\n- `project-overview.mdc` — new pages, major features, project structure changes\n- `frontend-conventions.mdc` — new frontend patterns, composables, API modules, i18n changes, new routes\n- `backend-conventions.mdc` — new APIs, services, entities, data sync sources, known issues\n- `release-workflow.mdc` — deployment process changes, new deployment issues resolved\n- `game-logic.mdc` — game rule changes, calculation formula updates, new mechanics\n- `admin-panel.mdc` — changes to admin features, auth flow, or new admin pages\n\nKeep rule entries concise and actionable. If no significant changes were made (e.g. only bug fixes, style tweaks), do nothing.",
+        "timeout": 90
+      }
+    ]
+  }
+}

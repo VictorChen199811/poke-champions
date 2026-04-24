@@ -1,0 +1,90 @@
+---
+description: Poké Champions 遊戲業務邏輯：EV 規則、速度計算、傷害公式、隊伍分析
+alwaysApply: true
+---
+
+# 遊戲業務邏輯
+
+本遊戲為 **寶可夢冠軍賽（Pokémon Champions）**，規則與主線對戰有差異。
+
+## EV（能力點數）規則
+
+- 六項能力合計上限：**66 點**
+- 單項上限：**32 點**
+- 常數定義於 `useTeamStore.js`（`TOTAL_EV`、`MAX_PER`）
+
+## 速度計算（簡化版，用於速度線顯示）
+
+以種族速度值 `b` 為基準，前端 `speedTiersCalc.js` 使用以下簡化公式：
+
+```
+無努力速度   = b + 20
+滿速（+32）  = b + 52
+急速（+速格）= floor((b + 52) × 1.1)
+
+雙倍（天氣等）= (b + 52) × 2
+雙倍急速     = floor((b + 52) × 2 × 1.1)   ← 先×2 再算性格，與速度表一致
+```
+
+- 速度線分組依**種族速度區間**，不依計算後的急速值（避免分組錯誤）
+- 資料來源：`GET /api/pokemon`（`pokemonRosterApi.getPokemonList()`）
+
+> **注意**：修改速度公式時，需同步更新 `speedTiersCalc.js` 與 i18n 說明文字。
+
+## 傷害計算（純前端，Lv.50 MVP 規格）
+
+- 使用標準傷害公式：`floor((2L/5 + 2) × Power × Atk/Def / 50 + 2)`
+- 變化技（威力為 0）不適用
+- **目前不包含**：能力階級、急所、道具、特性、天候、場地、反射壁等變因
+- 邏輯位於 `damageCalc.js`（或對應工具函式）
+
+> **注意**：這是簡化版 MVP，日後擴充計算變因時需同步更新。
+
+## 隊伍分析規則
+
+### 防禦弱點分析（`TeamOverview.vue`）
+- 對 18 個屬性計算每隻寶可夢的防禦倍率
+- 若某屬性有 **≥2 隻成員同時為弱點**，觸發「弱點警告」高亮提示
+
+### 攻擊覆蓋分析
+- 分析整隊招式屬性對各類型的攻擊覆蓋率
+
+## 隊伍結構（useTeamStore.js）
+
+每位隊伍成員包含：
+```js
+{
+  pokemon,      // 寶可夢資料
+  statPoints,   // { hp, atk, def, spa, spd, spe } EV 分配
+  nature,       // 性格（影響能力±10%）
+  moves,        // 4 格招式陣列
+  heldItem,     // 持有物
+  ability,      // 特性
+}
+```
+
+## 隊伍分享系統（Google 帳號制）
+
+- 使用者透過 **Firebase Authentication**（Google 登入）認證
+- 後端以 **Firebase Admin SDK** 驗證 ID Token（`FirebaseTokenFilter`）
+- 使用者資料存於 `AppUser`（`firebaseUid` 為唯一鍵）
+- 前端登入後自動呼叫 `POST /api/user/sync` 同步使用者資料
+- 隊伍主鍵識別碼：`shareCode`（系統產生的 8 碼 Base62，唯一）
+- `rentalCode`（遊戲內租借碼）為選填欄位，非唯一
+- 擁有者關聯：`SharedTeam.owner` → `AppUser`（`@ManyToOne`）
+- 編輯/刪除權限：僅擁有者（比對 Firebase UID）
+- 前端路由：`/teams/:shareCode`、`/my-teams`（需登入）
+- 資料以 `teamSnapshot`（JSONB）儲存完整隊伍快照
+- API 路徑：`/api/teams`（獨立於 `/api/roster` 的 axios client）
+- 使用者 API：`/api/user`（sync、me）
+
+## 特性注意事項
+
+- 本遊戲**沒有隱藏特性與一般特性的區別**，所有特性皆可選擇
+- 後端同步特性資料：`POST /api/roster/sync-abilities`（`?forceRefresh=true` 全量覆寫）
+- 若寶可夢只顯示一般特性缺少其他特性，需執行 `forceRefresh=true`
+
+## 道具中文名稱
+
+- 道具繁中官方名稱來源：**PokeAPI**（`POST /api/roster/sync-item-chinese-names`）
+- Mega 石中文名稱：可由可 Mega 進化的寶可夢名稱反推對應中文名

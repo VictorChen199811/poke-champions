@@ -1,0 +1,105 @@
+---
+description: Poké Champions 專案總覽：技術棧、架構、部署方式
+alwaysApply: true
+---
+
+# Poké Champions 專案總覽
+
+寶可夢冠軍賽（Pokémon Champions）資料查詢與隊伍組建工具。線上版：https://poke-champions.web.app
+
+## 技術棧
+
+### 前端
+- **Vue 3** + **Vue Router 4** + **Vite 5**
+- **Axios**（API 呼叫，封裝在 `src/api/`）
+- **Firebase SDK**（Google 帳號登入，`src/firebase.js` + `src/composables/useAuth.js`）
+- **html2canvas**（隊伍圖片匯出）
+- **i18n**：支援 `zh-TW`、`en`、`ja` 三語，所有文字必須走 i18n key，不可硬編碼
+- 部署：**Firebase Hosting**
+
+### 後端
+- **Spring Boot 4** + **Java 21**
+- **Spring Data JPA** + **PostgreSQL**
+- **Firebase Admin SDK**（驗證前端 Firebase ID Token）
+- **Jsoup**（爬取官方冠軍賽名冊與 Game8 資料）
+- **Limitless Play API**（`play.limitlesstcg.com/api`）— VGC 賽事資料、成績排行
+- **Google Gemini API**（招式與道具描述繁中翻譯）
+- 部署：**Cloud Run**（後端）+ **Cloud SQL**（PostgreSQL）
+
+### 前端追蹤
+- **Google Analytics**（ID：`G-MN3EEBL4Y1`，設定於 `index.html`）
+- **Google AdSense**（設定於 `index.html`）
+- **Google Search Console**（含 hreflang 多語系 SEO 設定）
+
+## 專案結構
+
+```
+poke-champions/
+├── poke-champions-frontend/          # Vue 3 前端
+│   └── src/
+│       ├── views/                    # 頁面元件（各功能頁）
+│       ├── components/               # 共用 UI 元件
+│       ├── composables/              # 組合式函數（useTeamStore、useAuth、useTheme 等）
+│       ├── api/                      # API 封裝（axios）
+│       ├── utils/                    # 工具函數
+│       ├── constants/                # 常數定義
+│       ├── data/                     # 靜態對照資料
+│       └── router/                   # 路由定義
+└── poke-champions-backend/           # Spring Boot 後端
+    └── src/main/java/com/pokechampions/backend/
+        ├── controller/               # REST API 控制器
+        ├── service/                  # 業務邏輯與資料同步
+        ├── entity/                   # JPA 實體
+        ├── repository/               # Spring Data 介面
+        └── config/                   # CORS、API Key Filter、Firebase、OpenAPI
+```
+
+## 主要功能頁面
+
+| 頁面檔案 | 功能 |
+|---------|------|
+| `PokemonListPage.vue` | 寶可夢圖鑑列表（搜尋、屬性篩選） |
+| `PokemonDetailPage.vue` | 寶可夢詳情（種族值、EV、招式、屬性相性） |
+| `MovesPage.vue` | 招式查詢（屬性、分類篩選） |
+| `TypesPage.vue` | 18 屬性互動表格 |
+| `TeamBuilder.vue` | 6 格隊伍編輯器（選寶可夢、招式、EV、性格、道具） |
+| `TeamOverview.vue` | 整隊防禦弱點分析與攻擊覆蓋 |
+| `TeamListPage.vue` | 公開隊伍探索列表 |
+| `TeamDetailPage.vue` | 隊伍詳情（分享隊伍檢視、擁有者可 inline 編輯） |
+| `MyTeamsPage.vue` | 個人隊伍管理（需 Google 登入） |
+| `TournamentsPage.vue` | 賽事列表 |
+| `TournamentDetailPage.vue` | 賽事詳情（成績排行、完整隊伍配置） |
+| `VgcMetaPage.vue` | VGC 環境統計（Limitless 賽事資料） |
+| `SpeedTiersPage.vue` | 速度線查詢 |
+| `SpeedComparePage.vue` | 速度比較器（我方/敵方各 6 隻） |
+| `DamageCalcPage.vue` | 傷害計算機 |
+| `AboutPage.vue` | 製作者介紹 |
+| `PrivacyPage.vue` | 隱私政策 |
+| `admin/AdminLogin.vue` | 管理員登入（帳號密碼） |
+| `admin/AdminDashboard.vue` | 管理後台首頁 |
+| `admin/AdminTeams.vue` | 管理被回報失效的分享隊伍 |
+
+## 環境變數
+
+| 變數 | 說明 |
+|------|------|
+| `VITE_API_BASE_URL` | 後端 API 根網址（未設定則用 Vite dev proxy） |
+| `VITE_API_KEY` | 前端 API 金鑰 |
+| `VITE_FIREBASE_API_KEY` | Firebase Web API Key（選用，有內建預設值） |
+| `SPRING_DATASOURCE_PASSWORD` | PostgreSQL 密碼 |
+| `GEMINI_API_KEY` | Google Gemini API Key |
+| `FIREBASE_PROJECT_ID` | Firebase 專案 ID（後端，預設 `poke-champions`） |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Firebase Service Account JSON（後端，Cloud Run 可用 ADC 替代） |
+| `APP_API_KEY` | 後端 API 存取金鑰（選用） |
+
+## 本機開發
+
+```bash
+# 後端
+cd poke-champions-backend && mvn spring-boot:run
+# 後端啟動於 http://localhost:8080，Swagger UI 在 /swagger-ui
+
+# 前端
+cd poke-champions-frontend && npm run dev
+# 前端啟動於 http://localhost:5173
+```
