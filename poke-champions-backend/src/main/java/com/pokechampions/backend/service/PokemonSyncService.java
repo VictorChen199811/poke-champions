@@ -54,6 +54,7 @@ public class PokemonSyncService {
         return syncStats(result.allApiNames());
     }
 
+    @Transactional
     public SyncReport syncUnsyncedOnly() {
         List<Pokemon> unsynced = pokemonRepository.findByStatsSyncedFalse();
         log.info("找到 {} 隻尚未同步種族值的寶可夢", unsynced.size());
@@ -190,15 +191,18 @@ public class PokemonSyncService {
     @SuppressWarnings("unchecked")
     private void applyTypesFromApi(Pokemon pokemon, Map<String, Object> body) {
         List<Map<String, Object>> typesList = (List<Map<String, Object>>) body.get("types");
+        if (typesList == null || typesList.isEmpty()) return;
 
         List<PokemonTypeSlot> existingSlots = typeSlotRepository.findByPokemon(pokemon);
-        if (!existingSlots.isEmpty()) {
-            typeSlotRepository.deleteByPokemon(pokemon);
-            typeSlotRepository.flush();
+        Map<Integer, PokemonTypeSlot> existingBySlot = new java.util.HashMap<>();
+        for (PokemonTypeSlot slotRow : existingSlots) {
+            existingBySlot.put(slotRow.getSlot(), slotRow);
         }
+        java.util.Set<Integer> seenSlots = new java.util.HashSet<>();
 
         for (Map<String, Object> typeEntry : typesList) {
             int slot = ((Number) typeEntry.get("slot")).intValue();
+            seenSlots.add(slot);
             Map<String, Object> typeInfo = (Map<String, Object>) typeEntry.get("type");
             String typeName = (String) typeInfo.get("name");
 
@@ -208,8 +212,21 @@ public class PokemonSyncService {
                 continue;
             }
 
-            typeSlotRepository.save(new PokemonTypeSlot(pokemon, typeOpt.get(), slot));
+            PokemonType targetType = typeOpt.get();
+            PokemonTypeSlot existing = existingBySlot.get(slot);
+            if (existing != null) {
+                existing.setType(targetType);
+                typeSlotRepository.save(existing);
+            } else {
+                typeSlotRepository.save(new PokemonTypeSlot(pokemon, targetType, slot));
+            }
             log.debug("    {} slot {} = {}", pokemon.getApiName(), slot, typeName);
+        }
+
+        for (PokemonTypeSlot slotRow : existingSlots) {
+            if (!seenSlots.contains(slotRow.getSlot())) {
+                typeSlotRepository.delete(slotRow);
+            }
         }
     }
 

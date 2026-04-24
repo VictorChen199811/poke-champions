@@ -13,12 +13,12 @@ import { NATURE_DEFS } from '../constants/pokemonNatures'
 import {
   useTeamStore, ALL_TYPES, TYPE_ZH,
   STAT_KEYS, STAT_LABELS, STAT_COLORS, TOTAL_EV, MAX_PER, CATEGORY_LABELS,
-  getDefenseMultipliers, calcStat,
+  getAttackEffectiveness, getDefenseMultipliers, calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
-import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
+import { buildPokemonByLimitlessSlugMap, limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
-import { buildMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatalog'
+import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
 import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 
 const { t, locale } = useI18n()
@@ -26,16 +26,156 @@ const { localePath } = useLocalePath()
 const { teamMembers, clearSlot, pokemonDisplayName, refreshMemberData } = useTeamStore()
 
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
-const { fetchSnapshot: fetchVgcTeamMeta } = useVgcMetaCached()
+const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)
 const vgcTeamMetaLoading = ref(false)
 const vgcTeamMetaErr = ref('')
 let vgcTeamMetaReqId = 0
 let vgcTeamMetaDebounce = null
 
+const VGC_THREAT_POOL_LIMIT = 24
+const VGC_THREAT_MOVE_LIMIT = 4
+const vgcMatchupSnapshot = ref(null)
+const vgcMatchupRows = ref([])
+const vgcMatchupLoading = ref(false)
+const vgcMatchupErr = ref('')
+
 function formatVgcPct(r) {
   if (r == null || Number.isNaN(Number(r))) return '—'
   return `${(Number(r) * 100).toFixed(1)}%`
+}
+
+function normalizeMetaSpeciesId(raw) {
+  return String(raw || '').trim().toLowerCase()
+}
+
+function normalizeAlphaNumLower(raw) {
+  return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '')
+}
+
+function scoreStonePrefixToBase(prefix, base) {
+  if (!prefix || !base) return -1
+  if (prefix === base) return 10000 + base.length
+  if (base.startsWith(prefix)) return 5000 + prefix.length * 100 + (base.length - prefix.length)
+  if (prefix.startsWith(base)) return 2000 + base.length
+  if (
+    prefix.length === base.length &&
+    prefix.length >= 4 &&
+    prefix.slice(0, prefix.length - 1) === base.slice(0, base.length - 1)
+  ) {
+    return 1500 + base.length
+  }
+  return -1
+}
+
+function parseMegaStoneInfo(item) {
+  if (!item) return null
+  const candidates = [
+    item.name,
+    item.displayName,
+    item.chineseName,
+    item.japaneseName,
+  ]
+  for (const raw of candidates) {
+    const compact = normalizeAlphaNumLower(raw)
+    if (!compact) continue
+    const hit = compact.match(/^([a-z0-9]+?)ite([xy])?$/)
+    if (!hit) continue
+    return {
+      prefix: hit[1] || '',
+      variant: hit[2] || '',
+    }
+  }
+  return null
+}
+
+function resolveTypesFromPayload(payload) {
+  if (!payload) return []
+  const arr = Array.isArray(payload)
+    ? payload
+    : Array.isArray(payload.typesInfo)
+      ? payload.typesInfo
+      : Array.isArray(payload.types)
+        ? payload.types
+        : []
+  return arr
+    .map((x) => String(x?.type || x?.name || x || '').toLowerCase())
+    .filter(Boolean)
+}
+
+function buildThreatRowsFromSnapshot(snapshot, speciesIds = []) {
+  const bringRows = Array.isArray(snapshot?.speciesBring) ? snapshot.speciesBring : []
+  const moveRows = Array.isArray(snapshot?.speciesMoves) ? snapshot.speciesMoves : []
+  const itemRows = Array.isArray(snapshot?.speciesItems) ? snapshot.speciesItems : []
+  const abilityRows = Array.isArray(snapshot?.speciesAbilities) ? snapshot.speciesAbilities : []
+  const bringMap = new Map(bringRows.map((row) => [normalizeMetaSpeciesId(row.speciesId), Number(row.bringRate) || 0]))
+  return speciesIds.map((speciesId) => {
+    const sid = normalizeMetaSpeciesId(speciesId)
+    const moves = moveRows
+      .filter((row) => normalizeMetaSpeciesId(row.speciesId) === sid)
+      .sort((a, b) => (Number(b.presenceRate) || 0) - (Number(a.presenceRate) || 0))
+      .slice(0, VGC_THREAT_MOVE_LIMIT)
+    const items = itemRows
+      .filter((row) => normalizeMetaSpeciesId(row.speciesId) === sid)
+      .sort((a, b) => (Number(b.rate) || 0) - (Number(a.rate) || 0))
+      .slice(0, 4)
+    const abilities = abilityRows
+      .filter((row) => normalizeMetaSpeciesId(row.speciesId) === sid)
+      .sort((a, b) => (Number(b.rate) || 0) - (Number(a.rate) || 0))
+      .slice(0, 3)
+    return {
+      speciesId: sid,
+      bringRate: bringMap.get(sid) || 0,
+      moves,
+      items,
+      abilities,
+      _fallback: true,
+    }
+  })
+}
+
+async function loadVgcMatchupData() {
+  vgcMatchupLoading.value = true
+  vgcMatchupErr.value = ''
+  try {
+    const snapshot = await fetchVgcTeamMeta({ format: VGC_FORMAT })
+    vgcMatchupSnapshot.value = snapshot
+    const bringRows = Array.isArray(snapshot?.speciesBring)
+      ? snapshot.speciesBring.slice().sort((a, b) => (Number(b.bringRate) || 0) - (Number(a.bringRate) || 0))
+      : []
+    const speciesIds = bringRows
+      .map((row) => normalizeMetaSpeciesId(row.speciesId))
+      .filter(Boolean)
+      .slice(0, VGC_THREAT_POOL_LIMIT)
+    if (!speciesIds.length) {
+      vgcMatchupRows.value = []
+      return
+    }
+    try {
+      const batch = await fetchVgcSpeciesBatch({
+        format: VGC_FORMAT,
+        speciesIds,
+        topMoves: VGC_THREAT_MOVE_LIMIT,
+        topItems: 4,
+        topAbilities: 3,
+      })
+      const rows = Array.isArray(batch?.species) ? batch.species : []
+      vgcMatchupRows.value = rows.map((row) => ({
+        ...row,
+        speciesId: normalizeMetaSpeciesId(row.speciesId),
+      }))
+    } catch (e) {
+      // fallback：批次端點失敗時，改用既有 snapshot 內聚合資料完成分析
+      vgcMatchupRows.value = buildThreatRowsFromSnapshot(snapshot, speciesIds)
+      vgcMatchupErr.value = e?.response?.data?.message || e?.message || ''
+    }
+  } catch (e) {
+    vgcMatchupRows.value = []
+    vgcMatchupSnapshot.value = null
+    vgcMatchupErr.value = e?.response?.data?.message || e?.message || t('teamBuilder.metaMatchup.loadError')
+  } finally {
+    vgcMatchupLoading.value = false
+  }
 }
 
 // ═══════════════════════════════════════════════════
@@ -45,6 +185,8 @@ const allPokemon = ref([])
 const allMoves = ref([])
 const allItems = ref([])
 const dataLoading = ref(true)
+const pokemonTypesCache = ref(new Map())
+const pokemonTypesInflight = new Set()
 
 onMounted(async () => {
   try {
@@ -87,6 +229,7 @@ onMounted(async () => {
         }
       }),
     )
+    await loadVgcMatchupData()
   } catch (e) {
     console.error('TeamBuilder 資料載入失敗', e)
   } finally {
@@ -100,8 +243,106 @@ onMounted(async () => {
 const activeSlot = ref(0)
 const active = computed(() => teamMembers[activeSlot.value])
 
+const megaCandidatesByDex = computed(() => {
+  const map = new Map()
+  for (const p of allPokemon.value) {
+    if (!p) continue
+    const isMega = Boolean(p.isMega || p.mega)
+    if (!isMega) continue
+    const dex = Number(p.nationalDexNumber)
+    if (!Number.isFinite(dex)) continue
+    const list = map.get(dex) || []
+    list.push(p)
+    map.set(dex, list)
+  }
+  return map
+})
+
+function resolveEffectivePokemon(member) {
+  const base = member?.pokemon
+  if (!base) return null
+  if (base.isMega || base.mega) return base
+  const stone = parseMegaStoneInfo(member?.heldItem)
+  if (!stone?.prefix) return base
+  const baseSlug = normalizeAlphaNumLower(base.apiName)
+  if (!baseSlug || scoreStonePrefixToBase(stone.prefix, baseSlug) < 0) return base
+  const dex = Number(base.nationalDexNumber)
+  const candidates = Number.isFinite(dex) ? (megaCandidatesByDex.value.get(dex) || []) : []
+  if (!candidates.length) return base
+
+  let pick = null
+  if (stone.variant === 'x') {
+    pick = candidates.find((p) => String(p.apiName || '').toLowerCase().endsWith('-mega-x'))
+  } else if (stone.variant === 'y') {
+    pick = candidates.find((p) => String(p.apiName || '').toLowerCase().endsWith('-mega-y'))
+  }
+  if (!pick) {
+    pick = candidates.find((p) => {
+      const api = String(p.apiName || '').toLowerCase()
+      return api.endsWith('-mega') && !api.endsWith('-mega-x') && !api.endsWith('-mega-y')
+    })
+  }
+  if (!pick && candidates.length === 1) {
+    pick = candidates[0]
+  }
+  return pick || base
+}
+
+const effectivePokemonBySlot = computed(() =>
+  teamMembers.map((member) => resolveEffectivePokemon(member)),
+)
+
+async function ensurePokemonTypesLoaded(apiName) {
+  const key = String(apiName || '').toLowerCase()
+  if (!key || pokemonTypesCache.value.has(key) || pokemonTypesInflight.has(key)) return
+  pokemonTypesInflight.add(key)
+  try {
+    const res = await pokemonRosterApi.getPokemonTypes(apiName)
+    pokemonTypesCache.value.set(key, resolveTypesFromPayload(res?.data))
+  } catch {
+    pokemonTypesCache.value.set(key, [])
+  } finally {
+    pokemonTypesInflight.delete(key)
+  }
+}
+
+watch(
+  effectivePokemonBySlot,
+  (rows) => {
+    const apiNames = rows
+      .map((p) => String(p?.apiName || '').trim())
+      .filter(Boolean)
+    if (!apiNames.length) return
+    apiNames.forEach((apiName) => {
+      void ensurePokemonTypesLoaded(apiName)
+    })
+  },
+  { immediate: true, deep: true },
+)
+
+function resolvedTypesForSlot(idx) {
+  const member = teamMembers[idx]
+  const effective = effectivePokemonBySlot.value[idx]
+  const apiKey = String(effective?.apiName || '').toLowerCase()
+  if (apiKey && pokemonTypesCache.value.has(apiKey)) {
+    const cached = pokemonTypesCache.value.get(apiKey) || []
+    if (cached.length) return cached
+  }
+  const fromEffective = resolveTypesFromPayload(effective)
+  if (fromEffective.length) return fromEffective
+  const fallback = Array.isArray(member?.types) ? member.types : []
+  return fallback.map((x) => String(x || '').toLowerCase()).filter(Boolean)
+}
+
+const resolvedTypesBySlot = computed(() =>
+  teamMembers.map((_, idx) => resolvedTypesForSlot(idx)),
+)
+const activeEffectivePokemon = computed(() => effectivePokemonBySlot.value[activeSlot.value] || active.value?.pokemon || null)
+const activeResolvedTypes = computed(() => resolvedTypesBySlot.value[activeSlot.value] || [])
+const activeBasePokemon = computed(() => active.value?.pokemon || null)
+
 const activeVgcSpeciesId = computed(() => {
-  const p = active.value?.pokemon
+  const p = activeEffectivePokemon.value
   return p ? limitlessSpeciesIdFromPokemon(p) : ''
 })
 
@@ -228,8 +469,11 @@ async function selectPokemon(p) {
 
   if (typesRes.status === 'fulfilled') {
     const td = typesRes.value.data
-    const arr = Array.isArray(td) ? td : []
-    member.types = arr.map((t) => t.type).filter(Boolean)
+    const types = resolveTypesFromPayload(td)
+    member.types = types
+    if (p.apiName) {
+      pokemonTypesCache.value.set(String(p.apiName).toLowerCase(), types)
+    }
   } else {
     member.types = []
     console.error('載入屬性失敗', typesRes.reason)
@@ -351,6 +595,15 @@ const natureEffectSummary = computed(() => {
 const movePickerSlot = ref(-1)
 const moveSearch = ref('')
 const movePickerSortKey = ref('type')
+const movePickerDuplicateMsg = ref('')
+
+watch(movePickerSlot, (v) => {
+  if (v < 0) movePickerDuplicateMsg.value = ''
+})
+
+watch(moveSearch, () => {
+  if (movePickerDuplicateMsg.value) movePickerDuplicateMsg.value = ''
+})
 
 const learnableMoves = computed(() => active.value._learnableMoves || [])
 
@@ -371,14 +624,33 @@ const filteredMoves = computed(() => {
 })
 
 function openMovePicker(slotIdx) {
+  movePickerDuplicateMsg.value = ''
   movePickerSlot.value = slotIdx
   moveSearch.value = ''
 }
 
+function moveEntryKey(m) {
+  if (!m) return ''
+  return String(m.name || '').trim()
+}
+
 function selectMove(move) {
   if (movePickerSlot.value < 0) return
-  active.value.moves[movePickerSlot.value] = move
+  const slot = movePickerSlot.value
+  const key = moveEntryKey(move)
+  if (key) {
+    for (let i = 0; i < active.value.moves.length; i++) {
+      if (i === slot) continue
+      const existing = active.value.moves[i]
+      if (existing && moveEntryKey(existing) === key) {
+        movePickerDuplicateMsg.value = t('teamBuilder.duplicateMove')
+        return
+      }
+    }
+  }
+  active.value.moves[slot] = move
   movePickerSlot.value = -1
+  movePickerDuplicateMsg.value = ''
 }
 
 function clearMove(slotIdx) {
@@ -391,15 +663,47 @@ function clearMove(slotIdx) {
 const itemSearch = ref('')
 const itemPickerOpen = ref(false)
 
+function isMegaPokemon(pokemon) {
+  return Boolean(pokemon?.isMega || pokemon?.mega)
+}
+
+function isMegaCapablePokemon(pokemon) {
+  if (!pokemon) return false
+  const dex = Number(pokemon.nationalDexNumber)
+  if (!Number.isFinite(dex)) return false
+  const candidates = megaCandidatesByDex.value.get(dex) || []
+  return candidates.length > 0
+}
+
+function isStoneCompatibleWithPokemon(item, pokemon) {
+  const stone = parseMegaStoneInfo(item)
+  if (!stone?.prefix) return false
+  const slug = normalizeAlphaNumLower(pokemon?.apiName)
+  if (!slug) return false
+  return scoreStonePrefixToBase(stone.prefix, slug) >= 0
+}
+
+const availableItemsForActive = computed(() => {
+  const basePokemon = activeBasePokemon.value
+  if (!basePokemon || isMegaPokemon(basePokemon)) return allItems.value
+  const megaCapable = isMegaCapablePokemon(basePokemon)
+  return allItems.value.filter((item) => {
+    const stone = parseMegaStoneInfo(item)
+    if (!stone) return true
+    if (!megaCapable) return false
+    return isStoneCompatibleWithPokemon(item, basePokemon)
+  })
+})
+
 const filteredItems = computed(() => {
   const q = itemSearch.value.toLowerCase().trim()
-  if (!q) return allItems.value.slice(0, 40)
-  return allItems.value.filter(i =>
+  if (!q) return availableItemsForActive.value
+  return availableItemsForActive.value.filter(i =>
     (i.chineseName || '').toLowerCase().includes(q) ||
     (i.japaneseName || '').toLowerCase().includes(q) ||
     (i.displayName || '').toLowerCase().includes(q) ||
     (i.name || '').toLowerCase().includes(q)
-  ).slice(0, 40)
+  )
 })
 
 function selectItem(item) {
@@ -442,13 +746,18 @@ const teamAttackCoverage = computed(() => {
 //  隊伍防禦分析
 // ═══════════════════════════════════════════════════
 const teamDefenseAnalysis = computed(() => {
-  const members = teamMembers.filter(m => m.pokemon)
+  const members = teamMembers
+    .map((member, idx) => ({
+      ...member,
+      _resolvedTypes: resolvedTypesBySlot.value[idx] || [],
+    }))
+    .filter((m) => m.pokemon)
   if (members.length === 0) return { perType: [], warnings: [], memberCount: 0 }
 
   const perType = ALL_TYPES.map(atkType => {
     let weakCount = 0, resistCount = 0, immuneCount = 0
     members.forEach(m => {
-      const mult = getDefenseMultipliers(m.types)[atkType]
+      const mult = getDefenseMultipliers(m._resolvedTypes)[atkType]
       if (mult === 0) immuneCount++
       else if (mult > 1) weakCount++
       else if (mult < 1) resistCount++
@@ -458,6 +767,326 @@ const teamDefenseAnalysis = computed(() => {
 
   const warnings = perType.filter(tp => tp.weakCount >= 2).sort((a, b) => b.weakCount - a.weakCount)
   return { perType, warnings, memberCount: members.length }
+})
+
+const teamMembersWithPokemon = computed(() =>
+  teamMembers
+    .map((member, idx) => ({
+      ...member,
+      _resolvedTypes: resolvedTypesBySlot.value[idx] || [],
+    }))
+    .filter((m) => m.pokemon),
+)
+const pokemonByLimitlessSlug = computed(() => buildPokemonByLimitlessSlugMap(allPokemon.value))
+
+function threatDisplayName(speciesId) {
+  void locale.value
+  const hit = pokemonByLimitlessSlug.value.get(normalizeMetaSpeciesId(speciesId))
+  return hit ? localizedName(hit) : String(speciesId || '—')
+}
+
+function threatMoveType(moveName) {
+  const map = vgcMoveLookup.value
+  if (!map || map.size === 0) return ''
+  for (const k of metaStringLookupKeys(moveName)) {
+    const hit = map.get(k)
+    const typeName = String(hit?.typeName || hit?.type?.name || '').toLowerCase()
+    if (typeName) return typeName
+  }
+  return ''
+}
+
+function moveTypeMultiplierVsTypes(moveType, defendTypes) {
+  const normalizedTypes = Array.isArray(defendTypes)
+    ? defendTypes.map((x) => String(x || '').toLowerCase()).filter(Boolean)
+    : []
+  if (!moveType || normalizedTypes.length === 0) return 1
+  return normalizedTypes.reduce((mult, defType) => mult * getAttackEffectiveness(moveType, defType), 1)
+}
+
+function teamCounterAnalysisVsThreat(threatTypes, members) {
+  if (!Array.isArray(threatTypes) || threatTypes.length === 0 || !members.length) {
+    return { counterScore: 0, bestHits: [] }
+  }
+  const perMemberBest = members.map((member, memberIdx) => {
+    const moves = Array.isArray(member.moves) ? member.moves : []
+    let best = 0
+    let bestMove = null
+    for (const mv of moves) {
+      if (!mv) continue
+      const atkType = String(mv.type?.name || mv.typeName || mv.type || '').toLowerCase()
+      if (!atkType) continue
+      const mult = moveTypeMultiplierVsTypes(atkType, threatTypes)
+      if (mult > best) {
+        best = mult
+        bestMove = mv
+      }
+    }
+    return {
+      memberIdx,
+      bestMultiplier: best,
+      bestMove,
+      memberName: member.pokemon ? pokemonDisplayName(member.pokemon) : t('teamBuilder.position', { n: memberIdx + 1 }),
+    }
+  })
+  const max = perMemberBest.reduce((acc, v) => Math.max(acc, v.bestMultiplier), 0)
+  const pressureCoverCount = perMemberBest.filter((v) => v.bestMultiplier >= 2).length
+  const coverRatio = members.length ? pressureCoverCount / members.length : 0
+  const base = max >= 4 ? 1.4 : max >= 2 ? 1 : max > 1 ? 0.6 : max === 1 ? 0.25 : 0
+  const bestHits = perMemberBest
+    .filter((row) => row.bestMultiplier > 1 && row.bestMove)
+    .sort((a, b) => b.bestMultiplier - a.bestMultiplier)
+    .slice(0, 2)
+  return {
+    counterScore: base * (0.6 + 0.4 * coverRatio),
+    bestHits,
+  }
+}
+
+function formatThreatMultiplier(mult) {
+  const n = Number(mult)
+  if (!Number.isFinite(n)) return '1'
+  if (Math.abs(n - Math.round(n)) < 0.001) return String(Math.round(n))
+  return n.toFixed(2)
+}
+
+const teamMetaMatchup = computed(() => {
+  const members = teamMembersWithPokemon.value
+  const rows = Array.isArray(vgcMatchupRows.value) ? vgcMatchupRows.value : []
+  if (!members.length || !rows.length) {
+    return {
+      hasData: false,
+      threats: [],
+      bestMatchups: [],
+      dangerousMoves: [],
+    }
+  }
+  const matchupRows = []
+  const dangerMoveMap = new Map()
+
+  for (const row of rows) {
+    const speciesId = normalizeMetaSpeciesId(row.speciesId)
+    if (!speciesId) continue
+    const threatPokemon = pokemonByLimitlessSlug.value.get(speciesId)
+    const threatTypes = Array.isArray(threatPokemon?.typesInfo)
+      ? threatPokemon.typesInfo.map((x) => String(x?.name || x?.type || '').toLowerCase()).filter(Boolean)
+      : Array.isArray(threatPokemon?.types)
+        ? threatPokemon.types.map((x) => String(x || '').toLowerCase()).filter(Boolean)
+        : []
+    const bringRate = Number(row.bringRate) || 0
+    const moves = Array.isArray(row.moves) ? row.moves.slice(0, VGC_THREAT_MOVE_LIMIT) : []
+    const pressuredByMember = {}
+
+    let weightedPressure = 0
+    let moveWeight = 0
+    let pressureMembersPeak = 0
+    for (const mv of moves) {
+      const moveName = mv?.moveName
+      const rate = Number(mv?.presenceRate) || 0
+      const mType = threatMoveType(moveName)
+      let memberMultSum = 0
+      let dangerCount = 0
+      for (const member of members) {
+        const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+        memberMultSum += mult
+        if (mult >= 2) dangerCount += 1
+      }
+      if (dangerCount > pressureMembersPeak) pressureMembersPeak = dangerCount
+      const avgMult = members.length ? memberMultSum / members.length : 1
+      weightedPressure += avgMult * rate
+      moveWeight += rate
+      if (dangerCount > 0) {
+        const key = String(moveName || '').trim()
+        if (key) {
+          const prev = dangerMoveMap.get(key) || {
+            moveName: key,
+            riskScore: 0,
+            dangerCount: 0,
+            sample: 0,
+            threatenedByMember: {},
+          }
+          prev.riskScore += bringRate * Math.max(rate, 0.01) * dangerCount
+          prev.dangerCount = Math.max(prev.dangerCount, dangerCount)
+          prev.sample += 1
+          members.forEach((member, idx) => {
+            const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+            if (mult >= 2) {
+              const name = member.pokemon ? pokemonDisplayName(member.pokemon) : t('teamBuilder.position', { n: idx + 1 })
+              const old = prev.threatenedByMember[idx]
+              if (!old || mult > old.multiplier) {
+                prev.threatenedByMember[idx] = { idx, name, multiplier: mult }
+              }
+            }
+          })
+          dangerMoveMap.set(key, prev)
+        }
+      }
+
+      members.forEach((member, idx) => {
+        const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+        if (mult >= 2) {
+          const name = member.pokemon ? pokemonDisplayName(member.pokemon) : t('teamBuilder.position', { n: idx + 1 })
+          const prev = pressuredByMember[idx]
+          if (!prev || mult > prev.multiplier) {
+            pressuredByMember[idx] = { idx, name, multiplier: mult }
+          }
+        }
+      })
+    }
+    const pressureBase = moveWeight > 0 ? weightedPressure / moveWeight : 1
+    const pressureScore = bringRate * pressureBase
+    const counter = teamCounterAnalysisVsThreat(threatTypes, members)
+    const counterScore = counter.counterScore
+    const netThreat = pressureScore - counterScore
+
+    matchupRows.push({
+      speciesId,
+      bringRate,
+      pressureScore,
+      counterScore,
+      netThreat,
+      topMoves: moves,
+      threatTypes,
+      pressureMembersPeak,
+      pressuredMembers: Object.values(pressuredByMember).sort((a, b) => b.multiplier - a.multiplier),
+      counterHints: counter.bestHits.map((hit) => ({
+        attackerName: hit.memberName,
+        moveName: localizedName(hit.bestMove),
+        multiplier: hit.bestMultiplier,
+      })),
+    })
+  }
+
+  const threats = matchupRows
+    .slice()
+    .sort((a, b) => b.netThreat - a.netThreat)
+    .slice(0, META_TOP_LIMIT)
+
+  const bestMatchups = matchupRows
+    .filter((row) => row.netThreat <= 0)
+    .slice()
+    .sort((a, b) => a.netThreat - b.netThreat)
+    .slice(0, META_TOP_LIMIT)
+
+  const dangerousMoves = Array.from(dangerMoveMap.values())
+    .map((row) => ({
+      ...row,
+      threatenedMembers: Object.values(row.threatenedByMember || {})
+        .sort((a, b) => b.multiplier - a.multiplier),
+    }))
+    .sort((a, b) => b.riskScore - a.riskScore)
+    .slice(0, META_TOP_LIMIT)
+
+  return {
+    hasData: true,
+    threats,
+    bestMatchups,
+    dangerousMoves,
+  }
+})
+
+const synergyOpen = ref({
+  attack: false,
+  defense: false,
+  meta: false,
+})
+
+function toggleSynergySection(section) {
+  const current = Boolean(synergyOpen.value[section])
+  synergyOpen.value = { ...synergyOpen.value, [section]: !current }
+}
+
+const META_TOP_LIMIT = 20
+const META_PREVIEW_COUNT = 5
+const showAllThreats = ref(false)
+const showAllBestMatchups = ref(false)
+const showAllDangerMoves = ref(false)
+
+const visibleThreats = computed(() => {
+  const rows = teamMetaMatchup.value?.threats || []
+  return showAllThreats.value ? rows : rows.slice(0, META_PREVIEW_COUNT)
+})
+
+const hiddenThreatsCount = computed(() => {
+  const rows = teamMetaMatchup.value?.threats || []
+  return Math.max(0, rows.length - META_PREVIEW_COUNT)
+})
+
+const visibleBestMatchups = computed(() => {
+  const rows = teamMetaMatchup.value?.bestMatchups || []
+  return showAllBestMatchups.value ? rows : rows.slice(0, META_PREVIEW_COUNT)
+})
+
+const hiddenBestMatchupsCount = computed(() => {
+  const rows = teamMetaMatchup.value?.bestMatchups || []
+  return Math.max(0, rows.length - META_PREVIEW_COUNT)
+})
+
+const visibleDangerousMoves = computed(() => {
+  const rows = teamMetaMatchup.value?.dangerousMoves || []
+  return showAllDangerMoves.value ? rows : rows.slice(0, META_PREVIEW_COUNT)
+})
+
+const hiddenDangerMovesCount = computed(() => {
+  const rows = teamMetaMatchup.value?.dangerousMoves || []
+  return Math.max(0, rows.length - META_PREVIEW_COUNT)
+})
+
+watch(
+  () => [
+    teamMetaMatchup.value?.threats?.length || 0,
+    teamMetaMatchup.value?.bestMatchups?.length || 0,
+    teamMetaMatchup.value?.dangerousMoves?.length || 0,
+  ],
+  () => {
+    showAllThreats.value = false
+    showAllBestMatchups.value = false
+    showAllDangerMoves.value = false
+  },
+)
+
+const attackCoverageSummary = computed(() => {
+  if (teamAttackCoverage.value.memberCount === 0) return t('teamBuilder.summary.needTeam')
+  if (!teamAttackCoverage.value.uncovered.length) return t('teamBuilder.summary.attackFull')
+  return t('teamBuilder.summary.attackMissing', { count: teamAttackCoverage.value.uncovered.length })
+})
+
+const defenseAnalysisSummary = computed(() => {
+  if (teamDefenseAnalysis.value.memberCount === 0) return t('teamBuilder.summary.needTeam')
+  if (!teamDefenseAnalysis.value.warnings.length) return t('teamBuilder.summary.defenseSafe')
+  const topWeak = teamDefenseAnalysis.value.warnings[0]
+  return t('teamBuilder.summary.defenseWarning', {
+    count: topWeak?.weakCount || 0,
+    type: topWeak?.typeZh || '',
+  })
+})
+
+const metaMatchupSummary = computed(() => {
+  if (teamMembersWithPokemon.value.length === 0) return t('teamBuilder.summary.needTeam')
+  if (vgcMatchupLoading.value) return t('teamBuilder.metaMatchup.loading')
+  if (!teamMetaMatchup.value.hasData) return t('teamBuilder.metaMatchup.noData')
+  return t('teamBuilder.summary.metaOverview', {
+    threats: teamMetaMatchup.value.threats.length,
+    good: teamMetaMatchup.value.bestMatchups.length,
+    risks: teamMetaMatchup.value.dangerousMoves.length,
+  })
+})
+
+const metaConclusion = computed(() => {
+  if (!teamMetaMatchup.value?.hasData) return ''
+  const topThreat = teamMetaMatchup.value.threats[0]
+  if (!topThreat) return t('teamBuilder.metaMatchup.conclusionNeutral')
+  return t('teamBuilder.metaMatchup.conclusionTopThreat', {
+    target: threatDisplayName(topThreat.speciesId),
+  })
+})
+
+const metaSuggestion = computed(() => {
+  if (!teamMetaMatchup.value?.hasData) return ''
+  const topThreat = teamMetaMatchup.value.threats[0]
+  if (!topThreat?.threatTypes?.length) return t('teamBuilder.metaMatchup.suggestionGeneric')
+  const typeName = t('pokemon.types.' + String(topThreat.threatTypes[0] || '').toLowerCase())
+  return t('teamBuilder.metaMatchup.suggestionTypeCoverage', { type: typeName })
 })
 
 // ═══════════════════════════════════════════════════
@@ -490,14 +1119,14 @@ const editTab = ref('stats')
       >
         <template v-if="member.pokemon">
           <img
-            :src="getPokemonImageUrl(member.pokemon)"
-            :alt="pokemonDisplayName(member.pokemon)"
+            :src="getPokemonImageUrl(effectivePokemonBySlot[idx] || member.pokemon)"
+            :alt="pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon)"
             class="slot-img"
           />
-          <span class="slot-name">{{ pokemonDisplayName(member.pokemon) }}</span>
+          <span class="slot-name">{{ pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon) }}</span>
           <div class="slot-types">
             <span
-              v-for="tp in member.types"
+              v-for="tp in resolvedTypesBySlot[idx]"
               :key="tp"
               :class="typeBadgeClasses(tp)"
               class="slot-type-badge"
@@ -522,11 +1151,11 @@ const editTab = ref('stats')
         <template v-if="active.pokemon">
           <!-- 寶可夢基本資訊 -->
           <div class="editor-header">
-            <img :src="getPokemonImageUrl(active.pokemon)" class="editor-avatar" />
+            <img :src="getPokemonImageUrl(activeEffectivePokemon || active.pokemon)" class="editor-avatar" />
             <div>
-              <h2 class="editor-pokemon-name">{{ pokemonDisplayName(active.pokemon) }}</h2>
+              <h2 class="editor-pokemon-name">{{ pokemonDisplayName(activeEffectivePokemon || active.pokemon) }}</h2>
               <div class="editor-types">
-                <span v-for="tp in active.types" :key="tp" :class="typeBadgeClasses(tp)">{{ t('pokemon.types.' + tp) }}</span>
+                <span v-for="tp in activeResolvedTypes" :key="tp" :class="typeBadgeClasses(tp)">{{ t('pokemon.types.' + tp) }}</span>
               </div>
             </div>
             <button class="btn-change-pokemon" @click="pokemonPickerOpen = true">
@@ -703,6 +1332,7 @@ const editTab = ref('stats')
                   <option value="type">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByType') }}</option>
                 </select>
               </div>
+              <p v-if="movePickerDuplicateMsg" class="picker-duplicate-hint" role="alert">{{ movePickerDuplicateMsg }}</p>
               <div class="picker-list">
                 <div
                   v-for="m in filteredMoves"
@@ -784,78 +1414,227 @@ const editTab = ref('stats')
 
       <!-- 右側分析區 -->
       <aside class="synergy-panel">
-        <!-- ─── 攻擊覆蓋 ─── -->
-        <h3 class="synergy-title">
+        <button class="synergy-title synergy-toggle" @click="toggleSynergySection('attack')">
           <span class="material-symbols-rounded">swords</span>
-          {{ t('teamBuilder.attackCoverage') }}
-        </h3>
-
-        <template v-if="teamAttackCoverage.memberCount === 0">
-          <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
-        </template>
-        <template v-else>
-          <div class="coverage-grid">
-            <span
-              v-for="entry in teamAttackCoverage.perType"
-              :key="entry.type"
-              :class="[...typeBadgeClasses(entry.type), { 'badge-dim': !entry.covered }]"
-              class="ov-type-badge"
-            >{{ entry.typeZh }}</span>
-          </div>
-          <p v-if="teamAttackCoverage.uncovered.length" class="coverage-note">
-            {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
-          </p>
-          <div v-else class="synergy-ok" style="margin-top:8px">
-            <span class="material-symbols-rounded">check_circle</span>
-            {{ t('teamBuilder.fullCoverage') }}
-          </div>
-        </template>
+          <span class="synergy-title-text">
+            <span>{{ t('teamBuilder.attackCoverage') }}</span>
+            <span class="synergy-summary-line">{{ attackCoverageSummary }}</span>
+          </span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.attack }">expand_more</span>
+        </button>
+        <div v-show="synergyOpen.attack">
+          <template v-if="teamAttackCoverage.memberCount === 0">
+            <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
+          </template>
+          <template v-else>
+            <div class="coverage-grid">
+              <span
+                v-for="entry in teamAttackCoverage.perType"
+                :key="entry.type"
+                :class="[...typeBadgeClasses(entry.type), { 'badge-dim': !entry.covered }]"
+                class="ov-type-badge"
+              >{{ entry.typeZh }}</span>
+            </div>
+            <p v-if="teamAttackCoverage.uncovered.length" class="coverage-note">
+              {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
+            </p>
+            <div v-else class="synergy-ok" style="margin-top:8px">
+              <span class="material-symbols-rounded">check_circle</span>
+              {{ t('teamBuilder.fullCoverage') }}
+            </div>
+          </template>
+        </div>
 
         <hr class="synergy-divider" />
 
-        <!-- ─── 防禦弱點 ─── -->
-        <h3 class="synergy-title">
+        <button class="synergy-title synergy-toggle" @click="toggleSynergySection('defense')">
           <span class="material-symbols-rounded">shield</span>
-          {{ t('teamBuilder.defenseAnalysis') }}
-        </h3>
-
-        <template v-if="teamDefenseAnalysis.memberCount === 0">
-          <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
-        </template>
-        <template v-else>
-          <div v-if="teamDefenseAnalysis.warnings.length" class="synergy-warnings">
-            <div v-for="w in teamDefenseAnalysis.warnings" :key="w.type" class="synergy-warn-item">
-              <span class="material-symbols-rounded warn-icon">warning</span>
-              <span>{{ t('teamBuilder.teamWeakness', { count: w.weakCount }) }}
-                <span :class="typeBadgeClasses(w.type)" class="warn-type-badge">{{ w.typeZh }}</span>
-              </span>
-            </div>
-          </div>
-          <div v-else class="synergy-ok">
-            <span class="material-symbols-rounded">check_circle</span>
-            {{ t('teamBuilder.noCommonWeakness') }}
-          </div>
-
-          <div class="synergy-grid">
-            <div
-              v-for="entry in teamDefenseAnalysis.perType"
-              :key="entry.type"
-              class="synergy-cell"
-              :class="{
-                'cell-danger': entry.weakCount >= 2,
-                'cell-warn': entry.weakCount === 1 && entry.resistCount === 0 && entry.immuneCount === 0,
-                'cell-good': entry.resistCount >= 2 || entry.immuneCount >= 1,
-              }"
-            >
-              <span :class="typeBadgeClasses(entry.type)" class="synergy-type-badge">{{ entry.typeZh }}</span>
-              <div class="synergy-counts">
-                <span v-if="entry.weakCount" class="cnt cnt-weak" :title="t('teamBuilder.weakCount', { count: entry.weakCount })">{{ entry.weakCount }}{{ t('teamBuilder.weak') }}</span>
-                <span v-if="entry.resistCount" class="cnt cnt-resist" :title="t('teamBuilder.resistCount', { count: entry.resistCount })">{{ entry.resistCount }}{{ t('teamBuilder.resist') }}</span>
-                <span v-if="entry.immuneCount" class="cnt cnt-immune" :title="t('teamBuilder.immuneCount', { count: entry.immuneCount })">{{ entry.immuneCount }}{{ t('teamBuilder.immune') }}</span>
+          <span class="synergy-title-text">
+            <span>{{ t('teamBuilder.defenseAnalysis') }}</span>
+            <span class="synergy-summary-line">{{ defenseAnalysisSummary }}</span>
+          </span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.defense }">expand_more</span>
+        </button>
+        <div v-show="synergyOpen.defense">
+          <template v-if="teamDefenseAnalysis.memberCount === 0">
+            <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
+          </template>
+          <template v-else>
+            <div v-if="teamDefenseAnalysis.warnings.length" class="synergy-warnings">
+              <div v-for="w in teamDefenseAnalysis.warnings" :key="w.type" class="synergy-warn-item">
+                <span class="material-symbols-rounded warn-icon">warning</span>
+                <span>{{ t('teamBuilder.teamWeakness', { count: w.weakCount }) }}
+                  <span :class="typeBadgeClasses(w.type)" class="warn-type-badge">{{ w.typeZh }}</span>
+                </span>
               </div>
             </div>
-          </div>
-        </template>
+            <div v-else class="synergy-ok">
+              <span class="material-symbols-rounded">check_circle</span>
+              {{ t('teamBuilder.noCommonWeakness') }}
+            </div>
+
+            <div class="synergy-grid">
+              <div
+                v-for="entry in teamDefenseAnalysis.perType"
+                :key="entry.type"
+                class="synergy-cell"
+                :class="{
+                  'cell-danger': entry.weakCount >= 2,
+                  'cell-warn': entry.weakCount === 1 && entry.resistCount === 0 && entry.immuneCount === 0,
+                  'cell-good': entry.resistCount >= 2 || entry.immuneCount >= 1,
+                }"
+              >
+                <span :class="typeBadgeClasses(entry.type)" class="synergy-type-badge">{{ entry.typeZh }}</span>
+                <div class="synergy-counts">
+                  <span v-if="entry.weakCount" class="cnt cnt-weak" :title="t('teamBuilder.weakCount', { count: entry.weakCount })">{{ entry.weakCount }}{{ t('teamBuilder.weak') }}</span>
+                  <span v-if="entry.resistCount" class="cnt cnt-resist" :title="t('teamBuilder.resistCount', { count: entry.resistCount })">{{ entry.resistCount }}{{ t('teamBuilder.resist') }}</span>
+                  <span v-if="entry.immuneCount" class="cnt cnt-immune" :title="t('teamBuilder.immuneCount', { count: entry.immuneCount })">{{ entry.immuneCount }}{{ t('teamBuilder.immune') }}</span>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+
+        <hr class="synergy-divider" />
+
+        <button class="synergy-title synergy-toggle" @click="toggleSynergySection('meta')">
+          <span class="material-symbols-rounded">insights</span>
+          <span class="synergy-title-text">
+            <span>{{ t('teamBuilder.metaMatchup.title') }}</span>
+            <span class="synergy-summary-line">{{ metaMatchupSummary }}</span>
+          </span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.meta }">expand_more</span>
+        </button>
+        <div v-show="synergyOpen.meta">
+          <template v-if="teamMembersWithPokemon.length === 0">
+            <p class="synergy-empty">{{ t('teamBuilder.addPokemonFirst') }}</p>
+          </template>
+          <template v-else-if="vgcMatchupLoading">
+            <p class="synergy-empty">{{ t('teamBuilder.metaMatchup.loading') }}</p>
+          </template>
+          <template v-else-if="!teamMetaMatchup.hasData">
+            <p class="synergy-empty">{{ t('teamBuilder.metaMatchup.noData') }}</p>
+          </template>
+          <template v-else>
+            <p v-if="vgcMatchupSnapshot?.lowSampleWarning" class="coverage-note">
+              {{ t('teamBuilder.metaMatchup.lowSample') }}
+            </p>
+            <p v-else-if="vgcMatchupErr" class="coverage-note">
+              {{ t('teamBuilder.metaMatchup.partialData') }}
+            </p>
+            <div class="meta-guidance">
+              <p class="meta-guidance-line">{{ metaConclusion }}</p>
+              <p class="meta-guidance-line subtle">{{ metaSuggestion }}</p>
+            </div>
+
+            <div class="meta-matchup-block">
+              <h4 class="meta-matchup-heading">{{ t('teamBuilder.metaMatchup.threats') }}</h4>
+              <div v-if="teamMetaMatchup.threats.length" class="meta-matchup-list">
+                <div v-for="row in visibleThreats" :key="'threat-' + row.speciesId" class="meta-matchup-item">
+                  <div class="meta-matchup-item-main">
+                    <span class="meta-species-name">{{ threatDisplayName(row.speciesId) }}</span>
+                    <span class="meta-rate">{{ formatVgcPct(row.bringRate) }}</span>
+                  </div>
+                  <p class="meta-moves-line">
+                    {{ t('teamBuilder.metaMatchup.commonMoves') }}:
+                    {{ row.topMoves.map((mv) => vgcTeamMoveLabel(mv.moveName)).filter(Boolean).join('、') || t('teamBuilder.metaMatchup.none') }}
+                  </p>
+                  <p class="meta-moves-line">
+                    {{ t('teamBuilder.metaMatchup.pressuredMembers', { count: row.pressureMembersPeak || 0 }) }}
+                  </p>
+                  <p v-if="row.pressuredMembers?.length" class="meta-threatened-line">
+                    {{ t('teamBuilder.metaMatchup.mainPressuredMembers') }}：
+                    {{
+                      row.pressuredMembers
+                        .slice(0, 3)
+                        .map((m) => `${m.name} *${formatThreatMultiplier(m.multiplier)}`)
+                        .join('、')
+                    }}
+                    <template v-if="row.pressuredMembers.length > 3">
+                      {{ t('teamBuilder.metaMatchup.andMoreMembers', { count: row.pressuredMembers.length - 3 }) }}
+                    </template>
+                  </p>
+                </div>
+                <button
+                  v-if="hiddenThreatsCount > 0"
+                  class="meta-more-btn"
+                  @click="showAllThreats = !showAllThreats"
+                >
+                  {{
+                    showAllThreats
+                      ? t('teamBuilder.metaMatchup.showLess')
+                      : t('teamBuilder.metaMatchup.showMore', { count: hiddenThreatsCount })
+                  }}
+                </button>
+              </div>
+              <p v-else class="synergy-empty">{{ t('teamBuilder.metaMatchup.noThreats') }}</p>
+            </div>
+
+            <div class="meta-matchup-block">
+              <h4 class="meta-matchup-heading">{{ t('teamBuilder.metaMatchup.goodMatchups') }}</h4>
+              <div v-if="teamMetaMatchup.bestMatchups.length" class="meta-matchup-list">
+                <div v-for="row in visibleBestMatchups" :key="'good-' + row.speciesId" class="meta-matchup-item good">
+                  <span class="meta-species-name">{{ threatDisplayName(row.speciesId) }}</span>
+                  <span class="meta-rate">{{ formatVgcPct(row.bringRate) }}</span>
+                  <p v-if="row.counterHints?.length" class="meta-moves-line">
+                    {{
+                      row.counterHints
+                        .map((hint) => t('teamBuilder.metaMatchup.advantageLine', {
+                          attacker: hint.attackerName,
+                          move: hint.moveName,
+                          target: threatDisplayName(row.speciesId),
+                          multiplier: formatThreatMultiplier(hint.multiplier),
+                        }))
+                        .join('；')
+                    }}
+                  </p>
+                </div>
+                <button
+                  v-if="hiddenBestMatchupsCount > 0"
+                  class="meta-more-btn"
+                  @click="showAllBestMatchups = !showAllBestMatchups"
+                >
+                  {{
+                    showAllBestMatchups
+                      ? t('teamBuilder.metaMatchup.showLess')
+                      : t('teamBuilder.metaMatchup.showMore', { count: hiddenBestMatchupsCount })
+                  }}
+                </button>
+              </div>
+              <p v-else class="synergy-empty">{{ t('teamBuilder.metaMatchup.noGoodMatchups') }}</p>
+            </div>
+
+            <div class="meta-matchup-block">
+              <h4 class="meta-matchup-heading">{{ t('teamBuilder.metaMatchup.dangerMoves') }}</h4>
+              <div v-if="teamMetaMatchup.dangerousMoves.length" class="meta-matchup-list">
+                <div v-for="mv in visibleDangerousMoves" :key="'danger-' + mv.moveName" class="meta-matchup-item warn">
+                  <span class="meta-species-name">{{ vgcTeamMoveLabel(mv.moveName) || mv.moveName }}</span>
+                  <span class="meta-rate">{{ t('teamBuilder.metaMatchup.threatenedMembers', { count: mv.dangerCount }) }}</span>
+                  <p v-if="mv.threatenedMembers?.length" class="meta-threatened-line">
+                    {{ t('teamBuilder.metaMatchup.threatenedPokemon') }}：
+                    {{
+                      mv.threatenedMembers
+                        .map((m) => `${m.name} *${m.multiplier}`)
+                        .join('、')
+                    }}
+                  </p>
+                </div>
+                <button
+                  v-if="hiddenDangerMovesCount > 0"
+                  class="meta-more-btn"
+                  @click="showAllDangerMoves = !showAllDangerMoves"
+                >
+                  {{
+                    showAllDangerMoves
+                      ? t('teamBuilder.metaMatchup.showLess')
+                      : t('teamBuilder.metaMatchup.showMore', { count: hiddenDangerMovesCount })
+                  }}
+                </button>
+              </div>
+              <p v-else class="synergy-empty">{{ t('teamBuilder.metaMatchup.noDangerMoves') }}</p>
+            </div>
+          </template>
+        </div>
       </aside>
     </div>
 
@@ -1623,6 +2402,15 @@ const editTab = ref('stats')
   white-space: nowrap;
 }
 
+.picker-duplicate-hint {
+  margin: 0;
+  padding: 8px 14px;
+  font-size: 0.8rem;
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+
 .picker-list {
   max-height: 280px;
   overflow-y: auto;
@@ -1746,6 +2534,8 @@ const editTab = ref('stats')
   padding: 20px;
   position: sticky;
   top: 88px;
+  max-height: calc(100vh - 104px);
+  overflow-y: auto;
 }
 
 .synergy-title {
@@ -1758,6 +2548,42 @@ const editTab = ref('stats')
 }
 
 .synergy-title .material-symbols-rounded { font-size: 22px; color: var(--accent); }
+
+.synergy-title-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.synergy-summary-line {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+
+.synergy-toggle {
+  width: 100%;
+  background: transparent;
+  color: var(--text-primary);
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.synergy-chevron {
+  margin-left: auto;
+  font-size: 20px !important;
+  color: var(--text-muted) !important;
+  transition: transform 0.2s ease;
+}
+
+.synergy-chevron.open {
+  transform: rotate(180deg);
+}
 
 .synergy-empty {
   text-align: center;
@@ -1871,6 +2697,113 @@ const editTab = ref('stats')
 .ov-type-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; }
 .coverage-note { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
 
+.meta-matchup-block {
+  margin-top: 12px;
+}
+
+.meta-guidance {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+}
+
+.meta-guidance-line {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.meta-guidance-line.subtle {
+  margin-top: 4px;
+  color: var(--text-muted);
+}
+
+.meta-matchup-heading {
+  margin: 0 0 8px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.meta-matchup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.meta-matchup-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+}
+
+.meta-matchup-item.good {
+  background: rgba(98, 188, 90, 0.08);
+  border-color: rgba(98, 188, 90, 0.25);
+}
+
+.meta-matchup-item.warn {
+  background: rgba(255, 120, 60, 0.09);
+  border-color: rgba(255, 120, 60, 0.2);
+}
+
+.meta-matchup-item-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.meta-species-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.meta-rate {
+  font-size: 0.72rem;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.meta-moves-line {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+
+.meta-threatened-line {
+  margin: 2px 0 0;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  line-height: 1.35;
+}
+
+.meta-more-btn {
+  margin-top: 6px;
+  align-self: center;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 600;
+}
+
+.meta-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ═══ 響應式 ═══ */
 @media (max-width: 1024px) {
   .builder-body {
@@ -1879,6 +2812,8 @@ const editTab = ref('stats')
 
   .synergy-panel {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 
@@ -1904,6 +2839,31 @@ const editTab = ref('stats')
 
   .synergy-grid {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  .synergy-title {
+    margin-bottom: 10px;
+  }
+
+  .synergy-summary-line {
+    font-size: 0.7rem;
+    max-width: 220px;
+  }
+
+  .meta-matchup-item {
+    padding: 8px;
+  }
+
+  .meta-species-name {
+    font-size: 0.76rem;
+  }
+
+  .synergy-panel {
+    padding: 14px;
+  }
+
+  .meta-more-btn {
+    width: 100%;
   }
 }
 </style>

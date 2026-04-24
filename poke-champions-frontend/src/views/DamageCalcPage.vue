@@ -2,11 +2,14 @@
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
+import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { sortMoves } from '../utils/moveSort'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
-import { getDefenseMultipliers } from '../composables/useTeamStore'
+import { getDefenseMultipliers, useTeamStore } from '../composables/useTeamStore'
+import { useAuth } from '../composables/useAuth'
+import { NATURE_DEFS } from '../constants/pokemonNatures'
 import {
   calcDamageRange, isStatusLikeMove, computeModifiers, rankMultiplier,
   stealthRockDamage,
@@ -22,10 +25,22 @@ const TOTAL_EV = 66
 const MAX_PER = 32
 
 const { t } = useI18n()
+const { teamMembers } = useTeamStore()
+const { isLoggedIn, waitForInit } = useAuth()
+const BUILDER_SOURCE_KEY = '__builder__'
 
 const loading = ref(true)
 const allPokemon = ref([])
 const learnableMoves = ref([])
+const myTeams = ref([])
+const myTeamsLoading = ref(false)
+const myTeamsError = ref('')
+const selectedImportSource = ref(BUILDER_SOURCE_KEY)
+const selectedSavedTeamMembers = ref(Array.from({ length: 6 }, () => null))
+const selectedSavedTeamLoading = ref(false)
+const selectedSavedTeamError = ref('')
+const savedTeamSnapshotCache = new Map()
+const teamImportCollapsed = ref(false)
 
 function freshStatPoints() {
   return { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 }
@@ -83,6 +98,30 @@ const activeDefKey = computed(() => {
 })
 
 const defenderEvKeys = computed(() => ['hp', activeDefKey.value])
+const importSourceOptions = computed(() => [
+  { value: BUILDER_SOURCE_KEY, label: t('damageCalc.sourceBuilder') },
+  ...myTeams.value.map((team) => ({
+    value: team.shareCode,
+    label: team.title || team.shareCode,
+  })),
+])
+const selectedImportSourceLabel = computed(
+  () => importSourceOptions.value.find((x) => x.value === selectedImportSource.value)?.label || '',
+)
+const activeImportMembers = computed(() =>
+  selectedImportSource.value === BUILDER_SOURCE_KEY ? teamMembers : selectedSavedTeamMembers.value,
+)
+const teamImportSlots = computed(() =>
+  Array.from({ length: 6 }, (_, idx) => {
+    const member = activeImportMembers.value[idx] || null
+    return {
+      idx,
+      member,
+      pokemon: resolvePokemonFromTeamMember(member),
+    }
+  }),
+)
+const importedPokemonCount = computed(() => teamImportSlots.value.filter((x) => !!x.pokemon).length)
 
 const filteredMoves = computed(() => {
   let list = learnableMoves.value || []
@@ -209,6 +248,13 @@ function natureMultiplier(side, key) {
   return 1
 }
 
+function natureMulText(natureVal) {
+  const v = natureVal || 0
+  if (v === 1) return t('damageCalc.natureMultUp')
+  if (v === -1) return t('damageCalc.natureMultDown')
+  return t('damageCalc.natureMultNeutral')
+}
+
 function computeStat(pokemon, key, statPoints, side) {
   if (!pokemon) return 0
   const base = Number(pokemon[key] ?? 0)
@@ -229,6 +275,90 @@ function toggleRadio(obj, field, value) { obj[field] = obj[field] === value ? nu
 
 function pokeLabel(p) { return localizedName(p) || p.displayName || p.apiName }
 function moveLabel(m) { return localizedName(m) || m.displayName || m.name || m.apiName }
+function natureBoostValue(natureId, statKey) {
+  const def = NATURE_DEFS[natureId]
+  if (!def) return 0
+  if (def.up === statKey) return 1
+  if (def.down === statKey) return -1
+  return 0
+}
+function cloneStatPoints(points) {
+  return {
+    hp: Number(points?.hp) || 0,
+    attack: Number(points?.attack) || 0,
+    defense: Number(points?.defense) || 0,
+    specialAttack: Number(points?.specialAttack) || 0,
+    specialDefense: Number(points?.specialDefense) || 0,
+    speed: Number(points?.speed) || 0,
+  }
+}
+function resolvePokemonFromTeamMember(member) {
+  const apiName = member?.pokemon?.apiName
+  if (!apiName) return null
+  return allPokemon.value.find((x) => x.apiName === apiName) || member.pokemon
+}
+function normalizeImportedTeamMembers(snapshot) {
+  const list = Array.isArray(snapshot) ? snapshot : []
+  return Array.from({ length: 6 }, (_, idx) => {
+    const raw = list[idx]
+    if (!raw?.pokemon) return null
+    return {
+      pokemon: raw.pokemon,
+      statPoints: cloneStatPoints(raw.statPoints),
+      nature: raw.nature || 'serious',
+    }
+  })
+}
+async function loadSavedTeamSnapshot(shareCode) {
+  if (!shareCode || shareCode === BUILDER_SOURCE_KEY) return
+  selectedSavedTeamLoading.value = true
+  selectedSavedTeamError.value = ''
+  try {
+    const cached = savedTeamSnapshotCache.get(shareCode)
+    if (cached) {
+      selectedSavedTeamMembers.value = cached
+      return
+    }
+    const { data } = await teamShareApi.getByShareCode(shareCode)
+    const members = normalizeImportedTeamMembers(data?.teamSnapshot)
+    savedTeamSnapshotCache.set(shareCode, members)
+    selectedSavedTeamMembers.value = members
+  } catch (e) {
+    selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
+    selectedSavedTeamError.value = t('damageCalc.loadSavedTeamError')
+  } finally {
+    selectedSavedTeamLoading.value = false
+  }
+}
+async function fetchMyTeamsForImport() {
+  myTeamsLoading.value = true
+  myTeamsError.value = ''
+  try {
+    const { data } = await teamShareApi.getMyTeams()
+    myTeams.value = Array.isArray(data) ? data : []
+  } catch (e) {
+    myTeams.value = []
+    myTeamsError.value = t('damageCalc.loadTeamsError')
+  } finally {
+    myTeamsLoading.value = false
+  }
+}
+async function importFromTeamMember(side, member) {
+  const pokemon = resolvePokemonFromTeamMember(member)
+  if (!pokemon) return
+  await applyPokemon(side, pokemon)
+
+  const box = side === 'attacker' ? attacker : defender
+  box.statPoints = cloneStatPoints(member?.statPoints)
+
+  if (side === 'attacker') {
+    box.natureBoost.attack = natureBoostValue(member?.nature, 'attack')
+    box.natureBoost.specialAttack = natureBoostValue(member?.nature, 'specialAttack')
+  } else {
+    box.natureBoost.defense = natureBoostValue(member?.nature, 'defense')
+    box.natureBoost.specialDefense = natureBoostValue(member?.nature, 'specialDefense')
+  }
+}
 function moveTypeName(m) {
   const tp = m.type
   if (!tp) return ''
@@ -256,7 +386,7 @@ const damagePreview = computed(() => {
   const multMap = getDefenseMultipliers(defender.types.length ? defender.types : ['normal'])
   const typeMult = multMap[moveType] ?? 1
   const atkTypes = attacker.types.length ? attacker.types : normalizeTypesFromPokemon(ap)
-  const isStab = atkTypes.includes(moveType)
+  const isStab = attacker.ability === 'protean' || atkTypes.includes(moveType)
   let stab = isStab ? 1.5 : 1
 
   const { mod: otherMod, stabOverride, effectiveAtkRank, effectiveDefRank } = computeModifiers({
@@ -321,11 +451,35 @@ const damageBar = computed(() => {
   }
 })
 
+watch(
+  selectedImportSource,
+  async (source) => {
+    selectedSavedTeamError.value = ''
+    if (source === BUILDER_SOURCE_KEY) return
+    await loadSavedTeamSnapshot(source)
+  },
+  { immediate: false },
+)
+
+watch(isLoggedIn, async (loggedIn) => {
+  if (loggedIn && myTeams.value.length === 0 && !myTeamsLoading.value) {
+    await fetchMyTeamsForImport()
+  }
+  if (!loggedIn) {
+    myTeams.value = []
+    selectedImportSource.value = BUILDER_SOURCE_KEY
+    selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
+    selectedSavedTeamError.value = ''
+  }
+})
+
 onMounted(async () => {
   loading.value = true
   try {
     const pokRes = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(pokRes.data) ? pokRes.data : []
+    await waitForInit()
+    if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) { console.error(e) }
   finally { loading.value = false }
 })
@@ -347,6 +501,70 @@ onMounted(async () => {
     </div>
 
     <template v-else>
+      <section class="team-import-card" :class="{ collapsed: teamImportCollapsed }">
+        <div class="team-import-head">
+          <div>
+            <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
+            <p class="team-import-subtitle">{{ t('damageCalc.importTeamSubtitle') }}</p>
+          </div>
+          <div class="team-import-tools">
+            <div class="team-import-source">
+              <label class="field-label">{{ t('damageCalc.importSourceLabel') }}</label>
+              <div class="team-import-source-row">
+                <select v-model="selectedImportSource" class="field-select team-source-select">
+                  <option v-for="opt in importSourceOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+                </select>
+                <button
+                  type="button"
+                  class="team-collapse-btn"
+                  :class="{ active: teamImportCollapsed }"
+                  @click="teamImportCollapsed = !teamImportCollapsed"
+                >
+                  <span class="material-symbols-rounded">{{ teamImportCollapsed ? 'expand_more' : 'expand_less' }}</span>
+                  {{ teamImportCollapsed ? t('damageCalc.expandTeamRow') : t('damageCalc.collapseTeamRow') }}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <p v-if="!isLoggedIn" class="team-import-hint">{{ t('damageCalc.loginForSavedTeams') }}</p>
+        <p v-else-if="myTeamsLoading" class="team-import-hint">{{ t('damageCalc.loadingTeams') }}</p>
+        <p v-else-if="myTeamsError" class="team-import-hint error">{{ myTeamsError }}</p>
+        <p v-else-if="myTeams.length === 0" class="team-import-hint">{{ t('damageCalc.noSavedTeams') }}</p>
+        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamLoading" class="team-import-hint">
+          {{ t('common.loading') }}
+        </p>
+        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamError" class="team-import-hint error">
+          {{ selectedSavedTeamError }}
+        </p>
+        <div v-if="teamImportCollapsed" class="team-collapsed-summary">
+          <span class="team-summary-chip">{{ t('damageCalc.importSourceLabel') }}: {{ selectedImportSourceLabel }}</span>
+          <span class="team-summary-chip">{{ t('damageCalc.importReadyCount', { filled: importedPokemonCount }) }}</span>
+        </div>
+        <div v-show="!teamImportCollapsed" class="team-import-grid">
+          <article v-for="slot in teamImportSlots" :key="slot.idx" class="team-slot-card" :class="{ empty: !slot.pokemon }">
+            <div class="team-slot-top">
+              <span class="team-slot-index">{{ t('damageCalc.teamSlot', { idx: slot.idx + 1 }) }}</span>
+            </div>
+            <template v-if="slot.pokemon">
+              <img :src="getPokemonImageUrl(slot.pokemon)" class="team-slot-sprite" alt="" />
+              <div class="team-slot-name">{{ pokeLabel(slot.pokemon) }}</div>
+              <div class="team-slot-actions">
+                <button type="button" class="team-slot-btn atk" @click="importFromTeamMember('attacker', slot.member)">
+                  {{ t('damageCalc.importAttacker') }}
+                </button>
+                <button type="button" class="team-slot-btn def" @click="importFromTeamMember('defender', slot.member)">
+                  {{ t('damageCalc.importDefender') }}
+                </button>
+              </div>
+            </template>
+            <template v-else>
+              <div class="team-slot-empty">{{ t('damageCalc.emptyTeamSlot') }}</div>
+            </template>
+          </article>
+        </div>
+      </section>
+
       <div class="calc-grid">
         <!-- ═══════════ 攻擊方 ═══════════ -->
         <section class="side-card">
@@ -404,10 +622,19 @@ onMounted(async () => {
               <div class="stat-rows">
                 <div v-for="key in ATTACKER_EV_KEYS" :key="'a-' + key" class="stat-row">
                   <span class="stat-label">{{ t('pokemon.stats.' + key) }}</span>
-                  <button type="button" class="nature-arrow" :class="{ up: attacker.natureBoost[key] === 1, down: attacker.natureBoost[key] === -1 }" @click="cycleNatureBoost('attacker', key)">
-                    <span v-if="attacker.natureBoost[key] === 1" class="material-symbols-rounded">arrow_upward</span>
-                    <span v-else-if="attacker.natureBoost[key] === -1" class="material-symbols-rounded">arrow_downward</span>
-                    <span v-else class="nature-neutral">—</span>
+                  <button
+                    type="button"
+                    class="nature-arrow"
+                    :class="{ up: attacker.natureBoost[key] === 1, down: attacker.natureBoost[key] === -1 }"
+                    :title="t('damageCalc.natureBoostTitle')"
+                    :aria-label="t('damageCalc.natureBoostAria', { stat: t('pokemon.stats.' + key) })"
+                    @click="cycleNatureBoost('attacker', key)"
+                  >
+                    <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
+                    <span class="nature-ctrl-mul">{{ natureMulText(attacker.natureBoost[key]) }}</span>
+                    <span v-if="attacker.natureBoost[key] === 1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
+                    <span v-else-if="attacker.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
+                    <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
                   <div class="ev-presets">
                     <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" @click="setEV(attacker, key, ev, ATTACKER_EV_KEYS)">{{ ev }}</button>
@@ -568,13 +795,26 @@ onMounted(async () => {
                 <div v-for="key in defenderEvKeys" :key="'d-' + key" class="stat-row">
                   <span class="stat-label">{{ t('pokemon.stats.' + key) }}</span>
                   <template v-if="key !== 'hp'">
-                    <button type="button" class="nature-arrow" :class="{ up: defender.natureBoost[key] === 1, down: defender.natureBoost[key] === -1 }" @click="cycleNatureBoost('defender', key)">
-                      <span v-if="defender.natureBoost[key] === 1" class="material-symbols-rounded">arrow_upward</span>
-                      <span v-else-if="defender.natureBoost[key] === -1" class="material-symbols-rounded">arrow_downward</span>
-                      <span v-else class="nature-neutral">—</span>
+                    <button
+                      type="button"
+                      class="nature-arrow"
+                      :class="{ up: defender.natureBoost[key] === 1, down: defender.natureBoost[key] === -1 }"
+                      :title="t('damageCalc.natureBoostTitle')"
+                      :aria-label="t('damageCalc.natureBoostAria', { stat: t('pokemon.stats.' + key) })"
+                      @click="cycleNatureBoost('defender', key)"
+                    >
+                      <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
+                      <span class="nature-ctrl-mul">{{ natureMulText(defender.natureBoost[key]) }}</span>
+                      <span v-if="defender.natureBoost[key] === 1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
+                      <span v-else-if="defender.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
+                      <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                     </button>
                   </template>
-                  <span v-else class="nature-arrow placeholder" />
+                  <button v-else type="button" class="nature-arrow disabled" :title="t('damageCalc.natureHpNoEffect')" :aria-label="t('damageCalc.natureHpNoEffect')" disabled>
+                    <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
+                    <span class="nature-ctrl-mul">HP</span>
+                    <span class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
+                  </button>
                   <div class="ev-presets">
                     <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" @click="setEV(defender, key, ev, defenderEvKeys)">{{ ev }}</button>
                   </div>
@@ -685,6 +925,180 @@ onMounted(async () => {
 
 .loading-state { display: flex; align-items: center; gap: 10px; padding: 48px; justify-content: center; color: var(--text-muted); }
 
+.team-import-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.team-import-card.collapsed {
+  padding-bottom: 12px;
+}
+.team-import-head {
+  margin-bottom: 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.team-import-title {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 700;
+}
+.team-import-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.team-import-tools {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.team-import-source {
+  width: min(520px, 100%);
+}
+.team-import-source-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.team-source-select {
+  min-width: 260px;
+  min-height: 34px;
+  flex: 1;
+}
+.team-collapse-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg-glass);
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+.team-collapse-btn .material-symbols-rounded {
+  font-size: 17px;
+}
+.team-collapse-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.team-collapse-btn.active {
+  border-color: rgba(98, 188, 90, 0.5);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.team-import-hint {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+.team-import-hint.error {
+  color: #f87171;
+}
+.team-collapsed-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 2px 0 0;
+}
+.team-summary-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-glass);
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.team-import-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 4px;
+}
+.team-slot-card {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-glass);
+  min-height: 138px;
+}
+.team-slot-card.empty {
+  justify-content: center;
+}
+.team-slot-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.team-slot-index {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.team-slot-sprite {
+  width: 48px;
+  height: 48px;
+  image-rendering: pixelated;
+}
+.team-slot-name {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.25;
+}
+.team-slot-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.team-slot-btn {
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  font-size: 0.68rem;
+  font-family: inherit;
+  font-weight: 600;
+  padding: 4px 6px;
+  cursor: pointer;
+}
+.team-slot-btn.atk:hover {
+  border-color: rgba(229, 115, 115, 0.8);
+  color: #e57373;
+}
+.team-slot-btn.def:hover {
+  border-color: rgba(74, 144, 217, 0.8);
+  color: #6ba3e8;
+}
+.team-slot-empty {
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
 /* ── Grid: atk | swap | def ── */
 .calc-grid {
   display: grid;
@@ -694,10 +1108,37 @@ onMounted(async () => {
   margin-bottom: 28px;
 }
 @media (max-width: 900px) {
+  .team-import-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .team-import-tools {
+    width: 100%;
+    justify-content: flex-start;
+    align-items: stretch;
+  }
+  .team-import-source {
+    width: 100%;
+    min-width: 0;
+  }
+  .team-source-select {
+    min-width: 0;
+  }
+  .team-import-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .calc-grid { grid-template-columns: 1fr; }
   .swap-col {
     justify-content: center; padding: 4px 0;
     transform: rotate(90deg);
+  }
+}
+@media (max-width: 640px) {
+  .team-import-source-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .team-collapse-btn {
+    width: 100%;
+    justify-content: center;
   }
 }
 
@@ -779,17 +1220,32 @@ onMounted(async () => {
 .stat-label { width: 36px; flex-shrink: 0; font-weight: 600; white-space: nowrap; font-size: 0.72rem; margin-right: 10px; }
 
 .nature-arrow {
-  width: 28px; height: 28px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  border-radius: 6px; border: 1px solid var(--border);
-  background: var(--bg-glass); color: var(--text-muted);
-  cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s;
+  min-width: 92px; height: 32px; width: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 0 9px;
+  border-radius: 999px; border: 1.5px solid var(--border);
+  background: linear-gradient(180deg, var(--bg-card) 0%, var(--bg-glass) 100%);
+  color: var(--text-secondary);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s, box-shadow 0.12s;
+  font-family: inherit;
 }
-.nature-arrow .material-symbols-rounded { font-size: 16px; }
-.nature-arrow.up { background: rgba(229,83,79,0.15); border-color: rgba(229,83,79,0.4); color: #e57373; }
-.nature-arrow.down { background: rgba(74,144,217,0.15); border-color: rgba(74,144,217,0.4); color: #6ba3e8; }
-.nature-neutral { font-size: 12px; line-height: 1; }
-.nature-arrow.placeholder { visibility: hidden; }
+.nature-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2.7em; height: 18px; padding: 0 6px;
+  border-radius: 999px; border: 1px solid rgba(98,188,90,0.35);
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 0.6rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1;
+}
+.nature-ctrl-mul { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
+.nature-ctrl-ico { font-size: 14px; line-height: 1; }
+.nature-ctrl-ico--neutral { font-size: 11px; color: var(--text-muted); font-weight: 600; }
+.nature-arrow .material-symbols-rounded { font-size: 15px; }
+.nature-arrow.up { background: linear-gradient(180deg, rgba(229,83,79,0.2) 0%, rgba(229,83,79,0.08) 100%); border-color: rgba(229,83,79,0.55); color: #e55a56; box-shadow: 0 0 0 1px rgba(229,83,79,0.12); }
+.nature-arrow.down { background: linear-gradient(180deg, rgba(74,144,217,0.2) 0%, rgba(74,144,217,0.08) 100%); border-color: rgba(74,144,217,0.5); color: #4a90d9; box-shadow: 0 0 0 1px rgba(74,144,217,0.1); }
+.nature-arrow:hover { border-color: var(--accent); }
+.nature-arrow.disabled { opacity: 0.68; cursor: not-allowed; }
+.nature-arrow.disabled .nature-chip { border-color: var(--border); background: var(--bg-glass); color: var(--text-muted); }
 
 .ev-presets { display: flex; gap: 3px; flex-shrink: 0; }
 .ev-btn {
@@ -995,6 +1451,7 @@ onMounted(async () => {
 @keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 520px) {
+  .team-import-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-row { flex-wrap: wrap; }
   .stat-label { width: auto; }
   .rank-chips { gap: 2px; }

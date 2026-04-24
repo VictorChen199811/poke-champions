@@ -22,7 +22,7 @@ alwaysApply: true
 - **Spring Data JPA** + **PostgreSQL**
 - **Firebase Admin SDK**（驗證前端 Firebase ID Token）
 - **Jsoup**（爬取官方冠軍賽名冊與 Game8 資料）
-- **Limitless Play API**（`play.limitlesstcg.com/api`）— VGC 賽事資料、成績排行
+- **Limitless Play API**（`play.limitlesstcg.com/api`）— VGC 賽事資料、成績排行；後端以排程／作業類別同步（例如 `LimitlessSyncScheduler`、`LimitlessSyncJobService`）
 - **Google Gemini API**（招式與道具描述繁中翻譯）
 - 部署：**Cloud Run**（後端）+ **Cloud SQL**（PostgreSQL）
 
@@ -60,16 +60,15 @@ poke-champions/
 |---------|------|
 | `PokemonListPage.vue` | 寶可夢圖鑑列表（搜尋、屬性篩選） |
 | `PokemonDetailPage.vue` | 寶可夢詳情（種族值、EV、招式、屬性相性） |
-| `MovesPage.vue` | 招式查詢（屬性、分類篩選） |
 | `TypesPage.vue` | 18 屬性互動表格 |
 | `TeamBuilder.vue` | 6 格隊伍編輯器（選寶可夢、招式、EV、性格、道具） |
-| `TeamOverview.vue` | 整隊防禦弱點分析與攻擊覆蓋 |
+| `TeamOverview.vue` | 整隊防禦弱點分析與招式屬性覆蓋（隊伍曾使用的攻擊招式屬性）；可匯出 Pokémon Showdown 貼上格式（`src/utils/showdownTeamExport.js`） |
 | `TeamListPage.vue` | 公開隊伍探索列表 |
 | `TeamDetailPage.vue` | 隊伍詳情（分享隊伍檢視、擁有者可 inline 編輯） |
 | `MyTeamsPage.vue` | 個人隊伍管理（需 Google 登入） |
 | `TournamentsPage.vue` | 賽事列表 |
 | `TournamentDetailPage.vue` | 賽事詳情（成績排行、完整隊伍配置） |
-| `VgcMetaPage.vue` | VGC 環境統計（Limitless 賽事資料） |
+| `VgcMetaPage.vue` | VGC 環境統計（Limitless 賽事資料）、招式查詢（moves 分頁）；`/moves` 轉址至本頁 `tab=moves` |
 | `SpeedTiersPage.vue` | 速度線查詢 |
 | `SpeedComparePage.vue` | 速度比較器（我方/敵方各 6 隻） |
 | `DamageCalcPage.vue` | 傷害計算機 |
@@ -78,6 +77,7 @@ poke-champions/
 | `admin/AdminLogin.vue` | 管理員登入（帳號密碼） |
 | `admin/AdminDashboard.vue` | 管理後台首頁 |
 | `admin/AdminTeams.vue` | 管理被回報失效的分享隊伍 |
+| `admin/AdminSchedule.vue` | Limitless／VGC 資料排程（唯讀設定與立即執行）；後端 `GET /api/admin/schedule`、`POST /api/admin/schedule/run` |
 
 ## 環境變數
 

@@ -81,25 +81,16 @@ public class RosterSyncController {
     //  資料修正
     // ═══════════════════════════════════════════════════
 
-    private static final Map<String, String[]> POKEMON_NAME_FIXES = Map.of(
-            "0670-005", new String[]{"Floette (Eternal Flower)", "永恆之花花葉蒂", "えいえんのはなフラエッテ"}
+    private static final List<PokemonDataFix> POKEMON_DATA_FIXES = List.of(
+            new PokemonDataFix("0670-000", 670, "floette", "Floette", "花葉蒂", "フラエッテ", false),
+            new PokemonDataFix("0670-005", 670, "floette-eternal", "Floette (Eternal Flower)", "永恆之花花葉蒂", "えいえんのはなフラエッテ", false),
+            new PokemonDataFix("0964-001", 964, "palafin-hero", "Palafin (Hero Form)", "海豚俠（全能型態）", "イルカマン（マイティフォルム）", false)
     );
 
     @Operation(summary = "套用已知資料修正", description = "修正已知的寶可夢名稱等資料問題。")
     @PostMapping("/apply-data-fixes")
     public ResponseEntity<Map<String, Object>> applyDataFixes() {
-        List<String> applied = new ArrayList<>();
-        for (var entry : POKEMON_NAME_FIXES.entrySet()) {
-            String formId = entry.getKey();
-            String[] names = entry.getValue();
-            pokemonRepository.findByFormId(formId).ifPresent(p -> {
-                p.setDisplayName(names[0]);
-                p.setChineseName(names[1]);
-                p.setJapaneseName(names[2]);
-                pokemonRepository.save(p);
-                applied.add(formId + " → " + names[0]);
-            });
-        }
+        List<String> applied = applyKnownPokemonDataFixes();
         return ResponseEntity.ok(Map.of("applied", applied, "total", applied.size()));
     }
 
@@ -129,12 +120,55 @@ public class RosterSyncController {
             @RequestParam(defaultValue = "751") String pageId
     ) {
         OfficialRosterScraperService.ScrapedResult scrapeResult = scraperService.scrape(pageId);
+        List<String> appliedFixes = applyKnownPokemonDataFixes();
         PokemonSyncService.SyncReport syncReport = pokemonSyncService.syncUnsyncedOnly();
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("scrape", scrapeResult);
+        response.put("dataFixes", Map.of("applied", appliedFixes, "total", appliedFixes.size()));
         response.put("sync", syncReport);
         return ResponseEntity.ok(response);
     }
+
+    private List<String> applyKnownPokemonDataFixes() {
+        List<String> applied = new ArrayList<>();
+        for (PokemonDataFix fix : POKEMON_DATA_FIXES) {
+            Pokemon pokemon = pokemonRepository.findByFormId(fix.formId())
+                    .or(() -> pokemonRepository.findByApiName(fix.apiName()))
+                    .orElseGet(() -> new Pokemon(
+                            fix.nationalDexNumber(),
+                            fix.formId(),
+                            fix.displayName(),
+                            fix.apiName(),
+                            fix.isMega()
+                    ));
+
+            boolean apiChanged = !Objects.equals(pokemon.getApiName(), fix.apiName());
+            pokemon.setFormId(fix.formId());
+            pokemon.setNationalDexNumber(fix.nationalDexNumber());
+            pokemon.setApiName(fix.apiName());
+            pokemon.setDisplayName(fix.displayName());
+            pokemon.setChineseName(fix.chineseName());
+            pokemon.setJapaneseName(fix.japaneseName());
+            pokemon.setMega(fix.isMega());
+            if (apiChanged) {
+                pokemon.setStatsSynced(false);
+            }
+
+            pokemonRepository.save(pokemon);
+            applied.add(fix.formId() + " → " + fix.displayName());
+        }
+        return applied;
+    }
+
+    private record PokemonDataFix(
+            String formId,
+            int nationalDexNumber,
+            String apiName,
+            String displayName,
+            String chineseName,
+            String japaneseName,
+            boolean isMega
+    ) {}
 
     @Operation(summary = "同步屬性相剋表", description = "從來源同步各屬性對戰時的傷害倍率（進攻／防守）到資料庫。")
     @PostMapping("/sync-types")

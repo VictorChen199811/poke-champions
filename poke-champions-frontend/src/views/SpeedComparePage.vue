@@ -1,19 +1,33 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
+import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { calcSpeeds } from '../utils/speedTiersCalc'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
+import { useTeamStore } from '../composables/useTeamStore'
+import { useAuth } from '../composables/useAuth'
 
 const { t } = useI18n()
+const { teamMembers } = useTeamStore()
+const { isLoggedIn, waitForInit } = useAuth()
+const BUILDER_SOURCE_KEY = '__builder__'
 
 const loading = ref(true)
 const allPokemon = ref([])
 const allySlots = ref(Array.from({ length: 6 }, () => ({ pokemon: null })))
 const foeSlots = ref(Array.from({ length: 6 }, () => ({ pokemon: null })))
+const myTeams = ref([])
+const myTeamsLoading = ref(false)
+const myTeamsError = ref('')
+const selectedImportSource = ref(BUILDER_SOURCE_KEY)
+const selectedSavedTeamMembers = ref(Array.from({ length: 6 }, () => null))
+const selectedSavedTeamLoading = ref(false)
+const selectedSavedTeamError = ref('')
+const savedTeamSnapshotCache = new Map()
 
 const pickerOpen = ref(false)
 const pickerSide = ref('ally')
@@ -25,6 +39,14 @@ const sortMetric = ref('extreme')
 const rosterSorted = computed(() =>
   [...allPokemon.value].sort(comparePokemonByFormId),
 )
+const importSourceOptions = computed(() => [
+  { value: BUILDER_SOURCE_KEY, label: t('speedCompare.sourceBuilder') },
+  ...myTeams.value.map((team) => ({
+    value: team.shareCode,
+    label: team.title || team.shareCode,
+  })),
+])
+const importedAllyCount = computed(() => allySlots.value.filter((x) => !!x.pokemon).length)
 
 const filteredPokemon = computed(() => {
   const q = search.value.toLowerCase().trim()
@@ -61,6 +83,66 @@ function clearSlot(side, index) {
   const slots = side === 'ally' ? allySlots.value : foeSlots.value
   slots[index].pokemon = null
 }
+function resolvePokemonFromTeamMember(member) {
+  const apiName = member?.pokemon?.apiName
+  if (!apiName) return null
+  return allPokemon.value.find((x) => x.apiName === apiName) || member.pokemon
+}
+function buildImportedAllySlots(members) {
+  const list = Array.isArray(members) ? members : []
+  return Array.from({ length: 6 }, (_, idx) => {
+    const member = list[idx]
+    const pokemon = resolvePokemonFromTeamMember(member)
+    return { pokemon: pokemon || null }
+  })
+}
+function applyImportedMembersToAlly(members) {
+  allySlots.value = buildImportedAllySlots(members)
+}
+function normalizeImportedTeamMembers(snapshot) {
+  const list = Array.isArray(snapshot) ? snapshot : []
+  return Array.from({ length: 6 }, (_, idx) => {
+    const raw = list[idx]
+    if (!raw?.pokemon) return null
+    return { pokemon: raw.pokemon }
+  })
+}
+async function loadSavedTeamSnapshot(shareCode) {
+  if (!shareCode || shareCode === BUILDER_SOURCE_KEY) return
+  selectedSavedTeamLoading.value = true
+  selectedSavedTeamError.value = ''
+  try {
+    const cached = savedTeamSnapshotCache.get(shareCode)
+    if (cached) {
+      selectedSavedTeamMembers.value = cached
+      return cached
+    }
+    const { data } = await teamShareApi.getByShareCode(shareCode)
+    const members = normalizeImportedTeamMembers(data?.teamSnapshot)
+    savedTeamSnapshotCache.set(shareCode, members)
+    selectedSavedTeamMembers.value = members
+    return members
+  } catch {
+    selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
+    selectedSavedTeamError.value = t('speedCompare.loadSavedTeamError')
+    return null
+  } finally {
+    selectedSavedTeamLoading.value = false
+  }
+}
+async function fetchMyTeamsForImport() {
+  myTeamsLoading.value = true
+  myTeamsError.value = ''
+  try {
+    const { data } = await teamShareApi.getMyTeams()
+    myTeams.value = Array.isArray(data) ? data : []
+  } catch {
+    myTeams.value = []
+    myTeamsError.value = t('speedCompare.loadTeamsError')
+  } finally {
+    myTeamsLoading.value = false
+  }
+}
 
 function pokeLabel(p) {
   return localizedName(p) || p.displayName || p.apiName
@@ -95,11 +177,42 @@ const maxForBars = computed(() => {
   return Math.max(...rows.map((r) => r.extreme), 1)
 })
 
+
+watch(
+  selectedImportSource,
+  async (source) => {
+    selectedSavedTeamError.value = ''
+    if (source === BUILDER_SOURCE_KEY) {
+      applyImportedMembersToAlly(teamMembers)
+      return
+    }
+    const members = await loadSavedTeamSnapshot(source)
+    if (members) applyImportedMembersToAlly(members)
+  },
+  { immediate: false },
+)
+
+watch(isLoggedIn, async (loggedIn) => {
+  if (loggedIn && myTeams.value.length === 0 && !myTeamsLoading.value) {
+    await fetchMyTeamsForImport()
+  }
+  if (!loggedIn) {
+    myTeams.value = []
+    selectedImportSource.value = BUILDER_SOURCE_KEY
+    selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
+    selectedSavedTeamError.value = ''
+    applyImportedMembersToAlly(teamMembers)
+  }
+})
+
 onMounted(async () => {
   loading.value = true
   try {
     const { data } = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(data) ? data : []
+    applyImportedMembersToAlly(teamMembers)
+    await waitForInit()
+    if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) {
     console.error(e)
   } finally {
@@ -125,6 +238,34 @@ onMounted(async () => {
     </div>
 
     <template v-else>
+      <section class="team-import-card">
+        <div class="team-import-head">
+          <h2 class="team-import-title">{{ t('speedCompare.importTeamTitle') }}</h2>
+          <div class="team-import-source">
+            <label class="field-label">{{ t('speedCompare.importSourceLabel') }}</label>
+            <select v-model="selectedImportSource" class="field-select team-source-select">
+              <option v-for="opt in importSourceOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+            </select>
+          </div>
+        </div>
+        <p v-if="!isLoggedIn" class="team-import-hint">{{ t('speedCompare.loginForSavedTeams') }}</p>
+        <p v-else-if="myTeamsLoading" class="team-import-hint">{{ t('speedCompare.loadingTeams') }}</p>
+        <p v-else-if="myTeamsError" class="team-import-hint error">{{ myTeamsError }}</p>
+        <p v-else-if="myTeams.length === 0" class="team-import-hint">{{ t('speedCompare.noSavedTeams') }}</p>
+        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamLoading" class="team-import-hint">
+          {{ t('common.loading') }}
+        </p>
+        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamError" class="team-import-hint error">
+          {{ selectedSavedTeamError }}
+        </p>
+        <p
+          v-if="!selectedSavedTeamLoading && !selectedSavedTeamError"
+          class="team-import-hint success"
+        >
+          {{ t('speedCompare.importAppliedToAlly', { count: importedAllyCount }) }}
+        </p>
+      </section>
+
       <section class="slots-section">
         <div class="slots-column">
           <h2 class="slots-heading ally">{{ t('speedCompare.allyTitle') }}</h2>
@@ -325,6 +466,69 @@ onMounted(async () => {
   color: var(--text-muted);
 }
 
+.team-import-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+.team-import-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.team-import-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.team-import-source {
+  width: min(360px, 100%);
+}
+
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.field-select {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-family: inherit;
+}
+
+.team-source-select {
+  min-width: 240px;
+}
+
+.team-import-hint {
+  margin: 0 0 8px;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.team-import-hint.error {
+  color: #f87171;
+}
+.team-import-hint.success {
+  color: var(--accent);
+  margin-bottom: 0;
+}
+
 .slots-section {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -333,6 +537,18 @@ onMounted(async () => {
 }
 
 @media (max-width: 768px) {
+  .team-import-head {
+    flex-direction: column;
+  }
+
+  .team-import-source {
+    width: 100%;
+  }
+
+  .team-source-select {
+    min-width: 0;
+  }
+
   .slots-section {
     grid-template-columns: 1fr;
   }

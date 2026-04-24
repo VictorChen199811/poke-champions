@@ -56,11 +56,8 @@ const router = createRouter({
         {
           path: 'moves',
           name: 'moves',
-          redirect: (to) => ({
-            name: 'vgc-meta',
-            params: { locale: to.params.locale },
-            query: { ...to.query, tab: 'moves' },
-          }),
+          component: VgcMetaPage,
+          meta: { titleKey: 'routes.moves.title', descKey: 'routes.moves.description' },
         },
         {
           path: 'types',
@@ -181,6 +178,11 @@ const router = createRouter({
           name: 'admin-teams',
           component: () => import('../views/admin/AdminTeams.vue'),
         },
+        {
+          path: 'schedule',
+          name: 'admin-schedule',
+          component: () => import('../views/admin/AdminSchedule.vue'),
+        },
       ],
     },
     {
@@ -234,6 +236,16 @@ function setProperty(property, content) {
   el.setAttribute('content', content)
 }
 
+function setCanonical(href) {
+  let el = document.querySelector('link[rel="canonical"]')
+  if (!el) {
+    el = document.createElement('link')
+    el.setAttribute('rel', 'canonical')
+    document.head.appendChild(el)
+  }
+  el.setAttribute('href', href)
+}
+
 const OG_LOCALE_MAP = { 'zh-TW': 'zh_TW', en: 'en_US', ja: 'ja_JP' }
 
 function updateHreflang(routePath) {
@@ -279,6 +291,8 @@ router.afterEach((to) => {
 
   document.title = title
   setMeta('description', description)
+
+  setCanonical(`${ORIGIN}${to.path}`)
 
   setProperty('og:title', title)
   setProperty('og:description', description)

@@ -46,8 +46,9 @@ alwaysApply: true
 - 對 18 個屬性計算每隻寶可夢的防禦倍率
 - 若某屬性有 **≥2 隻成員同時為弱點**，觸發「弱點警告」高亮提示
 
-### 攻擊覆蓋分析
-- 分析整隊招式屬性對各類型的攻擊覆蓋率
+### 攻擊覆蓋分析（`TeamOverview.vue`、`TeamBuilder.vue`）
+- 18 格代表 **招式屬性**（非對手防禦屬性、亦非相性效果絕佳與否）
+- 任一成員任一招式之屬性為該類型即視為已覆蓋（與介面顯示一致）
 
 ## 隊伍結構（useTeamStore.js）
 
@@ -73,7 +74,7 @@ alwaysApply: true
 - `rentalCode`（遊戲內租借碼）為選填欄位，非唯一
 - 擁有者關聯：`SharedTeam.owner` → `AppUser`（`@ManyToOne`）
 - 編輯/刪除權限：僅擁有者（比對 Firebase UID）
-- 前端路由：`/teams/:shareCode`、`/my-teams`（需登入）
+- 前端路由：`/:locale/teams/:shareCode`、`/:locale/my-teams`（需登入）
 - 資料以 `teamSnapshot`（JSONB）儲存完整隊伍快照
 - API 路徑：`/api/teams`（獨立於 `/api/roster` 的 axios client）
 - 使用者 API：`/api/user`（sync、me）

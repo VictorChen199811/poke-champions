@@ -28,4 +28,15 @@ export const vgcMetaApi = {
    */
   getTournamentDetail: (tournamentId, params) =>
     metaClient.get(`/vgc/tournaments/${encodeURIComponent(tournamentId)}`, { params }),
+
+  /**
+   * @param {{
+   *  format?: string,
+   *  speciesIds: string[],
+   *  topMoves?: number,
+   *  topItems?: number,
+   *  topAbilities?: number,
+   * }} payload
+   */
+  getSpeciesBatch: (payload) => metaClient.post('/vgc/species-batch', payload),
 }

@@ -12,15 +12,17 @@ alwaysApply: false
 
 | 頁面 | 路由 | 功能 |
 |------|------|------|
-| `AdminLogin.vue` | `/admin` | 管理員登入（帳號 + 密碼） |
-| `AdminDashboard.vue` | `/admin/dashboard` | 後台首頁 |
+| `AdminLogin.vue` | `/admin/login` | 管理員登入（帳號 + 密碼） |
+| `AdminDashboard.vue` | `/admin` | 後台首頁（`AdminLayout` 預設子路由） |
 | `AdminTeams.vue` | `/admin/teams` | 管理被回報失效的分享隊伍 |
+| `AdminSchedule.vue` | `/admin/schedule` | Limitless／VGC 排程設定（唯讀）與立即執行；後端：`GET /api/admin/schedule`、`POST /api/admin/schedule/run` |
 
 ## 登入驗證
 
 - 登入方式：**帳號 + 密碼**，登入成功後取得 token
-- Token 存於 `localStorage`，後續 API 呼叫透過 `src/api/adminApi.js` 自動帶入
-- 對應後端：`AdminController`，需驗證 `X-Api-Key` header 或 Bearer token
+- Token 存於 **`sessionStorage`** 鍵名 `admin_token`，後續 API 呼叫透過 `src/api/adminApi.js` 以 **`Authorization: Bearer …`** 自動帶入
+- 前端若設定 `VITE_API_KEY`，請求仍會帶 **`X-Api-Key`**（與一般 API 相同）
+- 對應後端：`AdminController`（`/api/admin`），受保護端點驗證 Bearer token（登入回傳的簽章 token）
 
 ## 隊伍管理邏輯
 

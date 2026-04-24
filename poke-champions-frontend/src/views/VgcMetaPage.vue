@@ -58,6 +58,11 @@ function normalizeTab(tab) {
   return 'usage'
 }
 
+function defaultTabFromRoute() {
+  if (String(route.name || '') === 'moves') return 'moves'
+  return normalizeTab(route.query.tab)
+}
+
 const speciesBring = computed(() => {
   const rows = snapshot.value?.speciesBring
   if (!Array.isArray(rows)) return []
@@ -526,17 +531,18 @@ watch(format, () => {
 })
 
 watch(
-  () => route.query.tab,
-  (tab) => {
-    const next = normalizeTab(tab)
+  () => [route.name, route.query.tab],
+  () => {
+    const next = defaultTabFromRoute()
     if (next !== activeTab.value) activeTab.value = next
   },
   { immediate: true },
 )
 
 watch(activeTab, async (tab) => {
-  const current = normalizeTab(route.query.tab)
+  const current = defaultTabFromRoute()
   if (tab === current) return
+  if (String(route.name || '') === 'moves' && tab === 'moves') return
   const query = { ...route.query }
   if (tab === 'usage') delete query.tab
   else query.tab = tab

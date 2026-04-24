@@ -1,6 +1,8 @@
 <script setup>
 import { useRouter, useRoute } from 'vue-router'
+import { useI18n } from 'vue-i18n'
 
+const { t } = useI18n()
 const router = useRouter()
 const route = useRoute()
 
@@ -12,6 +14,7 @@ function logout() {
 const navItems = [
   { path: '/admin', label: '儀表板', icon: 'dashboard', exact: true },
   { path: '/admin/teams', label: '隊伍管理', icon: 'list_alt' },
+  { path: '/admin/schedule', labelKey: 'admin.nav.schedule', icon: 'schedule' },
 ]
 
 function isActive(item) {
@@ -36,7 +39,7 @@ function isActive(item) {
           :class="['nav-item', { active: isActive(item) }]"
         >
           <span class="material-symbols-rounded">{{ item.icon }}</span>
-          {{ item.label }}
+          {{ item.labelKey ? t(item.labelKey) : item.label }}
         </router-link>
       </nav>
 

@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { typeRosterApi } from '../api/typeRoster'
+import { getDefenseMatchupByTypes } from '../composables/useTeamStore'
 import { localizedTypeName } from '../utils/localizedName'
 
 const { t } = useI18n()
@@ -11,8 +12,13 @@ const loading = ref(true)
 const error = ref(null)
 const selectedType1 = ref('')
 const selectedType2 = ref('')
-const matchup = ref(null)
-const matchupLoading = ref(false)
+
+const matchup = computed(() => {
+  if (!selectedType1.value) return null
+  const def = [selectedType1.value]
+  if (selectedType2.value) def.push(selectedType2.value)
+  return getDefenseMatchupByTypes(def)
+})
 
 onMounted(async () => {
   try {
@@ -25,22 +31,6 @@ onMounted(async () => {
   }
 })
 
-async function calculateMatchup() {
-  if (!selectedType1.value) return
-  matchupLoading.value = true
-  try {
-    const res = await typeRosterApi.getTypeMatchup(
-      selectedType1.value,
-      selectedType2.value || undefined,
-    )
-    matchup.value = res.data
-  } catch {
-    matchup.value = null
-  } finally {
-    matchupLoading.value = false
-  }
-}
-
 function selectType(typeName) {
   if (!selectedType1.value) {
     selectedType1.value = typeName
@@ -49,14 +39,12 @@ function selectType(typeName) {
   } else {
     selectedType1.value = typeName
     selectedType2.value = ''
-    matchup.value = null
   }
 }
 
 function clearSelection() {
   selectedType1.value = ''
   selectedType2.value = ''
-  matchup.value = null
 }
 
 function getChineseName(typeName) {
@@ -64,9 +52,9 @@ function getChineseName(typeName) {
 }
 
 const matchupSections = computed(() => {
-  if (!matchup.value) return []
-  const sections = []
   const m = matchup.value
+  if (!m) return []
+  const sections = []
 
   if (m.immunities?.length) sections.push({ title: t('pokemonDetail.matchup.immune'), items: m.immunities, cls: 'immune' })
   if (m.quadResistances?.length)
@@ -124,10 +112,6 @@ const matchupSections = computed(() => {
           </span>
         </div>
         <div class="selection-actions">
-          <button type="button" class="btn-calc" @click="calculateMatchup">
-            <span class="material-symbols-rounded" style="font-size: 18px">calculate</span>
-            {{ t('typesPage.calculate') }}
-          </button>
           <button type="button" class="btn-clear" @click="clearSelection">
             <span class="material-symbols-rounded" style="font-size: 18px">close</span>
             {{ t('common.clear') }}
@@ -135,9 +119,7 @@ const matchupSections = computed(() => {
         </div>
       </div>
 
-      <div v-if="matchupLoading" class="loading">{{ t('typesPage.calculating') }}</div>
-
-      <div v-if="matchup && !matchupLoading" class="matchup-result">
+      <div v-if="matchup" class="matchup-result">
         <h2 class="result-title">
           <span class="material-symbols-rounded result-icon">shield</span>
           {{ getChineseName(selectedType1) }}
@@ -270,25 +252,7 @@ const matchupSections = computed(() => {
 .selection-actions {
   display: flex;
   gap: 8px;
-}
-
-.btn-calc {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 22px;
-  background: var(--accent);
-  color: #fff;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 0.88rem;
-  transition: all 0.2s;
-  box-shadow: 0 4px 16px var(--accent-glow);
-}
-
-.btn-calc:hover {
-  background: var(--accent-hover);
-  transform: translateY(-1px);
+  flex-shrink: 0;
 }
 
 .btn-clear {
@@ -416,7 +380,7 @@ const matchupSections = computed(() => {
     justify-content: stretch;
   }
 
-  .btn-calc, .btn-clear {
+  .btn-clear {
     flex: 1;
     justify-content: center;
   }

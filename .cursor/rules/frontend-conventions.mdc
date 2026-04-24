@@ -50,13 +50,15 @@ const count = ref(0)
   - `abilityRoster.js` — 特性
   - `vgcMeta.js` — VGC 環境統計
   - `teamShareApi.js` — 隊伍分享（`/api/teams`，獨立 axios client）
+  - `userApi.js` — 使用者（`/api/user`，sync、me 等；需 Firebase ID Token）
   - `seasonRoster.js` — 賽季名冊
   - `adminApi.js` — 管理後台（需帶 Bearer token）
   - `rosterAdmin.js` — 管理員資料同步操作
+- `client.js` — roster 共用 axios 實例（`pokemonRoster.js` 等沿用）；`index.js` — 匯出 barrel（依需求 import）
 
 ```js
 // ✅ 正確
-import { fetchPokemonList } from '@/api/pokemonRoster'
+import { pokemonRosterApi } from '@/api/pokemonRoster'
 
 // ❌ 錯誤：直接使用 axios
 import axios from 'axios'
@@ -73,14 +75,14 @@ axios.get('/api/pokemon')
 | 檔案 | 用途 |
 |------|------|
 | `useTeamStore.js` | 隊伍狀態管理（成員、EV、招式、持有物、性格） |
-| `useTeamPin.js` | 隊伍 PIN 碼驗證（存入 localStorage `pin_{rentalCode}`） |
+| `useAuth.js` | Firebase Google 登入、ID Token、路由守衛用認證狀態 |
 | `useTheme.js` | 深色／淺色／跟隨系統主題切換 |
 | `useLocalePath.js` | 多語系路由路徑生成 |
 | `useVgcMetaCached.js` | VGC 環境統計資料快取（避免重複呼叫 API） |
 
 ## 路由規則
 
-- 路由定義集中在 `src/router/index.js`，新增路由需設定 `meta.titleKey`（對應 i18n key）
+- 路由定義集中在 `src/router/index.js`，新增公開路由需設定 `meta.titleKey` 與 **`meta.descKey`**（SEO 標題／描述，對應 i18n key）
 - 所有**公開**路由皆有 `/:locale` 前綴（`zh-TW`、`en`、`ja`），語系切換透過 `useLocalePath.js`
 - **管理後台**（`/admin/**`）不加 locale 前綴，不加入 Sitemap
 
@@ -88,7 +90,7 @@ axios.get('/api/pokemon')
 
 新增公開頁面時，**必須同步完成以下四件事**：
 
-**① `src/router/index.js`** — 加入路由定義 + `meta.titleKey`
+**① `src/router/index.js`** — 加入路由定義 + `meta.titleKey` + `meta.descKey`
 
 **② 三個 i18n 檔** — `zh-TW.json` / `en.json` / `ja.json` 補對應文字 key
 
@@ -111,7 +113,7 @@ priority 參考：首頁 `1.0`、核心功能 `0.8–0.9`、工具頁 `0.7–0.7
 
 **④ Google Search Console** — 部署後重新提交 `sitemap.xml`
 
-**不加入 Sitemap**：`/admin/**`、動態頁（`/team/:id`）
+**不加入 Sitemap**：`/admin/**`、動態頁（`/:locale/teams/:shareCode` 等）
 
 ## 設計系統
 

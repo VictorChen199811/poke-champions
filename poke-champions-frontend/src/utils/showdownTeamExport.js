@@ -3,6 +3,11 @@
  * 依隊伍成員物件組字串；種族／招式／道具／特性以英文 displayName 或 apiName／name 推斷。
  */
 
+import {
+  SHOWDOWN_SPECIES_OVERRIDES,
+  OFFICIAL_SHOWDOWN_MEGA_API_NAMES,
+} from '../data/showdownSpeciesMapping'
+
 const STAT_ORDER = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
 
 const SHOWDOWN_EV_ABBREV = {
@@ -19,6 +24,22 @@ const SHOWDOWN_EV_ABBREV = {
  */
 export function apiNameToShowdownSpecies(apiName) {
   if (!apiName || typeof apiName !== 'string') return 'Unknown'
+
+  // 先吃明確映射（標點、特殊後綴）
+  if (SHOWDOWN_SPECIES_OVERRIDES[apiName]) return SHOWDOWN_SPECIES_OVERRIDES[apiName]
+
+  // Champions 自訂 Mega（Showdown 無此物種）回退為基礎形態，避免匯入失敗
+  const isMegaForm = /-mega(?:-[xy])?$/.test(apiName)
+  if (isMegaForm && !OFFICIAL_SHOWDOWN_MEGA_API_NAMES.has(apiName)) {
+    const baseApiName = apiName.replace(/-mega(?:-[xy])?$/, '')
+    if (SHOWDOWN_SPECIES_OVERRIDES[baseApiName]) return SHOWDOWN_SPECIES_OVERRIDES[baseApiName]
+    return baseApiName
+      .split('-')
+      .map((seg) => (seg ? seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase() : ''))
+      .filter(Boolean)
+      .join('-')
+  }
+
   return apiName
     .split('-')
     .map((seg) => (seg ? seg.charAt(0).toUpperCase() + seg.slice(1).toLowerCase() : ''))

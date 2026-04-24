@@ -318,7 +318,10 @@ async function load() {
     const { data: all } = await pokemonRosterApi.getPokemonList()
     const arr = Array.isArray(all) ? all : []
     pokemonRosterForVgc.value = arr
-    const found = arr.find((x) => x.apiName === apiName)
+    const sameApi = arr.filter((x) => x.apiName === apiName)
+    const found =
+      sameApi.find((x) => String(x.formId || '').endsWith('-000')) ||
+      sameApi[0]
     if (!found) {
       error.value = t('pokemonDetail.notFound')
       return
@@ -526,11 +529,14 @@ const matchupSections = computed(() => {
             </span>
           </div>
           <div v-if="abilities.length" class="hero-abilities">
-            <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-chip">
-              <span class="ability-name">{{ localizedName(a) }}</span>
-              <span v-if="localizedDescription(a)" class="ability-tooltip">
+            <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-item">
+              <div class="ability-head">
+                <span class="material-symbols-rounded">auto_awesome</span>
+                <span class="ability-name">{{ localizedName(a) }}</span>
+              </div>
+              <p v-if="localizedDescription(a)" class="ability-desc">
                 {{ localizedDescription(a) }}
-              </span>
+              </p>
             </div>
           </div>
         </div>
@@ -1013,56 +1019,45 @@ const matchupSections = computed(() => {
 
 .hero-abilities {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 8px;
   margin-top: 12px;
 }
 
-.ability-chip {
-  position: relative;
+.ability-item {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  max-width: 100%;
+}
+
+.ability-head {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: 10px;
+  color: var(--text-primary);
+}
+
+.ability-head .material-symbols-rounded {
+  font-size: 14px;
+  color: var(--accent);
+}
+
+.ability-name {
   font-size: 0.84rem;
   font-weight: 600;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  cursor: default;
-  transition: background 0.15s;
 }
 
-.ability-chip:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.ability-tooltip {
-  display: none;
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 280px;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-lg);
-  font-size: 0.8rem;
-  font-weight: 400;
+.ability-desc {
+  margin: 0;
+  font-size: 0.78rem;
   color: var(--text-secondary);
-  line-height: 1.55;
-  white-space: normal;
-  z-index: 50;
-  pointer-events: none;
-}
-
-.ability-chip:hover .ability-tooltip {
-  display: block;
-  animation: fadeIn 0.15s ease;
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 .tab-bar {

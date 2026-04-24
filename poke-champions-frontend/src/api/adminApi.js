@@ -7,7 +7,8 @@ function adminBaseURL() {
 
 const adminClient = axios.create({
   baseURL: adminBaseURL(),
-  timeout: 30000,
+  /** 0 = 不設全域逾時；長時間操作由各請求自訂（如 runSchedule） */
+  timeout: 0,
   headers: import.meta.env.VITE_API_KEY
     ? { 'X-Api-Key': import.meta.env.VITE_API_KEY }
     : {},
@@ -33,4 +34,10 @@ export const adminApi = {
 
   forceDelete: (shareCode) =>
     adminClient.delete(`/teams/${shareCode}`),
+
+  getSchedule: () => adminClient.get('/schedule'),
+
+  /** Limitless 同步 + VGC 聚合可能耗時較長 */
+  runSchedule: () =>
+    adminClient.post('/schedule/run', null, { timeout: 600_000 }),
 }

@@ -66,6 +66,75 @@
     "badgeNew": "最新",
     "versions": [
       {
+        "version": "v1.6.7",
+        "headline": "組隊頁 Mega 體驗修正：道具過濾與型態顯示一致",
+        "date": "2026-04-23",
+        "items": [
+          "可 Mega 的寶可夢現在只會顯示自身可用的進化石；其他寶可夢不再顯示進化石項目",
+          "裝上 Mega 石後，隊伍卡片與編輯區會同步顯示對應 Mega 型態的名稱、圖片與屬性分析"
+        ]
+      },
+      {
+        "version": "v1.6.6",
+        "headline": "組隊頁分析改版：摘要先看、重點更好讀",
+        "date": "2026-04-23",
+        "items": [
+          "右側分析改為摘要先行，攻擊覆蓋、防禦分析、Meta 對局都可快速掌握重點，再按需展開細節",
+          "對局優勢／劣勢卡片改成可掃描格式，新增「我方寶可夢 + 招式 -> 目標」與倍率顯示",
+          "高風險招式會列出被威脅成員與 *2/*4 倍率，並支援查看更多/收合，手機閱讀更順"
+        ]
+      },
+      {
+        "version": "v1.6.5",
+        "headline": "傷害計算：性格操作更清楚，變換自如規則修正",
+        "date": "2026-04-23",
+        "items": [
+          "傷害計算頁的能力值列新增更清楚的「性格倍率」操作膠囊，能一眼辨識 ×1.1／×0.9／×1.0",
+          "防禦方 HP 列改為顯示停用狀態提示，明確說明 HP 不受性格加減影響",
+          "超級甲賀忍蛙的「變換自如」已套用為任意招式都可獲得本系 STAB ×1.5"
+        ]
+      },
+      {
+        "version": "v1.6.4",
+        "headline": "傷害計算與速度比較：隊伍匯入流程升級",
+        "date": "2026-04-20",
+        "items": [
+          "傷害計算新增「我的隊伍」匯入來源，可直接從已儲存隊伍選擇成員帶入攻防雙方",
+          "速度比較新增來源切換（目前隊伍 / 已儲存隊伍），選擇後會自動匯入我方 6 格",
+          "調整兩個工具頁的匯入區版面與提示文案，手機排版與操作一致性更佳"
+        ]
+      },
+      {
+        "version": "v1.6.3",
+        "headline": "搜尋引擎：每頁正確的標準網址（canonical）",
+        "date": "2026-04-20",
+        "items": [
+          "各語系與子路徑會動態設定專屬的 canonical，不再全部指向首頁，與網站地圖及 hreflang 一致",
+          "有助 Google Search Console 正確辨識可索引的主要網址，減少「替代頁面」誤判"
+        ]
+      },
+      {
+        "version": "v1.6.2",
+        "headline": "隊伍編輯防呆與持有物選單優化",
+        "date": "2026-04-18",
+        "items": [
+          "隊伍編輯：同一隻寶可夢不可重複選同一招式；重複時會提示，不會寫入",
+          "持有物選擇：選單改為可瀏覽完整道具清單（不再只顯示前 40 筆），仍可搜尋篩選",
+          "文案：攻擊覆蓋等說明改為與「招式屬性」一致，避免誤解成對手防禦或效果絕佳"
+        ]
+      },
+      {
+        "version": "v1.6.1",
+        "headline": "特殊型態同步修正與特性顯示優化",
+        "date": "2026-04-17",
+        "items": [
+          "修正海豚俠（全能型態）與永恆之花花葉蒂的資料同步與顯示問題",
+          "修正普通花葉蒂被永恆之花型態覆蓋的名稱與圖片錯誤",
+          "修正寶可夢同步流程在特定情境下的交易與型態寫入衝突",
+          "寶可夢詳情頁特性改為固定區塊顯示，避免特性效果在特定畫面比例被裁切"
+        ]
+      },
+      {
         "version": "v1.6.0",
         "headline": "Google 帳號登入、隊伍編輯與特性選取率",
         "date": "2026-04-16",
@@ -197,7 +266,20 @@
     "sideAlly": "我方",
     "sideFoe": "對手",
     "emptyHint": "請至少在我方或對手擇一填入寶可夢（需已同步種族速度）。",
-    "pickerTitle": "選擇寶可夢"
+    "pickerTitle": "選擇寶可夢",
+    "importTeamTitle": "從我的隊伍匯入",
+    "importSourceLabel": "匯入來源",
+    "sourceBuilder": "目前隊伍（Team Builder）",
+    "teamSlot": "第 {idx} 隻",
+    "importAlly": "匯入我方",
+    "importFoe": "匯入對手",
+    "emptyTeamSlot": "此格尚未選擇寶可夢",
+    "loginForSavedTeams": "登入後可從「我的隊伍」選擇已儲存隊伍。",
+    "loadingTeams": "正在載入我的隊伍清單...",
+    "noSavedTeams": "尚未有已儲存隊伍，先到隊伍建立器分享一隊吧。",
+    "loadTeamsError": "載入我的隊伍失敗，請稍後再試。",
+    "loadSavedTeamError": "載入該隊伍內容失敗，請重新選擇或稍後再試。",
+    "importAppliedToAlly": "已匯入我方 {count}/6"
   },
   "damageCalc": {
     "title": "傷害計算",
@@ -212,10 +294,18 @@
     "megaForm": "形態（含 Mega）",
     "swap": "交換攻守",
     "evPoints": "能力點數 {used}/{total}",
+    "natureShort": "性格",
+    "natureMultUp": "×1.1",
+    "natureMultDown": "×0.9",
+    "natureMultNeutral": "×1.0",
+    "natureBoostTitle": "點擊切換此能力值的性格加減：+10%（×1.1）／−10%（×0.9）／平衡（×1.0）",
+    "natureBoostAria": "{stat} 性格加減，點擊循環",
+    "natureHpNoEffect": "HP 不受性格加減影響",
     "rank": "能力等級",
     "atkAbilityTitle": "特性",
     "atkAbilityHugePower": "大力士 / 瑜伽之力 ×2物攻",
     "atkAbilityAdaptability": "適應力 STAB→×2",
+    "atkAbilityProtean": "變換自如（全部招式本系 STAB×1.5）",
     "atkAbilityTechnician": "技術高手 ≤60威力 ×1.5",
     "atkAbilityToughClaws": "硬爪 ×1.3",
     "atkAbilitySheerForce": "強行 ×1.3",
@@ -273,7 +363,23 @@
     "noDamage": "此招式無法計算威力傷害（變化技或威力資料缺失）。",
     "needAll": "請選擇攻擊方、防禦方寶可夢與一招可計算威力的招式。",
     "noLearnableMoves": "尚無可學招式資料，請稍後再試或更換寶可夢。",
-    "defEvHint": "依攻擊方招式類型，自動對應{stat}"
+    "defEvHint": "依攻擊方招式類型，自動對應{stat}",
+    "importTeamTitle": "從我的隊伍匯入",
+    "importTeamSubtitle": "可快速把隊伍成員帶入攻擊方或防禦方（含能力點數與性格升降）。",
+    "importSourceLabel": "匯入來源",
+    "collapseTeamRow": "收折隊伍列",
+    "expandTeamRow": "展開隊伍列",
+    "sourceBuilder": "目前隊伍（Team Builder）",
+    "teamSlot": "第 {idx} 隻",
+    "importAttacker": "匯入攻擊方",
+    "importDefender": "匯入防禦方",
+    "emptyTeamSlot": "此格尚未選擇寶可夢",
+    "loginForSavedTeams": "登入後可從「我的隊伍」選擇已儲存隊伍。",
+    "loadingTeams": "正在載入我的隊伍清單...",
+    "noSavedTeams": "尚未有已儲存隊伍，先到隊伍建立器分享一隊吧。",
+    "loadTeamsError": "載入我的隊伍失敗，請稍後再試。",
+    "loadSavedTeamError": "載入該隊伍內容失敗，請重新選擇或稍後再試。",
+    "importReadyCount": "可匯入 {filled}/6"
   },
   "pokemon": {
     "types": {
@@ -459,9 +565,7 @@
   },
   "typesPage": {
     "title": "屬性相剋查詢",
-    "hint": "點選屬性查詢防禦相性（可選擇 1~2 個屬性）",
-    "calculate": "查詢防禦相性",
-    "calculating": "計算中",
+    "hint": "點選 1～2 個屬性，下方會即時顯示防禦相性",
     "defenseOf": "的防禦相性",
     "loadError": "無法載入屬性資料"
   },
@@ -491,6 +595,7 @@
     "movePower": "· 威力 {power}",
     "moveSlot": "招式 {n}",
     "selectMove": "選擇招式（插槽 {n}）",
+    "duplicateMove": "此寶可夢已選擇相同招式，請選其他招式。",
     "searchMove": "搜尋招式名稱…",
     "sortByName": "名稱",
     "sortByPower": "威力",
@@ -502,13 +607,21 @@
     "selectItem": "選擇道具",
     "selectItemTitle": "選擇持有物",
     "searchItem": "搜尋道具名稱…",
-    "attackCoverage": "攻擊覆蓋分析",
-    "fullCoverage": "所有屬性皆有超效招式覆蓋",
-    "noCoverage": "缺少「效果絕佳」打擊的屬性",
+    "attackCoverage": "招式屬性覆蓋",
+    "fullCoverage": "18 種招式屬性皆已出現於隊伍",
+    "noCoverage": "尚缺以下招式屬性",
     "superEffective": "超效",
     "neutralCoverage": "—",
     "noEffectCoverage": "✕",
     "defenseAnalysis": "隊伍防禦分析",
+    "summary": {
+      "needTeam": "請先加入寶可夢",
+      "attackFull": "已完成 18 屬性覆蓋",
+      "attackMissing": "尚缺 {count} 種攻擊屬性",
+      "defenseSafe": "目前無明顯共同弱點",
+      "defenseWarning": "{count} 位成員怕 {type}",
+      "metaOverview": "劣勢 {threats} / 優勢 {good} / 風險招式 {risks}"
+    },
     "addPokemonFirst": "請先在隊伍中加入寶可夢",
     "teamWeakness": "隊伍有 {count} 位成員弱點為",
     "noCommonWeakness": "隊伍無顯著共同弱點",
@@ -517,7 +630,35 @@
     "immune": "免",
     "weakCount": "{count} 位弱點",
     "resistCount": "{count} 位抵抗",
-    "immuneCount": "{count} 位免疫"
+    "immuneCount": "{count} 位免疫",
+    "metaMatchup": {
+      "title": "Meta 對局分析",
+      "loading": "分析載入中…",
+      "loadError": "無法載入 Meta 分析",
+      "partialData": "部分資料暫時無法取得，已用可用資料完成分析。",
+      "noData": "目前無足夠環境資料可分析",
+      "lowSample": "樣本數偏低，請保守解讀此分析。",
+      "threats": "對局劣勢（熱門）",
+      "goodMatchups": "對局優勢",
+      "dangerMoves": "高風險招式",
+      "commonMoves": "常見招式",
+      "threatenedMembers": "威脅 {count} 位",
+      "noThreats": "目前沒有明顯劣勢對象",
+      "noGoodMatchups": "目前尚無明顯優勢對象",
+      "noDangerMoves": "目前無高風險招式",
+      "none": "無",
+      "threatenedPokemon": "被威脅成員",
+      "advantageLine": "{attacker} 的 {move} 對 {target} 有優勢（*{multiplier}）",
+      "showMore": "查看更多（+{count}）",
+      "showLess": "收起",
+      "pressuredMembers": "主要壓制 {count} 位成員",
+      "conclusionNeutral": "目前對局壓力尚可，先維持現有節奏。",
+      "conclusionTopThreat": "目前最需要注意的是 {target} 對局。",
+      "suggestionGeneric": "可優先補一個穩定打點與一個轉場位，提升容錯。",
+      "suggestionTypeCoverage": "建議優先補強對 {type} 的穩定打點或抗性。",
+      "mainPressuredMembers": "主要壓制成員",
+      "andMoreMembers": "等 {count} 位"
+    }
   },
   "teamOverview": {
     "title": "隊伍總覽",
@@ -536,9 +677,9 @@
     "noMajorWeakness": "無重大共同弱點",
     "noResistCoverage": "無抗性覆蓋",
     "fullResistCoverage": "每個屬性都有成員可抵抗",
-    "attackCoverage": "攻擊覆蓋",
-    "missingAttack": "缺少 {types} 屬性攻擊",
-    "fullAttackCoverage": "18 種屬性攻擊全覆蓋",
+    "attackCoverage": "招式屬性覆蓋",
+    "missingAttack": "隊伍尚缺以下招式屬性：{types}",
+    "fullAttackCoverage": "18 種招式屬性皆已出現於隊伍",
     "defenseTable": "防禦相性總表",
     "weak": "弱",
     "resist": "抗",
@@ -551,10 +692,22 @@
     "bio": "熱愛寶可夢與網頁開發，打造 Poké Champions 的初衷是讓每位訓練家都能輕鬆查閱冠軍賽資料、規劃最強隊伍。",
     "milestones": "開發歷程",
     "milestone": {
-      "idea": { "title": "靈感來源", "desc": "對寶可夢冠軍賽數據散落各處感到不便，決定自己動手整合。" },
-      "tech": { "title": "技術選型", "desc": "前端採 Vue 3 + Vite，後端 Spring Boot + PostgreSQL，部署於 GCP。" },
-      "data": { "title": "資料整合", "desc": "自動爬取並同步官方冠軍賽名單、招式、屬性等資料。" },
-      "launch": { "title": "正式上線", "desc": "持續優化 UI 與效能，為訓練家提供最佳查詢體驗。" }
+      "idea": {
+        "title": "靈感來源",
+        "desc": "對寶可夢冠軍賽數據散落各處感到不便，決定自己動手整合。"
+      },
+      "tech": {
+        "title": "技術選型",
+        "desc": "前端採 Vue 3 + Vite，後端 Spring Boot + PostgreSQL，部署於 GCP。"
+      },
+      "data": {
+        "title": "資料整合",
+        "desc": "自動爬取並同步官方冠軍賽名單、招式、屬性等資料。"
+      },
+      "launch": {
+        "title": "正式上線",
+        "desc": "持續優化 UI 與效能，為訓練家提供最佳查詢體驗。"
+      }
     },
     "thanks": "特別感謝",
     "thanksText": "感謝所有寶可夢訓練家的支持與回饋，以及 PokeAPI、官方冠軍賽資料的公開。",
@@ -591,8 +744,20 @@
   },
   "natureGrid": {
     "title": "選擇性格",
-    "headerDec": ["攻擊", "防禦", "特攻", "特防", "速度"],
-    "headerInc": ["攻擊", "防禦", "特攻", "特防", "速度"]
+    "headerDec": [
+      "攻擊",
+      "防禦",
+      "特攻",
+      "特防",
+      "速度"
+    ],
+    "headerInc": [
+      "攻擊",
+      "防禦",
+      "特攻",
+      "特防",
+      "速度"
+    ]
   },
   "routes": {
     "home": {
@@ -820,9 +985,52 @@
       "loadError": "載入賽事詳情失敗。"
     }
   },
+  "admin": {
+    "nav": {
+      "schedule": "排程"
+    },
+    "schedule": {
+      "title": "排程管理",
+      "subtitle": "Limitless 賽事同步與 VGC 環境聚合（與後端每日排程相同）",
+      "settingsSection": "目前設定",
+      "jobName": "工作名稱",
+      "syncEnabled": "排程啟用",
+      "syncCron": "Cron 表達式",
+      "activeFormat": "作用中賽制",
+      "serverTimeZone": "伺服器時區",
+      "cronHint": "Cron 以伺服器 JVM 時區為準（Cloud Run 預設多為 UTC）。若要變更排程請修改環境變數 limitless.sync-cron、limitless.sync-enabled、limitless.active-vgc-format 並重啟服務。",
+      "runNow": "立即執行",
+      "running": "執行中…",
+      "loadError": "無法載入排程設定",
+      "runError": "執行失敗",
+      "yes": "是",
+      "no": "否",
+      "syncSection": "同步結果",
+      "snapshotSection": "聚合快照",
+      "resultTitle": "本次執行結果",
+      "resultSuccess": "執行成功",
+      "finishedAt": "完成時間",
+      "syncGame": "遊戲",
+      "syncFormat": "賽制",
+      "pagesFetched": "已抓取分頁數",
+      "tournamentsTouched": "已處理賽事數",
+      "skippedTournaments": "略過賽事數",
+      "standingsRows": "排名列數",
+      "syncErrors": "錯誤筆數",
+      "snapshotId": "快照 ID",
+      "snapshotFormat": "快照賽制",
+      "totalTeams": "有效隊伍數",
+      "computedAt": "聚合時間",
+      "rawJson": "原始 JSON",
+      "resultEmpty": "尚無執行紀錄。按下「立即執行」後，此處會顯示同步與聚合結果。",
+      "resultRunningHint": "正在連線後端執行同步與聚合，可能需要數分鐘，請勿關閉此頁。",
+      "resultSkipped": "本次未執行同步（排程已停用時由排程觸發才會略過；手動執行不應出現此狀態）。",
+      "resultMalformed": "回應格式異常，請查看下方原始 JSON。"
+    }
+  },
   "langSwitcher": {
-    "zh-TW": "繁體中文",
-    "en": "English",
-    "ja": "日本語"
+    "zh-TW": "TW",
+    "en": "EN",
+    "ja": "JP"
   }
 }

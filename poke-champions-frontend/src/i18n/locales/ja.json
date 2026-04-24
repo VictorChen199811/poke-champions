@@ -66,6 +66,75 @@
     "badgeNew": "最新",
     "versions": [
       {
+        "version": "v1.6.7",
+        "headline": "チーム編成の Mega 体験を改善：持ち物絞り込みと表示同期",
+        "date": "2026-04-23",
+        "items": [
+          "Mega 可能なポケモンは、自分に対応する進化石のみ持ち物候補に表示され、Mega 不可のポケモンには進化石を表示しません",
+          "進化石を選ぶと、チーム枠と編集パネルの名前・画像・タイプ分析が対応する Mega 形態へ一貫して切り替わります"
+        ]
+      },
+      {
+        "version": "v1.6.6",
+        "headline": "チーム分析UIを刷新：要点先出しで読みやすく",
+        "date": "2026-04-23",
+        "items": [
+          "右側分析を要約先行に変更し、攻撃範囲・防御圧・メタ対面の要点を先に確認してから詳細を展開できるよう改善",
+          "有利／不利カードをスキャンしやすい構成に再設計し、「自分のポケモン + わざ -> 相手」の有利ラインと倍率を明確化",
+          "高リスクわざに脅威対象メンバーと *2/*4 倍率を表示し、さらに表示/折りたたみでモバイルでも読みやすく調整"
+        ]
+      },
+      {
+        "version": "v1.6.5",
+        "headline": "ダメージ計算：性格操作の視認性向上とへんげんじざい修正",
+        "date": "2026-04-23",
+        "items": [
+          "ダメージ計算の能力値行で、性格補正チップを見やすく改善し、×1.1／×0.9／×1.0 を直感的に判別可能に",
+          "防御側 HP 行に無効状態の補助表示を追加し、HP が性格補正の対象外であることを明確化",
+          "メガゲッコウガの「へんげんじざい」を、すべてのわざタイプで STAB ×1.5 として適用"
+        ]
+      },
+      {
+        "version": "v1.6.4",
+        "headline": "ダメージ計算・素早さ比較のチーム読み込みを強化",
+        "date": "2026-04-20",
+        "items": [
+          "ダメージ計算に「マイチーム」読み込み元を追加し、保存済みチームから攻撃側・防御側へ直接反映可能に",
+          "素早さ比較に読み込み元切替（現在のチーム / 保存済みチーム）を追加し、選択後に自分側6枠へ自動反映",
+          "両ツールの読み込みパネルのレイアウトと案内文を整理し、モバイル操作の一貫性を改善"
+        ]
+      },
+      {
+        "version": "v1.6.3",
+        "headline": "SEO：ページごとの canonical を正しく設定",
+        "date": "2026-04-20",
+        "items": [
+          "言語・パスごとに canonical を動的に設定し、すべてトップに向かう問題を解消。サイトマップや hreflang と整合",
+          "Google Search Console で適切な URL がインデックス対象として扱われやすくなり、「適切な canonical の代替ページ」表示を減らせます"
+        ]
+      },
+      {
+        "version": "v1.6.2",
+        "headline": "チーム編集の重複防止と持ち物一覧の改善",
+        "date": "2026-04-18",
+        "items": [
+          "チーム編集：同じポケモンで同じわざを複数スロットに入れられません。重複選択時は警告し反映しません",
+          "持ち物：一覧の先頭40件制限を撤廃し全件をスクロール表示。検索での絞り込みは従来どおり",
+          "文言：攻撃カバーは「わざのタイプ」の有無を示す説明に統一（相手の防御タイプや抜群判定ではありません）"
+        ]
+      },
+      {
+        "version": "v1.6.1",
+        "headline": "特殊フォルム同期修正と特性表示改善",
+        "date": "2026-04-17",
+        "items": [
+          "イルカマン（マイティフォルム）とえいえんのはなフラエッテの同期・表示不具合を修正",
+          "通常フラエッテがえいえんのはな側の名称・画像で上書きされる問題を修正",
+          "ポケモン同期処理で発生していたトランザクションおよびタイプスロット書き込み競合を修正",
+          "ポケモン詳細の特性効果を固定表示ブロックに変更し、特定画面比率での表示欠けを解消"
+        ]
+      },
+      {
         "version": "v1.6.0",
         "headline": "Googleログイン、チーム編集、特性選択率",
         "date": "2026-04-16",
@@ -198,7 +267,20 @@
     "sideAlly": "自分",
     "sideFoe": "相手",
     "emptyHint": "どちらかにポケモンを選ぶと表示されます（種族値の素早さが同期済みのもの）。",
-    "pickerTitle": "ポケモンを選ぶ"
+    "pickerTitle": "ポケモンを選ぶ",
+    "importTeamTitle": "マイチームから読み込み",
+    "importSourceLabel": "読み込み元",
+    "sourceBuilder": "現在のチーム（Team Builder）",
+    "teamSlot": "{idx}番目",
+    "importAlly": "自分側に反映",
+    "importFoe": "相手側に反映",
+    "emptyTeamSlot": "この枠は未設定です",
+    "loginForSavedTeams": "ログインすると「マイチーム」の保存済みチームを選べます。",
+    "loadingTeams": "マイチーム一覧を読み込み中...",
+    "noSavedTeams": "保存済みチームがありません。先に Team Builder で作成・共有してください。",
+    "loadTeamsError": "マイチーム一覧の読み込みに失敗しました。時間をおいて再試行してください。",
+    "loadSavedTeamError": "このチーム内容の読み込みに失敗しました。別のチームを選ぶか再試行してください。",
+    "importAppliedToAlly": "自分側へ読み込み済み {count}/6"
   },
   "damageCalc": {
     "title": "ダメージ計算",
@@ -213,10 +295,18 @@
     "megaForm": "フォルム（メガ含む）",
     "swap": "入れ替え",
     "evPoints": "能力ポイント {used}/{total}",
+    "natureShort": "性格",
+    "natureMultUp": "×1.1",
+    "natureMultDown": "×0.9",
+    "natureMultNeutral": "×1.0",
+    "natureBoostTitle": "タップで性格補正を切替：+10%（×1.1）／−10%（×0.9）／なし（×1.0）",
+    "natureBoostAria": "{stat}の性格補正、タップで切替",
+    "natureHpNoEffect": "HPは性格補正の影響を受けません",
     "rank": "ランク",
     "atkAbilityTitle": "とくせい",
     "atkAbilityHugePower": "ちからもち / ヨガパワー ×2物理",
     "atkAbilityAdaptability": "てきおうりょく STAB→×2",
+    "atkAbilityProtean": "へんかんじ（全わざ ほん系 STAB×1.5）",
     "atkAbilityTechnician": "テクニシャン ≤60威力 ×1.5",
     "atkAbilityToughClaws": "かたいツメ ×1.3",
     "atkAbilitySheerForce": "ちからずく ×1.3",
@@ -274,7 +364,23 @@
     "noDamage": "この技は威力計算の対象外です（変化技など）。",
     "needAll": "攻撃側・防御側と、威力のある技を選んでください。",
     "noLearnableMoves": "習得技データがありません。別のポケモンを選ぶか、しばらくしてからお試しください。",
-    "defEvHint": "技の分類に応じて{stat}を自動適用"
+    "defEvHint": "技の分類に応じて{stat}を自動適用",
+    "importTeamTitle": "マイチームから読み込み",
+    "importTeamSubtitle": "チーム6枠から攻撃側／防御側へ素早く反映できます（能力ポイント・性格補正を含む）。",
+    "importSourceLabel": "読み込み元",
+    "collapseTeamRow": "チーム列を折りたたむ",
+    "expandTeamRow": "チーム列を展開",
+    "sourceBuilder": "現在のチーム（Team Builder）",
+    "teamSlot": "{idx}番目",
+    "importAttacker": "攻撃側に反映",
+    "importDefender": "防御側に反映",
+    "emptyTeamSlot": "この枠は未設定です",
+    "loginForSavedTeams": "ログインすると「マイチーム」の保存済みチームを選べます。",
+    "loadingTeams": "マイチーム一覧を読み込み中...",
+    "noSavedTeams": "保存済みチームがありません。先に Team Builder で作成・共有してください。",
+    "loadTeamsError": "マイチーム一覧の読み込みに失敗しました。時間をおいて再試行してください。",
+    "loadSavedTeamError": "このチーム内容の読み込みに失敗しました。別のチームを選ぶか再試行してください。",
+    "importReadyCount": "読み込み可能 {filled}/6"
   },
   "pokemon": {
     "types": {
@@ -460,9 +566,7 @@
   },
   "typesPage": {
     "title": "タイプ相性チェッカー",
-    "hint": "タイプをタップして防御相性を確認（1〜2タイプ選択可）",
-    "calculate": "相性を確認",
-    "calculating": "計算中",
+    "hint": "タイプを1〜2つ選ぶと、下に防御相性がすぐ表示されます",
     "defenseOf": "の防御相性",
     "loadError": "タイプデータの読み込みに失敗しました"
   },
@@ -492,6 +596,7 @@
     "movePower": "· 威力 {power}",
     "moveSlot": "技 {n}",
     "selectMove": "技を選ぶ（スロット {n}）",
+    "duplicateMove": "このポケモンはすでに同じわざを別スロットに持っています。",
     "searchMove": "技名で検索…",
     "sortByName": "名前",
     "sortByPower": "威力",
@@ -503,13 +608,21 @@
     "selectItem": "アイテムを選ぶ",
     "selectItemTitle": "持ち物を選ぶ",
     "searchItem": "アイテム名で検索…",
-    "attackCoverage": "攻撃カバー範囲",
-    "fullCoverage": "全タイプに効果抜群の技で対応可能",
-    "noCoverage": "効果抜群で突けないタイプ",
+    "attackCoverage": "技のタイプカバー",
+    "fullCoverage": "18タイプの技がすべてチームに含まれる",
+    "noCoverage": "未使用の技タイプ",
     "superEffective": "抜群",
     "neutralCoverage": "—",
     "noEffectCoverage": "✕",
     "defenseAnalysis": "チーム防御分析",
+    "summary": {
+      "needTeam": "まずポケモンを追加してください",
+      "attackFull": "18タイプの攻撃範囲を網羅",
+      "attackMissing": "未カバーの攻撃タイプ {count} 種",
+      "defenseSafe": "目立つ共通弱点はありません",
+      "defenseWarning": "{type} が弱点のメンバー {count} 体",
+      "metaOverview": "不利 {threats} / 有利 {good} / 危険技 {risks}"
+    },
     "addPokemonFirst": "まずチームにポケモンを追加してください",
     "teamWeakness": "チーム {count} 体が弱点の属性",
     "noCommonWeakness": "目立つ共通弱点なし",
@@ -518,7 +631,35 @@
     "immune": "無",
     "weakCount": "{count} 体弱点",
     "resistCount": "{count} 体耐性",
-    "immuneCount": "{count} 体無効"
+    "immuneCount": "{count} 体無効",
+    "metaMatchup": {
+      "title": "メタ対面分析",
+      "loading": "分析を読み込み中…",
+      "loadError": "メタ対面分析を読み込めませんでした",
+      "partialData": "一部データを一時的に取得できないため、取得済みデータで分析を表示しています。",
+      "noData": "分析に十分な環境データがありません",
+      "lowSample": "サンプル数が少ないため、参考程度にご利用ください。",
+      "threats": "不利対面（環境上位）",
+      "goodMatchups": "有利対面",
+      "dangerMoves": "高リスク技",
+      "commonMoves": "よく使われる技",
+      "threatenedMembers": "{count} 体に有効",
+      "noThreats": "明確な不利対面はありません",
+      "noGoodMatchups": "明確な有利対面はまだありません",
+      "noDangerMoves": "高リスク技は見つかりませんでした",
+      "none": "なし",
+      "threatenedPokemon": "脅威対象メンバー",
+      "advantageLine": "{attacker}の{move}は{target}に有利（*{multiplier}）",
+      "showMore": "さらに表示（+{count}）",
+      "showLess": "折りたたむ",
+      "pressuredMembers": "最大で{count}体を圧迫",
+      "conclusionNeutral": "現状の対面圧は比較的安定しています。",
+      "conclusionTopThreat": "現在もっとも警戒すべき対面は {target} です。",
+      "suggestionGeneric": "安定した打点とクッション枠を1体ずつ補うと立ち回りが安定します。",
+      "suggestionTypeCoverage": "{type} への安定打点または耐性補強を優先してください。",
+      "mainPressuredMembers": "主に圧迫されるメンバー",
+      "andMoreMembers": "ほか {count} 体"
+    }
   },
   "teamOverview": {
     "title": "チーム概要",
@@ -537,9 +678,9 @@
     "noMajorWeakness": "重大な共通弱点なし",
     "noResistCoverage": "耐性カバーなし",
     "fullResistCoverage": "全タイプに耐性メンバーあり",
-    "attackCoverage": "攻撃カバー",
-    "missingAttack": "{types} タイプの攻撃が不足",
-    "fullAttackCoverage": "全18タイプの攻撃をカバー",
+    "attackCoverage": "技のタイプカバー",
+    "missingAttack": "次のタイプの技がありません：{types}",
+    "fullAttackCoverage": "18タイプの技がすべて揃っている",
     "defenseTable": "防御相性一覧",
     "weak": "弱",
     "resist": "耐",
@@ -552,10 +693,22 @@
     "bio": "ポケモンとWeb開発が大好き。すべてのトレーナーがチャンピオンズのデータを簡単に調べ、最強チームを計画できるようにPoké Championsを作りました。",
     "milestones": "開発の歩み",
     "milestone": {
-      "idea": { "title": "着想", "desc": "チャンピオンズのデータが散在していることに不便を感じ、自ら統合ツールを開発することに。" },
-      "tech": { "title": "技術選定", "desc": "フロントエンド: Vue 3 + Vite、バックエンド: Spring Boot + PostgreSQL、GCPにデプロイ。" },
-      "data": { "title": "データ統合", "desc": "公式チャンピオンズ名簿・技・タイプデータを自動スクレイピング＆同期。" },
-      "launch": { "title": "リリース", "desc": "UIとパフォーマンスを継続的に最適化し、最高の検索体験を提供。" }
+      "idea": {
+        "title": "着想",
+        "desc": "チャンピオンズのデータが散在していることに不便を感じ、自ら統合ツールを開発することに。"
+      },
+      "tech": {
+        "title": "技術選定",
+        "desc": "フロントエンド: Vue 3 + Vite、バックエンド: Spring Boot + PostgreSQL、GCPにデプロイ。"
+      },
+      "data": {
+        "title": "データ統合",
+        "desc": "公式チャンピオンズ名簿・技・タイプデータを自動スクレイピング＆同期。"
+      },
+      "launch": {
+        "title": "リリース",
+        "desc": "UIとパフォーマンスを継続的に最適化し、最高の検索体験を提供。"
+      }
     },
     "thanks": "謝辞",
     "thanksText": "すべてのポケモントレーナーの応援とフィードバック、そしてPokeAPIと公式チャンピオンズデータの公開に感謝します。",
@@ -592,8 +745,20 @@
   },
   "natureGrid": {
     "title": "性格を選ぶ",
-    "headerDec": ["こうげき", "ぼうぎょ", "とくこう", "とくぼう", "すばやさ"],
-    "headerInc": ["こうげき", "ぼうぎょ", "とくこう", "とくぼう", "すばやさ"]
+    "headerDec": [
+      "こうげき",
+      "ぼうぎょ",
+      "とくこう",
+      "とくぼう",
+      "すばやさ"
+    ],
+    "headerInc": [
+      "こうげき",
+      "ぼうぎょ",
+      "とくこう",
+      "とくぼう",
+      "すばやさ"
+    ]
   },
   "routes": {
     "home": {
@@ -817,9 +982,52 @@
       "loadError": "大会詳細の読み込みに失敗しました。"
     }
   },
+  "admin": {
+    "nav": {
+      "schedule": "スケジュール"
+    },
+    "schedule": {
+      "title": "スケジュール管理",
+      "subtitle": "Limitless 大会同期と VGC 環境集計（サーバー日次ジョブと同じ処理）",
+      "settingsSection": "現在の設定",
+      "jobName": "ジョブ名",
+      "syncEnabled": "スケジュール有効",
+      "syncCron": "Cron 式",
+      "activeFormat": "有効なフォーマット",
+      "serverTimeZone": "サーバータイムゾーン",
+      "cronHint": "Cron は JVM のデフォルトタイムゾーンで解釈されます（Cloud Run は多くの場合 UTC）。変更する場合は limitless.sync-cron などの環境変数を更新し、サービスを再起動してください。",
+      "runNow": "今すぐ実行",
+      "running": "実行中…",
+      "loadError": "スケジュール設定を読み込めませんでした",
+      "runError": "実行に失敗しました",
+      "yes": "はい",
+      "no": "いいえ",
+      "syncSection": "同期結果",
+      "snapshotSection": "集計スナップショット",
+      "resultTitle": "直近の実行結果",
+      "resultSuccess": "正常に完了しました",
+      "finishedAt": "完了時刻",
+      "syncGame": "ゲーム",
+      "syncFormat": "フォーマット",
+      "pagesFetched": "取得ページ数",
+      "tournamentsTouched": "処理した大会数",
+      "skippedTournaments": "スキップした大会数",
+      "standingsRows": "順位行数",
+      "syncErrors": "エラー件数",
+      "snapshotId": "スナップショット ID",
+      "snapshotFormat": "スナップショット形式",
+      "totalTeams": "有効チーム数",
+      "computedAt": "集計時刻",
+      "rawJson": "生 JSON",
+      "resultEmpty": "まだ実行記録がありません。「今すぐ実行」後に同期・集計結果がここに表示されます。",
+      "resultRunningHint": "サーバーで同期・集計を実行中です。数分かかる場合があります。このページを閉じないでください。",
+      "resultSkipped": "同期はスキップされました（手動実行では通常表示されません）。",
+      "resultMalformed": "応答形式が想定外です。下の生 JSON を確認してください。"
+    }
+  },
   "langSwitcher": {
-    "zh-TW": "繁體中文",
-    "en": "English",
-    "ja": "日本語"
+    "zh-TW": "TW",
+    "en": "EN",
+    "ja": "JP"
   }
 }

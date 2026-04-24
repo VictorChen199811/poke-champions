@@ -2,6 +2,7 @@ package com.pokechampions.backend.controller;
 
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
+import com.pokechampions.backend.service.LimitlessSyncJobService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -15,9 +16,11 @@ import org.springframework.web.bind.annotation.*;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.TimeZone;
 
 @RestController
 @RequestMapping("/api/admin")
@@ -25,13 +28,16 @@ import java.util.Map;
 public class AdminController {
 
     private final SharedTeamRepository repo;
+    private final LimitlessSyncJobService limitlessSyncJobService;
     private final String adminUsername;
     private final String adminPassword;
 
     public AdminController(SharedTeamRepository repo,
+                           LimitlessSyncJobService limitlessSyncJobService,
                            @Value("${admin.username:}") String adminUsername,
                            @Value("${admin.password:}") String adminPassword) {
         this.repo = repo;
+        this.limitlessSyncJobService = limitlessSyncJobService;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
     }
@@ -67,6 +73,36 @@ public class AdminController {
         stats.put("expiredTeams", repo.countByExpiredTrue());
         stats.put("totalViews", repo.sumViewCount());
         return ResponseEntity.ok(stats);
+    }
+
+    @GetMapping("/schedule")
+    @Operation(summary = "取得 Limitless／VGC 排程設定（唯讀）")
+    public ResponseEntity<?> schedule(@RequestHeader("Authorization") String auth) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        Map<String, Object> body = new LinkedHashMap<>(limitlessSyncJobService.scheduleConfigForAdmin());
+        body.put("serverTimeZone", TimeZone.getDefault().getID());
+        return ResponseEntity.ok(body);
+    }
+
+    @PostMapping("/schedule/run")
+    @Operation(summary = "立即執行 Limitless 同步與 VGC 聚合（與每日排程相同；不受 sync-enabled 關閉影響）")
+    public ResponseEntity<?> runSchedule(@RequestHeader("Authorization") String auth) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        try {
+            LimitlessSyncJobService.SyncAggregateResult result = limitlessSyncJobService.runSyncAndAggregate(false);
+            Map<String, Object> body = new LinkedHashMap<>(limitlessSyncJobService.toAdminRunResponse(result));
+            body.put("finishedAt", Instant.now().toString());
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Run failed"));
+        }
     }
 
     @GetMapping("/teams")

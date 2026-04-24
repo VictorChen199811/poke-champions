@@ -66,6 +66,75 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.6.7",
+        "headline": "Team Builder Mega polish: item filtering and form display sync",
+        "date": "2026-04-23",
+        "items": [
+          "Mega-eligible Pokemon now only show their own compatible Mega Stones in the item picker; non-Mega species no longer show Mega Stones",
+          "After selecting a Mega Stone, the team slot and editor now consistently show the corresponding Mega form name, sprite, and type-based analysis"
+        ]
+      },
+      {
+        "version": "v1.6.6",
+        "headline": "Team Builder analysis refresh: summary-first and easier scanning",
+        "date": "2026-04-23",
+        "items": [
+          "The right analysis rail is now summary-first, so you can quickly read attack coverage, defense pressure, and meta matchup highlights before expanding details",
+          "Matchup cards are redesigned for faster scanning, including clear \"your Pokémon + move -> target\" advantage lines with multipliers",
+          "High-risk moves now list threatened team members with *2/*4 multipliers, plus show more/show less behavior for better mobile readability"
+        ]
+      },
+      {
+        "version": "v1.6.5",
+        "headline": "Damage Calc: clearer nature controls and Protean fix",
+        "date": "2026-04-23",
+        "items": [
+          "Damage Calculator stat rows now use clearer nature modifier chips, making ×1.1 / ×0.9 / ×1.0 states immediately visible",
+          "Defender HP row now shows a disabled nature hint so it is clear that HP is not affected by nature",
+          "Mega Greninja's Protean is now handled as STAB ×1.5 for any move type"
+        ]
+      },
+      {
+        "version": "v1.6.4",
+        "headline": "Team import flow upgrades for Damage Calc and Speed Compare",
+        "date": "2026-04-20",
+        "items": [
+          "Damage Calculator now supports importing from saved teams in \"My Teams\", so you can load members directly into attacker/defender setup",
+          "Speed Compare now supports source switching (current Team Builder / saved team) and auto-loads your selected team into your side",
+          "Refined import-panel layout and helper copy across both tools for more consistent mobile usability"
+        ]
+      },
+      {
+        "version": "v1.6.3",
+        "headline": "SEO: per-page canonical URLs",
+        "date": "2026-04-20",
+        "items": [
+          "Each locale and route now sets its own canonical URL instead of every page pointing at the home URL, aligned with the sitemap and hreflang",
+          "Helps Google Search Console treat the right URLs as indexable and reduces “alternate page with proper canonical tag” noise"
+        ]
+      },
+      {
+        "version": "v1.6.2",
+        "headline": "Team Builder safeguards & held item list",
+        "date": "2026-04-18",
+        "items": [
+          "Team Builder: a Pokémon can no longer equip the same move twice — duplicates show a hint and are not saved",
+          "Held item picker: browse the full item list (removed the 40-item cap); search still filters results",
+          "Copy: clarified attack coverage text as move-type coverage (not defensive typings or super-effective checks)"
+        ]
+      },
+      {
+        "version": "v1.6.1",
+        "headline": "Special-form sync fixes and ability display polish",
+        "date": "2026-04-17",
+        "items": [
+          "Fixed sync/display issues for Palafin (Hero Form) and Floette (Eternal Flower)",
+          "Fixed regular Floette being overwritten by Eternal Flower name/image mapping",
+          "Fixed transaction and type-slot write conflicts in Pokemon sync flow",
+          "Pokemon detail ability effects now use a fixed block layout to avoid clipping on certain viewport ratios"
+        ]
+      },
+      {
         "version": "v1.6.0",
         "headline": "Google login, team editing & ability usage stats",
         "date": "2026-04-16",
@@ -197,7 +266,20 @@
     "sideAlly": "Yours",
     "sideFoe": "Foe",
     "emptyHint": "Pick at least one Pokémon on either side (requires synced base Speed in the roster).",
-    "pickerTitle": "Choose Pokémon"
+    "pickerTitle": "Choose Pokémon",
+    "importTeamTitle": "Import from my team",
+    "importSourceLabel": "Import source",
+    "sourceBuilder": "Current team (Team Builder)",
+    "teamSlot": "Slot {idx}",
+    "importAlly": "Load to your side",
+    "importFoe": "Load to foe side",
+    "emptyTeamSlot": "No Pokémon in this slot",
+    "loginForSavedTeams": "Sign in to pick from your saved teams.",
+    "loadingTeams": "Loading your team list...",
+    "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
+    "loadTeamsError": "Failed to load your team list. Please try again later.",
+    "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
+    "importAppliedToAlly": "Imported to your side: {count}/6"
   },
   "damageCalc": {
     "title": "Damage Calculator",
@@ -212,10 +294,18 @@
     "megaForm": "Form (incl. Mega)",
     "swap": "Swap sides",
     "evPoints": "Effort points {used}/{total}",
+    "natureShort": "Nat.",
+    "natureMultUp": "×1.1",
+    "natureMultDown": "×0.9",
+    "natureMultNeutral": "×1.0",
+    "natureBoostTitle": "Click to cycle this stat’s nature modifier: +10% (×1.1) / −10% (×0.9) / neutral (×1.0)",
+    "natureBoostAria": "Nature modifier for {stat} — click to cycle",
+    "natureHpNoEffect": "HP is not affected by nature modifiers",
     "rank": "Rank",
     "atkAbilityTitle": "Ability",
     "atkAbilityHugePower": "Huge / Pure Power ×2 Phys",
     "atkAbilityAdaptability": "Adaptability STAB→×2",
+    "atkAbilityProtean": "Protean (all moves STAB ×1.5)",
     "atkAbilityTechnician": "Technician ≤60 BP ×1.5",
     "atkAbilityToughClaws": "Tough Claws ×1.3",
     "atkAbilitySheerForce": "Sheer Force ×1.3",
@@ -273,7 +363,23 @@
     "noDamage": "This move cannot be scored (status or missing power).",
     "needAll": "Choose attacker, defender, and a damaging move.",
     "noLearnableMoves": "No learnset data yet—try another Pokémon or try again later.",
-    "defEvHint": "Auto-matched to {stat} based on move category"
+    "defEvHint": "Auto-matched to {stat} based on move category",
+    "importTeamTitle": "Import from my team",
+    "importTeamSubtitle": "Quickly load any team slot into attacker or defender (includes effort points and nature boosts).",
+    "importSourceLabel": "Import source",
+    "collapseTeamRow": "Collapse team row",
+    "expandTeamRow": "Expand team row",
+    "sourceBuilder": "Current team (Team Builder)",
+    "teamSlot": "Slot {idx}",
+    "importAttacker": "Load as attacker",
+    "importDefender": "Load as defender",
+    "emptyTeamSlot": "No Pokémon in this slot",
+    "loginForSavedTeams": "Sign in to pick from your saved teams.",
+    "loadingTeams": "Loading your team list...",
+    "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
+    "loadTeamsError": "Failed to load your team list. Please try again later.",
+    "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
+    "importReadyCount": "Ready to import {filled}/6"
   },
   "pokemon": {
     "types": {
@@ -459,9 +565,7 @@
   },
   "typesPage": {
     "title": "Type Matchup Checker",
-    "hint": "Tap a type to check its defensive matchups (select 1–2 types)",
-    "calculate": "Check Matchups",
-    "calculating": "Calculating",
+    "hint": "Tap one or two types—defensive matchups update live below",
     "defenseOf": "Defensive Matchups",
     "loadError": "Failed to load type data"
   },
@@ -491,6 +595,7 @@
     "movePower": "· Power {power}",
     "moveSlot": "Move {n}",
     "selectMove": "Select Move (Slot {n})",
+    "duplicateMove": "This Pokémon already has that move in another slot.",
     "searchMove": "Search move name…",
     "sortByName": "Name",
     "sortByPower": "Power",
@@ -502,13 +607,21 @@
     "selectItem": "Select Item",
     "selectItemTitle": "Select Held Item",
     "searchItem": "Search item name…",
-    "attackCoverage": "Attack Coverage",
-    "fullCoverage": "All types covered by super-effective moves",
-    "noCoverage": "Missing super-effective coverage",
+    "attackCoverage": "Move-type coverage",
+    "fullCoverage": "All 18 move typings appear on the team",
+    "noCoverage": "Move typings not yet used",
     "superEffective": "SE",
     "neutralCoverage": "—",
     "noEffectCoverage": "✕",
     "defenseAnalysis": "Team Defense Analysis",
+    "summary": {
+      "needTeam": "Add Pokémon to start analysis",
+      "attackFull": "All 18 attack types covered",
+      "attackMissing": "{count} attack types still missing",
+      "defenseSafe": "No major shared defensive weakness",
+      "defenseWarning": "{count} members are weak to {type}",
+      "metaOverview": "Hard {threats} / Good {good} / Risk moves {risks}"
+    },
     "addPokemonFirst": "Add Pokémon to your team first",
     "teamWeakness": "{count} members are weak to",
     "noCommonWeakness": "No significant common weakness",
@@ -517,7 +630,35 @@
     "immune": "Im",
     "weakCount": "{count} weak",
     "resistCount": "{count} resist",
-    "immuneCount": "{count} immune"
+    "immuneCount": "{count} immune",
+    "metaMatchup": {
+      "title": "Meta Matchup",
+      "loading": "Loading matchup analysis…",
+      "loadError": "Failed to load meta matchup analysis",
+      "partialData": "Some data is temporarily unavailable. Analysis is shown using available data.",
+      "noData": "Not enough metagame data for analysis",
+      "lowSample": "Sample size is low. Interpret this analysis conservatively.",
+      "threats": "Hard Matchups (Popular)",
+      "goodMatchups": "Favorable Matchups",
+      "dangerMoves": "High-risk Moves",
+      "commonMoves": "Common moves",
+      "threatenedMembers": "Threatens {count}",
+      "noThreats": "No obvious hard matchup right now",
+      "noGoodMatchups": "No obvious favorable matchup yet",
+      "noDangerMoves": "No high-risk moves detected",
+      "none": "None",
+      "threatenedPokemon": "Threatened members",
+      "advantageLine": "{attacker} uses {move} vs {target} for an advantage (*{multiplier})",
+      "showMore": "Show more (+{count})",
+      "showLess": "Show less",
+      "pressuredMembers": "Pressures up to {count} members",
+      "conclusionNeutral": "Current matchup pressure looks manageable.",
+      "conclusionTopThreat": "Your biggest current concern is the matchup into {target}.",
+      "suggestionGeneric": "Consider adding one reliable hit option and one pivot slot for safer play.",
+      "suggestionTypeCoverage": "Consider improving reliable damage or resist options against {type}.",
+      "mainPressuredMembers": "Main pressured members",
+      "andMoreMembers": " +{count} more"
+    }
   },
   "teamOverview": {
     "title": "Team Overview",
@@ -536,9 +677,9 @@
     "noMajorWeakness": "No major common weakness",
     "noResistCoverage": "No resistance coverage",
     "fullResistCoverage": "Every type is resisted by at least one member",
-    "attackCoverage": "Attack Coverage",
-    "missingAttack": "Missing {types} type attacks",
-    "fullAttackCoverage": "All 18 types covered",
+    "attackCoverage": "Move-type coverage",
+    "missingAttack": "No moves with these typings: {types}",
+    "fullAttackCoverage": "All 18 move typings appear on the team",
     "defenseTable": "Defensive Matchup Chart",
     "weak": "Wk",
     "resist": "Rs",
@@ -551,10 +692,22 @@
     "bio": "Passionate about Pokémon and web development. Built Poké Champions so every trainer can easily look up Champions data and plan the best team.",
     "milestones": "Development Journey",
     "milestone": {
-      "idea": { "title": "Inspiration", "desc": "Frustrated by scattered Champions data, decided to build an integrated tool." },
-      "tech": { "title": "Tech Stack", "desc": "Frontend: Vue 3 + Vite. Backend: Spring Boot + PostgreSQL. Deployed on GCP." },
-      "data": { "title": "Data Integration", "desc": "Automated scraping and syncing of official Champions roster, moves, and types." },
-      "launch": { "title": "Launch", "desc": "Continuously optimizing UI and performance for the best trainer experience." }
+      "idea": {
+        "title": "Inspiration",
+        "desc": "Frustrated by scattered Champions data, decided to build an integrated tool."
+      },
+      "tech": {
+        "title": "Tech Stack",
+        "desc": "Frontend: Vue 3 + Vite. Backend: Spring Boot + PostgreSQL. Deployed on GCP."
+      },
+      "data": {
+        "title": "Data Integration",
+        "desc": "Automated scraping and syncing of official Champions roster, moves, and types."
+      },
+      "launch": {
+        "title": "Launch",
+        "desc": "Continuously optimizing UI and performance for the best trainer experience."
+      }
     },
     "thanks": "Special Thanks",
     "thanksText": "Thanks to all Pokémon trainers for your support and feedback, and to PokeAPI and the official Champions data.",
@@ -591,8 +744,20 @@
   },
   "natureGrid": {
     "title": "Select Nature",
-    "headerDec": ["Atk", "Def", "Sp.Atk", "Sp.Def", "Speed"],
-    "headerInc": ["Atk", "Def", "Sp.Atk", "Sp.Def", "Speed"]
+    "headerDec": [
+      "Atk",
+      "Def",
+      "Sp.Atk",
+      "Sp.Def",
+      "Speed"
+    ],
+    "headerInc": [
+      "Atk",
+      "Def",
+      "Sp.Atk",
+      "Sp.Def",
+      "Speed"
+    ]
   },
   "routes": {
     "home": {
@@ -820,9 +985,52 @@
       "loadError": "Failed to load tournament details."
     }
   },
+  "admin": {
+    "nav": {
+      "schedule": "Schedule"
+    },
+    "schedule": {
+      "title": "Job schedule",
+      "subtitle": "Limitless tournament sync and VGC meta aggregation (same as the daily server job)",
+      "settingsSection": "Current settings",
+      "jobName": "Job name",
+      "syncEnabled": "Scheduling enabled",
+      "syncCron": "Cron expression",
+      "activeFormat": "Active format",
+      "serverTimeZone": "Server time zone",
+      "cronHint": "Cron is interpreted in the JVM default time zone (Cloud Run is often UTC). To change the schedule, update env vars such as limitless.sync-cron, limitless.sync-enabled, limitless.active-vgc-format and restart the service.",
+      "runNow": "Run now",
+      "running": "Running…",
+      "loadError": "Could not load schedule settings",
+      "runError": "Run failed",
+      "yes": "Yes",
+      "no": "No",
+      "syncSection": "Sync result",
+      "snapshotSection": "Aggregation snapshot",
+      "resultTitle": "Last run result",
+      "resultSuccess": "Completed successfully",
+      "finishedAt": "Finished at",
+      "syncGame": "Game",
+      "syncFormat": "Format",
+      "pagesFetched": "Pages fetched",
+      "tournamentsTouched": "Tournaments touched",
+      "skippedTournaments": "Tournaments skipped",
+      "standingsRows": "Standing rows",
+      "syncErrors": "Errors",
+      "snapshotId": "Snapshot ID",
+      "snapshotFormat": "Snapshot format",
+      "totalTeams": "Valid teams",
+      "computedAt": "Computed at",
+      "rawJson": "Raw JSON",
+      "resultEmpty": "No run yet. After you tap “Run now”, sync and aggregation results appear here.",
+      "resultRunningHint": "Talking to the server; this may take several minutes. Please keep this page open.",
+      "resultSkipped": "No sync was run (skipped). Manual runs should not show this.",
+      "resultMalformed": "Unexpected response shape. See raw JSON below."
+    }
+  },
   "langSwitcher": {
-    "zh-TW": "繁體中文",
-    "en": "English",
-    "ja": "日本語"
+    "zh-TW": "TW",
+    "en": "EN",
+    "ja": "JP"
   }
 }

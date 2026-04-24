@@ -63,6 +63,8 @@ export function rankMultiplier(rank) {
 export const ATK_ABILITIES = [
   { id: 'hugePower',    mult: 2,    physical: true,  label: 'atkAbilityHugePower' },
   { id: 'adaptability', stab: 2,                     label: 'atkAbilityAdaptability' },
+  /** 變換自如：使用招式屬性視為本系，一般 STAB ×1.5（由 isStab 在頁面強制成立）。mult 僅避免 computeModifiers 誤乘 undefined。 */
+  { id: 'protean',      mult: 1,                  label: 'atkAbilityProtean' },
   { id: 'technician',   mult: 1.5, maxPower: 60,     label: 'atkAbilityTechnician' },
   { id: 'toughClaws',   mult: 1.3,                   label: 'atkAbilityToughClaws' },
   { id: 'sheerForce',   mult: 1.3,                   label: 'atkAbilitySheerForce' },

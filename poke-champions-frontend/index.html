@@ -6,15 +6,43 @@
     <link rel="apple-touch-icon" href="/icon-512.png" />
     <link rel="manifest" href="/manifest.json" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="index,follow,max-image-preview:large" />
     <title>Poké Champions — 寶可夢冠軍賽資料查詢與組隊工具</title>
     <meta name="description" content="查詢寶可夢冠軍賽可用寶可夢、屬性相剋、招式資訊，並在線上組建你的最強隊伍。" />
-    <link rel="canonical" href="https://victorpoke-champions.com/" />
-
-    <!-- hreflang for multi-language SEO -->
-    <link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW" />
-    <link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en" />
-    <link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja" />
-    <link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en" />
+    <!-- canonical + hreflang：先在首屏同步寫入，後續由 Vue Router afterEach 維護 -->
+    <script>
+      (function () {
+        var origin = 'https://victorpoke-champions.com';
+        var locales = ['zh-TW', 'en', 'ja'];
+        var path = window.location.pathname || '/';
+        var localeRe = /^\/(zh-TW|en|ja)(\/.*)?$/;
+        var matched = path.match(localeRe);
+        var locale = matched ? matched[1] : 'en';
+        var rest = matched ? (matched[2] || '') : '';
+        var normalizedPath = '/' + locale + rest;
+        function ensureCanonical(href) {
+          var el = document.querySelector('link[rel="canonical"]');
+          if (!el) {
+            el = document.createElement('link');
+            el.setAttribute('rel', 'canonical');
+            document.head.appendChild(el);
+          }
+          el.setAttribute('href', href);
+        }
+        function appendHreflang(lang, href) {
+          var el = document.createElement('link');
+          el.setAttribute('rel', 'alternate');
+          el.setAttribute('hreflang', lang);
+          el.setAttribute('href', href);
+          document.head.appendChild(el);
+        }
+        ensureCanonical(origin + normalizedPath);
+        for (var i = 0; i < locales.length; i++) {
+          appendHreflang(locales[i], origin + '/' + locales[i] + rest);
+        }
+        appendHreflang('x-default', origin + '/en' + rest);
+      })();
+    </script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />

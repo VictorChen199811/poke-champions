@@ -14,6 +14,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -56,6 +57,10 @@ public class VgcMetaController {
     private static final int COMPACT_MAX_ITEMS = 16;
     private static final int COMPACT_MAX_ABILITIES = 8;
     private static final int TOURNAMENT_MAX_PAGE_SIZE = 100;
+    private static final int BATCH_MAX_SPECIES = 60;
+    private static final int DEFAULT_BATCH_TOP_MOVES = 4;
+    private static final int DEFAULT_BATCH_TOP_ITEMS = 4;
+    private static final int DEFAULT_BATCH_TOP_ABILITIES = 3;
 
     /** 進化石等非對戰用道具（含 NONE 佔位符） — 小寫匹配 */
     private static final Set<String> EXCLUDED_ITEM_SLUGS;
@@ -146,6 +151,78 @@ public class VgcMetaController {
         }
 
         return ResponseEntity.ok(body);
+    }
+
+    @Operation(
+            summary = "批次查詢物種 meta 明細",
+            description = "一次傳入多個 speciesId，回傳各物種的 bringRate 與熱門 moves/items/abilities，供組隊頁批次分析使用。"
+    )
+    @PostMapping("/species-batch")
+    public ResponseEntity<Map<String, Object>> getSpeciesBatch(
+            @RequestBody(required = false) SpeciesBatchRequest request
+    ) {
+        SpeciesBatchRequest req = request != null ? request : new SpeciesBatchRequest();
+        String f = req.getFormat() != null && !req.getFormat().isBlank() ? req.getFormat() : defaultFormat;
+        List<String> normalizedSpeciesIds = normalizeSpeciesIds(req.getSpeciesIds());
+        if (normalizedSpeciesIds.size() > BATCH_MAX_SPECIES) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(
+                    "format", f,
+                    "message", "speciesIds 超過上限 " + BATCH_MAX_SPECIES
+            ));
+        }
+
+        Optional<VgcMetaSnapshot> opt = snapshotQueryService.loadLatestFullyInitialized(f);
+        if (opt.isEmpty()) {
+            return ResponseEntity.ok(Map.of(
+                    "format", f,
+                    "message", "尚無聚合資料，請先執行同步與重算",
+                    "species", List.of()
+            ));
+        }
+        VgcMetaSnapshot snap = opt.get();
+        int topMoves = sanitizeLimit(req.getTopMoves(), DEFAULT_BATCH_TOP_MOVES, COMPACT_MAX_MOVES);
+        int topItems = sanitizeLimit(req.getTopItems(), DEFAULT_BATCH_TOP_ITEMS, COMPACT_MAX_ITEMS);
+        int topAbilities = sanitizeLimit(req.getTopAbilities(), DEFAULT_BATCH_TOP_ABILITIES, COMPACT_MAX_ABILITIES);
+
+        Map<String, Double> bringRateMap = snap.getSpeciesBring().stream()
+                .collect(Collectors.toMap(
+                        row -> row.getSpeciesId().toLowerCase(),
+                        VgcMetaSpeciesBring::getBringRate,
+                        (a, b) -> a
+                ));
+        Set<String> megaStoneSlugs = loadMegaStoneSlugs();
+
+        List<Map<String, Object>> speciesRows = normalizedSpeciesIds.stream()
+                .map(speciesId -> {
+                    List<Map<String, Object>> moves = filterMoves(snap, speciesId);
+                    if (moves.size() > topMoves) {
+                        moves = new ArrayList<>(moves.subList(0, topMoves));
+                    }
+                    List<Map<String, Object>> items = filterItems(snap, speciesId, megaStoneSlugs);
+                    if (items.size() > topItems) {
+                        items = new ArrayList<>(items.subList(0, topItems));
+                    }
+                    List<Map<String, Object>> abilities = filterAbilities(snap, speciesId);
+                    if (abilities.size() > topAbilities) {
+                        abilities = new ArrayList<>(abilities.subList(0, topAbilities));
+                    }
+                    Map<String, Object> row = new LinkedHashMap<>();
+                    row.put("speciesId", speciesId);
+                    row.put("bringRate", bringRateMap.getOrDefault(speciesId.toLowerCase(), 0d));
+                    row.put("moves", moves);
+                    row.put("items", items);
+                    row.put("abilities", abilities);
+                    return row;
+                })
+                .collect(Collectors.toList());
+
+        Map<String, Object> out = new LinkedHashMap<>();
+        out.put("format", snap.getFormat());
+        out.put("computedAt", snap.getComputedAt());
+        out.put("totalTeams", snap.getTotalTeams());
+        out.put("lowSampleWarning", snap.isLowSampleWarning());
+        out.put("species", speciesRows);
+        return ResponseEntity.ok(out);
     }
 
     @Operation(summary = "賽事列表", description = "依 format 由新到舊分頁回傳已同步賽事。")
@@ -339,6 +416,74 @@ public class VgcMetaController {
             return objectMapper.readValue(raw, Object.class);
         } catch (Exception ignored) {
             return raw;
+        }
+    }
+
+    private static int sanitizeLimit(Integer raw, int fallback, int max) {
+        int v = raw == null ? fallback : raw;
+        if (v < 1) return fallback;
+        return Math.min(v, max);
+    }
+
+    private static List<String> normalizeSpeciesIds(List<String> speciesIds) {
+        if (speciesIds == null || speciesIds.isEmpty()) {
+            return List.of();
+        }
+        Set<String> seen = new LinkedHashSet<>();
+        for (String raw : speciesIds) {
+            if (raw == null) continue;
+            String id = raw.trim();
+            if (id.isEmpty()) continue;
+            seen.add(id);
+        }
+        return new ArrayList<>(seen);
+    }
+
+    public static class SpeciesBatchRequest {
+        private String format;
+        private List<String> speciesIds;
+        private Integer topMoves;
+        private Integer topItems;
+        private Integer topAbilities;
+
+        public String getFormat() {
+            return format;
+        }
+
+        public void setFormat(String format) {
+            this.format = format;
+        }
+
+        public List<String> getSpeciesIds() {
+            return speciesIds;
+        }
+
+        public void setSpeciesIds(List<String> speciesIds) {
+            this.speciesIds = speciesIds;
+        }
+
+        public Integer getTopMoves() {
+            return topMoves;
+        }
+
+        public void setTopMoves(Integer topMoves) {
+            this.topMoves = topMoves;
+        }
+
+        public Integer getTopItems() {
+            return topItems;
+        }
+
+        public void setTopItems(Integer topItems) {
+            this.topItems = topItems;
+        }
+
+        public Integer getTopAbilities() {
+            return topAbilities;
+        }
+
+        public void setTopAbilities(Integer topAbilities) {
+            this.topAbilities = topAbilities;
         }
     }
 

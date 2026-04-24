@@ -14,7 +14,8 @@ com.pokechampions.backend/
 ├── service/      # 業務邏輯、資料同步、Jsoup 爬蟲、Gemini 翻譯
 ├── entity/       # JPA 實體（對應 PostgreSQL 資料表）
 ├── repository/   # Spring Data JPA 介面
-├── config/       # CORS、API Key Filter、OpenAPI/Swagger 設定
+├── config/       # CORS、API Key Filter、Firebase、OpenAPI/Swagger 設定
+├── limitless/    # Limitless Play API 客戶端（如 LimitlessClient）
 └── util/         # 共用工具類別
 ```
 
@@ -45,6 +46,7 @@ public ResponseEntity<String> syncMoves() {
 | `RosterSyncController` | `/api/roster` | 資料同步（爬蟲、翻譯） |
 | `AdminController` | `/api/admin` | 管理功能 |
 | `TeamShareController` | `/api/teams` | 隊伍分享 |
+| `UserController` | `/api/user` | 使用者同步與個人資訊（Firebase ID Token） |
 | `VgcMetaController` | `/api/vgc-meta` | VGC 環境統計 |
 
 ## 資料同步流程
@@ -96,12 +98,14 @@ public ResponseEntity<String> syncMoves() {
 | `HeldItem` | `held_item` | 持有物（中文名） |
 | `Season` | `season` | 賽季資訊 |
 | `SeasonPokemon` | `season_pokemon` | 賽季可用寶可夢名冊 |
+| `AppUser` | `app_user` | 登入使用者（Firebase UID 唯一） |
 | `SharedTeam` | `shared_team` | 分享隊伍（rentalCode、pinHash、teamSnapshot JSONB） |
 | `LimitlessTournament` | `limitless_tournament` | Limitless 賽事主檔 |
 | `LimitlessStanding` | `limitless_standing` | 成績排行與隊伍資料 |
 | `VgcMetaSnapshot` | `vgc_meta_snapshot` | VGC 環境統計快照 |
 | `VgcMetaSpeciesBring` | `vgc_meta_species_bring` | 各寶可夢使用率 |
 | `VgcMetaSpeciesMove` | `vgc_meta_species_move` | 各寶可夢招式使用率 |
+| `VgcMetaSpeciesAbility` | `vgc_meta_species_ability` | 各寶可夢特性使用率 |
 | `VgcMetaSpeciesItem` | `vgc_meta_species_item` | 各寶可夢道具使用率 |
 | `VgcMetaSpeciesTeammate` | `vgc_meta_species_teammate` | 各寶可夢隊友使用率 |
 | `VgcMetaGlobalItem` | `vgc_meta_global_item` | 全局道具統計 |

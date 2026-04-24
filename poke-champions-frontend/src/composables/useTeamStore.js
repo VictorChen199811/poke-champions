@@ -77,6 +77,34 @@ export function getDefenseMultipliers(types) {
   return result
 }
 
+/**
+ * 依防守屬性組合（1～2 個英文名）分類各攻擊屬性的防禦倍率結果，與後端 TypeMatchupService 分桶規則一致。
+ * @param {string[]} defTypes 例如 ['fire'] 或 ['fire','flying']
+ * @returns {Record<string, { type: string }[]> | null}
+ */
+export function getDefenseMatchupByTypes(defTypes) {
+  const normalized = (defTypes || []).map((x) => String(x).toLowerCase()).filter(Boolean)
+  if (!normalized.length) return null
+  const multMap = getDefenseMultipliers(normalized)
+  const immunities = []
+  const quadWeaknesses = []
+  const weaknesses = []
+  const neutral = []
+  const resistances = []
+  const quadResistances = []
+  for (const atk of ALL_TYPES) {
+    const mult = multMap[atk]
+    const item = { type: atk }
+    if (mult === 0) immunities.push(item)
+    else if (mult >= 4) quadWeaknesses.push(item)
+    else if (mult >= 2) weaknesses.push(item)
+    else if (mult <= 0.25) quadResistances.push(item)
+    else if (mult < 1) resistances.push(item)
+    else neutral.push(item)
+  }
+  return { immunities, quadWeaknesses, weaknesses, neutral, resistances, quadResistances }
+}
+
 // ═══════════════════════════════════════════════════
 //  能力值計算
 // ═══════════════════════════════════════════════════

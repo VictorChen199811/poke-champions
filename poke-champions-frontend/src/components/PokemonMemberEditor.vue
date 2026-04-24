@@ -228,13 +228,13 @@ const itemPickerOpen = ref(false)
 
 const filteredItems = computed(() => {
   const q = itemSearch.value.toLowerCase().trim()
-  if (!q) return allItems.value.slice(0, 40)
+  if (!q) return allItems.value
   return allItems.value.filter(i =>
     (i.chineseName || '').toLowerCase().includes(q) ||
     (i.japaneseName || '').toLowerCase().includes(q) ||
     (i.displayName || '').toLowerCase().includes(q) ||
     (i.name || '').toLowerCase().includes(q)
-  ).slice(0, 40)
+  )
 })
 
 function selectItem(item) {
@@ -448,7 +448,7 @@ function moveTypeStr(mv) {
           </div>
           <input v-model="pokemonSearch" class="picker-search" :placeholder="t('teamBuilder.searchPokemon')" autofocus />
           <div class="picker-list pokemon-list">
-            <div v-for="p in filteredPokemon" :key="p.apiName" class="picker-item pokemon-item" @click="selectPokemon(p)">
+            <div v-for="p in filteredPokemon" :key="`${p.apiName}-${p.formId || ''}`" class="picker-item pokemon-item" @click="selectPokemon(p)">
               <img :src="getPokemonImageUrl(p)" class="pokemon-img" />
               <div class="pokemon-info">
                 <span class="pokemon-name">{{ localizedName(p) }}</span>
