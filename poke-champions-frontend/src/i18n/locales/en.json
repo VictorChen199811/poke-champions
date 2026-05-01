@@ -5,6 +5,7 @@
     "moves": "Moves",
     "types": "Type chart",
     "teamBuilder": "Team Builder",
+    "battleAdvisor": "Battle Advisor",
     "teams": "Team browser",
     "tournaments": "Tournaments",
     "tournamentMenu": "Tournaments",
@@ -65,6 +66,37 @@
     "panelHint": "Newest release at the top. Opening this panel marks updates as read.",
     "badgeNew": "New",
     "versions": [
+      {
+        "version": "v1.7.2",
+        "headline": "Damage Calc and Pokedex search fixes",
+        "date": "2026-05-01",
+        "items": [
+          "Fixed the Snow weather defense bonus so Ice-type defenders now correctly receive the 1.5x physical defense boost in Damage Calc",
+          "Added defender status conditions in Damage Calc, and Hex now correctly gets boosted power when the target has a status condition",
+          "Updated search normalization across Pokedex, Team Builder, and Damage Calc pages so both Q and full-width Ｑ can find Mimikyu",
+          "Fixed Eternal Flower Floette showing regular Floette base stats"
+        ]
+      },
+      {
+        "version": "v1.7.1",
+        "headline": "Speed tier and Damage Calc fixes",
+        "date": "2026-04-27",
+        "items": [
+          "Fixed Ninetales being incorrectly listed as a doubled-Speed Pokémon on the Speed Tiers page",
+          "Weather Ball now changes type based on the selected weather in Damage Calc, and move search supports Chinese and Japanese names",
+          "Last Respects now has a fainted-ally option, currently supporting calculations up to 150 BP"
+        ]
+      },
+      {
+        "version": "v1.7.0",
+        "headline": "New Battle Advisor: pick recommendations from team preview",
+        "date": "2026-04-25",
+        "items": [
+          "Added the Battle Advisor page, letting you import the current Team Builder team or My Teams and get singles/doubles pick and lead suggestions",
+          "Opponent setup now only needs six Pokémon; the advisor applies the top 4 tournament usage moves and falls back to type estimates when move data is missing",
+          "Recommendation cards now show hard matchups, enforce at most one Mega Pokémon in suggested picks, and include a reference-only notice"
+        ]
+      },
       {
         "version": "v1.6.7",
         "headline": "Team Builder Mega polish: item filtering and form display sync",
@@ -302,6 +334,9 @@
     "natureBoostAria": "Nature modifier for {stat} — click to cycle",
     "natureHpNoEffect": "HP is not affected by nature modifiers",
     "rank": "Rank",
+    "specialMoveTitle": "Special move",
+    "lastRespectsHint": "Last Respects currently supports up to 2 fainted allies, capped at 150 BP.",
+    "lastRespectsBoostCount": "{count} fainted",
     "atkAbilityTitle": "Ability",
     "atkAbilityHugePower": "Huge / Pure Power ×2 Phys",
     "atkAbilityAdaptability": "Adaptability STAB→×2",
@@ -356,6 +391,7 @@
     "hpPercent": "Roughly {min}% — {max}% of defender HP",
     "metaStab": "STAB",
     "metaType": "Type mult.",
+    "metaPower": "Effective power",
     "metaOther": "Modifier mult.",
     "metaAtk": "Atk / Sp. Atk used",
     "metaDef": "Def / Sp. Def used",
@@ -800,6 +836,10 @@
       "title": "Team Overview — Poké Champions",
       "description": "View your team's type coverage and weakness analysis."
     },
+    "battleAdvisor": {
+      "title": "Battle Advisor — Poké Champions",
+      "description": "Import your team, choose the opponent’s six Pokémon, and get singles or doubles pick recommendations."
+    },
     "about": {
       "title": "About — Poké Champions",
       "description": "Learn about the developer of Poké Champions and the story behind the site."
@@ -831,6 +871,52 @@
     "tournamentDetail": {
       "title": "Tournament Standings — Poké Champions",
       "description": "View tournament standings, W-L-T records, and decklists."
+    }
+  },
+  "battleAdvisor": {
+    "eyebrow": "Team Preview tool",
+    "title": "Battle Advisor",
+    "subtitle": "Import your full team, choose the opponent’s six Pokémon, and get recommended picks and leads for the selected format.",
+    "disclaimer": "Recommendations on this page are for reference only. Adjust your picks based on opponent habits, in-game reads, and tournament rules.",
+    "singles": "Singles: pick 3",
+    "doubles": "Doubles: pick 4",
+    "currentBuilder": "Current Team Builder team",
+    "myTeam": "Your team",
+    "myTeamHint": "Your side uses full move, EV, nature, and type data for scoring.",
+    "importTeam": "Import team",
+    "loginHint": "Sign in to import teams from My Teams.",
+    "loadError": "Failed to load data. Please try again later.",
+    "importError": "Failed to import this team. Please choose another team or try again later.",
+    "loadTeamsError": "Failed to load your teams. Please try again later.",
+    "emptySlot": "Slot {n} is empty",
+    "moveCount": "{n} moves set",
+    "opponentTeam": "Opponent team",
+    "opponentHint": "Choose Pokémon only; the system applies the top 4 tournament usage moves automatically.",
+    "pickOpponent": "Pick opponent slot {n}",
+    "loadingMeta": "Loading common opponent moves...",
+    "metaError": "Common move data failed to load; falling back to type estimates.",
+    "metaMoveSource": "Top {n} common moves",
+    "typeFallback": "No move data, using type estimate",
+    "resultTitle": "Recommendations",
+    "resultHint": "This format recommends {picks} picks and {leads} lead Pokémon.",
+    "notReady": "Import at least {picks} of your Pokémon and choose at least 1 opponent Pokémon.",
+    "leads": "Lead suggestion",
+    "recommendedPicks": "Recommended picks",
+    "score": "Score {score}",
+    "sourceTitle": "Opponent data source",
+    "metaSource": "Tournament common moves",
+    "fallbackSource": "Type estimate",
+    "noMoveData": "No move data",
+    "pickOpponentTitle": "Choose opponent Pokémon",
+    "searchPokemon": "Search Pokémon...",
+    "hardMatchups": "Hard matchups",
+    "threatBy": "{move} ×{mult}",
+    "reasons": {
+      "coverage": "Threatens {value} opposing Pokémon effectively",
+      "safe": "Lower risk of being heavily punished",
+      "speed": "Clear speed-side advantage",
+      "risky": "Watch out: {value} high-risk matchups",
+      "balanced": "Balanced offense and defense, good flexible pick"
     }
   },
   "speedTiers": {

@@ -25,41 +25,38 @@ const TIER_KEYS = [
 ]
 
 /**
- * 天氣／場地速度×2 代表列（first match in roster wins）。
+ * 天氣／場地速度×2 代表列。
+ * requiredAbilitySlugs: 至少具備其一才會顯示在此區。
  * applyDouble: false = 不適用×2（名冊若有收錄才顯示；×2 欄為「—」）
  */
 const WEATHER_SPEED_ROWS = [
-  { candidates: ['barraskewda'], applyDouble: true },
+  { candidates: ['barraskewda'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
   /** 撥沙（沙暴下速度×2）— 白晝形態 */
-  { candidates: ['lycanroc-midday'], applyDouble: true },
+  { candidates: ['lycanroc-midday'], requiredAbilitySlugs: ['sand-rush'], applyDouble: true },
   /** 輕裝 Unburden：道具消耗後速度×2，數值與天氣類×2對照用 */
-  { candidates: ['hawlucha'], applyDouble: true },
+  { candidates: ['hawlucha'], requiredAbilitySlugs: ['unburden'], applyDouble: true },
   /** 同上：輕裝 */
-  { candidates: ['sneasler', 'sneasler-hisui'], applyDouble: true },
-  { candidates: ['swampert-mega', 'mega-swampert', 'swampert'], applyDouble: true },
-  { candidates: ['kingdra'], applyDouble: true },
-  { candidates: ['excadrill'], applyDouble: true },
-  { candidates: ['ludicolo'], applyDouble: true },
-  { candidates: ['kabutops'], applyDouble: true },
-  { candidates: ['beartic'], applyDouble: true },
-  { candidates: ['floatzel'], applyDouble: true },
-  { candidates: ['poliwrath'], applyDouble: true },
-  { candidates: ['qwilfish'], applyDouble: true },
-  { candidates: ['relicanth'], applyDouble: true },
-  { candidates: ['golduck'], applyDouble: true },
-  { candidates: ['seismitoad'], applyDouble: true },
-  { candidates: ['jellicent'], applyDouble: true },
-  { candidates: ['toxicroak'], applyDouble: true },
-  { candidates: ['venusaur-mega', 'mega-venusaur', 'venusaur'], applyDouble: true },
-  { candidates: ['leafeon'], applyDouble: true },
-  { candidates: ['victreebel'], applyDouble: true },
-  { candidates: ['shiftry'], applyDouble: true },
-  { candidates: ['exeggutor-alola', 'exeggutor'], applyDouble: true },
-  { candidates: ['lilligant'], applyDouble: true },
-  { candidates: ['ninetales'], applyDouble: true },
-  { candidates: ['whimsicott'], applyDouble: true },
-  { candidates: ['haxorus'], applyDouble: true },
-  { candidates: ['stoutland'], applyDouble: true },
+  { candidates: ['sneasler', 'sneasler-hisui'], requiredAbilitySlugs: ['unburden'], applyDouble: true },
+  { candidates: ['swampert-mega', 'mega-swampert'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['kingdra'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['excadrill'], requiredAbilitySlugs: ['sand-rush'], applyDouble: true },
+  { candidates: ['ludicolo'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['kabutops'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['beartic'], requiredAbilitySlugs: ['slush-rush'], applyDouble: true },
+  { candidates: ['floatzel'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['poliwrath'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['qwilfish'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['relicanth'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['golduck'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['seismitoad'], requiredAbilitySlugs: ['swift-swim'], applyDouble: true },
+  { candidates: ['venusaur'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['leafeon'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['victreebel'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['shiftry'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['exeggutor'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['lilligant'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['whimsicott'], requiredAbilitySlugs: ['chlorophyll'], applyDouble: true },
+  { candidates: ['stoutland'], requiredAbilitySlugs: ['sand-rush'], applyDouble: true },
 ]
 
 function findPokemon(candidates) {
@@ -75,31 +72,67 @@ function findPokemon(candidates) {
   return null
 }
 
-const weatherRows = computed(() => {
+function abilityNameSet(abilityRows) {
+  if (!Array.isArray(abilityRows)) return new Set()
+  return new Set(abilityRows.map((a) => String(a?.name || '').toLowerCase()).filter(Boolean))
+}
+
+const pokemonAbilityNameMap = ref(new Map())
+
+async function getAbilityNamesForPokemon(apiName) {
+  if (!apiName) return new Set()
+  const cached = pokemonAbilityNameMap.value.get(apiName)
+  if (cached) return cached
+  try {
+    const { data } = await pokemonRosterApi.getPokemonAbilities(apiName)
+    const names = abilityNameSet(data)
+    pokemonAbilityNameMap.value.set(apiName, names)
+    return names
+  } catch (e) {
+    console.error('載入寶可夢特性失敗', apiName, e)
+    const empty = new Set()
+    pokemonAbilityNameMap.value.set(apiName, empty)
+    return empty
+  }
+}
+
+function hasRequiredAbility(abilityNames, requiredAbilitySlugs) {
+  if (!requiredAbilitySlugs?.length) return true
+  return requiredAbilitySlugs.some((slug) => abilityNames.has(String(slug).toLowerCase()))
+}
+
+const weatherRows = ref([])
+
+async function buildWeatherRows() {
   const rows = []
-  for (const { candidates, applyDouble } of WEATHER_SPEED_ROWS) {
-    const p = findPokemon(candidates)
-    if (!p || !p.statsSynced) continue
-    const base = p.speed
-    const { noEv, maxSpd, extreme } = calcSpeeds(base)
-    const { maxDoubled, extremeDoubled } = calcDoubled(base)
-    /** 列排序用：有×2 以「急速×2」為準，否則以單線「急速」為準（如雷吉艾勒奇） */
-    const sortKey = applyDouble ? extremeDoubled : extreme
-    rows.push({
-      pokemon: p,
-      base,
-      noEv,
-      maxSpd,
-      extreme,
-      applyDouble,
-      maxDoubled,
-      extremeDoubled,
-      sortKey,
-    })
+  for (const { candidates, requiredAbilitySlugs, applyDouble } of WEATHER_SPEED_ROWS) {
+    for (const c of candidates) {
+      const p = findPokemon([c])
+      if (!p || !p.statsSynced) continue
+      const abilities = await getAbilityNamesForPokemon(p.apiName)
+      if (!hasRequiredAbility(abilities, requiredAbilitySlugs)) continue
+      const base = p.speed
+      const { noEv, maxSpd, extreme } = calcSpeeds(base)
+      const { maxDoubled, extremeDoubled } = calcDoubled(base)
+      /** 列排序用：有×2 以「急速×2」為準，否則以單線「急速」為準（如雷吉艾勒奇） */
+      const sortKey = applyDouble ? extremeDoubled : extreme
+      rows.push({
+        pokemon: p,
+        base,
+        noEv,
+        maxSpd,
+        extreme,
+        applyDouble,
+        maxDoubled,
+        extremeDoubled,
+        sortKey,
+      })
+      break
+    }
   }
   rows.sort((a, b) => b.sortKey - a.sortKey || b.base - a.base)
-  return rows
-})
+  weatherRows.value = rows
+}
 
 const tierGroups = computed(() => {
   const list = pokemonList.value.filter((p) => p.statsSynced && p.speed > 0)
@@ -127,6 +160,7 @@ onMounted(async () => {
   try {
     const { data } = await pokemonRosterApi.getPokemonList()
     pokemonList.value = Array.isArray(data) ? data : []
+    await buildWeatherRows()
   } catch (e) {
     console.error(e)
   } finally {
@@ -189,7 +223,7 @@ onMounted(async () => {
                         :key="tn"
                         class="type-chip"
                         :class="typeBadgeClasses(tn)"
-                      >{{ tn }}</span>
+                      >{{ t('pokemon.types.' + String(tn || '').toLowerCase(), tn) }}</span>
                     </span>
                   </div>
                 </td>

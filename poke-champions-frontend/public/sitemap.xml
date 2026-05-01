@@ -234,6 +234,35 @@
     <priority>0.7</priority>
   </url>
 
+  <!-- Battle Advisor -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/battle-advisor</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.72</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/battle-advisor</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.72</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/battle-advisor</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/battle-advisor"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/battle-advisor"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.72</priority>
+  </url>
+
   <!-- Team Overview -->
   <url>
     <loc>https://victorpoke-champions.com/zh-TW/team-overview</loc>

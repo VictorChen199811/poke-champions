@@ -17,11 +17,38 @@ description: >-
 
 1. **確認變更範圍**：僅前端、僅後端、或兩者皆需。
 2. **更新使用者可見的更新紀錄**（若本次有前端使用者可見變更，預設要更新）：見下方「更新紀錄」。
-3. **後端**（若需）：Docker 建置並推送映像，更新 Cloud Run。
-4. **前端**：`npm run build` 後 `firebase deploy --only hosting`。
-5. **若第 2 步有調整 i18n 更新紀錄，必須再執行一次第 4 步**，確保 changelog 已進入最新部署版本。
+3. **推送 Git（建議）**：先 commit 並 push，確保部署對應到可追蹤版本。見下方「Git 推送章節」。
+4. **後端**（若需）：Docker 建置並推送映像，更新 Cloud Run。
+5. **前端**：`npm run build` 後 `firebase deploy --only hosting`。
+6. **若第 2 步有調整 i18n 更新紀錄，必須再執行一次第 5 步**，確保 changelog 已進入最新部署版本。
 
 Secrets／專案 ID 由操作者本機環境與 GCP 控制台提供；代理不應在回覆中捏造憑證。
+
+---
+
+## Git 推送章節（部署前）
+
+部署前建議先把本次變更推上遠端，讓「線上版本」和「Git 版本」一致，方便回溯。
+
+### 建議流程
+
+```bash
+git status
+git add -A
+git commit -m "你的版本訊息"
+git push
+```
+
+### 規則
+
+| 項目 | 說明 |
+|------|------|
+| 先 commit 再 deploy | 避免已上線但 Git 尚未記錄，導致無法快速對照 |
+| commit 內容 | 應包含：功能修正、i18n changelog、部署前必要調整 |
+| push 目標 | 依團隊流程推到當前工作分支（或 release 分支） |
+| 安全性 | 不要把 `.env`、金鑰、憑證檔提交到 Git |
+
+> 若使用者明確要求「先部署不 push」，可跳過此章節，但要在回覆中說明風險。
 
 ---
 

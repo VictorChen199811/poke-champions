@@ -5,6 +5,7 @@
     "moves": "招式",
     "types": "屬性相剋",
     "teamBuilder": "組隊",
+    "battleAdvisor": "選出推薦",
     "teams": "隊伍探索",
     "tournaments": "賽事列表",
     "tournamentMenu": "賽事",
@@ -65,6 +66,37 @@
     "panelHint": "最新版本列於最上方。點開此面板後，小紅點會視為已讀。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.7.2",
+        "headline": "傷害計算與圖鑑搜尋修正",
+        "date": "2026-05-01",
+        "items": [
+          "修正雪天下冰屬性寶可夢的物理防禦倍率，傷害計算會正確套用 1.5 倍加成",
+          "傷害計算新增防守方狀態異常，禍不單行會在目標異常時正確提高威力",
+          "圖鑑、組隊與傷害計算等頁面的搜尋改為全半形正規化，輸入 Q 或 Ｑ 都可找到謎擬Q",
+          "修正永恆之花花葉蒂顯示為一般花葉蒂種族值的問題"
+        ]
+      },
+      {
+        "version": "v1.7.1",
+        "headline": "速度線與傷害計算修正",
+        "date": "2026-04-27",
+        "items": [
+          "修正速度線頁面誤將九尾列為速度加倍寶可夢的問題",
+          "傷害計算的氣象球會依目前天候改變招式屬性，招式搜尋也支援中文與日文名稱",
+          "掃墓新增倒下隊友數選項，先支援最高威力 150 的計算"
+        ]
+      },
+      {
+        "version": "v1.7.0",
+        "headline": "新增選出推薦：依對手隊伍快速判斷出戰成員",
+        "date": "2026-04-25",
+        "items": [
+          "新增「選出推薦」頁面，可匯入目前組隊器或我的隊伍，依單打／雙打賽制推薦出戰寶可夢與首發",
+          "對方隊伍只需選擇 6 隻寶可夢，系統會套用賽事常見前 4 招；缺少招式資料時會改用屬性估算並標示資料來源",
+          "推薦結果會顯示吃力對位、最多只推薦 1 隻超級進化寶可夢，並加入僅供參考的使用提醒"
+        ]
+      },
       {
         "version": "v1.6.7",
         "headline": "組隊頁 Mega 體驗修正：道具過濾與型態顯示一致",
@@ -302,6 +334,9 @@
     "natureBoostAria": "{stat} 性格加減，點擊循環",
     "natureHpNoEffect": "HP 不受性格加減影響",
     "rank": "能力等級",
+    "specialMoveTitle": "特殊招式",
+    "lastRespectsHint": "掃墓先支援最多 2 位倒下隊友，最高威力 150。",
+    "lastRespectsBoostCount": "倒下隊友 {count}",
     "atkAbilityTitle": "特性",
     "atkAbilityHugePower": "大力士 / 瑜伽之力 ×2物攻",
     "atkAbilityAdaptability": "適應力 STAB→×2",
@@ -356,6 +391,7 @@
     "hpPercent": "約佔對手 HP：{min}% — {max}%",
     "metaStab": "STAB",
     "metaType": "屬性效果",
+    "metaPower": "有效威力",
     "metaOther": "變因倍率",
     "metaAtk": "使用能力（攻／特攻）",
     "metaDef": "對應防禦（物防／特防）",
@@ -800,6 +836,10 @@
       "title": "隊伍總覽 — Poké Champions",
       "description": "檢視已組建隊伍的屬性覆蓋與弱點分析。"
     },
+    "battleAdvisor": {
+      "title": "選出推薦 — Poké Champions",
+      "description": "匯入我方隊伍並選擇對手 6 隻寶可夢，依單打或雙打賽制推薦出戰成員。"
+    },
     "about": {
       "title": "關於製作者 — Poké Champions",
       "description": "了解 Poké Champions 的開發者與網站製作背景。"
@@ -831,6 +871,52 @@
     "tournamentDetail": {
       "title": "賽事排名 — Poké Champions",
       "description": "查看賽事排名、W-L-T 戰績與隊伍資料。"
+    }
+  },
+  "battleAdvisor": {
+    "eyebrow": "Team Preview 工具",
+    "title": "選出推薦",
+    "subtitle": "匯入我方完整隊伍，選擇對手 6 隻寶可夢，系統會依賽制推薦出戰成員與首發。",
+    "disclaimer": "本頁面所提供之內容僅作為參考，實際選出仍請依對手習慣、臨場判斷與賽事規則調整。",
+    "singles": "單打：選 3 隻",
+    "doubles": "雙打：選 4 隻",
+    "currentBuilder": "目前組隊器隊伍",
+    "myTeam": "我方隊伍",
+    "myTeamHint": "我方會使用完整配招、EV、性格與屬性資料進行評估。",
+    "importTeam": "匯入隊伍",
+    "loginHint": "登入後可從「我的隊伍」匯入已儲存隊伍。",
+    "loadError": "載入資料失敗，請稍後再試。",
+    "importError": "匯入隊伍失敗，請重新選擇或稍後再試。",
+    "loadTeamsError": "載入我的隊伍失敗，請稍後再試。",
+    "emptySlot": "第 {n} 格尚未匯入",
+    "moveCount": "已帶 {n} 招",
+    "opponentTeam": "對方隊伍",
+    "opponentHint": "只需選擇寶可夢；系統會自動套用賽事選取率前 4 名招式。",
+    "pickOpponent": "選擇對手第 {n} 隻",
+    "loadingMeta": "正在讀取對手常見招式...",
+    "metaError": "常見招式資料讀取失敗，已改用屬性估算。",
+    "metaMoveSource": "常見前 {n} 招",
+    "typeFallback": "無招式資料，使用屬性估算",
+    "resultTitle": "推薦結果",
+    "resultHint": "此賽制會推薦 {picks} 隻出戰，並建議 {leads} 隻首發。",
+    "notReady": "請至少匯入我方 {picks} 隻寶可夢，並選擇至少 1 隻對方寶可夢。",
+    "leads": "首發建議",
+    "recommendedPicks": "推薦出戰",
+    "score": "評分 {score}",
+    "sourceTitle": "對手資料來源",
+    "metaSource": "使用賽事常見招式",
+    "fallbackSource": "使用屬性估算",
+    "noMoveData": "沒有招式資料",
+    "pickOpponentTitle": "選擇對手寶可夢",
+    "searchPokemon": "搜尋寶可夢...",
+    "hardMatchups": "吃力對位",
+    "threatBy": "{move} ×{mult}",
+    "reasons": {
+      "coverage": "能有效打擊 {value} 隻對手",
+      "safe": "被對手重點克制的風險較低",
+      "speed": "速度面有明顯優勢",
+      "risky": "需注意：有 {value} 個高風險對位",
+      "balanced": "攻防表現均衡，適合作為彈性選出"
     }
   },
   "speedTiers": {

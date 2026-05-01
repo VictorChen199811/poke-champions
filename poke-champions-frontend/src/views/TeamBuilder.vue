@@ -20,6 +20,7 @@ import { buildPokemonByLimitlessSlugMap, limitlessSpeciesIdFromPokemon } from '.
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
 import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
+import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -438,14 +439,14 @@ const nonMegaPokemon = computed(() =>
 )
 
 const filteredPokemon = computed(() => {
-  const q = pokemonSearch.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(pokemonSearch.value)
   const list = nonMegaPokemon.value
   if (!q) return list
   return list.filter(p =>
-    (p.displayName || '').toLowerCase().includes(q) ||
-    (p.chineseName || '').toLowerCase().includes(q) ||
-    (p.japaneseName || '').toLowerCase().includes(q) ||
-    (p.apiName || '').toLowerCase().includes(q)
+    includesNormalized(p.displayName, q) ||
+    includesNormalized(p.chineseName, q) ||
+    includesNormalized(p.japaneseName, q) ||
+    includesNormalized(p.apiName, q)
   )
 })
 
@@ -608,14 +609,14 @@ watch(moveSearch, () => {
 const learnableMoves = computed(() => active.value._learnableMoves || [])
 
 const filteredMoves = computed(() => {
-  const q = moveSearch.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(moveSearch.value)
   let list = learnableMoves.value
   if (q) {
     list = list.filter(m =>
-      (m.chineseName || '').toLowerCase().includes(q) ||
-      (m.japaneseName || '').toLowerCase().includes(q) ||
-      (m.displayName || '').toLowerCase().includes(q) ||
-      (m.name || '').toLowerCase().includes(q)
+      includesNormalized(m.chineseName, q) ||
+      includesNormalized(m.japaneseName, q) ||
+      includesNormalized(m.displayName, q) ||
+      includesNormalized(m.name, q)
     )
   }
   const dir = (movePickerSortKey.value === 'power' || movePickerSortKey.value === 'pp') ? 'desc' : 'asc'
@@ -696,13 +697,13 @@ const availableItemsForActive = computed(() => {
 })
 
 const filteredItems = computed(() => {
-  const q = itemSearch.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(itemSearch.value)
   if (!q) return availableItemsForActive.value
   return availableItemsForActive.value.filter(i =>
-    (i.chineseName || '').toLowerCase().includes(q) ||
-    (i.japaneseName || '').toLowerCase().includes(q) ||
-    (i.displayName || '').toLowerCase().includes(q) ||
-    (i.name || '').toLowerCase().includes(q)
+    includesNormalized(i.chineseName, q) ||
+    includesNormalized(i.japaneseName, q) ||
+    includesNormalized(i.displayName, q) ||
+    includesNormalized(i.name, q)
   )
 })
 

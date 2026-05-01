@@ -11,6 +11,7 @@ import SpeedComparePage from '../views/SpeedComparePage.vue'
 import DamageCalcPage from '../views/DamageCalcPage.vue'
 import TeamBuilder from '../views/TeamBuilder.vue'
 import TeamOverview from '../views/TeamOverview.vue'
+import BattleAdvisorPage from '../views/BattleAdvisorPage.vue'
 import TeamListPage from '../views/TeamListPage.vue'
 import TeamDetailPage from '../views/TeamDetailPage.vue'
 import VgcMetaPage from '../views/VgcMetaPage.vue'
@@ -94,6 +95,12 @@ const router = createRouter({
           name: 'team-overview',
           component: TeamOverview,
           meta: { titleKey: 'routes.teamOverview.title', descKey: 'routes.teamOverview.description' },
+        },
+        {
+          path: 'battle-advisor',
+          name: 'battle-advisor',
+          component: BattleAdvisorPage,
+          meta: { titleKey: 'routes.battleAdvisor.title', descKey: 'routes.battleAdvisor.description' },
         },
         {
           path: 'teams',

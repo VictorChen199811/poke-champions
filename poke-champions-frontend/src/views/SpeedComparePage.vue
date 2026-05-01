@@ -10,6 +10,7 @@ import { calcSpeeds } from '../utils/speedTiersCalc'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
+import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 
 const { t } = useI18n()
 const { teamMembers } = useTeamStore()
@@ -49,15 +50,15 @@ const importSourceOptions = computed(() => [
 const importedAllyCount = computed(() => allySlots.value.filter((x) => !!x.pokemon).length)
 
 const filteredPokemon = computed(() => {
-  const q = search.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(search.value)
   const list = rosterSorted.value
   if (!q) return list
   return list.filter(
     (p) =>
-      (p.displayName || '').toLowerCase().includes(q) ||
-      (p.chineseName || '').toLowerCase().includes(q) ||
-      (p.japaneseName || '').toLowerCase().includes(q) ||
-      (p.apiName || '').toLowerCase().includes(q),
+      includesNormalized(p.displayName, q) ||
+      includesNormalized(p.chineseName, q) ||
+      includesNormalized(p.japaneseName, q) ||
+      includesNormalized(p.apiName, q),
   )
 })
 
@@ -409,7 +410,7 @@ onMounted(async () => {
                 :key="tn"
                 class="type-chip"
                 :class="typeBadgeClasses(tn)"
-              >{{ tn }}</span>
+              >{{ t('pokemon.types.' + String(tn || '').toLowerCase(), tn) }}</span>
             </button>
             <p v-if="!filteredPokemon.length" class="picker-empty">{{ t('common.noResults') }}</p>
           </div>

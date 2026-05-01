@@ -5,6 +5,7 @@
     "moves": "技",
     "types": "タイプ相性",
     "teamBuilder": "チーム編成",
+    "battleAdvisor": "選出アドバイザー",
     "teams": "チーム探索",
     "tournaments": "大会一覧",
     "tournamentMenu": "大会",
@@ -65,6 +66,37 @@
     "panelHint": "新しいバージョンが上に表示されます。パネルを開くと未読バッジが消えます。",
     "badgeNew": "最新",
     "versions": [
+      {
+        "version": "v1.7.2",
+        "headline": "ダメージ計算と図鑑検索の修正",
+        "date": "2026-05-01",
+        "items": [
+          "ダメージ計算で、ゆき状態のとき氷タイプ防御側に 1.5 倍の物理防御補正が正しく適用されるよう修正しました",
+          "ダメージ計算に防御側の状態異常を追加し、たたりめが相手の状態異常時に正しく威力上昇するようにしました",
+          "図鑑・チーム編成・ダメージ計算の検索を全角半角正規化に対応し、Q と Ｑ のどちらでもミミッキュを検索できるようにしました",
+          "えいえんのはなフラエッテの種族値が通常フラエッテになる問題を修正しました"
+        ]
+      },
+      {
+        "version": "v1.7.1",
+        "headline": "素早さ表とダメージ計算の修正",
+        "date": "2026-04-27",
+        "items": [
+          "素早さ表でキュウコンが誤って素早さ2倍のポケモンとして表示される問題を修正しました",
+          "ダメージ計算でウェザーボールが選択中の天候に応じてタイプ変更されるようにし、技検索は中国語・日本語名にも対応しました",
+          "おはかまいりに倒れた味方数の選択肢を追加し、現時点では最大威力150まで計算できるようにしました"
+        ]
+      },
+      {
+        "version": "v1.7.0",
+        "headline": "選出アドバイザーを追加：相手チームから選出候補をすばやく確認",
+        "date": "2026-04-25",
+        "items": [
+          "新しい「選出アドバイザー」ページを追加し、現在のチーム編成またはマイチームから読み込んで、シングル／ダブルの選出と先発候補を確認できるようにしました",
+          "相手側は6匹を選ぶだけで、大会データの採用率上位4技を自動適用し、技データがない場合はタイプ推定へ切り替えて表示します",
+          "推薦カードに苦手対面を表示し、推薦選出に含まれる Mega ポケモンを最大1匹に制限、参考用であることの注意書きも追加しました"
+        ]
+      },
       {
         "version": "v1.6.7",
         "headline": "チーム編成の Mega 体験を改善：持ち物絞り込みと表示同期",
@@ -303,6 +335,9 @@
     "natureBoostAria": "{stat}の性格補正、タップで切替",
     "natureHpNoEffect": "HPは性格補正の影響を受けません",
     "rank": "ランク",
+    "specialMoveTitle": "特殊技",
+    "lastRespectsHint": "おはかまいりは倒れた味方2体まで対応し、最大威力150です。",
+    "lastRespectsBoostCount": "倒れた味方 {count}体",
     "atkAbilityTitle": "とくせい",
     "atkAbilityHugePower": "ちからもち / ヨガパワー ×2物理",
     "atkAbilityAdaptability": "てきおうりょく STAB→×2",
@@ -357,6 +392,7 @@
     "hpPercent": "相手のHPに対する目安：{min}% — {max}%",
     "metaStab": "STAB",
     "metaType": "タイプ倍率",
+    "metaPower": "有効威力",
     "metaOther": "変動倍率",
     "metaAtk": "使用した攻／特攻",
     "metaDef": "参照した防／特防",
@@ -801,6 +837,10 @@
       "title": "チーム概要 — Poké Champions",
       "description": "チームのタイプカバー率と弱点分析を確認。"
     },
+    "battleAdvisor": {
+      "title": "選出アドバイザー — Poké Champions",
+      "description": "自分のチームをインポートし、相手の6匹を選んでシングル／ダブルの選出候補を確認。"
+    },
     "about": {
       "title": "開発者について — Poké Champions",
       "description": "Poké Championsの開発者とサイト制作の背景について。"
@@ -832,6 +872,52 @@
     "tournamentDetail": {
       "title": "大会順位表 — Poké Champions",
       "description": "順位、W-L-T 戦績、デッキ情報を確認できます。"
+    }
+  },
+  "battleAdvisor": {
+    "eyebrow": "チームプレビュー支援",
+    "title": "選出アドバイザー",
+    "subtitle": "自分の完成済みチームを読み込み、相手の6匹を選ぶと、ルールに合わせた選出と先発候補を提案します。",
+    "disclaimer": "このページの内容は参考用です。実際の選出は相手の傾向、試合中の読み、各大会ルールに合わせて調整してください。",
+    "singles": "シングル：3匹選出",
+    "doubles": "ダブル：4匹選出",
+    "currentBuilder": "現在のチーム編成",
+    "myTeam": "自分のチーム",
+    "myTeamHint": "自分側は技・努力値・性格・タイプ情報を使って評価します。",
+    "importTeam": "チームを読み込む",
+    "loginHint": "ログインすると「マイチーム」から保存済みチームを読み込めます。",
+    "loadError": "データの読み込みに失敗しました。後でもう一度お試しください。",
+    "importError": "チームの読み込みに失敗しました。別のチームを選ぶか、後でもう一度お試しください。",
+    "loadTeamsError": "マイチームの読み込みに失敗しました。後でもう一度お試しください。",
+    "emptySlot": "スロット {n} は未設定",
+    "moveCount": "{n} 個の技",
+    "opponentTeam": "相手チーム",
+    "opponentHint": "ポケモンだけ選択してください。大会データの採用率上位4技を自動で使用します。",
+    "pickOpponent": "相手の {n} 匹目を選択",
+    "loadingMeta": "相手のよく使われる技を読み込み中...",
+    "metaError": "技データの読み込みに失敗したため、タイプ推定を使用します。",
+    "metaMoveSource": "上位 {n} 技",
+    "typeFallback": "技データなし、タイプ推定を使用",
+    "resultTitle": "推薦結果",
+    "resultHint": "このルールでは {picks} 匹を推薦し、先発 {leads} 匹を提案します。",
+    "notReady": "自分のポケモンを少なくとも {picks} 匹読み込み、相手を1匹以上選んでください。",
+    "leads": "先発候補",
+    "recommendedPicks": "推薦選出",
+    "score": "評価 {score}",
+    "sourceTitle": "相手データの出典",
+    "metaSource": "大会のよく使われる技",
+    "fallbackSource": "タイプ推定",
+    "noMoveData": "技データなし",
+    "pickOpponentTitle": "相手ポケモンを選択",
+    "searchPokemon": "ポケモンを検索...",
+    "hardMatchups": "苦手対面",
+    "threatBy": "{move} ×{mult}",
+    "reasons": {
+      "coverage": "{value} 匹の相手に有効打を持つ",
+      "safe": "大きく不利を取られにくい",
+      "speed": "素早さ面で明確な優位",
+      "risky": "注意：高リスク対面が {value} 件あります",
+      "balanced": "攻防のバランスがよく、柔軟に選出しやすい"
     }
   },
   "speedTiers": {

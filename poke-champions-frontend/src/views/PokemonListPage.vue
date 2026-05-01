@@ -8,6 +8,7 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { pokemonTypesForDisplay } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
+import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
@@ -41,13 +42,13 @@ const filtered = computed(() => {
 
   if (search.value) {
     const raw = search.value.trim()
-    const q = raw.toLowerCase()
+    const q = normalizeSearchKeyword(raw)
     list = list.filter(
       (p) =>
-        (p.displayName && p.displayName.toLowerCase().includes(q)) ||
-        (p.chineseName && p.chineseName.toLowerCase().includes(q)) ||
-        (p.japaneseName && p.japaneseName.toLowerCase().includes(q)) ||
-        (p.apiName && p.apiName.toLowerCase().includes(q)) ||
+        includesNormalized(p.displayName, q) ||
+        includesNormalized(p.chineseName, q) ||
+        includesNormalized(p.japaneseName, q) ||
+        includesNormalized(p.apiName, q) ||
         String(p.nationalDexNumber).includes(raw),
     )
   }

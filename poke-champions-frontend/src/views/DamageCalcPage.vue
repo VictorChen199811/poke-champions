@@ -10,6 +10,7 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { getDefenseMultipliers, useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
+import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
   calcDamageRange, isStatusLikeMove, computeModifiers, rankMultiplier,
   stealthRockDamage,
@@ -21,6 +22,17 @@ const EV_PRESETS = [0, 4, 12, 20, 32]
 const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
 
 const RANK_OPTIONS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
+const LAST_RESPECTS_BOOST_OPTIONS = [0, 1, 2]
+const LAST_RESPECTS_MAX_POWER = 150
+const WEATHER_BALL_TYPES = {
+  sun: 'fire',
+  rain: 'water',
+  sand: 'rock',
+  snow: 'ice',
+}
+const DEFENDER_STATUS_MOVE_POWER_MULTIPLIER = {
+  hex: 2,
+}
 const TOTAL_EV = 66
 const MAX_PER = 32
 
@@ -59,12 +71,13 @@ const defender = reactive({
   natureBoost: { defense: 0, specialDefense: 0 },
   statPoints: freshStatPoints(),
   ability: null, item: null, rank: 0,
-  screen: null, doubleScreen: false, spread: false, stealthRock: false,
+  screen: null, doubleScreen: false, spread: false, stealthRock: false, status: null,
 })
 
 const selectedMove = ref(null)
 const moveSearch = ref('')
 const moveSortKey = ref('type')
+const lastRespectsBoostCount = ref(0)
 const pokePickerOpen = ref(false)
 const pokePickerTarget = ref('attacker')
 const pokeSearch = ref('')
@@ -74,15 +87,15 @@ const baseForms = computed(() =>
 )
 
 const filteredPokemon = computed(() => {
-  const q = pokeSearch.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(pokeSearch.value)
   const list = baseForms.value
   if (!q) return list
   return list.filter(
     (p) =>
-      (p.displayName || '').toLowerCase().includes(q) ||
-      (p.chineseName || '').toLowerCase().includes(q) ||
-      (p.japaneseName || '').toLowerCase().includes(q) ||
-      (p.apiName || '').toLowerCase().includes(q),
+      includesNormalized(p.displayName, q) ||
+      includesNormalized(p.chineseName, q) ||
+      includesNormalized(p.japaneseName, q) ||
+      includesNormalized(p.apiName, q),
   )
 })
 
@@ -91,6 +104,7 @@ const selectedMoveIsPhysical = computed(() => {
   if (!m) return null
   return String(m.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
 })
+const selectedMoveIsLastRespects = computed(() => isMove(selectedMove.value, 'last-respects'))
 
 const activeDefKey = computed(() => {
   if (selectedMoveIsPhysical.value === null) return 'defense'
@@ -125,13 +139,15 @@ const importedPokemonCount = computed(() => teamImportSlots.value.filter((x) => 
 
 const filteredMoves = computed(() => {
   let list = learnableMoves.value || []
-  const q = moveSearch.value.toLowerCase().trim()
+  const q = normalizeSearchKeyword(moveSearch.value)
   if (q) {
     list = list.filter(
       (m) =>
-        (m.displayName || '').toLowerCase().includes(q) ||
-        (m.name || '').toLowerCase().includes(q) ||
-        (m.apiName || '').toLowerCase().includes(q),
+        includesNormalized(m.displayName, q) ||
+        includesNormalized(m.chineseName, q) ||
+        includesNormalized(m.japaneseName, q) ||
+        includesNormalized(m.name, q) ||
+        includesNormalized(m.apiName, q),
     )
   }
   list = list.filter((m) => !isStatusLikeMove(m))
@@ -153,6 +169,10 @@ watch(
   },
   { immediate: true },
 )
+
+watch(selectedMove, (move) => {
+  if (!isMove(move, 'last-respects')) lastRespectsBoostCount.value = 0
+})
 
 function normalizeTypesFromPokemon(p) {
   if (!p) return []
@@ -220,7 +240,7 @@ function clearSide(side) {
     selectedMove.value = null
   } else {
     box.natureBoost = { defense: 0, specialDefense: 0 }
-    box.screen = null; box.doubleScreen = false; box.spread = false; box.stealthRock = false
+    box.screen = null; box.doubleScreen = false; box.spread = false; box.stealthRock = false; box.status = null
   }
 }
 
@@ -364,13 +384,37 @@ function moveTypeName(m) {
   if (!tp) return ''
   return typeof tp === 'string' ? tp.toLowerCase() : String(tp.name || '').toLowerCase()
 }
+function moveSlug(m) {
+  return String(m?.name || m?.apiName || '').toLowerCase()
+}
+function isMove(m, slug) {
+  return moveSlug(m) === slug
+}
+function effectiveMoveType(m, weather) {
+  if (isMove(m, 'weather-ball') && WEATHER_BALL_TYPES[weather]) {
+    return WEATHER_BALL_TYPES[weather]
+  }
+  return moveTypeName(m)
+}
+function effectiveMovePower(m, defenderStatus) {
+  const basePower = Number(m?.power)
+  if (!Number.isFinite(basePower) || basePower < 1) return basePower
+  const slug = moveSlug(m)
+  if (defenderStatus && DEFENDER_STATUS_MOVE_POWER_MULTIPLIER[slug]) {
+    return basePower * DEFENDER_STATUS_MOVE_POWER_MULTIPLIER[slug]
+  }
+  if (isMove(m, 'last-respects')) {
+    return Math.min(basePower * (1 + lastRespectsBoostCount.value), LAST_RESPECTS_MAX_POWER)
+  }
+  return basePower
+}
 
 const damagePreview = computed(() => {
   const m = selectedMove.value
   const ap = attacker.pokemon
   const dp = defender.pokemon
   if (!m || !ap || !dp || isStatusLikeMove(m)) return null
-  const pw = Number(m.power)
+  const pw = effectiveMovePower(m, defender.status)
   if (!Number.isFinite(pw) || pw < 1) return null
   const cat = String(m.category || 'PHYSICAL').toUpperCase()
   const isPhysical = cat === 'PHYSICAL'
@@ -380,7 +424,7 @@ const damagePreview = computed(() => {
   let A = computeStat(ap, atkKey, attacker.statPoints, 'attacker')
   let D = computeStat(dp, defKey, defender.statPoints, 'defender')
   const hp = computeStat(dp, 'hp', defender.statPoints, 'defender')
-  const moveType = moveTypeName(m)
+  const moveType = effectiveMoveType(m, attacker.weather)
   if (!moveType) return null
 
   const multMap = getDefenseMultipliers(defender.types.length ? defender.types : ['normal'])
@@ -404,12 +448,16 @@ const damagePreview = computed(() => {
     status: attacker.status,
     spread: defender.spread,
     isPhysical, moveType, typeMult, isStab,
-    movePower: Number(pw) || 0,
+    movePower: pw,
   })
   if (stabOverride && isStab) stab = stabOverride
 
   A = Math.max(1, Math.floor(A * rankMultiplier(effectiveAtkRank)))
   D = Math.max(1, Math.floor(D * rankMultiplier(effectiveDefRank)))
+  const defenderTypes = defender.types.length ? defender.types : normalizeTypesFromPokemon(dp)
+  if (isPhysical && attacker.weather === 'snow' && defenderTypes.includes('ice')) {
+    D = Math.max(1, Math.floor(D * 1.5))
+  }
 
   const range = calcDamageRange({
     level: 50, power: pw, attack: A, defense: D,
@@ -429,7 +477,7 @@ const damagePreview = computed(() => {
 
   return {
     ...range, A, D, hp, typeMult, stab, atkKey, defKey,
-    pctMin, pctMax, otherMod, srDmg, srPct,
+    pctMin, pctMax, otherMod, srDmg, srPct, power: pw, moveType,
   }
 })
 
@@ -677,6 +725,24 @@ onMounted(async () => {
               </template>
             </div>
 
+            <!-- 特殊招式 -->
+            <div v-if="selectedMoveIsLastRespects" class="field-block">
+              <label class="field-label">{{ t('damageCalc.specialMoveTitle') }}</label>
+              <p class="hint-muted small">{{ t('damageCalc.lastRespectsHint') }}</p>
+              <div class="toggle-chips">
+                <button
+                  v-for="count in LAST_RESPECTS_BOOST_OPTIONS"
+                  :key="count"
+                  type="button"
+                  class="toggle-chip"
+                  :class="{ active: lastRespectsBoostCount === count }"
+                  @click="lastRespectsBoostCount = count"
+                >
+                  {{ t('damageCalc.lastRespectsBoostCount', { count }) }}
+                </button>
+              </div>
+            </div>
+
             <!-- 天候 -->
             <div class="field-block">
               <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
@@ -834,6 +900,15 @@ onMounted(async () => {
                 <span class="rank-edge">+6</span>
               </div>
             </div>
+
+            <!-- 狀態異常 -->
+            <div class="field-block">
+              <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
+              <div class="toggle-chips">
+                <button type="button" class="toggle-chip" :class="{ active: !defender.status }" @click="defender.status = null">{{ t('damageCalc.statusNone') }}</button>
+                <button v-for="s in STATUS_CONDITIONS" :key="'def-' + s.id" type="button" class="toggle-chip" :class="{ active: defender.status === s.id }" @click="toggleRadio(defender, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+              </div>
+            </div>
           </template>
         </section>
       </div>
@@ -881,6 +956,7 @@ onMounted(async () => {
         <dl class="result-meta">
           <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
+          <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
           <div v-if="damagePreview.otherMod !== 1"><dt>{{ t('damageCalc.metaOther') }}</dt><dd>×{{ Math.round(damagePreview.otherMod * 1000) / 1000 }}</dd></div>
           <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
           <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>
