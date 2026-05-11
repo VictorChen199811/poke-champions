@@ -3,6 +3,7 @@ package com.pokechampions.backend.controller;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
 import com.pokechampions.backend.service.LimitlessSyncJobService;
+import com.pokechampions.backend.service.ScheduleRunHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -29,15 +30,18 @@ public class AdminController {
 
     private final SharedTeamRepository repo;
     private final LimitlessSyncJobService limitlessSyncJobService;
+    private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final String adminUsername;
     private final String adminPassword;
 
     public AdminController(SharedTeamRepository repo,
                            LimitlessSyncJobService limitlessSyncJobService,
+                           ScheduleRunHistoryService scheduleRunHistoryService,
                            @Value("${admin.username:}") String adminUsername,
                            @Value("${admin.password:}") String adminPassword) {
         this.repo = repo;
         this.limitlessSyncJobService = limitlessSyncJobService;
+        this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
     }
@@ -94,15 +98,47 @@ public class AdminController {
         if (err != null) {
             return err;
         }
+        Instant startedAt = Instant.now();
         try {
             LimitlessSyncJobService.SyncAggregateResult result = limitlessSyncJobService.runSyncAndAggregate(false);
             Map<String, Object> body = new LinkedHashMap<>(limitlessSyncJobService.toAdminRunResponse(result));
-            body.put("finishedAt", Instant.now().toString());
+            Instant finishedAt = Instant.now();
+            body.put("finishedAt", finishedAt.toString());
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL,
+                    result.runSkipped()
+                            ? ScheduleRunHistoryService.STATUS_SKIPPED
+                            : ScheduleRunHistoryService.STATUS_SUCCESS,
+                    startedAt,
+                    finishedAt,
+                    null,
+                    body
+            );
             return ResponseEntity.ok(body);
         } catch (Exception e) {
+            Instant finishedAt = Instant.now();
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL,
+                    ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt,
+                    finishedAt,
+                    e.getMessage(),
+                    Map.of()
+            );
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Run failed"));
         }
+    }
+
+    @GetMapping("/schedule/history")
+    @Operation(summary = "取得排程執行歷史（最新在前）")
+    public ResponseEntity<?> scheduleHistory(@RequestHeader("Authorization") String auth,
+                                             @RequestParam(defaultValue = "20") int limit) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        return ResponseEntity.ok(scheduleRunHistoryService.latestForAdmin(limit));
     }
 
     @GetMapping("/teams")

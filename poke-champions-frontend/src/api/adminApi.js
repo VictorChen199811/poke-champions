@@ -36,6 +36,7 @@ export const adminApi = {
     adminClient.delete(`/teams/${shareCode}`),
 
   getSchedule: () => adminClient.get('/schedule'),
+  getScheduleHistory: (limit = 20) => adminClient.get('/schedule/history', { params: { limit } }),
 
   /** Limitless 同步 + VGC 聚合可能耗時較長 */
   runSchedule: () =>

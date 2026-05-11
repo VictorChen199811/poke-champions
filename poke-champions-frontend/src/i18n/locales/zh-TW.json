@@ -67,6 +67,15 @@
     "badgeNew": "最新",
     "versions": [
       {
+        "version": "v1.7.3",
+        "headline": "性格名稱修正與排程執行歷史",
+        "date": "2026-05-11",
+        "items": [
+          "修正組隊頁面 5 個性格的錯誤翻譯：頑皮、淘氣、樂天、悠閒、冷靜現已符合官方名稱",
+          "管理後台的排程頁面新增執行歷史，可查看最近 20 筆手動與排程觸發的同步結果"
+        ]
+      },
+      {
         "version": "v1.7.2",
         "headline": "傷害計算與圖鑑搜尋修正",
         "date": "2026-05-01",
@@ -1111,7 +1120,18 @@
       "resultEmpty": "尚無執行紀錄。按下「立即執行」後，此處會顯示同步與聚合結果。",
       "resultRunningHint": "正在連線後端執行同步與聚合，可能需要數分鐘，請勿關閉此頁。",
       "resultSkipped": "本次未執行同步（排程已停用時由排程觸發才會略過；手動執行不應出現此狀態）。",
-      "resultMalformed": "回應格式異常，請查看下方原始 JSON。"
+      "resultMalformed": "回應格式異常，請查看下方原始 JSON。",
+      "historyTitle": "排程執行歷史",
+      "historyHint": "顯示最近 20 筆執行結果（手動與排程觸發）。",
+      "historyEmpty": "尚無歷史紀錄。",
+      "historyStatusSuccess": "成功",
+      "historyStatusFailed": "失敗",
+      "historyStatusSkipped": "略過",
+      "historyTriggerManual": "手動執行",
+      "historyTriggerScheduled": "排程觸發",
+      "historyStartedAt": "開始時間",
+      "historyFinishedAt": "完成時間",
+      "historyMessage": "訊息"
     }
   },
   "langSwitcher": {

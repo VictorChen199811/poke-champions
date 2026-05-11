@@ -67,6 +67,15 @@
     "badgeNew": "最新",
     "versions": [
       {
+        "version": "v1.7.3",
+        "headline": "性格名の修正とスケジュール実行履歴の追加",
+        "date": "2026-05-11",
+        "items": [
+          "チーム編成ページで5つの性格名が誤っていた問題を修正しました：やんちゃ・わんぱく・のうてんき・のんき・れいせいが正式名称に統一されました",
+          "管理画面のスケジュールページに実行履歴を追加し、手動・自動トリガーの直近20件の同期結果を確認できるようになりました"
+        ]
+      },
+      {
         "version": "v1.7.2",
         "headline": "ダメージ計算と図鑑検索の修正",
         "date": "2026-05-01",
@@ -1108,7 +1117,18 @@
       "resultEmpty": "まだ実行記録がありません。「今すぐ実行」後に同期・集計結果がここに表示されます。",
       "resultRunningHint": "サーバーで同期・集計を実行中です。数分かかる場合があります。このページを閉じないでください。",
       "resultSkipped": "同期はスキップされました（手動実行では通常表示されません）。",
-      "resultMalformed": "応答形式が想定外です。下の生 JSON を確認してください。"
+      "resultMalformed": "応答形式が想定外です。下の生 JSON を確認してください。",
+      "historyTitle": "実行履歴",
+      "historyHint": "直近 20 件の実行結果（手動・定期実行）を表示します。",
+      "historyEmpty": "履歴はまだありません。",
+      "historyStatusSuccess": "成功",
+      "historyStatusFailed": "失敗",
+      "historyStatusSkipped": "スキップ",
+      "historyTriggerManual": "手動実行",
+      "historyTriggerScheduled": "定期実行",
+      "historyStartedAt": "開始時刻",
+      "historyFinishedAt": "完了時刻",
+      "historyMessage": "メッセージ"
     }
   },
   "langSwitcher": {

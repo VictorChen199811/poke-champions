@@ -67,6 +67,15 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.7.3",
+        "headline": "Nature name fixes and schedule run history",
+        "date": "2026-05-11",
+        "items": [
+          "Fixed 5 incorrect nature translations in the Team Builder: Naughty, Impish, Lax, Relaxed, and Quiet now match official names",
+          "Admin schedule page now shows the last 20 run history entries for both manual and scheduled triggers"
+        ]
+      },
+      {
         "version": "v1.7.2",
         "headline": "Damage Calc and Pokedex search fixes",
         "date": "2026-05-01",
@@ -1111,7 +1120,18 @@
       "resultEmpty": "No run yet. After you tap “Run now”, sync and aggregation results appear here.",
       "resultRunningHint": "Talking to the server; this may take several minutes. Please keep this page open.",
       "resultSkipped": "No sync was run (skipped). Manual runs should not show this.",
-      "resultMalformed": "Unexpected response shape. See raw JSON below."
+      "resultMalformed": "Unexpected response shape. See raw JSON below.",
+      "historyTitle": "Run history",
+      "historyHint": "Shows the latest 20 runs (manual and scheduled).",
+      "historyEmpty": "No history yet.",
+      "historyStatusSuccess": "Success",
+      "historyStatusFailed": "Failed",
+      "historyStatusSkipped": "Skipped",
+      "historyTriggerManual": "Manual",
+      "historyTriggerScheduled": "Scheduled",
+      "historyStartedAt": "Started at",
+      "historyFinishedAt": "Finished at",
+      "historyMessage": "Message"
     }
   },
   "langSwitcher": {

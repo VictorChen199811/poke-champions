@@ -4,8 +4,12 @@ import com.pokechampions.backend.entity.VgcMetaSnapshot;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.support.CronExpression;
 import org.springframework.stereotype.Service;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -23,18 +27,21 @@ public class LimitlessSyncJobService {
     private final boolean syncEnabled;
     private final String activeVgcFormat;
     private final String syncCron;
+    private final String syncZone;
 
     public LimitlessSyncJobService(
             LimitlessTournamentSyncService tournamentSyncService,
             VgcMetaAggregationService aggregationService,
             @Value("${limitless.sync-enabled:true}") boolean syncEnabled,
             @Value("${limitless.active-vgc-format:M-A}") String activeVgcFormat,
-            @Value("${limitless.sync-cron:0 0 6 * * *}") String syncCron) {
+            @Value("${limitless.sync-cron:0 0 6 * * *}") String syncCron,
+            @Value("${limitless.sync-zone:Asia/Taipei}") String syncZone) {
         this.tournamentSyncService = tournamentSyncService;
         this.aggregationService = aggregationService;
         this.syncEnabled = syncEnabled;
         this.activeVgcFormat = activeVgcFormat;
         this.syncCron = syncCron;
+        this.syncZone = syncZone;
     }
 
     public boolean isSyncEnabled() {
@@ -47,6 +54,10 @@ public class LimitlessSyncJobService {
 
     public String getSyncCron() {
         return syncCron;
+    }
+
+    public String getSyncZone() {
+        return syncZone;
     }
 
     /**
@@ -69,6 +80,8 @@ public class LimitlessSyncJobService {
         m.put("jobName", "limitlessVgcDaily");
         m.put("syncEnabled", syncEnabled);
         m.put("syncCron", syncCron);
+        m.put("syncZone", syncZone);
+        m.put("nextTriggerAt", computeNextTrigger(syncCron, syncZone));
         m.put("activeVgcFormat", activeVgcFormat);
         return m;
     }
@@ -114,6 +127,17 @@ public class LimitlessSyncJobService {
                 LimitlessTournamentSyncService.SyncReport syncReport,
                 VgcMetaSnapshot snapshot) {
             return new SyncAggregateResult(false, syncReport, snapshot);
+        }
+    }
+
+    private String computeNextTrigger(String cron, String zone) {
+        try {
+            CronExpression expression = CronExpression.parse(cron);
+            ZonedDateTime now = ZonedDateTime.now(ZoneId.of(zone));
+            ZonedDateTime next = expression.next(now);
+            return next == null ? null : next.toInstant().toString();
+        } catch (IllegalArgumentException | DateTimeParseException ex) {
+            return "invalid-cron-or-zone";
         }
     }
 }

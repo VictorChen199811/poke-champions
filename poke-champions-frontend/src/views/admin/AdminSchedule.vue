@@ -12,6 +12,8 @@ const running = ref(false)
 const error = ref('')
 const runError = ref('')
 const lastResult = ref(null)
+const historyLoading = ref(false)
+const historyRows = ref([])
 
 const config = ref({
   jobName: '',
@@ -86,6 +88,31 @@ async function loadSchedule() {
   }
 }
 
+async function loadHistory() {
+  historyLoading.value = true
+  try {
+    const { data } = await adminApi.getScheduleHistory(20)
+    historyRows.value = Array.isArray(data) ? data : []
+  } catch (e) {
+    console.error(e)
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+function statusLabel(status) {
+  if (status === 'SUCCESS') return t('admin.schedule.historyStatusSuccess')
+  if (status === 'FAILED') return t('admin.schedule.historyStatusFailed')
+  if (status === 'SKIPPED') return t('admin.schedule.historyStatusSkipped')
+  return status || '—'
+}
+
+function triggerLabel(triggerType) {
+  if (triggerType === 'MANUAL') return t('admin.schedule.historyTriggerManual')
+  if (triggerType === 'SCHEDULED') return t('admin.schedule.historyTriggerScheduled')
+  return triggerType || '—'
+}
+
 async function runNow() {
   running.value = true
   runError.value = ''
@@ -104,6 +131,7 @@ async function runNow() {
     runError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
   } finally {
     running.value = false
+    loadHistory()
   }
 }
 
@@ -124,6 +152,7 @@ const rawResultJson = computed(() =>
 onMounted(() => {
   loadStoredResult()
   loadSchedule()
+  loadHistory()
 })
 </script>
 
@@ -249,6 +278,31 @@ onMounted(() => {
           <span v-if="running" class="material-symbols-rounded spin sm">progress_activity</span>
           {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
         </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.historyTitle') }}</h2>
+        <p class="hint history-hint">{{ t('admin.schedule.historyHint') }}</p>
+        <p v-if="historyLoading" class="result-empty">{{ t('common.loading') }}</p>
+        <p v-else-if="!historyRows.length" class="result-empty">{{ t('admin.schedule.historyEmpty') }}</p>
+        <div v-else class="history-list">
+          <article v-for="row in historyRows" :key="row.id" class="history-item">
+            <div class="history-head">
+              <span class="history-status" :class="(row.status || '').toLowerCase()">{{ statusLabel(row.status) }}</span>
+              <span class="history-trigger">{{ triggerLabel(row.triggerType) }}</span>
+            </div>
+            <dl class="kv history-kv">
+              <dt>{{ t('admin.schedule.historyStartedAt') }}</dt>
+              <dd>{{ formatDt(row.startedAt) }}</dd>
+              <dt>{{ t('admin.schedule.historyFinishedAt') }}</dt>
+              <dd>{{ formatDt(row.finishedAt) }}</dd>
+              <dt v-if="row.sync?.errors != null">{{ t('admin.schedule.syncErrors') }}</dt>
+              <dd v-if="row.sync?.errors != null" :class="{ 'val-warn': Number(row.sync.errors) > 0 }">{{ row.sync.errors }}</dd>
+              <dt v-if="row.message">{{ t('admin.schedule.historyMessage') }}</dt>
+              <dd v-if="row.message">{{ row.message }}</dd>
+            </dl>
+          </article>
+        </div>
       </div>
     </template>
   </div>
@@ -376,6 +430,63 @@ onMounted(() => {
   font-size: 1rem;
   color: var(--text-secondary, #e2e8f0);
   margin: 0 0 12px;
+}
+
+.history-hint {
+  margin-top: -4px;
+  margin-bottom: 14px;
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.history-item {
+  border: 1px solid var(--border, #334155);
+  border-radius: 10px;
+  padding: 12px;
+  background: rgba(15, 23, 42, 0.3);
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.history-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.history-status.success {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.12);
+}
+.history-status.failed {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.12);
+}
+.history-status.skipped {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.history-trigger {
+  font-size: 0.75rem;
+  color: var(--text-muted, #94a3b8);
+}
+
+.history-kv {
+  grid-template-columns: 100px 1fr;
+  font-size: 0.86rem;
 }
 
 .kv {
