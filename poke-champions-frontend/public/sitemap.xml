@@ -379,6 +379,178 @@
     <priority>0.3</priority>
   </url>
 
+  <!-- News -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/news</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/news"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/news"/>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/news</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/news"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/news"/>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/news</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/news"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/news"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/news"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/news"/>
+    <changefreq>daily</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <!-- Meta trends -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/meta-trends</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <changefreq>daily</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/meta-trends</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <changefreq>daily</changefreq>
+    <priority>0.75</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/meta-trends</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta-trends"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta-trends"/>
+    <changefreq>daily</changefreq>
+    <priority>0.75</priority>
+  </url>
+
+  <!-- Guides -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/guide/vgc-basics</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/guide/vgc-basics</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/guide/vgc-basics</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/vgc-basics"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/guide/ev-training</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/guide/ev-training</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/guide/ev-training</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/ev-training"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/ev-training"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/guide/speed-tiers</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/guide/speed-tiers</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/guide/speed-tiers</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide/speed-tiers"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide/speed-tiers"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.65</priority>
+  </url>
+
+  <!-- Terms -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/terms</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/terms</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/terms</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/terms"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/terms"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/terms"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/terms"/>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+
   <!-- Privacy -->
   <url>
     <loc>https://victorpoke-champions.com/zh-TW/privacy</loc>

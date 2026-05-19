@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-const { t } = useI18n()
+const { t, tm, rt } = useI18n()
 
 const creator = computed(() => ({
   name: 'Victor',
@@ -21,6 +21,16 @@ const milestones = computed(() => [
   { icon: 'database', title: t('about.milestone.data.title'), desc: t('about.milestone.data.desc') },
   { icon: 'rocket_launch', title: t('about.milestone.launch.title'), desc: t('about.milestone.launch.desc') },
 ])
+
+const siteSections = computed(() => {
+  const rows = tm('about.siteSections')
+  return Array.isArray(rows)
+    ? rows.map((section) => ({
+        title: rt(section.title),
+        body: Array.isArray(section.body) ? section.body.map((p) => rt(p)) : [],
+      }))
+    : []
+})
 </script>
 
 <template>
@@ -58,6 +68,17 @@ const milestones = computed(() => [
           </a>
         </div>
       </div>
+    </section>
+
+    <section class="site-story-section">
+      <h2 class="section-title">
+        <span class="material-symbols-rounded">travel_explore</span>
+        {{ t('about.siteIntroTitle') }}
+      </h2>
+      <article v-for="section in siteSections" :key="section.title" class="story-card">
+        <h3>{{ section.title }}</h3>
+        <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
+      </article>
     </section>
 
     <section class="milestones-section">
@@ -242,6 +263,35 @@ const milestones = computed(() => [
 .section-title .material-symbols-rounded {
   font-size: 24px;
   color: var(--accent);
+}
+
+.site-story-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.story-card {
+  padding: 24px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.story-card h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.story-card p {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.75;
+}
+
+.story-card p + p {
+  margin-top: 8px;
 }
 
 .milestones-grid {

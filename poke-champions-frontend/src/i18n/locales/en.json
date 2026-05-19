@@ -10,6 +10,9 @@
     "tournaments": "Tournaments",
     "tournamentMenu": "Tournaments",
     "vgcMeta": "Usage stats",
+    "metaTrends": "Meta trends",
+    "news": "Official news",
+    "contentMenu": "Insights",
     "teamMenu": "Teams",
     "toolsMenu": "Types & tools",
     "speedTiers": "Speed tiers",
@@ -57,8 +60,11 @@
   },
   "footer": {
     "subtitle": "Pokémon Champions data lookup tool",
+    "guide": "Guides",
     "about": "About",
-    "privacy": "Privacy Policy"
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Use",
+    "disclaimer": "Poké Champions is an unofficial fan-made data lookup and team planning tool. It is not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. All Pokémon-related names, images, and trademarks belong to their respective owners."
   },
   "changelog": {
     "title": "Release notes",
@@ -66,6 +72,28 @@
     "panelHint": "Newest release at the top. Opening this panel marks updates as read.",
     "badgeNew": "New",
     "versions": [
+      {
+        "version": "v1.9.0",
+        "headline": "Official news and meta trends",
+        "date": "2026-05-19",
+        "items": [
+          "Added an Official News page that syncs Champions announcements with summaries, category stats, and quick links",
+          "Added a Meta Trends page analyzing species usage, popular moves, and weakness shifts from VGC tournament data",
+          "Reorganized the navbar with an Info menu grouping meta stats, trends, news, and tournaments for a cleaner layout",
+          "Fixed external news links, localized move names on Meta Trends, and made species names link to Pokédex details",
+          "Fixed Galarian Slowking missing Trick Room in the team builder"
+        ]
+      },
+      {
+        "version": "v1.8.0",
+        "headline": "New guides and policy pages",
+        "date": "2026-05-11",
+        "items": [
+          "Added three strategy guides covering Champions basics, EV planning, and speed tier reading to make team-building decisions easier to learn",
+          "Added a Terms of Use page and new footer links for guides, terms, and the unofficial fan-project disclaimer",
+          "Expanded the About, Type Matchup, Speed Tiers, and Damage Calc pages with clearer explanations of site data and tool usage"
+        ]
+      },
       {
         "version": "v1.7.3",
         "headline": "Nature name fixes",
@@ -423,7 +451,26 @@
     "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
     "loadTeamsError": "Failed to load your team list. Please try again later.",
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
-    "importReadyCount": "Ready to import {filled}/6"
+    "importReadyCount": "Ready to import {filled}/6",
+    "explainer": {
+      "eyebrow": "Damage Guide",
+      "title": "How to use the damage calculator",
+      "lead": "The damage calculator estimates Lv.50 damage ranges so you can test common matchups, check knockout odds, and decide how much bulk or offense a Pokémon needs.",
+      "sections": [
+        {
+          "title": "Choose both sides first",
+          "body": "Select the attacker, defender, and attacking move before adding advanced conditions. If you already built or saved a team, importing a member brings over EVs and nature modifiers to reduce manual setup errors."
+        },
+        {
+          "title": "Add field conditions gradually",
+          "body": "The base result applies level, move power, attacking and defensive stats, type effectiveness, and STAB. Then layer in weather, terrain, screens, items, abilities, stat stages, critical hits, and status conditions as needed."
+        },
+        {
+          "title": "Treat results as planning data",
+          "body": "Battle outcomes still depend on picks, hidden sets, damage rolls, revealed items, and reads. Use this page as a team-checking and matchup-practice tool rather than a single guaranteed answer."
+        }
+      ]
+    }
   },
   "pokemon": {
     "types": {
@@ -611,7 +658,26 @@
     "title": "Type Matchup Checker",
     "hint": "Tap one or two types—defensive matchups update live below",
     "defenseOf": "Defensive Matchups",
-    "loadError": "Failed to load type data"
+    "loadError": "Failed to load type data",
+    "explainer": {
+      "eyebrow": "Type Guide",
+      "title": "How to read type matchups",
+      "lead": "Type matchups are the foundation of team building and pick decisions. This page calculates from the defender's point of view, helping you understand how a single type or dual-type combination handles all 18 attacking types.",
+      "sections": [
+        {
+          "title": "Start with shared weaknesses",
+          "body": "One weakness on one Pokémon is manageable, but multiple team members weak to the same type give opponents a simple pressure point. Check 2x and 4x weaknesses first, then add partners that resist or are immune to those attacks."
+        },
+        {
+          "title": "Dual types multiply together",
+          "body": "Dual-type defense is multiplicative. If one type is weak to Fire and the other resists Fire, the result may become neutral damage. Looking at only one type can easily misrepresent actual defensive value."
+        },
+        {
+          "title": "Immunities change games",
+          "body": "A 0x immunity can block an attack completely, enabling switches, tempo turns, and forced move changes. When reading the chart, also check whether your team has reliable answers to common Ground, Electric, and Ghost attacks."
+        }
+      ]
+    }
   },
   "teamBuilder": {
     "title": "Team Builder",
@@ -753,6 +819,30 @@
         "desc": "Continuously optimizing UI and performance for the best trainer experience."
       }
     },
+    "siteIntroTitle": "Site content and data approach",
+    "siteSections": [
+      {
+        "title": "What Poké Champions is built to solve",
+        "body": [
+          "Pokémon Champions information is often spread across official rosters, tournament stats, move data, and player notes. Poké Champions brings lookup, explanation, and team planning into one place so newer players can learn faster and experienced players can check details efficiently.",
+          "The site is more than a list. It connects speed tiers, type matchups, team weaknesses, move-type coverage, damage estimates, and tournament usage data. You can start from a single Pokédex entry, then move into full-team planning and battle preview decisions."
+        ]
+      },
+      {
+        "title": "Data sources and updates",
+        "body": [
+          "This site organizes publicly available Pokémon data, PokeAPI name data, official Champions roster information, and public Limitless tournament statistics. Backend jobs keep data synchronized, while the frontend focuses on explaining what each value is useful for.",
+          "Different data sources update at different speeds, so some pages may lag behind the latest tournament or in-game change. If you notice an issue, please report it through the contact links on this page."
+        ]
+      },
+      {
+        "title": "Suggested workflow for trainers",
+        "body": [
+          "A practical workflow is to start with the Pokédex and type chart, build six members in Team Builder, then review shared weaknesses and move-type coverage. After that, use Speed tiers and the Damage calculator to test key matchups.",
+          "Every tool should be treated as decision support. Real battles still involve protects, switches, reads, item information, and opponent habits, so Poké Champions tries to expose its assumptions clearly."
+        ]
+      }
+    ],
     "thanks": "Special Thanks",
     "thanksText": "Thanks to all Pokémon trainers for your support and feedback, and to PokeAPI and the official Champions data.",
     "disclaimer": "This is an unofficial fan project, not affiliated with The Pokémon Company. All Pokémon-related names and images are trademarks and copyrights of their respective owners."
@@ -785,6 +875,189 @@
     "changesText": "We may update this privacy policy from time to time. Updated versions will be posted on this page with a revised \"Last Updated\" date.",
     "contact": "Contact Us",
     "contactText": "If you have any questions about this privacy policy, please contact us via the About page."
+  },
+  "terms": {
+    "title": "Terms of Use",
+    "lastUpdated": "Last updated: {date}",
+    "sections": [
+      {
+        "icon": "info",
+        "title": "Service overview",
+        "body": [
+          "Poké Champions provides Pokémon Champions lookup tools, team building, speed tiers, damage estimates, tournament statistics, and shared team pages. The content is intended for learning and planning and may not cover every in-game situation or newest update.",
+          "By using this site, you understand that all tool outputs are for reference only. In-game rules, official announcements, and tournament-specific rules should be treated as the final source of truth."
+        ]
+      },
+      {
+        "icon": "account_circle",
+        "title": "Accounts and shared content",
+        "body": [
+          "Some features require Google sign-in, such as managing teams you have shared. Do not include sensitive personal information, offensive text, or content that infringes another person's rights in shared team data.",
+          "If a shared team is reported as invalid, contains inappropriate content, or causes maintenance issues, Poké Champions may remove or limit the visibility of that content."
+        ]
+      },
+      {
+        "icon": "verified",
+        "title": "Data accuracy",
+        "body": [
+          "We work to keep Pokémon, move, item, tournament, and statistics data accurate, but sync delays, third-party source changes, and software bugs can create temporary differences.",
+          "Any team-building, tournament, or gameplay decision based on this site remains your own responsibility."
+        ]
+      },
+      {
+        "icon": "copyright",
+        "title": "Intellectual property",
+        "body": [
+          "Pokémon-related names, images, trademarks, and materials belong to Nintendo, Creatures Inc., GAME FREAK inc., The Pokémon Company, or their respective owners.",
+          "Poké Champions is an unofficial fan project and is not affiliated with, authorized by, sponsored by, or endorsed by those rights holders. The site's original interface, explanatory text, and tool logic are maintained by the site author."
+        ]
+      },
+      {
+        "icon": "gavel",
+        "title": "Disclaimer and changes",
+        "body": [
+          "The site may pause or change features because of maintenance, data updates, third-party services, or unexpected issues. Poké Champions is not liable for direct or indirect losses caused by use of the site or inability to use it.",
+          "These terms may be updated from time to time. Updated terms will be posted on this page with the latest updated date."
+        ]
+      },
+      {
+        "icon": "mail",
+        "title": "Contact",
+        "body": [
+          "For questions about these terms, data sources, or site content, contact us through the Email or GitHub links on the About page."
+        ]
+      }
+    ]
+  },
+  "guides": {
+    "eyebrow": "Strategy Guide",
+    "navLabel": "Guide navigation",
+    "vgc_basics": {
+      "title": "Pokémon Champions basics: rules, previews, and your first team",
+      "lead": "If you are new to Pokémon Champions, the first step is not memorizing every Pokémon. It is understanding the rules, team preview, pick decisions, and how a six-Pokémon roster becomes a practical game plan.",
+      "sections": [
+        {
+          "title": "Singles and doubles ask different questions",
+          "body": [
+            "Singles puts one Pokémon on the field at a time, so one-on-one matchups, switching, setup timing, and endgame cleaning matter a lot. Doubles puts two Pokémon on the field at once, so leads, Protect, targeting, speed control, and partner synergy become central.",
+            "Team preview shows the opponent's full six, but you do not bring everything. Singles usually picks three, while doubles picks four. Every team slot should therefore have a job: early pressure, defensive switching, checking a popular threat, enabling speed control, or closing the game."
+          ],
+          "bullets": [
+            "Singles: value clean one-on-one plans, switch punishment, and endgame sweepers.",
+            "Doubles: value lead pairs, Protect turns, targeting, and speed control.",
+            "Team preview: identify the opponent's likely core before locking your own picks."
+          ]
+        },
+        {
+          "title": "A practical first-team workflow",
+          "body": [
+            "A common beginner mistake is filling six favorite Pokémon first and fixing problems later. A more stable approach is to choose a core, add partners that cover its weaknesses, then add speed control, pivoting, or defensive glue. Each new member should solve a specific problem.",
+            "The Team Builder helps check move-type coverage and defensive weaknesses. If your team lacks a move type entirely, some defensive cores may wall you. If two or more members share the same weakness, opponents can apply pressure with one attacking type."
+          ],
+          "bullets": [
+            "Choose a core first: main attacker, Mega slot, weather core, or speed-control core.",
+            "Add defensive answers to common Fire, Water, Ground, Fighting, and Fairy pressure.",
+            "Use Speed tiers and Damage calc to test important matchups."
+          ]
+        },
+        {
+          "title": "Use tournament data as context, not a script",
+          "body": [
+            "Usage stats show which Pokémon, moves, and items are common, but high usage does not automatically mean a pick fits your team. The important part is understanding why those choices are popular and whether your own team can answer them.",
+            "Practice by building sample opponents from common Pokémon and checking which of your six can face them safely. If you must sacrifice a Pokémon every time to remove a threat, your team may need better typing, speed control, or move coverage."
+          ],
+          "bullets": [
+            "Start with high-usage Pokémon, then inspect their common moves and partners.",
+            "Confirm damage and survival with calculations instead of memory.",
+            "Keep adapting as the metagame and your own testing change."
+          ]
+        }
+      ]
+    },
+    "ev_training": {
+      "title": "EV planning under the 66-point Champions rule",
+      "lead": "Poké Champions uses a different EV rule: 66 total points and 32 per stat. Every point needs a purpose, so copied 252/252 spreads from main-series formats do not translate directly.",
+      "sections": [
+        {
+          "title": "Define the Pokémon's job first",
+          "body": [
+            "Before assigning points, decide what this Pokémon must do. A main attacker usually needs offense and speed, a defensive pivot needs HP and the relevant defense, and a support Pokémon may only need enough Speed to act before specific targets.",
+            "Trying to maximize offense, speed, and bulk at the same time quickly runs out of points. Good spreads identify required matchups and leave other jobs to teammates."
+          ],
+          "bullets": [
+            "Attackers: confirm the main attacking stat and key Speed targets.",
+            "Defensive slots: confirm which common attacks they must survive.",
+            "Support slots: confirm they can complete their task before fainting."
+          ]
+        },
+        {
+          "title": "Use speed tiers to avoid over-investing",
+          "body": [
+            "Speed is easy to over-invest in. If your goal is only to outrun a mid-speed group, you may not need a max Speed spread. Check no-investment, max, and +Speed numbers first, then return to Team Builder and adjust.",
+            "In doubles, Tailwind, weather, paralysis, Trick Room, and priority moves all change Speed value. Some Pokémon are slow naturally but excellent under Trick Room, while others only need moderate investment to outrun their real targets."
+          ],
+          "bullets": [
+            "List the targets you must outrun instead of defaulting to max Speed.",
+            "If your team has speed control, you can often invest more in bulk or damage.",
+            "Singles often rewards natural Speed more directly than doubles."
+          ]
+        },
+        {
+          "title": "Validate bulk and damage with calculations",
+          "body": [
+            "Bulk investment should answer a concrete question, such as surviving a popular STAB attack or avoiding a guaranteed knockout. Offensive investment should confirm whether your main moves secure the knockout range you need.",
+            "After each EV adjustment, use the Damage calculator again. If four extra points do not change an important matchup, those points may be better spent on Speed or another defensive stat."
+          ],
+          "bullets": [
+            "Bulk goal: avoid important one-hit or two-hit knockouts.",
+            "Damage goal: reach the knockout range your game plan needs.",
+            "Keep roles clear instead of asking every Pokémon to solve everything."
+          ]
+        }
+      ]
+    },
+    "speed_tiers": {
+      "title": "Reading speed tiers: from numbers to turn order",
+      "lead": "Speed tiers are one of the most common references in competitive Pokémon. Their value comes from turning numbers into EV choices, pick decisions, and speed-control plans.",
+      "sections": [
+        {
+          "title": "What the numbers represent",
+          "body": [
+            "Speed tiers group Pokémon by base Speed and common benchmark spreads, letting you quickly see which threats are naturally faster and which need max or +Speed investment to pass you. Poké Champions shows simplified no-EV, max, and +Speed values for quick planning.",
+            "These numbers are not a full battle simulation. Nature, EVs, weather, speed control, items, stat stages, and priority can all change turn order."
+          ],
+          "bullets": [
+            "No EVs: the approximate position without Speed investment.",
+            "Max: a benchmark with Speed investment but no +Speed nature.",
+            "+Speed: a common top-line benchmark with a Speed-boosting nature."
+          ]
+        },
+        {
+          "title": "Using tiers for EV spreads",
+          "body": [
+            "Start with targets. If you only need to outrun the 80 to 90 base-Speed range, chasing base 120+ threats may waste bulk. Clear Speed goals leave more points for surviving attacks or improving damage.",
+            "If the team relies on Tailwind, weather, or Unburden, check doubled-Speed values too. Many mid-speed Pokémon become faster than natural speedsters once the condition is active."
+          ],
+          "bullets": [
+            "Choose a target band, then calculate the minimum needed investment.",
+            "With reliable speed control, move points into bulk or offense.",
+            "Without speed control, add natural Speed or priority options."
+          ]
+        },
+        {
+          "title": "Place speed back into team planning",
+          "body": [
+            "A team does not need every Pokémon to be fast, but it needs a plan for who moves first, who can take a hit, and who closes the endgame. If every member sits in the same speed band, faster offense or Trick Room can become difficult.",
+            "A stable team usually includes natural Speed, some form of speed control, and bulkier members that can operate when the pace changes."
+          ],
+          "bullets": [
+            "Check whether the team relies too much on one speed-control method.",
+            "Prepare answers for weather, Tailwind, and Trick Room teams.",
+            "Pair Speed checks with Damage calculations to confirm real pressure."
+          ]
+        }
+      ]
+    }
   },
   "natureGrid": {
     "title": "Select Nature",
@@ -850,11 +1123,27 @@
     },
     "about": {
       "title": "About — Poké Champions",
-      "description": "Learn about the developer of Poké Champions and the story behind the site."
+      "description": "Learn about the developer, data approach, site purpose, and unofficial fan-project disclaimer behind Poké Champions."
+    },
+    "guide": {
+      "title": "Pokémon Champions Guides — Poké Champions",
+      "description": "Read beginner-friendly guides for Pokémon Champions rules, EV planning, speed tiers, and team-building decisions."
     },
     "privacy": {
       "title": "Privacy Policy — Poké Champions",
       "description": "Poké Champions privacy policy and cookie usage information."
+    },
+    "terms": {
+      "title": "Terms of Use — Poké Champions",
+      "description": "Poké Champions service scope, usage rules, data accuracy notes, and intellectual property disclaimer."
+    },
+    "news": {
+      "title": "Official News — Poké Champions",
+      "description": "Follow the latest Pokémon Champions official announcements synced from the official site."
+    },
+    "metaTrends": {
+      "title": "Meta Trends — Poké Champions",
+      "description": "Track weekly shifts in popular species, move usage, common weaknesses, and speed tiers."
     },
     "teamList": {
       "title": "Explore Teams — Poké Champions",
@@ -927,6 +1216,56 @@
       "balanced": "Balanced offense and defense, good flexible pick"
     }
   },
+  "newsPage": {
+    "title": "Official News",
+    "subtitle": "Automatically synced announcements with source links to the official website.",
+    "readSource": "Open official source",
+    "empty": "No synced news yet.",
+    "loadError": "Failed to load official news. Please try again later.",
+    "unknownDate": "Date unavailable",
+    "uncategorized": "Uncategorized",
+    "summaryTitle": "Weekly news digest",
+    "kpiTotal": "Total entries",
+    "kpiRecent7d": "Added in last 7 days",
+    "kpiCategories": "Active categories",
+    "kpiLastUpdate": "Latest update",
+    "categoryBreakdown": "Category breakdown",
+    "quickActions": "What to check next",
+    "goMetaTrends": "View Meta Trends",
+    "goTeamBuilder": "Adjust your team in Team Builder",
+    "goTournaments": "See recent tournaments",
+    "impactLabel": "Practical impact:",
+    "impact": {
+      "maintenance": "This may affect playable time windows. Plan practice and registrations earlier.",
+      "tournament": "Tournament/season related update. Re-check common teams and move trends before finalizing picks.",
+      "update": "Version/content adjustment. Re-validate speed lines and damage thresholds for key matchups.",
+      "issue": "Issue notice. Recent ladder/tournament outcomes may be temporarily affected by service conditions.",
+      "notice": "General notice. Use internal tools to quickly decide whether team adjustments are needed."
+    }
+  },
+  "metaTrendsPage": {
+    "title": "Meta Trends",
+    "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
+    "speciesTitle": "Weekly species shifts",
+    "speciesChartHint": "Lines show team usage rate over the last 4 weeks (from tournament data). The X-axis is each week’s end date.",
+    "speciesChartEmpty": "Not enough weekly history yet. Try again later or wait for the scheduled refresh.",
+    "speciesDeltaTitle": "Week-over-week change",
+    "moveTitle": "Move usage trends",
+    "weaknessTitle": "Common weakness trends",
+    "speedTitle": "Speed bucket shifts",
+    "loadError": "Failed to load trend data. Please try again later.",
+    "speedBuckets": {
+      "t120": "Base Speed 120+",
+      "t110_119": "Base Speed 110-119",
+      "t100_109": "Base Speed 100-109",
+      "t90_99": "Base Speed 90-99",
+      "t80_89": "Base Speed 80-89",
+      "t70_79": "Base Speed 70-79",
+      "t60_69": "Base Speed 60-69",
+      "t42_59": "Base Speed 42-59",
+      "t0_41": "Base Speed 0-41"
+    }
+  },
   "speedTiers": {
     "title": "Speed tiers",
     "subtitle": "Uses synced base stats from this site’s roster. Tier bands follow common reference charts: grouped by base Speed stat (not by the computed +Spe value). Cards still show No EVs / Max / +Spe for lineups.",
@@ -937,6 +1276,25 @@
     "formulaNote": "Matches common sheets: max Speed assumes 252 Speed EVs, 31 Speed IV, neutral nature; +Speed uses a boosting nature on Speed.",
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
     "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×2×1.1). Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
+    "explainer": {
+      "eyebrow": "Speed Guide",
+      "title": "How speed tiers affect picks and EVs",
+      "lead": "Speed tiers are not just about who is faster. They help you decide how much Speed to invest, whether you need weather or speed control, and whether a matchup can be played from ahead.",
+      "sections": [
+        {
+          "title": "Pick the targets you must outrun",
+          "body": "You do not always need maximum Speed. List the common threats you need to move before, then check whether no investment, max Speed, or +Speed nature is enough. Any saved points can become bulk or offense."
+        },
+        {
+          "title": "Respect doubled-Speed conditions",
+          "body": "Swift Swim, Chlorophyll, Sand Rush, Slush Rush, and Unburden can completely change the order of play. Consider weather turns, item consumption, speed control, and whether the opponent can activate those conditions safely."
+        },
+        {
+          "title": "Speed is only one layer",
+          "body": "Moving first does not guarantee a win. Protect, switching, priority moves, speed control, and defensive investment all affect outcomes. Use speed tiers as a baseline, then validate pressure with damage and team weakness checks."
+        }
+      ]
+    },
     "colPokemon": "Pokémon",
     "colBase": "Base Spe",
     "colNoEv": "No EVs",

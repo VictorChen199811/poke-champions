@@ -22,9 +22,11 @@ const themeIcon = computed(() => {
 })
 const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).toUpperCase() + themePreference.value.slice(1)}`))
 const mobileMenuOpen = ref(false)
+const contentMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
 const userMenuOpen = ref(false)
+const contentDropdownRef = ref(null)
 const teamDropdownRef = ref(null)
 const toolsDropdownRef = ref(null)
 const userDropdownRef = ref(null)
@@ -78,11 +80,27 @@ const isToolsNavActive = computed(() => {
   )
 })
 
+const isContentNavActive = computed(() => {
+  const p = pathTail.value
+  return (
+    p.startsWith('/meta') ||
+    p.startsWith('/meta-trends') ||
+    p.startsWith('/news') ||
+    p.startsWith('/tournaments') ||
+    p.startsWith('/moves')
+  )
+})
+
 const simpleNav = computed(() => [
   { name: t('nav.home'), path: localePath('/'), icon: 'home', exact: true },
   { name: t('nav.pokedex'), path: localePath('/pokemon'), icon: 'menu_book', exact: false },
-  { name: t('nav.vgcMeta'), path: localePath('/meta'), icon: 'insights', exact: false },
-  { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events', exact: false },
+])
+
+const contentNavChildren = computed(() => [
+  { name: t('nav.vgcMeta'), path: localePath('/meta'), icon: 'insights' },
+  { name: t('nav.metaTrends'), path: localePath('/meta-trends'), icon: 'monitoring' },
+  { name: t('nav.news'), path: localePath('/news'), icon: 'feed' },
+  { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
 ])
 
 const teamNavChildren = computed(() => {
@@ -106,22 +124,32 @@ const toolsNavChildren = computed(() => [
 
 const footerLinks = computed(() => [
   ...simpleNav.value,
+  ...contentNavChildren.value,
   ...teamNavChildren.value,
   ...toolsNavChildren.value,
 ])
 
 function closeMenus() {
+  contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
   userMenuOpen.value = false
 }
 
+function toggleContentMenu() {
+  teamMenuOpen.value = false
+  toolsMenuOpen.value = false
+  contentMenuOpen.value = !contentMenuOpen.value
+}
+
 function toggleTeamMenu() {
+  contentMenuOpen.value = false
   toolsMenuOpen.value = false
   teamMenuOpen.value = !teamMenuOpen.value
 }
 
 function toggleToolsMenu() {
+  contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = !toolsMenuOpen.value
 }
@@ -132,14 +160,16 @@ function afterNavClick() {
 }
 
 function toggleUserMenu() {
+  contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
   userMenuOpen.value = !userMenuOpen.value
 }
 
 function onGlobalPointerDown(e) {
-  if (!teamMenuOpen.value && !toolsMenuOpen.value && !userMenuOpen.value) return
+  if (!contentMenuOpen.value && !teamMenuOpen.value && !toolsMenuOpen.value && !userMenuOpen.value) return
   const el = e.target
+  if (contentDropdownRef.value?.contains(el)) return
   if (teamDropdownRef.value?.contains(el)) return
   if (toolsDropdownRef.value?.contains(el)) return
   if (userDropdownRef.value?.contains(el)) return
@@ -182,6 +212,31 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
               <span>{{ link.name }}</span>
             </a>
           </router-link>
+
+          <div ref="contentDropdownRef" class="nav-dropdown">
+            <button
+              type="button"
+              class="nav-dropdown-trigger"
+              :class="{ active: isContentNavActive, open: contentMenuOpen }"
+              @click.stop="toggleContentMenu"
+            >
+              <span class="material-symbols-rounded nav-icon">insights</span>
+              <span>{{ t('nav.contentMenu') }}</span>
+              <span class="material-symbols-rounded nav-chevron">expand_more</span>
+            </button>
+            <div v-show="contentMenuOpen" class="nav-dropdown-panel">
+              <router-link
+                v-for="c in contentNavChildren"
+                :key="c.path"
+                :to="c.path"
+                class="nav-dropdown-link"
+                @click="afterNavClick"
+              >
+                <span class="material-symbols-rounded nav-icon">{{ c.icon }}</span>
+                <span>{{ c.name }}</span>
+              </router-link>
+            </div>
+          </div>
 
           <div ref="teamDropdownRef" class="nav-dropdown">
             <button
@@ -296,9 +351,12 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         </div>
         <div class="footer-links">
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
+          <router-link :to="localePath('/guide/vgc-basics')">{{ t('footer.guide') }}</router-link>
           <router-link :to="localePath('/about')">{{ t('footer.about') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
+          <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
         </div>
+        <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
   </div>
@@ -707,6 +765,13 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   color: var(--text-primary);
 }
 
+.footer-disclaimer {
+  flex-basis: 100%;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  line-height: 1.7;
+}
+
 @media (max-width: 768px) {
   .menu-toggle {
     display: block;
@@ -769,6 +834,10 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
   .footer-links {
     justify-content: center;
+  }
+
+  .footer-disclaimer {
+    text-align: center;
   }
 }
 </style>

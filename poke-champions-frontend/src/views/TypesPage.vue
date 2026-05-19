@@ -5,7 +5,7 @@ import { typeRosterApi } from '../api/typeRoster'
 import { getDefenseMatchupByTypes } from '../composables/useTeamStore'
 import { localizedTypeName } from '../utils/localizedName'
 
-const { t } = useI18n()
+const { t, tm, rt } = useI18n()
 
 const types = ref([])
 const loading = ref(true)
@@ -66,6 +66,16 @@ const matchupSections = computed(() => {
     sections.push({ title: t('pokemonDetail.matchup.quadWeak'), items: m.quadWeaknesses, cls: 'danger' })
 
   return sections
+})
+
+const explainerSections = computed(() => {
+  const rows = tm('typesPage.explainer.sections')
+  return Array.isArray(rows)
+    ? rows.map((section) => ({
+        title: rt(section.title),
+        body: rt(section.body),
+      }))
+    : []
 })
 </script>
 
@@ -142,6 +152,18 @@ const matchupSections = computed(() => {
         </div>
         <pre v-else class="raw-json">{{ JSON.stringify(matchup, null, 2) }}</pre>
       </div>
+
+      <section class="content-guide-card">
+        <p class="guide-eyebrow">{{ t('typesPage.explainer.eyebrow') }}</p>
+        <h2>{{ t('typesPage.explainer.title') }}</h2>
+        <p class="guide-lead">{{ t('typesPage.explainer.lead') }}</p>
+        <div class="guide-grid">
+          <article v-for="section in explainerSections" :key="section.title" class="guide-item">
+            <h3>{{ section.title }}</h3>
+            <p>{{ section.body }}</p>
+          </article>
+        </div>
+      </section>
     </template>
   </div>
 </template>
@@ -359,6 +381,59 @@ const matchupSections = computed(() => {
   font-family: 'SF Mono', ui-monospace, monospace;
 }
 
+.content-guide-card {
+  margin-top: 32px;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.guide-eyebrow {
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.content-guide-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.guide-lead {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-item {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+}
+
+.guide-item h3 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.guide-item p {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
 @media (max-width: 768px) {
   .type-grid {
     grid-template-columns: repeat(3, 1fr);
@@ -387,6 +462,10 @@ const matchupSections = computed(() => {
 
   .matchup-result {
     padding: 20px;
+  }
+
+  .guide-grid {
+    grid-template-columns: 1fr;
   }
 }
 </style>

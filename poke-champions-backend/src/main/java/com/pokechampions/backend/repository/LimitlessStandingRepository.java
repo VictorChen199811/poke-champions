@@ -25,6 +25,18 @@ public interface LimitlessStandingRepository extends JpaRepository<LimitlessStan
 
     @Query("""
             select s from LimitlessStanding s
+            join fetch s.tournament t
+            where t.format = :format
+            and t.decklists = true
+            and t.tournamentDate >= :from
+            and t.tournamentDate < :to
+            """)
+    List<LimitlessStanding> findForAggregationWindow(@Param("format") String format,
+                                                     @Param("from") Instant from,
+                                                     @Param("to") Instant to);
+
+    @Query("""
+            select s from LimitlessStanding s
             where s.tournament = :tournament
             order by
             case when s.tournamentPlacing is null then 1 else 0 end,

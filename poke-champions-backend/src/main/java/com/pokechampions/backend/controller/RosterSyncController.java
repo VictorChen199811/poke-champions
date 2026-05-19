@@ -447,6 +447,47 @@ public class RosterSyncController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
+    /** 手動補充寶可夢招式關聯（Game8 未收錄時使用） */
+    @Operation(summary = "手動新增寶可夢招式關聯",
+               description = "為指定寶可夢補充一筆可學招式關聯（若已存在則不重複新增）。適用於 Game8 漏收的地區形態等情況。")
+    @PostMapping("/pokemon/{apiName}/moves/{moveName}")
+    public ResponseEntity<Map<String, Object>> addPokemonMoveLink(
+            @Parameter(description = "寶可夢 apiName", example = "slowking-galar")
+            @PathVariable String apiName,
+            @Parameter(description = "招式 slug", example = "trick-room")
+            @PathVariable String moveName) {
+
+        var pokemonOpt = pokemonRepository.findByApiName(apiName);
+        if (pokemonOpt.isEmpty()) {
+            return ResponseEntity.notFound().build();
+        }
+        var moveOpt = moveRepository.findByName(moveName.toLowerCase());
+        if (moveOpt.isEmpty()) {
+            return ResponseEntity.badRequest().body(Map.of("error", "Move not found: " + moveName));
+        }
+
+        Pokemon pokemon = pokemonOpt.get();
+        Move move = moveOpt.get();
+
+        var existing = pokemonMoveRepository.findByPokemonAndMove(pokemon, move);
+        if (existing.isPresent()) {
+            return ResponseEntity.ok(Map.of(
+                    "status", "already_exists",
+                    "pokemon", apiName,
+                    "move", moveName
+            ));
+        }
+
+        PokemonMove link = new PokemonMove(pokemon, move, Move.MoveSource.CHAMPIONS_GAME8, true);
+        pokemonMoveRepository.save(link);
+
+        return ResponseEntity.ok(Map.of(
+                "status", "created",
+                "pokemon", apiName,
+                "move", moveName
+        ));
+    }
+
     /** 查詢哪些寶可夢可以學習某招式 */
     @Operation(summary = "可學習某招式的寶可夢", description = "依招式 slug 回傳可學習該招式的寶可夢清單。")
     @GetMapping("/moves/{name}/pokemon")

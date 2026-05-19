@@ -36,7 +36,7 @@ const DEFENDER_STATUS_MOVE_POWER_MULTIPLIER = {
 const TOTAL_EV = 66
 const MAX_PER = 32
 
-const { t } = useI18n()
+const { t, tm, rt } = useI18n()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
 const BUILDER_SOURCE_KEY = '__builder__'
@@ -136,6 +136,15 @@ const teamImportSlots = computed(() =>
   }),
 )
 const importedPokemonCount = computed(() => teamImportSlots.value.filter((x) => !!x.pokemon).length)
+const explainerSections = computed(() => {
+  const rows = tm('damageCalc.explainer.sections')
+  return Array.isArray(rows)
+    ? rows.map((section) => ({
+        title: rt(section.title),
+        body: rt(section.body),
+      }))
+    : []
+})
 
 const filteredMoves = computed(() => {
   let list = learnableMoves.value || []
@@ -913,6 +922,18 @@ onMounted(async () => {
         </section>
       </div>
 
+      <section class="content-guide-card">
+        <p class="guide-eyebrow">{{ t('damageCalc.explainer.eyebrow') }}</p>
+        <h2>{{ t('damageCalc.explainer.title') }}</h2>
+        <p class="guide-lead">{{ t('damageCalc.explainer.lead') }}</p>
+        <div class="guide-grid">
+          <article v-for="section in explainerSections" :key="section.title" class="guide-item">
+            <h3>{{ section.title }}</h3>
+            <p>{{ section.body }}</p>
+          </article>
+        </div>
+      </section>
+
     </template>
 
     <!-- ═══════════ 結果（sticky 底部）═══════════ -->
@@ -1183,6 +1204,60 @@ onMounted(async () => {
   align-items: start;
   margin-bottom: 28px;
 }
+
+.content-guide-card {
+  margin-bottom: 28px;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.guide-eyebrow {
+  color: var(--accent);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.content-guide-card h2 {
+  font-size: 1.25rem;
+  margin-bottom: 10px;
+}
+
+.guide-lead {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.75;
+  margin-bottom: 18px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.guide-item {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+}
+
+.guide-item h3 {
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.guide-item p {
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  line-height: 1.65;
+}
+
 @media (max-width: 900px) {
   .team-import-head {
     flex-direction: column;
@@ -1202,6 +1277,7 @@ onMounted(async () => {
   }
   .team-import-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .calc-grid { grid-template-columns: 1fr; }
+  .guide-grid { grid-template-columns: 1fr; }
   .swap-col {
     justify-content: center; padding: 4px 0;
     transform: rotate(90deg);
