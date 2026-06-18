@@ -686,8 +686,8 @@ public class MoveSyncService {
             if (name.contains("Dusk")) return "lycanroc-dusk";
         }
 
-        // "Eternal Flower Floette" → "floette"
-        if (name.contains("Eternal") && name.contains("Floette")) return "floette";
+        // "Eternal Flower Floette" → "floette-eternal"
+        if (name.contains("Eternal") && name.contains("Floette")) return "floette-eternal";
 
         // "Palafin (Zero Form)" → "palafin-zero"
         if (name.startsWith("Palafin")) return "palafin-zero";

@@ -2,9 +2,9 @@ import { rosterClient } from './client'
 
 export const rosterAdminApi = {
   getHealth: () => rosterClient.get('/health'),
-  scrape: (pageId = '751') => rosterClient.get('/scrape', { params: { pageId } }),
+  scrape: (pageId = '776') => rosterClient.get('/scrape', { params: { pageId } }),
   syncStats: () => rosterClient.post('/sync-stats'),
-  fullSync: (pageId = '751') => rosterClient.post('/full-sync', null, { params: { pageId } }),
+  fullSync: (pageId = '776') => rosterClient.post('/full-sync', null, { params: { pageId } }),
   syncTypes: () => rosterClient.post('/sync-types'),
   syncMoves: () => rosterClient.post('/sync-moves'),
   syncPokemonMoves: (forceRefresh = false) =>

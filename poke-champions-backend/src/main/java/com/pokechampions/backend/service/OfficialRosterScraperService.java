@@ -32,7 +32,7 @@ public class OfficialRosterScraperService {
 
     private static final String NEWS_BASE_URL = "https://news.pokemon-home.com/{lang}/page/{pageId}.html";
 
-    @Value("${scraper.page-id:751}")
+    @Value("${scraper.page-id:776}")
     private String defaultPageId;
 
     @Value("${scraper.timeout-ms:15000}")

@@ -73,6 +73,14 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.9.1",
+        "headline": "Regulation Set M-B data update",
+        "date": "2026-06-18",
+        "items": [
+          "Updated database to Regulation Set M-B, including newly eligible Pokémon and 16 new Mega Evolutions (Mega Raichu X/Y, Mega Sceptile, Mega Blaziken, Mega Swampert, and more)"
+        ]
+      },
+      {
         "version": "v1.9.0",
         "headline": "Official news and meta trends",
         "date": "2026-05-19",

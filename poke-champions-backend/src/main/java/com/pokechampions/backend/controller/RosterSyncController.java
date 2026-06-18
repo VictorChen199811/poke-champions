@@ -84,7 +84,8 @@ public class RosterSyncController {
     private static final List<PokemonDataFix> POKEMON_DATA_FIXES = List.of(
             new PokemonDataFix("0670-000", 670, "floette", "Floette", "花葉蒂", "フラエッテ", false),
             new PokemonDataFix("0670-005", 670, "floette-eternal", "Floette (Eternal Flower)", "永恆之花花葉蒂", "えいえんのはなフラエッテ", false),
-            new PokemonDataFix("0964-001", 964, "palafin-hero", "Palafin (Hero Form)", "海豚俠（全能型態）", "イルカマン（マイティフォルム）", false)
+            new PokemonDataFix("0964-001", 964, "palafin-hero", "Palafin (Hero Form)", "海豚俠（全能型態）", "イルカマン（マイティフォルム）", false),
+            new PokemonDataFix("0668-000", 668, "pyroar-male", "Pyroar", "火炎獅", "カエンジシ", false)
     );
 
     @Operation(summary = "套用已知資料修正", description = "修正已知的寶可夢名稱等資料問題。")
@@ -102,7 +103,7 @@ public class RosterSyncController {
     @GetMapping("/scrape")
     public ResponseEntity<OfficialRosterScraperService.ScrapedResult> scrape(
             @Parameter(description = "官方網頁 ID", example = "751")
-            @RequestParam(defaultValue = "751") String pageId
+            @RequestParam(defaultValue = "776") String pageId
     ) {
         return ResponseEntity.ok(scraperService.scrape(pageId));
     }
@@ -117,7 +118,7 @@ public class RosterSyncController {
     @PostMapping("/full-sync")
     public ResponseEntity<Map<String, Object>> fullSync(
             @Parameter(description = "Game8 文章頁 ID", example = "751")
-            @RequestParam(defaultValue = "751") String pageId
+            @RequestParam(defaultValue = "776") String pageId
     ) {
         OfficialRosterScraperService.ScrapedResult scrapeResult = scraperService.scrape(pageId);
         List<String> appliedFixes = applyKnownPokemonDataFixes();

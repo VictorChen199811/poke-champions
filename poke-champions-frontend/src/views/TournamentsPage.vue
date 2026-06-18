@@ -13,7 +13,8 @@ const page = ref(0)
 const size = ref(18)
 const totalPages = ref(0)
 const totalElements = ref(0)
-const format = ref('M-A')
+const FORMAT_OPTIONS = ['M-A', 'M-B']
+const format = ref('M-B')
 const error = ref('')
 
 const hasRows = computed(() => tournaments.value.length > 0)
@@ -69,7 +70,9 @@ onMounted(fetchTournaments)
       <div class="header-actions">
         <label class="format-field">
           <span>{{ t('tournaments.list.formatLabel') }}</span>
-          <input v-model.trim="format" class="format-input" type="text" />
+          <select v-model="format" class="format-select">
+            <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
+          </select>
         </label>
       </div>
     </div>
@@ -192,13 +195,17 @@ onMounted(fetchTournaments)
   color: var(--text-secondary);
 }
 
-.format-input {
-  width: 96px;
-  padding: 7px 10px;
+.format-select {
+  padding: 7px 28px 7px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: var(--text-primary);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
 }
 
 .meta-line {

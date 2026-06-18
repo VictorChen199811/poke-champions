@@ -98,6 +98,24 @@ public final class PokemonNameMapper {
         zh.put("超級狠辣椒", "scovillain-mega");
         zh.put("超級晶光花", "glimmora-mega");
 
+        // M-B 新增 Mega (Gen 1~6)
+        zh.put("超級雷丘Ｘ", "raichu-mega-x");
+        zh.put("超級雷丘Ｙ", "raichu-mega-y");
+        zh.put("超級蜥蜴王", "sceptile-mega");
+        zh.put("超級火焰雞", "blaziken-mega");
+        zh.put("超級巨沼怪", "swampert-mega");
+        zh.put("超級大嘴娃", "mawile-mega");
+        zh.put("超級巨金怪", "metagross-mega");
+        zh.put("超級姆克鷹", "staraptor-mega");
+        zh.put("超級蜈蚣王", "scolipede-mega");
+        zh.put("超級頭巾混混", "scrafty-mega");
+        zh.put("超級麻麻鰻魚王", "eelektross-mega");
+        zh.put("超級火炎獅", "pyroar-mega");
+        zh.put("超級烏賊王", "malamar-mega");
+        zh.put("超級龜足巨鎧", "barbaracle-mega");
+        zh.put("超級毒藻龍", "dragalge-mega");
+        zh.put("超級列陣兵", "falinks-mega");
+
         // 基礎形態（用於一般可參賽名單）
         zh.put("妙蛙花", "venusaur");
         zh.put("噴火龍", "charizard");
@@ -221,6 +239,24 @@ public final class PokemonNameMapper {
         en.put("Mega Drampa", "drampa-mega");
         en.put("Mega Scovillain", "scovillain-mega");
         en.put("Mega Glimmora", "glimmora-mega");
+
+        // M-B 新增 Mega (Gen 1~6)
+        en.put("Mega Raichu X", "raichu-mega-x");
+        en.put("Mega Raichu Y", "raichu-mega-y");
+        en.put("Mega Sceptile", "sceptile-mega");
+        en.put("Mega Blaziken", "blaziken-mega");
+        en.put("Mega Swampert", "swampert-mega");
+        en.put("Mega Mawile", "mawile-mega");
+        en.put("Mega Metagross", "metagross-mega");
+        en.put("Mega Staraptor", "staraptor-mega");
+        en.put("Mega Scolipede", "scolipede-mega");
+        en.put("Mega Scrafty", "scrafty-mega");
+        en.put("Mega Eelektross", "eelektross-mega");
+        en.put("Mega Pyroar", "pyroar-mega");
+        en.put("Mega Malamar", "malamar-mega");
+        en.put("Mega Barbaracle", "barbaracle-mega");
+        en.put("Mega Dragalge", "dragalge-mega");
+        en.put("Mega Falinks", "falinks-mega");
 
         EN_TO_API = Collections.unmodifiableMap(en);
     }
