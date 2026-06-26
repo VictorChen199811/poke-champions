@@ -33,6 +33,25 @@ const POKEMON_LIST_FALLBACKS = [
     speed: 92,
     statsSynced: true,
   },
+  // 堅盾劍怪刀刃形態：官方名冊只收錄盾牌形態，但傷害計算需要刀刃形態種族值
+  {
+    apiName: 'aegislash-blade',
+    formId: '0681-001',
+    nationalDexNumber: 681,
+    displayName: 'Aegislash (Blade Forme)',
+    chineseName: '堅盾劍怪（刀刃形態）',
+    japaneseName: 'ギルガルド（ブレードフォルム）',
+    isMega: false,
+    mega: false,
+    types: ['steel', 'ghost'],
+    hp: 60,
+    attack: 140,
+    defense: 50,
+    specialAttack: 140,
+    specialDefense: 50,
+    speed: 60,
+    statsSynced: true,
+  },
 ]
 
 function applyPokemonListOverrides(list) {

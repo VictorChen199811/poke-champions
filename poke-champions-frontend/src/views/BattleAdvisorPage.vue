@@ -14,7 +14,7 @@ import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { recommendBattlePicks, resolveTypes } from '../utils/battleAdvisor'
 
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
 const BUILDER_SOURCE = '__builder__'
 
 const { t } = useI18n()

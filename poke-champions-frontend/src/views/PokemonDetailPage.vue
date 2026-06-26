@@ -22,7 +22,7 @@ import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 
 const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
 const route = useRoute()
 const { localePath } = useLocalePath()
 

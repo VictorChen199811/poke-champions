@@ -19,7 +19,7 @@ const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
 const { fetchSnapshot } = useVgcMetaCached()
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
 
 const loading = ref(true)
 const error = ref('')

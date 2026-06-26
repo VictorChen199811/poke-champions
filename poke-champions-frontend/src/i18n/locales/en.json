@@ -73,6 +73,24 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.9.3",
+        "headline": "Regulation M-B item update & type chart fix",
+        "date": "2026-06-26",
+        "items": [
+          "Added 31 new Regulation M-B items, including Mega Stones for Scrafty, Raichu-X, Raichu-Y with correct Traditional Chinese names",
+          "Fixed Dragon vs Steel type effectiveness (should be 0.5x), affecting the Types page, team weakness analysis, and damage calculator"
+        ]
+      },
+      {
+        "version": "v1.9.2",
+        "headline": "Fix Regulation M-B data display issues",
+        "date": "2026-06-26",
+        "items": [
+          "Fixed an issue where tournament analysis, VGC meta stats, Pokémon detail pages, and team builder were still showing Regulation M-A data after switching to Regulation M-B",
+          "Fixed Damage Calculator not being able to switch Aegislash between Shield Forme and Blade Forme"
+        ]
+      },
+      {
         "version": "v1.9.1",
         "headline": "Regulation Set M-B data update",
         "date": "2026-06-18",

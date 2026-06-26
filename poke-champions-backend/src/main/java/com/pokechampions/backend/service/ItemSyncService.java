@@ -70,7 +70,10 @@ public class ItemSyncService {
             Map.entry("delphoxite", "delphox-mega"),
             Map.entry("scovillainite", "scovillain-mega"),
             Map.entry("floettite", "floette-mega"),
-            Map.entry("greninjite", "greninja-mega")
+            Map.entry("greninjite", "greninja-mega"),
+            Map.entry("scraftinite", "scrafty-mega"),
+            Map.entry("raichunite-x", "raichu-mega-x"),
+            Map.entry("raichunite-y", "raichu-mega-y")
     );
 
     /** 僅在「資料庫無法反推 Mega 形態」時使用 Gemini。 */
@@ -358,13 +361,17 @@ public class ItemSyncService {
     }
 
     private static Optional<String> resolveMegaApiForStoneSlug(String slug, List<Pokemon> megaForms) {
-        if (slug == null || slug.length() < 4 || !slug.endsWith("ite")) {
+        if (slug == null || slug.length() < 4) {
             return Optional.empty();
         }
+        // 優先查手動對照表（含非 -ite 結尾的特殊 slug，如 raichunite-x）
         String mapped = CHAMPIONS_MEGA_STONE_SLUG_TO_MEGA_API.get(slug);
         if (mapped != null) {
             boolean ok = megaForms.stream().anyMatch(p -> mapped.equals(p.getApiName()));
             return ok ? Optional.of(mapped) : Optional.empty();
+        }
+        if (!slug.endsWith("ite")) {
+            return Optional.empty();
         }
         String prefix = slug.substring(0, slug.length() - 3);
         List<ScoredApi> matches = new ArrayList<>();

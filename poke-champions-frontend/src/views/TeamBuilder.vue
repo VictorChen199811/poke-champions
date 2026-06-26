@@ -26,7 +26,7 @@ const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, clearSlot, pokemonDisplayName, refreshMemberData } = useTeamStore()
 
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
 const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)
 const vgcTeamMetaLoading = ref(false)

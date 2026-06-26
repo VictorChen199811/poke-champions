@@ -16,7 +16,7 @@ const trend = ref(null)
 const pokemonBySlug = ref(new Map())
 const moveLookup = ref(new Map())
 
-const defaultFormat = import.meta.env.VITE_VGC_META_FORMAT || 'M-A'
+const defaultFormat = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
 
 const speciesTrend = computed(() => Array.isArray(trend.value?.speciesTrend) ? trend.value.speciesTrend : [])
 const speciesHistory = computed(() => {
