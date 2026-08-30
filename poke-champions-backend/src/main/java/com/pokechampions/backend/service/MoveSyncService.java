@@ -27,7 +27,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
+import java.time.Instant;
 import java.util.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -47,13 +50,22 @@ public class MoveSyncService {
     @Value("${scraper.move-detail-delay-ms:1500}")
     private int detailDelayMs;
 
+    @Value("${scraper.move-detail-concurrency:3}")
+    private int moveDetailConcurrency;
+
+    @Value("${scraper.move-detail-min-interval-ms:500}")
+    private long moveDetailMinIntervalMs;
+
+    @Value("${scraper.move-detail-max-retries:2}")
+    private int moveDetailMaxRetries;
+
     @Value("${scraper.pokeapi-delay-ms:600}")
     private int pokeApiDelayMs;
 
     @Value("${gemini.api-key:}")
     private String geminiApiKey;
 
-    @Value("${gemini.model:gemini-2.0-flash}")
+    @Value("${gemini.model:gemini-3.6-flash}")
     private String geminiModel;
 
     @Value("${gemini.batch-size:20}")
@@ -114,6 +126,7 @@ public class MoveSyncService {
                 }
 
                 Integer power = parseIntOrNull(raw.power());
+                Integer accuracy = parseIntOrNull(raw.accuracy());
                 int pp = parseIntOrZero(raw.pp());
                 String desc = raw.description() != null ? truncate(raw.description(), 1000) : null;
 
@@ -121,7 +134,7 @@ public class MoveSyncService {
                 if (existing.isPresent()) {
                     Move move = existing.get();
                     boolean changed = applyMoveUpdates(move, raw.displayName(), typeOpt.get(),
-                            category, power, pp, desc, raw.game8Url());
+                            category, power, accuracy, pp, desc, raw.game8Url());
                     if (changed) {
                         moveRepository.save(move);
                         updated++;
@@ -129,6 +142,7 @@ public class MoveSyncService {
                 } else {
                     Move move = new Move(slug, raw.displayName(), typeOpt.get(), category,
                             power, pp, desc, MoveSource.CHAMPIONS_GAME8);
+                    move.setAccuracy(accuracy);
                     move.setGame8Url(raw.game8Url());
                     moveRepository.save(move);
                     created++;
@@ -155,70 +169,104 @@ public class MoveSyncService {
      * 1. accuracy（命中率）
      * 2. 可學習該招式的寶可夢列表 → 寫入 pokemon_moves
      *
-     * @param forceRefresh 若 true，重新爬取所有招式；若 false，只爬尚未有 pokemon_move 關聯的招式
+     * @param forceRefresh 若 true，完整重新爬取；若 false，只同步尚未記錄成功時間的招式
      */
     public PokemonMoveSyncReport syncPokemonMovesFromGame8(boolean forceRefresh) {
-        List<Move> moves = moveRepository.findByGame8UrlIsNotNull();
-        log.info("========== 開始爬取招式詳情頁: {} 筆有 game8Url ==========", moves.size());
+        return syncPokemonMovesFromGame8(forceRefresh ? MoveLearnerSyncMode.REFRESH : MoveLearnerSyncMode.MISSING);
+    }
 
-        int totalProcessed = 0, totalLinked = 0, totalSkipped = 0, totalFailed = 0;
+    /**
+     * 同步所有招式的可學寶可夢。MISSING 僅處理尚未成功同步的招式；REFRESH 完整重新驗證。
+     * 網路抓取採受控並行，資料庫寫入集中在呼叫執行緒，以避免 JPA Entity 跨執行緒使用。
+     */
+    public PokemonMoveSyncReport syncPokemonMovesFromGame8(MoveLearnerSyncMode mode) {
+        return syncPokemonMovesFromGame8(mode, progress -> {});
+    }
+
+    public PokemonMoveSyncReport syncPokemonMovesFromGame8(
+            MoveLearnerSyncMode mode, Consumer<MoveLearnerSyncProgress> progressListener) {
+        if (mode == MoveLearnerSyncMode.ROSTER_DELTA) {
+            throw new IllegalArgumentException("ROSTER_DELTA requires Pokemon detail page URLs");
+        }
+        List<Move> allMoves = moveRepository.findByGame8UrlIsNotNull();
+        List<Move> moves = mode == MoveLearnerSyncMode.MISSING
+                ? moveRepository.findByGame8UrlIsNotNullAndLearnersSyncedAtIsNull()
+                : allMoves;
+        int skipped = allMoves.size() - moves.size();
+        long started = System.nanoTime();
+        log.info("========== 開始同步招式詳情頁: mode={}, 待處理 {}/{} 筆 ==========",
+                mode, moves.size(), allMoves.size());
+
+        PokemonLookup pokemonLookup = PokemonLookup.from(pokemonRepository.findAll());
+        Set<MovePokemonKey> existingLinks = existingLinkKeys();
+        List<PokemonMove> linksToSave = new ArrayList<>();
+        List<Move> movesToSave = new ArrayList<>();
         Set<String> unmatchedPokemon = new LinkedHashSet<>();
+        int processed = 0, linked = 0, failed = 0;
 
-        for (int i = 0; i < moves.size(); i++) {
-            Move move = moves.get(i);
+        for (MoveDetailResult result : fetchMoveDetails(moves)) {
+            Move move = result.move();
+            if (result.error() != null) {
+                failed++;
+                log.warn("  ✗ {} 詳情頁爬取失敗: {}", move.getDisplayName(), result.error());
+                progressListener.accept(new MoveLearnerSyncProgress(moves.size(), processed + failed, linked, failed));
+                continue;
+            }
 
-            if (!forceRefresh) {
-                List<PokemonMove> existingLinks = pokemonMoveRepository.findByMove(move);
-                if (!existingLinks.isEmpty()) {
-                    totalSkipped++;
+            Integer accuracy = result.accuracy();
+            if (accuracy != null && !accuracy.equals(move.getAccuracy())) {
+                move.setAccuracy(accuracy);
+            }
+            for (String game8Name : result.pokemonNames()) {
+                Pokemon pokemon = pokemonLookup.resolve(game8Name);
+                if (pokemon == null) {
+                    unmatchedPokemon.add(game8Name);
                     continue;
                 }
-            }
-
-            try {
-                if (i > 0) {
-                    Thread.sleep(detailDelayMs);
+                MovePokemonKey key = new MovePokemonKey(pokemon.getId(), move.getId());
+                if (existingLinks.add(key)) {
+                    linksToSave.add(new PokemonMove(pokemon, move, MoveSource.CHAMPIONS_GAME8, true));
+                    linked++;
                 }
-
-                log.info("  [{}/{}] 爬取 {} → {}", i + 1, moves.size(),
-                        move.getDisplayName(), move.getGame8Url());
-
-                Document detailDoc = fetchDocument(move.getGame8Url());
-
-                Integer accuracy = parseAccuracyFromDetail(detailDoc);
-                if (accuracy != null && !accuracy.equals(move.getAccuracy())) {
-                    move.setAccuracy(accuracy);
-                    moveRepository.save(move);
-                    log.debug("    ↻ 更新 accuracy = {}", accuracy);
-                }
-
-                List<String> pokemonNames = parsePokemonLearnersFromDetail(detailDoc);
-                log.info("    可學習寶可夢: {} 隻", pokemonNames.size());
-
-                int linked = linkPokemonToMove(move, pokemonNames, unmatchedPokemon);
-                totalLinked += linked;
-                totalProcessed++;
-
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-                log.warn("  ⚠ 中斷");
-                break;
-            } catch (Exception e) {
-                log.warn("  ✗ {} 詳情頁爬取失敗: {}", move.getDisplayName(), e.getMessage());
-                totalFailed++;
             }
+            move.setLearnersSyncedAt(Instant.now());
+            movesToSave.add(move);
+            processed++;
+            progressListener.accept(new MoveLearnerSyncProgress(moves.size(), processed + failed, linked, failed));
         }
 
-        if (!unmatchedPokemon.isEmpty()) {
-            log.warn("========== 以下寶可夢名稱無法匹配到 DB（共 {} 個）==========", unmatchedPokemon.size());
-            unmatchedPokemon.forEach(name -> log.warn("  ⚠ {}", name));
+        if (!linksToSave.isEmpty()) {
+            pokemonMoveRepository.saveAll(linksToSave);
+        }
+        if (!movesToSave.isEmpty()) {
+            moveRepository.saveAll(movesToSave);
         }
 
-        log.info("========== 詳情頁爬取完成: 已處理 {}, 新建關聯 {}, 跳過 {}, 失敗 {} ==========",
-                totalProcessed, totalLinked, totalSkipped, totalFailed);
-        return new PokemonMoveSyncReport(
-                moves.size(), totalProcessed, totalLinked, totalSkipped, totalFailed,
-                new ArrayList<>(unmatchedPokemon));
+        long elapsedMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
+        log.info("========== 招式詳情同步完成: mode={}, 已處理 {}, 新建關聯 {}, 跳過 {}, 失敗 {}, 耗時 {}ms ==========",
+                mode, processed, linked, skipped, failed, elapsedMs);
+        return new PokemonMoveSyncReport(allMoves.size(), processed, linked, skipped, failed,
+                new ArrayList<>(unmatchedPokemon), elapsedMs, mode.name());
+    }
+
+    /**
+     * 針對本季新增或缺招式的寶可夢，以其 Game8 詳情頁反向同步招式。
+     * 呼叫端必須提供 apiName 與對應的 Game8 頁面 URL。
+     */
+    public RosterDeltaMoveSyncReport syncRosterDeltaMoves(Map<String, String> pokemonPageUrls) {
+        long started = System.nanoTime();
+        List<PokemonDetailMoveSyncReport> reports = new ArrayList<>();
+        for (Map.Entry<String, String> entry : pokemonPageUrls.entrySet()) {
+            reports.add(syncMovesFromPokemonDetailPage(entry.getKey(), entry.getValue()));
+        }
+        int linked = 0;
+        int failed = 0;
+        for (PokemonDetailMoveSyncReport report : reports) {
+            linked += report.linked();
+            if (report.totalParsed() == 0 && report.linked() == 0) failed++;
+        }
+        return new RosterDeltaMoveSyncReport(reports.size(), linked, failed,
+                TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started), reports);
     }
 
     // ═══════════════════════════════════════════════════════════
@@ -400,7 +448,7 @@ public class MoveSyncService {
                 String inputJson = mapper.writeValueAsString(inputMap);
                 log.info("  [批次 {}/{}] 翻譯 {} 筆: {}",
                         batchIdx + 1, batches.size(), batch.size(),
-                        batch.stream().map(Move::getName).toList());
+                        batch.stream().map(move -> move.getName()).toList());
 
                 Map<String, Object> requestBody = buildGeminiRequest(inputJson);
                 String requestJson = mapper.writeValueAsString(requestBody);
@@ -492,7 +540,8 @@ public class MoveSyncService {
 
         request.put("generationConfig", Map.of(
                 "temperature", 0.3,
-                "responseMimeType", "application/json"
+                "responseMimeType", "application/json",
+                "thinkingConfig", Map.of("thinkingBudget", 0)
         ));
 
         return request;
@@ -540,9 +589,20 @@ public class MoveSyncService {
             if (!isMoveTable) continue;
 
             Elements rows = table.select("tbody tr, tr");
+            Map<String, String> descriptionsByGroup = new HashMap<>();
             for (Element row : rows) {
                 Elements cells = row.select("td");
-                if (cells.size() < 5) continue;
+                if (cells.size() == 1) {
+                    String groupId = row.attr("data-group-id");
+                    if (!groupId.isBlank()) {
+                        descriptionsByGroup.put(groupId, cells.getFirst().text().trim());
+                    }
+                }
+            }
+
+            for (Element row : rows) {
+                Elements cells = row.select("td");
+                if (cells.size() < 6) continue;
 
                 String moveName = cells.get(0).text().trim();
                 if (moveName.isEmpty() || moveName.equalsIgnoreCase("Move")) continue;
@@ -550,17 +610,81 @@ public class MoveSyncService {
                 Element link = cells.get(0).selectFirst("a[href]");
                 String game8Url = link != null ? link.absUrl("href") : null;
 
-                String typeName = cells.get(1).text().trim();
-                String category = cells.get(2).text().trim();
+                String typeName = labelFromCell(cells.get(1));
+                String category = labelFromCell(cells.get(2));
                 String power = cells.get(3).text().trim();
-                String pp = cells.get(4).text().trim();
-                String description = cells.size() > 5 ? cells.get(5).text().trim() : null;
+                String accuracy = cells.get(4).text().trim();
+                String pp = cells.get(5).text().trim();
+                String description = descriptionsByGroup.get(row.attr("data-group-id"));
 
-                entries.add(new RawMoveEntry(moveName, typeName, category, power, pp, description, game8Url));
+                entries.add(new RawMoveEntry(moveName, typeName, category, power, accuracy, pp, description, game8Url));
             }
         }
 
         return entries;
+    }
+
+    private List<MoveDetailResult> fetchMoveDetails(List<Move> moves) {
+        if (moves.isEmpty()) return List.of();
+
+        ExecutorService executor = Executors.newFixedThreadPool(Math.max(1, moveDetailConcurrency));
+        CompletionService<MoveDetailResult> completionService = new ExecutorCompletionService<>(executor);
+        MoveDetailRateLimiter rateLimiter = new MoveDetailRateLimiter(moveDetailMinIntervalMs);
+        try {
+            for (Move move : moves) {
+                completionService.submit(() -> fetchMoveDetail(move, rateLimiter));
+            }
+
+            List<MoveDetailResult> results = new ArrayList<>(moves.size());
+            for (int i = 0; i < moves.size(); i++) {
+                try {
+                    results.add(completionService.take().get());
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (ExecutionException e) {
+                    log.warn("  ✗ 招式詳情工作執行失敗: {}", e.getCause().getMessage());
+                }
+            }
+            return results;
+        } finally {
+            executor.shutdownNow();
+        }
+    }
+
+    private MoveDetailResult fetchMoveDetail(Move move, MoveDetailRateLimiter rateLimiter) {
+        Exception lastError = null;
+        for (int attempt = 0; attempt <= moveDetailMaxRetries; attempt++) {
+            try {
+                rateLimiter.acquire();
+                Document detailDoc = fetchDocument(move.getGame8Url());
+                return new MoveDetailResult(move, parseAccuracyFromDetail(detailDoc),
+                        parsePokemonLearnersFromDetail(detailDoc), null);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return new MoveDetailResult(move, null, List.of(), e.getMessage());
+            } catch (Exception e) {
+                lastError = e;
+                if (attempt < moveDetailMaxRetries) {
+                    try {
+                        Thread.sleep(Math.max(detailDelayMs, 500) * (attempt + 1L));
+                    } catch (InterruptedException interrupted) {
+                        Thread.currentThread().interrupt();
+                        return new MoveDetailResult(move, null, List.of(), interrupted.getMessage());
+                    }
+                }
+            }
+        }
+        return new MoveDetailResult(move, null, List.of(),
+                lastError == null ? "unknown error" : lastError.getMessage());
+    }
+
+    private Set<MovePokemonKey> existingLinkKeys() {
+        Set<MovePokemonKey> links = new HashSet<>();
+        for (Object[] ids : pokemonMoveRepository.findAllPokemonAndMoveIds()) {
+            links.add(new MovePokemonKey((Long) ids[0], (Long) ids[1]));
+        }
+        return links;
     }
 
     // ─── 詳情頁解析 ──────────────────────────────────────────
@@ -610,6 +734,94 @@ public class MoveSyncService {
                 }
             }
             sibling = sibling.nextElementSibling();
+        }
+
+        return names;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    //  從寶可夢詳情頁同步招式（pokemon→moves 反向同步）
+    // ═══════════════════════════════════════════════════════════
+
+    /**
+     * 從 Game8 寶可夢詳情頁爬取招式列表，為指定寶可夢建立 pokemon_moves 關聯。
+     * 適用於 Game8 招式頁「Pokemon that Learn」區塊未列出的特殊形態
+     * （如 Eternal Flower Floette、Palafin Hero Form）。
+     *
+     * @param apiName   目標寶可夢的 apiName（如 "floette-eternal"）
+     * @param game8Url  Game8 寶可夢詳情頁 URL
+     */
+    public PokemonDetailMoveSyncReport syncMovesFromPokemonDetailPage(String apiName, String game8Url) {
+        log.info("========== 從寶可夢詳情頁同步招式: {} → {} ==========", apiName, game8Url);
+
+        Optional<Pokemon> pokemonOpt = pokemonRepository.findByApiName(apiName);
+        if (pokemonOpt.isEmpty()) {
+            log.error("  ✗ 找不到寶可夢: {}", apiName);
+            return new PokemonDetailMoveSyncReport(apiName, 0, 0, 0, List.of());
+        }
+        Pokemon pokemon = pokemonOpt.get();
+
+        Document doc = fetchDocument(game8Url);
+        List<String> moveNames = parseMoveNamesFromPokemonDetail(doc);
+        log.info("  解析到 {} 招", moveNames.size());
+
+        int linked = 0, skipped = 0;
+        List<String> notFound = new ArrayList<>();
+
+        for (String moveName : moveNames) {
+            String slug = RosterSlugUtils.toSlug(moveName);
+            Optional<Move> moveOpt = moveRepository.findByName(slug);
+
+            if (moveOpt.isEmpty()) {
+                notFound.add(moveName + " (" + slug + ")");
+                log.warn("    ⚠ 招式不在 DB: {} → slug={}", moveName, slug);
+                continue;
+            }
+
+            Move move = moveOpt.get();
+            Optional<PokemonMove> existing = pokemonMoveRepository.findByPokemonAndMove(pokemon, move);
+            if (existing.isPresent()) {
+                skipped++;
+                continue;
+            }
+
+            pokemonMoveRepository.save(new PokemonMove(pokemon, move, MoveSource.CHAMPIONS_GAME8, true));
+            linked++;
+            log.debug("    ✓ {} → {}", apiName, move.getName());
+        }
+
+        log.info("========== 詳情頁同步完成: {} — 新建 {}, 已存在 {}, 找不到 {} ==========",
+                apiName, linked, skipped, notFound.size());
+        return new PokemonDetailMoveSyncReport(apiName, moveNames.size(), linked, skipped, notFound);
+    }
+
+    /**
+     * 從 Game8 寶可夢詳情頁解析招式表格中的招式名稱。
+     * 直接搜尋含 "Move" header 的表格（不依賴 heading 定位），
+     * 因為 Game8 頁面的 DOM 結構可能使 heading 和表格不相鄰。
+     */
+    List<String> parseMoveNamesFromPokemonDetail(Document doc) {
+        List<String> names = new ArrayList<>();
+
+        Elements tables = doc.select("table");
+        for (Element table : tables) {
+            Elements headerCells = table.select("thead tr th, thead tr td, tr:first-child th, tr:first-child td");
+            if (headerCells.isEmpty()) continue;
+
+            boolean isMoveTable = headerCells.stream()
+                    .anyMatch(cell -> cell.text().trim().equalsIgnoreCase("Move"));
+            if (!isMoveTable) continue;
+
+            Elements rows = table.select("tbody tr, tr");
+            for (Element row : rows) {
+                Elements cells = row.select("td");
+                if (cells.size() < 5) continue;
+
+                String moveName = cells.get(0).text().trim();
+                if (moveName.isEmpty() || moveName.equalsIgnoreCase("Move")) continue;
+
+                names.add(moveName);
+            }
         }
 
         return names;
@@ -689,8 +901,10 @@ public class MoveSyncService {
         // "Eternal Flower Floette" → "floette-eternal"
         if (name.contains("Eternal") && name.contains("Floette")) return "floette-eternal";
 
-        // "Palafin (Zero Form)" → "palafin-zero"
-        if (name.startsWith("Palafin")) return "palafin-zero";
+        // "Palafin (Hero Form)" / "Palafin (Zero Form)"
+        if (name.startsWith("Palafin")) {
+            return name.contains("Hero") ? "palafin-hero" : "palafin-zero";
+        }
 
         // "Morpeko (Full Belly Mode)" → "morpeko-full-belly"
         if (name.startsWith("Morpeko")) return "morpeko-full-belly";
@@ -737,7 +951,7 @@ public class MoveSyncService {
     // ─── 更新工具 ────────────────────────────────────────────
 
     private boolean applyMoveUpdates(Move move, String displayName, PokemonType type,
-                                     MoveCategory category, Integer power, int pp,
+                                     MoveCategory category, Integer power, Integer accuracy, int pp,
                                      String desc, String game8Url) {
         boolean changed = false;
         if (!move.getDisplayName().equals(displayName)) {
@@ -754,6 +968,10 @@ public class MoveSyncService {
         }
         if (!Objects.equals(move.getPower(), power)) {
             move.setPower(power);
+            changed = true;
+        }
+        if (!Objects.equals(move.getAccuracy(), accuracy)) {
+            move.setAccuracy(accuracy);
             changed = true;
         }
         if (move.getPp() != pp) {
@@ -808,8 +1026,67 @@ public class MoveSyncService {
         return val != null ? val : 0;
     }
 
+    private static String labelFromCell(Element cell) {
+        Element image = cell.selectFirst("img[alt]");
+        String label = image != null ? image.attr("alt") : cell.text();
+        return label.replaceFirst("\\s+Type Moves$", "").trim();
+    }
+
     private static String truncate(String s, int maxLen) {
         return s.length() <= maxLen ? s : s.substring(0, maxLen);
+    }
+
+    private record MovePokemonKey(Long pokemonId, Long moveId) {}
+
+    private record MoveDetailResult(Move move, Integer accuracy, List<String> pokemonNames, String error) {}
+
+    private static final class PokemonLookup {
+        private final Map<String, Pokemon> byDisplayName;
+        private final Map<String, Pokemon> byApiName;
+
+        private PokemonLookup(Map<String, Pokemon> byDisplayName, Map<String, Pokemon> byApiName) {
+            this.byDisplayName = byDisplayName;
+            this.byApiName = byApiName;
+        }
+
+        static PokemonLookup from(List<Pokemon> pokemon) {
+            Map<String, Pokemon> byDisplay = new HashMap<>();
+            Map<String, Pokemon> byApi = new HashMap<>();
+            for (Pokemon entry : pokemon) {
+                byDisplay.put(entry.getDisplayName(), entry);
+                byApi.put(entry.getApiName(), entry);
+            }
+            return new PokemonLookup(byDisplay, byApi);
+        }
+
+        Pokemon resolve(String game8Name) {
+            Pokemon direct = byDisplayName.get(game8Name);
+            if (direct != null) return direct;
+
+            String slug = PokeApiSlugResolver.resolve(game8Name);
+            if (slug != null && !slug.isBlank()) {
+                Pokemon bySlug = byApiName.get(slug);
+                if (bySlug != null) return bySlug;
+            }
+            String manualSlug = manualNameToSlug(game8Name);
+            return manualSlug == null ? null : byApiName.get(manualSlug);
+        }
+    }
+
+    private static final class MoveDetailRateLimiter {
+        private final long minIntervalMs;
+        private long nextAllowedAt;
+
+        private MoveDetailRateLimiter(long minIntervalMs) {
+            this.minIntervalMs = Math.max(0, minIntervalMs);
+        }
+
+        synchronized void acquire() throws InterruptedException {
+            long now = System.currentTimeMillis();
+            long waitMs = nextAllowedAt - now;
+            if (waitMs > 0) Thread.sleep(waitMs);
+            nextAllowedAt = System.currentTimeMillis() + minIntervalMs;
+        }
     }
 
     // ─── DTO ────────────────────────────────────────────────────
@@ -838,7 +1115,32 @@ public class MoveSyncService {
             int linked,
             int skipped,
             int failed,
-            List<String> unmatchedPokemon
+            List<String> unmatchedPokemon,
+            long elapsedMs,
+            String mode
+    ) {}
+
+    public record MoveLearnerSyncProgress(
+            int total,
+            int completed,
+            int linked,
+            int failed
+    ) {}
+
+    public record PokemonDetailMoveSyncReport(
+            String apiName,
+            int totalParsed,
+            int linked,
+            int skipped,
+            List<String> notFoundMoves
+    ) {}
+
+    public record RosterDeltaMoveSyncReport(
+            int totalPokemon,
+            int linked,
+            int failed,
+            long elapsedMs,
+            List<PokemonDetailMoveSyncReport> pokemon
     ) {}
 
     private record RawMoveEntry(
@@ -846,8 +1148,15 @@ public class MoveSyncService {
             String typeName,
             String category,
             String power,
+            String accuracy,
             String pp,
             String description,
             String game8Url
     ) {}
+
+    public enum MoveLearnerSyncMode {
+        MISSING,
+        REFRESH,
+        ROSTER_DELTA
+    }
 }

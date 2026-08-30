@@ -76,6 +76,11 @@ public final class PokeApiSlugResolver {
         String baseSlug = SPECIAL_OVERRIDES.getOrDefault(baseName, slugify(baseName));
         String parenContent = trimmed.substring(parenStart + 1, trimmed.lastIndexOf(')')).trim();
 
+        // Palafin 型態：基礎形態使用 Zero，Hero Form 必須對應獨立資料列。
+        if (baseName.equalsIgnoreCase("Palafin")) {
+            return parenContent.toLowerCase().contains("hero") ? "palafin-hero" : "palafin-zero";
+        }
+
         // 地區形態：含 "Alolan/Galarian/Hisuian/Paldean"
         for (var entry : REGIONAL_TAG.entrySet()) {
             if (parenContent.contains(entry.getKey())) {

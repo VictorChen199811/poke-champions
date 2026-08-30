@@ -25,6 +25,8 @@ public interface MoveRepository extends JpaRepository<Move, Long> {
 
     List<Move> findByGame8UrlIsNotNull();
 
+    List<Move> findByGame8UrlIsNotNullAndLearnersSyncedAtIsNull();
+
     List<Move> findByChineseNameIsNull();
 
     List<Move> findByDescriptionIsNotNullAndChineseDescriptionIsNull();

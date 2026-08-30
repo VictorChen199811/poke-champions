@@ -22,6 +22,7 @@ public class RosterSyncController {
     private final TypeSyncService typeSyncService;
     private final TypeMatchupService typeMatchupService;
     private final MoveSyncService moveSyncService;
+    private final RosterMoveSyncJobService rosterMoveSyncJobService;
     private final ItemSyncService itemSyncService;
     private final AbilitySyncService abilitySyncService;
     private final PokemonRepository pokemonRepository;
@@ -40,6 +41,7 @@ public class RosterSyncController {
                                 TypeSyncService typeSyncService,
                                 TypeMatchupService typeMatchupService,
                                 MoveSyncService moveSyncService,
+                                RosterMoveSyncJobService rosterMoveSyncJobService,
                                 ItemSyncService itemSyncService,
                                 AbilitySyncService abilitySyncService,
                                 PokemonRepository pokemonRepository,
@@ -57,6 +59,7 @@ public class RosterSyncController {
         this.typeSyncService = typeSyncService;
         this.typeMatchupService = typeMatchupService;
         this.moveSyncService = moveSyncService;
+        this.rosterMoveSyncJobService = rosterMoveSyncJobService;
         this.itemSyncService = itemSyncService;
         this.abilitySyncService = abilitySyncService;
         this.pokemonRepository = pokemonRepository;
@@ -99,10 +102,10 @@ public class RosterSyncController {
     //  爬蟲 & 同步
     // ═══════════════════════════════════════════════════
 
-    @Operation(summary = "爬取名冊頁", description = "爬取官方賽季／名冊 HTML，回傳解析結果（不寫入資料庫）。")
-    @GetMapping("/scrape")
+    @Operation(summary = "爬取並同步名冊頁", description = "爬取官方賽季／名冊 HTML 並同步賽季與可用寶可夢資料。")
+    @PostMapping("/scrape")
     public ResponseEntity<OfficialRosterScraperService.ScrapedResult> scrape(
-            @Parameter(description = "官方網頁 ID", example = "751")
+            @Parameter(description = "官方賽制公告頁 ID", example = "776")
             @RequestParam(defaultValue = "776") String pageId
     ) {
         return ResponseEntity.ok(scraperService.scrape(pageId));
@@ -117,7 +120,7 @@ public class RosterSyncController {
     @Operation(summary = "完整同步名冊與能力值", description = "先執行名冊爬取（scrape），再執行能力值同步（sync-stats），一次完成兩步。")
     @PostMapping("/full-sync")
     public ResponseEntity<Map<String, Object>> fullSync(
-            @Parameter(description = "Game8 文章頁 ID", example = "751")
+            @Parameter(description = "官方賽制公告頁 ID", example = "776")
             @RequestParam(defaultValue = "776") String pageId
     ) {
         OfficialRosterScraperService.ScrapedResult scrapeResult = scraperService.scrape(pageId);
@@ -353,6 +356,33 @@ public class RosterSyncController {
         return ResponseEntity.ok(moveSyncService.syncPokemonMovesFromGame8(forceRefresh));
     }
 
+    @Operation(summary = "背景同步招式可學習者",
+            description = "建立可追蹤的背景工作。MISSING 僅同步未成功處理的招式，REFRESH 完整重新驗證，ROSTER_DELTA 使用傳入的寶可夢詳情頁 URL 補齊新名冊寶可夢。")
+    @PostMapping("/sync-pokemon-moves/jobs")
+    public ResponseEntity<RosterMoveSyncJobService.JobStatus> startPokemonMoveSyncJob(
+            @RequestBody(required = false) PokemonMoveSyncJobRequest request) {
+        PokemonMoveSyncJobRequest body = request == null
+                ? new PokemonMoveSyncJobRequest(MoveSyncService.MoveLearnerSyncMode.MISSING, Map.of())
+                : request;
+        return ResponseEntity.accepted().body(
+                rosterMoveSyncJobService.start(body.mode(), body.pokemonPageUrls()));
+    }
+
+    @Operation(summary = "查詢招式同步工作狀態")
+    @GetMapping("/sync-pokemon-moves/jobs/{jobId}")
+    public ResponseEntity<?> getPokemonMoveSyncJob(@PathVariable String jobId) {
+        try {
+            return ResponseEntity.ok(rosterMoveSyncJobService.get(jobId));
+        } catch (RosterMoveSyncJobService.JobNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    private record PokemonMoveSyncJobRequest(
+            MoveSyncService.MoveLearnerSyncMode mode,
+            Map<String, String> pokemonPageUrls
+    ) {}
+
     /** 用 OpenAI 批次翻譯招式描述為繁體中文 */
     @Operation(summary = "翻譯招式描述（繁中）", description = "使用設定的 Gemini 等服務，將招式英文描述批次翻成繁體中文。")
     @PostMapping("/translate-move-descriptions")
@@ -487,6 +517,18 @@ public class RosterSyncController {
                 "pokemon", apiName,
                 "move", moveName
         ));
+    }
+
+    /** 從 Game8 寶可夢詳情頁同步招式（反向同步：pokemon→moves） */
+    @Operation(summary = "從寶可夢詳情頁同步招式",
+               description = "爬取 Game8 寶可夢詳情頁的招式表格，為指定寶可夢建立招式關聯。適用於招式頁未列出的特殊形態。")
+    @PostMapping("/pokemon/{apiName}/sync-moves-from-page")
+    public ResponseEntity<MoveSyncService.PokemonDetailMoveSyncReport> syncMovesFromPokemonPage(
+            @Parameter(description = "寶可夢 apiName", example = "floette-eternal")
+            @PathVariable String apiName,
+            @Parameter(description = "Game8 寶可夢詳情頁 URL", example = "https://game8.co/games/Pokemon-Champions/archives/592419")
+            @RequestParam String url) {
+        return ResponseEntity.ok(moveSyncService.syncMovesFromPokemonDetailPage(apiName, url));
     }
 
     /** 查詢哪些寶可夢可以學習某招式 */

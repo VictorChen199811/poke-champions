@@ -38,7 +38,7 @@ public class OfficialRosterScraperService {
     @Value("${scraper.timeout-ms:15000}")
     private int timeoutMs;
 
-    @Value("${scraper.eligible-url:https://web-view.app.pokemonchampions.jp/battle/pages/events/rs177501629259kmzbny/{lang}/pokemon.html}")
+    @Value("${scraper.eligible-url:https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178066986988lmoqpm/{lang}/pokemon.html}")
     private String eligibleUrlTemplate;
 
     private final SeasonRepository seasonRepository;
@@ -220,6 +220,7 @@ public class OfficialRosterScraperService {
         return titleEl.text().trim()
                 .replaceAll("^(關於|About)\\s*「?", "")
                 .replaceAll("」$", "")
+                .replaceFirst("\\s*\\(Updated on [^)]+\\)$", "")
                 .trim();
     }
 

@@ -1,6 +1,7 @@
 package com.pokechampions.backend.entity;
 
 import jakarta.persistence.*;
+import java.time.Instant;
 
 @Entity
 @Table(name = "moves")
@@ -53,6 +54,9 @@ public class Move {
 
     /** Game8 招式詳情頁 URL，用於爬取可學習寶可夢列表 */
     private String game8Url;
+
+    /** 最近一次成功同步 Game8 可學寶可夢清單的時間。 */
+    private Instant learnersSyncedAt;
 
     /** 資料來源 */
     @Enumerated(EnumType.STRING)
@@ -114,6 +118,9 @@ public class Move {
 
     public String getGame8Url() { return game8Url; }
     public void setGame8Url(String game8Url) { this.game8Url = game8Url; }
+
+    public Instant getLearnersSyncedAt() { return learnersSyncedAt; }
+    public void setLearnersSyncedAt(Instant learnersSyncedAt) { this.learnersSyncedAt = learnersSyncedAt; }
 
     public MoveSource getSource() { return source; }
     public void setSource(MoveSource source) { this.source = source; }
