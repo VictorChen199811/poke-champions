@@ -8,9 +8,10 @@ import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { getMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatalog'
-import { getItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
+import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abilityCatalog'
 import { localizedName } from '../utils/localizedName'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const route = useRoute()
 const { t, locale } = useI18n()
@@ -149,6 +150,10 @@ function displayItem(raw) {
   void locale.value
   const label = localizedItemLabelFromMeta(raw, itemLookup.value)
   return label || slugToReadable(raw)
+}
+
+function itemForDisplay(raw) {
+  return itemFromMetaLabel(raw, itemLookup.value) || raw
 }
 
 function displayAbility(raw) {
@@ -305,7 +310,10 @@ onMounted(async () => {
                           </div>
                           <div class="detail-row">
                             <span class="detail-label">{{ t('tournaments.detail.item') }}</span>
-                            <span class="detail-value">{{ displayItem(mon.item) }}</span>
+                            <span class="detail-value item-value">
+                              <ItemIcon :item="itemForDisplay(mon.item)" :size="18" />
+                              {{ displayItem(mon.item) }}
+                            </span>
                           </div>
                           <div class="moves-section">
                             <span class="detail-label">{{ t('tournaments.detail.moves') }}</span>
@@ -596,6 +604,12 @@ onMounted(async () => {
 
 .detail-value {
   color: var(--text-primary);
+}
+
+.item-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .moves-section {

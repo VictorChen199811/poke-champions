@@ -14,6 +14,7 @@ import {
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
@@ -189,6 +190,12 @@ async function downloadOverviewPng() {
     const dataUrl = await imgToDataUrl(dex, apiName)
     img.src = dataUrl ?? TRANSPARENT_PNG
   }))
+  const itemImgs = Array.from(el.querySelectorAll('.item-sprite'))
+  const itemOriginalSrcs = itemImgs.map(img => img.src)
+  await Promise.all(itemImgs.map(async (img) => {
+    const dataUrl = await tryFetchDataUrl(img.src)
+    img.src = dataUrl ?? TRANSPARENT_PNG
+  }))
   await nextTick()
 
   try {
@@ -213,6 +220,7 @@ async function downloadOverviewPng() {
     console.error('overview export failed', err)
   } finally {
     avatarImgs.forEach((img, i) => { img.src = originalSrcs[i] })
+    itemImgs.forEach((img, i) => { img.src = itemOriginalSrcs[i] })
     el.style.minWidth = prevMinWidth
     el.style.width = prevWidth
     downloading.value = false
@@ -320,7 +328,7 @@ function downloadShowdownTxt() {
               </div>
             </div>
             <div v-if="m.heldItem" class="mc-held-slot">
-              <span class="material-symbols-rounded mc-held-icon">inventory_2</span>
+              <ItemIcon :item="m.heldItem" :size="24" class="mc-held-icon" />
               <span class="mc-held-name">{{ localizedName(m.heldItem) }}</span>
             </div>
             <div v-else class="mc-held-slot mc-held-empty">

@@ -14,6 +14,7 @@ import { localizedName } from '../utils/localizedName'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { STAT_KEYS, STAT_COLORS, calcStat } from '../composables/useTeamStore'
 import PokemonMemberEditor from '../components/PokemonMemberEditor.vue'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -441,7 +442,7 @@ onMounted(() => {
             </div>
             <div class="mc-right">
               <div v-if="m.heldItem" class="mc-held">
-                <span class="material-symbols-rounded">inventory_2</span>
+                <ItemIcon :item="m.heldItem" :size="22" />
                 <span class="mc-held-name">{{ localizedName(m.heldItem) }}</span>
               </div>
             </div>
@@ -627,7 +628,6 @@ onMounted(() => {
 
 .mc-right { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; max-width: 110px; overflow: hidden; }
 .mc-held { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; background: var(--bg-glass); border-radius: var(--radius-sm); max-width: 110px; }
-.mc-held .material-symbols-rounded { font-size: 18px; color: var(--text-muted); }
 .mc-held-name { font-size: 0.68rem; font-weight: 700; text-align: center; word-break: break-word; line-height: 1.2; }
 
 .member-card.card-clickable { cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }

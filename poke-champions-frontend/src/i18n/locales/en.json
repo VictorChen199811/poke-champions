@@ -73,6 +73,15 @@
     "badgeNew": "New",
     "versions": [
       {
+      {
+        "version": "v1.9.5",
+        "headline": "Item icons",
+        "date": "2026-08-30",
+        "items": [
+          "Items now display their icons across team, tournament, and VGC statistics pages",
+          "Selected items now display their icons in the damage calculator"
+        ]
+      },
         "version": "v1.9.3",
         "headline": "Regulation M-B item update & type chart fix",
         "date": "2026-06-26",

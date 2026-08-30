@@ -21,6 +21,7 @@ import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
 import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -1196,7 +1197,10 @@ const editTab = ref('stats')
                   <span class="vgc-mini-label">{{ t('teamBuilder.vgcMeta.topItems') }}</span>
                   <ul class="vgc-mini-list">
                     <li v-for="it in vgcTeamTopItems" :key="it.itemLabel">
-                      <span class="vgc-mini-name">{{ vgcTeamItemLabel(it.itemLabel) }}</span>
+                      <span class="vgc-mini-name">
+                        <ItemIcon :item="vgcItemLookup.get(it.itemLabel) || it.itemLabel" :size="16" />
+                        {{ vgcTeamItemLabel(it.itemLabel) }}
+                      </span>
                       <span class="vgc-mini-rate">{{ formatVgcPct(it.rate) }}</span>
                     </li>
                   </ul>
@@ -1354,6 +1358,7 @@ const editTab = ref('stats')
             </div>
           </div>
 
+              <ItemIcon :item="active.heldItem" :size="32" />
           <!-- TAB: 持有物 -->
           <div v-if="editTab === 'item'" class="tab-panel">
             <div class="item-current" v-if="active.heldItem">
@@ -1390,6 +1395,7 @@ const editTab = ref('stats')
                 <div
                   v-for="item in filteredItems"
                   :key="item.name"
+                  <ItemIcon :item="item" :size="20" />
                   class="picker-item item-picker-row"
                   @click="selectItem(item)"
                 >
@@ -1933,6 +1939,9 @@ const editTab = ref('stats')
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   gap: 10px;
   font-size: 0.8rem;
   color: var(--text-secondary);

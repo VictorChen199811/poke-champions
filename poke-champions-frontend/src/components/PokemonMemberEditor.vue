@@ -9,6 +9,7 @@ import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedDescription, localizedEffect } from '../utils/localizedName'
 import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from './NatureGridSelector.vue'
+import ItemIcon from './ItemIcon.vue'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
@@ -394,6 +395,7 @@ function moveTypeStr(mv) {
       <!-- Item Tab -->
       <div v-if="editTab === 'item'" class="tab-panel">
         <div v-if="member.heldItem" class="item-current">
+          <ItemIcon :item="member.heldItem" :size="30" />
           <div class="item-info">
             <span class="item-name">{{ localizedName(member.heldItem) }}</span>
             <p class="item-effect">{{ localizedEffect(member.heldItem) }}</p>
@@ -419,6 +421,7 @@ function moveTypeStr(mv) {
           <input v-model="itemSearch" class="picker-search" :placeholder="t('teamBuilder.searchItem')" autofocus />
           <div class="picker-list">
             <div v-for="item in filteredItems" :key="item.name" class="picker-item" @click="selectItem(item)">
+              <ItemIcon :item="item" :size="20" />
               <span class="picker-item-name">{{ localizedName(item) }}</span>
               <span class="picker-item-cat">{{ item.category }}</span>
             </div>

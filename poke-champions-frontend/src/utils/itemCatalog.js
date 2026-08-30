@@ -50,6 +50,16 @@ export async function getItemLookupMap() {
   return buildItemLookupMap(Array.isArray(catalog) ? catalog : [])
 }
 
+export function itemFromMetaLabel(itemLabel, lookupMap) {
+  const raw = (itemLabel || '').trim()
+  if (!raw || !lookupMap || lookupMap.size === 0) return null
+  for (const k of metaStringLookupKeys(raw)) {
+    const hit = lookupMap.get(k)
+    if (hit) return hit
+  }
+  return null
+}
+
 /**
  * @param {string} itemLabel Limitless 聚合內的道具字串（slug、英文品名或 NONE）
  * @param {Map<string, object>|null|undefined} lookupMap
@@ -57,10 +67,6 @@ export async function getItemLookupMap() {
 export function localizedItemLabelFromMeta(itemLabel, lookupMap) {
   const raw = (itemLabel || '').trim()
   if (!raw) return ''
-  if (!lookupMap || lookupMap.size === 0) return ''
-  for (const k of metaStringLookupKeys(raw)) {
-    const hit = lookupMap.get(k)
-    if (hit) return localizedName(hit)
-  }
-  return ''
+  const item = itemFromMetaLabel(raw, lookupMap)
+  return item ? localizedName(item) : ''
 }

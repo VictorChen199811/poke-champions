@@ -9,11 +9,12 @@ import { moveRosterApi } from '../api/moveRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { getMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
-import { getItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
+import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abilityCatalog'
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 
+import ItemIcon from '../components/ItemIcon.vue'
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
@@ -407,6 +408,10 @@ function itemDisplay(itemLabel) {
   if (raw === 'NONE') return t('vgcMetaPage.itemNone')
   return localizedItemLabelFromMeta(raw, itemLookup.value) || slugToReadable(raw)
 }
+function itemForDisplay(itemLabel) {
+  return itemFromMetaLabel(itemLabel, itemLookup.value) || itemLabel
+}
+
 
 function teammateDisplay(teammateSpeciesId) {
   void locale.value
@@ -837,7 +842,10 @@ onMounted(async () => {
             <tbody>
               <tr v-for="(row, idx) in globalItems" :key="row.itemLabel">
                 <td class="col-rank">{{ idx + 1 }}</td>
-                <td>{{ itemDisplay(row.itemLabel) }}</td>
+                <td class="item-name-cell">
+                  <ItemIcon :item="itemForDisplay(row.itemLabel)" :size="20" />
+                  {{ itemDisplay(row.itemLabel) }}
+                </td>
                 <td class="col-num">
                   <div class="rate-cell">
                     <div class="rate-bar item-bar" :style="{ width: `${formatRateNum(row.rate)}%` }"></div>
@@ -987,7 +995,10 @@ onMounted(async () => {
                       </thead>
                       <tbody>
                         <tr v-for="row in detailItems" :key="row.itemLabel">
-                          <td>{{ itemDisplay(row.itemLabel) }}</td>
+                          <td class="item-name-cell">
+                            <ItemIcon :item="itemForDisplay(row.itemLabel)" :size="20" />
+                            {{ itemDisplay(row.itemLabel) }}
+                          </td>
                           <td>
                             <div class="rate-cell">
                               <div class="rate-bar item-bar" :style="{ width: `${formatRateNum(row.rate)}%` }"></div>
@@ -1445,6 +1456,11 @@ onMounted(async () => {
   width: 90px;
   text-align: center;
   font-variant-numeric: tabular-nums;
+}
+.item-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .move-row {

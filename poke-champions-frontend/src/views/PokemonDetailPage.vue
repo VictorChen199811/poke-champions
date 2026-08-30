@@ -10,7 +10,7 @@ import {
   getMoveLookupMap,
   localizedMoveLabelFromMeta,
 } from '../utils/moveCatalog'
-import { getItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
+import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { pokemonTypesForDisplay, typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription } from '../utils/localizedName'
 import { sortMoves } from '../utils/moveSort'
@@ -19,6 +19,7 @@ import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
 import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
@@ -58,6 +59,10 @@ function vgcItemDisplay(itemLabel) {
   const raw = (itemLabel || '').trim()
   if (raw === 'NONE') return t('pokemonDetail.vgcMeta.itemNone')
   return localizedItemLabelFromMeta(raw, vgcItemLookup.value)
+}
+
+function vgcItemForDisplay(itemLabel) {
+  return itemFromMetaLabel(itemLabel, vgcItemLookup.value) || itemLabel
 }
 
 const vgcPokemonByLimitlessSlug = computed(() => buildPokemonByLimitlessSlugMap(pokemonRosterForVgc.value))
@@ -815,7 +820,10 @@ const matchupSections = computed(() => {
                   </thead>
                   <tbody>
                     <tr v-for="row in vgcSpeciesItemsFiltered" :key="row.itemLabel">
-                      <td>{{ vgcItemDisplay(row.itemLabel) }}</td>
+                      <td class="item-name-cell">
+                        <ItemIcon :item="vgcItemForDisplay(row.itemLabel)" :size="20" />
+                        {{ vgcItemDisplay(row.itemLabel) }}
+                      </td>
                       <td class="num">{{ formatMetaRate(row.rate) }}</td>
                     </tr>
                   </tbody>
@@ -1758,6 +1766,12 @@ const matchupSections = computed(() => {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   width: 1%;
+}
+
+.item-name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .vgc-move-name-cell {

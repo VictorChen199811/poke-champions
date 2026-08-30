@@ -17,6 +17,8 @@ import {
   ATK_ABILITIES, DEF_ABILITIES, TERRAINS, WEATHERS, SCREENS,
   ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS,
 } from '../utils/damageCalc'
+import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
+import ItemIcon from '../components/ItemIcon.vue'
 
 const EV_PRESETS = [0, 4, 12, 20, 32]
 const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
@@ -667,10 +669,13 @@ onMounted(async () => {
             <!-- 道具 -->
             <div class="field-block">
               <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
-              <select class="field-select" v-model="attacker.item">
-                <option :value="null">--</option>
-                <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
-              </select>
+              <div class="item-select-row">
+                <ItemIcon v-if="attacker.item" :slug="getDamageCalcItemSpriteSlug(attacker.item)" :size="24" />
+                <select class="field-select" v-model="attacker.item">
+                  <option :value="null">--</option>
+                  <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+                </select>
+              </div>
             </div>
 
             <!-- EV -->
@@ -856,10 +861,13 @@ onMounted(async () => {
             <!-- 道具 -->
             <div class="field-block">
               <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
-              <select class="field-select" v-model="defender.item">
-                <option :value="null">--</option>
-                <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
-              </select>
+              <div class="item-select-row">
+                <ItemIcon v-if="defender.item" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
+                <select class="field-select" v-model="defender.item">
+                  <option :value="null">--</option>
+                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+                </select>
+              </div>
             </div>
 
             <!-- EV -->
@@ -1328,6 +1336,12 @@ onMounted(async () => {
   width: 100%; padding: 7px 10px; border-radius: 8px;
   border: 1px solid var(--border); background: var(--bg-card);
   color: var(--text-primary); font-size: 0.82rem; font-family: inherit;
+}
+
+.item-select-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .move-search-row {
