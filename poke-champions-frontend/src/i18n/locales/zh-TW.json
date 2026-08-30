@@ -73,7 +73,6 @@
     "badgeNew": "最新",
     "versions": [
       {
-      {
         "version": "v1.9.5",
         "headline": "道具圖示顯示",
         "date": "2026-08-30",
@@ -82,6 +81,15 @@
           "傷害計算器選擇道具後也會顯示圖示"
         ]
       },
+      {
+        "version": "v1.9.4",
+        "headline": "修正特殊 Mega Stone 選擇",
+        "date": "2026-08-30",
+        "items": [
+          "修正快龍、水箭龜、頭巾混混、勾魂眼與赫拉克羅斯的進化石無法在組隊器中選擇的問題"
+        ]
+      },
+      {
         "version": "v1.9.3",
         "headline": "M-B 道具資料更新與屬性克制修正",
         "date": "2026-06-26",
@@ -1523,7 +1531,16 @@
       "historyTriggerScheduled": "排程觸發",
       "historyStartedAt": "開始時間",
       "historyFinishedAt": "完成時間",
-      "historyMessage": "訊息"
+      "historyMessage": "訊息",
+      "rosterMoveTitle": "名冊招式增量同步",
+      "rosterMoveHint": "只同步尚未成功同步可學者資料的招式；工作在後端執行，可安全離開此頁。",
+      "rosterJobStart": "開始增量招式同步",
+      "rosterJobRunning": "招式同步中…",
+      "rosterJobStatus": "工作狀態",
+      "rosterJobStartedAt": "開始時間",
+      "rosterJobProgress": "同步進度",
+      "rosterJobProcessed": "已處理招式",
+      "rosterJobLinked": "新增關聯"
     }
   },
   "langSwitcher": {

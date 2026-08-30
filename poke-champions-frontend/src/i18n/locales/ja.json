@@ -73,7 +73,6 @@
     "badgeNew": "最新",
     "versions": [
       {
-      {
         "version": "v1.9.5",
         "headline": "アイテムアイコンの表示",
         "date": "2026-08-30",
@@ -82,6 +81,15 @@
           "ダメージ計算機でも、選択したアイテムのアイコンを表示するようになりました"
         ]
       },
+      {
+        "version": "v1.9.4",
+        "headline": "特殊なメガストーン選択を修正",
+        "date": "2026-08-30",
+        "items": [
+          "カイリュー、カメックス、ズルズキン、ヤミラミ、ヘラクロスのメガストーンをチームビルダーで選択できない問題を修正しました"
+        ]
+      },
+      {
         "version": "v1.9.3",
         "headline": "レギュレーションM-Bのアイテム更新と相性表修正",
         "date": "2026-06-26",
@@ -1520,7 +1528,16 @@
       "historyTriggerScheduled": "定期実行",
       "historyStartedAt": "開始時刻",
       "historyFinishedAt": "完了時刻",
-      "historyMessage": "メッセージ"
+      "historyMessage": "メッセージ",
+      "rosterMoveTitle": "名簿技の増分同期",
+      "rosterMoveHint": "習得ポケモンの同期が未完了の技のみを同期します。ジョブはサーバーで実行されるため、このページから離れても安全です。",
+      "rosterJobStart": "増分技同期を開始",
+      "rosterJobRunning": "技を同期中…",
+      "rosterJobStatus": "ジョブの状態",
+      "rosterJobStartedAt": "開始時刻",
+      "rosterJobProgress": "同期の進捗",
+      "rosterJobProcessed": "処理済みの技",
+      "rosterJobLinked": "追加した関連"
     }
   },
   "langSwitcher": {

@@ -1,7 +1,8 @@
 <script setup>
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminApi } from '../../api/adminApi'
+import { rosterAdminApi } from '../../api/rosterAdmin'
 
 const STORAGE_KEY = 'poke_admin_schedule_last_result'
 
@@ -14,6 +15,10 @@ const runError = ref('')
 const lastResult = ref(null)
 const historyLoading = ref(false)
 const historyRows = ref([])
+const rosterJob = ref(null)
+const rosterJobError = ref('')
+const rosterJobStarting = ref(false)
+let rosterJobPoll = null
 
 const config = ref({
   jobName: '',
@@ -149,11 +154,47 @@ const rawResultJson = computed(() =>
   lastResult.value ? JSON.stringify(lastResult.value, null, 2) : '',
 )
 
+function stopRosterJobPolling() {
+  if (rosterJobPoll) {
+    window.clearInterval(rosterJobPoll)
+    rosterJobPoll = null
+  }
+}
+
+async function refreshRosterJob() {
+  if (!rosterJob.value?.id) return
+  try {
+    const { data } = await rosterAdminApi.getPokemonMoveSyncJob(rosterJob.value.id)
+    rosterJob.value = data
+    if (['SUCCEEDED', 'FAILED'].includes(data.status)) stopRosterJobPolling()
+  } catch (e) {
+    rosterJobError.value = e.response?.data?.error || e.message
+    stopRosterJobPolling()
+  }
+}
+
+async function startMissingMoveSync() {
+  rosterJobStarting.value = true
+  rosterJobError.value = ''
+  try {
+    const { data } = await rosterAdminApi.startPokemonMoveSyncJob('MISSING')
+    rosterJob.value = data
+    stopRosterJobPolling()
+    rosterJobPoll = window.setInterval(refreshRosterJob, 2000)
+  } catch (e) {
+    rosterJobError.value = e.response?.data?.error || e.message
+  } finally {
+    rosterJobStarting.value = false
+  }
+}
+
 onMounted(() => {
   loadStoredResult()
   loadSchedule()
   loadHistory()
 })
+
+onUnmounted(stopRosterJobPolling)
 </script>
 
 <template>
@@ -266,6 +307,37 @@ onMounted(() => {
             <pre class="json">{{ rawResultJson }}</pre>
           </details>
         </template>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.rosterMoveTitle') }}</h2>
+        <p class="hint roster-hint">{{ t('admin.schedule.rosterMoveHint') }}</p>
+        <p v-if="rosterJobError" class="msg msg-err">{{ rosterJobError }}</p>
+        <dl v-if="rosterJob" class="kv roster-job">
+          <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
+          <dd><code>{{ rosterJob.status }}</code></dd>
+          <dt>{{ t('admin.schedule.rosterJobStartedAt') }}</dt>
+          <dd>{{ formatDt(rosterJob.startedAt) }}</dd>
+          <dt v-if="rosterJob.total">{{ t('admin.schedule.rosterJobProgress') }}</dt>
+          <dd v-if="rosterJob.total">{{ rosterJob.completed }} / {{ rosterJob.total }}</dd>
+          <dt v-if="rosterJob.finishedAt">{{ t('admin.schedule.finishedAt') }}</dt>
+          <dd v-if="rosterJob.finishedAt">{{ formatDt(rosterJob.finishedAt) }}</dd>
+          <dt v-if="rosterJob.result?.processed != null">{{ t('admin.schedule.rosterJobProcessed') }}</dt>
+          <dd v-if="rosterJob.result?.processed != null">{{ rosterJob.result.processed }}</dd>
+          <dt v-if="rosterJob.result?.linked != null">{{ t('admin.schedule.rosterJobLinked') }}</dt>
+          <dd v-if="rosterJob.result?.linked != null">{{ rosterJob.result.linked }}</dd>
+        </dl>
+        <button
+          type="button"
+          class="btn-primary"
+          :disabled="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'"
+          @click="startMissingMoveSync"
+        >
+          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm">progress_activity</span>
+          {{ rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'
+            ? t('admin.schedule.rosterJobRunning')
+            : t('admin.schedule.rosterJobStart') }}
+        </button>
       </div>
 
       <div class="actions">

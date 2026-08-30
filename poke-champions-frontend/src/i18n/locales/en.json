@@ -73,7 +73,6 @@
     "badgeNew": "New",
     "versions": [
       {
-      {
         "version": "v1.9.5",
         "headline": "Item icons",
         "date": "2026-08-30",
@@ -82,6 +81,15 @@
           "Selected items now display their icons in the damage calculator"
         ]
       },
+      {
+        "version": "v1.9.4",
+        "headline": "Fixed special Mega Stone selection",
+        "date": "2026-08-30",
+        "items": [
+          "Fixed Mega Stones for Dragonite, Blastoise, Scrafty, Sableye, and Heracross not being selectable in Team Builder"
+        ]
+      },
+      {
         "version": "v1.9.3",
         "headline": "Regulation M-B item update & type chart fix",
         "date": "2026-06-26",
@@ -1523,7 +1531,16 @@
       "historyTriggerScheduled": "Scheduled",
       "historyStartedAt": "Started at",
       "historyFinishedAt": "Finished at",
-      "historyMessage": "Message"
+      "historyMessage": "Message",
+      "rosterMoveTitle": "Roster move incremental sync",
+      "rosterMoveHint": "Syncs only moves whose learner data has not completed. The job runs on the server, so you may safely leave this page.",
+      "rosterJobStart": "Start incremental move sync",
+      "rosterJobRunning": "Syncing moves…",
+      "rosterJobStatus": "Job status",
+      "rosterJobStartedAt": "Started at",
+      "rosterJobProgress": "Sync progress",
+      "rosterJobProcessed": "Moves processed",
+      "rosterJobLinked": "Links created"
     }
   },
   "langSwitcher": {

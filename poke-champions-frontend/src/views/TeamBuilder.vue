@@ -55,6 +55,14 @@ function normalizeAlphaNumLower(raw) {
   return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '')
 }
 
+const MEGA_STONE_PREFIX_OVERRIDES = {
+  blastoisinite: 'blastoise',
+  dragoninite: 'dragonite',
+  heracronite: 'heracross',
+  sablenite: 'sableye',
+  scraftinite: 'scrafty',
+}
+
 function scoreStonePrefixToBase(prefix, base) {
   if (!prefix || !base) return -1
   if (prefix === base) return 10000 + base.length
@@ -81,6 +89,10 @@ function parseMegaStoneInfo(item) {
   for (const raw of candidates) {
     const compact = normalizeAlphaNumLower(raw)
     if (!compact) continue
+    const override = MEGA_STONE_PREFIX_OVERRIDES[compact]
+    if (override) {
+      return { prefix: override, variant: '' }
+    }
     const hit = compact.match(/^([a-z0-9]+?)ite([xy])?$/)
     if (!hit) continue
     return {
@@ -1358,10 +1370,10 @@ const editTab = ref('stats')
             </div>
           </div>
 
-              <ItemIcon :item="active.heldItem" :size="32" />
           <!-- TAB: 持有物 -->
           <div v-if="editTab === 'item'" class="tab-panel">
             <div class="item-current" v-if="active.heldItem">
+              <ItemIcon :item="active.heldItem" :size="32" />
               <div class="item-current-info">
                 <span class="item-current-name">{{ localizedName(active.heldItem) }}</span>
                 <span class="item-current-en">{{ active.heldItem.displayName }}</span>
@@ -1395,10 +1407,10 @@ const editTab = ref('stats')
                 <div
                   v-for="item in filteredItems"
                   :key="item.name"
-                  <ItemIcon :item="item" :size="20" />
                   class="picker-item item-picker-row"
                   @click="selectItem(item)"
                 >
+                  <ItemIcon :item="item" :size="20" />
                   <span class="picker-item-name">{{ localizedName(item) }}</span>
                   <span class="picker-item-cat item-cat-tag">{{ item.category }}</span>
                 </div>
@@ -1939,15 +1951,15 @@ const editTab = ref('stats')
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
   gap: 10px;
   font-size: 0.8rem;
   color: var(--text-secondary);
 }
 
 .vgc-mini-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;

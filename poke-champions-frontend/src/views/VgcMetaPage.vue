@@ -13,14 +13,15 @@ import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from 
 import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abilityCatalog'
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
-
 import ItemIcon from '../components/ItemIcon.vue'
+
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
 const { fetchSnapshot } = useVgcMetaCached()
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
+const FORMAT_OPTIONS = [...new Set(['M-A', 'M-B', VGC_FORMAT])]
 
 const loading = ref(true)
 const error = ref('')
@@ -408,10 +409,10 @@ function itemDisplay(itemLabel) {
   if (raw === 'NONE') return t('vgcMetaPage.itemNone')
   return localizedItemLabelFromMeta(raw, itemLookup.value) || slugToReadable(raw)
 }
+
 function itemForDisplay(itemLabel) {
   return itemFromMetaLabel(itemLabel, itemLookup.value) || itemLabel
 }
-
 
 function teammateDisplay(teammateSpeciesId) {
   void locale.value
@@ -587,7 +588,9 @@ onMounted(async () => {
       <div class="header-actions">
         <label class="format-field">
           <span>{{ t('vgcMetaPage.formatLabel') }}</span>
-          <input v-model.trim="format" class="format-input" type="text" />
+          <select v-model="format" class="format-select">
+            <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
+          </select>
         </label>
       </div>
     </div>
@@ -1092,13 +1095,17 @@ onMounted(async () => {
   color: var(--text-secondary);
 }
 
-.format-input {
-  width: 96px;
-  padding: 7px 10px;
+.format-select {
+  padding: 7px 28px 7px 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: var(--text-primary);
+  cursor: pointer;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
 }
 
 /* states */
@@ -1452,15 +1459,15 @@ onMounted(async () => {
 }
 
 .agg-table .col-num { width: 160px; }
-.agg-table .col-stat {
-  width: 90px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-}
 .item-name-cell {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.agg-table .col-stat {
+  width: 90px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .move-row {
