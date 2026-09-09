@@ -116,6 +116,14 @@ public final class PokemonNameMapper {
         zh.put("超級毒藻龍", "dragalge-mega");
         zh.put("超級列陣兵", "falinks-mega");
 
+        // M-C 新增 Mega
+        zh.put("超級阿勃梭魯Z", "absol-mega-z");
+        zh.put("超級暴飛龍", "salamence-mega");
+        zh.put("超級烈咬陸鯊Z", "garchomp-mega-z");
+        zh.put("超級路卡利歐Z", "lucario-mega-z");
+        zh.put("超級具甲武者", "golisopod-mega");
+        zh.put("超級戟脊龍", "baxcalibur-mega");
+
         // 基礎形態（用於一般可參賽名單）
         zh.put("妙蛙花", "venusaur");
         zh.put("噴火龍", "charizard");
@@ -257,6 +265,14 @@ public final class PokemonNameMapper {
         en.put("Mega Barbaracle", "barbaracle-mega");
         en.put("Mega Dragalge", "dragalge-mega");
         en.put("Mega Falinks", "falinks-mega");
+
+        // M-C 新增 Mega
+        en.put("Mega Absol Z", "absol-mega-z");
+        en.put("Mega Salamence", "salamence-mega");
+        en.put("Mega Garchomp Z", "garchomp-mega-z");
+        en.put("Mega Lucario Z", "lucario-mega-z");
+        en.put("Mega Golisopod", "golisopod-mega");
+        en.put("Mega Baxcalibur", "baxcalibur-mega");
 
         EN_TO_API = Collections.unmodifiableMap(en);
     }

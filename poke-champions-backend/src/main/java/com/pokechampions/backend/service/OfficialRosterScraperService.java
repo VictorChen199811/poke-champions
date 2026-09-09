@@ -125,7 +125,7 @@ public class OfficialRosterScraperService {
             }
 
             for (RawPokemonEntry entry : entriesEn) {
-                String apiSlug = PokeApiSlugResolver.resolve(entry.displayName());
+                String apiSlug = PokeApiSlugResolver.resolve(entry.displayName(), entry.formId());
                 if (apiSlug == null || apiSlug.isBlank()) {
                     log.warn("  ⚠ 無法解析 slug: {} ({})", entry.displayName(), entry.formId());
                     continue;
@@ -257,6 +257,7 @@ public class OfficialRosterScraperService {
                 String text = textNode.getWholeText().trim()
                         .replaceAll("\\u200B", "")
                         .replaceAll("\\u00A0", " ")
+                        .replaceFirst("^[•·]\\s*", "")
                         .replaceAll("\\s+", " ")
                         .trim();
                 if (!text.isEmpty()) {
