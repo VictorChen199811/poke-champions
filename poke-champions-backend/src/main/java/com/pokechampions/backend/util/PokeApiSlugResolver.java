@@ -75,6 +75,13 @@ public final class PokeApiSlugResolver {
             };
         }
 
+        if (trimmed.equalsIgnoreCase("Maushold") && formId != null) {
+            return switch (formId) {
+                case "0925-001" -> "maushold-family-of-three";
+                default -> "maushold-family-of-four";
+            };
+        }
+
         if (formId != null && formId.equals("0670-005")) {
             return "floette-eternal";
         }
