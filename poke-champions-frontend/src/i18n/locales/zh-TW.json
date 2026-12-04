@@ -66,7 +66,10 @@
     "selectPokemon": "選擇寶可夢",
     "searchPokemon": "搜尋寶可夢（中文、英文或日文）",
     "confirm": "確定",
-    "typeToConfirm": "請輸入「{text}」以確認"
+    "typeToConfirm": "請輸入「{text}」以確認",
+    "skipToContent": "跳到主要內容",
+    "prevPage": "上一頁",
+    "nextPage": "下一頁"
   },
   "rankedSource": {
     "providedBy": "排位資料提供："

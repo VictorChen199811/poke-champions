@@ -108,7 +108,7 @@ watch([page, format], fetchTournaments, { immediate: true })
   <div class="container tournaments-page">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">emoji_events</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">emoji_events</span>
         {{ t('tournaments.list.title') }}
       </h1>
       <div class="header-actions">
@@ -124,12 +124,12 @@ watch([page, format], fetchTournaments, { immediate: true })
     <p class="subtitle">{{ t('tournaments.list.subtitle') }}</p>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
     <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded">error</span>
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
       <span>{{ error }}</span>
     </div>
 
@@ -157,7 +157,7 @@ watch([page, format], fetchTournaments, { immediate: true })
         >
           <div class="card-top">
             <div class="card-title-block">
-              <span class="material-symbols-rounded trophy-icon">emoji_events</span>
+              <span class="material-symbols-rounded trophy-icon" aria-hidden="true">emoji_events</span>
               <h3 class="card-title">{{ row.name || '-' }}</h3>
             </div>
             <a
@@ -168,24 +168,24 @@ watch([page, format], fetchTournaments, { immediate: true })
               :title="t('tournaments.list.viewOnLimitless')"
               @click.stop
             >
-              <span class="material-symbols-rounded">open_in_new</span>
+              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             </a>
           </div>
 
           <div class="card-tags">
             <span class="tag format-tag">
-              <span class="material-symbols-rounded">sell</span>
+              <span class="material-symbols-rounded" aria-hidden="true">sell</span>
               {{ row.format || '-' }}
             </span>
             <span class="tag players-tag">
-              <span class="material-symbols-rounded">groups</span>
+              <span class="material-symbols-rounded" aria-hidden="true">groups</span>
               {{ row.players ?? '-' }}
             </span>
           </div>
 
           <div class="card-meta">
             <span class="meta-item">
-              <span class="material-symbols-rounded">calendar_month</span>
+              <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
               {{ formatDate(row.tournamentDate) }}
             </span>
           </div>
@@ -324,7 +324,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 .trophy-icon {
   font-size: 22px;
-  color: var(--accent);
+  color: var(--accent-text);
   flex-shrink: 0;
 }
 
@@ -353,7 +353,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 }
 
 .ext-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 
@@ -437,7 +437,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 .page-btn:hover:not(:disabled) {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent-glow);
 }
 

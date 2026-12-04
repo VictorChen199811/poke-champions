@@ -1458,7 +1458,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   <div class="container team-builder">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">groups</span>
+        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">groups</span>
         {{ t('teamBuilder.title') }}
       </h1>
       <div class="page-header-actions">
@@ -1534,7 +1534,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           </button>
         </template>
         <template v-else>
-          <span class="material-symbols-rounded slot-plus">add</span>
+          <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
           <span class="slot-label">{{ t('teamBuilder.position', { n: idx + 1 }) }}</span>
         </template>
       </div>
@@ -1594,7 +1594,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               </p>
             </div>
             <button class="btn-change-pokemon" @click="pokemonPickerOpen = true">
-              <span class="material-symbols-rounded">swap_horiz</span>
+              <span class="material-symbols-rounded" aria-hidden="true">swap_horiz</span>
               {{ t('common.change') }}
             </button>
           </div>
@@ -1693,7 +1693,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span class="nature-toggle-label">{{ t('teamBuilder.nature') }}</span>
                 <span class="nature-current-tag">{{ currentNatureLabelZh }}</span>
                 <span class="nature-effect-tag">{{ natureEffectSummary }}</span>
-                <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }">expand_more</span>
+                <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
               </button>
               <div v-show="natureExpanded" class="nature-body">
                 <NatureGridSelector v-model="active.nature" />
@@ -1722,10 +1722,10 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span class="stat-label-wrap">
                   <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
                   <span v-if="row.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                    <span class="material-symbols-rounded">trending_up</span>
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
                   </span>
                   <span v-else-if="row.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                    <span class="material-symbols-rounded">trending_down</span>
+                    <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
                   </span>
                 </span>
                 <span class="stat-base" :title="t('teamBuilder.statHead.base')">{{ row.base }}</span>
@@ -1783,12 +1783,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                       <template v-if="move.power">{{ t('teamBuilder.movePower', { power: move.power }) }}</template>
                     </span>
                   </div>
-                  <button class="move-slot-clear" @click.stop="clearMove(mi)">
-                    <span class="material-symbols-rounded">close</span>
+                  <button type="button" class="move-slot-clear" :aria-label="t('common.remove')" @click.stop="clearMove(mi)">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
                   </button>
                 </template>
                 <template v-else>
-                  <span class="material-symbols-rounded move-slot-empty-icon">add</span>
+                  <span class="material-symbols-rounded move-slot-empty-icon" aria-hidden="true">add</span>
                   <span class="move-slot-empty-text">{{ t('teamBuilder.moveSlot', { n: mi + 1 }) }}</span>
                 </template>
               </div>
@@ -1805,14 +1805,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span class="item-current-en">{{ active.heldItem.displayName }}</span>
                 <p class="item-current-effect">{{ localizedEffect(active.heldItem) }}</p>
               </div>
-              <button class="item-clear-btn" @click="clearItem">
-                <span class="material-symbols-rounded">delete</span>
+              <button type="button" class="item-clear-btn" :aria-label="t('common.remove')" @click="clearItem">
+                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
               </button>
             </div>
             <div v-else class="item-none">{{ t('teamBuilder.noItem') }}</div>
 
             <button class="btn-pick-item" @click="itemPickerOpen = true">
-              <span class="material-symbols-rounded">search</span>
+              <span class="material-symbols-rounded" aria-hidden="true">search</span>
               {{ active.heldItem ? t('teamBuilder.changeItem') : t('teamBuilder.selectItem') }}
             </button>
 
@@ -1823,7 +1823,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
         <template v-else>
           <div class="empty-editor">
             <button class="btn-add-pokemon" @click="pokemonPickerOpen = true">
-              <span class="material-symbols-rounded">add_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('teamBuilder.selectPokemon') }}
             </button>
           </div>
@@ -1839,12 +1839,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.attack)"
           @click="toggleSynergySection('attack')"
         >
-          <span class="material-symbols-rounded">swords</span>
+          <span class="material-symbols-rounded" aria-hidden="true">swords</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.attackCoverage') }}</span>
             <span class="synergy-summary-line">{{ attackCoverageSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.attack }">expand_more</span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.attack }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.attack">
           <template v-if="teamAttackCoverage.memberCount === 0">
@@ -1863,7 +1863,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
             </p>
             <div v-else class="synergy-ok" style="margin-top:8px">
-              <span class="material-symbols-rounded">check_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamBuilder.fullCoverage') }}
             </div>
           </template>
@@ -1878,12 +1878,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.defense)"
           @click="toggleSynergySection('defense')"
         >
-          <span class="material-symbols-rounded">shield</span>
+          <span class="material-symbols-rounded" aria-hidden="true">shield</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.defenseAnalysis') }}</span>
             <span class="synergy-summary-line">{{ defenseAnalysisSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.defense }">expand_more</span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.defense }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.defense">
           <template v-if="teamDefenseAnalysis.memberCount === 0">
@@ -1892,14 +1892,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <template v-else>
             <div v-if="teamDefenseAnalysis.warnings.length" class="synergy-warnings">
               <div v-for="w in teamDefenseAnalysis.warnings" :key="w.type" class="synergy-warn-item">
-                <span class="material-symbols-rounded warn-icon">warning</span>
+                <span class="material-symbols-rounded warn-icon" aria-hidden="true">warning</span>
                 <span>{{ t('teamBuilder.teamWeakness', { count: w.weakCount }) }}
                   <span :class="typeBadgeClasses(w.type)" class="warn-type-badge">{{ w.typeZh }}</span>
                 </span>
               </div>
             </div>
             <div v-else class="synergy-ok">
-              <span class="material-symbols-rounded">check_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamBuilder.noCommonWeakness') }}
             </div>
 
@@ -1934,12 +1934,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.meta)"
           @click="toggleSynergySection('meta')"
         >
-          <span class="material-symbols-rounded">insights</span>
+          <span class="material-symbols-rounded" aria-hidden="true">insights</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.metaMatchup.title') }}</span>
             <span class="synergy-summary-line">{{ metaMatchupSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.meta }">expand_more</span>
+          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.meta }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.meta">
           <template v-if="teamMembersWithPokemon.length === 0">
@@ -2446,7 +2446,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .btn-import:hover,
 .btn-import:focus-visible {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .btn-import .material-symbols-rounded { font-size: 18px; }
@@ -2504,7 +2504,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   font-size: 0.88rem;
 }
 
-.duplicate-warning .material-symbols-rounded { color: #f59e0b; font-size: 20px; }
+.duplicate-warning .material-symbols-rounded { color: var(--warning); font-size: 20px; }
 
 /* ═══ 選擇清單：已在隊伍中 ═══ */
 .picker-rule-hint {
@@ -2613,7 +2613,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   font-size: 0.8rem;
 }
 
-.import-row:not(.skipped) .import-row-note { color: #f59e0b; }
+.import-row:not(.skipped) .import-row-note { color: var(--warning); }
 
 .import-replace-note,
 .import-result-title {
@@ -2663,7 +2663,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .import-btn-primary {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
 }
 
@@ -2703,7 +2703,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   border: none;
   border-radius: 8px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   cursor: pointer;
 }
@@ -2741,7 +2741,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   align-items: center;
   gap: 6px;
   padding: 10px 20px;
-  background: var(--accent);
+  background: var(--accent-strong);
   border-radius: var(--radius-sm);
   color: #fff;
   font-size: 0.88rem;
@@ -3021,7 +3021,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .vgc-mini-rate {
   flex-shrink: 0;
   font-variant-numeric: tabular-nums;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -3078,7 +3078,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .ability-option.selected {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -3112,7 +3112,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .slot-status .material-symbols-rounded { font-size: 13px; }
-.slot-status.is-incomplete { color: #f59e0b; }
+.slot-status.is-incomplete { color: var(--warning); }
 .slot-status.is-complete { color: var(--success, #4ade80); }
 
 .editor-checklist {
@@ -3125,7 +3125,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .editor-checklist .material-symbols-rounded { font-size: 16px; }
-.editor-checklist.is-incomplete { color: #f59e0b; }
+.editor-checklist.is-incomplete { color: var(--warning); }
 .editor-checklist.is-complete { color: var(--success, #4ade80); }
 
 /* ═══ 隊伍摘要列 ═══ */
@@ -3164,7 +3164,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 button.summary-chip:hover,
 button.summary-chip:focus-visible { border-color: var(--accent); }
 .summary-chip-static { cursor: default; }
-.summary-chip.is-warn .material-symbols-rounded { color: #f59e0b; }
+.summary-chip.is-warn .material-symbols-rounded { color: var(--warning); }
 
 .summary-details {
   display: inline-flex;
@@ -3175,7 +3175,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 4px 8px;
   border: none;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.82rem;
   font-weight: 600;
   cursor: pointer;
@@ -3226,7 +3226,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .edit-tab:hover { color: var(--text-secondary); background: var(--bg-glass); }
-.edit-tab.active { color: var(--accent); background: var(--accent-soft); }
+.edit-tab.active { color: var(--accent-text); background: var(--accent-soft); }
 .edit-tab .material-symbols-rounded { font-size: 18px; }
 
 .edit-tab:focus-visible {
@@ -3263,7 +3263,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 2px 10px;
   border-radius: 20px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.78rem;
   font-weight: 600;
 }
@@ -3319,7 +3319,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   .stat-head-points { display: none; }
 }
 
-.ev-remaining strong { color: var(--accent); }
+.ev-remaining strong { color: var(--accent-text); }
 .ev-remaining strong.zero { color: var(--text-muted); }
 
 .stat-rows { display: flex; flex-direction: column; gap: 8px; }
@@ -3352,9 +3352,9 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   font-variation-settings: 'FILL' 1;
 }
 
-.nature-trend-up { color: #4ade80; }
+.nature-trend-up { color: var(--success); }
 
-.nature-trend-down { color: #f87171; }
+.nature-trend-down { color: var(--danger); }
 .stat-base { font-size: 0.72rem; color: var(--text-muted); text-align: right; }
 
 .stat-bar-track {
@@ -3417,7 +3417,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   text-align: center;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ═══ 招式插槽 ═══ */
@@ -3664,7 +3664,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 1px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.7rem;
   font-weight: 700;
   white-space: nowrap;
@@ -3773,14 +3773,14 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   background: var(--accent-soft);
   border: 2px dashed var(--accent);
   border-radius: var(--radius);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 1rem;
   font-weight: 600;
   transition: all 0.2s;
 }
 
 .btn-add-pokemon:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   border-style: solid;
 }
@@ -3806,7 +3806,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   margin-bottom: 16px;
 }
 
-.synergy-title .material-symbols-rounded { font-size: 22px; color: var(--accent); }
+.synergy-title .material-symbols-rounded { font-size: 22px; color: var(--accent-text); }
 
 .synergy-title-text {
   display: flex;
@@ -4028,7 +4028,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .meta-rate {
   font-size: 0.72rem;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 
@@ -4060,7 +4060,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .meta-more-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* ═══ 響應式 ═══ */

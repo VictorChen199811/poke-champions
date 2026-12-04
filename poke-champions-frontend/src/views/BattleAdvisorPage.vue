@@ -406,7 +406,7 @@ onMounted(async () => {
         <h1>{{ t('battleAdvisor.title') }}</h1>
         <p>{{ t('battleAdvisor.subtitle') }}</p>
         <p class="disclaimer">
-          <span class="material-symbols-rounded">info</span>
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
           {{ t('battleAdvisor.disclaimer') }}
         </p>
       </div>
@@ -421,7 +421,7 @@ onMounted(async () => {
     </section>
 
     <div v-if="loading" class="state-card">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       {{ t('common.loading') }}
     </div>
 
@@ -439,7 +439,7 @@ onMounted(async () => {
               </option>
             </select>
             <button :disabled="importLoading" @click="importSelectedTeam">
-              <span v-if="importLoading" class="material-symbols-rounded spin">progress_activity</span>
+              <span v-if="importLoading" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
               {{ t('battleAdvisor.importTeam') }}
             </button>
           </div>
@@ -474,7 +474,7 @@ onMounted(async () => {
           <span class="count-pill">{{ opponentCount }}/6</span>
         </div>
         <p v-if="metaLoading" class="hint">
-          <span class="material-symbols-rounded spin">progress_activity</span>
+          <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
           {{ t('battleAdvisor.loadingMeta') }}
         </p>
         <p v-if="metaError" class="error-text">{{ metaError }}</p>
@@ -631,7 +631,7 @@ onMounted(async () => {
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   font-size: 0.8rem;
   margin: 0 0 8px;
@@ -665,7 +665,7 @@ onMounted(async () => {
 
 .disclaimer .material-symbols-rounded {
   font-size: 18px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .format-switch {
@@ -687,7 +687,7 @@ onMounted(async () => {
 
 .format-switch button.active,
 .import-controls button {
-  background: var(--accent);
+  background: var(--accent-strong);
   color: white;
   border-color: var(--accent);
 }
@@ -795,7 +795,7 @@ onMounted(async () => {
 }
 
 .count-pill {
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-radius: 999px;
   padding: 6px 12px;
@@ -816,7 +816,7 @@ onMounted(async () => {
 }
 
 .error-text {
-  color: #ff6b6b;
+  color: var(--danger);
 }
 
 .hint {

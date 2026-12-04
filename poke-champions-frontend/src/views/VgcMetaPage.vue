@@ -606,7 +606,7 @@ onMounted(async () => {
   <div class="container meta-page">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">insights</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">insights</span>
         {{ t('vgcMetaPage.title') }}
       </h1>
       <div class="header-actions">
@@ -629,17 +629,17 @@ onMounted(async () => {
     <p class="subtitle">{{ t('vgcMetaPage.subtitle') }}</p>
 
     <div v-if="loading" class="state-msg">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
     <div v-else-if="error" class="state-msg error">
-      <span class="material-symbols-rounded">error</span>
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
       <span>{{ error }}</span>
     </div>
 
     <div v-else-if="snapshot?.message || !speciesBring.length" class="state-msg">
-      <span class="material-symbols-rounded">info</span>
+      <span class="material-symbols-rounded" aria-hidden="true">info</span>
       <span>{{ t('vgcMetaPage.noData') }}</span>
     </div>
 
@@ -661,7 +661,7 @@ onMounted(async () => {
         </span>
         </span>
         <span v-if="snapshot.lowSampleWarning" class="summary-warn">
-          <span class="material-symbols-rounded">warning</span>
+          <span class="material-symbols-rounded" aria-hidden="true">warning</span>
           {{ t('vgcMetaPage.lowSample') }}
         </span>
       </div>
@@ -676,7 +676,7 @@ onMounted(async () => {
           :class="{ active: activeTab === tab.id }"
           @click="activeTab = tab.id"
         >
-          <span class="material-symbols-rounded">{{ tab.icon }}</span>
+          <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
           <span>{{ tab.label }}</span>
         </button>
       </div>
@@ -684,7 +684,7 @@ onMounted(async () => {
       <!-- Tab: Usage -->
       <section v-show="activeTab === 'usage'" class="tab-content">
         <div class="search-bar">
-          <span class="material-symbols-rounded search-icon">search</span>
+          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
             v-model="searchQuery"
             type="text"
@@ -708,7 +708,7 @@ onMounted(async () => {
         </div>
 
         <p class="click-hint">
-          <span class="material-symbols-rounded">touch_app</span>
+          <span class="material-symbols-rounded" aria-hidden="true">touch_app</span>
           {{ t('vgcMetaPage.clickHint') }}
         </p>
 
@@ -761,7 +761,7 @@ onMounted(async () => {
       <!-- Tab: Moves -->
       <section v-show="activeTab === 'moves'" class="tab-content">
         <div class="search-bar">
-          <span class="material-symbols-rounded search-icon">search</span>
+          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
             v-model="moveSearchQuery"
             type="text"
@@ -855,11 +855,11 @@ onMounted(async () => {
                       <p class="move-detail-desc">{{ moveDescription(row.moveName) || t('movesPage.noData') }}</p>
                       <div class="move-learners-block">
                         <h4 class="move-learners-title">
-                          <span class="material-symbols-rounded">groups</span>
+                          <span class="material-symbols-rounded" aria-hidden="true">groups</span>
                           {{ t('movesPage.learners') }}
                         </h4>
                         <div v-if="learnersLoading" class="state-msg compact">
-                          <span class="material-symbols-rounded spin">progress_activity</span>
+                          <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
                         </div>
                         <div v-else-if="moveLearners.length" class="learners-grid">
                           <router-link
@@ -956,7 +956,7 @@ onMounted(async () => {
                   :to="localePath('/pokemon/' + speciesPokemon(selectedSpeciesId).apiName)"
                   class="detail-link"
                 >
-                  <span class="material-symbols-rounded">open_in_new</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
                   {{ t('vgcMetaPage.pokemonDetailLink') }}
                 </router-link>
               </div>
@@ -966,7 +966,7 @@ onMounted(async () => {
             </div>
 
             <div v-if="detailLoading" class="state-msg compact">
-              <span class="material-symbols-rounded spin">progress_activity</span>
+              <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
             </div>
             <div v-else-if="detailError" class="state-msg compact error">
               <span>{{ detailError }}</span>
@@ -981,10 +981,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('abilities')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded">auto_awesome</span>
+                      <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
                       {{ t('vgcMetaPage.abilitiesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron">
+                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.abilities ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1019,10 +1019,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('moves')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded">bolt</span>
+                      <span class="material-symbols-rounded" aria-hidden="true">bolt</span>
                       {{ t('vgcMetaPage.movesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron">
+                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.moves ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1057,10 +1057,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('items')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded">backpack</span>
+                      <span class="material-symbols-rounded" aria-hidden="true">backpack</span>
                       {{ t('vgcMetaPage.itemsTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron">
+                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.items ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1098,10 +1098,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('teammates')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded">groups</span>
+                      <span class="material-symbols-rounded" aria-hidden="true">groups</span>
                       {{ t('vgcMetaPage.teammatesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron">
+                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.teammates ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1197,7 +1197,7 @@ onMounted(async () => {
 }
 
 .state-msg.compact { padding: 32px 0; }
-.state-msg.error { color: #ff6b6b; }
+.state-msg.error { color: var(--danger); }
 
 .spin { animation: spin 1s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -1263,7 +1263,7 @@ onMounted(async () => {
 }
 
 .sub-tab.active {
-  color: var(--accent);
+  color: var(--accent-text);
   border-bottom-color: var(--accent);
 }
 
@@ -1392,7 +1392,7 @@ onMounted(async () => {
   flex-shrink: 0;
   font-size: 0.84rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   min-width: 72px;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1403,13 +1403,13 @@ onMounted(async () => {
   font-weight: 600;
   color: var(--text-muted);
 }
-.rank-delta.up { color: #3dd68c; }
-.rank-delta.down { color: #ff6b7a; }
+.rank-delta.up { color: var(--success); }
+.rank-delta.down { color: var(--danger); }
 .rank-new {
   margin-left: 6px;
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .detail-rank-line {
   margin: 4px 0 0;
@@ -1516,7 +1516,7 @@ onMounted(async () => {
 
 .sort-arrow.active {
   opacity: 1;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* aggregated tables (moves / items tabs) */
@@ -1618,7 +1618,7 @@ onMounted(async () => {
 
 .learner-chip:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .move-learners-empty {
@@ -1641,7 +1641,7 @@ onMounted(async () => {
 
 .learners-more-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .category-badge {
@@ -1748,7 +1748,7 @@ onMounted(async () => {
   align-items: center;
   gap: 3px;
   font-size: 0.74rem;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
 }
 
@@ -1771,7 +1771,7 @@ onMounted(async () => {
 }
 
 .detail-close:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent-glow);
 }
 
@@ -1812,7 +1812,7 @@ onMounted(async () => {
 
 .detail-section-title .material-symbols-rounded {
   font-size: 18px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .detail-section-chevron {
@@ -1889,7 +1889,7 @@ onMounted(async () => {
 .teammate-rate {
   font-size: 0.7rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* responsive */

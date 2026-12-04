@@ -108,7 +108,7 @@ onMounted(fetchTeams)
 <template>
   <div class="admin-teams">
     <h1 class="page-title">
-      <span class="material-symbols-rounded">list_alt</span>
+      <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
       隊伍管理
       <span class="title-count">{{ totalElements }} 筆</span>
     </h1>
@@ -116,7 +116,7 @@ onMounted(fetchTeams)
     <!-- Toolbar -->
     <div class="toolbar">
       <div class="search-box">
-        <span class="material-symbols-rounded">search</span>
+        <span class="material-symbols-rounded" aria-hidden="true">search</span>
         <input
           v-model="search"
           @input="onSearchInput"
@@ -136,7 +136,7 @@ onMounted(fetchTeams)
           :class="['filter-tab', { active: filter === f.key }]"
           @click="setFilter(f.key)"
         >
-          <span class="material-symbols-rounded">{{ f.icon }}</span>
+          <span class="material-symbols-rounded" aria-hidden="true">{{ f.icon }}</span>
           {{ f.label }}
         </button>
       </div>
@@ -157,7 +157,7 @@ onMounted(fetchTeams)
 
     <!-- Loading -->
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <!-- Table -->
@@ -196,10 +196,10 @@ onMounted(fetchTeams)
                 @click="toggleExpired(t)"
                 :title="t.expired ? '恢復' : '標記失效'"
               >
-                <span class="material-symbols-rounded">{{ t.expired ? 'undo' : 'block' }}</span>
+                <span class="material-symbols-rounded" aria-hidden="true">{{ t.expired ? 'undo' : 'block' }}</span>
               </button>
               <button class="action-btn btn-del" @click="confirmDelete(t)" title="刪除">
-                <span class="material-symbols-rounded">delete</span>
+                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
               </button>
             </td>
           </tr>
@@ -209,18 +209,18 @@ onMounted(fetchTeams)
 
     <!-- Empty -->
     <div v-else class="empty-state">
-      <span class="material-symbols-rounded">inbox</span>
+      <span class="material-symbols-rounded" aria-hidden="true">inbox</span>
       <p>沒有找到符合條件的隊伍</p>
     </div>
 
     <!-- Pagination -->
     <div v-if="totalPages > 1" class="pagination">
-      <button :disabled="page <= 0" @click="goPage(page - 1)" class="page-btn">
-        <span class="material-symbols-rounded">chevron_left</span>
+      <button :disabled="page <= 0" aria-label="上一頁" @click="goPage(page - 1)" class="page-btn">
+        <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
       </button>
       <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
-      <button :disabled="page >= totalPages - 1" @click="goPage(page + 1)" class="page-btn">
-        <span class="material-symbols-rounded">chevron_right</span>
+      <button aria-label="下一頁" :disabled="page >= totalPages - 1" @click="goPage(page + 1)" class="page-btn">
+        <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
       </button>
     </div>
 
@@ -236,7 +236,7 @@ onMounted(fetchTeams)
             <div class="modal-actions">
               <button class="btn-cancel" @click="deleteTarget = null">取消</button>
               <button class="btn-danger" :disabled="deleting" @click="doDelete">
-                <span v-if="deleting" class="material-symbols-rounded spin">progress_activity</span>
+                <span v-if="deleting" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
                 確定刪除
               </button>
             </div>
@@ -370,7 +370,7 @@ onMounted(fetchTeams)
   padding: 2px 8px;
   border-radius: 99px;
   background: rgba(245, 158, 11, 0.15);
-  color: #f59e0b;
+  color: var(--warning);
   font-weight: 600;
   font-size: 0.78rem;
 }
@@ -384,8 +384,8 @@ onMounted(fetchTeams)
   white-space: nowrap;
 }
 .status-ok { background: rgba(16,185,129,0.12); color: #10b981; }
-.status-reported { background: rgba(245,158,11,0.12); color: #f59e0b; }
-.status-expired { background: rgba(239,68,68,0.12); color: #ef4444; }
+.status-reported { background: rgba(245,158,11,0.12); color: var(--warning); }
+.status-expired { background: rgba(239,68,68,0.12); color: var(--danger); }
 
 /* Actions */
 .col-actions {
@@ -408,11 +408,11 @@ onMounted(fetchTeams)
 }
 .action-btn .material-symbols-rounded { font-size: 18px; }
 
-.btn-expire { color: #f59e0b; }
+.btn-expire { color: var(--warning); }
 .btn-expire:hover { background: rgba(245,158,11,0.15); border-color: #f59e0b; }
 .btn-restore { color: #10b981; }
 .btn-restore:hover { background: rgba(16,185,129,0.15); border-color: #10b981; }
-.btn-del { color: #ef4444; }
+.btn-del { color: var(--danger); }
 .btn-del:hover { background: rgba(239,68,68,0.15); border-color: #ef4444; }
 
 /* Empty / Loading */
@@ -472,7 +472,7 @@ onMounted(fetchTeams)
   max-width: 420px;
   width: 90%;
 }
-.delete-title { color: #ef4444; font-size: 1.1rem; margin: 0 0 8px; }
+.delete-title { color: var(--danger); font-size: 1.1rem; margin: 0 0 8px; }
 .delete-msg { color: var(--text-muted, #94a3b8); font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 

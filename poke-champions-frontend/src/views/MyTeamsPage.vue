@@ -109,7 +109,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
         </div>
       </div>
       <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded">add</span>
+        <span class="material-symbols-rounded" aria-hidden="true">add</span>
         {{ t('myTeams.createNew') }}
       </button>
     </div>
@@ -135,19 +135,19 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
     </div>
 
     <div v-else-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded">error</span>
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
       <p>{{ error }}</p>
     </div>
 
     <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded">inventory_2</span>
+      <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
       <p>{{ t('myTeams.empty') }}</p>
       <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded">add</span>
+        <span class="material-symbols-rounded" aria-hidden="true">add</span>
         {{ t('myTeams.createFirst') }}
       </button>
     </div>
@@ -166,7 +166,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
               {{ team.battleFormat === 'doubles' ? t('myTeams.doubles') : t('myTeams.singles') }}
             </span>
             <span v-if="!team.isPublic" class="badge badge-private">
-              <span class="material-symbols-rounded" style="font-size: 14px">lock</span>
+              <span class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">lock</span>
             </span>
           </div>
         </div>
@@ -183,11 +183,11 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 
         <div class="card-meta">
           <span class="meta-item">
-            <span class="material-symbols-rounded">visibility</span>
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
             {{ team.viewCount }}
           </span>
           <span class="meta-item">
-            <span class="material-symbols-rounded">calendar_today</span>
+            <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
             {{ formatDate(team.createdAt) }}
           </span>
         </div>
@@ -273,7 +273,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   align-items: center;
   gap: 6px;
   padding: 10px 20px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -338,7 +338,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 }
 .badge-singles { background: rgba(59,130,246,0.12); color: #3b82f6; }
 .badge-doubles { background: rgba(168,85,247,0.12); color: #a855f7; }
-.badge-private { background: rgba(245,158,11,0.12); color: #f59e0b; }
+.badge-private { background: rgba(245,158,11,0.12); color: var(--warning); }
 
 .card-preview {
   display: flex;
@@ -389,9 +389,9 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   transition: all 0.2s;
 }
 .action-btn .material-symbols-rounded { font-size: 18px; }
-.btn-view { color: var(--accent); }
+.btn-view { color: var(--accent-text); }
 .btn-view:hover { background: var(--accent-soft); border-color: var(--accent); }
-.btn-delete { color: #ef4444; }
+.btn-delete { color: var(--danger); }
 .btn-delete:hover { background: rgba(239,68,68,0.12); border-color: #ef4444; }
 
 .loading-state, .empty-state, .error-state {
@@ -426,7 +426,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   max-width: 420px;
   width: 90%;
 }
-.delete-title { color: #ef4444; font-size: 1.1rem; margin: 0 0 8px; }
+.delete-title { color: var(--danger); font-size: 1.1rem; margin: 0 0 8px; }
 .delete-msg { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 

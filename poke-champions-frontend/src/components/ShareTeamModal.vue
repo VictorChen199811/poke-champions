@@ -158,7 +158,7 @@ function resetAndClose() {
               <p class="success-code-line">{{ t('teamShare.shareModal.shareCodeLabel') }}<code>{{ successCode }}</code></p>
               <div class="success-actions">
                 <button type="button" class="btn-go-team" @click="goToTeam">
-                  <span class="material-symbols-rounded">open_in_new</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
                   {{ t('teamShare.shareModal.viewTeam') }}
                 </button>
                 <button type="button" class="btn-done" @click="resetAndClose">
@@ -172,15 +172,15 @@ function resetAndClose() {
           <template v-else>
 
             <div v-if="!hasTeam" class="no-team-warn">
-              <span class="material-symbols-rounded">warning</span>
+              <span class="material-symbols-rounded" aria-hidden="true">warning</span>
               {{ t('teamShare.shareModal.noTeamWarning') }}
             </div>
 
             <div v-else-if="!isLoggedIn" class="login-prompt">
-              <span class="material-symbols-rounded">account_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
               <p>{{ t('teamShare.shareModal.loginRequired') }}</p>
               <button type="button" class="btn-login" @click="handleLogin">
-                <span class="material-symbols-rounded">login</span>
+                <span class="material-symbols-rounded" aria-hidden="true">login</span>
                 {{ t('auth.loginWithGoogle') }}
               </button>
             </div>
@@ -239,7 +239,7 @@ function resetAndClose() {
               <div class="modal-actions">
                 <button type="button" class="btn-cancel" @click="resetAndClose">{{ t('common.close') }}</button>
                 <button type="submit" class="btn-submit" :disabled="!canSubmit">
-                  <span v-if="submitting" class="material-symbols-rounded spin">progress_activity</span>
+                  <span v-if="submitting" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
                   {{ submitting ? t('common.loading') : t('teamShare.shareModal.submit') }}
                 </button>
               </div>
@@ -253,16 +253,16 @@ function resetAndClose() {
 .modal-box { padding: 20px 24px 24px; }
 .modal-header { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
 .modal-header h3 { flex: 1; font-size: 1.1rem; font-weight: 700; }
-.modal-icon { font-size: 22px; color: var(--accent); }
+.modal-icon { font-size: 22px; color: var(--accent-text); }
 .modal-close { background: none; border: none; color: var(--text-muted); cursor: pointer; padding: 4px; border-radius: 6px; transition: background 0.15s; }
 .modal-close:hover { background: var(--bg-glass); color: var(--text-primary); }
 
-.no-team-warn { display: flex; align-items: center; gap: 8px; padding: 16px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius-sm); color: #fbbf24; font-size: 0.88rem; }
+.no-team-warn { display: flex; align-items: center; gap: 8px; padding: 16px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius-sm); color: var(--warning); font-size: 0.88rem; }
 
 .login-prompt { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0; text-align: center; }
 .login-prompt .material-symbols-rounded { font-size: 48px; color: var(--text-muted); }
 .login-prompt p { color: var(--text-secondary); font-size: 0.9rem; }
-.btn-login { display: flex; align-items: center; gap: 8px; padding: 10px 24px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-login { display: flex; align-items: center; gap: 8px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 
 .share-form { display: flex; flex-direction: column; gap: 14px; }
 .form-label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
@@ -277,16 +277,16 @@ function resetAndClose() {
 .form-check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; }
 .form-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 
-.form-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: #f87171; font-size: 0.85rem; }
+.form-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: 0.85rem; }
 
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 .btn-cancel { padding: 10px 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
 .btn-cancel:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.btn-submit { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity 0.2s; }
+.btn-submit { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity 0.2s; }
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .success-content { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; text-align: center; }
-.success-icon { font-size: 48px; color: #4ade80; }
+.success-icon { font-size: 48px; color: var(--success); }
 .success-content h3 { font-size: 1.15rem; font-weight: 700; }
 .success-hint { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
 .share-link-row { display: flex; gap: 8px; width: 100%; }
@@ -303,7 +303,7 @@ function resetAndClose() {
 .share-preview-note { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
 .public-help { margin: -6px 0 0 26px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
 .success-actions { display: flex; gap: 10px; margin-top: 8px; }
-.btn-go-team { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-go-team { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-done { padding: 10px 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 
 .spin { animation: spin 1s linear infinite; font-size: 18px; }

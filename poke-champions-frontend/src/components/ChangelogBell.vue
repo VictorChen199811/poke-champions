@@ -113,7 +113,7 @@ watch(latestVersionId, () => {
       aria-haspopup="true"
       @click.stop="togglePanel"
     >
-      <span class="material-symbols-rounded bell-icon">notifications</span>
+      <span class="material-symbols-rounded bell-icon" aria-hidden="true">notifications</span>
       <span v-if="hasUnread" class="bell-dot" aria-hidden="true" />
     </button>
 
@@ -127,7 +127,7 @@ watch(latestVersionId, () => {
         <div class="panel-header">
           <h2 class="panel-title">{{ t('changelog.title') }}</h2>
           <button type="button" class="panel-close" :aria-label="t('common.close')" @click="closePanel">
-            <span class="material-symbols-rounded">close</span>
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </div>
         <!-- <p class="panel-sub">{{ t('changelog.panelHint') }}</p> -->
@@ -147,7 +147,7 @@ watch(latestVersionId, () => {
               }"
               aria-hidden="true"
             >
-              <span class="material-symbols-rounded">{{ avatarIcon(ver.avatarKind) }}</span>
+              <span class="material-symbols-rounded" aria-hidden="true">{{ avatarIcon(ver.avatarKind) }}</span>
             </div>
             <div class="notif-body">
               <div class="notif-top">
@@ -200,7 +200,7 @@ watch(latestVersionId, () => {
 }
 
 .bell-btn.active {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .bell-icon {
@@ -364,7 +364,7 @@ watch(latestVersionId, () => {
   padding: 2px 6px;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .notif-headline {
@@ -421,7 +421,7 @@ watch(latestVersionId, () => {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-strong);
   opacity: 0.7;
 }
 

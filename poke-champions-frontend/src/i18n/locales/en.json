@@ -66,7 +66,10 @@
     "selectPokemon": "Choose a Pokémon",
     "searchPokemon": "Search Pokémon (any language)",
     "confirm": "Confirm",
-    "typeToConfirm": "Type “{text}” to confirm"
+    "typeToConfirm": "Type “{text}” to confirm",
+    "skipToContent": "Skip to main content",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"

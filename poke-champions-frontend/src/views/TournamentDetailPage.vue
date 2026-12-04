@@ -217,7 +217,7 @@ onMounted(async () => {
     </div>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
@@ -237,21 +237,21 @@ onMounted(async () => {
             rel="noopener noreferrer"
             class="limitless-link"
           >
-            <span class="material-symbols-rounded">open_in_new</span>
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             {{ t('tournaments.detail.viewOnLimitless') }}
           </a>
         </div>
         <div class="header-meta">
           <span class="meta-chip">
-            <span class="material-symbols-rounded">calendar_month</span>
+            <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
             {{ formatDate(tournament.tournamentDate) }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded">groups</span>
+            <span class="material-symbols-rounded" aria-hidden="true">groups</span>
             {{ tournament.players ?? '-' }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded">sell</span>
+            <span class="material-symbols-rounded" aria-hidden="true">sell</span>
             {{ tournament.format || '-' }}
           </span>
         </div>
@@ -261,7 +261,7 @@ onMounted(async () => {
         <h2 class="section-title">{{ t('tournaments.detail.standingsTitle') }}</h2>
 
         <div v-if="!hasRows" class="empty-state">
-          <span class="material-symbols-rounded empty-icon">table_rows_narrow</span>
+          <span class="material-symbols-rounded empty-icon" aria-hidden="true">table_rows_narrow</span>
           <p>{{ t('tournaments.detail.emptyStandings') }}</p>
         </div>
 
@@ -312,7 +312,7 @@ onMounted(async () => {
                           <div class="mon-name-block">
                             <span class="mon-name">{{ displayMonName(mon) }}</span>
                             <span v-if="mon.tera" class="tera-badge">
-                              <span class="material-symbols-rounded tera-icon">diamond</span>
+                              <span class="material-symbols-rounded tera-icon" aria-hidden="true">diamond</span>
                               {{ mon.tera }}
                             </span>
                           </div>
@@ -384,7 +384,7 @@ onMounted(async () => {
   transition: color 0.2s;
 }
 
-.back-link:hover { color: var(--accent); }
+.back-link:hover { color: var(--accent-text); }
 .back-link .material-symbols-rounded { font-size: 18px; }
 
 .format-field {
@@ -434,7 +434,7 @@ onMounted(async () => {
   padding: 6px 14px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -599,7 +599,7 @@ onMounted(async () => {
   gap: 2px;
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   padding: 1px 7px;
   border-radius: var(--radius-xs);

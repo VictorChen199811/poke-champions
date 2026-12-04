@@ -13,7 +13,7 @@ const lastUpdated = '2026 年 4 月 12 日'
   <div class="privacy-page container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="material-symbols-rounded">shield</span>
+        <span class="material-symbols-rounded" aria-hidden="true">shield</span>
       </div>
       <h1>{{ t('privacy.title') }}</h1>
       <p class="hero-subtitle">{{ t('privacy.lastUpdated', { date: lastUpdated }) }}</p>
@@ -21,12 +21,12 @@ const lastUpdated = '2026 年 4 月 12 日'
 
     <section class="policy-card">
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">info</span>{{ t('privacy.overview') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">info</span>{{ t('privacy.overview') }}</h2>
         <p>{{ t('privacy.overviewText', { siteName, siteUrl }) }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">storage</span>{{ t('privacy.dataCollection') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">storage</span>{{ t('privacy.dataCollection') }}</h2>
         <p>{{ t('privacy.dataCollectionText1') }}</p>
         <p>{{ t('privacy.dataCollectionText2') }}</p>
         <ul>
@@ -38,34 +38,34 @@ const lastUpdated = '2026 年 4 月 12 日'
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">cookie</span>{{ t('privacy.cookies') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">cookie</span>{{ t('privacy.cookies') }}</h2>
         <p>{{ t('privacy.cookiesText1') }}</p>
         <p>{{ t('privacy.cookiesText2') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">ads_click</span>{{ t('privacy.ads') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">ads_click</span>{{ t('privacy.ads') }}</h2>
         <p>{{ t('privacy.adsText1') }}</p>
         <p v-html="t('privacy.adsText2')"></p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">link</span>{{ t('privacy.externalLinks') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">link</span>{{ t('privacy.externalLinks') }}</h2>
         <p>{{ t('privacy.externalLinksText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">child_care</span>{{ t('privacy.children') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ t('privacy.children') }}</h2>
         <p>{{ t('privacy.childrenText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">edit_note</span>{{ t('privacy.changes') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">edit_note</span>{{ t('privacy.changes') }}</h2>
         <p>{{ t('privacy.changesText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded">mail</span>{{ t('privacy.contact') }}</h2>
+        <h2><span class="material-symbols-rounded" aria-hidden="true">mail</span>{{ t('privacy.contact') }}</h2>
         <p>{{ t('privacy.contactText', { email: contactEmail }) }} <a :href="'mailto:' + contactEmail">{{ contactEmail }}</a></p>
       </article>
     </section>
@@ -100,7 +100,7 @@ const lastUpdated = '2026 年 4 月 12 日'
 
 .hero-badge .material-symbols-rounded {
   font-size: 32px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .hero-section h1 {
@@ -135,7 +135,7 @@ const lastUpdated = '2026 年 4 月 12 日'
 
 .policy-section h2 .material-symbols-rounded {
   font-size: 22px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .policy-section p {
@@ -157,7 +157,7 @@ const lastUpdated = '2026 年 4 月 12 日'
 }
 
 .policy-section a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }

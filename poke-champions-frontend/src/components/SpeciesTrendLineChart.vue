@@ -349,7 +349,7 @@ const tooltipBox = computed(() => {
 }
 
 .legend-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   font-weight: 600;
 }

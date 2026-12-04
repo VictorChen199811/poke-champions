@@ -392,13 +392,13 @@ onUnmounted(stopOfficialPolling)
 <template>
   <div class="admin-schedule">
     <h1 class="page-title">
-      <span class="material-symbols-rounded">schedule</span>
+      <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
       {{ t('admin.schedule.title') }}
     </h1>
     <p class="page-sub">{{ t('admin.schedule.subtitle') }}</p>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <template v-else>
@@ -443,7 +443,7 @@ onUnmounted(stopOfficialPolling)
             :disabled="opggRunning"
             @click="runOpggNow"
           >
-            <span v-if="opggRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            <span v-if="opggRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
           </button>
         </div>
@@ -470,7 +470,7 @@ onUnmounted(stopOfficialPolling)
         </p>
         <div class="actions">
           <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
-            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
           </button>
         </div>
@@ -479,12 +479,12 @@ onUnmounted(stopOfficialPolling)
       <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->
       <div class="card card-result-wrap">
         <h2 class="card-title result-heading">
-          <span class="material-symbols-rounded section-icon">fact_check</span>
+          <span class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
           {{ t('admin.schedule.resultTitle') }}
         </h2>
 
         <div v-if="running" class="result-state running">
-          <span class="material-symbols-rounded spin sm">progress_activity</span>
+          <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           <span>{{ t('admin.schedule.resultRunningHint') }}</span>
         </div>
 
@@ -498,7 +498,7 @@ onUnmounted(stopOfficialPolling)
 
         <template v-else-if="showSuccessDetail">
           <p class="result-success">
-            <span class="material-symbols-rounded ok-inline">check_circle</span>
+            <span class="material-symbols-rounded ok-inline" aria-hidden="true">check_circle</span>
             {{ t('admin.schedule.resultSuccess') }}
           </p>
 
@@ -580,7 +580,7 @@ onUnmounted(stopOfficialPolling)
           :disabled="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'"
           @click="startMissingMoveSync"
         >
-          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm">progress_activity</span>
+          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'
             ? t('admin.schedule.rosterJobRunning')
             : t('admin.schedule.rosterJobStart') }}
@@ -636,7 +636,7 @@ onUnmounted(stopOfficialPolling)
 
         <template v-if="officialJob">
           <p v-if="officialBusy" class="hint">
-            <span class="material-symbols-rounded spin sm">progress_activity</span>
+            <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ t('admin.schedule.officialRunning') }}
           </p>
           <dl class="kv roster-job">
@@ -673,7 +673,7 @@ onUnmounted(stopOfficialPolling)
           :disabled="running"
           @click="runNow"
         >
-          <span v-if="running" class="material-symbols-rounded spin sm">progress_activity</span>
+          <span v-if="running" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
         </button>
       </div>
@@ -869,11 +869,11 @@ onUnmounted(stopOfficialPolling)
   background: rgba(16, 185, 129, 0.12);
 }
 .history-status.failed {
-  color: #f87171;
+  color: var(--danger);
   background: rgba(239, 68, 68, 0.12);
 }
 .history-status.skipped {
-  color: #fbbf24;
+  color: var(--warning);
   background: rgba(245, 158, 11, 0.12);
 }
 

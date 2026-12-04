@@ -211,7 +211,7 @@ onMounted(async () => {
   <div class="container speed-compare-page">
     <header class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">compare_arrows</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">compare_arrows</span>
         {{ t('speedCompare.title') }}
       </h1>
       <p class="page-desc">{{ t('speedCompare.subtitle') }}</p>
@@ -219,7 +219,7 @@ onMounted(async () => {
     </header>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
@@ -273,7 +273,7 @@ onMounted(async () => {
                 <button type="button" class="slot-clear" :aria-label="t('common.remove')" @click.stop="clearSlot('ally', idx)">×</button>
               </template>
               <template v-else>
-                <span class="material-symbols-rounded slot-plus">add</span>
+                <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
                 <span class="slot-placeholder">{{ t('speedCompare.slotEmpty', { n: idx + 1 }) }}</span>
               </template>
             </div>
@@ -299,7 +299,7 @@ onMounted(async () => {
                 <button type="button" class="slot-clear" :aria-label="t('common.remove')" @click.stop="clearSlot('foe', idx)">×</button>
               </template>
               <template v-else>
-                <span class="material-symbols-rounded slot-plus">add</span>
+                <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
                 <span class="slot-placeholder">{{ t('speedCompare.slotEmpty', { n: idx + 1 }) }}</span>
               </template>
             </div>
@@ -408,7 +408,7 @@ onMounted(async () => {
 
 .title-icon {
   font-size: 1.75rem;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .page-desc {
@@ -492,10 +492,10 @@ onMounted(async () => {
 }
 
 .team-import-hint.error {
-  color: #f87171;
+  color: var(--danger);
 }
 .team-import-hint.success {
-  color: var(--accent);
+  color: var(--accent-text);
   margin-bottom: 0;
 }
 
@@ -695,7 +695,7 @@ onMounted(async () => {
 
 .data-table td.highlight {
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .col-poke {

@@ -278,7 +278,7 @@ function getTypeClass(typeName) {
         <div class="card-header">
           <span class="dex-num">#{{ String(p.nationalDexNumber).padStart(4, '0') }}</span>
           <span v-if="p.mega || p.isMega" class="mega-tag">
-            <span class="material-symbols-rounded" style="font-size: 12px">auto_awesome</span>
+            <span class="material-symbols-rounded" style="font-size: 12px" aria-hidden="true">auto_awesome</span>
             MEGA
           </span>
         </div>
@@ -379,7 +379,7 @@ function getTypeClass(typeName) {
 }
 
 .new-season-kicker {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -396,7 +396,7 @@ function getTypeClass(typeName) {
   padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.8rem;
   font-weight: 800;
   text-align: center;
@@ -555,7 +555,7 @@ function getTypeClass(typeName) {
 .reset-filters:hover,
 .reset-filters:focus-visible {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .reset-filters-lg {
@@ -884,7 +884,7 @@ function getTypeClass(typeName) {
 
 .filter-chip:hover .material-symbols-rounded,
 .filter-chip:focus-visible .material-symbols-rounded {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* 觸控裝置把小按鈕撐到 44px */

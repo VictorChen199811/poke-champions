@@ -269,7 +269,7 @@ function moveTypeStr(mv) {
           </div>
         </div>
         <button class="btn-change" @click="pokemonPickerOpen = true">
-          <span class="material-symbols-rounded">swap_horiz</span>
+          <span class="material-symbols-rounded" aria-hidden="true">swap_horiz</span>
           {{ t('common.change') }}
         </button>
       </div>
@@ -302,7 +302,7 @@ function moveTypeStr(mv) {
           :class="{ active: editTab === tab.id }"
           @click="editTab = tab.id"
         >
-          <span class="material-symbols-rounded">{{ tab.icon }}</span>
+          <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
           {{ tab.label }}
         </button>
       </nav>
@@ -313,7 +313,7 @@ function moveTypeStr(mv) {
           <button class="nature-toggle" @click="natureExpanded = !natureExpanded">
             <span class="nature-toggle-label">{{ t('teamBuilder.nature') }}</span>
             <span class="nature-tag">{{ t('pokemon.natures.' + currentNature) }}</span>
-            <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }">expand_more</span>
+            <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
           </button>
           <div v-show="natureExpanded" class="nature-body">
             <NatureGridSelector :modelValue="currentNature" @update:modelValue="setNature" />
@@ -355,12 +355,12 @@ function moveTypeStr(mv) {
                   <template v-if="move.power">{{ t('teamBuilder.movePower', { power: move.power }) }}</template>
                 </span>
               </div>
-              <button class="move-slot-clear" @click.stop="clearMove(mi)">
-                <span class="material-symbols-rounded">close</span>
+              <button type="button" class="move-slot-clear" :aria-label="t('common.remove')" @click.stop="clearMove(mi)">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
             </template>
             <template v-else>
-              <span class="material-symbols-rounded move-slot-empty">add</span>
+              <span class="material-symbols-rounded move-slot-empty" aria-hidden="true">add</span>
               <span class="move-slot-empty-text">{{ t('teamBuilder.moveSlot', { n: mi + 1 }) }}</span>
             </template>
           </div>
@@ -369,8 +369,8 @@ function moveTypeStr(mv) {
         <div v-if="movePickerSlot >= 0" class="picker-panel">
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectMove', { n: movePickerSlot + 1 }) }}</h4>
-            <button class="picker-close" @click="movePickerSlot = -1">
-              <span class="material-symbols-rounded">close</span>
+            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="movePickerSlot = -1">
+              <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <div class="picker-toolbar">
@@ -400,22 +400,22 @@ function moveTypeStr(mv) {
             <span class="item-name">{{ localizedName(member.heldItem) }}</span>
             <p class="item-effect">{{ localizedEffect(member.heldItem) }}</p>
           </div>
-          <button class="item-clear" @click="emitUpdate({ heldItem: null })">
-            <span class="material-symbols-rounded">delete</span>
+          <button type="button" class="item-clear" :aria-label="t('common.remove')" @click="emitUpdate({ heldItem: null })">
+            <span class="material-symbols-rounded" aria-hidden="true">delete</span>
           </button>
         </div>
         <div v-else class="item-none">{{ t('teamBuilder.noItem') }}</div>
 
         <button class="btn-pick-item" @click="itemPickerOpen = true">
-          <span class="material-symbols-rounded">search</span>
+          <span class="material-symbols-rounded" aria-hidden="true">search</span>
           {{ member.heldItem ? t('teamBuilder.changeItem') : t('teamBuilder.selectItem') }}
         </button>
 
         <div v-if="itemPickerOpen" class="picker-panel">
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectItemTitle') }}</h4>
-            <button class="picker-close" @click="itemPickerOpen = false">
-              <span class="material-symbols-rounded">close</span>
+            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="itemPickerOpen = false">
+              <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input v-model="itemSearch" class="picker-search" :placeholder="t('teamBuilder.searchItem')" autofocus />
@@ -434,7 +434,7 @@ function moveTypeStr(mv) {
     <template v-else>
       <div class="empty-editor">
         <button class="btn-add" @click="pokemonPickerOpen = true">
-          <span class="material-symbols-rounded">add_circle</span>
+          <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
           {{ t('teamBuilder.selectPokemon') }}
         </button>
       </div>
@@ -446,8 +446,8 @@ function moveTypeStr(mv) {
         <div class="modal-content">
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectPokemon') }}</h4>
-            <button class="picker-close" @click="pokemonPickerOpen = false">
-              <span class="material-symbols-rounded">close</span>
+            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="pokemonPickerOpen = false">
+              <span class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input v-model="pokemonSearch" class="picker-search" :placeholder="t('teamBuilder.searchPokemon')" autofocus />
@@ -466,7 +466,7 @@ function moveTypeStr(mv) {
     </Teleport>
   </div>
   <div v-else class="editor-loading">
-    <span class="material-symbols-rounded spin">progress_activity</span>
+    <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
   </div>
 </template>
 
@@ -486,25 +486,25 @@ function moveTypeStr(mv) {
 .ability-options { display: flex; gap: 6px; flex-wrap: wrap; }
 .ability-btn { padding: 4px 12px; border-radius: 16px; font-size: 0.78rem; background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: var(--text-secondary); cursor: pointer; font-family: inherit; transition: all 0.2s; }
 .ability-btn:hover { color: var(--text-primary); }
-.ability-btn.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.ability-btn.selected { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
 .ability-desc { margin: 0; font-size: 0.76rem; line-height: 1.5; color: var(--text-muted); padding: 4px 2px 0; }
 
 .edit-tabs { display: flex; gap: 4px; margin-bottom: 16px; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
 .edit-tab { display: flex; align-items: center; gap: 4px; padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 500; color: var(--text-muted); background: none; border: none; cursor: pointer; font-family: inherit; transition: all 0.2s; }
 .edit-tab:hover { color: var(--text-secondary); background: var(--bg-glass); }
-.edit-tab.active { color: var(--accent); background: var(--accent-soft); }
+.edit-tab.active { color: var(--accent-text); background: var(--accent-soft); }
 .edit-tab .material-symbols-rounded { font-size: 18px; }
 
 .nature-section { margin-bottom: 14px; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
 .nature-toggle { display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 12px; background: var(--bg-glass); color: var(--text-primary); font-size: 0.82rem; border: none; cursor: pointer; font-family: inherit; }
 .nature-toggle-label { font-weight: 600; }
-.nature-tag { padding: 2px 10px; border-radius: 16px; background: var(--accent-soft); color: var(--accent); font-size: 0.76rem; font-weight: 600; }
+.nature-tag { padding: 2px 10px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-text); font-size: 0.76rem; font-weight: 600; }
 .toggle-arrow { margin-left: auto; font-size: 18px; transition: transform 0.2s; }
 .toggle-arrow.open { transform: rotate(180deg); }
 .nature-body { padding: 10px; border-top: 1px solid var(--border); }
 
 .ev-remaining { font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 10px; }
-.ev-remaining strong { color: var(--accent); }
+.ev-remaining strong { color: var(--accent-text); }
 .ev-remaining strong.zero { color: var(--text-muted); }
 
 .stat-rows { display: flex; flex-direction: column; gap: 6px; }
@@ -516,7 +516,7 @@ function moveTypeStr(mv) {
 .stat-stepper { display: flex; align-items: center; gap: 2px; }
 .step-btn { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border-radius: 6px; background: var(--bg-glass); border: 1px solid var(--border); color: var(--text-secondary); font-size: 0.7rem; font-weight: 700; cursor: pointer; font-family: inherit; }
 .step-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.step-val { width: 24px; text-align: center; font-size: 0.76rem; font-weight: 600; color: var(--accent); }
+.step-val { width: 24px; text-align: center; font-size: 0.76rem; font-weight: 600; color: var(--accent-text); }
 
 .move-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
 .move-slot { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; transition: all 0.2s; min-height: 50px; }
@@ -558,8 +558,8 @@ function moveTypeStr(mv) {
 .picker-empty { padding: 20px; text-align: center; color: var(--text-muted); font-size: 0.8rem; }
 
 .empty-editor { display: flex; align-items: center; justify-content: center; min-height: 200px; }
-.btn-add { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: var(--accent-soft); border: 2px dashed var(--accent); border-radius: 10px; color: var(--accent); font-size: 0.94rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-.btn-add:hover { background: var(--accent); color: #fff; border-style: solid; }
+.btn-add { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: var(--accent-soft); border: 2px dashed var(--accent); border-radius: 10px; color: var(--accent-text); font-size: 0.94rem; font-weight: 600; cursor: pointer; font-family: inherit; }
+.btn-add:hover { background: var(--accent-strong); color: #fff; border-style: solid; }
 
 .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal-content { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 460px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }

@@ -83,7 +83,7 @@ watch([sort, page], fetchTeams, { immediate: true })
   <div class="container team-list-page">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">explore</span>
+        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">explore</span>
         {{ t('teamShare.listPage.title') }}
       </h1>
       <div class="page-header-actions">
@@ -91,7 +91,7 @@ watch([sort, page], fetchTeams, { immediate: true })
           :to="localePath('/team-builder')"
           class="btn-to-builder"
         >
-          <span class="material-symbols-rounded">construction</span>
+          <span class="material-symbols-rounded" aria-hidden="true">construction</span>
           {{ t('teamShare.listPage.goToTeamBuilder') }}
         </router-link>
         <div class="sort-tabs">
@@ -99,14 +99,14 @@ watch([sort, page], fetchTeams, { immediate: true })
             :class="['sort-tab', { active: sort === 'latest' }]"
             @click="changeSort('latest')"
           >
-            <span class="material-symbols-rounded">schedule</span>
+            <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
             {{ t('teamShare.listPage.sortLatest') }}
           </button>
           <button
             :class="['sort-tab', { active: sort === 'popular' }]"
             @click="changeSort('popular')"
           >
-            <span class="material-symbols-rounded">trending_up</span>
+            <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
             {{ t('teamShare.listPage.sortPopular') }}
           </button>
         </div>
@@ -115,7 +115,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 
     <!-- 載入中 -->
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
@@ -127,7 +127,7 @@ watch([sort, page], fetchTeams, { immediate: true })
     </div>
 
     <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon">group_off</span>
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
       <p>{{ t('teamShare.listPage.noTeams') }}</p>
     </div>
 
@@ -159,11 +159,11 @@ watch([sort, page], fetchTeams, { immediate: true })
           </div>
           <div class="team-card-meta">
             <span class="meta-item">
-              <span class="material-symbols-rounded">visibility</span>
+              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
               {{ team.viewCount }}
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded">schedule</span>
+              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ new Date(team.createdAt).toLocaleDateString() }}
             </span>
           </div>
@@ -175,17 +175,19 @@ watch([sort, page], fetchTeams, { immediate: true })
         <button
           class="page-btn"
           :disabled="page === 0"
+          :aria-label="t('common.prevPage')"
           @click="goPage(page - 1)"
         >
-          <span class="material-symbols-rounded">chevron_left</span>
+          <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
         </button>
         <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
         <button
           class="page-btn"
           :disabled="page >= totalPages - 1"
+          :aria-label="t('common.nextPage')"
           @click="goPage(page + 1)"
         >
-          <span class="material-symbols-rounded">chevron_right</span>
+          <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
         </button>
       </div>
     </template>
@@ -217,7 +219,7 @@ watch([sort, page], fetchTeams, { immediate: true })
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background: var(--accent);
+  background: var(--accent-strong);
   border: none;
   border-radius: var(--radius-sm);
   color: #fff;
@@ -268,7 +270,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 .sort-tab.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .loading-state {
@@ -431,7 +433,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 .page-btn:hover:not(:disabled) {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent-glow);
 }
 

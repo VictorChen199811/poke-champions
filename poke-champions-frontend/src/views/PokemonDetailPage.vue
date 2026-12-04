@@ -584,7 +584,7 @@ const matchupSections = computed(() => {
 <template>
   <div class="container page">
     <RouterLink :to="localePath('/pokemon')" class="back-link">
-      <span class="material-symbols-rounded">arrow_back</span>
+      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>{{ t('pokemonDetail.backToList') }}</span>
     </RouterLink>
 
@@ -613,7 +613,7 @@ const matchupSections = computed(() => {
           <div v-if="abilities.length" class="hero-abilities">
             <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-item">
               <div class="ability-head">
-                <span class="material-symbols-rounded">auto_awesome</span>
+                <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
                 <span class="ability-name">{{ localizedName(a) }}</span>
               </div>
               <p v-if="localizedDescription(a)" class="ability-desc">
@@ -652,13 +652,13 @@ const matchupSections = computed(() => {
 
         <div class="nature-collapse">
           <button type="button" class="nature-toggle" @click="natureExpanded = !natureExpanded">
-            <span class="material-symbols-rounded" style="font-size: 18px">psychology</span>
+            <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">psychology</span>
             <span>{{ t('pokemonDetail.natureSelect') }}</span>
             <span class="nature-current-wrap">
               <span class="nature-current">{{ currentNatureLabel }}</span>
               <span v-if="!natureExpanded" class="nature-current-id">（{{ currentNature }}）</span>
             </span>
-            <span class="material-symbols-rounded toggle-arrow" :class="{ expanded: natureExpanded }">expand_more</span>
+            <span class="material-symbols-rounded toggle-arrow" :class="{ expanded: natureExpanded }" aria-hidden="true">expand_more</span>
           </button>
           <div v-show="natureExpanded" class="nature-body">
             <NatureGridSelector v-model="currentNature" />
@@ -686,10 +686,10 @@ const matchupSections = computed(() => {
               <span class="stat-label-wrap">
                 <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
                 <span v-if="row.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                  <span class="material-symbols-rounded">trending_up</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
                 </span>
                 <span v-else-if="row.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                  <span class="material-symbols-rounded">trending_down</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
                 </span>
               </span>
               <span class="stat-base">{{ t('pokemonDetail.baseShort') }} {{ row.base }}</span>
@@ -713,7 +713,7 @@ const matchupSections = computed(() => {
                   @click="adjustStatPoint(row.key, -1)"
                   :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
                 >
-                  <span class="material-symbols-rounded">remove</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">remove</span>
                 </button>
                 <span class="pts" aria-live="polite">{{ row.points }}</span>
                 <button
@@ -723,7 +723,7 @@ const matchupSections = computed(() => {
                   @click="adjustStatPoint(row.key, 1)"
                   :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
                 >
-                  <span class="material-symbols-rounded">add</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">add</span>
                 </button>
                 <button
                   type="button"
@@ -762,7 +762,7 @@ const matchupSections = computed(() => {
         <!-- 速度線參考（資料驅動） -->
         <div v-if="speedBenchmarks" class="speed-ref">
           <h2 class="speed-ref-title">
-            <span class="material-symbols-rounded">speed</span>
+            <span class="material-symbols-rounded" aria-hidden="true">speed</span>
             {{ t('pokemonDetail.speedRef.title') }}
           </h2>
           <p class="speed-ref-desc">{{ t('pokemonDetail.speedRef.desc', { base: speedBenchmarks.base }) }}</p>
@@ -798,7 +798,7 @@ const matchupSections = computed(() => {
       <!-- Moves -->
       <section v-show="tab === 'moves'" class="panel">
         <p v-if="!learnedMoves.length" class="empty-hint">
-          <span class="material-symbols-rounded">info</span>
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
           {{ t('pokemonDetail.noMoveData') }}
         </p>
         <div v-else class="moves-table-wrap">
@@ -905,7 +905,7 @@ const matchupSections = computed(() => {
           <pre class="raw-json">{{ JSON.stringify(matchup, null, 2) }}</pre>
         </template>
         <p v-else class="empty-hint">
-          <span class="material-symbols-rounded">info</span>
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
           {{ t('pokemonDetail.noMatchupData') }}
         </p>
       </section>
@@ -922,14 +922,14 @@ const matchupSections = computed(() => {
           </button>
         </div>
         <p v-if="vgcMetaLoading" class="empty-hint">
-          <span class="material-symbols-rounded">hourglass_empty</span>
+          <span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span>
           {{ t('pokemonDetail.vgcMeta.loading') }}
         </p>
         <p v-else-if="vgcMetaError" class="error-msg">{{ vgcMetaError }}</p>
         <template v-else-if="vgcMeta">
           <template v-if="vgcMeta.message">
             <p class="empty-hint">
-              <span class="material-symbols-rounded">info</span>
+              <span class="material-symbols-rounded" aria-hidden="true">info</span>
               {{ t('pokemonDetail.vgcMeta.noData') }}
             </p>
           </template>
@@ -940,7 +940,7 @@ const matchupSections = computed(() => {
               {{ t('pokemonDetail.vgcMeta.speciesKey', { id: vgcSpeciesIdLine }) }}
             </p> -->
             <p v-if="vgcMeta.lowSampleWarning" class="meta-warn">
-              <span class="material-symbols-rounded">warning</span>
+              <span class="material-symbols-rounded" aria-hidden="true">warning</span>
               {{ t('pokemonDetail.vgcMeta.lowSample') }}
             </p>
 
@@ -1030,7 +1030,7 @@ const matchupSections = computed(() => {
               "
               class="empty-hint"
             >
-              <span class="material-symbols-rounded">info</span>
+              <span class="material-symbols-rounded" aria-hidden="true">info</span>
               {{ t('pokemonDetail.vgcMeta.noData') }}
             </p>
           </template>
@@ -1049,7 +1049,7 @@ const matchupSections = computed(() => {
       >
         <div class="move-detail-modal" @click.stop>
           <button type="button" class="move-detail-close" :aria-label="t('common.close')" @click="closeMoveDetail">
-            <span class="material-symbols-rounded">close</span>
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
 
           <h2 id="move-detail-title" class="move-detail-title">
@@ -1219,7 +1219,7 @@ const matchupSections = computed(() => {
 
 .ability-head .material-symbols-rounded {
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .ability-name {
@@ -1269,7 +1269,7 @@ const matchupSections = computed(() => {
 
 .tab-btn.active {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 
@@ -1301,7 +1301,7 @@ const matchupSections = computed(() => {
 
 .speed-ref-title .material-symbols-rounded {
   font-size: 20px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .speed-ref-desc {
@@ -1346,7 +1346,7 @@ const matchupSections = computed(() => {
 }
 
 .speed-ref-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -1451,7 +1451,7 @@ const matchupSections = computed(() => {
 }
 
 .ev-zero {
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
 }
 
 .ev-total {
@@ -1580,11 +1580,11 @@ const matchupSections = computed(() => {
 }
 
 .nature-trend-up {
-  color: #4ade80;
+  color: var(--success);
 }
 
 .nature-trend-down {
-  color: #f87171;
+  color: var(--danger);
 }
 
 .stat-base {
@@ -1916,7 +1916,7 @@ const matchupSections = computed(() => {
   gap: 6px;
   font-size: 0.88rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   transition: opacity 0.15s;
 }
 
@@ -1969,10 +1969,10 @@ const matchupSections = computed(() => {
   letter-spacing: 0.5px;
 }
 
-.matchup-title.danger { color: #ff4444; }
-.matchup-title.warn { color: #ffaa33; }
-.matchup-title.good { color: #44bb66; }
-.matchup-title.great { color: #22ddaa; }
+.matchup-title.danger { color: var(--danger); }
+.matchup-title.warn { color: var(--warning); }
+.matchup-title.good { color: var(--success); }
+.matchup-title.great { color: var(--success); }
 .matchup-title.immune { color: #9999bb; }
 .matchup-title.neutral-cls { color: var(--text-muted); }
 
@@ -2001,7 +2001,7 @@ const matchupSections = computed(() => {
   cursor: pointer;
 }
 .vgc-mode-btn.active {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 

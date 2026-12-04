@@ -28,18 +28,18 @@ onMounted(async () => {
 <template>
   <div class="admin-dashboard">
     <h1 class="page-title">
-      <span class="material-symbols-rounded">dashboard</span>
+      <span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
       儀表板
     </h1>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <div v-else-if="stats" class="stats-grid">
       <div v-for="c in cards" :key="c.key" class="stat-card">
         <div class="stat-icon" :style="{ background: c.color + '22', color: c.color }">
-          <span class="material-symbols-rounded">{{ c.icon }}</span>
+          <span class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
         </div>
         <div class="stat-body">
           <span class="stat-value">{{ stats[c.key]?.toLocaleString() ?? '—' }}</span>

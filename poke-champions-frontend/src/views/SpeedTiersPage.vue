@@ -184,7 +184,7 @@ onMounted(async () => {
   <div class="container speed-tiers-page">
     <header class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">speed</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">speed</span>
         {{ t('speedTiers.title') }}
       </h1>
       <p class="page-desc">{{ t('speedTiers.subtitle') }}</p>
@@ -201,7 +201,7 @@ onMounted(async () => {
     </section>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
@@ -309,7 +309,7 @@ onMounted(async () => {
 
 .title-icon {
   font-size: 1.75rem;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .page-desc {
@@ -345,7 +345,7 @@ onMounted(async () => {
   background: var(--bg-glass);
   padding: 2px 8px;
   border-radius: 6px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .formula-note {
@@ -412,7 +412,7 @@ onMounted(async () => {
 }
 
 .data-table td.highlight.accent {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .col-poke {
@@ -461,7 +461,7 @@ onMounted(async () => {
 }
 
 .guide-eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -514,7 +514,7 @@ onMounted(async () => {
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .tier-grid {
@@ -559,7 +559,7 @@ onMounted(async () => {
 }
 
 .tier-extreme {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 

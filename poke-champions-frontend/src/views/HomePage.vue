@@ -103,17 +103,17 @@ const features = computed(() => [
 
         <!-- <div v-if="!loading" class="stat-row">
           <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ff9741">catching_pokemon</span>
+            <span class="material-symbols-rounded stat-icon" style="color: #ff9741" aria-hidden="true">catching_pokemon</span>
             <span class="stat-num">{{ stats.pokemon }}</span>
             <span class="stat-label">寶可夢</span>
           </div>
           <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ab6ac8">category</span>
+            <span class="material-symbols-rounded stat-icon" style="color: #ab6ac8" aria-hidden="true">category</span>
             <span class="stat-num">{{ stats.types }}</span>
             <span class="stat-label">屬性</span>
           </div>
           <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #4a90d9">bolt</span>
+            <span class="material-symbols-rounded stat-icon" style="color: #4a90d9" aria-hidden="true">bolt</span>
             <span class="stat-num">{{ stats.moves }}</span>
             <span class="stat-label">招式</span>
           </div>
@@ -121,7 +121,7 @@ const features = computed(() => [
 
         <router-link :to="localePath('/pokemon')" class="hero-cta">
           <span>{{ t('home.cta') }}</span>
-          <span class="material-symbols-rounded">arrow_forward</span>
+          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
         </router-link>
 
         <p class="hero-disclaimer">{{ t('home.unofficialNote') }}</p>
@@ -145,13 +145,13 @@ const features = computed(() => [
           :style="{ background: f.gradient }"
         >
           <div class="feature-icon-wrap">
-            <span class="material-symbols-rounded feature-icon" :style="{ color: f.iconColor }">{{ f.icon }}</span>
+            <span class="material-symbols-rounded feature-icon" :style="{ color: f.iconColor }" aria-hidden="true">{{ f.icon }}</span>
           </div>
           <div class="feature-body">
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
           </div>
-          <span class="material-symbols-rounded feature-arrow">chevron_right</span>
+          <span class="material-symbols-rounded feature-arrow" aria-hidden="true">chevron_right</span>
         </router-link>
       </div>
     </section>
@@ -224,7 +224,7 @@ const features = computed(() => [
   padding: 6px 18px;
   border-radius: 30px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.05em;
@@ -302,7 +302,7 @@ const features = computed(() => [
   align-items: center;
   gap: 8px;
   padding: 14px 32px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   font-weight: 700;
   font-size: 0.95rem;

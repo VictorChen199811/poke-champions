@@ -66,7 +66,10 @@
     "selectPokemon": "ポケモンを選ぶ",
     "searchPokemon": "ポケモンを検索（日本語・英語・中国語）",
     "confirm": "決定",
-    "typeToConfirm": "確認のため「{text}」と入力してください"
+    "typeToConfirm": "確認のため「{text}」と入力してください",
+    "skipToContent": "本文へスキップ",
+    "prevPage": "前のページ",
+    "nextPage": "次のページ"
   },
   "rankedSource": {
     "providedBy": "ランクデータ提供："

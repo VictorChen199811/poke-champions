@@ -27,7 +27,7 @@ function isActive(item) {
   <div class="admin-layout">
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
-        <span class="material-symbols-rounded">admin_panel_settings</span>
+        <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
         <span class="brand-text">Admin</span>
       </div>
 
@@ -38,18 +38,18 @@ function isActive(item) {
           :to="item.path"
           :class="['nav-item', { active: isActive(item) }]"
         >
-          <span class="material-symbols-rounded">{{ item.icon }}</span>
+          <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
           {{ item.labelKey ? t(item.labelKey) : item.label }}
         </router-link>
       </nav>
 
       <div class="sidebar-footer">
         <router-link to="/" class="nav-item">
-          <span class="material-symbols-rounded">home</span>
+          <span class="material-symbols-rounded" aria-hidden="true">home</span>
           返回前台
         </router-link>
         <button class="nav-item logout-btn" @click="logout">
-          <span class="material-symbols-rounded">logout</span>
+          <span class="material-symbols-rounded" aria-hidden="true">logout</span>
           登出
         </button>
       </div>
@@ -141,7 +141,7 @@ function isActive(item) {
   margin-top: 12px;
 }
 
-.logout-btn:hover { color: #ef4444; }
+.logout-btn:hover { color: var(--danger); }
 
 .admin-main {
   flex: 1;
