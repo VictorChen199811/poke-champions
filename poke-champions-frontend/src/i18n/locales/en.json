@@ -1054,8 +1054,8 @@
     "overview": "Overview",
     "overviewText": "Poké Champions values your privacy. This policy explains how we collect, use, and protect your information when you use this website.",
     "dataCollection": "Information We Collect",
-    "dataCollectionText1": "We do not require registration or personal identification. However, our hosting service and analytics tools may automatically collect the following anonymous data when you browse:",
-    "dataCollectionText2": "This data is used only to improve website performance and user experience.",
+    "dataCollectionText1": "Browsing without signing in: you can use most features, such as the Pokédex, team builder and damage calculator, without registering or signing in. When you browse, our hosting service and analytics tools may automatically collect:",
+    "dataCollectionText2": "This data is used only to provide these features and to improve site performance and user experience. We do not sell it to third parties.",
     "dataItems": {
       "browser": "Browser type and version",
       "device": "Device type (desktop/mobile)",
@@ -1063,11 +1063,11 @@
       "ip": "IP address (automatically logged by hosting service)"
     },
     "cookies": "Cookies & Local Storage",
-    "cookiesText1": "This site uses Google Analytics for anonymous traffic statistics, which sets cookies on your device.",
-    "cookiesText2": "Additionally, this site uses browser localStorage to save team-building preferences. This data stays on your device and is not sent to any server.",
-    "ads": "Third-Party Ads",
-    "adsText1": "This site may display ads via Google AdSense. Google may use cookies to serve ads based on your visits to this and other websites.",
-    "adsText2": "You can manage personalized ad preferences through Google Ad Settings.",
+    "cookiesText1": "This site uses Google Analytics for traffic statistics, which sets cookies on your device. You can accept or decline at any time via “Cookie settings” in the footer.",
+    "cookiesText2": "This site also uses browser localStorage to save your team, theme, language and other preferences. This data stays on your device; a team is sent to our server only when you choose to share it.",
+    "ads": "Third-party services",
+    "adsText1": "This site uses the following third-party services, each with its own privacy policy:",
+    "adsText2": "You can manage personalized ads in {link}.",
     "externalLinks": "External Links",
     "externalLinksText": "This site may contain links to external websites. We are not responsible for the privacy policies or content of those sites.",
     "children": "Children's Privacy",
@@ -1075,7 +1075,25 @@
     "changes": "Policy Changes",
     "changesText": "We may update this privacy policy from time to time. Updated versions will be posted on this page with a revised \"Last Updated\" date.",
     "contact": "Contact Us",
-    "contactText": "If you have any questions about this privacy policy, please contact us via the About page."
+    "contactText": "If you have questions about this privacy policy or want your data deleted, email us at:",
+    "dataCollectionLogin": "Signing in with Google: “My Teams” and team sharing require sign-in. When you sign in, we receive and store your display name, email, profile picture URL and Google account ID (UID), plus when the account was created and last signed in, to identify the teams you share. We never receive your Google password.",
+    "dataCollectionShare": "Sharing a team: the title, description and rental code you enter, plus the full team data (Pokémon, moves, items, abilities, stat points, Natures, etc.), are stored on our server, along with view and report counts.",
+    "sharing": "Who can see shared teams",
+    "sharingItems": {
+      "public": "Teams marked “public” appear in the Team Explorer list and anyone can see them.",
+      "unlisted": "Teams not marked “public” do not appear in the list, but anyone with the share link can still see them.",
+      "owner": "The team page shows the sharer’s Google display name and profile picture. If your Google display name is your real name, keep this in mind when sharing."
+    },
+    "thirdPartyItems": {
+      "ga": "Google Analytics: traffic statistics.",
+      "adsense": "Google AdSense: may display ads. Google may use cookies to serve ads based on your visits to this and other websites.",
+      "firebase": "Firebase Authentication (Google): handles Google sign-in.",
+      "gcp": "Google Cloud Platform: hosts the website and database."
+    },
+    "adsSettingsLink": "Google Ad Settings",
+    "retention": "Data retention and deletion",
+    "retentionTeams": "You can delete teams you have shared at any time from “My Teams”; once deleted, the team page can no longer be opened.",
+    "retentionAccount": "To delete the account data stored when you signed in (name, email, etc.), email us at the address below. We will handle it as soon as possible and reply to confirm."
   },
   "terms": {
     "title": "Terms of Use",

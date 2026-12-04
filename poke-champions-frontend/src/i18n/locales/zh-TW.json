@@ -1054,8 +1054,8 @@
     "overview": "總覽",
     "overviewText": "Poké Champions 重視您的隱私。本政策說明當您使用本網站時，我們如何收集、使用及保護您的資訊。",
     "dataCollection": "我們收集的資訊",
-    "dataCollectionText1": "我們不要求使用者註冊或提供個人身分資訊。但當您瀏覽本站時，我們的託管服務與分析工具可能會自動收集以下匿名資料：",
-    "dataCollectionText2": "這些資料僅用於改善網站效能與使用者體驗。",
+    "dataCollectionText1": "一般瀏覽（不登入）：您不需要註冊或登入，就能使用圖鑑、組隊、傷害計算等大部分功能。當您瀏覽本站時，我們的託管服務與分析工具可能會自動收集以下資料：",
+    "dataCollectionText2": "這些資料只用於提供上述功能、改善網站效能與使用者體驗，不會出售給第三方。",
     "dataItems": {
       "browser": "瀏覽器類型與版本",
       "device": "裝置類型（桌機／手機）",
@@ -1063,11 +1063,11 @@
       "ip": "IP 位址（由託管服務自動記錄）"
     },
     "cookies": "Cookie 與本機儲存",
-    "cookiesText1": "本站使用 Google Analytics 收集匿名流量統計資料，該服務會在您的裝置上設定 Cookie。",
-    "cookiesText2": "此外，本站使用瀏覽器本機儲存（localStorage）保存隊伍組建等偏好設定，這些資料僅保留在您的裝置中，不會傳送至伺服器。",
-    "ads": "第三方廣告",
-    "adsText1": "本站可能透過 Google AdSense 顯示廣告。Google 可能會使用 Cookie 根據您造訪本站及其他網站的紀錄投放相關廣告。",
-    "adsText2": "您可透過 Google 廣告設定 管理個人化廣告偏好。",
+    "cookiesText1": "本站使用 Google Analytics 收集流量統計資料，該服務會在您的裝置上設定 Cookie。您可以透過頁尾的「Cookie 設定」隨時接受或拒絕。",
+    "cookiesText2": "本站也使用瀏覽器本機儲存（localStorage）保存組隊內容、主題、語言等偏好設定。這些資料只存在您的裝置上；只有在您主動「分享隊伍」時，該隊伍的內容才會傳送到我們的伺服器。",
+    "ads": "第三方服務",
+    "adsText1": "本站使用以下第三方服務，它們各自有隱私權政策：",
+    "adsText2": "您可以到 {link} 管理個人化廣告。",
     "externalLinks": "外部連結",
     "externalLinksText": "本站可能包含通往外部網站的連結。我們對這些外部網站的隱私政策及內容概不負責。",
     "children": "兒童隱私",
@@ -1075,7 +1075,25 @@
     "changes": "政策變更",
     "changesText": "我們可能會不定期更新本隱私權政策。修改後的版本將發布於本頁面，並更新「最後更新」日期。",
     "contact": "聯絡我們",
-    "contactText": "若您對本隱私權政策有任何疑問，歡迎透過關於頁面上的聯繫方式與我們聯繫。"
+    "contactText": "若您對本隱私權政策有任何疑問，或想刪除您的資料，請寄信到：",
+    "dataCollectionLogin": "使用 Google 登入時：「我的隊伍」與分享隊伍需要登入。登入時，我們會從 Google 取得並保存您的顯示名稱、Email、大頭貼網址與 Google 帳號識別碼（UID），以及帳號建立和最後登入的時間，用來辨識您分享的隊伍。我們不會取得您的 Google 密碼。",
+    "dataCollectionShare": "分享隊伍時：您填寫的標題、說明、租借碼，以及整隊資料（寶可夢、招式、道具、特性、能力點數、性格等）會儲存在我們的伺服器，並記錄瀏覽次數與被檢舉次數。",
+    "sharing": "分享隊伍的公開範圍",
+    "sharingItems": {
+      "public": "勾選「公開」的隊伍會出現在「隊伍探索」列表，任何人都看得到。",
+      "unlisted": "沒勾選「公開」的隊伍不會出現在列表，但任何拿到分享連結的人仍然可以看到。",
+      "owner": "隊伍頁面會顯示分享者的 Google 顯示名稱與大頭貼。如果您的 Google 顯示名稱是本名，分享時請留意。"
+    },
+    "thirdPartyItems": {
+      "ga": "Google Analytics：流量統計。",
+      "adsense": "Google AdSense：可能顯示廣告。Google 可能會使用 Cookie，根據您造訪本站及其他網站的紀錄投放相關廣告。",
+      "firebase": "Firebase Authentication（Google）：處理 Google 登入。",
+      "gcp": "Google Cloud Platform：網站與資料庫的託管。"
+    },
+    "adsSettingsLink": "Google 廣告設定",
+    "retention": "資料保存與刪除",
+    "retentionTeams": "您可以隨時在「我的隊伍」刪除自己分享的隊伍，刪除後隊伍頁面就無法再開啟。",
+    "retentionAccount": "如果您想刪除登入時保存的帳號資料（名稱、Email 等），請寄信到下方的聯絡 Email，我們會盡快處理並回信確認。"
   },
   "terms": {
     "title": "使用條款",
