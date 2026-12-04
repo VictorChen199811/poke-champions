@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, onMounted, watch } from 'vue'
 import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -10,22 +10,79 @@ import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import {
   useTeamStore, ALL_TYPES, TYPE_ZH,
   STAT_KEYS, STAT_LABELS, STAT_COLORS, CATEGORY_LABELS,
-  getDefenseMultipliers, calcStat,
+  calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import { pokemonRosterApi } from '../api/pokemonRoster'
+import {
+  buildMegaCandidatesByDex, resolveEffectivePokemon, isMegaPokemon,
+  resolveTypesFromPayload, defenseMultipliers, isKnownStatusMove,
+} from '../utils/battleRules'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, pokemonDisplayName } = useTeamStore()
 const { resolvedTheme } = useTheme()
 
+// 和組隊建構器一致：持有 Mega 石的成員，以 Mega 後的屬性計算
+const megaByDex = ref(new Map())
+const effectiveTypesCache = ref(new Map())
+
+onMounted(async () => {
+  try {
+    const res = await pokemonRosterApi.getPokemonList()
+    megaByDex.value = buildMegaCandidatesByDex(res.data || [])
+  } catch (e) {
+    console.error('隊伍總覽：載入名冊失敗，Mega 屬性改用原型', e)
+  }
+})
+
+function effectiveOf(member) {
+  return resolveEffectivePokemon(member, megaByDex.value) || member.pokemon
+}
+
+async function ensureEffectiveTypes(apiName) {
+  const key = String(apiName || '').toLowerCase()
+  if (!key || effectiveTypesCache.value.has(key)) return
+  effectiveTypesCache.value.set(key, [])
+  try {
+    const res = await pokemonRosterApi.getPokemonTypes(apiName)
+    const next = new Map(effectiveTypesCache.value)
+    next.set(key, resolveTypesFromPayload(res?.data))
+    effectiveTypesCache.value = next
+  } catch (e) {
+    console.error('隊伍總覽：載入 Mega 屬性失敗', e)
+  }
+}
+
+function effectiveTypesOf(member) {
+  const eff = effectiveOf(member)
+  if (!eff || eff === member.pokemon || !isMegaPokemon(eff)) return member.types || []
+  const cached = effectiveTypesCache.value.get(String(eff.apiName || '').toLowerCase())
+  if (cached?.length) return cached
+  const fromPayload = resolveTypesFromPayload(eff)
+  return fromPayload.length ? fromPayload : (member.types || [])
+}
+
+watch(
+  () => teamMembers.map((m) => (m.pokemon ? effectiveOf(m)?.apiName : null)),
+  (names) => {
+    teamMembers.forEach((m, idx) => {
+      const eff = m.pokemon ? effectiveOf(m) : null
+      if (eff && isMegaPokemon(eff) && !isMegaPokemon(m.pokemon)) void ensureEffectiveTypes(names[idx])
+    })
+  },
+  { immediate: true },
+)
+
 const filledMembers = computed(() =>
   teamMembers
     .map((m, idx) => ({ ...m, slotIdx: idx }))
     .filter(m => m.pokemon)
+    .map(m => ({ ...m, types: effectiveTypesOf(m) }))
 )
 
 const teamCount = computed(() => filledMembers.value.length)
@@ -80,7 +137,7 @@ const teamDefenseAnalysis = computed(() => {
   const perType = ALL_TYPES.map(atkType => {
     let weakCount = 0, resistCount = 0, immuneCount = 0
     members.forEach(m => {
-      const mult = getDefenseMultipliers(m.types)[atkType]
+      const mult = defenseMultipliers(m.types, m.ability)[atkType]
       if (mult === 0) immuneCount++
       else if (mult > 1) weakCount++
       else if (mult < 1) resistCount++
@@ -98,7 +155,8 @@ const teamTypesCoverage = computed(() => {
   const attackTypes = new Set()
   filledMembers.value.forEach(m => {
     m.moves.forEach(mv => {
-      if (mv?.type) attackTypes.add(mv.type)
+      // 變化招不算攻擊覆蓋
+      if (mv?.type && !isKnownStatusMove(mv)) attackTypes.add(mv.type)
     })
   })
   return ALL_TYPES.map(tp => ({

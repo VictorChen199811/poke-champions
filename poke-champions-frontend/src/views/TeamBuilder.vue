@@ -31,6 +31,15 @@ import {
   MAX_TEAM_SIZE,
 } from '../utils/showdownTeamImport'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
+import {
+  normalizeAlphaNumLower,
+  resolveTypesFromPayload,
+  isMegaPokemon,
+  scoreStonePrefixToBase,
+  parseMegaStoneInfo,
+  buildMegaCandidatesByDex,
+  resolveEffectivePokemon as resolveEffectivePokemonRule,
+} from '../utils/battleRules'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -69,72 +78,6 @@ function formatVgcPct(r) {
 
 function normalizeMetaSpeciesId(raw) {
   return String(raw || '').trim().toLowerCase()
-}
-
-function normalizeAlphaNumLower(raw) {
-  return String(raw || '').toLowerCase().replace(/[^a-z0-9]/g, '')
-}
-
-const MEGA_STONE_PREFIX_OVERRIDES = {
-  blastoisinite: 'blastoise',
-  dragoninite: 'dragonite',
-  heracronite: 'heracross',
-  sablenite: 'sableye',
-  scraftinite: 'scrafty',
-}
-
-function scoreStonePrefixToBase(prefix, base) {
-  if (!prefix || !base) return -1
-  if (prefix === base) return 10000 + base.length
-  if (base.startsWith(prefix)) return 5000 + prefix.length * 100 + (base.length - prefix.length)
-  if (prefix.startsWith(base)) return 2000 + base.length
-  if (
-    prefix.length === base.length &&
-    prefix.length >= 4 &&
-    prefix.slice(0, prefix.length - 1) === base.slice(0, base.length - 1)
-  ) {
-    return 1500 + base.length
-  }
-  return -1
-}
-
-function parseMegaStoneInfo(item) {
-  if (!item) return null
-  const candidates = [
-    item.name,
-    item.displayName,
-    item.chineseName,
-    item.japaneseName,
-  ]
-  for (const raw of candidates) {
-    const compact = normalizeAlphaNumLower(raw)
-    if (!compact) continue
-    const override = MEGA_STONE_PREFIX_OVERRIDES[compact]
-    if (override) {
-      return { prefix: override, variant: '' }
-    }
-    const hit = compact.match(/^([a-z0-9]+?)ite([xy])?$/)
-    if (!hit) continue
-    return {
-      prefix: hit[1] || '',
-      variant: hit[2] || '',
-    }
-  }
-  return null
-}
-
-function resolveTypesFromPayload(payload) {
-  if (!payload) return []
-  const arr = Array.isArray(payload)
-    ? payload
-    : Array.isArray(payload.typesInfo)
-      ? payload.typesInfo
-      : Array.isArray(payload.types)
-        ? payload.types
-        : []
-  return arr
-    .map((x) => String(x?.type || x?.name || x || '').toLowerCase())
-    .filter(Boolean)
 }
 
 function buildThreatRowsFromSnapshot(snapshot, speciesIds = []) {
@@ -279,49 +222,10 @@ onMounted(async () => {
 const activeSlot = ref(0)
 const active = computed(() => teamMembers[activeSlot.value])
 
-const megaCandidatesByDex = computed(() => {
-  const map = new Map()
-  for (const p of allPokemon.value) {
-    if (!p) continue
-    const isMega = Boolean(p.isMega || p.mega)
-    if (!isMega) continue
-    const dex = Number(p.nationalDexNumber)
-    if (!Number.isFinite(dex)) continue
-    const list = map.get(dex) || []
-    list.push(p)
-    map.set(dex, list)
-  }
-  return map
-})
+const megaCandidatesByDex = computed(() => buildMegaCandidatesByDex(allPokemon.value))
 
 function resolveEffectivePokemon(member) {
-  const base = member?.pokemon
-  if (!base) return null
-  if (base.isMega || base.mega) return base
-  const stone = parseMegaStoneInfo(member?.heldItem)
-  if (!stone?.prefix) return base
-  const baseSlug = normalizeAlphaNumLower(base.apiName)
-  if (!baseSlug || scoreStonePrefixToBase(stone.prefix, baseSlug) < 0) return base
-  const dex = Number(base.nationalDexNumber)
-  const candidates = Number.isFinite(dex) ? (megaCandidatesByDex.value.get(dex) || []) : []
-  if (!candidates.length) return base
-
-  let pick = null
-  if (stone.variant === 'x') {
-    pick = candidates.find((p) => String(p.apiName || '').toLowerCase().endsWith('-mega-x'))
-  } else if (stone.variant === 'y') {
-    pick = candidates.find((p) => String(p.apiName || '').toLowerCase().endsWith('-mega-y'))
-  }
-  if (!pick) {
-    pick = candidates.find((p) => {
-      const api = String(p.apiName || '').toLowerCase()
-      return api.endsWith('-mega') && !api.endsWith('-mega-x') && !api.endsWith('-mega-y')
-    })
-  }
-  if (!pick && candidates.length === 1) {
-    pick = candidates[0]
-  }
-  return pick || base
+  return resolveEffectivePokemonRule(member, megaCandidatesByDex.value)
 }
 
 const effectivePokemonBySlot = computed(() =>
@@ -1104,10 +1008,6 @@ function clearMove(slotIdx) {
 // ═══════════════════════════════════════════════════
 const itemSearch = ref('')
 const itemPickerOpen = ref(false)
-
-function isMegaPokemon(pokemon) {
-  return Boolean(pokemon?.isMega || pokemon?.mega)
-}
 
 function isMegaCapablePokemon(pokemon) {
   if (!pokemon) return false

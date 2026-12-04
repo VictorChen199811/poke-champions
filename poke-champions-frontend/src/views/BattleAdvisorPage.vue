@@ -1,4 +1,5 @@
 <script setup>
+import { isMegaPokemon } from '../utils/battleRules'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -41,11 +42,25 @@ const pickerIndex = ref(0)
 const search = ref('')
 const snapshotCache = new Map()
 
-const rosterSorted = computed(() => [...allPokemon.value].sort(comparePokemonByFormId))
+// 對手選的是「隊伍裡的寶可夢」，Mega 型態要靠道具進化，不放進清單
+const rosterSorted = computed(() =>
+  [...allPokemon.value].filter((p) => !isMegaPokemon(p)).sort(comparePokemonByFormId),
+)
+// 同種規則：已在其他格選過的同一全國圖鑑編號不再出現
+const takenOpponentDex = computed(() => {
+  const set = new Set()
+  opponentTeam.value.forEach((m, idx) => {
+    if (idx === pickerIndex.value || !m?.pokemon) return
+    const dex = Number(m.pokemon.nationalDexNumber)
+    if (Number.isFinite(dex)) set.add(dex)
+  })
+  return set
+})
 const filteredPokemon = computed(() => {
   const q = search.value.trim().toLowerCase()
-  if (!q) return rosterSorted.value
-  return rosterSorted.value.filter((p) =>
+  const pool = rosterSorted.value.filter((p) => !takenOpponentDex.value.has(Number(p.nationalDexNumber)))
+  if (!q) return pool
+  return pool.filter((p) =>
     (p.displayName || '').toLowerCase().includes(q) ||
     (p.chineseName || '').toLowerCase().includes(q) ||
     (p.japaneseName || '').toLowerCase().includes(q) ||
@@ -305,6 +320,7 @@ function closePicker() {
 }
 
 async function selectOpponentPokemon(pokemon) {
+  if (takenOpponentDex.value.has(Number(pokemon?.nationalDexNumber))) return
   const member = { pokemon, types: resolveTypes(pokemon), moves: [] }
   await ensureMemberTypes(member)
   opponentTeam.value[pickerIndex.value] = member

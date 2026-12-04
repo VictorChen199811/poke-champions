@@ -516,15 +516,6 @@ function switchToSpecies(speciesId) {
   selectSpecies(speciesId)
 }
 
-function abilityInLookup(abilityName) {
-  const map = abilityLookup.value
-  if (!map || map.size === 0) return false
-  for (const k of metaStringLookupKeys(abilityName)) {
-    if (map.has(k)) return true
-  }
-  return false
-}
-
 function abilityDisplay(abilityName) {
   void locale.value
   return localizedAbilityLabelFromMeta(abilityName, abilityLookup.value) || slugToReadable(abilityName)
@@ -533,7 +524,8 @@ function abilityDisplay(abilityName) {
 const detailAbilities = computed(() => {
   const rows = detailData.value?.speciesAbilities
   if (!Array.isArray(rows)) return []
-  return rows.filter((r) => abilityInLookup(r.abilityName))
+  // 特性目錄缺資料時仍要顯示該列（abilityDisplay 會退回英文名），不能整列濾掉
+  return rows.filter((r) => String(r?.abilityName || '').trim())
 })
 
 const detailMoves = computed(() => {

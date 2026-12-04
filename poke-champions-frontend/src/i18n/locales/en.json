@@ -729,7 +729,12 @@
       "resist": "½× Resist",
       "neutral": "1× Neutral",
       "weak": "2× Weak",
-      "quadWeak": "4× Weak"
+      "quadWeak": "4× Weak",
+      "abilityApplied": "Ability “{name}” is applied; the multipliers below are adjusted.",
+      "abilityNotApplied": "Showing types only, without abilities. This Pokémon has an ability that changes matchups. Pick one to apply:",
+      "abilityChooser": "Calculate with ability",
+      "abilityNone": "Types only",
+      "byAbility": "Ability"
     },
     "speedRef": {
       "title": "Speed tier reference",
@@ -2043,7 +2048,7 @@
     "formulaExtreme": "+Speed nature = floor(Max Speed × 1.1) (round down)",
     "formulaNote": "Matches common sheets: max Speed assumes 252 Speed EVs, 31 Speed IV, neutral nature; +Speed uses a boosting nature on Speed.",
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
-    "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×2×1.1). Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
+    "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
     "explainer": {
       "eyebrow": "Speed Guide",
       "title": "How speed tiers affect picks and EVs",
@@ -2367,7 +2372,7 @@
         "No investment = base Speed + 20.",
         "Max Speed (32 Speed stat points) = base Speed + 52.",
         "Max + Nature (max Speed with a +Speed Nature) = floor((base Speed + 52) × 1.1).",
-        "Doubling effects such as weather: max Speed is doubled first, then the ×1.1 Nature modifier is applied, matching the in-game calculation order.",
+        "Doubling effects such as weather: the Nature ×1.1 is applied (and rounded down) when the stat is calculated, then the stat is doubled in battle, matching the in-game order.",
         "Rows are grouped by base Speed ranges rather than computed values, so Nature-boosted numbers never land in the wrong group."
       ],
       "example": {

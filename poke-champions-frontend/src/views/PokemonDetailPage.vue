@@ -19,6 +19,7 @@ import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
 import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { calcSpeeds, calcDoubled } from '../utils/speedTiersCalc'
+import { abilityDefenseModifier, abilityKey, applyAbilityToMatchupProfile } from '../utils/battleRules'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import ItemIcon from '../components/ItemIcon.vue'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
@@ -548,9 +549,27 @@ const vgcSpeciesTeammatesFiltered = computed(() => {
   return rows.filter((row) => vgcTeammateDisplay(row.teammateSpeciesId))
 })
 
+// 會改變防禦相性的特性（飄浮、引火、蓄水…）。只有一個特性時直接套用；有多個時由使用者切換。
+const matchupAbilityOptions = computed(() =>
+  (abilities.value || []).filter((a) => abilityDefenseModifier(a)),
+)
+const matchupAbilityKey = ref('')
+watch(
+  abilities,
+  (list) => {
+    const only = Array.isArray(list) && list.length === 1 ? list[0] : null
+    matchupAbilityKey.value = only && abilityDefenseModifier(only) ? abilityKey(only) : ''
+  },
+  { immediate: true },
+)
+const matchupAbility = computed(() =>
+  matchupAbilityOptions.value.find((a) => abilityKey(a) === matchupAbilityKey.value) || null,
+)
+const adjustedMatchup = computed(() => applyAbilityToMatchupProfile(matchup.value, matchupAbility.value))
+
 const matchupSections = computed(() => {
-  if (!matchup.value) return []
-  const m = matchup.value
+  if (!adjustedMatchup.value) return []
+  const m = adjustedMatchup.value
   const sections = []
   if (m.immunities?.length) sections.push({ title: t('pokemonDetail.matchup.immune'), items: m.immunities, cls: 'immune' })
   if (m.quadResistances?.length) sections.push({ title: t('pokemonDetail.matchup.quadResist'), items: m.quadResistances, cls: 'great' })
@@ -843,12 +862,40 @@ const matchupSections = computed(() => {
       <!-- Matchup -->
       <section v-show="tab === 'matchup'" class="panel">
         <template v-if="matchupSections.length">
+          <div v-if="matchupAbilityOptions.length" class="matchup-ability-note">
+            <p v-if="matchupAbility">
+              <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+              {{ t('pokemonDetail.matchup.abilityApplied', { name: localizedName(matchupAbility) }) }}
+            </p>
+            <p v-else>
+              <span class="material-symbols-rounded" aria-hidden="true">info</span>
+              {{ t('pokemonDetail.matchup.abilityNotApplied') }}
+            </p>
+            <div v-if="(abilities || []).length > 1" class="matchup-ability-chips" role="group" :aria-label="t('pokemonDetail.matchup.abilityChooser')">
+              <button
+                type="button"
+                class="matchup-ability-chip"
+                :class="{ active: !matchupAbilityKey }"
+                :aria-pressed="!matchupAbilityKey"
+                @click="matchupAbilityKey = ''"
+              >{{ t('pokemonDetail.matchup.abilityNone') }}</button>
+              <button
+                v-for="a in matchupAbilityOptions"
+                :key="abilityKey(a)"
+                type="button"
+                class="matchup-ability-chip"
+                :class="{ active: matchupAbilityKey === abilityKey(a) }"
+                :aria-pressed="matchupAbilityKey === abilityKey(a)"
+                @click="matchupAbilityKey = abilityKey(a)"
+              >{{ localizedName(a) }}</button>
+            </div>
+          </div>
           <div class="matchup-grid">
             <div v-for="sec in matchupSections" :key="sec.title" class="matchup-group">
               <h3 :class="['matchup-title', sec.cls]">{{ sec.title }}</h3>
               <div class="matchup-badges">
                 <span v-for="item in sec.items" :key="item.type" :class="`type-badge ${item.type}`">
-                  {{ t('pokemon.types.' + item.type, item.type) }}
+                  {{ t('pokemon.types.' + item.type, item.type) }}<small v-if="item.byAbility" class="matchup-by-ability">{{ t('pokemonDetail.matchup.byAbility') }}</small>
                 </span>
               </div>
             </div>
@@ -1877,6 +1924,32 @@ const matchupSections = computed(() => {
   opacity: 0.9;
 }
 
+.matchup-ability-note {
+  margin-bottom: 16px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+.matchup-ability-note p { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
+.matchup-ability-note .material-symbols-rounded { font-size: 18px; }
+.matchup-ability-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.matchup-ability-chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.matchup-ability-chip.active { border-color: var(--accent); background: var(--accent-soft, rgba(230, 83, 79, 0.12)); font-weight: 600; }
+.matchup-by-ability {
+  margin-left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  font-size: 0.7rem;
+}
 .matchup-grid {
   display: flex;
   flex-direction: column;
