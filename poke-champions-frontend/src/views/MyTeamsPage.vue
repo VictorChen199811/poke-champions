@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -7,18 +8,27 @@ import { useAuth } from '../composables/useAuth'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const { localePath } = useLocalePath()
-const { user } = useAuth()
+const { user, isLoggedIn, waitForInit, signInWithGoogle } = useAuth()
+const authReady = ref(false)
+const loginError = ref('')
+const statusMsg = ref('')
 
 const teams = ref([])
 const loading = ref(true)
 const error = ref('')
 const deleteTarget = ref(null)
 const deleting = ref(false)
+const deleteError = ref('')
 
 async function fetchTeams() {
+  if (!isLoggedIn.value) {
+    teams.value = []
+    loading.value = false
+    return
+  }
   loading.value = true
   error.value = ''
   try {
@@ -41,6 +51,7 @@ function goToBuilder() {
 }
 
 function confirmDelete(team) {
+  deleteError.value = ''
   deleteTarget.value = team
 }
 
@@ -48,11 +59,15 @@ async function doDelete() {
   if (!deleteTarget.value) return
   deleting.value = true
   try {
+    const title = deleteTarget.value.title
     await teamShareApi.delete(deleteTarget.value.shareCode)
     deleteTarget.value = null
+    statusMsg.value = t('myTeams.deleted', { title })
     fetchTeams()
   } catch (e) {
     console.error('Failed to delete', e)
+    // 失敗時留在確認框裡說明原因，使用者才知道沒刪掉、可以重試
+    deleteError.value = t('myTeams.deleteError')
   } finally {
     deleting.value = false
   }
@@ -60,10 +75,22 @@ async function doDelete() {
 
 function formatDate(dt) {
   if (!dt) return ''
-  return new Date(dt).toLocaleDateString()
+  return new Date(dt).toLocaleDateString(locale.value)
 }
 
-onMounted(fetchTeams)
+async function handleLogin() {
+  loginError.value = ''
+  try {
+    await signInWithGoogle()
+  } catch (e) {
+    console.error('Login failed', e)
+    loginError.value = t('myTeams.loginFailed')
+  }
+}
+
+// 等 Firebase 判斷完登入狀態再決定顯示什麼；登入／登出後自動重新載入
+waitForInit().then(() => { authReady.value = true })
+watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immediate: true })
 </script>
 
 <template>
@@ -82,25 +109,45 @@ onMounted(fetchTeams)
         </div>
       </div>
       <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded">add</span>
+        <span class="material-symbols-rounded" aria-hidden="true">add</span>
         {{ t('myTeams.createNew') }}
       </button>
     </div>
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+    <p class="sr-only" role="status" aria-live="polite">{{ statusMsg }}</p>
+    <p v-if="statusMsg" class="status-msg">
+      <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+      {{ statusMsg }}
+    </p>
+
+    <div v-if="!authReady" class="loading-state">
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+    </div>
+
+    <div v-else-if="!isLoggedIn" class="empty-state login-state">
+      <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+      <p>{{ t('myTeams.loginRequired') }}</p>
+      <button type="button" class="btn-create" @click="handleLogin">
+        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+        {{ t('auth.loginWithGoogle') }}
+      </button>
+      <p v-if="loginError" class="error-text" role="alert">{{ loginError }}</p>
+    </div>
+
+    <div v-else-if="loading" class="loading-state">
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded">error</span>
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
       <p>{{ error }}</p>
     </div>
 
     <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded">inventory_2</span>
+      <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
       <p>{{ t('myTeams.empty') }}</p>
       <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded">add</span>
+        <span class="material-symbols-rounded" aria-hidden="true">add</span>
         {{ t('myTeams.createFirst') }}
       </button>
     </div>
@@ -119,7 +166,7 @@ onMounted(fetchTeams)
               {{ team.battleFormat === 'doubles' ? t('myTeams.doubles') : t('myTeams.singles') }}
             </span>
             <span v-if="!team.isPublic" class="badge badge-private">
-              <span class="material-symbols-rounded" style="font-size: 14px">lock</span>
+              <span class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">lock</span>
             </span>
           </div>
         </div>
@@ -136,49 +183,54 @@ onMounted(fetchTeams)
 
         <div class="card-meta">
           <span class="meta-item">
-            <span class="material-symbols-rounded">visibility</span>
+            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
             {{ team.viewCount }}
           </span>
           <span class="meta-item">
-            <span class="material-symbols-rounded">calendar_today</span>
+            <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
             {{ formatDate(team.createdAt) }}
           </span>
         </div>
 
         <div class="card-actions" @click.stop>
-          <button class="action-btn btn-view" @click="goToTeam(team.shareCode)" :title="t('myTeams.view')">
-            <span class="material-symbols-rounded">open_in_new</span>
+          <button type="button" class="action-btn btn-view" :aria-label="t('myTeams.viewNamed', { title: team.title })" :title="t('myTeams.view')" @click="goToTeam(team.shareCode)">
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
           </button>
-          <button class="action-btn btn-delete" @click="confirmDelete(team)" :title="t('myTeams.delete')">
-            <span class="material-symbols-rounded">delete</span>
+          <button type="button" class="action-btn btn-delete" :aria-label="t('myTeams.deleteNamed', { title: team.title })" :title="t('myTeams.delete')" @click="confirmDelete(team)">
+            <span class="material-symbols-rounded" aria-hidden="true">delete</span>
           </button>
         </div>
       </div>
     </div>
 
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="deleteTarget" class="modal-overlay" @click.self="deleteTarget = null">
-          <div class="modal-box">
-            <h3 class="delete-title">{{ t('myTeams.deleteConfirmTitle') }}</h3>
-            <p class="delete-msg">
-              {{ t('myTeams.deleteConfirmMsg', { title: deleteTarget.title }) }}
-            </p>
-            <div class="modal-actions">
-              <button class="btn-cancel" @click="deleteTarget = null">{{ t('common.cancel') }}</button>
-              <button class="btn-danger" :disabled="deleting" @click="doDelete">
-                <span v-if="deleting" class="material-symbols-rounded spin">progress_activity</span>
-                {{ t('myTeams.confirmDelete') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <ConfirmDialog
+      :open="!!deleteTarget"
+      :title="t('myTeams.deleteConfirmTitle')"
+      :message="deleteTarget ? t('myTeams.deleteConfirmMsg', { title: deleteTarget.title }) : ''"
+      :confirm-label="t('myTeams.confirmDelete')"
+      danger
+      :busy="deleting"
+      :error="deleteError"
+      @confirm="doDelete"
+      @cancel="deleteTarget = null"
+    />
   </div>
 </template>
 
 <style scoped>
+.status-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.login-state .error-text { color: var(--text-primary); }
 .my-teams-page { padding-top: 8px; }
 
 .page-header {
@@ -221,7 +273,7 @@ onMounted(fetchTeams)
   align-items: center;
   gap: 6px;
   padding: 10px 20px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   border: none;
   border-radius: 10px;
@@ -286,7 +338,7 @@ onMounted(fetchTeams)
 }
 .badge-singles { background: rgba(59,130,246,0.12); color: #3b82f6; }
 .badge-doubles { background: rgba(168,85,247,0.12); color: #a855f7; }
-.badge-private { background: rgba(245,158,11,0.12); color: #f59e0b; }
+.badge-private { background: rgba(245,158,11,0.12); color: var(--warning); }
 
 .card-preview {
   display: flex;
@@ -321,17 +373,15 @@ onMounted(fetchTeams)
   right: 14px;
   display: flex;
   gap: 6px;
-  opacity: 0;
-  transition: opacity 0.2s;
 }
-.team-card:hover .card-actions { opacity: 1; }
+/* 原本平常透明、只有滑鼠移上去才出現，手機和鍵盤使用者等於看不到；改成一直顯示 */
 
 .action-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-card);
@@ -339,9 +389,9 @@ onMounted(fetchTeams)
   transition: all 0.2s;
 }
 .action-btn .material-symbols-rounded { font-size: 18px; }
-.btn-view { color: var(--accent); }
+.btn-view { color: var(--accent-text); }
 .btn-view:hover { background: var(--accent-soft); border-color: var(--accent); }
-.btn-delete { color: #ef4444; }
+.btn-delete { color: var(--danger); }
 .btn-delete:hover { background: rgba(239,68,68,0.12); border-color: #ef4444; }
 
 .loading-state, .empty-state, .error-state {
@@ -376,7 +426,7 @@ onMounted(fetchTeams)
   max-width: 420px;
   width: 90%;
 }
-.delete-title { color: #ef4444; font-size: 1.1rem; margin: 0 0 8px; }
+.delete-title { color: var(--danger); font-size: 1.1rem; margin: 0 0 8px; }
 .delete-msg { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 

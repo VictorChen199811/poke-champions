@@ -1,5 +1,6 @@
 import { calcStat, getAttackEffectiveness } from '../composables/useTeamStore'
 import { isStatusLikeMove } from './damageCalc'
+import { isKnownStatusMove, abilityDefenseModifier } from './battleRules'
 
 const EMPTY_POINTS = {
   hp: 0,
@@ -77,7 +78,10 @@ function bestMoveIntoTarget(moves, targetTypes) {
 }
 
 function threatMovePool(opponent) {
-  const moves = Array.isArray(opponent?.moves) ? opponent.moves.filter((m) => !!moveType(m)).slice(0, 4) : []
+  // 變化招（隱形岩、戲法空間…）不會造成屬性傷害，不能當成攻擊威脅
+  const moves = Array.isArray(opponent?.moves)
+    ? opponent.moves.filter((m) => !!moveType(m) && !isKnownStatusMove(m)).slice(0, 4)
+    : []
   if (moves.length) return { source: 'meta', moves }
   const types = resolveTypes(opponent)
   return {
@@ -86,12 +90,13 @@ function threatMovePool(opponent) {
   }
 }
 
-function opponentThreatIntoMember(opponent, memberTypes) {
+function opponentThreatIntoMember(opponent, memberTypes, memberAbility = null) {
   const pool = threatMovePool(opponent)
+  const abilityMod = abilityDefenseModifier(memberAbility)
   let worst = { move: null, type: '', multiplier: 1, score: 0, source: pool.source }
   for (const move of pool.moves) {
     const type = moveType(move)
-    const multiplier = multiplierVsTypes(type, memberTypes)
+    const multiplier = multiplierVsTypes(type, memberTypes) * (abilityMod?.[type] ?? 1)
     const score = scoreDefenseMultiplier(multiplier) * (moveRate(move) > 0 ? Math.max(0.35, moveRate(move)) : 1)
     if (score < worst.score || (score === worst.score && multiplier > worst.multiplier)) {
       worst = { move, type, multiplier, score, source: pool.source }
@@ -122,7 +127,7 @@ function scoreMember(member, opponents) {
     if (!opponent?.pokemon) continue
     const targetTypes = resolveTypes(opponent)
     const bestHit = bestMoveIntoTarget(member.moves, targetTypes)
-    const threat = opponentThreatIntoMember(opponent, memberTypes)
+    const threat = opponentThreatIntoMember(opponent, memberTypes, member.ability)
     const oppSpeed = opponentSpeed(opponent)
     const speedDelta = speed - oppSpeed
     const speedPart = speedDelta >= 15 ? 0.8 : speedDelta > 0 ? 0.45 : speedDelta <= -15 ? -0.8 : -0.25

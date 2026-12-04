@@ -1,5 +1,6 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { seasonRosterApi } from '../api/seasonRoster'
@@ -14,14 +15,80 @@ import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 
 const pokemonList = ref([])
 const types = ref([])
 const loading = ref(true)
 const error = ref(null)
-const search = ref('')
-const selectedType = ref('')
-const showMegaOnly = ref(false)
+// 名冊有快取時幾毫秒就載完，延遲 150ms 才顯示「載入中」，避免切回圖鑑時閃一下
+const showLoading = ref(false)
+const loadingTimer = setTimeout(() => {
+  if (loading.value) showLoading.value = true
+}, 150)
+onUnmounted(() => clearTimeout(loadingTimer))
+
+// 篩選條件以網址為準（?q=&type=&mega=1），返回、重新整理、分享連結都能還原
+function queryString(value) {
+  return typeof value === 'string' ? value : ''
+}
+const search = ref(queryString(route.query.q))
+const selectedType = ref(queryString(route.query.type))
+const showMegaOnly = ref(route.query.mega === '1')
+
+watch([search, selectedType, showMegaOnly], ([q, type, mega]) => {
+  const query = {}
+  if (q) query.q = q
+  if (type) query.type = type
+  if (mega) query.mega = '1'
+  const current = route.query
+  if (
+    queryString(current.q) === (query.q ?? '') &&
+    queryString(current.type) === (query.type ?? '') &&
+    (current.mega === '1') === Boolean(query.mega)
+  ) return
+  router.replace({ query })
+})
+
+// 同一頁內點導覽列「圖鑑」等情況，網址變了要回寫到畫面
+watch(
+  () => route.query,
+  (query) => {
+    if (route.name !== 'pokemon-list') return
+    search.value = queryString(query.q)
+    selectedType.value = queryString(query.type)
+    showMegaOnly.value = query.mega === '1'
+  },
+)
+
+const hasActiveFilters = computed(() => Boolean(search.value || selectedType.value || showMegaOnly.value))
+
+function resetFilters() {
+  search.value = ''
+  selectedType.value = ''
+  showMegaOnly.value = false
+}
+
+// 本期新增預設收合，展開狀態記在 localStorage
+const NEW_SEASON_KEY = 'pokedex:newSeasonExpanded'
+const newSeasonExpanded = ref(readNewSeasonExpanded())
+function readNewSeasonExpanded() {
+  try {
+    return localStorage.getItem(NEW_SEASON_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+function toggleNewSeason() {
+  newSeasonExpanded.value = !newSeasonExpanded.value
+  try {
+    localStorage.setItem(NEW_SEASON_KEY, newSeasonExpanded.value ? '1' : '0')
+  } catch {
+    // 無痕模式等情況寫不進去，只影響下次預設值
+  }
+}
+
 const newPokemon = ref([])
 const newPokemonError = ref(false)
 const currentFormat = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
@@ -59,23 +126,39 @@ onMounted(async () => {
     error.value = t('pokemonList.loadError')
   } finally {
     loading.value = false
+    showLoading.value = false
+    clearTimeout(loadingTimer)
   }
+})
+
+// 關鍵字依空白切開，每個詞都要命中（AND）：「噴火龍 x」「mega 噴火龍」都找得到
+const searchTokens = computed(() =>
+  normalizeSearchKeyword(search.value).split(/\s+/).filter(Boolean),
+)
+
+function matchesToken(p, token) {
+  // 「#6」「0006」視為精確編號；純數字「25」則部分比對，方便邊打邊找
+  const exactDex = token.match(/^(?:#0*|0+)(\d+)$/)
+  if (exactDex) return Number(exactDex[1]) === Number(p.nationalDexNumber)
+  if (/^\d+$/.test(token) && String(p.nationalDexNumber ?? '').includes(token)) return true
+  return (
+    includesNormalized(p.displayName, token) ||
+    includesNormalized(p.chineseName, token) ||
+    includesNormalized(p.japaneseName, token) ||
+    includesNormalized(p.apiName, token)
+  )
+}
+
+const selectedTypeLabel = computed(() => {
+  const tp = types.value.find((x) => x.name === selectedType.value)
+  return tp ? localizedTypeName(tp) : selectedType.value
 })
 
 const filtered = computed(() => {
   let list = pokemonList.value
 
-  if (search.value) {
-    const raw = search.value.trim()
-    const q = normalizeSearchKeyword(raw)
-    list = list.filter(
-      (p) =>
-        includesNormalized(p.displayName, q) ||
-        includesNormalized(p.chineseName, q) ||
-        includesNormalized(p.japaneseName, q) ||
-        includesNormalized(p.apiName, q) ||
-        String(p.nationalDexNumber).includes(raw),
-    )
+  if (searchTokens.value.length) {
+    list = list.filter((p) => searchTokens.value.every((token) => matchesToken(p, token)))
   }
 
   if (selectedType.value) {
@@ -99,61 +182,90 @@ function getTypeClass(typeName) {
   <div class="container">
     <div class="page-header">
       <h1 class="page-title">{{ t('pokemonList.title') }}</h1>
-      <span class="result-badge" v-if="!loading && !error">{{ t('common.resultCount', { count: filtered.length }) }}</span>
     </div>
 
-    <section v-if="!loading && !error" class="new-season-section" :aria-label="t('pokemonList.newThisSeason')">
-      <div class="new-season-heading">
-        <div>
-          <div class="new-season-kicker">{{ currentFormat }}</div>
-          <h2>{{ t('pokemonList.newThisSeason') }}</h2>
-          <p>{{ t('pokemonList.newThisSeasonDescription') }}</p>
+    <div class="filters-sticky">
+      <div class="filters-bar">
+        <div class="search-box">
+          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
+          <input
+            v-model="search"
+            type="search"
+            :placeholder="t('pokemonList.searchPlaceholder')"
+            :aria-label="t('pokemonList.searchPlaceholder')"
+            class="search-input"
+          />
+          <button v-if="search" type="button" class="search-clear" :aria-label="t('common.clear')" @click="search = ''">
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
         </div>
-        <span v-if="!newPokemonError" class="new-season-count">{{ newPokemon.length }}</span>
+
+        <div class="filter-group">
+          <select v-model="selectedType" class="filter-select" :aria-label="t('common.allTypes')">
+            <option value="">{{ t('common.allTypes') }}</option>
+            <option v-for="tp in types" :key="tp.name" :value="tp.name">{{ localizedTypeName(tp) }}</option>
+          </select>
+
+          <button
+            type="button"
+            class="mega-btn"
+            :class="{ active: showMegaOnly }"
+            :aria-pressed="showMegaOnly"
+            @click="showMegaOnly = !showMegaOnly"
+          >
+            <span class="material-symbols-rounded" style="font-size: 16px" aria-hidden="true">auto_awesome</span>
+            <span>Mega</span>
+          </button>
+        </div>
       </div>
-      <p v-if="newPokemonError" class="new-season-message">{{ t('pokemonList.newThisSeasonError') }}</p>
-      <div v-else-if="newPokemon.length" class="new-season-list">
-        <router-link
-          v-for="p in newPokemon"
-          :key="p.apiName"
-          :to="localePath(`/pokemon/${p.apiName}`)"
-          class="new-season-card"
-        >
-          <span class="new-season-dex">#{{ String(p.nationalDexNumber).padStart(4, '0') }}</span>
-          <img :src="getPokemonImageUrl(p)" :alt="localizedName(p)" loading="lazy" />
-          <strong>{{ localizedName(p) }}</strong>
-          <span v-if="p.mega || p.isMega" class="new-season-mega">MEGA</span>
-        </router-link>
+
+      <div v-if="!loading && !error" class="filters-meta">
+        <p class="result-count" aria-live="polite">
+          {{ t('pokemonList.showingCount', { shown: filtered.length, total: pokemonList.length }) }}
+        </p>
+        <button v-if="hasActiveFilters" type="button" class="reset-filters" @click="resetFilters">
+          <span class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
+          {{ t('pokemonList.clearFilters') }}
+        </button>
+      </div>
+    </div>
+
+    <section v-if="!loading && !error" class="new-season-section" :class="{ expanded: newSeasonExpanded }">
+      <button
+        type="button"
+        class="new-season-toggle"
+        :aria-expanded="newSeasonExpanded"
+        aria-controls="new-season-body"
+        @click="toggleNewSeason"
+      >
+        <span class="new-season-kicker">{{ currentFormat }}</span>
+        <h2 class="new-season-title">{{ t('pokemonList.newThisSeason') }}</h2>
+        <span v-if="!newPokemonError" class="new-season-count">{{ newPokemon.length }}</span>
+        <span class="new-season-action">
+          {{ newSeasonExpanded ? t('pokemonList.collapse') : t('pokemonList.expand') }}
+          <span class="material-symbols-rounded toggle-arrow" aria-hidden="true">expand_more</span>
+        </span>
+      </button>
+      <div v-show="newSeasonExpanded" id="new-season-body" class="new-season-body">
+        <p v-if="!newPokemonError" class="new-season-desc">{{ t('pokemonList.newThisSeasonDescription') }}</p>
+        <p v-if="newPokemonError" class="new-season-message">{{ t('pokemonList.newThisSeasonError') }}</p>
+        <div v-else-if="newPokemon.length" class="new-season-list">
+          <router-link
+            v-for="p in newPokemon"
+            :key="p.apiName"
+            :to="localePath(`/pokemon/${p.apiName}`)"
+            class="new-season-card"
+          >
+            <span class="new-season-dex">#{{ String(p.nationalDexNumber).padStart(4, '0') }}</span>
+            <img :src="getPokemonImageUrl(p)" :alt="localizedName(p)" loading="lazy" />
+            <strong>{{ localizedName(p) }}</strong>
+            <span v-if="p.mega || p.isMega" class="new-season-mega">MEGA</span>
+          </router-link>
+        </div>
       </div>
     </section>
 
-    <div class="filters-bar">
-      <div class="search-box">
-        <span class="material-symbols-rounded search-icon">search</span>
-        <input v-model="search" type="text" :placeholder="t('pokemonList.searchPlaceholder')" class="search-input" />
-        <button v-if="search" class="search-clear" @click="search = ''">
-          <span class="material-symbols-rounded">close</span>
-        </button>
-      </div>
-
-      <div class="filter-group">
-        <select v-model="selectedType" class="filter-select">
-          <option value="">{{ t('common.allTypes') }}</option>
-          <option v-for="tp in types" :key="tp.name" :value="tp.name">{{ localizedTypeName(tp) }} ({{ tp.name }})</option>
-        </select>
-
-        <button
-          class="mega-btn"
-          :class="{ active: showMegaOnly }"
-          @click="showMegaOnly = !showMegaOnly"
-        >
-          <span class="material-symbols-rounded" style="font-size: 16px">auto_awesome</span>
-          <span>Mega</span>
-        </button>
-      </div>
-    </div>
-
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="loading" :class="{ 'loading-pending': !showLoading }">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else class="pokemon-grid">
@@ -166,7 +278,7 @@ function getTypeClass(typeName) {
         <div class="card-header">
           <span class="dex-num">#{{ String(p.nationalDexNumber).padStart(4, '0') }}</span>
           <span v-if="p.mega || p.isMega" class="mega-tag">
-            <span class="material-symbols-rounded" style="font-size: 12px">auto_awesome</span>
+            <span class="material-symbols-rounded" style="font-size: 12px" aria-hidden="true">auto_awesome</span>
             MEGA
           </span>
         </div>
@@ -189,8 +301,49 @@ function getTypeClass(typeName) {
     </div>
 
     <div v-if="!loading && !error && filtered.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon">search_off</span>
-      <p>{{ t('pokemonList.empty') }}</p>
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">search_off</span>
+      <p class="empty-title">
+        {{ search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty') }}
+      </p>
+      <p class="empty-tip">{{ t('pokemonList.emptyTip') }}</p>
+
+      <div v-if="hasActiveFilters" class="empty-filters">
+        <span class="empty-filters-label">{{ t('pokemonList.activeFilters') }}</span>
+        <button
+          v-if="search.trim()"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: `「${search.trim()}」` })"
+          @click="search = ''"
+        >
+          「{{ search.trim() }}」
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+        <button
+          v-if="selectedType"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: selectedTypeLabel })"
+          @click="selectedType = ''"
+        >
+          {{ selectedTypeLabel }}
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+        <button
+          v-if="showMegaOnly"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: 'Mega' })"
+          @click="showMegaOnly = false"
+        >
+          Mega
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+
+      <button v-if="hasActiveFilters" type="button" class="reset-filters reset-filters-lg" @click="resetFilters">
+        {{ t('pokemonList.clearFilters') }}
+      </button>
     </div>
 
     <ToolInfoPanel section-key="pokemonList" />
@@ -199,49 +352,84 @@ function getTypeClass(typeName) {
 
 <style scoped>
 .new-season-section {
-  margin-bottom: 28px;
-  padding: 22px;
+  margin-bottom: 24px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius);
   background: var(--bg-card);
 }
 
-.new-season-heading {
+.new-season-toggle {
   display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 18px;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px 8px 24px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-primary);
+  text-align: left;
+}
+
+.new-season-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .new-season-kicker {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.75rem;
   font-weight: 800;
   letter-spacing: 0.1em;
 }
 
-.new-season-heading h2 {
-  margin: 4px 0;
-  color: var(--text-primary);
-  font-size: 1.25rem;
-}
-
-.new-season-heading p,
-.new-season-message {
+.new-season-title {
   margin: 0;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  color: var(--text-primary);
+  font-size: 1rem;
 }
 
 .new-season-count {
-  min-width: 36px;
-  padding: 6px 10px;
+  min-width: 32px;
+  padding: 2px 8px;
   border-radius: 999px;
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.8rem;
   font-weight: 800;
   text-align: center;
+}
+
+.new-season-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.toggle-arrow {
+  font-size: 20px;
+  transition: transform 0.2s;
+}
+
+.new-season-section.expanded .toggle-arrow {
+  transform: rotate(180deg);
+}
+
+.new-season-body {
+  padding: 0 24px 16px;
+}
+
+.new-season-desc,
+.new-season-message {
+  margin: 0 0 16px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
 }
 
 .new-season-list {
@@ -299,32 +487,81 @@ function getTypeClass(typeName) {
 }
 
 .page-header {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
+}
+
+/* 保留版面高度但先不顯示，避免快取命中時閃出「載入中」 */
+.loading-pending {
+  visibility: hidden;
 }
 
 .page-header .page-title {
   margin-bottom: 0;
 }
 
-.result-badge {
-  padding: 4px 12px;
-  border-radius: 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--text-muted);
+.filters-sticky {
+  position: sticky;
+  top: 64px; /* navbar 高度 */
+  z-index: 20;
+  margin: 0 -8px 16px;
+  padding: 8px;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background: var(--bg-primary);
 }
 
 .filters-bar {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 8px;
   align-items: center;
-  margin-bottom: 28px;
+}
+
+.filters-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  margin-top: 8px;
+}
+
+.result-count {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.reset-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.reset-filters .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.reset-filters:hover,
+.reset-filters:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.reset-filters-lg {
+  min-height: 44px;
+  padding: 8px 20px;
+  font-size: 0.9rem;
 }
 
 .search-box {
@@ -360,11 +597,29 @@ function getTypeClass(typeName) {
   font-size: 0.9rem;
 }
 
+.search-input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
 .search-input::placeholder {
   color: var(--text-muted);
 }
 
 .search-clear {
+  /* 點擊範圍 44×44（WCAG 2.5.5），視覺上仍是 28px 的小圓角方塊 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.search-clear .material-symbols-rounded {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -372,17 +627,20 @@ function getTypeClass(typeName) {
   height: 28px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
-  color: var(--text-muted);
-  transition: all 0.15s;
+  font-size: 16px;
+  transition: background 0.15s, color 0.15s;
 }
 
-.search-clear:hover {
-  background: rgba(255, 255, 255, 0.1);
+.search-clear:hover .material-symbols-rounded,
+.search-clear:focus-visible .material-symbols-rounded {
+  background: rgba(255, 255, 255, 0.12);
   color: var(--text-primary);
 }
 
-.search-clear .material-symbols-rounded {
-  font-size: 16px;
+.search-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 .filter-group {
@@ -453,11 +711,18 @@ function getTypeClass(typeName) {
   padding: 16px;
   transition: all 0.25s ease;
   text-align: center;
-  backdrop-filter: var(--glass-blur);
   overflow: hidden;
+  /* 不用 backdrop-filter：377 張卡片各自做模糊合成，捲動時負擔大，視覺差異卻很小。
+     也刻意不用 content-visibility，避免卡片高度估算誤差讓「返回時還原捲動位置」對不準 */
 }
 
-.pokemon-card:hover {
+.pokemon-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pokemon-card:hover,
+.pokemon-card:focus-visible {
   background: var(--bg-card-hover);
   transform: translateY(-4px);
   box-shadow: var(--shadow);
@@ -518,7 +783,8 @@ function getTypeClass(typeName) {
   transition: transform 0.3s ease;
 }
 
-.pokemon-card:hover .card-img-wrap img {
+.pokemon-card:hover .card-img-wrap img,
+.pokemon-card:focus-visible .card-img-wrap img {
   transform: scale(1.08);
 }
 
@@ -550,18 +816,83 @@ function getTypeClass(typeName) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 80px 20px;
+  gap: 16px;
+  padding: 64px 24px;
   color: var(--text-muted);
+  text-align: center;
 }
 
 .empty-icon {
   font-size: 48px;
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
 .empty-state p {
-  font-size: 1rem;
+  margin: 0;
+}
+
+.empty-title {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.empty-tip {
+  max-width: 420px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.empty-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-filters-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.filter-chip .material-symbols-rounded {
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  border-color: var(--accent);
+}
+
+.filter-chip:hover .material-symbols-rounded,
+.filter-chip:focus-visible .material-symbols-rounded {
+  color: var(--accent-text);
+}
+
+/* 觸控裝置把小按鈕撐到 44px */
+@media (pointer: coarse) {
+  .reset-filters,
+  .filter-chip {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 768px) {

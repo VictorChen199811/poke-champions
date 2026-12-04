@@ -20,6 +20,7 @@ import {
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import PokemonPicker from '../components/ui/PokemonPicker.vue'
 
 const EV_PRESETS = [0, 4, 12, 20, 32]
 const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
@@ -83,24 +84,10 @@ const moveSortKey = ref('type')
 const lastRespectsBoostCount = ref(0)
 const pokePickerOpen = ref(false)
 const pokePickerTarget = ref('attacker')
-const pokeSearch = ref('')
 
 const baseForms = computed(() =>
   allPokemon.value.filter((p) => !p.mega && !p.isMega).sort(comparePokemonByFormId),
 )
-
-const filteredPokemon = computed(() => {
-  const q = normalizeSearchKeyword(pokeSearch.value)
-  const list = baseForms.value
-  if (!q) return list
-  return list.filter(
-    (p) =>
-      includesNormalized(p.displayName, q) ||
-      includesNormalized(p.chineseName, q) ||
-      includesNormalized(p.japaneseName, q) ||
-      includesNormalized(p.apiName, q),
-  )
-})
 
 const selectedMoveIsPhysical = computed(() => {
   const m = selectedMove.value
@@ -216,7 +203,6 @@ async function applyPokemon(side, p) {
 function openPokePicker(target) {
   pokePickerTarget.value = target
   pokePickerOpen.value = true
-  pokeSearch.value = ''
 }
 function closePokePicker() { pokePickerOpen.value = false }
 
@@ -549,14 +535,14 @@ onMounted(async () => {
   <div class="container damage-calc-page">
     <header class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">calculate</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">calculate</span>
         {{ t('damageCalc.title') }}
       </h1>
       <p class="page-desc">{{ t('damageCalc.subtitle') }}</p>
     </header>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
@@ -580,7 +566,7 @@ onMounted(async () => {
                   :class="{ active: teamImportCollapsed }"
                   @click="teamImportCollapsed = !teamImportCollapsed"
                 >
-                  <span class="material-symbols-rounded">{{ teamImportCollapsed ? 'expand_more' : 'expand_less' }}</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">{{ teamImportCollapsed ? 'expand_more' : 'expand_less' }}</span>
                   {{ teamImportCollapsed ? t('damageCalc.expandTeamRow') : t('damageCalc.collapseTeamRow') }}
                 </button>
               </div>
@@ -634,7 +620,7 @@ onMounted(async () => {
           <div class="field-block">
             <label class="field-label">{{ t('damageCalc.selectPokemon') }}</label>
             <button v-if="!attacker.pokemon" type="button" class="btn-pick full" @click="openPokePicker('attacker')">
-              <span class="material-symbols-rounded">add_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('damageCalc.selectPokemon') }}
             </button>
             <div v-else class="poke-row">
@@ -806,7 +792,7 @@ onMounted(async () => {
           <div class="field-block">
             <label class="field-label">{{ t('damageCalc.selectPokemon') }}</label>
             <button v-if="!defender.pokemon" type="button" class="btn-pick full" @click="openPokePicker('defender')">
-              <span class="material-symbols-rounded">add_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('damageCalc.selectPokemon') }}
             </button>
             <div v-else class="poke-row">
@@ -949,7 +935,19 @@ onMounted(async () => {
 
     <!-- ═══════════ 結果（sticky 底部）═══════════ -->
     <div class="result-sticky">
-      <section v-if="damagePreview" class="result-card">
+      <section v-if="damagePreview && damagePreview.immune" class="result-card result-immune" aria-live="polite">
+        <div class="result-top">
+          <div class="result-left">
+            <h2>{{ t('damageCalc.resultTitle') }}</h2>
+            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+          </div>
+          <div class="result-center">
+            <span class="dmg-range">0</span>
+            <span class="dmg-label">{{ t('damageCalc.immuneResult', { type: t('pokemon.types.' + damagePreview.moveType) }) }}</span>
+          </div>
+        </div>
+      </section>
+      <section v-else-if="damagePreview" class="result-card">
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
@@ -982,7 +980,7 @@ onMounted(async () => {
           </div>
         </div>
         <div v-if="damagePreview.srDmg != null" class="sr-result">
-          <span class="material-symbols-rounded sr-icon">landscape</span>
+          <span class="material-symbols-rounded sr-icon" aria-hidden="true">landscape</span>
           <span>{{ t('damageCalc.srResult', { dmg: damagePreview.srDmg, pct: damagePreview.srPct }) }}</span>
         </div>
         <dl class="result-meta">
@@ -999,27 +997,14 @@ onMounted(async () => {
       <p v-else class="result-hint">{{ t('damageCalc.needAll') }}</p>
     </div>
 
-    <!-- Picker modal -->
-    <Teleport to="body">
-      <div v-if="pokePickerOpen" class="picker-overlay" @click.self="closePokePicker">
-        <div class="picker-modal">
-          <div class="picker-header">
-            <h3>{{ t('damageCalc.selectPokemon') }}</h3>
-            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closePokePicker">
-              <span class="material-symbols-rounded">close</span>
-            </button>
-          </div>
-          <input v-model="pokeSearch" type="search" class="picker-search" :placeholder="t('common.search')" />
-          <div class="picker-list">
-            <button v-for="p in filteredPokemon" :key="p.apiName + (p.formId ?? '')" type="button" class="picker-row" @click="pickPokemon(p)">
-              <img :src="getPokemonImageUrl(p)" class="picker-sprite" alt="" />
-              <span class="picker-name">{{ pokeLabel(p) }}</span>
-            </button>
-            <p v-if="!filteredPokemon.length" class="picker-empty">{{ t('common.noResults') }}</p>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <!-- Picker modal（共用 PokemonPicker：dialog 語意、焦點鎖定、Esc、方向鍵） -->
+    <PokemonPicker
+      :open="pokePickerOpen"
+      :title="t('damageCalc.selectPokemon')"
+      :pokemon="baseForms"
+      @select="pickPokemon"
+      @close="closePokePicker"
+    />
   </div>
 </template>
 
@@ -1028,7 +1013,7 @@ onMounted(async () => {
 
 .page-header { margin-bottom: 24px; }
 .page-title { display: flex; align-items: center; gap: 10px; font-size: 1.65rem; margin-bottom: 8px; }
-.title-icon { font-size: 1.75rem; color: var(--accent); }
+.title-icon { font-size: 1.75rem; color: var(--accent-text); }
 .page-desc { color: var(--text-muted); font-size: 0.92rem; max-width: 760px; line-height: 1.55; margin: 0; }
 
 .loading-state { display: flex; align-items: center; gap: 10px; padding: 48px; justify-content: center; color: var(--text-muted); }
@@ -1101,11 +1086,11 @@ onMounted(async () => {
 }
 .team-collapse-btn:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 .team-collapse-btn.active {
   border-color: rgba(98, 188, 90, 0.5);
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
 }
 .team-import-hint {
@@ -1114,7 +1099,7 @@ onMounted(async () => {
   color: var(--text-muted);
 }
 .team-import-hint.error {
-  color: #f87171;
+  color: var(--danger);
 }
 .team-collapsed-summary {
   display: flex;
@@ -1225,7 +1210,7 @@ onMounted(async () => {
 }
 
 .guide-eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -1312,7 +1297,7 @@ onMounted(async () => {
 .btn-swap {
   width: 38px; height: 38px; border-radius: 50%;
   border: 1px solid var(--border); background: var(--bg-glass);
-  color: var(--accent); font-size: 1.2rem; font-weight: 700;
+  color: var(--accent-text); font-size: 1.2rem; font-weight: 700;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
   transition: background 0.15s, transform 0.15s;
 }
@@ -1370,7 +1355,7 @@ onMounted(async () => {
   cursor: pointer; font-family: inherit;
 }
 .btn-pick.full { width: 100%; justify-content: center; }
-.btn-pick:hover { border-color: var(--accent); color: var(--accent); }
+.btn-pick:hover { border-color: var(--accent); color: var(--accent-text); }
 
 .poke-row { display: flex; gap: 12px; align-items: center; }
 .poke-sprite { width: 56px; height: 56px; image-rendering: pixelated; flex-shrink: 0; }
@@ -1378,7 +1363,7 @@ onMounted(async () => {
 .poke-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 4px; }
 .linkish {
   display: inline-block; margin-right: 10px; padding: 0;
-  border: none; background: none; color: var(--accent);
+  border: none; background: none; color: var(--accent-text);
   font-size: 0.78rem; cursor: pointer; font-family: inherit; text-decoration: underline;
 }
 .linkish.danger { color: var(--text-muted); }
@@ -1403,7 +1388,7 @@ onMounted(async () => {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 2.7em; height: 18px; padding: 0 6px;
   border-radius: 999px; border: 1px solid rgba(98,188,90,0.35);
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
   font-size: 0.6rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1;
 }
 .nature-ctrl-mul { font-size: 0.78rem; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -1424,7 +1409,7 @@ onMounted(async () => {
   font-size: 0.68rem; font-weight: 600; font-family: inherit;
   cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
-.ev-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(98,188,90,0.4); }
+.ev-btn.active { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(98,188,90,0.4); }
 
 .stat-val {
   min-width: 34px; text-align: right; font-weight: 700;
@@ -1444,7 +1429,7 @@ onMounted(async () => {
 }
 .rank-chip.active.negative { background: rgba(74,144,217,0.2); color: #6ba3e8; border-color: rgba(74,144,217,0.4); }
 .rank-chip.active.positive { background: rgba(229,83,79,0.2); color: #e57373; border-color: rgba(229,83,79,0.4); }
-.rank-chip.active:not(.negative):not(.positive) { background: var(--accent-soft); color: var(--accent); border-color: rgba(98,188,90,0.4); }
+.rank-chip.active:not(.negative):not(.positive) { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(98,188,90,0.4); }
 
 /* ── Toggle chips (weather/terrain/screen/status) ── */
 .toggle-chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -1457,7 +1442,7 @@ onMounted(async () => {
   cursor: pointer; transition: background 0.12s, color 0.12s, border-color 0.12s;
 }
 .toggle-chip:hover { border-color: var(--accent); }
-.toggle-chip.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(98,188,90,0.5); }
+.toggle-chip.active { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(98,188,90,0.5); }
 .toggle-chip.small { font-size: 0.68rem; padding: 3px 7px; }
 
 /* ── Move chips ── */
@@ -1469,7 +1454,7 @@ onMounted(async () => {
   color: var(--text-secondary); font-size: 0.72rem;
   cursor: pointer; font-family: inherit;
 }
-.move-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.move-chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-text); }
 .move-pw { font-weight: 700; opacity: 0.85; }
 
 /* ── Defender EV hint ── */
@@ -1493,7 +1478,7 @@ onMounted(async () => {
 .result-left h2 { margin: 0; font-size: 1rem; }
 .result-move { margin: 0; color: var(--text-muted); font-size: 0.82rem; }
 .result-center { display: flex; align-items: baseline; gap: 8px; }
-.dmg-range { font-size: 1.6rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.dmg-range { font-size: 1.6rem; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .dmg-label { font-size: 0.76rem; color: var(--text-muted); }
 .result-right { margin-left: auto; }
 .result-hp { margin: 0; font-size: 0.84rem; color: var(--text-secondary); white-space: nowrap; }

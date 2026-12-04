@@ -35,7 +35,7 @@ async function onSubmit() {
   <div class="admin-login-page">
     <form class="login-card" @submit.prevent="onSubmit">
       <div class="login-icon">
-        <span class="material-symbols-rounded">admin_panel_settings</span>
+        <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
       </div>
       <h1>Poké Champions Admin</h1>
 
@@ -61,8 +61,8 @@ async function onSubmit() {
       </label>
 
       <button type="submit" class="login-btn" :disabled="loading || !username.trim() || !password.trim()">
-        <span v-if="loading" class="material-symbols-rounded spin">progress_activity</span>
-        <span v-else class="material-symbols-rounded">login</span>
+        <span v-if="loading" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+        <span v-else class="material-symbols-rounded" aria-hidden="true">login</span>
         登入
       </button>
     </form>
@@ -75,7 +75,7 @@ async function onSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   padding: 20px;
 }
 
@@ -108,7 +108,7 @@ async function onSubmit() {
   padding: 10px 14px;
   border-radius: 8px;
   background: rgba(239, 68, 68, 0.15);
-  color: #ef4444;
+  color: var(--danger);
   font-size: 0.85rem;
   text-align: center;
 }
@@ -122,7 +122,7 @@ async function onSubmit() {
   padding: 12px 16px;
   border: 1px solid var(--border, #334155);
   border-radius: 10px;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   color: var(--text-primary, #f1f5f9);
   font-size: 0.95rem;
   font-family: inherit;

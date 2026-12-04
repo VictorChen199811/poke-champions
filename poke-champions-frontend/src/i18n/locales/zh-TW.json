@@ -41,7 +41,13 @@
     "doubles": "雙打",
     "deleteConfirmTitle": "確定要刪除？",
     "deleteConfirmMsg": "將永久刪除「{title}」，此操作無法復原。",
-    "confirmDelete": "確定刪除"
+    "confirmDelete": "確定刪除",
+    "deleteError": "刪除失敗，隊伍還在。請檢查網路後再試一次。",
+    "loginRequired": "「我的隊伍」會列出你分享過的隊伍，請先用 Google 登入。",
+    "loginFailed": "登入沒有完成，請再試一次。",
+    "deleted": "已刪除「{title}」。",
+    "viewNamed": "查看「{title}」",
+    "deleteNamed": "刪除「{title}」"
   },
   "common": {
     "loading": "載入中",
@@ -56,7 +62,14 @@
     "resultCount": "{count} 筆",
     "allTypes": "全部屬性",
     "allCategories": "全部分類",
-    "cancel": "取消"
+    "cancel": "取消",
+    "selectPokemon": "選擇寶可夢",
+    "searchPokemon": "搜尋寶可夢（中文、英文或日文）",
+    "confirm": "確定",
+    "typeToConfirm": "請輸入「{text}」以確認",
+    "skipToContent": "跳到主要內容",
+    "prevPage": "上一頁",
+    "nextPage": "下一頁"
   },
   "rankedSource": {
     "providedBy": "排位資料提供："
@@ -461,6 +474,7 @@
     "defAbilityIceScales": "冰鱗粉 ×0.5特",
     "defAbilitySolidRock": "堅硬岩石 / 過濾 ×0.75抗",
     "defAbilityThickFat": "厚脂肪 ×0.5火冰",
+    "defAbilityLevitate": "飄浮 地面無效",
     "weatherTitle": "天候",
     "weatherSun": "晴",
     "weatherRain": "雨",
@@ -507,6 +521,7 @@
     "metaDef": "對應防禦（物防／特防）",
     "metaHp": "對手 HP",
     "noDamage": "此招式無法計算威力傷害（變化技或威力資料缺失）。",
+    "immuneResult": "沒有效果：{type}屬性招式對這隻寶可夢無效（×0）。",
     "needAll": "請選擇攻擊方、防禦方寶可夢與一招可計算威力的招式。",
     "noLearnableMoves": "尚無可學招式資料，請稍後再試或更換寶可夢。",
     "defEvHint": "依攻擊方招式類型，自動對應{stat}",
@@ -617,13 +632,9 @@
         "title": "寶可夢圖鑑",
         "desc": "瀏覽冠軍賽可用寶可夢，查看屬性、可學招式與能力值模擬"
       },
-      "moves": {
-        "title": "招式查詢",
-        "desc": "搜尋招式資料，依屬性或分類篩選，查看哪些寶可夢可以學習"
-      },
       "types": {
         "title": "屬性相剋",
-        "desc": "查詢屬性間的攻防倍率，計算雙屬性組合的防禦相性"
+        "desc": "選擇 1～2 個屬性，查詢防禦時的弱點、抵抗與免疫"
       },
       "speedTiers": {
         "title": "速度線",
@@ -644,7 +655,6 @@
       "vgcMeta": {
         "title": "環境統計",
         "desc": "查看積分對戰排名與熱門配招分布，並保留 Limitless 公開賽事列表"
-
       }
     },
     "unofficialNote": "Poké Champions 為非官方粉絲工具網站，與 Nintendo、Creatures Inc.、GAME FREAK inc. 及 The Pokémon Company 無任何隸屬、贊助或合作關係。",
@@ -657,9 +667,17 @@
     "newThisSeason": "本期新增",
     "newThisSeasonDescription": "相較 M-C 新加入的寶可夢，向右滑動可查看更多。",
     "newThisSeasonError": "暫時無法載入本期新增名單。",
-    "searchPlaceholder": "搜尋名稱、圖鑑編號...",
+    "searchPlaceholder": "搜尋名稱或編號，如：皮卡丘、25",
     "empty": "沒有找到符合條件的寶可夢",
-    "loadError": "無法載入資料，請確認後端服務是否啟動"
+    "loadError": "無法載入資料，請確認後端服務是否啟動",
+    "showingCount": "顯示 {shown} / {total} 筆",
+    "clearFilters": "清除所有條件",
+    "expand": "展開",
+    "collapse": "收合",
+    "emptyWithQuery": "找不到「{query}」相關的寶可夢",
+    "emptyTip": "可輸入中文、英文、日文名稱或圖鑑編號，多個關鍵字請用空白分隔。",
+    "activeFilters": "目前條件：",
+    "removeFilter": "移除條件 {name}"
   },
   "pokemonDetail": {
     "backToList": "返回圖鑑",
@@ -699,8 +717,8 @@
     "remainingPoints": "剩餘點數",
     "natureUp": "性格：此能力 ×1.1",
     "natureDown": "性格：此能力 ×0.9",
-    "clearAll": "全部減點",
-    "fillAll": "全部加點",
+    "clearAll": "此項歸零",
+    "fillAll": "此項加滿",
     "noMoveData": "尚無可學招式資料",
     "moveTable": {
       "name": "招式名稱",
@@ -720,7 +738,12 @@
       "resist": "½× 抵抗",
       "neutral": "1× 普通",
       "weak": "2× 弱點",
-      "quadWeak": "4× 弱點"
+      "quadWeak": "4× 弱點",
+      "abilityApplied": "已計入特性「{name}」，下方倍率已依特性調整。",
+      "abilityNotApplied": "目前只看屬性，未計入特性。這隻寶可夢有會改變相性的特性，可以點選套用：",
+      "abilityChooser": "依特性計算",
+      "abilityNone": "只看屬性",
+      "byAbility": "特性"
     },
     "speedRef": {
       "title": "速度線參考",
@@ -732,7 +755,14 @@
       "extremeDoubled": "急速×2",
       "note": "翻倍數值適用於悠遊自如、葉綠素等速度翻倍效果生效時（先 ×2 再套用性格修正）。想比較全部寶可夢的速度分布，請到",
       "link": "速度線頁"
-    }
+    },
+    "baseTotal": "種族值總和",
+    "baseShort": "種族",
+    "statsNote": "每列的大數字為 Lv.50 實數值，可用下方性格與能力點數模擬配點。",
+    "stepperLegend": "−− 歸零　− 減 1　+ 加 1　++ 加滿（每項上限 {max} 點）",
+    "stepAria": "{stat}：{action}",
+    "stepDec": "減 1 點",
+    "stepInc": "加 1 點"
   },
   "movesPage": {
     "title": "招式查詢",
@@ -778,7 +808,7 @@
   },
   "teamBuilder": {
     "title": "隊伍建構器",
-    "viewOverview": "查看總覽",
+    "viewOverview": "總覽與分享",
     "position": "位置 {n}",
     "selectPokemon": "選擇寶可夢",
     "searchPokemon": "搜尋寶可夢名稱…",
@@ -866,7 +896,67 @@
       "suggestionTypeCoverage": "建議優先補強對 {type} 的穩定打點或抗性。",
       "mainPressuredMembers": "主要壓制成員",
       "andMoreMembers": "等 {count} 位"
-    }
+    },
+    "removedMember": "已移除「{name}」",
+    "undo": "復原",
+    "dismiss": "關閉提示",
+    "removeMember": "移除 {name}",
+    "inTeamSlot": "已在第 {n} 格",
+    "speciesClauseHint": "同一隊不能有重複的寶可夢（不同形態也算同一種）",
+    "duplicateWarning": "第 {slots} 格是同一種寶可夢，正式賽不允許重複，請更換其中一隻。",
+    "saveSaved": "已自動儲存於此瀏覽器",
+    "saveSaving": "儲存中…",
+    "saveError": "無法儲存到此瀏覽器（可能是無痕模式），重新整理後隊伍會消失",
+    "import": {
+      "button": "匯入 Showdown",
+      "title": "匯入 Showdown 隊伍",
+      "desc": "貼上 Pokémon Showdown 的隊伍文字，最多 6 隻。本站「匯出 Showdown」的內容也能直接貼上。",
+      "label": "Showdown 隊伍文字",
+      "previewTitle": "預覽",
+      "empty": "貼上文字後，這裡會顯示可匯入的寶可夢。",
+      "recognized": "可匯入 {count} 隻",
+      "unknownSpecies": "找不到「{name}」，將略過",
+      "duplicateSpecies": "「{name}」與前面的寶可夢重複，將略過",
+      "tooMany": "超過 6 隻，只會匯入前 6 隻",
+      "unknownItem": "道具「{name}」無法辨識，將不帶道具",
+      "unknownNature": "性格「{name}」無法辨識，將改用認真",
+      "replaceNote": "會取代目前隊伍的 {count} 隻寶可夢，匯入後 6 秒內可以復原。",
+      "confirm": "匯入 {count} 隻",
+      "importing": "匯入中…",
+      "imported": "已匯入 {count} 隻寶可夢",
+      "resultTitle": "匯入完成，有幾項需要確認",
+      "unknownMove": "「{move}」不在{name}的可學招式中，已略過",
+      "unknownAbility": "{name}的特性「{ability}」無法辨識，請手動選擇",
+      "evConverted": "{name}的 EV 已換算為能力點數（合計 66、單項 32）",
+      "done": "完成",
+      "failed": "匯入失敗，請稍後再試。",
+      "movesCount": "招式 {count}"
+    },
+    "missing": {
+      "moves": "招式 {count}/4",
+      "ability": "特性",
+      "item": "道具",
+      "points": "剩餘 {count} 點"
+    },
+    "incompleteBadge": "{count} 項未完成",
+    "memberIncomplete": "尚未完成：{items}",
+    "memberComplete": "設定完成",
+    "summaryBar": {
+      "label": "隊伍摘要",
+      "incomplete": "{count} 位隊員未完成",
+      "allComplete": "全員設定完成",
+      "details": "詳細分析"
+    },
+    "sortByUsage": "賽場常用",
+    "moveUsage": "常用 {pct}",
+    "optionsLabel": "{title}選項",
+    "statHead": {
+      "stat": "能力",
+      "base": "種族",
+      "actual": "Lv.50",
+      "points": "能力點數"
+    },
+    "loadingEditor": "正在載入名冊與招式資料…"
   },
   "teamOverview": {
     "title": "隊伍總覽",
@@ -964,8 +1054,8 @@
     "overview": "總覽",
     "overviewText": "Poké Champions 重視您的隱私。本政策說明當您使用本網站時，我們如何收集、使用及保護您的資訊。",
     "dataCollection": "我們收集的資訊",
-    "dataCollectionText1": "我們不要求使用者註冊或提供個人身分資訊。但當您瀏覽本站時，我們的託管服務與分析工具可能會自動收集以下匿名資料：",
-    "dataCollectionText2": "這些資料僅用於改善網站效能與使用者體驗。",
+    "dataCollectionText1": "一般瀏覽（不登入）：您不需要註冊或登入，就能使用圖鑑、組隊、傷害計算等大部分功能。當您瀏覽本站時，我們的託管服務與分析工具可能會自動收集以下資料：",
+    "dataCollectionText2": "這些資料只用於提供上述功能、改善網站效能與使用者體驗，不會出售給第三方。",
     "dataItems": {
       "browser": "瀏覽器類型與版本",
       "device": "裝置類型（桌機／手機）",
@@ -973,11 +1063,11 @@
       "ip": "IP 位址（由託管服務自動記錄）"
     },
     "cookies": "Cookie 與本機儲存",
-    "cookiesText1": "本站使用 Google Analytics 收集匿名流量統計資料，該服務會在您的裝置上設定 Cookie。",
-    "cookiesText2": "此外，本站使用瀏覽器本機儲存（localStorage）保存隊伍組建等偏好設定，這些資料僅保留在您的裝置中，不會傳送至伺服器。",
-    "ads": "第三方廣告",
-    "adsText1": "本站可能透過 Google AdSense 顯示廣告。Google 可能會使用 Cookie 根據您造訪本站及其他網站的紀錄投放相關廣告。",
-    "adsText2": "您可透過 Google 廣告設定 管理個人化廣告偏好。",
+    "cookiesText1": "本站使用 Google Analytics 收集流量統計資料，該服務會在您的裝置上設定 Cookie。您可以透過頁尾的「Cookie 設定」隨時接受或拒絕。",
+    "cookiesText2": "本站也使用瀏覽器本機儲存（localStorage）保存組隊內容、主題、語言等偏好設定。這些資料只存在您的裝置上；只有在您主動「分享隊伍」時，該隊伍的內容才會傳送到我們的伺服器。",
+    "ads": "第三方服務",
+    "adsText1": "本站使用以下第三方服務，它們各自有隱私權政策：",
+    "adsText2": "您可以到 {link} 管理個人化廣告。",
     "externalLinks": "外部連結",
     "externalLinksText": "本站可能包含通往外部網站的連結。我們對這些外部網站的隱私政策及內容概不負責。",
     "children": "兒童隱私",
@@ -985,7 +1075,25 @@
     "changes": "政策變更",
     "changesText": "我們可能會不定期更新本隱私權政策。修改後的版本將發布於本頁面，並更新「最後更新」日期。",
     "contact": "聯絡我們",
-    "contactText": "若您對本隱私權政策有任何疑問，歡迎透過關於頁面上的聯繫方式與我們聯繫。"
+    "contactText": "若您對本隱私權政策有任何疑問，或想刪除您的資料，請寄信到：",
+    "dataCollectionLogin": "使用 Google 登入時：「我的隊伍」與分享隊伍需要登入。登入時，我們會從 Google 取得並保存您的顯示名稱、Email、大頭貼網址與 Google 帳號識別碼（UID），以及帳號建立和最後登入的時間，用來辨識您分享的隊伍。我們不會取得您的 Google 密碼。",
+    "dataCollectionShare": "分享隊伍時：您填寫的標題、說明、租借碼，以及整隊資料（寶可夢、招式、道具、特性、能力點數、性格等）會儲存在我們的伺服器，並記錄瀏覽次數與被檢舉次數。",
+    "sharing": "分享隊伍的公開範圍",
+    "sharingItems": {
+      "public": "勾選「公開」的隊伍會出現在「隊伍探索」列表，任何人都看得到。",
+      "unlisted": "沒勾選「公開」的隊伍不會出現在列表，但任何拿到分享連結的人仍然可以看到。",
+      "owner": "隊伍頁面會顯示分享者的 Google 顯示名稱與大頭貼。如果您的 Google 顯示名稱是本名，分享時請留意。"
+    },
+    "thirdPartyItems": {
+      "ga": "Google Analytics：流量統計。",
+      "adsense": "Google AdSense：可能顯示廣告。Google 可能會使用 Cookie，根據您造訪本站及其他網站的紀錄投放相關廣告。",
+      "firebase": "Firebase Authentication（Google）：處理 Google 登入。",
+      "gcp": "Google Cloud Platform：網站與資料庫的託管。"
+    },
+    "adsSettingsLink": "Google 廣告設定",
+    "retention": "資料保存與刪除",
+    "retentionTeams": "您可以隨時在「我的隊伍」刪除自己分享的隊伍，刪除後隊伍頁面就無法再開啟。",
+    "retentionAccount": "如果您想刪除登入時保存的帳號資料（名稱、Email 等），請寄信到下方的聯絡 Email，我們會盡快處理並回信確認。"
   },
   "terms": {
     "title": "使用條款",
@@ -1773,13 +1881,9 @@
       "title": "寶可夢詳情 — Poké Champions",
       "description": "查看寶可夢的詳細種族值、屬性、可學招式與進化鏈。"
     },
-    "moves": {
-      "title": "招式列表 — Poké Champions",
-      "description": "搜尋與篩選寶可夢招式，查看威力、命中率、PP 與效果說明。"
-    },
     "types": {
-      "title": "屬性相剋表 — Poké Champions",
-      "description": "查詢 18 種屬性的攻防倍率，計算雙屬性組合的防禦相性。"
+      "title": "屬性相剋查詢 — Poké Champions",
+      "description": "選 1～2 個屬性，查詢它受到 18 種攻擊屬性時的防禦倍率（弱點、抵抗與免疫）。"
     },
     "speedTiers": {
       "title": "速度線 — Poké Champions",
@@ -1827,7 +1931,7 @@
     },
     "metaTrends": {
       "title": "Meta 趨勢 — Poké Champions",
-      "description": "查看本週熱門寶可夢、常見弱點與招式，以及速度區間變化。"
+      "description": "積分對戰本季與上季的名次變化：哪些寶可夢名次上升、哪些下滑。"
     },
     "teamList": {
       "title": "隊伍探索 — Poké Champions",
@@ -1902,7 +2006,11 @@
       "speed": "速度面有明顯優勢",
       "risky": "需注意：有 {value} 個高風險對位",
       "balanced": "攻防表現均衡，適合作為彈性選出"
-    }
+    },
+    "changeOpponent": "對手第 {n} 隻：{name}（按 Enter 更換）",
+    "clearOpponent": "移除 {name}",
+    "alreadyPicked": "已選",
+    "speciesClauseHint": "同一種寶可夢只能選一次（同種規則）。"
   },
   "newsPage": {
     "title": "官方最新消息",
@@ -1934,7 +2042,7 @@
   "metaTrendsPage": {
     "title": "Meta 趨勢",
     "subtitle": "依近期賽事資料自動聚合：熱門寶可夢、招式、弱點與速度區間變化。",
-    "rankedSubtitle": "依積分對戰當季與前季排名變化顯示升降；招式、弱點與速度帶趨勢需 Limitless 賽事資料，此模式不提供。",
+    "rankedSubtitle": "比較積分對戰本季與上季的名次。名次數字越小越好：「+」代表名次往前（上升），「−」代表往後（下滑）。",
     "rankedTitle": "名次變化最大的寶可夢",
     "rankedSummary": "來源 {source} · 賽季 {season}（對比 {comparison}）· {n} 隻上榜",
     "rankedEmpty": "目前沒有可比較的名次變化。",
@@ -1967,7 +2075,7 @@
     "formulaExtreme": "極速 = floor(滿速 × 1.1)（性格 +速度，無條件捨去）",
     "formulaNote": "與常見對戰計算表一致：滿速假設 252 速度努力、31 速度個體、中性性格；急速為 +速度性格。",
     "abilitySectionTitle": "天氣／場地／輕裝等速度翻倍（×2）",
-    "abilitySectionDesc": "下列為常見「悠遊自如／葉綠素／撥沙／撥雪」等效果之代表寶可夢，並含鬃岩狼人（白晝·撥沙）、摔角鷹人與大狃拉等具「輕裝」者（失去持有道具後速度翻倍；×2 欄數值供與天氣類對照）。「滿速×2」= 2×(種族值+52)；「急速×2」= floor(滿速×2×1.1)。若某列不適用速度×2（僅作單線極速對照），滿速×2／急速×2 以「—」表示。表格列依極速排序：有×2 者以「急速×2」由高到低，無×2 者以「急速」比較。若名冊中無該形態則不顯示。",
+    "abilitySectionDesc": "下列為常見「悠遊自如／葉綠素／撥沙／撥雪」等效果之代表寶可夢，並含鬃岩狼人（白晝·撥沙）、摔角鷹人與大狃拉等具「輕裝」者（失去持有道具後速度翻倍；×2 欄數值供與天氣類對照）。「滿速×2」= 2×(種族值+52)；「急速×2」= floor(滿速×1.1)×2。若某列不適用速度×2（僅作單線極速對照），滿速×2／急速×2 以「—」表示。表格列依極速排序：有×2 者以「急速×2」由高到低，無×2 者以「急速」比較。若名冊中無該形態則不顯示。",
     "explainer": {
       "eyebrow": "Speed Guide",
       "title": "速度線如何影響選出與努力值",
@@ -2022,7 +2130,9 @@
       "noTeams": "目前還沒有隊伍，來分享第一支吧！",
       "goToTeamBuilder": "前往組隊",
       "tagSingles": "單打",
-      "tagDoubles": "雙打"
+      "tagDoubles": "雙打",
+      "loadError": "隊伍列表載入失敗，請檢查網路後再試。",
+      "retry": "重試"
     },
     "detailPage": {
       "notFound": "找不到此隊伍",
@@ -2044,7 +2154,14 @@
       "notOwner": "你不是此隊伍的擁有者",
       "editMember": "編輯寶可夢",
       "rentalCodeLabel": "遊戲租借碼（選填）",
-      "rentalCodePlaceholder": "輸入遊戲內的租借碼"
+      "rentalCodePlaceholder": "輸入遊戲內的租借碼",
+      "reportError": "檢舉送出失敗，請稍後再試。",
+      "importToBuilder": "匯入組隊建構器",
+      "copyShowdown": "複製 Showdown 文字",
+      "showdownCopied": "已複製 Showdown 文字，可以貼到 Showdown 或組隊建構器的匯入。",
+      "copyFailed": "複製失敗，請確認瀏覽器允許使用剪貼簿。",
+      "importConfirmTitle": "取代目前的隊伍？",
+      "importConfirmMsg": "組隊建構器裡已經有隊伍，匯入後會被這支隊伍取代。"
     },
     "shareModal": {
       "title": "分享隊伍",
@@ -2066,7 +2183,17 @@
       "noTeamWarning": "隊伍中沒有寶可夢，請先到組隊頁面加入成員",
       "loginRequired": "請先登入 Google 帳號才能分享隊伍",
       "rentalCodeOptional": "遊戲租借碼（選填）",
-      "rentalCodePlaceholder": "輸入遊戲內的租借碼"
+      "rentalCodePlaceholder": "輸入遊戲內的租借碼",
+      "successHint": "複製下面的連結，貼給朋友或社群就能看到這支隊伍。",
+      "shareLink": "隊伍分享連結",
+      "copyLink": "複製連結",
+      "linkCopied": "已複製",
+      "shareCodeLabel": "分享代碼：",
+      "previewLabel": "將分享的隊伍（{n} 隻）",
+      "previewNote": "會連同招式、道具、特性、能力點數與性格一起分享。",
+      "publicHelpOn": "公開：隊伍會出現在「隊伍探索」列表，任何人都看得到。",
+      "publicHelpOff": "不公開：不會出現在列表，但拿到連結的人仍然可以看到。",
+      "ownerVisible": "隊伍頁面會顯示你的 Google 名稱與大頭貼。"
     }
   },
   "vgcMetaPage": {
@@ -2106,7 +2233,8 @@
     "loadError": "載入環境統計失敗",
     "allTypes": "全部",
     "showMoreLearners": "展開更多（+{n}）",
-    "showLessLearners": "收合可學習者"
+    "showLessLearners": "收合可學習者",
+    "openDetail": "第 {rank} 名 {name}：開啟詳情"
   },
   "tournaments": {
     "list": {
@@ -2116,6 +2244,11 @@
       "total": "共 {count} 場賽事",
       "empty": "目前沒有賽事資料。",
       "loadError": "載入賽事列表失敗。",
+      "emptyForFormat": "{format} 賽制目前還沒有賽事資料。",
+      "emptyHint": "可以從上方「賽制」切換到其他賽制查看。",
+      "fallbackNote": "{from} 賽制目前還沒有賽事，已改為顯示 {to}。",
+      "prevPage": "上一頁",
+      "nextPage": "下一頁",
       "viewOnLimitless": "前往 Limitless"
     },
     "detail": {
@@ -2132,7 +2265,10 @@
       "tera": "太晶",
       "viewOnLimitless": "前往 Limitless",
       "emptyStandings": "此賽事暫無排名資料。",
-      "loadError": "載入賽事詳情失敗。"
+      "loadError": "載入賽事詳情失敗。",
+      "notFound": "找不到這場賽事，可能已被移除或網址有誤。",
+      "retry": "重試",
+      "formatValue": "賽制：{format}"
     }
   },
   "admin": {
@@ -2218,7 +2354,18 @@
       "rosterJobStartedAt": "開始時間",
       "rosterJobProgress": "同步進度",
       "rosterJobProcessed": "已處理招式",
-      "rosterJobLinked": "新增關聯"
+      "rosterJobLinked": "新增關聯",
+      "officialNeedDryRun": "請先試算，才能寫入。",
+      "officialPruneWarn": "勾選後寫入時會永久刪除資料庫裡 Showdown 沒有的招式關聯（手動建立的除外），無法復原。寫入前請先用相同設定試算，確認要刪幾筆。",
+      "officialApplyTitle": "寫入「{kind}」同步結果",
+      "officialApplyBasedOn": "以下數字來自 {time} 的試算。",
+      "officialApplyAdd": "會新增 {n} 筆關聯。",
+      "officialApplyRemove": "會永久刪除 {n} 筆 Showdown 沒有的關聯，無法復原。建議先備份資料庫。",
+      "officialApplyNoRemove": "沒有勾選刪除，不會刪除任何資料。",
+      "officialApplyDelete": "寫入並刪除 {n} 筆",
+      "officialDeleteWord": "刪除",
+      "officialApplyFailed": "寫入失敗，資料沒有變更。",
+      "sessionExpired": "登入已過期，請重新登入後台再試一次。"
     }
   },
   "langSwitcher": {
@@ -2291,7 +2438,7 @@
         "無努力速度 = 種族速度 + 20。",
         "滿速（速度能力點數 32）= 種族速度 + 52。",
         "急速（滿速搭配 +速性格）= floor((種族速度 + 52) × 1.1)。",
-        "天候等翻倍效果：先將滿速 ×2，再套用性格 ×1.1，與遊戲內計算順序一致。",
+        "天候等翻倍效果：性格 ×1.1 在計算能力值時就已無條件捨去，戰鬥中再將該能力值 ×2，與遊戲內計算順序一致。",
         "列表分組依「種族速度」區間，而非計算後數值，避免急速數值跨組造成誤判。"
       ],
       "example": {
@@ -2332,7 +2479,7 @@
       "method": [
         "速度計算與速度線頁完全相同：無努力 +20、滿速 +52、急速 floor(滿速 ×1.1)。",
         "我方可從隊伍建立器或已分享的隊伍直接匯入，對手可逐隻挑選。",
-        "比較結果依所選配置假設排序，可切換每隻寶可夢的投資假設。",
+        "比較結果依頁面上方選擇的配速假設（無努力／滿速／急速）統一排序；目前還不能逐隻設定性格、能力點數、道具或天氣，從隊伍匯入時也只會帶入寶可夢本身。",
         "不計入順風、麻痺、戲法空間等臨場狀態；這些請在判讀時自行納入。"
       ],
       "example": {
@@ -2340,7 +2487,7 @@
         "steps": [
           "左側匯入我方 6 隻（或手動選擇）。",
           "右側依對手公開的隊伍名單加入 6 隻。",
-          "調整雙方的配速假設（無努力／滿速／急速），觀察排序變化。"
+          "切換上方的配速假設（無努力／滿速／急速），觀察排序變化。"
         ],
         "result": "頁面會依假設條件列出 12 隻寶可夢的速度排序。",
         "interpretation": "找出「只要對方投資速度就會反超」的關鍵成員：這些位置的對局最容易誤判，考慮用控速招式、道具或改變選出來降低風險。"
@@ -2367,7 +2514,7 @@
     },
     "types": {
       "purpose": [
-        "屬性相剋表用來查詢 18 種屬性之間的攻防倍率，並計算雙屬性組合面對每種攻擊屬性時的防禦相性。它是組隊、選出與對戰複盤時最基礎的判斷工具。",
+        "屬性相剋查詢讓你選 1～2 個屬性，列出它受到 18 種攻擊屬性時的防禦倍率（弱點、抵抗、免疫）。它是組隊、選出與對戰複盤時最基礎的判斷工具。目前只能從防禦方查詢，尚未提供 18×18 的完整相剋表。",
         "適合想確認某隻寶可夢（或雙屬性組合）弱點與抗性的玩家。注意：本表僅計算屬性本身，不包含特性（如飄浮）或道具改變的相性。"
       ],
       "method": [
@@ -2640,5 +2787,13 @@
       "aboutLink": "關於製作者"
     },
     "disclaimer": "本站為非官方粉絲作品，與 The Pokémon Company、Nintendo、Creatures Inc.、GAME FREAK inc. 無關。所有寶可夢相關名稱與圖像為其各自擁有者之商標與著作權。"
+  },
+  "consent": {
+    "title": "Cookie 與分析",
+    "body": "本站使用 Google Analytics 統計流量，並透過 Google AdSense 顯示廣告。按「接受」後，這些服務才會在你的裝置上設定 Cookie；按「拒絕」也能正常使用所有功能，只會收到非個人化廣告。",
+    "privacyLink": "閱讀隱私權政策",
+    "accept": "接受",
+    "decline": "拒絕",
+    "settingsLink": "Cookie 設定"
   }
 }

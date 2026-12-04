@@ -41,7 +41,13 @@
     "doubles": "ダブル",
     "deleteConfirmTitle": "本当に削除しますか？",
     "deleteConfirmMsg": "「{title}」を完全に削除します。この操作は取り消せません。",
-    "confirmDelete": "削除する"
+    "confirmDelete": "削除する",
+    "deleteError": "削除できませんでした。チームはまだ残っています。接続を確認して、もう一度お試しください。",
+    "loginRequired": "「マイチーム」には共有したチームが表示されます。Google でログインしてください。",
+    "loginFailed": "ログインが完了しませんでした。もう一度お試しください。",
+    "deleted": "「{title}」を削除しました。",
+    "viewNamed": "「{title}」を見る",
+    "deleteNamed": "「{title}」を削除"
   },
   "common": {
     "loading": "読み込み中",
@@ -56,7 +62,14 @@
     "resultCount": "{count} 件",
     "allTypes": "すべてのタイプ",
     "allCategories": "すべての分類",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "selectPokemon": "ポケモンを選ぶ",
+    "searchPokemon": "ポケモンを検索（日本語・英語・中国語）",
+    "confirm": "決定",
+    "typeToConfirm": "確認のため「{text}」と入力してください",
+    "skipToContent": "本文へスキップ",
+    "prevPage": "前のページ",
+    "nextPage": "次のページ"
   },
   "rankedSource": {
     "providedBy": "ランクデータ提供："
@@ -462,6 +475,7 @@
     "defAbilityIceScales": "こおりのりんぷん ×0.5特殊",
     "defAbilitySolidRock": "ハードロック / フィルター ×0.75効果抜群",
     "defAbilityThickFat": "あついしぼう ×0.5ほのお・こおり",
+    "defAbilityLevitate": "ふゆう じめん無効",
     "weatherTitle": "天候",
     "weatherSun": "晴",
     "weatherRain": "雨",
@@ -508,6 +522,7 @@
     "metaDef": "参照した防／特防",
     "metaHp": "相手のHP",
     "noDamage": "この技は威力計算の対象外です（変化技など）。",
+    "immuneResult": "こうかなし：{type}タイプの技はこのポケモンに効かない（×0）。",
     "needAll": "攻撃側・防御側と、威力のある技を選んでください。",
     "noLearnableMoves": "習得技データがありません。別のポケモンを選ぶか、しばらくしてからお試しください。",
     "defEvHint": "技の分類に応じて{stat}を自動適用",
@@ -618,13 +633,9 @@
         "title": "ポケモン図鑑",
         "desc": "チャンピオンズ対象ポケモンを閲覧、タイプ・習得技・能力値シミュレーション"
       },
-      "moves": {
-        "title": "技検索",
-        "desc": "技データを検索、タイプ・分類でフィルタ、習得ポケモンを確認"
-      },
       "types": {
         "title": "タイプ相性",
-        "desc": "タイプ間の攻防倍率を確認、複合タイプの防御相性を計算"
+        "desc": "1〜2 タイプを選び、防御時の弱点・耐性・無効を確認"
       },
       "speedTiers": {
         "title": "速度線",
@@ -659,7 +670,15 @@
     "newThisSeasonError": "今期追加のポケモンを読み込めませんでした。",
     "searchPlaceholder": "名前・図鑑番号で検索...",
     "empty": "条件に一致するポケモンが見つかりません",
-    "loadError": "データの読み込みに失敗しました。バックエンドが起動しているか確認してください。"
+    "loadError": "データの読み込みに失敗しました。バックエンドが起動しているか確認してください。",
+    "showingCount": "{total} 件中 {shown} 件を表示",
+    "clearFilters": "条件をすべてクリア",
+    "expand": "表示",
+    "collapse": "閉じる",
+    "emptyWithQuery": "「{query}」に一致するポケモンが見つかりません",
+    "emptyTip": "日本語・英語・中国語の名前や図鑑番号で検索できます。複数のキーワードはスペースで区切ってください。",
+    "activeFilters": "現在の条件：",
+    "removeFilter": "条件 {name} を外す"
   },
   "pokemonDetail": {
     "backToList": "図鑑に戻る",
@@ -699,8 +718,8 @@
     "remainingPoints": "残りポイント",
     "natureUp": "性格：この能力×1.1",
     "natureDown": "性格：この能力×0.9",
-    "clearAll": "すべて減らす",
-    "fillAll": "すべて最大",
+    "clearAll": "この能力を0に",
+    "fillAll": "この能力を最大に",
     "noMoveData": "習得技データがありません",
     "moveTable": {
       "name": "技名",
@@ -720,7 +739,12 @@
       "resist": "½× 耐性",
       "neutral": "1× 等倍",
       "weak": "2× 弱点",
-      "quadWeak": "4× 弱点"
+      "quadWeak": "4× 弱点",
+      "abilityApplied": "特性「{name}」を反映済み。下の倍率は特性で調整しています。",
+      "abilityNotApplied": "タイプのみで計算しています（特性は未反映）。相性を変える特性があるので、選ぶと反映できます：",
+      "abilityChooser": "特性で計算",
+      "abilityNone": "タイプのみ",
+      "byAbility": "特性"
     },
     "speedRef": {
       "title": "素早さライン参考",
@@ -732,7 +756,14 @@
       "extremeDoubled": "急速×2",
       "note": "×2 の数値は、すいすい・ようりょくそなど素早さが 2 倍になる効果の発動中に適用されます（先に ×2 してからせいかく補正）。全ポケモンの素早さ分布を比較したい場合は、",
       "link": "素早さの指標ページへ"
-    }
+    },
+    "baseTotal": "種族値合計",
+    "baseShort": "種族",
+    "statsNote": "各行の大きな数字は Lv.50 の実数値です。下の性格と能力ポイントで配分を試せます。",
+    "stepperLegend": "−− 0に　− 1減らす　+ 1増やす　++ 最大（各 {max} まで）",
+    "stepAria": "{stat}：{action}",
+    "stepDec": "1ポイント減らす",
+    "stepInc": "1ポイント増やす"
   },
   "movesPage": {
     "title": "技検索",
@@ -778,7 +809,7 @@
   },
   "teamBuilder": {
     "title": "チームビルダー",
-    "viewOverview": "概要を見る",
+    "viewOverview": "概要と共有",
     "position": "スロット {n}",
     "selectPokemon": "ポケモンを選ぶ",
     "searchPokemon": "ポケモン名で検索…",
@@ -866,7 +897,67 @@
       "suggestionTypeCoverage": "{type} への安定打点または耐性補強を優先してください。",
       "mainPressuredMembers": "主に圧迫されるメンバー",
       "andMoreMembers": "ほか {count} 体"
-    }
+    },
+    "removedMember": "「{name}」を外しました",
+    "undo": "元に戻す",
+    "dismiss": "閉じる",
+    "removeMember": "{name} を外す",
+    "inTeamSlot": "{n} 枠目に登録済み",
+    "speciesClauseHint": "同じポケモンは1チームに1匹まで（フォルム違いも同じポケモン扱い）",
+    "duplicateWarning": "{slots} 枠目が同じポケモンです。公式ルールでは重複できないため、どちらかを入れ替えてください。",
+    "saveSaved": "このブラウザに自動保存済み",
+    "saveSaving": "保存中…",
+    "saveError": "このブラウザに保存できません（シークレットモードなど）。再読み込みするとチームが消えます",
+    "import": {
+      "button": "Showdown から読み込む",
+      "title": "Showdown のチームを読み込む",
+      "desc": "Pokémon Showdown のチームテキストを貼り付けてください（最大 6 匹）。当サイトの「Showdown 形式で書き出し」の内容も使えます。",
+      "label": "Showdown チームテキスト",
+      "previewTitle": "プレビュー",
+      "empty": "テキストを貼り付けると、読み込めるポケモンがここに表示されます。",
+      "recognized": "{count} 匹を読み込めます",
+      "unknownSpecies": "「{name}」が見つからないため、スキップします",
+      "duplicateSpecies": "「{name}」は前のポケモンと重複するため、スキップします",
+      "tooMany": "6 匹を超えています。最初の 6 匹だけ読み込みます",
+      "unknownItem": "道具「{name}」が見つからないため、持たせません",
+      "unknownNature": "性格「{name}」が見つからないため、まじめにします",
+      "replaceNote": "現在のチームの {count} 匹を置き換えます。読み込み後 6 秒間は元に戻せます。",
+      "confirm": "{count} 匹を読み込む",
+      "importing": "読み込み中…",
+      "imported": "{count} 匹を読み込みました",
+      "resultTitle": "読み込み完了。確認が必要な項目があります",
+      "unknownMove": "{name}は「{move}」を覚えないため、スキップしました",
+      "unknownAbility": "{name}の特性「{ability}」が見つかりません。手動で選んでください",
+      "evConverted": "{name}：努力値を能力ポイントに換算しました（合計 66、各 32 まで）",
+      "done": "完了",
+      "failed": "読み込みに失敗しました。しばらくしてからもう一度お試しください。",
+      "movesCount": "技 {count}"
+    },
+    "missing": {
+      "moves": "技 {count}/4",
+      "ability": "特性",
+      "item": "持ち物",
+      "points": "残り {count} ポイント"
+    },
+    "incompleteBadge": "未設定 {count} 件",
+    "memberIncomplete": "未設定：{items}",
+    "memberComplete": "設定完了",
+    "summaryBar": {
+      "label": "チーム概要",
+      "incomplete": "未設定のメンバー {count} 匹",
+      "allComplete": "全員設定完了",
+      "details": "詳しい分析"
+    },
+    "sortByUsage": "採用率順",
+    "moveUsage": "採用 {pct}",
+    "optionsLabel": "{title}の候補",
+    "statHead": {
+      "stat": "能力",
+      "base": "種族",
+      "actual": "Lv.50",
+      "points": "能力ポイント"
+    },
+    "loadingEditor": "図鑑と技のデータを読み込み中…"
   },
   "teamOverview": {
     "title": "チーム概要",
@@ -964,8 +1055,8 @@
     "overview": "概要",
     "overviewText": "Poké Championsはお客様のプライバシーを重視しています。本ポリシーでは、本サイトご利用時の情報の収集・使用・保護方法について説明します。",
     "dataCollection": "収集する情報",
-    "dataCollectionText1": "ユーザー登録や個人情報の提供は不要です。ただし、ホスティングサービスおよび分析ツールが以下の匿名データを自動収集する場合があります：",
-    "dataCollectionText2": "これらのデータはサイトのパフォーマンスとユーザー体験の改善にのみ使用されます。",
+    "dataCollectionText1": "ログインせずに閲覧する場合：図鑑、チーム編成、ダメージ計算など、ほとんどの機能は登録やログインなしで使えます。閲覧時、ホスティングサービスと分析ツールが以下のデータを自動的に収集する場合があります：",
+    "dataCollectionText2": "これらのデータは上記の機能の提供と、サイトのパフォーマンス・使い勝手の改善にのみ使用し、第三者に販売することはありません。",
     "dataItems": {
       "browser": "ブラウザの種類とバージョン",
       "device": "デバイスタイプ（PC／スマートフォン）",
@@ -973,11 +1064,11 @@
       "ip": "IPアドレス（ホスティングサービスによる自動記録）"
     },
     "cookies": "Cookie とローカルストレージ",
-    "cookiesText1": "本サイトはGoogle Analyticsによる匿名トラフィック統計にCookieを使用しています。",
-    "cookiesText2": "また、チーム編成などの設定保存にブラウザのlocalStorageを使用しています。このデータはお客様のデバイスにのみ保存され、サーバーには送信されません。",
-    "ads": "サードパーティ広告",
-    "adsText1": "本サイトではGoogle AdSenseによる広告が表示される場合があります。Googleは本サイトおよび他サイトの閲覧履歴に基づいてCookieを使用し関連広告を配信します。",
-    "adsText2": "Google広告設定からパーソナライズ広告の設定を管理できます。",
+    "cookiesText1": "本サイトは Google アナリティクスでアクセスを集計しており、端末に Cookie が設定されます。フッターの「Cookie 設定」からいつでも同意・拒否を選べます。",
+    "cookiesText2": "また、チーム・テーマ・言語などの設定をブラウザの localStorage に保存しています。このデータは端末内にのみ保存され、「チームを共有」したときに限り、そのチームの内容がサーバーに送信されます。",
+    "ads": "サードパーティのサービス",
+    "adsText1": "本サイトでは以下のサードパーティのサービスを利用しており、それぞれに独自のプライバシーポリシーがあります：",
+    "adsText2": "パーソナライズ広告は {link} で管理できます。",
     "externalLinks": "外部リンク",
     "externalLinksText": "本サイトには外部サイトへのリンクが含まれる場合があります。外部サイトのプライバシーポリシーや内容については責任を負いません。",
     "children": "お子様のプライバシー",
@@ -985,7 +1076,25 @@
     "changes": "ポリシーの変更",
     "changesText": "本プライバシーポリシーは随時更新される場合があります。更新版は本ページに掲載され、「最終更新」日が更新されます。",
     "contact": "お問い合わせ",
-    "contactText": "本プライバシーポリシーについてご質問がある場合は、「開発者について」ページの連絡先からお問い合わせください。"
+    "contactText": "本ポリシーについてのご質問や、データの削除をご希望の場合は、以下までメールでご連絡ください：",
+    "dataCollectionLogin": "Google でログインする場合：「マイチーム」とチーム共有にはログインが必要です。ログイン時に、Google から表示名・メールアドレス・プロフィール画像の URL・Google アカウント ID（UID）を受け取り、アカウントの作成日時と最終ログイン日時とあわせて保存し、共有したチームの識別に使います。Google のパスワードを受け取ることはありません。",
+    "dataCollectionShare": "チームを共有する場合：入力したタイトル・説明・レンタルコードと、チーム全体のデータ（ポケモン・技・持ち物・特性・能力ポイント・性格など）がサーバーに保存され、閲覧数と報告数も記録されます。",
+    "sharing": "共有チームの公開範囲",
+    "sharingItems": {
+      "public": "「公開」にしたチームは「チームを探す」一覧に表示され、誰でも見られます。",
+      "unlisted": "「公開」にしていないチームは一覧には表示されませんが、共有リンクを知っている人は見られます。",
+      "owner": "チームページには共有した人の Google の表示名とプロフィール画像が表示されます。Google の表示名が本名の場合はご注意ください。"
+    },
+    "thirdPartyItems": {
+      "ga": "Google アナリティクス：アクセス集計。",
+      "adsense": "Google AdSense：広告を表示する場合があります。Google は本サイトや他サイトの閲覧履歴に基づき、Cookie を使って広告を配信することがあります。",
+      "firebase": "Firebase Authentication（Google）：Google ログインの処理。",
+      "gcp": "Google Cloud Platform：サイトとデータベースのホスティング。"
+    },
+    "adsSettingsLink": "Google 広告設定",
+    "retention": "データの保存と削除",
+    "retentionTeams": "共有したチームは「マイチーム」からいつでも削除でき、削除後はチームページを開けなくなります。",
+    "retentionAccount": "ログイン時に保存されたアカウント情報（名前・メールアドレスなど）の削除をご希望の場合は、下記のメールアドレスまでご連絡ください。できるだけ早く対応し、返信でお知らせします。"
   },
   "terms": {
     "title": "利用規約",
@@ -1773,13 +1882,9 @@
       "title": "ポケモン詳細 — Poké Champions",
       "description": "種族値・タイプ・習得技・進化情報の詳細を確認。"
     },
-    "moves": {
-      "title": "技一覧 — Poké Champions",
-      "description": "ポケモンの技を検索・フィルタ、威力・命中率・PP・効果を確認。"
-    },
     "types": {
-      "title": "タイプ相性表 — Poké Champions",
-      "description": "18タイプの攻防倍率を確認、複合タイプの防御相性を計算。"
+      "title": "タイプ相性チェック — Poké Champions",
+      "description": "1〜2 タイプを選び、18 の攻撃タイプを受けたときの防御倍率（弱点・耐性・無効）を確認できます。"
     },
     "speedTiers": {
       "title": "速度線 — Poké Champions",
@@ -1827,7 +1932,7 @@
     },
     "metaTrends": {
       "title": "メタトレンド — Poké Champions",
-      "description": "今週の使用率変動、技傾向、弱点傾向、素早さ帯の変化を確認できます。"
+      "description": "ランクバトルの今シーズンと前シーズンの順位変動：順位を上げたポケモンと下げたポケモン。"
     },
     "teamList": {
       "title": "チーム探索 — Poké Champions",
@@ -1902,7 +2007,11 @@
       "speed": "素早さ面で明確な優位",
       "risky": "注意：高リスク対面が {value} 件あります",
       "balanced": "攻防のバランスがよく、柔軟に選出しやすい"
-    }
+    },
+    "changeOpponent": "相手の {n} 匹目：{name}（Enter で変更）",
+    "clearOpponent": "{name} を外す",
+    "alreadyPicked": "選択済み",
+    "speciesClauseHint": "同じポケモンは 1 匹しか選べません（同種禁止）。"
   },
   "newsPage": {
     "title": "公式ニュース",
@@ -1934,7 +2043,7 @@
   "metaTrendsPage": {
     "title": "メタトレンド",
     "subtitle": "最近の大会データから自動集計：使用率、技、弱点、素早さ帯の変動。",
-    "rankedSubtitle": "ランクバトルの今シーズンと前シーズンの順位変動です。技・弱点・素早さ帯のトレンドは Limitless 大会データが必要なため、このモードでは表示しません。",
+    "rankedSubtitle": "ランクバトルの今シーズンと前シーズンの順位を比べています。順位の数字は小さいほど上位です。「+」は順位が上がった、「−」は下がったことを表します。",
     "rankedTitle": "順位変動が大きいポケモン",
     "rankedSummary": "出典 {source} · シーズン {season}（比較 {comparison}）· {n} 匹がランクイン",
     "rankedEmpty": "比較できる順位変動はまだありません。",
@@ -1967,7 +2076,7 @@
     "formulaExtreme": "急速 = floor(満速 × 1.1)（素早さプラス性格、切り捨て）",
     "formulaNote": "一般的な対戦用早見表と同様：満速は速度252努力・31個体・バランス性格、急速は素早さ上昇性格とします。",
     "abilitySectionTitle": "天気・フィールド／かるわざなど速度2倍",
-    "abilitySectionDesc": "「すいすい」「ようりょくそう」「すなかき」「ゆきかき」に加え、ルガルガン（まひるのすがた・すなかき）、ルチャブル・オオニューラ（「かるわざ」＝道具消費後の素早さ2倍、×2欄は天気系との比較用）を含みます。「満速×2」= 2×(種族値+52)、「急速×2」= floor(満速×2×1.1)。2倍がないポケモンは「—」。行は極速順：2倍ありは「急速×2」降順、2倍なしは「急速」で並べます。名簿にいないフォルムは表示しません。",
+    "abilitySectionDesc": "「すいすい」「ようりょくそう」「すなかき」「ゆきかき」に加え、ルガルガン（まひるのすがた・すなかき）、ルチャブル・オオニューラ（「かるわざ」＝道具消費後の素早さ2倍、×2欄は天気系との比較用）を含みます。「満速×2」= 2×(種族値+52)、「急速×2」= floor(満速×1.1)×2。2倍がないポケモンは「—」。行は極速順：2倍ありは「急速×2」降順、2倍なしは「急速」で並べます。名簿にいないフォルムは表示しません。",
     "explainer": {
       "eyebrow": "Speed Guide",
       "title": "素早さの指標が選出と配分に与える影響",
@@ -2022,7 +2131,9 @@
       "noTeams": "まだチームがありません。最初に共有しよう！",
       "goToTeamBuilder": "チーム構築へ",
       "tagSingles": "シングル",
-      "tagDoubles": "ダブル"
+      "tagDoubles": "ダブル",
+      "loadError": "チーム一覧を読み込めませんでした。接続を確認して、もう一度お試しください。",
+      "retry": "再試行"
     },
     "detailPage": {
       "notFound": "チームが見つかりません",
@@ -2044,7 +2155,14 @@
       "notOwner": "このチームのオーナーではありません",
       "editMember": "ポケモンを編集",
       "rentalCodeLabel": "レンタルコード（任意）",
-      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力",
+      "reportError": "報告を送信できませんでした。しばらくしてからもう一度お試しください。",
+      "importToBuilder": "チームビルダーに取り込む",
+      "copyShowdown": "Showdown 形式でコピー",
+      "showdownCopied": "Showdown 形式でコピーしました。Showdown やチームビルダーの取り込みに貼り付けられます。",
+      "copyFailed": "コピーできませんでした。ブラウザでクリップボードの使用が許可されているか確認してください。",
+      "importConfirmTitle": "今のチームを置き換えますか？",
+      "importConfirmMsg": "チームビルダーにはすでにチームがあります。取り込むとこのチームに置き換わります。"
     },
     "shareModal": {
       "title": "チームを共有",
@@ -2062,7 +2180,17 @@
       "noTeamWarning": "チームにポケモンがいません。先にチーム編成で追加してください。",
       "loginRequired": "チームを共有するにはGoogleアカウントでログインしてください",
       "rentalCodeOptional": "レンタルコード（任意）",
-      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力",
+      "successHint": "下のリンクをコピーして、友だちやコミュニティに共有できます。",
+      "shareLink": "チームの共有リンク",
+      "copyLink": "リンクをコピー",
+      "linkCopied": "コピーしました",
+      "shareCodeLabel": "共有コード：",
+      "previewLabel": "共有するチーム（{n} 匹）",
+      "previewNote": "技・持ち物・特性・能力ポイント・性格も一緒に共有されます。",
+      "publicHelpOn": "公開：「チームを探す」一覧に表示され、誰でも見られます。",
+      "publicHelpOff": "非公開：一覧には表示されませんが、リンクを知っている人は見られます。",
+      "ownerVisible": "チームページにはあなたの Google の名前とプロフィール画像が表示されます。"
     }
   },
   "vgcMetaPage": {
@@ -2102,7 +2230,8 @@
     "loadError": "環境統計の読み込みに失敗しました",
     "allTypes": "全て",
     "showMoreLearners": "さらに表示（+{n}）",
-    "showLessLearners": "表示をたたむ"
+    "showLessLearners": "表示をたたむ",
+    "openDetail": "{rank} 位 {name}：詳細を開く"
   },
   "tournaments": {
     "list": {
@@ -2112,6 +2241,11 @@
       "total": "{count} 件の大会",
       "empty": "大会データがありません。",
       "loadError": "大会一覧の読み込みに失敗しました。",
+      "emptyForFormat": "{format} のトーナメントはまだありません。",
+      "emptyHint": "上の「レギュレーション」から別のレギュレーションに切り替えられます。",
+      "fallbackNote": "{from} のトーナメントがまだないため、{to} を表示しています。",
+      "prevPage": "前のページ",
+      "nextPage": "次のページ",
       "viewOnLimitless": "Limitless で見る"
     },
     "detail": {
@@ -2128,7 +2262,10 @@
       "tera": "テラス",
       "viewOnLimitless": "Limitless で見る",
       "emptyStandings": "この大会の順位データはありません。",
-      "loadError": "大会詳細の読み込みに失敗しました。"
+      "loadError": "大会詳細の読み込みに失敗しました。",
+      "notFound": "このトーナメントは見つかりませんでした。削除されたか、URL が間違っている可能性があります。",
+      "retry": "再試行",
+      "formatValue": "レギュレーション：{format}"
     }
   },
   "admin": {
@@ -2214,7 +2351,18 @@
       "rosterJobStartedAt": "開始時刻",
       "rosterJobProgress": "同期の進捗",
       "rosterJobProcessed": "処理済みの技",
-      "rosterJobLinked": "追加した関連"
+      "rosterJobLinked": "追加した関連",
+      "officialNeedDryRun": "書き込む前に試算してください。",
+      "officialPruneWarn": "チェックすると、書き込み時に Showdown にない技の関連（手動作成分を除く）を完全に削除します。元に戻せません。先に同じ設定で試算し、削除件数を確認してください。",
+      "officialApplyTitle": "「{kind}」の同期結果を書き込む",
+      "officialApplyBasedOn": "以下の数値は {time} の試算結果です。",
+      "officialApplyAdd": "{n} 件の関連を追加します。",
+      "officialApplyRemove": "Showdown にない関連 {n} 件を完全に削除します。元に戻せません。先にデータベースをバックアップしてください。",
+      "officialApplyNoRemove": "削除はチェックされていないため、何も削除しません。",
+      "officialApplyDelete": "書き込んで {n} 件削除",
+      "officialDeleteWord": "削除",
+      "officialApplyFailed": "書き込みに失敗しました。データは変更されていません。",
+      "sessionExpired": "管理画面のログインが期限切れです。再ログインしてからもう一度お試しください。"
     }
   },
   "langSwitcher": {
@@ -2287,7 +2435,7 @@
         "無努力速度 = 素早さ種族値 + 20。",
         "満速（素早さに努力値 32）= 素早さ種族値 + 52。",
         "急速（満速＋素早さ↑せいかく）= floor((素早さ種族値 + 52) × 1.1)。",
-        "天候などの 2 倍効果：満速を先に ×2 してから、せいかく補正の ×1.1 を適用します。ゲーム内の計算順と同じです。",
+        "天候などの 2 倍効果：せいかく補正 ×1.1 は能力値の計算時に切り捨て済みで、その値をバトル中に ×2 します。ゲーム内の計算順と同じです。",
         "一覧の区分は「素早さ種族値」の区間で行い、計算後の数値では分けません。急速の数値が区間をまたいで誤解を生むのを避けるためです。"
       ],
       "example": {
@@ -2328,7 +2476,7 @@
       "method": [
         "素早さの計算は素早さの指標ページと完全に同じです：無努力 +20、満速 +52、急速 floor(満速 × 1.1)。",
         "自分側はチーム編成や共有済みチームから直接読み込め、相手側は 1 匹ずつ選択できます。",
-        "比較結果は選択した配分の想定に基づいて並び、ポケモンごとに投資の想定を切り替えられます。",
+        "比較結果はページ上部で選んだ配分の想定（無努力／満速／急速）でまとめて並べ替えます。ポケモンごとの性格・能力ポイント・持ち物・天候はまだ設定できず、チームから取り込んだ場合もポケモンだけが反映されます。",
         "おいかぜ・まひ・トリックルームなどの盤面状況は計算に含まれません。判断時に自分で考慮してください。"
       ],
       "example": {
@@ -2336,7 +2484,7 @@
         "steps": [
           "左側に自分の 6 匹を読み込みます（手動選択も可）。",
           "右側に相手の公開チームリストに沿って 6 匹を追加します。",
-          "両側の配分の想定（無努力／満速／急速）を調整し、並び順の変化を観察します。"
+          "上部の配分の想定（無努力／満速／急速）を切り替え、並び順の変化を観察します。"
         ],
         "result": "設定した前提に基づいて、12 匹のポケモンの素早さ順が一覧表示されます。",
         "interpretation": "「相手が素早さに投資していると抜き返される」重要なメンバーを見つけましょう。こうした位置の対面は最も判断を誤りやすいので、S操作（素早さ操作）のわざ・もちもの・選出の変更でリスクを下げることを検討してください。"
@@ -2363,7 +2511,7 @@
     },
     "types": {
       "purpose": [
-        "タイプ相性表は、18 タイプ間の攻防倍率を確認し、複合タイプが各攻撃タイプに対して持つ防御相性を計算するツールです。チーム編成・選出・対戦の振り返りにおける最も基本的な判断材料になります。",
+        "タイプ相性チェックでは 1〜2 タイプを選び、18 の攻撃タイプを受けたときの防御倍率（弱点・耐性・無効）を一覧表示します。チーム編成・選出・対戦の振り返りにおける最も基本的な判断材料です。現在は防御側からのみ調べられ、18×18 の相性表はまだありません。",
         "特定のポケモン（または複合タイプ）の弱点と耐性を確認したいプレイヤーに向いています。注意：この表はタイプそのものだけを計算し、とくせい（ふゆうなど）やもちもので変わる相性は含みません。"
       ],
       "method": [
@@ -2636,5 +2784,13 @@
       "aboutLink": "開発者について"
     },
     "disclaimer": "本サイトは非公式のファンメイド作品であり、The Pokémon Company、Nintendo、Creatures Inc.、GAME FREAK inc. とは関係ありません。ポケモン関連のすべての名称・画像は、それぞれの権利者の商標および著作物です。"
+  },
+  "consent": {
+    "title": "Cookie と分析",
+    "body": "当サイトは Google アナリティクスでアクセスを集計し、Google AdSense で広告を表示しています。「同意する」を選ぶまで、これらのサービスは端末に Cookie を設定しません。「拒否する」を選んでもすべての機能を使え、表示される広告はパーソナライズされないものだけになります。",
+    "privacyLink": "プライバシーポリシーを読む",
+    "accept": "同意する",
+    "decline": "拒否する",
+    "settingsLink": "Cookie 設定"
   }
 }

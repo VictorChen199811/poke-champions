@@ -8,6 +8,18 @@
 2. 確認 `scraper.page-id`、`scraper.eligible-url` 與 `limitless.active-vgc-format` 已對應新賽制。
 3. 在本機先執行完整流程並驗收；長時間的 `sync-pokemon-moves` 需要 Cloud Run 至少 1 GiB 記憶體。
 
+## 驗證方式（2026-12 起）
+
+名冊與資料同步類的寫入 API（`/api/roster/**` 的非 GET 請求，以及 `/api/meta/vgc/sync-tournaments`、`/aggregate`、`/run-full`、`/api/meta/ranked/sync`、`/api/meta/trends/refresh`、`/api/news/official/sync`）除了 `X-Api-Key`，還必須帶管理員 token（見 `AdminWriteGuardFilter`）。`X-Api-Key` 會打包進前端，不能當成寫入權限。
+
+```bash
+TOKEN=$(curl -s -X POST "$API/api/admin/login" -H "X-Api-Key: $KEY" -H 'Content-Type: application/json' \
+  -d '{"username":"<ADMIN_USER>","password":"<ADMIN_PASSWORD>"}' | jq -r .token)
+curl -X POST "$API/api/roster/sync-types" -H "X-Api-Key: $KEY" -H "Authorization: Bearer $TOKEN"
+```
+
+token 24 小時內有效。Cloud Scheduler 走 `/api/internal/scheduler/**`，有自己的 token，不受影響。
+
 ## 同步順序
 
 1. `POST /api/roster/full-sync?pageId=<PAGE_ID>`

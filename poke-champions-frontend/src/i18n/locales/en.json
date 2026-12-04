@@ -41,7 +41,13 @@
     "doubles": "Doubles",
     "deleteConfirmTitle": "Delete this team?",
     "deleteConfirmMsg": "This will permanently delete \"{title}\". This action cannot be undone.",
-    "confirmDelete": "Delete"
+    "confirmDelete": "Delete",
+    "deleteError": "Could not delete; the team is still there. Check your connection and try again.",
+    "loginRequired": "“My Teams” lists the teams you have shared. Sign in with Google to see them.",
+    "loginFailed": "Sign-in did not complete. Please try again.",
+    "deleted": "Deleted “{title}”.",
+    "viewNamed": "View “{title}”",
+    "deleteNamed": "Delete “{title}”"
   },
   "common": {
     "loading": "Loading",
@@ -56,7 +62,14 @@
     "resultCount": "{count} results",
     "allTypes": "All Types",
     "allCategories": "All Categories",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "selectPokemon": "Choose a Pokémon",
+    "searchPokemon": "Search Pokémon (any language)",
+    "confirm": "Confirm",
+    "typeToConfirm": "Type “{text}” to confirm",
+    "skipToContent": "Skip to main content",
+    "prevPage": "Previous page",
+    "nextPage": "Next page"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"
@@ -461,6 +474,7 @@
     "defAbilityIceScales": "Ice Scales ×0.5 Spec",
     "defAbilitySolidRock": "Solid Rock / Filter ×0.75 SE",
     "defAbilityThickFat": "Thick Fat ×0.5 Fire/Ice",
+    "defAbilityLevitate": "Levitate: immune to Ground",
     "weatherTitle": "Weather",
     "weatherSun": "Sun",
     "weatherRain": "Rain",
@@ -507,6 +521,7 @@
     "metaDef": "Def / Sp. Def used",
     "metaHp": "Defender HP",
     "noDamage": "This move cannot be scored (status or missing power).",
+    "immuneResult": "No effect: {type}-type moves do not affect this Pokémon (×0).",
     "needAll": "Choose attacker, defender, and a damaging move.",
     "noLearnableMoves": "No learnset data yet—try another Pokémon or try again later.",
     "defEvHint": "Auto-matched to {stat} based on move category",
@@ -617,13 +632,9 @@
         "title": "Pokédex",
         "desc": "Browse eligible Pokémon for Champions, view types, learnable moves, and stat simulation"
       },
-      "moves": {
-        "title": "Move Lookup",
-        "desc": "Search move data, filter by type or category, see which Pokémon can learn them"
-      },
       "types": {
         "title": "Type Matchups",
-        "desc": "Check type effectiveness, calculate dual-type defensive matchups"
+        "desc": "Pick one or two types to see defensive weaknesses, resistances and immunities"
       },
       "speedTiers": {
         "title": "Speed Tiers",
@@ -658,7 +669,15 @@
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
-    "loadError": "Failed to load data. Please check if the backend is running."
+    "loadError": "Failed to load data. Please check if the backend is running.",
+    "showingCount": "Showing {shown} of {total}",
+    "clearFilters": "Clear all filters",
+    "expand": "Show",
+    "collapse": "Hide",
+    "emptyWithQuery": "No Pokémon match “{query}”",
+    "emptyTip": "Search by English, Chinese or Japanese name, or Pokédex number. Separate keywords with spaces.",
+    "activeFilters": "Active filters:",
+    "removeFilter": "Remove filter {name}"
   },
   "pokemonDetail": {
     "backToList": "Back to Pokédex",
@@ -698,8 +717,8 @@
     "remainingPoints": "Remaining Points",
     "natureUp": "Nature: ×1.1 to this stat",
     "natureDown": "Nature: ×0.9 to this stat",
-    "clearAll": "Clear All",
-    "fillAll": "Max All",
+    "clearAll": "Reset this stat",
+    "fillAll": "Max this stat",
     "noMoveData": "No learnable move data available",
     "moveTable": {
       "name": "Move",
@@ -719,7 +738,12 @@
       "resist": "½× Resist",
       "neutral": "1× Neutral",
       "weak": "2× Weak",
-      "quadWeak": "4× Weak"
+      "quadWeak": "4× Weak",
+      "abilityApplied": "Ability “{name}” is applied; the multipliers below are adjusted.",
+      "abilityNotApplied": "Showing types only, without abilities. This Pokémon has an ability that changes matchups. Pick one to apply:",
+      "abilityChooser": "Calculate with ability",
+      "abilityNone": "Types only",
+      "byAbility": "Ability"
     },
     "speedRef": {
       "title": "Speed tier reference",
@@ -731,7 +755,14 @@
       "extremeDoubled": "Max + Nature ×2",
       "note": "Doubled values apply while a Speed-doubling effect such as Swift Swim or Chlorophyll is active (×2 first, then the Nature modifier). To compare the speed distribution of every Pokémon, head to the",
       "link": "speed tiers page"
-    }
+    },
+    "baseTotal": "Base stat total",
+    "baseShort": "Base",
+    "statsNote": "The large number in each row is the Lv.50 stat. Use the nature and points below to simulate a spread.",
+    "stepperLegend": "−− reset · − minus 1 · + plus 1 · ++ max (up to {max} per stat)",
+    "stepAria": "{stat}: {action}",
+    "stepDec": "minus 1 point",
+    "stepInc": "plus 1 point"
   },
   "movesPage": {
     "title": "Move Lookup",
@@ -777,7 +808,7 @@
   },
   "teamBuilder": {
     "title": "Team Builder",
-    "viewOverview": "View Overview",
+    "viewOverview": "Overview & share",
     "position": "Slot {n}",
     "selectPokemon": "Select Pokémon",
     "searchPokemon": "Search Pokémon name…",
@@ -865,7 +896,67 @@
       "suggestionTypeCoverage": "Consider improving reliable damage or resist options against {type}.",
       "mainPressuredMembers": "Main pressured members",
       "andMoreMembers": " +{count} more"
-    }
+    },
+    "removedMember": "Removed {name}",
+    "undo": "Undo",
+    "dismiss": "Dismiss",
+    "removeMember": "Remove {name}",
+    "inTeamSlot": "In slot {n}",
+    "speciesClauseHint": "A team cannot have duplicate Pokémon (different forms count as the same).",
+    "duplicateWarning": "Slots {slots} are the same Pokémon. Duplicates are not allowed in official play — replace one of them.",
+    "saveSaved": "Saved in this browser",
+    "saveSaving": "Saving…",
+    "saveError": "Could not save in this browser (private mode?). Your team will be lost on refresh.",
+    "import": {
+      "button": "Import Showdown",
+      "title": "Import a Showdown team",
+      "desc": "Paste a Pokémon Showdown team, up to 6 Pokémon. Text from our own “Export Showdown” works too.",
+      "label": "Showdown team text",
+      "previewTitle": "Preview",
+      "empty": "Paste a team to see which Pokémon can be imported.",
+      "recognized": "{count} ready to import",
+      "unknownSpecies": "Could not find “{name}”; it will be skipped",
+      "duplicateSpecies": "“{name}” duplicates an earlier Pokémon; it will be skipped",
+      "tooMany": "More than 6 Pokémon; only the first 6 will be imported",
+      "unknownItem": "Unknown item “{name}”; no item will be set",
+      "unknownNature": "Unknown nature “{name}”; Serious will be used",
+      "replaceNote": "This replaces the {count} Pokémon on your current team. You can undo for 6 seconds.",
+      "confirm": "Import {count}",
+      "importing": "Importing…",
+      "imported": "Imported {count} Pokémon",
+      "resultTitle": "Imported. A few things need your attention",
+      "unknownMove": "{name} cannot learn “{move}”; it was skipped",
+      "unknownAbility": "Unknown ability “{ability}” for {name}; please choose one",
+      "evConverted": "{name}: EVs were converted to stat points (66 total, 32 per stat)",
+      "done": "Done",
+      "failed": "Import failed. Please try again later.",
+      "movesCount": "{count} moves"
+    },
+    "missing": {
+      "moves": "Moves {count}/4",
+      "ability": "Ability",
+      "item": "Item",
+      "points": "{count} points left"
+    },
+    "incompleteBadge": "{count} to finish",
+    "memberIncomplete": "Still missing: {items}",
+    "memberComplete": "All set",
+    "summaryBar": {
+      "label": "Team summary",
+      "incomplete": "{count} members unfinished",
+      "allComplete": "All members finished",
+      "details": "Full analysis"
+    },
+    "sortByUsage": "Most used",
+    "moveUsage": "Used {pct}",
+    "optionsLabel": "{title} options",
+    "statHead": {
+      "stat": "Stat",
+      "base": "Base",
+      "actual": "Lv.50",
+      "points": "Points"
+    },
+    "loadingEditor": "Loading roster and move data…"
   },
   "teamOverview": {
     "title": "Team Overview",
@@ -963,8 +1054,8 @@
     "overview": "Overview",
     "overviewText": "Poké Champions values your privacy. This policy explains how we collect, use, and protect your information when you use this website.",
     "dataCollection": "Information We Collect",
-    "dataCollectionText1": "We do not require registration or personal identification. However, our hosting service and analytics tools may automatically collect the following anonymous data when you browse:",
-    "dataCollectionText2": "This data is used only to improve website performance and user experience.",
+    "dataCollectionText1": "Browsing without signing in: you can use most features, such as the Pokédex, team builder and damage calculator, without registering or signing in. When you browse, our hosting service and analytics tools may automatically collect:",
+    "dataCollectionText2": "This data is used only to provide these features and to improve site performance and user experience. We do not sell it to third parties.",
     "dataItems": {
       "browser": "Browser type and version",
       "device": "Device type (desktop/mobile)",
@@ -972,11 +1063,11 @@
       "ip": "IP address (automatically logged by hosting service)"
     },
     "cookies": "Cookies & Local Storage",
-    "cookiesText1": "This site uses Google Analytics for anonymous traffic statistics, which sets cookies on your device.",
-    "cookiesText2": "Additionally, this site uses browser localStorage to save team-building preferences. This data stays on your device and is not sent to any server.",
-    "ads": "Third-Party Ads",
-    "adsText1": "This site may display ads via Google AdSense. Google may use cookies to serve ads based on your visits to this and other websites.",
-    "adsText2": "You can manage personalized ad preferences through Google Ad Settings.",
+    "cookiesText1": "This site uses Google Analytics for traffic statistics, which sets cookies on your device. You can accept or decline at any time via “Cookie settings” in the footer.",
+    "cookiesText2": "This site also uses browser localStorage to save your team, theme, language and other preferences. This data stays on your device; a team is sent to our server only when you choose to share it.",
+    "ads": "Third-party services",
+    "adsText1": "This site uses the following third-party services, each with its own privacy policy:",
+    "adsText2": "You can manage personalized ads in {link}.",
     "externalLinks": "External Links",
     "externalLinksText": "This site may contain links to external websites. We are not responsible for the privacy policies or content of those sites.",
     "children": "Children's Privacy",
@@ -984,7 +1075,25 @@
     "changes": "Policy Changes",
     "changesText": "We may update this privacy policy from time to time. Updated versions will be posted on this page with a revised \"Last Updated\" date.",
     "contact": "Contact Us",
-    "contactText": "If you have any questions about this privacy policy, please contact us via the About page."
+    "contactText": "If you have questions about this privacy policy or want your data deleted, email us at:",
+    "dataCollectionLogin": "Signing in with Google: “My Teams” and team sharing require sign-in. When you sign in, we receive and store your display name, email, profile picture URL and Google account ID (UID), plus when the account was created and last signed in, to identify the teams you share. We never receive your Google password.",
+    "dataCollectionShare": "Sharing a team: the title, description and rental code you enter, plus the full team data (Pokémon, moves, items, abilities, stat points, Natures, etc.), are stored on our server, along with view and report counts.",
+    "sharing": "Who can see shared teams",
+    "sharingItems": {
+      "public": "Teams marked “public” appear in the Team Explorer list and anyone can see them.",
+      "unlisted": "Teams not marked “public” do not appear in the list, but anyone with the share link can still see them.",
+      "owner": "The team page shows the sharer’s Google display name and profile picture. If your Google display name is your real name, keep this in mind when sharing."
+    },
+    "thirdPartyItems": {
+      "ga": "Google Analytics: traffic statistics.",
+      "adsense": "Google AdSense: may display ads. Google may use cookies to serve ads based on your visits to this and other websites.",
+      "firebase": "Firebase Authentication (Google): handles Google sign-in.",
+      "gcp": "Google Cloud Platform: hosts the website and database."
+    },
+    "adsSettingsLink": "Google Ad Settings",
+    "retention": "Data retention and deletion",
+    "retentionTeams": "You can delete teams you have shared at any time from “My Teams”; once deleted, the team page can no longer be opened.",
+    "retentionAccount": "To delete the account data stored when you signed in (name, email, etc.), email us at the address below. We will handle it as soon as possible and reply to confirm."
   },
   "terms": {
     "title": "Terms of Use",
@@ -1772,13 +1881,9 @@
       "title": "Pokémon Details — Poké Champions",
       "description": "View detailed base stats, types, learnable moves, and evolution chain."
     },
-    "moves": {
-      "title": "Move List — Poké Champions",
-      "description": "Search and filter Pokémon moves, view power, accuracy, PP, and effect descriptions."
-    },
     "types": {
-      "title": "Type Matchups — Poké Champions",
-      "description": "Check the 18-type effectiveness chart and calculate dual-type defensive matchups."
+      "title": "Type Matchup Lookup — Poké Champions",
+      "description": "Pick one or two types to see their defensive multipliers against all 18 attacking types (weaknesses, resistances, immunities)."
     },
     "speedTiers": {
       "title": "Speed Tiers — Poké Champions",
@@ -1826,7 +1931,7 @@
     },
     "metaTrends": {
       "title": "Meta Trends — Poké Champions",
-      "description": "Track weekly shifts in popular species, move usage, common weaknesses, and speed tiers."
+      "description": "Ranked rank changes this season versus last: which Pokémon climbed and which fell."
     },
     "teamList": {
       "title": "Explore Teams — Poké Champions",
@@ -1901,7 +2006,11 @@
       "speed": "Clear speed-side advantage",
       "risky": "Watch out: {value} high-risk matchups",
       "balanced": "Balanced offense and defense, good flexible pick"
-    }
+    },
+    "changeOpponent": "Opponent slot {n}: {name} (press Enter to change)",
+    "clearOpponent": "Remove {name}",
+    "alreadyPicked": "Already picked",
+    "speciesClauseHint": "Each species can only be picked once (Species Clause)."
   },
   "newsPage": {
     "title": "Official News",
@@ -1933,7 +2042,7 @@
   "metaTrendsPage": {
     "title": "Meta Trends",
     "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
-    "rankedSubtitle": "Rank changes versus the previous ranked season. Move, weakness, and speed-bucket trends need Limitless tournament data and are hidden in this mode.",
+    "rankedSubtitle": "Compares ranked positions this season with last season. Lower rank numbers are better: “+” means the Pokémon moved up, “−” means it dropped.",
     "rankedTitle": "Biggest rank movers",
     "rankedSummary": "Source {source} · season {season} (vs {comparison}) · {n} ranked Pokémon",
     "rankedEmpty": "No comparable rank changes yet.",
@@ -1966,7 +2075,7 @@
     "formulaExtreme": "+Speed nature = floor(Max Speed × 1.1) (round down)",
     "formulaNote": "Matches common sheets: max Speed assumes 252 Speed EVs, 31 Speed IV, neutral nature; +Speed uses a boosting nature on Speed.",
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
-    "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×2×1.1). Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
+    "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
     "explainer": {
       "eyebrow": "Speed Guide",
       "title": "How speed tiers affect picks and EVs",
@@ -2021,7 +2130,9 @@
       "noTeams": "No teams yet. Be the first to share!",
       "goToTeamBuilder": "Team builder",
       "tagSingles": "Singles",
-      "tagDoubles": "Doubles"
+      "tagDoubles": "Doubles",
+      "loadError": "Could not load the team list. Check your connection and try again.",
+      "retry": "Retry"
     },
     "detailPage": {
       "notFound": "Team not found",
@@ -2043,7 +2154,14 @@
       "notOwner": "You are not the owner of this team",
       "editMember": "Edit Pokémon",
       "rentalCodeLabel": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code"
+      "rentalCodePlaceholder": "Enter in-game rental code",
+      "reportError": "Could not send the report. Please try again later.",
+      "importToBuilder": "Import to Team Builder",
+      "copyShowdown": "Copy Showdown text",
+      "showdownCopied": "Showdown text copied. Paste it into Showdown or the Team Builder import.",
+      "copyFailed": "Could not copy. Check that the browser allows clipboard access.",
+      "importConfirmTitle": "Replace your current team?",
+      "importConfirmMsg": "The Team Builder already has a team. Importing will replace it with this one."
     },
     "shareModal": {
       "title": "Share Team",
@@ -2065,7 +2183,17 @@
       "noTeamWarning": "No Pokémon in team. Add members in Team Builder first.",
       "loginRequired": "Please sign in with Google to share your team",
       "rentalCodeOptional": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code"
+      "rentalCodePlaceholder": "Enter in-game rental code",
+      "successHint": "Copy the link below and share it with friends or your community.",
+      "shareLink": "Team share link",
+      "copyLink": "Copy link",
+      "linkCopied": "Copied",
+      "shareCodeLabel": "Share code:",
+      "previewLabel": "Team to share ({n} Pokémon)",
+      "previewNote": "Moves, items, abilities, stat points and Natures are shared too.",
+      "publicHelpOn": "Public: the team appears in the Team Explorer list and anyone can see it.",
+      "publicHelpOff": "Not public: it won’t appear in the list, but anyone with the link can still see it.",
+      "ownerVisible": "The team page shows your Google name and profile picture."
     }
   },
   "vgcMetaPage": {
@@ -2105,7 +2233,8 @@
     "loadError": "Failed to load usage stats",
     "allTypes": "All",
     "showMoreLearners": "Show more (+{n})",
-    "showLessLearners": "Show less learners"
+    "showLessLearners": "Show less learners",
+    "openDetail": "#{rank} {name}: open details"
   },
   "tournaments": {
     "list": {
@@ -2115,6 +2244,11 @@
       "total": "{count} tournaments",
       "empty": "No tournaments found.",
       "loadError": "Failed to load tournaments.",
+      "emptyForFormat": "No tournaments for {format} yet.",
+      "emptyHint": "Use “Format” above to switch to another format.",
+      "fallbackNote": "No {from} tournaments yet, so {to} is shown instead.",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
       "viewOnLimitless": "View on Limitless"
     },
     "detail": {
@@ -2131,7 +2265,10 @@
       "tera": "Tera",
       "viewOnLimitless": "View on Limitless",
       "emptyStandings": "No standings data for this tournament.",
-      "loadError": "Failed to load tournament details."
+      "loadError": "Failed to load tournament details.",
+      "notFound": "This tournament could not be found. It may have been removed, or the link is wrong.",
+      "retry": "Retry",
+      "formatValue": "Format: {format}"
     }
   },
   "admin": {
@@ -2217,7 +2354,18 @@
       "rosterJobStartedAt": "Started at",
       "rosterJobProgress": "Sync progress",
       "rosterJobProcessed": "Moves processed",
-      "rosterJobLinked": "Links created"
+      "rosterJobLinked": "Links created",
+      "officialNeedDryRun": "Run a dry run first before writing.",
+      "officialPruneWarn": "When checked, writing permanently deletes move links that Showdown does not have (manual links excluded). This cannot be undone. Run a dry run with the same setting first to see how many will be deleted.",
+      "officialApplyTitle": "Write “{kind}” sync results",
+      "officialApplyBasedOn": "These numbers come from the dry run at {time}.",
+      "officialApplyAdd": "{n} links will be added.",
+      "officialApplyRemove": "{n} links not in Showdown will be permanently deleted. This cannot be undone. Back up the database first.",
+      "officialApplyNoRemove": "Deletion is not checked; nothing will be deleted.",
+      "officialApplyDelete": "Write and delete {n}",
+      "officialDeleteWord": "DELETE",
+      "officialApplyFailed": "Write failed; no data was changed.",
+      "sessionExpired": "Your admin session has expired. Log in again and retry."
     }
   },
   "langSwitcher": {
@@ -2290,7 +2438,7 @@
         "No investment = base Speed + 20.",
         "Max Speed (32 Speed stat points) = base Speed + 52.",
         "Max + Nature (max Speed with a +Speed Nature) = floor((base Speed + 52) × 1.1).",
-        "Doubling effects such as weather: max Speed is doubled first, then the ×1.1 Nature modifier is applied, matching the in-game calculation order.",
+        "Doubling effects such as weather: the Nature ×1.1 is applied (and rounded down) when the stat is calculated, then the stat is doubled in battle, matching the in-game order.",
         "Rows are grouped by base Speed ranges rather than computed values, so Nature-boosted numbers never land in the wrong group."
       ],
       "example": {
@@ -2331,7 +2479,7 @@
       "method": [
         "Speed math is identical to the speed tiers page: no investment +20, max Speed +52, max + Nature = floor(max × 1.1).",
         "Your side can be imported directly from the Team Builder or a shared team; opposing Pokémon are added one by one.",
-        "Results are sorted under the selected build assumptions, and each Pokémon's investment assumption can be switched individually.",
+        "Results are sorted under the single build assumption chosen at the top of the page (no investment / max / max + Nature). Per-Pokémon Nature, stat points, items or weather cannot be set yet, and importing a team brings in the Pokémon only.",
         "In-battle states such as Tailwind, paralysis, and Trick Room are not included; factor those in yourself when reading the results."
       ],
       "example": {
@@ -2339,7 +2487,7 @@
         "steps": [
           "Import your six Pokémon on the left (or pick them manually).",
           "Add the opponent's six on the right, following their published team list.",
-          "Adjust the build assumptions on both sides (no investment / max / max + Nature) and watch the ordering change."
+          "Switch the build assumption at the top (no investment / max / max + Nature) and watch the ordering change."
         ],
         "result": "The page lists all 12 Pokémon in speed order under the chosen assumptions.",
         "interpretation": "Find the members that get outsped the moment the opponent invests in Speed: those are the matchups most likely to be misjudged. Consider speed-control moves, items, or different picks to reduce the risk."
@@ -2366,7 +2514,7 @@
     },
     "types": {
       "purpose": [
-        "The type chart shows the offensive and defensive multipliers between all 18 types, and computes the defensive matchup of any dual-type combination against every attacking type. It's the most fundamental reference for team building, picks, and post-game review.",
+        "The type matchup lookup lets you pick one or two types and lists their defensive multipliers against all 18 attacking types (weaknesses, resistances, immunities). It is the most basic reference for team building, picks and post-game review. It currently works from the defending side only; a full 18×18 chart is not available yet.",
         "Use it to check the weaknesses and resistances of any Pokémon or dual-type combination. Note: the chart covers typing only — it does not account for Abilities (such as Levitate) or items that change matchups."
       ],
       "method": [
@@ -2639,5 +2787,13 @@
       "aboutLink": "About the maintainer"
     },
     "disclaimer": "This is an unofficial fan-made site with no affiliation with The Pokémon Company, Nintendo, Creatures Inc., or GAME FREAK inc. All Pokémon names and images are trademarks and copyrights of their respective owners."
+  },
+  "consent": {
+    "title": "Cookies and analytics",
+    "body": "We use Google Analytics for traffic statistics and Google AdSense for ads. These services set cookies on your device only after you choose “Accept”. If you decline, every feature still works and you will only see non-personalized ads.",
+    "privacyLink": "Read the privacy policy",
+    "accept": "Accept",
+    "decline": "Decline",
+    "settingsLink": "Cookie settings"
   }
 }

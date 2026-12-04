@@ -15,7 +15,7 @@
   --bg-glass: rgba(255, 255, 255, 0.04);
   --text-primary: #eef0ff;
   --text-secondary: #a8adc6;
-  --text-muted: #5e6385;
+  --text-muted: #8a8fb3; /* WCAG AA：底色 5.95:1、卡片 5.31:1 */
   --accent: #e6534f;
   --accent-hover: #ff6b5e;
   --accent-soft: rgba(230, 83, 79, 0.15);
@@ -51,6 +51,14 @@
   --text: var(--text-primary);
   --bg: var(--bg-primary);
   --danger: #ff6b6b;
+  /* 語意色（深色主題，對 --bg-card 皆 ≥ 4.5:1）；淺色主題在下方覆寫 */
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #60a5fa;
+  /* accent 實心按鈕底色（白字 ≥ 4.5:1）與 accent 小字顏色（對卡片 ≥ 4.5:1） */
+  --accent-strong: #c9302c;
+  --accent-text: #ff8a85;
+  --focus-ring: #8ab4ff;
 
   font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.6;
@@ -67,7 +75,7 @@
   --bg-glass: rgba(0, 0, 0, 0.03);
   --text-primary: #1a1c2e;
   --text-secondary: #4a4e6a;
-  --text-muted: #8b8fa8;
+  --text-muted: #5f6380; /* WCAG AA：底色 5.2:1、卡片 5.72:1 */
   --accent: #d94440;
   --accent-hover: #c03030;
   --accent-soft: rgba(217, 68, 64, 0.12);
@@ -76,7 +84,13 @@
   --border-light: rgba(0, 0, 0, 0.12);
   --shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
   --shadow-lg: 0 16px 48px rgba(0, 0, 0, 0.12);
-  --danger: #dc3545;
+  --danger: #c62828;
+  --success: #166534;
+  --warning: #92400e;
+  --info: #1d4ed8;
+  --accent-strong: #b8322e;
+  --accent-text: #b8322e;
+  --focus-ring: #1d4ed8;
   --navbar-bg: rgba(240, 241, 248, 0.82);
   --dropdown-bg: rgba(255, 255, 255, 0.96);
   color-scheme: light;
@@ -184,7 +198,7 @@ img {
   align-items: center;
   padding: 3px 12px;
   border-radius: 20px;
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: #fff;
   text-transform: uppercase;
@@ -193,15 +207,24 @@ img {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
+/* 屬性徽章對比（WCAG 1.4.3）：淺底色改用深色字；水、毒、地面、鋼改用較深的底色配白字，兩端漸層都 ≥ 4.5:1 */
+.type-badge.normal,
+.type-badge.fire,
+.type-badge.grass,
+.type-badge.flying,
+.type-badge.psychic,
+.type-badge.bug,
+.type-badge.rock,
+.type-badge.fairy { color: #1a1a1a; text-shadow: none; }
 .type-badge.normal { background: linear-gradient(135deg, var(--type-normal), #8a8d97); }
 .type-badge.fire { background: linear-gradient(135deg, var(--type-fire), #e07a2a); }
-.type-badge.water { background: linear-gradient(135deg, var(--type-water), #3a78c0); }
+.type-badge.water { background: linear-gradient(135deg, #2f6fb5, #275f9e); }
 .type-badge.electric { background: linear-gradient(135deg, var(--type-electric), #e6bc00); color: #1a1a1a; text-shadow: none; }
 .type-badge.grass { background: linear-gradient(135deg, var(--type-grass), #4da44a); }
 .type-badge.ice { background: linear-gradient(135deg, var(--type-ice), #5db8a8); color: #1a1a1a; text-shadow: none; }
 .type-badge.fighting { background: linear-gradient(135deg, var(--type-fighting), #b03058); }
-.type-badge.poison { background: linear-gradient(135deg, var(--type-poison), #9050b0); }
-.type-badge.ground { background: linear-gradient(135deg, var(--type-ground), #c06030); }
+.type-badge.poison { background: linear-gradient(135deg, #8a4aa8, #743c92); }
+.type-badge.ground { background: linear-gradient(135deg, #a8531f, #934619); }
 .type-badge.flying { background: linear-gradient(135deg, var(--type-flying), #7090c8); }
 .type-badge.psychic { background: linear-gradient(135deg, var(--type-psychic), #e05868); }
 .type-badge.bug { background: linear-gradient(135deg, var(--type-bug), #78a020); }
@@ -209,7 +232,7 @@ img {
 .type-badge.ghost { background: linear-gradient(135deg, var(--type-ghost), #405090); }
 .type-badge.dragon { background: linear-gradient(135deg, var(--type-dragon), #0958a8); }
 .type-badge.dark { background: linear-gradient(135deg, var(--type-dark), #464050); }
-.type-badge.steel { background: linear-gradient(135deg, var(--type-steel), #487888); color: #f0f0f0; }
+.type-badge.steel { background: linear-gradient(135deg, #3d7184, #335f70); color: #fff; }
 .type-badge.fairy { background: linear-gradient(135deg, var(--type-fairy), #d070d0); }
 
 .category-badge {
@@ -262,4 +285,53 @@ img {
 
 [data-theme="light"] ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.22);
+}
+
+/* 只給螢幕閱讀器看的文字 */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ═══ 無障礙基礎（報告 #10） ═══ */
+
+/* 全站統一的鍵盤焦點樣式；!important 蓋過各元件寫的 outline: none */
+:focus-visible {
+  outline: 2px solid var(--focus-ring) !important;
+  outline-offset: 2px;
+}
+
+/* 跳到主要內容 */
+.skip-link {
+  position: absolute;
+  left: 8px;
+  top: -64px;
+  z-index: 2000;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-weight: 600;
+  box-shadow: var(--shadow);
+}
+.skip-link:focus { top: 8px; }
+
+/* 使用者要求減少動態時，關掉平滑捲動、淡入與各種動畫 */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

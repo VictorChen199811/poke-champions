@@ -11,10 +11,11 @@ export function calcSpeeds(baseSpd) {
 }
 
 export function calcDoubled(baseSpd) {
-  const { maxSpd } = calcSpeeds(baseSpd)
+  const { maxSpd, extreme } = calcSpeeds(baseSpd)
+  // 性格修正在算能力值時就已無條件捨去；天候／特性 ×2 是戰鬥中對已捨去的能力值再乘 2
   return {
     maxDoubled: maxSpd * 2,
-    extremeDoubled: Math.floor(maxSpd * 2 * 1.1),
+    extremeDoubled: extreme * 2,
   }
 }
 

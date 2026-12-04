@@ -30,6 +30,8 @@ export function calcDamageRange({
   const base = damageBase(level, P, attack, defense)
   if (base < 1) return null
   const mod = stab * typeMultiplier * otherMultiplier
+  // 屬性免疫（×0）或特性免疫（如飄浮對地面）時，傷害為 0，不套用「最少 1 點」規則
+  if (!(mod > 0)) return { min: 0, max: 0, base, immune: true }
   const min = Math.max(1, Math.floor(base * mod * 0.85))
   const max = Math.max(1, Math.floor(base * mod * 1.0))
   return { min, max, base }
@@ -79,6 +81,8 @@ export const DEF_ABILITIES = [
   { id: 'iceScales',   mult: 0.5, special: true,      label: 'defAbilityIceScales' },
   { id: 'solidRock',   mult: 0.75, superEffective: true, label: 'defAbilitySolidRock' },
   { id: 'thickFat',    mult: 0.5, types: ['fire', 'ice'], label: 'defAbilityThickFat' },
+  /** 飄浮：地面招式無效 */
+  { id: 'levitate',    mult: 0, types: ['ground'],    label: 'defAbilityLevitate' },
 ]
 
 /* ═══ 天候 ═══ */
@@ -231,7 +235,8 @@ export function computeModifiers({
     if (def && def.boostType === moveType) mod *= def.mult
   }
 
-  if (screen) {
+  // 擊中要害無視反射壁、光牆、極光幕
+  if (screen && !crit) {
     const def = SCREENS.find((s) => s.id === screen)
     if (def) {
       let applies = true

@@ -126,7 +126,7 @@ watch(
         <div class="guide-related-links">
           <router-link v-for="r in related" :key="r.path" :to="r.path" class="guide-related-link">
             {{ r.label }}
-            <span class="material-symbols-rounded">arrow_forward</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
           </router-link>
         </div>
       </section>
@@ -179,7 +179,7 @@ watch(
 .guide-nav-link:hover,
 .guide-nav-link.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .guide-article {
@@ -190,7 +190,7 @@ watch(
 }
 
 .eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -236,7 +236,7 @@ watch(
 
 .guide-example-label {
   font-weight: 700;
-  color: var(--accent) !important;
+  color: var(--accent-text) !important;
   font-size: 0.82rem !important;
   letter-spacing: 0.05em;
   margin-bottom: 6px;
@@ -255,7 +255,7 @@ watch(
   gap: 4px;
   font-size: 0.86rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -272,7 +272,7 @@ watch(
 }
 
 .guide-sources a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   word-break: break-all;
 }

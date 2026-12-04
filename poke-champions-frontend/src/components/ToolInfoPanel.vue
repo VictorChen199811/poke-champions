@@ -33,7 +33,7 @@ const related = computed(() => {
 <template>
   <section class="tool-info" :aria-label="t('toolInfo.headings.about')">
     <h2 class="tool-info-title">
-      <span class="material-symbols-rounded">info</span>
+      <span class="material-symbols-rounded" aria-hidden="true">info</span>
       {{ t('toolInfo.headings.about') }}
     </h2>
 
@@ -78,7 +78,7 @@ const related = computed(() => {
       <span class="related-label">{{ t('toolInfo.headings.related') }}</span>
       <router-link v-for="r in related" :key="r.path" :to="r.path" class="related-link">
         {{ r.label }}
-        <span class="material-symbols-rounded">arrow_forward</span>
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </router-link>
     </div>
   </section>
@@ -102,7 +102,7 @@ const related = computed(() => {
 
 .tool-info-title .material-symbols-rounded {
   font-size: 24px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .tool-info-grid {
@@ -163,7 +163,7 @@ const related = computed(() => {
 }
 
 .tool-info-report a {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
 }
 
@@ -186,7 +186,7 @@ const related = computed(() => {
   gap: 4px;
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   padding: 6px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;

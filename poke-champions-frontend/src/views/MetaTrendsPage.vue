@@ -103,7 +103,7 @@ onMounted(load)
   <div class="meta-trends-page container">
     <header class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">monitoring</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">monitoring</span>
         {{ t('metaTrendsPage.title') }}
       </h1>
       <p class="page-desc">{{ t(rankedSource ? 'metaTrendsPage.rankedSubtitle' : 'metaTrendsPage.subtitle') }}</p>
@@ -210,7 +210,7 @@ onMounted(load)
 }
 
 .title-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .page-desc {
@@ -233,7 +233,7 @@ onMounted(load)
 }
 
 .mode-btn.active {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 
@@ -271,11 +271,11 @@ onMounted(load)
 }
 
 .value.up {
-  color: #3dd68c;
+  color: var(--success);
 }
 
 .value.down {
-  color: #ff6b7a;
+  color: var(--danger);
 }
 
 .loading,

@@ -33,7 +33,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
   <div class="credits-page container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="material-symbols-rounded">copyright</span>
+        <span class="material-symbols-rounded" aria-hidden="true">copyright</span>
       </div>
       <h1>{{ t('credits.title') }}</h1>
       <p class="hero-subtitle">{{ t('credits.subtitle') }}</p>
@@ -41,7 +41,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
     <section class="credits-section">
       <h2>
-        <span class="material-symbols-rounded">verified</span>
+        <span class="material-symbols-rounded" aria-hidden="true">verified</span>
         {{ t('credits.trademark.title') }}
       </h2>
       <div class="credits-card">
@@ -51,7 +51,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
     <section class="credits-section">
       <h2>
-        <span class="material-symbols-rounded">database</span>
+        <span class="material-symbols-rounded" aria-hidden="true">database</span>
         {{ t('credits.sources.title') }}
       </h2>
       <div class="source-list">
@@ -61,7 +61,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
           <p v-if="s.license" class="source-license">{{ s.license }}</p>
           <a v-if="s.url" :href="s.url" target="_blank" rel="noopener noreferrer" class="source-link">
             {{ s.url }}
-            <span class="material-symbols-rounded">open_in_new</span>
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
           </a>
         </article>
       </div>
@@ -69,7 +69,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
     <section class="credits-section">
       <h2>
-        <span class="material-symbols-rounded">edit_note</span>
+        <span class="material-symbols-rounded" aria-hidden="true">edit_note</span>
         {{ t('credits.editorial.title') }}
       </h2>
       <div class="credits-card">
@@ -79,14 +79,14 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
     <section class="credits-section">
       <h2>
-        <span class="material-symbols-rounded">contact_support</span>
+        <span class="material-symbols-rounded" aria-hidden="true">contact_support</span>
         {{ t('credits.report.title') }}
       </h2>
       <div class="credits-card">
         <p v-for="p in reportParas" :key="p">{{ p }}</p>
         <div class="report-links">
           <a href="mailto:lujiang.scout@gmail.com" class="report-link">
-            <span class="material-symbols-rounded">mail</span>
+            <span class="material-symbols-rounded" aria-hidden="true">mail</span>
             lujiang.scout@gmail.com
           </a>
           <a
@@ -95,11 +95,11 @@ const reportParas = computed(() => strArray('credits.report.body'))
             rel="noopener noreferrer"
             class="report-link"
           >
-            <span class="material-symbols-rounded">code</span>
+            <span class="material-symbols-rounded" aria-hidden="true">code</span>
             GitHub
           </a>
           <router-link :to="localePath('/about')" class="report-link">
-            <span class="material-symbols-rounded">person</span>
+            <span class="material-symbols-rounded" aria-hidden="true">person</span>
             {{ t('credits.report.aboutLink') }}
           </router-link>
         </div>
@@ -138,7 +138,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
 .hero-badge .material-symbols-rounded {
   font-size: 32px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .hero-section h1 {
@@ -164,7 +164,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
 .credits-section h2 .material-symbols-rounded {
   font-size: 24px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .credits-card {
@@ -208,7 +208,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
   gap: 4px;
   margin-top: 10px;
   font-size: 0.84rem;
-  color: var(--accent);
+  color: var(--accent-text);
   word-break: break-all;
 }
 
@@ -238,7 +238,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 }
 
 .report-link:hover {
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent);
 }
 

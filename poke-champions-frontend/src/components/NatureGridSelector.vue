@@ -47,7 +47,7 @@ function labelFor(id) {
 <template>
   <div class="nature-panel">
     <div class="nature-panel-header">
-      <span class="material-symbols-rounded" style="font-size: 20px; color: var(--accent)">psychology</span>
+      <span class="material-symbols-rounded" style="font-size: 20px; color: var(--accent-text)" aria-hidden="true">psychology</span>
       <span class="nature-panel-title">{{ t('natureGrid.title') }}</span>
     </div>
     <div class="nature-grid" role="grid" :aria-label="t('natureGrid.title')">
@@ -58,7 +58,7 @@ function labelFor(id) {
         class="nature-col-head"
       >
         <span class="nature-head-inner dec">
-          <span class="material-symbols-rounded head-arrow" style="font-size: 14px">south</span>
+          <span class="material-symbols-rounded head-arrow" style="font-size: 14px" aria-hidden="true">south</span>
           {{ h }}
         </span>
       </div>
@@ -66,7 +66,7 @@ function labelFor(id) {
       <template v-for="(row, ri) in NATURE_GRID" :key="'row-' + ri">
         <div class="nature-row-head">
           <span class="nature-head-inner inc">
-            <span class="material-symbols-rounded head-arrow" style="font-size: 14px">north</span>
+            <span class="material-symbols-rounded head-arrow" style="font-size: 14px" aria-hidden="true">north</span>
             {{ headerInc[ri] }}
           </span>
         </div>

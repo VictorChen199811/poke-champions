@@ -1,4 +1,5 @@
 import { rosterClient } from './client'
+import { cachedRequest } from './cache'
 
 const POKEMON_LIST_OVERRIDES = {
   'floette-eternal': {
@@ -71,7 +72,7 @@ function applyPokemonListOverrides(list) {
 
 export const pokemonRosterApi = {
   getPokemonList: () =>
-    rosterClient.get('/pokemon').then((res) => ({
+    cachedRequest('roster:pokemon', () => rosterClient.get('/pokemon')).then((res) => ({
       ...res,
       data: applyPokemonListOverrides(res.data),
     })),

@@ -1,4 +1,4 @@
-import { rosterClient } from './client'
+import { rosterAdminClient as rosterClient } from './client'
 
 export const rosterAdminApi = {
   getHealth: () => rosterClient.get('/health'),

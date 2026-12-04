@@ -1,4 +1,5 @@
 <script setup>
+import ConfirmDialog from '../../components/ui/ConfirmDialog.vue'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminApi } from '../../api/adminApi'
@@ -276,6 +277,32 @@ const officialStarting = ref(false)
 const officialPrune = ref(false)
 let officialPoll = null
 
+/**
+ * 每種資料最近一次成功的「試算」結果。寫入前必須先試算，而且勾選「刪除關聯」與否要和試算時一致，
+ * 確認框才能告訴管理者實際會新增／刪除幾筆。
+ */
+const lastDryRuns = ref({})
+const applyConfirm = ref(null)
+const applyError = ref('')
+
+function dryRunKey(kind, prune) {
+  return `${kind}:${kind === 'LEARNSETS' && prune ? 'prune' : 'keep'}`
+}
+
+function dryRunFor(kind) {
+  return lastDryRuns.value[dryRunKey(kind, officialPrune.value)] || null
+}
+
+watch(officialJob, (job) => {
+  if (job?.status === 'SUCCEEDED' && job.dryRun && job.result) {
+    const prune = Boolean(job.result.prune ?? job.prune)
+    lastDryRuns.value = {
+      ...lastDryRuns.value,
+      [dryRunKey(job.kind, prune)]: { result: job.result, finishedAt: job.finishedAt },
+    }
+  }
+})
+
 const officialBusy = computed(() =>
   officialStarting.value || ['QUEUED', 'RUNNING'].includes(officialJob.value?.status))
 
@@ -315,10 +342,31 @@ async function refreshOfficialJob() {
   }
 }
 
-async function startOfficialSync(kind, dryRun) {
-  if (!dryRun && !window.confirm(t('admin.schedule.officialApplyConfirm', { kind: officialKindLabel(kind) }))) {
-    return
+function requestOfficialApply(kind) {
+  const dry = dryRunFor(kind)
+  if (!dry) return
+  const prune = kind === 'LEARNSETS' && officialPrune.value
+  const r = dry.result || {}
+  applyError.value = ''
+  applyConfirm.value = {
+    kind,
+    prune,
+    label: officialKindLabel(kind),
+    toAdd: r.linksToAdd,
+    toRemove: prune ? (r.linksNotInShowdown ?? 0) : 0,
+    dryRunAt: dry.finishedAt,
   }
+}
+
+async function confirmOfficialApply() {
+  const c = applyConfirm.value
+  if (!c) return
+  const ok = await startOfficialSync(c.kind, false)
+  if (ok) applyConfirm.value = null
+  else applyError.value = officialError.value || t('admin.schedule.officialApplyFailed')
+}
+
+async function startOfficialSync(kind, dryRun) {
   officialStarting.value = true
   officialError.value = ''
   try {
@@ -327,8 +375,12 @@ async function startOfficialSync(kind, dryRun) {
     officialJob.value = data
     stopOfficialPolling()
     officialPoll = window.setInterval(refreshOfficialJob, 3000)
+    return true
   } catch (e) {
-    officialError.value = e.response?.data?.error || e.message
+    officialError.value = e.response?.status === 401
+      ? t('admin.schedule.sessionExpired')
+      : (e.response?.data?.error || e.message)
+    return false
   } finally {
     officialStarting.value = false
   }
@@ -340,13 +392,13 @@ onUnmounted(stopOfficialPolling)
 <template>
   <div class="admin-schedule">
     <h1 class="page-title">
-      <span class="material-symbols-rounded">schedule</span>
+      <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
       {{ t('admin.schedule.title') }}
     </h1>
     <p class="page-sub">{{ t('admin.schedule.subtitle') }}</p>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <template v-else>
@@ -391,7 +443,7 @@ onUnmounted(stopOfficialPolling)
             :disabled="opggRunning"
             @click="runOpggNow"
           >
-            <span v-if="opggRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            <span v-if="opggRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
           </button>
         </div>
@@ -418,7 +470,7 @@ onUnmounted(stopOfficialPolling)
         </p>
         <div class="actions">
           <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
-            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
           </button>
         </div>
@@ -427,12 +479,12 @@ onUnmounted(stopOfficialPolling)
       <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->
       <div class="card card-result-wrap">
         <h2 class="card-title result-heading">
-          <span class="material-symbols-rounded section-icon">fact_check</span>
+          <span class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
           {{ t('admin.schedule.resultTitle') }}
         </h2>
 
         <div v-if="running" class="result-state running">
-          <span class="material-symbols-rounded spin sm">progress_activity</span>
+          <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           <span>{{ t('admin.schedule.resultRunningHint') }}</span>
         </div>
 
@@ -446,7 +498,7 @@ onUnmounted(stopOfficialPolling)
 
         <template v-else-if="showSuccessDetail">
           <p class="result-success">
-            <span class="material-symbols-rounded ok-inline">check_circle</span>
+            <span class="material-symbols-rounded ok-inline" aria-hidden="true">check_circle</span>
             {{ t('admin.schedule.resultSuccess') }}
           </p>
 
@@ -528,7 +580,7 @@ onUnmounted(stopOfficialPolling)
           :disabled="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'"
           @click="startMissingMoveSync"
         >
-          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm">progress_activity</span>
+          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'
             ? t('admin.schedule.rosterJobRunning')
             : t('admin.schedule.rosterJobStart') }}
@@ -546,19 +598,45 @@ onUnmounted(stopOfficialPolling)
                   @click="startOfficialSync(entry.kind, true)">
             {{ t('admin.schedule.officialDryRun') }}
           </button>
-          <button type="button" class="btn-primary" :disabled="officialBusy"
-                  @click="startOfficialSync(entry.kind, false)">
+          <button type="button" class="btn-primary" :disabled="officialBusy || !dryRunFor(entry.kind)"
+                  :aria-describedby="!dryRunFor(entry.kind) ? `need-dry-${entry.kind}` : undefined"
+                  @click="requestOfficialApply(entry.kind)">
             {{ t('admin.schedule.officialApply') }}
           </button>
+          <span v-if="!dryRunFor(entry.kind)" :id="`need-dry-${entry.kind}`" class="hint official-need-dry">
+            {{ t('admin.schedule.officialNeedDryRun') }}
+          </span>
         </div>
         <label class="official-prune">
           <input v-model="officialPrune" type="checkbox" :disabled="officialBusy">
           {{ t('admin.schedule.officialPrune') }}
         </label>
+        <p class="hint official-prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
+
+        <ConfirmDialog
+          :open="!!applyConfirm"
+          :title="t('admin.schedule.officialApplyTitle', { kind: applyConfirm?.label || '' })"
+          :confirm-label="applyConfirm?.toRemove ? t('admin.schedule.officialApplyDelete', { n: applyConfirm.toRemove }) : t('admin.schedule.officialApply')"
+          :danger="!!applyConfirm?.toRemove"
+          :require-text="applyConfirm?.toRemove ? t('admin.schedule.officialDeleteWord') : ''"
+          :busy="officialStarting"
+          :error="applyError"
+          @confirm="confirmOfficialApply"
+          @cancel="applyConfirm = null"
+        >
+          <template v-if="applyConfirm">
+            <p>{{ t('admin.schedule.officialApplyBasedOn', { time: formatDt(applyConfirm.dryRunAt) }) }}</p>
+            <p v-if="applyConfirm.toAdd != null">{{ t('admin.schedule.officialApplyAdd', { n: applyConfirm.toAdd }) }}</p>
+            <p v-if="applyConfirm.toRemove">
+              <strong>{{ t('admin.schedule.officialApplyRemove', { n: applyConfirm.toRemove }) }}</strong>
+            </p>
+            <p v-else-if="applyConfirm.kind === 'LEARNSETS'">{{ t('admin.schedule.officialApplyNoRemove') }}</p>
+          </template>
+        </ConfirmDialog>
 
         <template v-if="officialJob">
           <p v-if="officialBusy" class="hint">
-            <span class="material-symbols-rounded spin sm">progress_activity</span>
+            <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ t('admin.schedule.officialRunning') }}
           </p>
           <dl class="kv roster-job">
@@ -595,7 +673,7 @@ onUnmounted(stopOfficialPolling)
           :disabled="running"
           @click="runNow"
         >
-          <span v-if="running" class="material-symbols-rounded spin sm">progress_activity</span>
+          <span v-if="running" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
         </button>
       </div>
@@ -791,11 +869,11 @@ onUnmounted(stopOfficialPolling)
   background: rgba(16, 185, 129, 0.12);
 }
 .history-status.failed {
-  color: #f87171;
+  color: var(--danger);
   background: rgba(239, 68, 68, 0.12);
 }
 .history-status.skipped {
-  color: #fbbf24;
+  color: var(--warning);
   background: rgba(245, 158, 11, 0.12);
 }
 
@@ -888,6 +966,8 @@ onUnmounted(stopOfficialPolling)
   min-width: 96px;
   font-weight: 600;
 }
+.official-need-dry { font-size: 0.78rem; }
+.official-prune-warn { margin-top: 4px; font-size: 0.78rem; }
 .official-prune {
   display: flex;
   align-items: center;

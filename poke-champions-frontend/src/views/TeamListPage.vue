@@ -1,5 +1,6 @@
 <script setup>
-import { ref, onMounted, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { teamShareApi } from '../api/teamShareApi'
@@ -7,37 +8,60 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 
 const teams = ref([])
 const loading = ref(true)
-const sort = ref('latest')
-const page = ref(0)
+const loadError = ref(false)
 const totalPages = ref(0)
 const totalElements = ref(0)
 const PAGE_SIZE = 12
+const SORTS = ['latest', 'popular']
 
+// 排序與頁碼存在網址（?sort=popular&page=2，頁碼從 1 開始），從隊伍詳細頁返回時能回到原本位置
+const sort = computed(() => (SORTS.includes(String(route.query.sort)) ? String(route.query.sort) : 'latest'))
+const page = computed(() => {
+  const n = Number.parseInt(String(route.query.page || '1'), 10)
+  return Number.isFinite(n) && n > 1 ? n - 1 : 0
+})
+
+function updateQuery(next) {
+  const query = { ...route.query, ...next }
+  if (query.sort === 'latest') delete query.sort
+  if (!query.page || Number(query.page) <= 1) delete query.page
+  router.replace({ query })
+}
+
+let reqId = 0
 async function fetchTeams() {
+  const id = ++reqId
   loading.value = true
+  loadError.value = false
   try {
     const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE)
+    if (id !== reqId) return
     teams.value = data.content
     totalPages.value = data.totalPages
     totalElements.value = data.totalElements
   } catch (err) {
+    if (id !== reqId) return
     console.error('Failed to fetch teams', err)
+    // 失敗時不要顯示成「目前沒有隊伍」
+    teams.value = []
+    loadError.value = true
   } finally {
-    loading.value = false
+    if (id === reqId) loading.value = false
   }
 }
 
 function changeSort(s) {
-  sort.value = s
-  page.value = 0
+  updateQuery({ sort: s, page: undefined })
 }
 
 function goPage(p) {
   if (p < 0 || p >= totalPages.value) return
-  page.value = p
+  updateQuery({ page: p + 1 })
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
@@ -52,15 +76,14 @@ function battleFormatLabel(team) {
     : t('teamShare.listPage.tagSingles')
 }
 
-watch([sort, page], fetchTeams)
-onMounted(fetchTeams)
+watch([sort, page], fetchTeams, { immediate: true })
 </script>
 
 <template>
   <div class="container team-list-page">
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">explore</span>
+        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">explore</span>
         {{ t('teamShare.listPage.title') }}
       </h1>
       <div class="page-header-actions">
@@ -68,7 +91,7 @@ onMounted(fetchTeams)
           :to="localePath('/team-builder')"
           class="btn-to-builder"
         >
-          <span class="material-symbols-rounded">construction</span>
+          <span class="material-symbols-rounded" aria-hidden="true">construction</span>
           {{ t('teamShare.listPage.goToTeamBuilder') }}
         </router-link>
         <div class="sort-tabs">
@@ -76,14 +99,14 @@ onMounted(fetchTeams)
             :class="['sort-tab', { active: sort === 'latest' }]"
             @click="changeSort('latest')"
           >
-            <span class="material-symbols-rounded">schedule</span>
+            <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
             {{ t('teamShare.listPage.sortLatest') }}
           </button>
           <button
             :class="['sort-tab', { active: sort === 'popular' }]"
             @click="changeSort('popular')"
           >
-            <span class="material-symbols-rounded">trending_up</span>
+            <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
             {{ t('teamShare.listPage.sortPopular') }}
           </button>
         </div>
@@ -92,13 +115,19 @@ onMounted(fetchTeams)
 
     <!-- 載入中 -->
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
     <!-- 空狀態 -->
+    <div v-else-if="loadError" class="empty-state" role="alert">
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">cloud_off</span>
+      <p>{{ t('teamShare.listPage.loadError') }}</p>
+      <button type="button" class="page-btn retry-btn" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</button>
+    </div>
+
     <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon">group_off</span>
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
       <p>{{ t('teamShare.listPage.noTeams') }}</p>
     </div>
 
@@ -130,11 +159,11 @@ onMounted(fetchTeams)
           </div>
           <div class="team-card-meta">
             <span class="meta-item">
-              <span class="material-symbols-rounded">visibility</span>
+              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
               {{ team.viewCount }}
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded">schedule</span>
+              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ new Date(team.createdAt).toLocaleDateString() }}
             </span>
           </div>
@@ -146,17 +175,19 @@ onMounted(fetchTeams)
         <button
           class="page-btn"
           :disabled="page === 0"
+          :aria-label="t('common.prevPage')"
           @click="goPage(page - 1)"
         >
-          <span class="material-symbols-rounded">chevron_left</span>
+          <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
         </button>
         <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
         <button
           class="page-btn"
           :disabled="page >= totalPages - 1"
+          :aria-label="t('common.nextPage')"
           @click="goPage(page + 1)"
         >
-          <span class="material-symbols-rounded">chevron_right</span>
+          <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
         </button>
       </div>
     </template>
@@ -164,6 +195,7 @@ onMounted(fetchTeams)
 </template>
 
 <style scoped>
+.retry-btn { width: auto; padding: 0 16px; }
 .page-header {
   display: flex;
   align-items: center;
@@ -187,7 +219,7 @@ onMounted(fetchTeams)
   align-items: center;
   gap: 6px;
   padding: 8px 16px;
-  background: var(--accent);
+  background: var(--accent-strong);
   border: none;
   border-radius: var(--radius-sm);
   color: #fff;
@@ -238,7 +270,7 @@ onMounted(fetchTeams)
 
 .sort-tab.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .loading-state {
@@ -401,7 +433,7 @@ onMounted(fetchTeams)
 
 .page-btn:hover:not(:disabled) {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
   border-color: var(--accent-glow);
 }
 

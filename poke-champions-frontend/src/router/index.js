@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
 import { SUPPORTED_LOCALES, detectLocale, setLocale } from '../i18n'
 import { useAuth } from '../composables/useAuth'
+import { isOpggMetaSource } from '../api/vgcMeta'
 import HomePage from '../views/HomePage.vue'
 import PokemonListPage from '../views/PokemonListPage.vue'
 import PokemonDetailPage from '../views/PokemonDetailPage.vue'
@@ -25,9 +26,30 @@ const ORIGIN = 'https://victorpoke-champions.com'
 const GA_MEASUREMENT_ID = 'G-MN3EEBL4Y1'
 const LOCALE_RE = SUPPORTED_LOCALES.map(l => l.replace('-', '\\-')).join('|')
 
+function waitForScrollable(position, timeout = 3000) {
+  return new Promise((resolve) => {
+    const start = performance.now()
+    const check = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      if (maxScroll >= position.top || performance.now() - start > timeout) {
+        resolve(position)
+      } else {
+        requestAnimationFrame(check)
+      }
+    }
+    check()
+  })
+}
+
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior(to, from, savedPosition) {
+    // 只改 query（例如圖鑑篩選同步到網址）時不要跳回頂部
+    if (from.matched.length && to.path === from.path) return false
+    // 上一頁／下一頁：等非同步內容撐開高度後再還原捲動位置
+    if (savedPosition) return waitForScrollable(savedPosition)
+    return { top: 0 }
+  },
   routes: [
     {
       path: '/',
@@ -55,10 +77,13 @@ const router = createRouter({
           meta: { titleKey: 'routes.pokemonDetail.title', descKey: 'routes.pokemonDetail.description' },
         },
         {
+          // 舊的招式列表網址：招式查詢已改由環境統計提供（積分對戰來源沒有招式分頁），導向 /meta
           path: 'moves',
-          name: 'moves',
-          component: VgcMetaPage,
-          meta: { titleKey: 'routes.moves.title', descKey: 'routes.moves.description' },
+          redirect: (to) => ({
+            name: 'vgc-meta',
+            params: to.params,
+            query: isOpggMetaSource() ? {} : { tab: 'moves' },
+          }),
         },
         {
           path: 'types',
@@ -122,7 +147,7 @@ const router = createRouter({
           meta: {
             titleKey: 'routes.myTeams.title',
             descKey: 'routes.myTeams.description',
-            requiresAuth: true,
+            // 不在路由擋未登入：頁面自己顯示「請先登入」，登入後留在原頁（原本會被默默導回首頁）
             noindex: true,
           },
         },

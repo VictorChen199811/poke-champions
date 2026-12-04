@@ -21,7 +21,9 @@ const loading = ref(true)
 const error = ref('')
 const tournament = ref(null)
 const standings = ref([])
-const format = ref(String(route.query.format || import.meta.env.VITE_VGC_META_FORMAT || 'M-D'))
+/** 從列表帶過來的賽制，只用來讓「返回賽事列表」回到同一個賽制；查詢詳情只靠賽事 ID */
+const listFormat = computed(() => String(route.query.format || ''))
+const notFound = ref(false)
 const expandedRows = ref(new Set())
 const slugMap = ref(new Map())
 const moveLookup = ref(null)
@@ -53,22 +55,31 @@ async function loadCatalogs() {
   }
 }
 
+let detailReqId = 0
 async function fetchDetail() {
   if (!tournamentId.value) return
+  const id = ++detailReqId
   loading.value = true
   error.value = ''
+  notFound.value = false
   try {
-    const { data } = await vgcMetaApi.getTournamentDetail(tournamentId.value, {
-      format: format.value,
-    })
+    // 不帶 format：後端用 ID 就查得到；帶了而賽制不符會回 404，舊連結和分享連結就會壞
+    const { data } = await vgcMetaApi.getTournamentDetail(tournamentId.value)
+    if (id !== detailReqId) return
     tournament.value = data?.tournament || null
     standings.value = Array.isArray(data?.standings) ? data.standings : []
-  } catch {
+    if (!tournament.value) {
+      notFound.value = true
+      error.value = t('tournaments.detail.notFound')
+    }
+  } catch (e) {
+    if (id !== detailReqId) return
     tournament.value = null
     standings.value = []
-    error.value = t('tournaments.detail.loadError')
+    notFound.value = e?.response?.status === 404
+    error.value = notFound.value ? t('tournaments.detail.notFound') : t('tournaments.detail.loadError')
   } finally {
-    loading.value = false
+    if (id === detailReqId) loading.value = false
   }
 }
 
@@ -184,7 +195,7 @@ function rowKey(row, idx) {
   return `${row.playerName || ''}-${row.placing ?? idx}`
 }
 
-watch([tournamentId, format], fetchDetail)
+watch(tournamentId, fetchDetail)
 onMounted(async () => {
   await Promise.all([fetchDetail(), loadCatalogs()])
 })
@@ -193,24 +204,27 @@ onMounted(async () => {
 <template>
   <div class="container tournament-detail-page">
     <div class="back-line">
-      <router-link :to="localePath('/tournaments')" class="back-link">
-        <span class="material-symbols-rounded">arrow_back</span>
+      <router-link
+        :to="{ path: localePath('/tournaments'), query: listFormat ? { format: listFormat } : {} }"
+        class="back-link"
+      >
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
         {{ t('tournaments.detail.backToList') }}
       </router-link>
-      <label class="format-field">
-        <span>{{ t('tournaments.detail.formatLabel') }}</span>
-        <input v-model.trim="format" class="format-input" type="text" />
-      </label>
+      <span v-if="tournament?.format" class="format-field">
+        {{ t('tournaments.detail.formatValue', { format: tournament.format }) }}
+      </span>
     </div>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
-    <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded">error</span>
+    <div v-else-if="error" class="error-state" role="alert">
+      <span class="material-symbols-rounded" aria-hidden="true">error</span>
       <span>{{ error }}</span>
+      <button v-if="!notFound" type="button" class="retry-btn" @click="fetchDetail">{{ t('tournaments.detail.retry') }}</button>
     </div>
 
     <template v-else-if="tournament">
@@ -223,21 +237,21 @@ onMounted(async () => {
             rel="noopener noreferrer"
             class="limitless-link"
           >
-            <span class="material-symbols-rounded">open_in_new</span>
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             {{ t('tournaments.detail.viewOnLimitless') }}
           </a>
         </div>
         <div class="header-meta">
           <span class="meta-chip">
-            <span class="material-symbols-rounded">calendar_month</span>
+            <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
             {{ formatDate(tournament.tournamentDate) }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded">groups</span>
+            <span class="material-symbols-rounded" aria-hidden="true">groups</span>
             {{ tournament.players ?? '-' }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded">sell</span>
+            <span class="material-symbols-rounded" aria-hidden="true">sell</span>
             {{ tournament.format || '-' }}
           </span>
         </div>
@@ -247,7 +261,7 @@ onMounted(async () => {
         <h2 class="section-title">{{ t('tournaments.detail.standingsTitle') }}</h2>
 
         <div v-if="!hasRows" class="empty-state">
-          <span class="material-symbols-rounded empty-icon">table_rows_narrow</span>
+          <span class="material-symbols-rounded empty-icon" aria-hidden="true">table_rows_narrow</span>
           <p>{{ t('tournaments.detail.emptyStandings') }}</p>
         </div>
 
@@ -298,7 +312,7 @@ onMounted(async () => {
                           <div class="mon-name-block">
                             <span class="mon-name">{{ displayMonName(mon) }}</span>
                             <span v-if="mon.tera" class="tera-badge">
-                              <span class="material-symbols-rounded tera-icon">diamond</span>
+                              <span class="material-symbols-rounded tera-icon" aria-hidden="true">diamond</span>
                               {{ mon.tera }}
                             </span>
                           </div>
@@ -340,6 +354,17 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.retry-btn {
+  margin-left: 8px;
+  min-height: 36px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
 .back-line {
   display: flex;
   align-items: center;
@@ -359,7 +384,7 @@ onMounted(async () => {
   transition: color 0.2s;
 }
 
-.back-link:hover { color: var(--accent); }
+.back-link:hover { color: var(--accent-text); }
 .back-link .material-symbols-rounded { font-size: 18px; }
 
 .format-field {
@@ -409,7 +434,7 @@ onMounted(async () => {
   padding: 6px 14px;
   font-size: 0.78rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   border-radius: var(--radius-sm);
   text-decoration: none;
@@ -574,7 +599,7 @@ onMounted(async () => {
   gap: 2px;
   font-size: 0.7rem;
   font-weight: 600;
-  color: var(--accent);
+  color: var(--accent-text);
   background: var(--accent-soft);
   padding: 1px 7px;
   border-radius: var(--radius-xs);

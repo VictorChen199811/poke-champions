@@ -89,7 +89,7 @@ const explainerSections = computed(() => {
 
     <template v-else>
       <p class="hint">
-        <span class="material-symbols-rounded" style="font-size: 18px">touch_app</span>
+        <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">touch_app</span>
         {{ t('typesPage.hint') }}
       </p>
 
@@ -116,7 +116,7 @@ const explainerSections = computed(() => {
         <div class="selected-types">
           <span :class="`type-badge ${selectedType1}`">{{ getChineseName(selectedType1) }}</span>
           <span v-if="selectedType2" class="type-sep">
-            <span class="material-symbols-rounded">add</span>
+            <span class="material-symbols-rounded" aria-hidden="true">add</span>
           </span>
           <span v-if="selectedType2" :class="`type-badge ${selectedType2}`">
             {{ getChineseName(selectedType2) }}
@@ -124,7 +124,7 @@ const explainerSections = computed(() => {
         </div>
         <div class="selection-actions">
           <button type="button" class="btn-clear" @click="clearSelection">
-            <span class="material-symbols-rounded" style="font-size: 18px">close</span>
+            <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
             {{ t('common.clear') }}
           </button>
         </div>
@@ -132,7 +132,7 @@ const explainerSections = computed(() => {
 
       <div v-if="matchup" class="matchup-result">
         <h2 class="result-title">
-          <span class="material-symbols-rounded result-icon">shield</span>
+          <span class="material-symbols-rounded result-icon" aria-hidden="true">shield</span>
           {{ getChineseName(selectedType1) }}
           <span v-if="selectedType2"> / {{ getChineseName(selectedType2) }}</span>
           {{ t('typesPage.defenseOf') }}
@@ -319,7 +319,7 @@ const explainerSections = computed(() => {
 
 .result-icon {
   font-size: 24px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-variation-settings: 'FILL' 1;
 }
 
@@ -359,10 +359,10 @@ const explainerSections = computed(() => {
 .matchup-dot.immune { background: #9999bb; }
 .matchup-dot.neutral-cls { background: var(--text-muted); }
 
-.matchup-title.danger { color: #ff4444; }
-.matchup-title.warn { color: #ffaa33; }
-.matchup-title.good { color: #44bb66; }
-.matchup-title.great { color: #22ddaa; }
+.matchup-title.danger { color: var(--danger); }
+.matchup-title.warn { color: var(--warning); }
+.matchup-title.good { color: var(--success); }
+.matchup-title.great { color: var(--success); }
 .matchup-title.immune { color: #9999bb; }
 .matchup-title.neutral-cls { color: var(--text-muted); }
 
@@ -393,7 +393,7 @@ const explainerSections = computed(() => {
 }
 
 .guide-eyebrow {
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.76rem;
   font-weight: 800;
   letter-spacing: 0.08em;

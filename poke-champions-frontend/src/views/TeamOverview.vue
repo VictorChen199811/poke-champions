@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, nextTick } from 'vue'
+import { computed, ref, nextTick, onMounted, watch } from 'vue'
 import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -10,22 +10,79 @@ import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import {
   useTeamStore, ALL_TYPES, TYPE_ZH,
   STAT_KEYS, STAT_LABELS, STAT_COLORS, CATEGORY_LABELS,
-  getDefenseMultipliers, calcStat,
+  calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import { pokemonRosterApi } from '../api/pokemonRoster'
+import {
+  buildMegaCandidatesByDex, resolveEffectivePokemon, isMegaPokemon,
+  resolveTypesFromPayload, defenseMultipliers, isKnownStatusMove,
+} from '../utils/battleRules'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, pokemonDisplayName } = useTeamStore()
 const { resolvedTheme } = useTheme()
 
+// 和組隊建構器一致：持有 Mega 石的成員，以 Mega 後的屬性計算
+const megaByDex = ref(new Map())
+const effectiveTypesCache = ref(new Map())
+
+onMounted(async () => {
+  try {
+    const res = await pokemonRosterApi.getPokemonList()
+    megaByDex.value = buildMegaCandidatesByDex(res.data || [])
+  } catch (e) {
+    console.error('隊伍總覽：載入名冊失敗，Mega 屬性改用原型', e)
+  }
+})
+
+function effectiveOf(member) {
+  return resolveEffectivePokemon(member, megaByDex.value) || member.pokemon
+}
+
+async function ensureEffectiveTypes(apiName) {
+  const key = String(apiName || '').toLowerCase()
+  if (!key || effectiveTypesCache.value.has(key)) return
+  effectiveTypesCache.value.set(key, [])
+  try {
+    const res = await pokemonRosterApi.getPokemonTypes(apiName)
+    const next = new Map(effectiveTypesCache.value)
+    next.set(key, resolveTypesFromPayload(res?.data))
+    effectiveTypesCache.value = next
+  } catch (e) {
+    console.error('隊伍總覽：載入 Mega 屬性失敗', e)
+  }
+}
+
+function effectiveTypesOf(member) {
+  const eff = effectiveOf(member)
+  if (!eff || eff === member.pokemon || !isMegaPokemon(eff)) return member.types || []
+  const cached = effectiveTypesCache.value.get(String(eff.apiName || '').toLowerCase())
+  if (cached?.length) return cached
+  const fromPayload = resolveTypesFromPayload(eff)
+  return fromPayload.length ? fromPayload : (member.types || [])
+}
+
+watch(
+  () => teamMembers.map((m) => (m.pokemon ? effectiveOf(m)?.apiName : null)),
+  (names) => {
+    teamMembers.forEach((m, idx) => {
+      const eff = m.pokemon ? effectiveOf(m) : null
+      if (eff && isMegaPokemon(eff) && !isMegaPokemon(m.pokemon)) void ensureEffectiveTypes(names[idx])
+    })
+  },
+  { immediate: true },
+)
+
 const filledMembers = computed(() =>
   teamMembers
     .map((m, idx) => ({ ...m, slotIdx: idx }))
     .filter(m => m.pokemon)
+    .map(m => ({ ...m, types: effectiveTypesOf(m) }))
 )
 
 const teamCount = computed(() => filledMembers.value.length)
@@ -80,7 +137,7 @@ const teamDefenseAnalysis = computed(() => {
   const perType = ALL_TYPES.map(atkType => {
     let weakCount = 0, resistCount = 0, immuneCount = 0
     members.forEach(m => {
-      const mult = getDefenseMultipliers(m.types)[atkType]
+      const mult = defenseMultipliers(m.types, m.ability)[atkType]
       if (mult === 0) immuneCount++
       else if (mult > 1) weakCount++
       else if (mult < 1) resistCount++
@@ -98,7 +155,8 @@ const teamTypesCoverage = computed(() => {
   const attackTypes = new Set()
   filledMembers.value.forEach(m => {
     m.moves.forEach(mv => {
-      if (mv?.type) attackTypes.add(mv.type)
+      // 變化招不算攻擊覆蓋
+      if (mv?.type && !isKnownStatusMove(mv)) attackTypes.add(mv.type)
     })
   })
   return ALL_TYPES.map(tp => ({
@@ -250,15 +308,15 @@ function downloadShowdownTxt() {
     <!-- 頁首 -->
     <div class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded page-title-icon">summarize</span>
+        <span class="material-symbols-rounded page-title-icon" aria-hidden="true">summarize</span>
         {{ t('teamOverview.title') }}
       </h1>
       <div class="page-header-actions overview-export-ignore">
         <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
           <summary class="btn-export-summary" @click="onExportSummaryClick">
-            <span class="material-symbols-rounded">download</span>
+            <span class="material-symbols-rounded" aria-hidden="true">download</span>
             {{ t('teamOverview.export') }}
-            <span class="material-symbols-rounded export-dropdown-chevron">expand_more</span>
+            <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
           </summary>
           <div class="export-dropdown-panel">
             <button
@@ -267,7 +325,7 @@ function downloadShowdownTxt() {
               :disabled="teamCount === 0 || downloading"
               @click="downloadOverviewPng"
             >
-              <span class="material-symbols-rounded">image</span>
+              <span class="material-symbols-rounded" aria-hidden="true">image</span>
               {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
             </button>
             <button
@@ -276,7 +334,7 @@ function downloadShowdownTxt() {
               :disabled="teamCount === 0"
               @click="downloadShowdownTxt"
             >
-              <span class="material-symbols-rounded">description</span>
+              <span class="material-symbols-rounded" aria-hidden="true">description</span>
               {{ t('teamOverview.exportShowdown') }}
             </button>
           </div>
@@ -287,11 +345,11 @@ function downloadShowdownTxt() {
           :disabled="teamCount === 0"
           @click="shareModalVisible = true"
         >
-          <span class="material-symbols-rounded">share</span>
+          <span class="material-symbols-rounded" aria-hidden="true">share</span>
           {{ t('teamShare.shareModal.title') }}
         </button>
         <router-link :to="localePath('/team-builder')" class="btn-back-edit">
-          <span class="material-symbols-rounded">edit</span>
+          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
           {{ t('teamOverview.editTeam') }}
         </router-link>
       </div>
@@ -299,7 +357,7 @@ function downloadShowdownTxt() {
 
     <template v-if="teamCount === 0">
       <div class="empty-state">
-        <span class="material-symbols-rounded empty-icon">group_off</span>
+        <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
         <p>{{ t('teamOverview.emptyTeam') }}</p>
         <router-link :to="localePath('/team-builder')" class="btn-go-build">{{ t('teamOverview.goToBuild') }}</router-link>
       </div>
@@ -324,7 +382,7 @@ function downloadShowdownTxt() {
                 <span class="mc-nature-fx">{{ natureEffect(m.nature) }}</span>
               </div>
               <div v-if="m.ability" class="mc-ability">
-                <span class="material-symbols-rounded mc-ability-icon">auto_awesome</span>
+                <span class="material-symbols-rounded mc-ability-icon" aria-hidden="true">auto_awesome</span>
                 <span class="mc-ability-name">{{ localizedName(m.ability) }}</span>
               </div>
             </div>
@@ -333,7 +391,7 @@ function downloadShowdownTxt() {
               <span class="mc-held-name">{{ localizedName(m.heldItem) }}</span>
             </div>
             <div v-else class="mc-held-slot mc-held-empty">
-              <span class="material-symbols-rounded mc-held-icon">block</span>
+              <span class="material-symbols-rounded mc-held-icon" aria-hidden="true">block</span>
               <span class="mc-held-empty-text">{{ t('teamOverview.noItem') }}</span>
             </div>
           </div>
@@ -344,10 +402,10 @@ function downloadShowdownTxt() {
               <span class="mc-stat-label-wrap">
                 <span class="mc-stat-label" :style="{ color: s.color }">{{ s.label }}</span>
                 <span v-if="s.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                  <span class="material-symbols-rounded">trending_up</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
                 </span>
                 <span v-else-if="s.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                  <span class="material-symbols-rounded">trending_down</span>
+                  <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
                 </span>
               </span>
               <div class="mc-stat-bar-track">
@@ -377,7 +435,7 @@ function downloadShowdownTxt() {
       <!-- ═══ 隊伍分析區 ═══ -->
       <section class="analysis-section overview-export-ignore">
         <h2 class="section-title">
-          <span class="material-symbols-rounded">analytics</span>
+          <span class="material-symbols-rounded" aria-hidden="true">analytics</span>
           {{ t('teamOverview.analysis') }}
         </h2>
 
@@ -385,7 +443,7 @@ function downloadShowdownTxt() {
           <!-- 防禦弱點 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded">shield</span>
+              <span class="material-symbols-rounded" aria-hidden="true">shield</span>
               {{ t('teamOverview.defenseWeakness') }}
             </h3>
             <div v-if="teamDefenseAnalysis.warnings.length" class="warn-list">
@@ -395,7 +453,7 @@ function downloadShowdownTxt() {
               </div>
             </div>
             <div v-else class="analysis-ok">
-              <span class="material-symbols-rounded">check_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.noMajorWeakness') }}
             </div>
           </div>
@@ -403,7 +461,7 @@ function downloadShowdownTxt() {
           <!-- 防禦無覆蓋 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded">remove_moderator</span>
+              <span class="material-symbols-rounded" aria-hidden="true">remove_moderator</span>
               {{ t('teamOverview.noResistCoverage') }}
             </h3>
             <div v-if="teamDefenseAnalysis.uncovered.length" class="uncovered-list">
@@ -415,7 +473,7 @@ function downloadShowdownTxt() {
               >{{ entry.typeZh }}</span>
             </div>
             <div v-else class="analysis-ok">
-              <span class="material-symbols-rounded">check_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.fullResistCoverage') }}
             </div>
           </div>
@@ -423,7 +481,7 @@ function downloadShowdownTxt() {
           <!-- 攻擊覆蓋 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded">swords</span>
+              <span class="material-symbols-rounded" aria-hidden="true">swords</span>
               {{ t('teamOverview.attackCoverage') }}
             </h3>
             <div class="coverage-grid">
@@ -438,7 +496,7 @@ function downloadShowdownTxt() {
               {{ t('teamOverview.missingAttack', { types: uncoveredAttackTypes.map(tp => tp.typeZh).join('、') }) }}
             </p>
             <div v-else class="analysis-ok" style="margin-top:8px">
-              <span class="material-symbols-rounded">check_circle</span>
+              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.fullAttackCoverage') }}
             </div>
           </div>
@@ -446,7 +504,7 @@ function downloadShowdownTxt() {
           <!-- 完整相性表 -->
           <div class="analysis-card analysis-card-wide">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded">grid_on</span>
+              <span class="material-symbols-rounded" aria-hidden="true">grid_on</span>
               {{ t('teamOverview.defenseTable') }}
             </h3>
             <div class="defense-full-grid">
@@ -479,7 +537,7 @@ function downloadShowdownTxt() {
 
   <Teleport to="body">
     <div v-if="exportOverlayVisible" class="export-overlay">
-      <span class="material-symbols-rounded export-overlay-spinner">downloading</span>
+      <span class="material-symbols-rounded export-overlay-spinner" aria-hidden="true">downloading</span>
       <span class="export-overlay-text">{{ t('teamOverview.exporting') }}</span>
     </div>
   </Teleport>
@@ -544,7 +602,7 @@ function downloadShowdownTxt() {
   background: var(--accent-soft);
   border: 1px solid var(--accent-glow);
   border-radius: var(--radius-sm);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.88rem;
   font-weight: 600;
   font-family: inherit;
@@ -553,7 +611,7 @@ function downloadShowdownTxt() {
 }
 
 .btn-export-summary:hover {
-  background: var(--accent);
+  background: var(--accent-strong);
   border-color: var(--accent);
   color: #fff;
 }
@@ -614,7 +672,7 @@ function downloadShowdownTxt() {
 
 .export-dropdown-item .material-symbols-rounded {
   font-size: 20px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .btn-share {
@@ -625,7 +683,7 @@ function downloadShowdownTxt() {
   background: var(--accent-soft);
   border: 1px solid var(--accent-glow);
   border-radius: var(--radius-sm);
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 0.88rem;
   font-weight: 600;
   font-family: inherit;
@@ -634,7 +692,7 @@ function downloadShowdownTxt() {
 }
 
 .btn-share:hover:not(:disabled) {
-  background: var(--accent);
+  background: var(--accent-strong);
   border-color: var(--accent);
   color: #fff;
 }
@@ -678,7 +736,7 @@ function downloadShowdownTxt() {
 
 .btn-go-build {
   padding: 10px 24px;
-  background: var(--accent);
+  background: var(--accent-strong);
   border-radius: var(--radius-sm);
   color: #fff;
   font-weight: 600;
@@ -751,7 +809,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-nature-name {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -766,7 +824,7 @@ function downloadShowdownTxt() {
 
 .mc-ability-icon {
   font-size: 14px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .mc-ability-name {
@@ -843,9 +901,9 @@ function downloadShowdownTxt() {
   font-variation-settings: 'FILL' 1;
 }
 
-.nature-trend-up { color: #4ade80; }
+.nature-trend-up { color: var(--success); }
 
-.nature-trend-down { color: #f87171; }
+.nature-trend-down { color: var(--danger); }
 
 .mc-stat-bar-track {
   height: 6px;
@@ -923,7 +981,7 @@ function downloadShowdownTxt() {
   margin-bottom: 20px;
 }
 
-.section-title .material-symbols-rounded { font-size: 24px; color: var(--accent); }
+.section-title .material-symbols-rounded { font-size: 24px; color: var(--accent-text); }
 
 .analysis-grid {
   display: grid;
@@ -951,7 +1009,7 @@ function downloadShowdownTxt() {
   margin-bottom: 12px;
 }
 
-.analysis-card-title .material-symbols-rounded { font-size: 18px; color: var(--accent); }
+.analysis-card-title .material-symbols-rounded { font-size: 18px; color: var(--accent-text); }
 
 .analysis-ok {
   display: flex;

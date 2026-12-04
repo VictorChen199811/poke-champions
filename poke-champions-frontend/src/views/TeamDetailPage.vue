@@ -1,4 +1,5 @@
 <script setup>
+import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -12,7 +13,9 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName } from '../utils/localizedName'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
-import { STAT_KEYS, STAT_COLORS, calcStat } from '../composables/useTeamStore'
+import { STAT_KEYS, STAT_COLORS, calcStat, useTeamStore } from '../composables/useTeamStore'
+import { teamToShowdownPaste } from '../utils/showdownTeamExport'
+import { copyText } from '../utils/clipboard'
 import PokemonMemberEditor from '../components/PokemonMemberEditor.vue'
 import ItemIcon from '../components/ItemIcon.vue'
 
@@ -46,11 +49,13 @@ const editingMember = computed(() => {
 
 const deleteConfirm = ref(false)
 const deleting = ref(false)
+const deleteError = ref('')
 const copied = ref(false)
 let copiedTimer = null
 
 const reportConfirmVisible = ref(false)
 const reporting = ref(false)
+const reportError = ref('')
 const reported = ref(false)
 
 const isOwner = computed(() => team.value?.isOwner === true)
@@ -74,6 +79,40 @@ async function copyCode() {
   } catch {}
 }
 
+/* ═══ 拿去用：匯入組隊建構器、複製 Showdown 文字 ═══ */
+const { teamMembers: builderMembers, restoreSlot } = useTeamStore()
+const importConfirmOpen = ref(false)
+const actionMsg = ref('')
+let actionMsgTimer = null
+
+function flashAction(msg) {
+  actionMsg.value = msg
+  clearTimeout(actionMsgTimer)
+  actionMsgTimer = setTimeout(() => { actionMsg.value = '' }, 3000)
+}
+
+const builderHasTeam = computed(() => builderMembers.some((m) => m?.pokemon))
+
+function requestImportToBuilder() {
+  // 組隊建構器裡已經有隊伍時，先確認會被取代
+  if (builderHasTeam.value) importConfirmOpen.value = true
+  else importToBuilder()
+}
+
+function importToBuilder() {
+  const snapshot = Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : []
+  for (let i = 0; i < builderMembers.length; i++) {
+    restoreSlot(i, snapshot[i]?.pokemon ? snapshot[i] : {})
+  }
+  importConfirmOpen.value = false
+  router.push(localePath('/team-builder'))
+}
+
+async function copyShowdown() {
+  const ok = await copyText(teamToShowdownPaste(filledMembers.value))
+  flashAction(ok ? t('teamShare.detailPage.showdownCopied') : t('teamShare.detailPage.copyFailed'))
+}
+
 const REPORT_KEY_PREFIX = 'reported_'
 function hasReported(code) {
   return localStorage.getItem(REPORT_KEY_PREFIX + code) === '1'
@@ -81,6 +120,7 @@ function hasReported(code) {
 
 function openReportConfirm() {
   if (hasReported(shareCode.value) || reported.value) return
+  reportError.value = ''
   reportConfirmVisible.value = true
 }
 
@@ -92,7 +132,7 @@ async function submitReport() {
     reported.value = true
     reportConfirmVisible.value = false
   } catch {
-    reportConfirmVisible.value = false
+    reportError.value = t('teamShare.detailPage.reportError')
   } finally {
     reporting.value = false
   }
@@ -228,17 +268,18 @@ async function saveEdit() {
 
 async function doDelete() {
   deleting.value = true
+  deleteError.value = ''
   try {
     await teamShareApi.delete(shareCode.value)
+    deleteConfirm.value = false
     router.push(localePath('/teams'))
   } catch (err) {
-    if (err.response?.status === 403) {
-      saveError.value = t('teamShare.detailPage.notOwner')
-      isEditing.value = false
-    }
+    // 失敗時留在確認框裡說明原因，不要默默關掉
+    deleteError.value = err.response?.status === 403
+      ? t('teamShare.detailPage.notOwner')
+      : t('myTeams.deleteError')
   } finally {
     deleting.value = false
-    deleteConfirm.value = false
   }
 }
 
@@ -303,12 +344,12 @@ onMounted(() => {
 <template>
   <div class="container team-detail-page">
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin">progress_activity</span>
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       <span>{{ t('common.loading') }}</span>
     </div>
 
     <div v-else-if="notFound" class="empty-state">
-      <span class="material-symbols-rounded empty-icon">search_off</span>
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">search_off</span>
       <p>{{ t('teamShare.detailPage.notFound') }}</p>
       <router-link :to="localePath('/teams')" class="btn-go-list">
         {{ t('teamShare.detailPage.backToList') }}
@@ -317,7 +358,7 @@ onMounted(() => {
 
     <template v-else-if="team">
       <div v-if="team.expired" class="expired-banner">
-        <span class="material-symbols-rounded">warning</span>
+        <span class="material-symbols-rounded" aria-hidden="true">warning</span>
         {{ t('teamShare.detailPage.expiredWarning') }}
       </div>
 
@@ -325,7 +366,7 @@ onMounted(() => {
       <div class="page-header">
         <div class="header-left">
           <router-link :to="localePath('/teams')" class="back-link">
-            <span class="material-symbols-rounded">arrow_back</span>
+            <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
             {{ t('teamShare.detailPage.backToList') }}
           </router-link>
           <h1 class="page-title">
@@ -337,47 +378,55 @@ onMounted(() => {
               {{ team.battleFormat === 'doubles' ? t('teamShare.listPage.tagDoubles') : t('teamShare.listPage.tagSingles') }}
             </span>
             <span v-if="team.rentalCode" class="meta-badge rental-badge copyable" @click="copyCode" :title="t('teamShare.detailPage.copyId')">
-              <span class="material-symbols-rounded">confirmation_number</span>
+              <span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>
               {{ team.rentalCode }}
-              <span class="material-symbols-rounded copy-icon">{{ copied ? 'check' : 'content_copy' }}</span>
+              <span class="material-symbols-rounded copy-icon" aria-hidden="true">{{ copied ? 'check' : 'content_copy' }}</span>
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded">visibility</span>
+              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
               {{ team.viewCount }}
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded">schedule</span>
+              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ new Date(team.createdAt).toLocaleDateString() }}
             </span>
             <span v-if="team.ownerDisplayName" class="meta-item">
-              <span class="material-symbols-rounded">person</span>
+              <span class="material-symbols-rounded" aria-hidden="true">person</span>
               {{ team.ownerDisplayName }}
             </span>
           </div>
         </div>
         <div class="header-actions">
           <template v-if="!isEditing">
+            <button type="button" class="btn-edit btn-use" :disabled="!filledMembers.length" @click="requestImportToBuilder">
+              <span class="material-symbols-rounded" aria-hidden="true">construction</span>
+              {{ t('teamShare.detailPage.importToBuilder') }}
+            </button>
+            <button type="button" class="btn-report btn-copy-showdown" :disabled="!filledMembers.length" @click="copyShowdown">
+              <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+              {{ t('teamShare.detailPage.copyShowdown') }}
+            </button>
             <button
               type="button" class="btn-report" :class="{ reported }" :disabled="reported"
               @click="openReportConfirm"
               :title="reported ? t('teamShare.detailPage.alreadyReported') : t('teamShare.detailPage.reportBtn')"
             >
-              <span class="material-symbols-rounded">{{ reported ? 'check_circle' : 'flag' }}</span>
+              <span class="material-symbols-rounded" aria-hidden="true">{{ reported ? 'check_circle' : 'flag' }}</span>
               {{ reported ? t('teamShare.detailPage.alreadyReported') : t('teamShare.detailPage.reportBtn') }}
             </button>
             <button v-if="isOwner" type="button" class="btn-edit" @click="startEditing">
-              <span class="material-symbols-rounded">edit</span>
+              <span class="material-symbols-rounded" aria-hidden="true">edit</span>
               {{ t('teamShare.detailPage.edit') }}
             </button>
           </template>
           <template v-else>
             <button type="button" class="btn-save" :disabled="saving || !editTitle.trim()" @click="saveEdit">
-              <span v-if="saving" class="material-symbols-rounded spin">progress_activity</span>
-              <span v-else class="material-symbols-rounded">save</span>
+              <span v-if="saving" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+              <span v-else class="material-symbols-rounded" aria-hidden="true">save</span>
               {{ t('teamShare.detailPage.save') }}
             </button>
-            <button type="button" class="btn-delete" @click="deleteConfirm = true">
-              <span class="material-symbols-rounded">delete</span>
+            <button type="button" class="btn-delete" :aria-label="t('teamShare.detailPage.deleteBtn')" @click="deleteError = ''; deleteConfirm = true">
+              <span class="material-symbols-rounded" aria-hidden="true">delete</span>
             </button>
             <button type="button" class="btn-cancel" @click="cancelEdit">
               {{ t('common.close') }}
@@ -436,7 +485,7 @@ onMounted(() => {
               </div>
               <div class="mc-nature">{{ natureLabelAndEffect(m.nature) }}</div>
               <div v-if="m.ability" class="mc-ability">
-                <span class="material-symbols-rounded">auto_awesome</span>
+                <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
                 {{ localizedName(m.ability) }}
               </div>
             </div>
@@ -484,8 +533,8 @@ onMounted(() => {
                     {{ editingMember.pokemon ? pokemonName(editingMember.pokemon) : t('teamShare.detailPage.editMember') }}
                   </h3>
                 </div>
-                <button class="btn-close-editor" @click="editingMemberIdx = -1">
-                  <span class="material-symbols-rounded">close</span>
+                <button type="button" class="btn-close-editor" :aria-label="t('common.close')" @click="editingMemberIdx = -1">
+                  <span class="material-symbols-rounded" aria-hidden="true">close</span>
                 </button>
               </div>
               <div class="editor-modal-body">
@@ -500,65 +549,77 @@ onMounted(() => {
       </Teleport>
 
       <!-- Delete confirm -->
-      <Teleport to="body">
-        <Transition name="modal">
-          <div v-if="deleteConfirm" class="modal-overlay" @click.self="deleteConfirm = false">
-            <div class="modal-box">
-              <h3 class="delete-title">{{ t('teamShare.detailPage.deleteConfirmTitle') }}</h3>
-              <p class="delete-msg">{{ t('teamShare.detailPage.deleteConfirmMsg') }}</p>
-              <div class="modal-actions">
-                <button type="button" class="btn-cancel" @click="deleteConfirm = false">{{ t('common.close') }}</button>
-                <button type="button" class="btn-danger" :disabled="deleting" @click="doDelete">
-                  <span v-if="deleting" class="material-symbols-rounded spin">progress_activity</span>
-                  {{ t('teamShare.detailPage.deleteBtn') }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </Transition>
-      </Teleport>
+      <ConfirmDialog
+        :open="deleteConfirm"
+        :title="t('teamShare.detailPage.deleteConfirmTitle')"
+        :message="t('teamShare.detailPage.deleteConfirmMsg')"
+        :confirm-label="t('teamShare.detailPage.deleteBtn')"
+        danger
+        :busy="deleting"
+        :error="deleteError"
+        @confirm="doDelete"
+        @cancel="deleteConfirm = false"
+      />
     </template>
 
+    <p v-if="actionMsg" class="action-toast" role="status">{{ actionMsg }}</p>
+
+    <ConfirmDialog
+      :open="importConfirmOpen"
+      :title="t('teamShare.detailPage.importConfirmTitle')"
+      :message="t('teamShare.detailPage.importConfirmMsg')"
+      :confirm-label="t('teamShare.detailPage.importToBuilder')"
+      @confirm="importToBuilder"
+      @cancel="importConfirmOpen = false"
+    />
+
     <!-- Report confirm -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="reportConfirmVisible" class="modal-overlay" @click.self="reportConfirmVisible = false">
-          <div class="modal-box">
-            <h3 class="report-title">
-              <span class="material-symbols-rounded">flag</span>
-              {{ t('teamShare.detailPage.reportTitle') }}
-            </h3>
-            <p class="report-msg">{{ t('teamShare.detailPage.reportMsg') }}</p>
-            <div class="modal-actions">
-              <button type="button" class="btn-cancel" @click="reportConfirmVisible = false">{{ t('common.close') }}</button>
-              <button type="button" class="btn-danger" :disabled="reporting" @click="submitReport">
-                <span v-if="reporting" class="material-symbols-rounded spin">progress_activity</span>
-                {{ t('teamShare.detailPage.reportConfirm') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <ConfirmDialog
+      :open="reportConfirmVisible"
+      :title="t('teamShare.detailPage.reportTitle')"
+      :message="t('teamShare.detailPage.reportMsg')"
+      :confirm-label="t('teamShare.detailPage.reportConfirm')"
+      :busy="reporting"
+      :error="reportError"
+      @confirm="submitReport"
+      @cancel="reportConfirmVisible = false"
+    />
   </div>
 </template>
 
 <style scoped>
-.expired-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin-bottom: 20px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm, 10px); color: #f59e0b; font-size: 0.9rem; font-weight: 600; }
+.action-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 950;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  font-size: 0.9rem;
+}
+.expired-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin-bottom: 20px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm, 10px); color: var(--warning); font-size: 0.9rem; font-weight: 600; }
 .expired-banner .material-symbols-rounded { font-size: 22px; }
 
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
 .header-left { flex: 1; min-width: 0; }
 .back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; transition: color 0.2s; }
-.back-link:hover { color: var(--accent); }
+.back-link:hover { color: var(--accent-text); }
 .back-link .material-symbols-rounded { font-size: 18px; }
 .page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
 .edit-title-input { width: 100%; padding: 8px 12px; background: var(--bg-glass); border: 1px solid var(--accent-glow); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 1.3rem; font-weight: 800; font-family: inherit; outline: none; }
 
 .team-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.rental-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--accent-soft); border-radius: var(--radius-xs); color: var(--accent); font-size: 0.82rem; font-weight: 700; }
+.rental-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--accent-soft); border-radius: var(--radius-xs); color: var(--accent-text); font-size: 0.82rem; font-weight: 700; }
 .rental-badge.copyable { cursor: pointer; transition: background 0.2s; }
-.rental-badge.copyable:hover { background: var(--accent); color: #fff; }
+.rental-badge.copyable:hover { background: var(--accent-strong); color: #fff; }
 .rental-badge .material-symbols-rounded { font-size: 16px; }
 .rental-badge .copy-icon { font-size: 14px; opacity: 0.6; }
 .rental-badge.copyable:hover .copy-icon { opacity: 1; }
@@ -567,21 +628,22 @@ onMounted(() => {
 .meta-item { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
 .meta-item .material-symbols-rounded { font-size: 16px; }
 
-.header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+.header-actions > button { white-space: nowrap; min-height: 44px; }
 .btn-report { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-muted); }
-.btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #ef4444; }
+.btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: var(--danger); }
 .btn-report.reported { cursor: default; opacity: 0.6; }
 .btn-report .material-symbols-rounded { font-size: 18px; }
-.report-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: #ef4444; }
+.report-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: var(--danger); }
 .report-title .material-symbols-rounded { font-size: 22px; }
 .report-msg { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin: 8px 0 16px; }
 
 .btn-edit, .btn-save, .btn-cancel, .btn-delete { display: flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
-.btn-edit { background: var(--accent-soft); border-color: var(--accent-glow); color: var(--accent); }
-.btn-edit:hover { background: var(--accent); color: #fff; }
-.btn-save { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-edit { background: var(--accent-soft); border-color: var(--accent-glow); color: var(--accent-text); }
+.btn-edit:hover { background: var(--accent-strong); color: #fff; }
+.btn-save { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
 .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-delete { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); color: #f87171; padding: 10px 12px; }
+.btn-delete { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); color: var(--danger); padding: 10px 12px; }
 .btn-delete:hover { background: #f87171; color: #fff; }
 .btn-cancel { background: var(--bg-glass); color: var(--text-secondary); }
 .btn-cancel:hover { background: var(--bg-elevated); color: var(--text-primary); }
@@ -599,7 +661,7 @@ onMounted(() => {
 .edit-bf-option { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; }
 .edit-bf-option input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); }
 
-.save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: #f87171; font-size: 0.85rem; margin-bottom: 20px; }
+.save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: 0.85rem; margin-bottom: 20px; }
 .team-description { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); }
 
 .members-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: hidden; }
@@ -624,7 +686,7 @@ onMounted(() => {
 .mc-types { display: flex; gap: 4px; margin-bottom: 4px; }
 .mc-nature { font-size: 0.74rem; color: var(--text-muted); }
 .mc-ability { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 0.74rem; color: var(--text-secondary); }
-.mc-ability .material-symbols-rounded { font-size: 14px; color: var(--accent); }
+.mc-ability .material-symbols-rounded { font-size: 14px; color: var(--accent-text); }
 
 .mc-right { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; max-width: 110px; overflow: hidden; }
 .mc-held { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; background: var(--bg-glass); border-radius: var(--radius-sm); max-width: 110px; }
@@ -651,7 +713,7 @@ onMounted(() => {
 .loading-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 80px 0; color: var(--text-muted); }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 80px 20px; color: var(--text-muted); }
 .empty-icon { font-size: 56px; }
-.btn-go-list { padding: 10px 24px; background: var(--accent); border-radius: var(--radius-sm); color: #fff; font-weight: 600; font-size: 0.9rem; }
+.btn-go-list { padding: 10px 24px; background: var(--accent-strong); border-radius: var(--radius-sm); color: #fff; font-weight: 600; font-size: 0.9rem; }
 
 .modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
 .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 400px; }

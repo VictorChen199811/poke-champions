@@ -8,8 +8,11 @@ import { useTheme } from './composables/useTheme'
 import { useAuth } from './composables/useAuth'
 import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
+import ConsentBanner from './components/ConsentBanner.vue'
+import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
+const { openSettings: openConsentSettings } = useConsent()
 const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
@@ -86,8 +89,7 @@ const isContentNavActive = computed(() => {
     p.startsWith('/meta') ||
     p.startsWith('/meta-trends') ||
     p.startsWith('/news') ||
-    p.startsWith('/tournaments') ||
-    p.startsWith('/moves')
+    p.startsWith('/tournaments')
   )
 })
 
@@ -182,6 +184,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
 <template>
   <div class="app">
+    <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <header v-if="!isAdminRoute" class="navbar">
       <div class="container navbar-inner">
         <router-link to="/" class="logo" @click="afterNavClick">
@@ -208,7 +211,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                 : { 'router-link-active': isActive }"
               @click.prevent="navigate(); afterNavClick()"
             >
-              <span class="material-symbols-rounded nav-icon">{{ link.icon }}</span>
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ link.icon }}</span>
               <span>{{ link.name }}</span>
             </a>
           </router-link>
@@ -220,9 +223,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
               :class="{ active: isContentNavActive, open: contentMenuOpen }"
               @click.stop="toggleContentMenu"
             >
-              <span class="material-symbols-rounded nav-icon">insights</span>
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">insights</span>
               <span>{{ t('nav.contentMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron">expand_more</span>
+              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="contentMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -232,7 +235,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon">{{ c.icon }}</span>
+                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -245,9 +248,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
               :class="{ active: isTeamNavActive, open: teamMenuOpen }"
               @click.stop="toggleTeamMenu"
             >
-              <span class="material-symbols-rounded nav-icon">groups</span>
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">groups</span>
               <span>{{ t('nav.teamMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron">expand_more</span>
+              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="teamMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -257,7 +260,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon">{{ c.icon }}</span>
+                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -270,9 +273,9 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
               :class="{ active: isToolsNavActive, open: toolsMenuOpen }"
               @click.stop="toggleToolsMenu"
             >
-              <span class="material-symbols-rounded nav-icon">construction</span>
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">construction</span>
               <span>{{ t('nav.toolsMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron">expand_more</span>
+              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="toolsMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -282,7 +285,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon">{{ c.icon }}</span>
+                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -292,7 +295,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         <div class="nav-actions">
           <ChangelogBell @panel-open="closeMenus" />
           <button type="button" class="theme-toggle" :title="themeLabel" @click="cycleTheme">
-            <span class="material-symbols-rounded">{{ themeIcon }}</span>
+            <span class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
           </button>
           <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
@@ -300,7 +303,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
           <div v-if="!authLoading" class="user-area">
             <button v-if="!isLoggedIn" type="button" class="login-btn" @click="handleGoogleLogin">
-              <span class="material-symbols-rounded">login</span>
+              <span class="material-symbols-rounded" aria-hidden="true">login</span>
               <span class="login-btn-text">{{ t('auth.login') }}</span>
             </button>
 
@@ -313,7 +316,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                   class="user-avatar"
                   referrerpolicy="no-referrer"
                 />
-                <span v-else class="material-symbols-rounded user-avatar-fallback">account_circle</span>
+                <span v-else class="material-symbols-rounded user-avatar-fallback" aria-hidden="true">account_circle</span>
               </button>
               <div v-show="userMenuOpen" class="nav-dropdown-panel user-panel">
                 <div class="user-info">
@@ -321,11 +324,11 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
                   <span class="user-email">{{ authUser?.email }}</span>
                 </div>
                 <router-link :to="localePath('/my-teams')" class="nav-dropdown-link" @click="afterNavClick">
-                  <span class="material-symbols-rounded nav-icon">folder_shared</span>
+                  <span class="material-symbols-rounded nav-icon" aria-hidden="true">folder_shared</span>
                   <span>{{ t('nav.myTeams') }}</span>
                 </router-link>
                 <button type="button" class="nav-dropdown-link logout-link" @click="handleLogout">
-                  <span class="material-symbols-rounded nav-icon">logout</span>
+                  <span class="material-symbols-rounded nav-icon" aria-hidden="true">logout</span>
                   <span>{{ t('auth.logout') }}</span>
                 </button>
               </div>
@@ -339,7 +342,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
       </div>
     </header>
 
-    <main :class="isAdminRoute ? '' : 'main-content'">
+    <main id="main" tabindex="-1" :class="isAdminRoute ? '' : 'main-content'">
       <router-view />
     </main>
 
@@ -356,10 +359,12 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
           <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
+          <button type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
         </div>
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
+    <ConsentBanner v-if="!isAdminRoute" />
   </div>
 </template>
 
@@ -398,6 +403,23 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   letter-spacing: -0.02em;
 }
 
+.logo-text {
+  white-space: nowrap;
+}
+
+/* 小螢幕放不下文字 Logo 時只留圖示；文字仍保留給讀屏軟體 */
+@media (max-width: 480px) {
+  .logo-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .logo-pokeball {
   width: 28px;
   height: 28px;
@@ -414,7 +436,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   left: 0;
   right: 0;
   height: 50%;
-  background: var(--accent);
+  background: var(--accent-strong);
   border-bottom: 2px solid var(--text-muted);
 }
 
@@ -463,7 +485,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .nav-link.router-link-exact-active,
 .nav-link.router-link-active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nav-dropdown {
@@ -494,7 +516,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
 .nav-dropdown-trigger.active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nav-dropdown-trigger.open {
@@ -545,7 +567,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
 .nav-dropdown-link.router-link-active {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .nav-actions {
@@ -601,7 +623,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   gap: 6px;
   padding: 6px 14px;
   border-radius: 8px;
-  background: var(--accent);
+  background: var(--accent-strong);
   color: #fff;
   border: none;
   font-size: 0.82rem;
@@ -676,11 +698,13 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   color: var(--text-secondary);
 }
 .logout-link:hover {
-  color: #ef4444;
+  color: var(--danger);
 }
 
 .menu-toggle {
   display: none;
+  /* 不讓 Logo 或右側按鈕把漢堡鈕擠成 0 寬（正式站 375px 曾發生） */
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   background: none;
@@ -761,6 +785,17 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   color: var(--text-muted);
   transition: color 0.2s;
 }
+
+.footer-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.footer-link-btn:hover { color: var(--text-primary); }
 
 .footer-links a:hover {
   color: var(--text-primary);

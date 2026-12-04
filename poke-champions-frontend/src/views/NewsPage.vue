@@ -102,7 +102,7 @@ watch(locale, load)
   <div class="news-page container">
     <header class="page-header">
       <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon">feed</span>
+        <span class="material-symbols-rounded title-icon" aria-hidden="true">feed</span>
         {{ t('newsPage.title') }}
       </h1>
       <p class="page-desc">{{ t('newsPage.subtitle') }}</p>
@@ -161,7 +161,7 @@ watch(locale, load)
         <p v-if="item.summary">{{ item.summary }}</p>
         <a :href="sourceHref(item)" target="_blank" rel="noopener noreferrer" class="news-link">
           {{ t('newsPage.readSource') }}
-          <span class="material-symbols-rounded">open_in_new</span>
+          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
         </a>
       </article>
 
@@ -188,7 +188,7 @@ watch(locale, load)
 }
 
 .title-icon {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .page-desc {
@@ -263,7 +263,7 @@ watch(locale, load)
 }
 
 .quick-link-row a {
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
 }
 
@@ -310,7 +310,7 @@ watch(locale, load)
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 600;
   width: fit-content;
 }
