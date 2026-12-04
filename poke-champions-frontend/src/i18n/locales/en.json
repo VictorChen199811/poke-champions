@@ -58,6 +58,9 @@
     "allCategories": "All Categories",
     "cancel": "Cancel"
   },
+  "rankedSource": {
+    "providedBy": "Battle data provided by"
+  },
   "footer": {
     "subtitle": "Pokémon Champions data lookup tool",
     "guide": "Guides",
@@ -667,7 +670,7 @@
     },
     "vgcMeta": {
       "footnote": "Aggregated from public Limitless tournaments.",
-      "rankedFootnote": "Rankings and set distributions are snapshotted from public OP.GG pages. The headline metric is rank, not pick rate.",
+      "rankedFootnote": "Rankings and set distributions are ranked-battle snapshots (source credited above). The headline metric is rank, not pick rate.",
       "loading": "Loading tournament stats…",
       "loadError": "Could not load tournament stats",
       "noData": "No aggregated data yet (run sync / recompute on the backend)",
@@ -1930,7 +1933,7 @@
   "metaTrendsPage": {
     "title": "Meta Trends",
     "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
-    "rankedSubtitle": "Rank changes versus the previous OP.GG season. Move, weakness, and speed-bucket trends need Limitless tournament data and are hidden in this mode.",
+    "rankedSubtitle": "Rank changes versus the previous ranked season. Move, weakness, and speed-bucket trends need Limitless tournament data and are hidden in this mode.",
     "rankedTitle": "Biggest rank movers",
     "rankedSummary": "Source {source} · season {season} (vs {comparison}) · {n} ranked Pokémon",
     "rankedEmpty": "No comparable rank changes yet.",
@@ -2067,7 +2070,7 @@
   },
   "vgcMetaPage": {
     "title": "Usage Stats",
-    "subtitle": "Ranked-battle rankings are snapshotted from public OP.GG pages. Move, item, ability, and teammate percentages appear only on each Pokémon’s detail view. This is not pick rate.",
+    "subtitle": "Ranked-battle rankings are daily snapshots (source credited below). Move, item, ability, and teammate percentages appear only on each Pokémon’s detail view. This is not pick rate.",
     "formatLabel": "Format",
     "modeLabel": "Battle mode",
     "modeSingle": "Singles",
@@ -2145,6 +2148,12 @@
       "activeFormat": "Active format",
       "serverTimeZone": "Server time zone",
       "cronHint": "Cron is interpreted in the JVM default time zone (Cloud Run is often UTC). To change the schedule, update env vars such as limitless.sync-cron, limitless.sync-enabled, limitless.active-vgc-format and restart the service.",
+      "battleDataSection": "Ranked data sync (Pokémon Champions Battle Data)",
+      "battleDataHint": "Daily pull of Singles/Doubles ranked usage from the championsbattledata.com public API (top 50 with moves, items, abilities, teammates). Commercial use is allowed with attribution; only snapshots from the last 14 days are kept. On failure the previous data stays.",
+      "battleDataRunNow": "Sync ranked data now",
+      "battleDataRunning": "Syncing… (about 2 minutes)",
+      "battleDataResult": "Sync complete ({n} requests)",
+      "battleDataNextRun": "Next run",
       "opggSection": "OP.GG ranking sync",
       "opggHint": "The production scheduler stays off (opgg.sync-enabled=false). A manual run snapshots public SSR pages and keeps the previous snapshot if parsing fails. Get written authorization from OP.GG before enabling.",
       "opggRunNow": "Sync OP.GG now",
@@ -2592,6 +2601,12 @@
           "url": "https://play.limitlesstcg.com/"
         },
         {
+          "name": "Pokémon Champions Battle Data",
+          "desc": "Ranked (Singles/Doubles) standings and move, item, ability and teammate usage for the top 50 Pokémon. Synced daily through its public API, credited per its API usage rules; only recent snapshots are kept.",
+          "url": "https://championsbattledata.com/",
+          "license": "API Usage Rules: https://championsbattledata.com/api-rules/"
+        },
+        {
           "name": "OP.GG Pokémon Champions",
           "desc": "The source of ranked-battle rankings and per-Pokémon move, item, ability, and teammate distributions. We cache public pages server-side at low frequency and do not mirror OP.GG content. The headline metric is rank, not pick rate. Written authorization is required before commercial or automated use.",
           "url": "https://op.gg/pokemon-champions"
@@ -2611,7 +2626,7 @@
     "editorial": {
       "title": "Editorial policy & data verification",
       "body": [
-        "Data follows the official roster, synced regularly by scheduled backend jobs; tournament lists follow the public Limitless API, and ranked snapshots come from public OP.GG pages. The formulas and assumptions behind tools such as the speed tiers and damage calculator are published in the info section on each tool page, so anyone can verify the math.",
+        "Data follows the official roster, synced regularly by scheduled backend jobs; tournament lists follow the public Limitless API, and ranked standings and usage come from the Pokémon Champions Battle Data public API. The formulas and assumptions behind tools such as the speed tiers and damage calculator are published in the info section on each tool page, so anyone can verify the math.",
         "Guide articles are written by the site maintainer, based on the current Champions rules (Lv. 50, 66 total stat points, 32 max per stat) and the actual calculation logic of our tools. We do not cite unverified numbers, fabricate tournament results, or claim any official endorsement.",
         "Different sources update at different paces, so site content may lag behind the latest in-game changes. Major corrections are recorded in the site changelog (the bell icon in the navigation bar)."
       ]

@@ -19,6 +19,10 @@ public class OpggRankedSnapshot {
     @Column(name = "battle_mode", nullable = false, length = 16)
     private String battleMode;
 
+    /** 資料來源：null 或 "op.gg"＝OP.GG；"championsbattledata"＝Pokémon Champions Battle Data。 */
+    @Column(length = 32)
+    private String source;
+
     @Column(length = 32)
     private String season;
 
@@ -97,6 +101,14 @@ public class OpggRankedSnapshot {
 
     public void setComputedAt(Instant computedAt) {
         this.computedAt = computedAt;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
     }
 
     public boolean isPublished() {

@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { fetchMetaTrends } from '../api/metaTrends'
-import { vgcMetaApi, isOpggMetaSource, DEFAULT_BATTLE_MODE } from '../api/vgcMeta'
+import { vgcMetaApi, isOpggMetaSource, DEFAULT_BATTLE_MODE, rankedSourceLabel } from '../api/vgcMeta'
+import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { localizedName } from '../utils/localizedName'
 import { getMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatalog'
@@ -123,13 +124,14 @@ onMounted(load)
       <p class="chart-hint">
         {{
           t('metaTrendsPage.rankedSummary', {
-            source: 'OP.GG',
+            source: rankedSourceLabel(ranked),
             season: ranked?.season || '—',
             comparison: ranked?.comparisonSeason || '—',
             n: ranked?.rankedCount ?? 0,
           })
         }}
       </p>
+      <RankedSourceAttribution :meta="ranked" />
       <section class="meta-block">
         <h2>{{ t('metaTrendsPage.rankedTitle') }}</h2>
         <div class="rows">

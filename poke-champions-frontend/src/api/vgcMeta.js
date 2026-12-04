@@ -18,6 +18,15 @@ export function isOpggMetaSource() {
   return String(META_SOURCE).toLowerCase() !== 'limitless'
 }
 
+/** 排位快照的資料來源名稱與連結（後端 /api/meta/ranked 回傳 sourceLabel / sourceUrl）。 */
+export function rankedSourceLabel(meta) {
+  return meta?.sourceLabel || 'OP.GG'
+}
+
+export function rankedSourceUrl(meta) {
+  return meta?.sourceUrl || 'https://op.gg/pokemon-champions'
+}
+
 export function normalizeBattleMode(raw, fallback = DEFAULT_BATTLE_MODE) {
   const v = String(raw || '').trim().toLowerCase()
   if (v.startsWith('single') || v === 'sb' || v === 's') return 'single'

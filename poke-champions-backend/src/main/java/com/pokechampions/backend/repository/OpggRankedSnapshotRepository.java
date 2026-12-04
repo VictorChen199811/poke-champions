@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.Optional;
+import java.util.List;
+import java.time.Instant;
 
 public interface OpggRankedSnapshotRepository extends JpaRepository<OpggRankedSnapshot, Long> {
 
@@ -19,4 +21,7 @@ public interface OpggRankedSnapshotRepository extends JpaRepository<OpggRankedSn
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update OpggRankedSnapshot s set s.published = false where s.battleMode = :mode and s.published = true")
     int unpublishMode(@Param("mode") String mode);
+
+    /** 保留期限外、已下架的快照（依來源），用於定期清除。 */
+    List<OpggRankedSnapshot> findBySourceAndPublishedFalseAndComputedAtBefore(String source, Instant cutoff);
 }

@@ -45,4 +45,6 @@ export const adminApi = {
   /** OP.GG 排名同步；失敗時後端會保留舊快照 */
   runOpggSchedule: () =>
     adminClient.post('/schedule/opgg/run', null, { timeout: 600_000 }),
+  runBattleDataSchedule: () =>
+    adminClient.post('/schedule/battle-data/run', null, { timeout: 600_000 }),
 }

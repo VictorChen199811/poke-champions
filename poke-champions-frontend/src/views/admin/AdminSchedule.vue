@@ -30,6 +30,11 @@ const opggRunning = ref(false)
 const opggRunError = ref('')
 const opggLastResult = ref(null)
 
+const battleDataConfig = ref({ jobName: '', syncEnabled: false, syncCron: '', nextTriggerAt: '' })
+const battleDataRunning = ref(false)
+const battleDataRunError = ref('')
+const battleDataLastResult = ref(null)
+
 const syncReport = computed(() => lastResult.value?.sync ?? null)
 const snapshotInfo = computed(() => lastResult.value?.snapshot ?? null)
 const hasSyncErrors = computed(() => {
@@ -94,6 +99,13 @@ async function loadSchedule() {
       syncCron: opgg.syncCron ?? '',
       nextTriggerAt: opgg.nextTriggerAt ?? '',
     }
+    const bd = data.battleData && typeof data.battleData === 'object' ? data.battleData : {}
+    battleDataConfig.value = {
+      jobName: bd.jobName ?? 'battleDataRankedDaily',
+      syncEnabled: !!bd.syncEnabled,
+      syncCron: bd.syncCron ?? '',
+      nextTriggerAt: bd.nextTriggerAt ?? '',
+    }
   } catch (e) {
     console.error(e)
     error.value = t('admin.schedule.loadError')
@@ -125,6 +137,23 @@ function triggerLabel(triggerType) {
   if (triggerType === 'MANUAL') return t('admin.schedule.historyTriggerManual')
   if (triggerType === 'SCHEDULED') return t('admin.schedule.historyTriggerScheduled')
   return triggerType || '—'
+}
+
+async function runBattleDataNow() {
+  battleDataRunning.value = true
+  battleDataRunError.value = ''
+  try {
+    const { data } = await adminApi.runBattleDataSchedule()
+    battleDataLastResult.value = data
+  } catch (e) {
+    console.error(e)
+    const d = e.response?.data
+    const msg = typeof d === 'string' ? d : (d?.error ?? d?.message ?? e.message)
+    battleDataRunError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
+  } finally {
+    battleDataRunning.value = false
+    loadHistory()
+  }
 }
 
 async function runOpggNow() {
@@ -356,6 +385,33 @@ onUnmounted(stopOfficialPolling)
           >
             <span v-if="opggRunning" class="material-symbols-rounded spin sm">progress_activity</span>
             {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.battleDataSection') }}</h2>
+        <dl class="kv">
+          <dt>{{ t('admin.schedule.jobName') }}</dt>
+          <dd><code>{{ battleDataConfig.jobName }}</code></dd>
+          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
+          <dd>{{ battleDataConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
+          <dt>{{ t('admin.schedule.syncCron') }}</dt>
+          <dd><code>{{ battleDataConfig.syncCron || '—' }}</code></dd>
+          <dt v-if="battleDataConfig.nextTriggerAt">{{ t('admin.schedule.battleDataNextRun') }}</dt>
+          <dd v-if="battleDataConfig.nextTriggerAt">{{ formatDt(battleDataConfig.nextTriggerAt) }}</dd>
+        </dl>
+        <p class="hint">{{ t('admin.schedule.battleDataHint') }}</p>
+        <p v-if="battleDataRunError" class="msg msg-err">{{ battleDataRunError }}</p>
+        <p v-else-if="battleDataLastResult" class="hint">
+          {{ battleDataLastResult.ok
+            ? t('admin.schedule.battleDataResult', { n: battleDataLastResult.requestsUsed ?? 0 })
+            : (battleDataLastResult.message || t('admin.schedule.runError')) }}
+        </p>
+        <div class="actions">
+          <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
+            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
           </button>
         </div>
       </div>

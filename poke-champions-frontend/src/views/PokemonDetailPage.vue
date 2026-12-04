@@ -21,7 +21,8 @@ import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '.
 import { calcSpeeds, calcDoubled } from '../utils/speedTiersCalc'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import ItemIcon from '../components/ItemIcon.vue'
-import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
+import { DEFAULT_BATTLE_MODE, isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
+import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
@@ -473,7 +474,7 @@ const vgcMetaSummaryLine = computed(() => {
   if (!m || m.message) return ''
   if (rankedSource) {
     return t('pokemonDetail.vgcMeta.rankedSummary', {
-      source: 'OP.GG',
+      source: rankedSourceLabel(m),
       mode: t(vgcBattleMode.value === 'single' ? 'vgcMetaPage.modeSingle' : 'vgcMetaPage.modeDouble'),
       season: m.season || '—',
       updated: formatMetaWindowEnd(m.sourceUpdatedAt || m.computedAt),
@@ -843,6 +844,7 @@ const matchupSections = computed(() => {
           </template>
           <template v-else>
             <p class="vgc-meta-summary">{{ vgcMetaSummaryLine }}</p>
+            <RankedSourceAttribution v-if="rankedSource && vgcMeta && !vgcMeta.message" :meta="vgcMeta" />
             <!-- <p v-if="vgcSpeciesIdLine" class="vgc-species-id mono">
               {{ t('pokemonDetail.vgcMeta.speciesKey', { id: vgcSpeciesIdLine }) }}
             </p> -->

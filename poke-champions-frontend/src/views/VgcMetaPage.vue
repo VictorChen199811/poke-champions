@@ -14,7 +14,8 @@ import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abi
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import ItemIcon from '../components/ItemIcon.vue'
-import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode } from '../api/vgcMeta'
+import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode, rankedSourceLabel } from '../api/vgcMeta'
+import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -661,7 +662,7 @@ onMounted(async () => {
           {{
             rankedSource
               ? t('vgcMetaPage.rankedSummary', {
-                  source: 'OP.GG',
+                  source: rankedSourceLabel(snapshot),
                   mode: t(battleMode === 'single' ? 'vgcMetaPage.modeSingle' : 'vgcMetaPage.modeDouble'),
                   season: snapshot.season || '—',
                   updated: windowEndFormatted,
@@ -676,6 +677,7 @@ onMounted(async () => {
           {{ t('vgcMetaPage.lowSample') }}
         </span>
       </div>
+      <RankedSourceAttribution v-if="rankedSource" :meta="snapshot" />
 
       <!-- Sub-tabs -->
       <div v-if="tabs.length > 1" class="sub-tabs">

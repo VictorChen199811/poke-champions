@@ -58,6 +58,9 @@
     "allCategories": "全部分類",
     "cancel": "取消"
   },
+  "rankedSource": {
+    "providedBy": "排位資料提供："
+  },
   "footer": {
     "subtitle": "寶可夢冠軍賽資料查詢工具",
     "guide": "教學指南",
@@ -668,7 +671,7 @@
     },
     "vgcMeta": {
       "footnote": "資料來自 Limitless 公開賽事聚合。",
-      "rankedFootnote": "排名與配招分布快照自 OP.GG 公開頁面；主指標是排名，不是選取率。",
+      "rankedFootnote": "排名與配招分布為積分對戰統計快照（出處見上方標示）；主指標是排名，不是選取率。",
       "loading": "載入賽場統計中…",
       "loadError": "無法載入賽場統計",
       "noData": "尚無聚合資料（請於後端執行同步／重算）",
@@ -1931,7 +1934,7 @@
   "metaTrendsPage": {
     "title": "Meta 趨勢",
     "subtitle": "依近期賽事資料自動聚合：熱門寶可夢、招式、弱點與速度區間變化。",
-    "rankedSubtitle": "依 OP.GG 當季與前季排名變化顯示升降；招式、弱點與速度帶趨勢需 Limitless 賽事資料，此模式不提供。",
+    "rankedSubtitle": "依積分對戰當季與前季排名變化顯示升降；招式、弱點與速度帶趨勢需 Limitless 賽事資料，此模式不提供。",
     "rankedTitle": "名次變化最大的寶可夢",
     "rankedSummary": "來源 {source} · 賽季 {season}（對比 {comparison}）· {n} 隻上榜",
     "rankedEmpty": "目前沒有可比較的名次變化。",
@@ -2068,7 +2071,7 @@
   },
   "vgcMetaPage": {
     "title": "環境統計",
-    "subtitle": "積分對戰排名來自 OP.GG 公開頁面快照；招式、道具、特性與隊友百分比僅在個別寶可夢詳情顯示。這不是選取率。",
+    "subtitle": "積分對戰排名為每日同步的統計快照（出處標示於下方）；招式、道具、特性與隊友百分比僅在個別寶可夢詳情顯示。這不是選取率。",
     "formatLabel": "賽制",
     "modeLabel": "對戰模式",
     "modeSingle": "單打",
@@ -2146,6 +2149,12 @@
       "activeFormat": "作用中賽制",
       "serverTimeZone": "伺服器時區",
       "cronHint": "Cron 以伺服器 JVM 時區為準（Cloud Run 預設多為 UTC）。若要變更排程請修改環境變數 limitless.sync-cron、limitless.sync-enabled、limitless.active-vgc-format 並重啟服務。",
+      "battleDataSection": "排位資料同步（Pokémon Champions Battle Data）",
+      "battleDataHint": "每日從 championsbattledata.com 公開 API 取得單打／雙打排位使用率（前 50 名附招式、道具、特性、隊友）。允許商業使用，但頁面需標示出處；只保留 14 天內的快照。失敗時保留既有資料。",
+      "battleDataRunNow": "立即同步排位資料",
+      "battleDataRunning": "同步中…（約 2 分鐘）",
+      "battleDataResult": "同步完成，共 {n} 次請求",
+      "battleDataNextRun": "下次執行",
       "opggSection": "OP.GG 排名同步",
       "opggHint": "正式排程預設關閉（opgg.sync-enabled=false）。手動執行會抓取公開 SSR 快照；解析失敗時保留上一版資料。啟用前請先取得 OP.GG 書面授權。",
       "opggRunNow": "立即同步 OP.GG",
@@ -2593,6 +2602,12 @@
           "url": "https://play.limitlesstcg.com/"
         },
         {
+          "name": "Pokémon Champions Battle Data",
+          "desc": "積分對戰（單打／雙打）的排名，以及前 50 名寶可夢的招式、道具、特性、隊友使用率。本站透過其公開 API 每日同步，依其 API 使用規則標示出處，僅保留近期快照。",
+          "url": "https://championsbattledata.com/",
+          "license": "API Usage Rules: https://championsbattledata.com/api-rules/"
+        },
+        {
           "name": "OP.GG Pokémon Champions",
           "desc": "積分對戰排名與個別寶可夢的招式／道具／特性／隊友分布快照來源。本站以低頻伺服器端快取公開頁面，不鏡像其內容；主指標為排名而非選取率。商業或自動化使用前應取得 OP.GG 書面授權。",
           "url": "https://op.gg/pokemon-champions"
@@ -2612,7 +2627,7 @@
     "editorial": {
       "title": "編輯方針與資料驗證",
       "body": [
-        "資料以官方名冊為準，由後端排程定期同步；賽事列表以 Limitless 公開 API 為準，環境排名快照來自 OP.GG 公開頁面。速度線與傷害計算等工具使用的公式與假設條件，皆公開於各工具頁的說明區塊，任何人都能驗證計算過程。",
+        "資料以官方名冊為準，由後端排程定期同步；賽事列表以 Limitless 公開 API 為準，積分對戰排名與使用率來自 Pokémon Champions Battle Data 公開 API。速度線與傷害計算等工具使用的公式與假設條件，皆公開於各工具頁的說明區塊，任何人都能驗證計算過程。",
         "攻略文章由網站維護者撰寫，內容基於現行冠軍賽規則（Lv.50、能力點數合計 66、單項上限 32）與本站工具的實際計算邏輯；不引用未經查證的數據，不虛構賽事成績，也不聲稱任何官方背書。",
         "不同資料來源的更新節奏不同，網站內容可能與遊戲內最新變動存在時間差。重大修正會記錄在網站的更新紀錄（導覽列鈴鐺圖示）中。"
       ]

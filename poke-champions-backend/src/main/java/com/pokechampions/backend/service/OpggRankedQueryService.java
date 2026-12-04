@@ -6,6 +6,7 @@ import com.pokechampions.backend.entity.OpggRankedSpecies;
 import com.pokechampions.backend.opgg.OpggBattleMode;
 import com.pokechampions.backend.opgg.OpggUsageEntry;
 import com.pokechampions.backend.repository.OpggRankedSnapshotRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +33,10 @@ public class OpggRankedQueryService {
     private final OpggRankedSnapshotRepository snapshotRepository;
     private final OpggRankedSyncService syncService;
     private final ObjectMapper objectMapper;
+
+    /** 未取得 OP.GG 書面授權前保持關閉：關閉時不在使用者查詢時即時抓取 OP.GG。 */
+    @Value("${opgg.sync-enabled:false}")
+    private boolean opggSyncEnabled;
 
     public OpggRankedQueryService(
             OpggRankedSnapshotRepository snapshotRepository,
@@ -134,6 +139,10 @@ public class OpggRankedQueryService {
         if (speciesId == null || speciesId.isBlank() || current == null) {
             return current;
         }
+        // 只有 OP.GG 快照、且 OP.GG 同步已啟用時才即時補抓；Battle Data 快照只依每日排程更新
+        if (!opggSyncEnabled || BattleDataSyncService.SOURCE.equals(current.getSource())) {
+            return current;
+        }
         boolean missing = current.getSpecies().stream()
                 .filter(row -> speciesId.equalsIgnoreCase(row.getSpeciesId())
                         || speciesId.equalsIgnoreCase(row.getSourceKey()))
@@ -150,7 +159,11 @@ public class OpggRankedQueryService {
 
     private Map<String, Object> snapshotMeta(OpggRankedSnapshot snap) {
         Map<String, Object> body = new LinkedHashMap<>();
-        body.put("source", "op.gg");
+        boolean battleData = BattleDataSyncService.SOURCE.equals(snap.getSource());
+        body.put("source", battleData ? BattleDataSyncService.SOURCE : "op.gg");
+        // 依來源標示出處（Battle Data API 規則要求公開使用時標示並附連結）
+        body.put("sourceLabel", battleData ? "Pokémon Champions Battle Data" : "OP.GG");
+        body.put("sourceUrl", battleData ? "https://championsbattledata.com/" : "https://op.gg/pokemon-champions");
         body.put("battleMode", snap.getBattleMode());
         body.put("season", snap.getSeason());
         body.put("comparisonSeason", snap.getComparisonSeason());
