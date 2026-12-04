@@ -19,6 +19,7 @@ import {
 } from '../utils/damageCalc'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import ItemIcon from '../components/ItemIcon.vue'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const EV_PRESETS = [0, 4, 12, 20, 32]
 const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
@@ -941,6 +942,8 @@ onMounted(async () => {
           </article>
         </div>
       </section>
+
+      <ToolInfoPanel section-key="damageCalc" />
 
     </template>
 

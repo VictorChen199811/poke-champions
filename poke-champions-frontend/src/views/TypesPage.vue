@@ -4,6 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { typeRosterApi } from '../api/typeRoster'
 import { getDefenseMatchupByTypes } from '../composables/useTeamStore'
 import { localizedTypeName } from '../utils/localizedName'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t, tm, rt } = useI18n()
 
@@ -164,6 +165,8 @@ const explainerSections = computed(() => {
           </article>
         </div>
       </section>
+
+      <ToolInfoPanel section-key="types" />
     </template>
   </div>
 </template>

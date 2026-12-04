@@ -1,6 +1,8 @@
 package com.pokechampions.backend.service;
 
 import jakarta.annotation.PreDestroy;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
@@ -16,6 +18,8 @@ import java.util.concurrent.Executors;
  */
 @Service
 public class RosterMoveSyncJobService {
+
+    private static final Logger log = LoggerFactory.getLogger(RosterMoveSyncJobService.class);
 
     private final MoveSyncService moveSyncService;
     private final ExecutorService executor = Executors.newSingleThreadExecutor();
@@ -54,7 +58,8 @@ public class RosterMoveSyncJobService {
                     : moveSyncService.syncPokemonMovesFromGame8(mode,
                         progress -> jobs.computeIfPresent(id, (key, state) -> state.withProgress(progress)));
             jobs.computeIfPresent(id, (key, state) -> state.completed(result));
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            log.error("招式同步工作失敗: id={}, mode={}", id, mode, e);
             jobs.computeIfPresent(id, (key, state) -> state.failed(
                     e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage()));
         }

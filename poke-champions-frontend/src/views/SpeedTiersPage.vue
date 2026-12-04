@@ -6,6 +6,7 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { calcSpeeds, calcDoubled, tierIndexByBase } from '../utils/speedTiersCalc'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t, tm, rt } = useI18n()
 
@@ -283,6 +284,8 @@ onMounted(async () => {
           </article>
         </div>
       </section>
+
+      <ToolInfoPanel section-key="speedTiers" />
     </template>
   </div>
 </template>

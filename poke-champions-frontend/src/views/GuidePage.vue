@@ -1,13 +1,24 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
 
-const GUIDE_SLUGS = ['vgc-basics', 'ev-training', 'speed-tiers']
+const GUIDE_SLUGS = [
+  'vgc-basics',
+  'team-building',
+  'ev-training',
+  'speed-tiers',
+  'speed-control-doubles',
+  'damage-factors',
+  'team-analysis',
+  'meta-reading',
+  'showdown-export',
+  'common-mistakes',
+]
 
 const route = useRoute()
-const { t, tm, rt } = useI18n()
+const { t, tm, rt, te } = useI18n()
 const { localePath } = useLocalePath()
 
 const slug = computed(() => {
@@ -32,9 +43,46 @@ const sections = computed(() => {
         title: rt(section.title),
         body: Array.isArray(section.body) ? section.body.map((p) => rt(p)) : [],
         bullets: Array.isArray(section.bullets) ? section.bullets.map((p) => rt(p)) : [],
+        steps: Array.isArray(section.steps) ? section.steps.map((p) => rt(p)) : [],
+        example: Array.isArray(section.example) ? section.example.map((p) => rt(p)) : [],
       }))
     : []
 })
+
+const updated = computed(() =>
+  te(`guides.${guideKey.value}.updated`) ? t(`guides.${guideKey.value}.updated`) : '',
+)
+
+const sources = computed(() => {
+  const rows = tm(`guides.${guideKey.value}.sources`)
+  return Array.isArray(rows)
+    ? rows.map((s) => ({ label: rt(s.label), url: s.url ? rt(s.url) : '' }))
+    : []
+})
+
+const related = computed(() => {
+  const rows = tm(`guides.${guideKey.value}.related`)
+  return Array.isArray(rows)
+    ? rows.map((r) => ({ label: rt(r.label), path: localePath(rt(r.path)) }))
+    : []
+})
+
+// 每篇文章使用獨立的 title 與 meta description（覆蓋路由層級的通用值）
+watch(
+  guideKey,
+  (key) => {
+    const title = `${t(`guides.${key}.title`)} — Poké Champions`
+    const description = t(`guides.${key}.lead`).slice(0, 155)
+    document.title = title
+    const descEl = document.querySelector('meta[name="description"]')
+    if (descEl) descEl.setAttribute('content', description)
+    const ogTitle = document.querySelector('meta[property="og:title"]')
+    if (ogTitle) ogTitle.setAttribute('content', title)
+    const ogDesc = document.querySelector('meta[property="og:description"]')
+    if (ogDesc) ogDesc.setAttribute('content', description)
+  },
+  { immediate: true, flush: 'post' },
+)
 </script>
 
 <template>
@@ -56,11 +104,42 @@ const sections = computed(() => {
       <h1>{{ t(`guides.${guideKey}.title`) }}</h1>
       <p class="lead">{{ t(`guides.${guideKey}.lead`) }}</p>
 
+      <p v-if="updated" class="guide-updated">{{ t('guides.updatedLabel') }}: {{ updated }}</p>
+
       <section v-for="section in sections" :key="section.title" class="guide-section">
         <h2>{{ section.title }}</h2>
         <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
+        <ol v-if="section.steps.length" class="guide-steps">
+          <li v-for="step in section.steps" :key="step">{{ step }}</li>
+        </ol>
+        <div v-if="section.example.length" class="guide-example">
+          <p class="guide-example-label">{{ t('guides.exampleLabel') }}</p>
+          <p v-for="line in section.example" :key="line">{{ line }}</p>
+        </div>
         <ul v-if="section.bullets.length">
           <li v-for="bullet in section.bullets" :key="bullet">{{ bullet }}</li>
+        </ul>
+      </section>
+
+      <section v-if="related.length" class="guide-section guide-related">
+        <h2>{{ t('guides.relatedLabel') }}</h2>
+        <div class="guide-related-links">
+          <router-link v-for="r in related" :key="r.path" :to="r.path" class="guide-related-link">
+            {{ r.label }}
+            <span class="material-symbols-rounded">arrow_forward</span>
+          </router-link>
+        </div>
+      </section>
+
+      <section v-if="sources.length" class="guide-section guide-sources">
+        <h2>{{ t('guides.sourcesLabel') }}</h2>
+        <ul>
+          <li v-for="s in sources" :key="s.label">
+            <template v-if="s.url">
+              <a :href="s.url" target="_blank" rel="noopener noreferrer">{{ s.label }}</a>
+            </template>
+            <template v-else>{{ s.label }}</template>
+          </li>
         </ul>
       </section>
     </article>
@@ -130,7 +209,72 @@ const sections = computed(() => {
   color: var(--text-secondary);
   font-size: 1.02rem;
   line-height: 1.8;
+  margin-bottom: 12px;
+}
+
+.guide-updated {
+  color: var(--text-muted);
+  font-size: 0.82rem;
   margin-bottom: 32px;
+}
+
+.guide-steps {
+  margin-top: 12px;
+  padding-left: 1.4rem;
+}
+
+.guide-steps li + li {
+  margin-top: 6px;
+}
+
+.guide-example {
+  margin-top: 14px;
+  padding: 16px 20px;
+  background: var(--accent-soft);
+  border-radius: 12px;
+}
+
+.guide-example-label {
+  font-weight: 700;
+  color: var(--accent) !important;
+  font-size: 0.82rem !important;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.guide-related-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.guide-related-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--accent);
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-glass);
+  transition: border-color 0.2s;
+}
+
+.guide-related-link:hover {
+  border-color: var(--accent);
+}
+
+.guide-related-link .material-symbols-rounded {
+  font-size: 16px;
+}
+
+.guide-sources a {
+  color: var(--accent);
+  text-decoration: underline;
+  word-break: break-all;
 }
 
 .guide-section {

@@ -11,6 +11,7 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t } = useI18n()
 const { teamMembers } = useTeamStore()
@@ -417,6 +418,8 @@ onMounted(async () => {
         </div>
       </div>
     </Teleport>
+
+    <ToolInfoPanel section-key="speedCompare" />
   </div>
 </template>
 

@@ -64,7 +64,8 @@
     "about": "About",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use",
-    "disclaimer": "Poké Champions is an unofficial fan-made data lookup and team planning tool. It is not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. All Pokémon-related names, images, and trademarks belong to their respective owners."
+    "disclaimer": "Poké Champions is an unofficial fan-made data lookup and team planning tool. It is not affiliated with Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company. All Pokémon-related names, images, and trademarks belong to their respective owners.",
+    "credits": "Data Sources & Credits"
   },
   "changelog": {
     "title": "Release notes",
@@ -72,6 +73,33 @@
     "panelHint": "Newest release at the top. Opening this panel marks updates as read.",
     "badgeNew": "New",
     "versions": [
+      {
+        "version": "v1.9.8",
+        "headline": "Z Mega Evolution artwork fixes",
+        "date": "2026-09-10",
+        "items": [
+          "Fixed the Pokédex artwork for Mega Absol Z, Mega Garchomp Z, and Mega Lucario Z",
+          "Regular Mega Garchomp now correctly displays its original Mega Evolution form"
+        ]
+      },
+      {
+        "version": "v1.9.7",
+        "headline": "Regulation Set M-C data update",
+        "date": "2026-09-09",
+        "items": [
+          "Added the 268 eligible Pokémon, 6 Mega Evolutions, and available moves for Regulation Set M-C",
+          "Synced move PP changes, banned moves, and the latest eligible item information"
+        ]
+      },
+      {
+        "version": "v1.9.6",
+        "headline": "Mega Evolution ability sync",
+        "date": "2026-08-30",
+        "items": [
+          "Equipping a compatible Mega Stone in Team Builder now automatically applies and locks the corresponding Mega Evolution's Ability",
+          "Removing the Mega Stone restores the Ability previously selected for the base form"
+        ]
+      },
       {
         "version": "v1.9.5",
         "headline": "Item icons",
@@ -612,12 +640,19 @@
       },
       "vgcMeta": {
         "title": "Usage stats",
-        "desc": "Pokémon usage rates, popular moves, items, and teammates from recent tournaments"
+        "desc": "Ranked-battle rankings and popular sets, plus public Limitless tournament lists"
       }
-    }
+    },
+    "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
+    "introTitle": "What is Poké Champions?",
+    "introBody1": "Poké Champions is a data lookup and team-building companion built for Pokémon Champions. The format uses Lv. 50 battles, its own stat point system (66 points total, 32 max per stat), and singles/doubles team selection. This site brings the eligible Pokémon roster, type matchups, move data, speed tiers, damage estimates, and public tournament statistics together in one place, in Traditional Chinese, English, and Japanese.",
+    "introBody2": "A suggested workflow: start in the Pokédex to shortlist candidates and see where they sit on the speed tiers, then use the Team Builder to set moves, Natures, stat points, and held items for all six members. Next, run the Team Overview to check shared weaknesses and offensive coverage, and finally verify key matchups with the damage calculator. Every formula and assumption used by these tools is published in the info section on each page and in the guide articles."
   },
   "pokemonList": {
     "title": "Pokédex",
+    "newThisSeason": "New this season",
+    "newThisSeasonDescription": "Pokémon added since M-C. Scroll sideways to see more.",
+    "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
     "loadError": "Failed to load data. Please check if the backend is running."
@@ -632,14 +667,18 @@
     },
     "vgcMeta": {
       "footnote": "Aggregated from public Limitless tournaments.",
+      "rankedFootnote": "Rankings and set distributions are snapshotted from public OP.GG pages. The headline metric is rank, not pick rate.",
       "loading": "Loading tournament stats…",
       "loadError": "Could not load tournament stats",
       "noData": "No aggregated data yet (run sync / recompute on the backend)",
       "lowSample": "Low sample size — use as a rough guide",
       "summary": "Format {format} · through {end} · {n} team samples",
+      "rankedSummary": "Source {source} · {mode} · season {season} · updated {updated} · {n} ranked Pokémon",
       "speciesKey": "Species id: {id}",
       "bringTitle": "Team usage (Bring)",
       "bringValue": "About {pct} of teams included this Pokémon",
+      "rankTitle": "Ranked-battle ranking",
+      "rankValue": "Current rank #{rank}",
       "movesTitle": "Move picks (when this Pokémon is brought)",
       "itemsTitle": "Held item distribution",
       "colMove": "Move",
@@ -678,6 +717,17 @@
       "neutral": "1× Neutral",
       "weak": "2× Weak",
       "quadWeak": "4× Weak"
+    },
+    "speedRef": {
+      "title": "Speed tier reference",
+      "desc": "Calculated from base Speed {base} using the same simplified formulas as the speed tiers page, so you can quickly see where this Pokémon acts under different investments.",
+      "noEv": "No investment",
+      "max": "Max Speed (+32)",
+      "extreme": "Max + Speed Nature",
+      "doubled": "Max ×2 (weather etc.)",
+      "extremeDoubled": "Max + Nature ×2",
+      "note": "Doubled values apply while a Speed-doubling effect such as Swift Swim or Chlorophyll is active (×2 first, then the Nature modifier). To compare the speed distribution of every Pokémon, head to the",
+      "link": "speed tiers page"
     }
   },
   "movesPage": {
@@ -737,11 +787,12 @@
       "items": "Held Item"
     },
     "vgcMeta": {
-      "title": "Tournament hints (VGC)",
+      "title": "Tournament hints",
       "loading": "Loading…",
       "loadError": "Could not load",
       "noData": "No data",
       "bring": "Team usage ~{pct}",
+      "rank": "Ranked #{rank}",
       "topMoves": "Popular moves",
       "topItems": "Popular items"
     },
@@ -884,6 +935,19 @@
           "A practical workflow is to start with the Pokédex and type chart, build six members in Team Builder, then review shared weaknesses and move-type coverage. After that, use Speed tiers and the Damage calculator to test key matchups.",
           "Every tool should be treated as decision support. Real battles still involve protects, switches, reads, item information, and opponent habits, so Poké Champions tries to expose its assumptions clearly."
         ]
+      },
+      {
+        "title": "Data verification & editorial policy",
+        "body": [
+          "Tool data follows the official roster and PokeAPI, synced regularly by scheduled backend jobs; tournament statistics follow the public Limitless API. The formulas and assumptions behind the speed tiers, damage calculator, and other tools are all published in the info section on each tool page, so anyone can verify the math themselves.",
+          "Guide articles are written by the site maintainer, based on the current Champions rules and the actual calculation logic of our tools. We don't cite unverified numbers, fabricate tournament results, or claim any official endorsement. See the Data Sources & Credits page for the full source list."
+        ]
+      },
+      {
+        "title": "Contact & error reports",
+        "body": [
+          "If you find a data error, a translation issue, or a calculation that looks wrong, please reach out via the email or GitHub links on this page. Include the page link and the result you expected — once confirmed, the maintainer will fix it promptly and record the change in the changelog (the bell icon in the navigation bar)."
+        ]
       }
     ],
     "thanks": "Special Thanks",
@@ -1015,6 +1079,27 @@
             "Keep adapting as the metagame and your own testing change."
           ]
         }
+      ],
+      "updated": "2026-09-09",
+      "sources": [
+        {
+          "label": "Pokémon Champions official website (format rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Article: The complete beginner's team building guide",
+          "path": "/guide/team-building"
+        },
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        },
+        {
+          "label": "Usage stats",
+          "path": "/meta"
+        }
       ]
     },
     "ev_training": {
@@ -1057,6 +1142,31 @@
             "Keep roles clear instead of asking every Pokémon to solve everything."
           ]
         }
+      ],
+      "updated": "2026-09-09",
+      "sources": [
+        {
+          "label": "Pokémon Champions official website (stat point rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        },
+        {
+          "label": "Our damage formula (damage calculator page info)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Article: How EVs, Natures & held items affect damage",
+          "path": "/guide/damage-factors"
+        },
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        },
+        {
+          "label": "Pokédex (detail pages can simulate builds)",
+          "path": "/pokemon"
+        }
       ]
     },
     "speed_tiers": {
@@ -1098,6 +1208,533 @@
             "Prepare answers for weather, Tailwind, and Trick Room teams.",
             "Pair Speed checks with Damage calculations to confirm real pressure."
           ]
+        }
+      ],
+      "updated": "2026-09-09",
+      "sources": [
+        {
+          "label": "Our speed tier formulas (speed tiers page info)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Speed tiers",
+          "path": "/speed-tiers"
+        },
+        {
+          "label": "Speed compare",
+          "path": "/speed-compare"
+        },
+        {
+          "label": "Article: Speed control in doubles, with worked examples",
+          "path": "/guide/speed-control-doubles"
+        }
+      ]
+    },
+    "updatedLabel": "Last updated",
+    "exampleLabel": "Example",
+    "relatedLabel": "Related tools & articles",
+    "sourcesLabel": "Sources",
+    "team_building": {
+      "title": "The complete beginner's team building guide for Pokémon Champions",
+      "lead": "The most common struggle when building your first team of six is simply not knowing where to start. This guide starts from the Champions format itself and breaks team building into three stages — core, support roles, and final checks — each mapped to a tool on this site, so you can follow the process and finish with a battle-ready team.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "Understand the format first: you're building a pick space, not just 6 Pokémon",
+          "body": [
+            "Champions singles is pick 3 of 6 and doubles is pick 4 of 6, and both sides get a 90-second Team Preview showing each other's full six. That means a team's value isn't how strong each of the six is individually — it's how many sensible 3- or 4-Pokémon combinations you can field against different opponents.",
+            "The other big difference from the main series is stat points: just 66 in total, capped at 32 per stat. You can't max out two stats like in the main series — every point invested is a trade-off, which is exactly why speed tiers and damage calculation matter so much in Champions."
+          ],
+          "bullets": [
+            "Singles, pick 3 of 6: you should be able to form at least 2–3 pick combinations with different game plans.",
+            "Doubles, pick 4 of 6: lead pairs and back-line coverage matter equally.",
+            "Stat points 66/32: before investing, decide which speed benchmark you want to win and which hits you need to take."
+          ]
+        },
+        {
+          "title": "Step 1: decide on your core (1–2 Pokémon)",
+          "body": [
+            "Start with the 1–2 Pokémon you want to build around: a main attacker, a weather core, or simply a Pokémon you know especially well. The core defines how the team wins — every member after it exists to help the core do its job."
+          ],
+          "steps": [
+            "Browse candidates in the Pokédex and confirm the core's base stats and learnable moves.",
+            "Use the type chart to list the core's weaknesses.",
+            "Check the speed tier reference on the core's detail page to see which opponents it outspeeds with no investment, max Speed, and max + Nature."
+          ]
+        },
+        {
+          "title": "Step 2: fill the support roles (3–4 Pokémon)",
+          "body": [
+            "The next members aren't your second-favorite Pokémon — they fill roles for the team: switch-ins that cover the core's weaknesses, speed control, answers to popular threats, and support slots in doubles. Every time you add one, ask what problem it solves."
+          ],
+          "example": [
+            "Say your core is a Grass-type attacker weak to Fire: the next member should resist or be immune to Fire (a Water-type, for example, or an option whose Ability absorbs or redirects the hit), and after switching in it shouldn't share other weaknesses with the core."
+          ],
+          "bullets": [
+            "For each common attacking type (Fire, Water, Ground, Fighting, Fairy, and so on), have at least one member that can switch in safely.",
+            "Prepare at least one form of speed control: priority moves, paralysis, Tailwind, or a Trick Room direction.",
+            "In doubles, reserve slots for protection and support — don't run six pure attackers."
+          ]
+        },
+        {
+          "title": "Step 3: run a full check with the tools",
+          "body": [
+            "Once all six are done, don't rush into battle. Use the Team Overview to check the team's defensive weaknesses and offensive coverage, then verify the matchups you care about most with the damage calculator."
+          ],
+          "steps": [
+            "Finish moves, Natures, stat points, and items for all six in the Team Builder.",
+            "Open the Team Overview: a highlighted type means 2 or more members share that weakness and you need a plan for it.",
+            "Confirm the offensive coverage has no obvious gaps, especially hits against the metagame's popular Pokémon.",
+            "Test 2–3 key matchups in the damage calculator: can you get the KO, and can you avoid being KO'd back?"
+          ]
+        },
+        {
+          "title": "The two places beginners get stuck",
+          "body": [
+            "The first is perfectionism: a first draft always has holes. Taking it into battle and fixing it based on real game records is far more efficient than theorizing in the editor. The second is treating usage rankings as the answer: popular Pokémon are popular for a reason, but copying a full build without understanding each slot's job usually means you can't make it perform."
+          ],
+          "bullets": [
+            "Play real games as soon as the first draft is done, and come back to adjust every 5–10 matches.",
+            "When referencing metagame stats, understand the \"why\" before deciding \"whether to use it\"."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Pokémon Champions official website (format rules & roster)",
+          "url": "https://www.pokemonchampions.jp/"
+        },
+        {
+          "label": "Our speed tier & damage formulas (published on each tool page)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        },
+        {
+          "label": "Team Overview analysis",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Article: Common beginner team-building mistakes",
+          "path": "/guide/common-mistakes"
+        }
+      ]
+    },
+    "speed_control_doubles": {
+      "title": "Speed control in doubles, with worked examples",
+      "lead": "Four Pokémon act every turn in doubles, and turn order decides whether focus fire connects and whether support moves go first. This guide covers the common speed control options in Champions doubles, runs the numbers with our speed formulas, and finishes with a pre-game rehearsal routine using the speed compare tool.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "Why doubles depends on speed control more than singles",
+          "body": [
+            "In singles, speed relationships are one-on-one — working out a single benchmark is enough. In doubles, four actions happen each turn, and the faster side can focus-fire one Pokémon down before it moves, deleting that action entirely. Speed advantage in doubles is really an action-count advantage, which makes it worth more than in singles.",
+            "That's also why the doubles metagame always revolves around speed control tools: speeding yourself up, slowing the opponent down, or flipping the order outright. If your team has no speed control plan at all, you can only take hits passively against faster teams."
+          ]
+        },
+        {
+          "title": "The three directions of speed control",
+          "body": [
+            "Speed control falls into three categories: raising your own Speed (Tailwind, or weather paired with doubling Abilities such as Swift Swim and Chlorophyll), lowering the opponent's (paralysis, or slowing moves like Icy Wind), and ignoring speed to flip the order (Trick Room, where the slower side moves first). For the exact moves and Abilities available, go by the actual in-game content — you can confirm them in our move lookup page."
+          ],
+          "bullets": [
+            "Speed-up: usually lasts several turns — plan who protects the setter on the turn it goes up.",
+            "Slow-down: applies to the opponent and disappears when they switch out, but costs you no team slots.",
+            "Order flip: only pays off when the whole team leans into slow builds — it's a team-level decision."
+          ]
+        },
+        {
+          "title": "The real power of Tailwind, by the numbers",
+          "body": [
+            "Our speed formula: max Speed = base Speed + 52, and doubling effects apply ×2 before the Nature modifier. The concrete numbers make it obvious:"
+          ],
+          "example": [
+            "A base 70 Speed Pokémon reaches 122 at max Speed — normally outsped by most mid-to-fast Pokémon. During Tailwind (Speed ×2) it becomes 244.",
+            "Compare the top of the speed tiers: a base 120 Speed Pokémon at max + Nature only reaches floor(172 × 1.1) = 189. In other words, during Tailwind even your mid-speed members outspeed the entire field."
+          ],
+          "bullets": [
+            "Takeaway: during Tailwind the speed tiers are essentially reshuffled — your mid-speed members benefit the most.",
+            "Flip it around: when the opponent sets Tailwind, is your plan to stall turns (Protect), set your own speed control, or KO the setter first?"
+          ]
+        },
+        {
+          "title": "Pre-game rehearsal routine (speed compare)",
+          "steps": [
+            "Import your six Pokémon on the left side of the speed compare tool.",
+            "Add the six from a hypothetical opponent or a published team on the right.",
+            "Look at the normal-state ordering first and find which of your members get outsped.",
+            "Then assume your speed control is active (e.g. Speed ×2 during Tailwind), re-sort, and confirm which matchups flip.",
+            "Write pre-game notes: who to protect before speed control goes up, and who to hit first once it does."
+          ]
+        },
+        {
+          "title": "Common mistakes",
+          "bullets": [
+            "Bringing speed control with no protection, so the setter gets focus-fired down on the setup turn.",
+            "Running an all-fast team where speed control gains you nothing — with no backup plan either.",
+            "Forgetting the opponent has speed control too: calculating speed tiers only for your own ideal scenario."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Our speed tier formulas (speed tiers page info)",
+          "url": ""
+        },
+        {
+          "label": "Public Limitless tournament data (common speed control trends)",
+          "url": "https://play.limitlesstcg.com/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Speed compare",
+          "path": "/speed-compare"
+        },
+        {
+          "label": "Speed tiers",
+          "path": "/speed-tiers"
+        },
+        {
+          "label": "Article: Using speed tiers to judge turn order",
+          "path": "/guide/speed-tiers"
+        }
+      ]
+    },
+    "damage_factors": {
+      "title": "How EVs, Natures & held items affect damage",
+      "lead": "Champions gives you only 66 stat points, so every point invested should buy a verifiable return. This guide explains where stat points, Natures, and held items each take effect in the damage formula, and shows how to A/B compare builds with the damage calculator.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "The Champions stat point system",
+          "body": [
+            "In Champions, each Pokémon has at most 66 stat points in total and 32 per stat, and every point adds exactly +1 to that stat (at Lv. 50). This is completely different from the main-series 510/252 system where 4 EVs buy 1 point: investment is more efficient, but the total budget is much smaller.",
+            "Take Attack as an example: with no investment, actual Attack = base stat + 20; fully invested (32 points) it's base stat + 52. The gap is always exactly 32 points of actual stat, regardless of how high the base stat is."
+          ]
+        },
+        {
+          "title": "Natures: the ±10% applied last",
+          "body": [
+            "The Nature modifier multiplies the stat by 1.1 or 0.9 after stat points are added, rounding down. Because it's multiplicative, the higher the stat, the bigger the absolute gain from the Nature — which is why you invest points first and think about the Nature second."
+          ],
+          "example": [
+            "A Pokémon with base 100 Attack: no investment = 120; 32 points = 152; 32 points plus a +Attack Nature = floor(152 × 1.1) = 167.",
+            "From 120 to 167 is a 47-point Attack gap — roughly a 40% difference in damage output. Same Pokémon, two builds, two entirely different threat levels."
+          ]
+        },
+        {
+          "title": "Where items and other modifiers enter the formula",
+          "body": [
+            "The damage formula first computes a base value from level, power, and the attack-to-defense ratio, then applies multipliers in order: STAB, type effectiveness, weather, terrain, items, Abilities, and so on. Damage-boosting items usually apply a fixed multiplier, so they multiply with your stat investment — stacked together, the effect is bigger than either looks on its own.",
+            "The same goes for the defender: bulk investment multiplies with damage-reducing items. When judging whether something can be OHKO'd, put both sides' item assumptions into the calculator — looking at raw stats alone is misleading."
+          ]
+        },
+        {
+          "title": "A/B comparing builds with the damage calculator",
+          "steps": [
+            "In the damage calculator, fix the defender (your hypothetical target) and the move.",
+            "Run build A on the attacker first (say, 32 Attack with a +Attack Nature) and note the damage range.",
+            "Switch to build B (say, 16 Attack and 32 Speed) and run it again.",
+            "Compare how each range interacts with the key KO thresholds (100%, 50%) and decide the trade-off."
+          ],
+          "bullets": [
+            "The criterion isn't \"how much damage\" but \"does it cross the KO threshold\": going from 92% to 99% means nothing, while 98% to 101% changes everything.",
+            "Offensive investment that doesn't cross a threshold is usually better spent on Speed or bulk."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Our damage formula & assumptions (damage calculator page info)",
+          "url": ""
+        },
+        {
+          "label": "Pokémon Champions official website (stat point rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        },
+        {
+          "label": "Article: EV planning under the 66-point Champions rule",
+          "path": "/guide/ev-training"
+        },
+        {
+          "label": "Pokédex (detail pages can simulate builds)",
+          "path": "/pokemon"
+        }
+      ]
+    },
+    "team_analysis": {
+      "title": "Analyzing team weaknesses & offensive coverage",
+      "lead": "\"Something feels off about this team, but I can't say what\" usually comes from one of two places: shared weaknesses on defense, or coverage gaps on offense. This guide explains how the Team Overview's two analysis tables are computed, how to read them properly, and the order in which to fix what you find.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "How the defensive weakness analysis is computed",
+          "body": [
+            "The Team Overview computes each member's defensive multiplier against all 18 types (dual types multiplied together) and tallies weaknesses, resistances, and immunities. When 2 or more members are weak to the same type, that type is highlighted as a warning.",
+            "Why two? One weak member can be handled by switching, but two or more means the opponent can threaten several of your pick options with a single attacking type — and in a pick-3-of-6 or pick-4-of-6 format, that directly shrinks your pick space."
+          ]
+        },
+        {
+          "title": "What coverage means: move types, not super effectiveness",
+          "body": [
+            "The 18 cells of the coverage table represent the attacking move types present on your team: if any move of any member has that type, the cell counts as covered. It answers \"which types can my team hit with\", not \"is this super effective against a specific opponent\".",
+            "So a full coverage table doesn't mean unstoppable offense, and a gap isn't automatically a problem — what matters is whether the missing type is exactly the hit you need against the metagame's popular Pokémon."
+          ]
+        },
+        {
+          "title": "Worked example: handling a shared Ground weakness",
+          "example": [
+            "Say two of your members are both weak to Ground (Earthquake is a common spread move in doubles) — the Team Overview will highlight Ground.",
+            "Fix options ordered by cost: avoid picking both together (free), give one of them a damage-reducing or immunity item (cheap), or swap one for an alternative with Levitate or a Flying typing (a rebuild)."
+          ],
+          "bullets": [
+            "Not every shared weakness must be removed at the building stage; a clear in-game plan also counts as solved.",
+            "Prioritize types where one opposing move can hit several members at once and you have no immune switch-in."
+          ]
+        },
+        {
+          "title": "The full check routine",
+          "steps": [
+            "Finish all six members in the Team Builder, then open the Team Overview.",
+            "Defensive table first: note every highlighted type and write a plan for each one.",
+            "Then the coverage table: check against the metagame's popular Pokémon and confirm every target you care about has a sensible hit.",
+            "Throw any doubtful matchup into the damage calculator — don't rely on impressions."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Our team analysis rules (Team Overview page info)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Team Overview analysis",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Type chart",
+          "path": "/types"
+        },
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        }
+      ]
+    },
+    "meta_reading": {
+      "title": "How to read metagame stats & trend data",
+      "lead": "Our usage stats, meta trends, and tournament pages are all built from public Limitless tournament data. Statistics tell you what the metagame looks like — not what you should do. This guide explains where the numbers come from, how to read them, and how to turn them into your own team-building checklist.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "Where the data comes from",
+          "body": [
+            "Our backend regularly syncs public tournament data from Limitless (play.limitlesstcg.com), aggregating usage rates, common moves, items, and teammate combinations; the tournament list and standings pages show full results and team configurations per event. Every stats page cites its source.",
+            "Mind the limitations: the statistics only cover public tournaments registered on Limitless, which is not the entire competitive landscape, and syncing has a delay, so the newest tournament results may not be reflected yet."
+          ]
+        },
+        {
+          "title": "Reading usage rates properly",
+          "body": [
+            "High usage means \"many players chose it\" — the reason might be raw strength or versatility, or just a famous player starting a trend. When reading usage, the point isn't the ranking itself but the move and item distributions that reveal the Pokémon's job on a team.",
+            "Low usage doesn't mean weak either: niche picks often have a clear target. The criterion is always \"can it do its job on your team\"."
+          ],
+          "bullets": [
+            "See a popular Pokémon: look at its common moves and items first to understand its standard job.",
+            "See a usage shift: find the tournament results from that period and confirm who drove it.",
+            "Small-sample statistics (events with few matches) have limited reference value."
+          ]
+        },
+        {
+          "title": "From statistics to your own checklist",
+          "steps": [
+            "Note the 5–10 highest-usage Pokémon on the usage stats page.",
+            "For each one, ask yourself: who on my team faces it? Verify that matchup with the damage calculator.",
+            "Find 1–2 full teams featuring it on the tournament pages, study its teammates and item, and infer the common pick combinations.",
+            "Write down the matchups you have no answer for — that's the direction of your next team adjustment."
+          ]
+        },
+        {
+          "title": "Using the trends page",
+          "body": [
+            "The meta trends page lines up weekly popular Pokémon, common weaknesses, and speed-range shifts side by side — ideal for watching which way the metagame is moving. For example, more Pokémon appearing in a certain speed range may mean your original speed benchmarks need re-verifying."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Public Limitless tournament data",
+          "url": "https://play.limitlesstcg.com/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Usage stats",
+          "path": "/meta"
+        },
+        {
+          "label": "Meta trends",
+          "path": "/meta-trends"
+        },
+        {
+          "label": "Tournaments",
+          "path": "/tournaments"
+        }
+      ]
+    },
+    "showdown_export": {
+      "title": "Exporting your team to Pokémon Showdown",
+      "lead": "Teams built on this site can be exported in one click to the Pokémon Showdown paste format — handy for backups, sharing, or practicing in simulator environments that support the Champions format. This guide covers the steps, what the format contains, and the known conversion limits.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "What the export format is",
+          "body": [
+            "The Pokémon Showdown paste format is a plain-text team description: one block per Pokémon, listing species and held item, Ability, level, EVs, Nature, and moves in order. Being plain text, it's also the most universal format for exchanging teams between players.",
+            "Our export always outputs Level: 50 and uses Champions stat point values directly (0–32 per stat); moves, Abilities, and items use English names so they're recognized correctly on paste."
+          ]
+        },
+        {
+          "title": "How to export",
+          "steps": [
+            "Finish your team configuration in the Team Builder.",
+            "Open the Team Overview and click the Showdown export button.",
+            "Copy the generated text.",
+            "In Pokémon Showdown's Teambuilder, choose \"Import from text\" and paste."
+          ]
+        },
+        {
+          "title": "Known limits & caveats",
+          "body": [
+            "Some custom Mega forms in Champions have no matching species on Showdown: the export automatically falls back to the base form to avoid import failures — double-check the form settings after pasting.",
+            "The stat point systems differ: we output Champions values (66 total, 32 per stat). If you paste into a team format outside Champions rules, the simulator may flag the EVs for adjustment — that's expected."
+          ],
+          "bullets": [
+            "The export is text-format compatibility only; this site has no affiliation with Pokémon Showdown.",
+            "Before exporting, confirm in the Team Overview that every member's moves and held item are filled in."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Pokémon Showdown",
+          "url": "https://pokemonshowdown.com/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Team Overview (includes export)",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        }
+      ]
+    },
+    "common_mistakes": {
+      "title": "Common beginner team-building mistakes (and how to fix them)",
+      "lead": "Most beginner teams share strikingly similar problems. This guide collects the six most common team-building mistakes, each with a way to diagnose it and a concrete fix using this site's tools — run through the checklist once and you'll usually eliminate more than half of your early losses.",
+      "updated": "2026-09-09",
+      "sections": [
+        {
+          "title": "Mistake 1: six slots of \"favorite Pokémon\"",
+          "body": [
+            "Liking your Pokémon isn't the problem — six slots with no division of labor is. The test is simple: state each member's job on the team (damage, speed control, switch-in, support). Any slot you can't answer for is the one to adjust."
+          ],
+          "bullets": [
+            "Fix: keep 1–2 favorites as the core, and fill the remaining slots by role."
+          ]
+        },
+        {
+          "title": "Mistake 2: spreading stat points evenly",
+          "body": [
+            "Spreading 66 points evenly across six stats leaves every one of them underwhelming: you're outsped by anyone who invested, your damage misses the KO thresholds, and your bulk doesn't buy an extra hit either. With so few points, Champions rewards concentrated investment with a clear goal."
+          ],
+          "bullets": [
+            "Fix: use the speed tiers to decide your Speed investment first, then use the damage calculator to confirm offensive or defensive KO thresholds, and only distribute the leftover points flexibly."
+          ]
+        },
+        {
+          "title": "Mistake 3: ignoring speed tiers",
+          "body": [
+            "\"Feels fast\" and \"actually moves first\" are two different things. Losing by a single point of Speed means moving second — and in doubles, moving second often means that Pokémon contributes nothing the whole turn."
+          ],
+          "bullets": [
+            "Fix: check every attacker's position on the speed tiers page and answer explicitly: \"who do I need to outspeed, and who am I allowed to lose to?\""
+          ]
+        },
+        {
+          "title": "Mistake 4: overlapping attacking types",
+          "body": [
+            "When six members' main hits concentrate in one or two types, a single opposing Pokémon resisting them can wall the whole team. This shows up clearly in the Team Overview's coverage table: very few cells covered."
+          ],
+          "bullets": [
+            "Fix: check coverage in the Team Overview and stagger the types of your main attackers' secondary moves."
+          ]
+        },
+        {
+          "title": "Mistake 5: no switch-ins",
+          "body": [
+            "If every member can only face-tank its own weaknesses, you're trading HP on every opposing attack. Against common attacking types, a healthy team has at least one member that can switch in safely (a resist or an immunity)."
+          ],
+          "bullets": [
+            "Fix: go through the Team Overview's defensive table type by type — patch switch-ins for the highlighted shared weaknesses first."
+          ]
+        },
+        {
+          "title": "Mistake 6: treating usage rankings as the answer",
+          "body": [
+            "Copying a popular build wholesale often underperforms because you don't understand each slot's job — and the metagame prepares counters for popular builds anyway. The right way to use statistics is as a threat list and a source of ideas, not a shopping list."
+          ],
+          "bullets": [
+            "Fix: understand before you copy — work through the checklist in \"How to read metagame stats\" Pokémon by Pokémon, then decide."
+          ]
+        },
+        {
+          "title": "Self-check list",
+          "steps": [
+            "You can state every member's job.",
+            "Every attacker knows who it needs to outspeed.",
+            "The Team Overview shows no highlighted weakness without a plan.",
+            "2–3 key matchups verified with the damage calculator.",
+            "At least 5 real games played, with the reason for each loss written down."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Our team analysis & speed tier rules (tool page info sections)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Article: The complete beginner's team building guide",
+          "path": "/guide/team-building"
+        },
+        {
+          "label": "Team Overview analysis",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
         }
       ]
     }
@@ -1211,6 +1848,10 @@
     "tournamentDetail": {
       "title": "Tournament Standings — Poké Champions",
       "description": "View tournament standings, W-L-T records, and decklists."
+    },
+    "credits": {
+      "title": "Data Sources & Credits — Poké Champions",
+      "description": "A full list of the data sources, image origins, and licensing notes used by Poké Champions, plus our editorial policy, how to report errors, and the trademark attribution for Pokémon properties."
     }
   },
   "battleAdvisor": {
@@ -1289,6 +1930,10 @@
   "metaTrendsPage": {
     "title": "Meta Trends",
     "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
+    "rankedSubtitle": "Rank changes versus the previous OP.GG season. Move, weakness, and speed-bucket trends need Limitless tournament data and are hidden in this mode.",
+    "rankedTitle": "Biggest rank movers",
+    "rankedSummary": "Source {source} · season {season} (vs {comparison}) · {n} ranked Pokémon",
+    "rankedEmpty": "No comparable rank changes yet.",
     "speciesTitle": "Weekly species shifts",
     "speciesChartHint": "Lines show team usage rate over the last 4 weeks (from tournament data). The X-axis is each week’s end date.",
     "speciesChartEmpty": "Not enough weekly history yet. Try again later or wait for the scheduled refresh.",
@@ -1422,13 +2067,19 @@
   },
   "vgcMetaPage": {
     "title": "Usage Stats",
-    "subtitle": "Pokémon usage rates aggregated from recent Limitless tournaments.",
+    "subtitle": "Ranked-battle rankings are snapshotted from public OP.GG pages. Move, item, ability, and teammate percentages appear only on each Pokémon’s detail view. This is not pick rate.",
     "formatLabel": "Format",
+    "modeLabel": "Battle mode",
+    "modeSingle": "Singles",
+    "modeDouble": "Doubles",
     "summary": "Format {format} · through {end} · {n} team samples",
+    "rankedSummary": "Source {source} · {mode} · season {season} · updated {updated} · {n} ranked Pokémon",
+    "rankValue": "#{rank}",
+    "rankNew": "NEW",
     "lowSample": "Low sample size — use as a rough guide",
     "noData": "No aggregated data yet. Run sync on the backend first.",
     "searchPlaceholder": "Search Pokémon…",
-    "usageTitle": "Pokémon Usage",
+    "usageTitle": "Pokémon ranking",
     "usageRate": "{pct}%",
     "teamsCount": "{n} teams",
     "detailTitle": "Details for {name}",
@@ -1486,7 +2137,7 @@
     },
     "schedule": {
       "title": "Job schedule",
-      "subtitle": "Limitless tournament sync and VGC meta aggregation (same as the daily server job)",
+      "subtitle": "Limitless tournament sync and VGC aggregation, plus OP.GG ranking snapshots (disabled by default until written authorization)",
       "settingsSection": "Current settings",
       "jobName": "Job name",
       "syncEnabled": "Scheduling enabled",
@@ -1494,6 +2145,9 @@
       "activeFormat": "Active format",
       "serverTimeZone": "Server time zone",
       "cronHint": "Cron is interpreted in the JVM default time zone (Cloud Run is often UTC). To change the schedule, update env vars such as limitless.sync-cron, limitless.sync-enabled, limitless.active-vgc-format and restart the service.",
+      "opggSection": "OP.GG ranking sync",
+      "opggHint": "The production scheduler stays off (opgg.sync-enabled=false). A manual run snapshots public SSR pages and keeps the previous snapshot if parsing fails. Get written authorization from OP.GG before enabling.",
+      "opggRunNow": "Sync OP.GG now",
       "runNow": "Run now",
       "running": "Running…",
       "loadError": "Could not load schedule settings",
@@ -1547,5 +2201,414 @@
     "zh-TW": "TW",
     "en": "EN",
     "ja": "JP"
+  },
+  "toolInfo": {
+    "headings": {
+      "about": "About this tool",
+      "purpose": "What it's for",
+      "method": "How it's calculated",
+      "example": "Worked example",
+      "data": "Data sources & updates",
+      "related": "Related tools & articles"
+    },
+    "reportText": "Spotted a data error or a calculation that looks wrong? Let us know:",
+    "reportLinkAbout": "About & contact",
+    "reportLinkCredits": "Data Sources & Credits",
+    "damageCalc": {
+      "purpose": [
+        "The damage calculator estimates the damage range and HP percentage that one attacking move deals to a specific defender in Pokémon Champions (Lv. 50). Typical uses: checking whether a key matchup is an OHKO or 2HKO, working out how much bulk a defender needs, and verifying during team building that your damage output is sufficient.",
+        "This tool is for players who have already picked both Pokémon and a move and want concrete numbers. If you're still choosing Pokémon or planning the overall team, start with the Pokédex, the type chart, and the Team Overview, then come back here for fine-grained checks."
+      ],
+      "method": [
+        "Based on the standard main-series Lv. 50 damage formula: floor((2×50÷5+2)×Power×Attack÷Defense÷50+2), with each modifier then applied in order.",
+        "Stats are computed under Champions rules: base stat plus a fixed baseline, plus stat points (66 total, 32 max per stat) and the ±10% Nature modifier.",
+        "Type effectiveness and STAB (same-type attack bonus) are applied automatically.",
+        "You can manually add battlefield modifiers such as weather, terrain, screens, held items, Abilities, stat stages, critical hits, and status conditions.",
+        "Results show minimum–maximum damage (matching the game's built-in damage roll range) and the defender's HP percentage.",
+        "Not every special Ability or item interaction is covered yet; results only reflect the modifiers you have selected."
+      ],
+      "example": {
+        "intro": "To check whether your physical attacker can KO a hypothetical defender:",
+        "steps": [
+          "Pick your Pokémon as the attacker and set its Nature and stat points (or import it directly from a saved team).",
+          "Pick the opposing Pokémon as the defender and set its stat points to the bulk investment you expect.",
+          "Choose the attacking move and toggle modifiers such as weather and items to match the in-battle scenario."
+        ],
+        "result": "The damage range and HP percentage appear at the bottom of the page. For example, 92%–108% means the OHKO is possible but not guaranteed.",
+        "interpretation": "If the minimum roll exceeds 100%, the OHKO is guaranteed. If only the maximum exceeds 100%, factor in the risk of the KO failing and the counterattack that follows — consider a higher-power move, adjusted stat points, or a second source of damage."
+      },
+      "data": [
+        "Pokémon and move data: the official Champions roster and PokeAPI (synced and curated regularly by our backend).",
+        "Formula: an implementation of the standard main-series Lv. 50 damage formula, with all assumptions published above.",
+        "Applicable rules: the current Pokémon Champions format (Lv. 50, 66 total stat points, 32 max per stat).",
+        "All calculations run entirely in your browser; data freshness follows the roster sync schedule."
+      ],
+      "related": [
+        {
+          "label": "Article: How EVs, Natures & held items affect damage",
+          "path": "/guide/damage-factors"
+        },
+        {
+          "label": "Speed tiers",
+          "path": "/speed-tiers"
+        },
+        {
+          "label": "Team Overview analysis",
+          "path": "/team-overview"
+        }
+      ]
+    },
+    "speedTiers": {
+      "purpose": [
+        "The speed tiers page groups every eligible Pokémon in Champions (Lv. 50) by base Speed and lists the actual Speed of three common builds — no investment, max Speed, and max with a +Speed Nature — so you can judge turn order and set speed benchmarks.",
+        "Use this page to establish speed benchmarks while building a team or preparing for an event. To directly compare the speed relationships between two specific teams, the speed compare tool is more intuitive."
+      ],
+      "method": [
+        "No investment = base Speed + 20.",
+        "Max Speed (32 Speed stat points) = base Speed + 52.",
+        "Max + Nature (max Speed with a +Speed Nature) = floor((base Speed + 52) × 1.1).",
+        "Doubling effects such as weather: max Speed is doubled first, then the ×1.1 Nature modifier is applied, matching the in-game calculation order.",
+        "Rows are grouped by base Speed ranges rather than computed values, so Nature-boosted numbers never land in the wrong group."
+      ],
+      "example": {
+        "intro": "Take a Pokémon with base 100 Speed:",
+        "steps": [
+          "No investment: 100 + 20 = 120.",
+          "Max Speed: 100 + 52 = 152.",
+          "Max + Nature: floor(152 × 1.1) = 167."
+        ],
+        "result": "This Pokémon appears in the base Speed 100–109 group, with the three columns showing 120 / 152 / 167.",
+        "interpretation": "To move before a max-Speed base 100 opponent (152), you need at least 153 Speed. If its common build is max + Nature (167), max investment alone won't be enough — consider a +Speed Nature, items, or speed control."
+      },
+      "data": [
+        "Pokémon roster and base stats: the official Champions roster and PokeAPI (synced regularly by our backend).",
+        "The speed formulas are simplified assumptions (see above), shared with the speed compare tool and the Pokémon detail pages.",
+        "Applicable rules: the current Pokémon Champions format (Lv. 50, 66 total stat points, 32 max per stat)."
+      ],
+      "related": [
+        {
+          "label": "Article: Using speed tiers to judge turn order",
+          "path": "/guide/speed-tiers"
+        },
+        {
+          "label": "Speed compare",
+          "path": "/speed-compare"
+        },
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        }
+      ]
+    },
+    "speedCompare": {
+      "purpose": [
+        "Speed compare puts your six Pokémon and your opponent's six side by side and compares turn order under the same assumptions as the speed tiers page. It simulates the 90 seconds of Team Preview: once you see the opponent's six, quickly work out who moves first and who gets outsped.",
+        "It's best when you already have both team lists and want to rehearse a specific matchup. To browse the speed distribution of the whole metagame, use the speed tiers page instead."
+      ],
+      "method": [
+        "Speed math is identical to the speed tiers page: no investment +20, max Speed +52, max + Nature = floor(max × 1.1).",
+        "Your side can be imported directly from the Team Builder or a shared team; opposing Pokémon are added one by one.",
+        "Results are sorted under the selected build assumptions, and each Pokémon's investment assumption can be switched individually.",
+        "In-battle states such as Tailwind, paralysis, and Trick Room are not included; factor those in yourself when reading the results."
+      ],
+      "example": {
+        "intro": "When rehearsing against a published team before an event:",
+        "steps": [
+          "Import your six Pokémon on the left (or pick them manually).",
+          "Add the opponent's six on the right, following their published team list.",
+          "Adjust the build assumptions on both sides (no investment / max / max + Nature) and watch the ordering change."
+        ],
+        "result": "The page lists all 12 Pokémon in speed order under the chosen assumptions.",
+        "interpretation": "Find the members that get outsped the moment the opponent invests in Speed: those are the matchups most likely to be misjudged. Consider speed-control moves, items, or different picks to reduce the risk."
+      },
+      "data": [
+        "Pokémon roster and base stats: the official Champions roster and PokeAPI (synced regularly by our backend).",
+        "Speed formula assumptions match the speed tiers page; see that page for details.",
+        "Applicable rules: the current Pokémon Champions format (Lv. 50)."
+      ],
+      "related": [
+        {
+          "label": "Speed tiers",
+          "path": "/speed-tiers"
+        },
+        {
+          "label": "Article: Speed control in doubles, with worked examples",
+          "path": "/guide/speed-control-doubles"
+        },
+        {
+          "label": "Battle Advisor",
+          "path": "/battle-advisor"
+        }
+      ]
+    },
+    "types": {
+      "purpose": [
+        "The type chart shows the offensive and defensive multipliers between all 18 types, and computes the defensive matchup of any dual-type combination against every attacking type. It's the most fundamental reference for team building, picks, and post-game review.",
+        "Use it to check the weaknesses and resistances of any Pokémon or dual-type combination. Note: the chart covers typing only — it does not account for Abilities (such as Levitate) or items that change matchups."
+      ],
+      "method": [
+        "Uses the main-series type effectiveness chart (super effective 2×, not very effective 0.5×, no effect 0×).",
+        "Defensive multipliers for dual types are the product of both types — for example 2 × 2 = a 4× weakness, and 2 × 0.5 = 1× (cancelled out).",
+        "0× (immunity) takes precedence over every other multiplier.",
+        "Special effects from Abilities, items, and moves are outside the scope of this chart."
+      ],
+      "example": {
+        "intro": "Take the Water/Flying type combination:",
+        "steps": [
+          "Select Water as the defender's first type.",
+          "Then select Flying as the second type.",
+          "Check the resulting multipliers for all 18 attacking types."
+        ],
+        "result": "Electric is a 2 × 2 = 4× weakness, Rock is 2×, Ground is 0× (Flying is immune), while Fire, Water, Fighting, and others are 0.5× resistances.",
+        "interpretation": "A 4× weakness is the opponent's first focus-fire target: if a team member carries this kind of combination, keep a switch-in that resists or is immune to that type, or use an item to soften a single hit."
+      },
+      "data": [
+        "Type effectiveness multipliers: the publicly known main-series chart (static data bundled with the frontend).",
+        "Localized type names: PokeAPI.",
+        "Applicable rules: the current Pokémon Champions format."
+      ],
+      "related": [
+        {
+          "label": "Team Overview (team-wide weakness analysis)",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Article: Analyzing team weaknesses & offensive coverage",
+          "path": "/guide/team-analysis"
+        },
+        {
+          "label": "Pokédex",
+          "path": "/pokemon"
+        }
+      ]
+    },
+    "teamBuilder": {
+      "purpose": [
+        "The Team Builder is where you edit a six-Pokémon Champions team: each member gets four moves, a Nature, stat points, an Ability, and a held item, with the team's offensive coverage and defensive weaknesses checked in real time.",
+        "It's built for starting a team from scratch or quickly turning an idea into something concrete. To look up a single Pokémon, the Pokédex is enough; for full-team analysis and export, head to the Team Overview once you're done."
+      ],
+      "method": [
+        "Stat points follow Champions rules: 66 points total across the six stats, 32 max per stat.",
+        "Natures apply a ±10% stat modifier, exactly as in the game.",
+        "Champions has no hidden ability restriction — every Ability can be selected.",
+        "Teams are stored in your browser (localStorage) with no login required; sign in with Google to share a team as a public link.",
+        "Offensive coverage counts the types of attacking moves appearing on the team; defensive weaknesses tally each member's multiplier against all 18 types."
+      ],
+      "example": {
+        "intro": "Building your first team from scratch:",
+        "steps": [
+          "Add the 1–2 core Pokémon you want to build around and finish their moves and stat points.",
+          "Watch the weakness and coverage hints on the page, and add teammates that patch the core's weaknesses.",
+          "Once all six are done, run a full check in the Team Overview, then verify key matchups with the damage calculator."
+        ],
+        "result": "Finished teams are saved automatically in your browser; after signing in you can share a link or export in Pokémon Showdown format.",
+        "interpretation": "Every time you add a member, first answer what problem it solves for the team: damage, speed control, a defensive backbone, or a switch-in. Any slot you can't answer for is usually where you'll lose games later."
+      },
+      "data": [
+        "Pokémon, move, Ability, and item data: the official Champions roster and PokeAPI (synced regularly by our backend).",
+        "Stat point rules: the current Pokémon Champions format (66 total, 32 per stat).",
+        "Team data lives only in your browser; shared teams are stored in our database and identified by a share code."
+      ],
+      "related": [
+        {
+          "label": "Article: The complete beginner's team building guide",
+          "path": "/guide/team-building"
+        },
+        {
+          "label": "Team Overview analysis",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Article: Common beginner team-building mistakes",
+          "path": "/guide/common-mistakes"
+        }
+      ]
+    },
+    "teamOverview": {
+      "purpose": [
+        "The Team Overview analyzes the six members you built in the Team Builder as a whole: on defense it tallies each member's weaknesses, resistances, and immunities against all 18 types; on offense it tallies the move-type coverage appearing on the team. You can also export a team image or the Pokémon Showdown format from here.",
+        "It's a health check for a finished first draft. If your team isn't assembled yet, complete the members in the Team Builder first."
+      ],
+      "method": [
+        "Defensive analysis: for each of the 18 types, compute every member's defensive multiplier (dual types multiplied together).",
+        "Weakness warning: when 2 or more members share a weakness to the same type, that type is highlighted.",
+        "Offensive coverage: counted as \"any move of any member has this type\" — it represents the types your team can hit with, not whether something is super effective against a specific opponent.",
+        "Showdown export: outputs a plain-text format compatible with Pokémon Showdown (Champions format).",
+        "Image export: renders the team in a desktop layout for easy sharing."
+      ],
+      "example": {
+        "intro": "To check the health of your team once all six members are set:",
+        "steps": [
+          "Finish configuring all six members in the Team Builder.",
+          "Open the Team Overview and look at the highlighted types in the defensive table first.",
+          "Then check offensive coverage to confirm the common defensive types all have a matching hit."
+        ],
+        "result": "A highlighted type means at least two members are weak to it — one opposing attack of that type can pressure several of your members at once.",
+        "interpretation": "Shared weaknesses don't have to be eliminated entirely, but you need a plan: an immune switch-in, an item adjustment, or simply not picking both members together. For coverage gaps, first check whether they affect the popular Pokémon you intend to handle."
+      },
+      "data": [
+        "Type effectiveness multipliers: the publicly known main-series chart.",
+        "Team data: from what you saved in the Team Builder (browser localStorage).",
+        "Applicable rules: the current Pokémon Champions format."
+      ],
+      "related": [
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        },
+        {
+          "label": "Article: Analyzing team weaknesses & offensive coverage",
+          "path": "/guide/team-analysis"
+        },
+        {
+          "label": "Article: Exporting your team to Pokémon Showdown",
+          "path": "/guide/showdown-export"
+        }
+      ]
+    },
+    "battleAdvisor": {
+      "purpose": [
+        "The Battle Advisor lets you practice Team Preview decisions: import your six, set the opponent's six, and it suggests picks and leads following the format rules — pick 3 of 6 in singles, 4 of 6 in doubles.",
+        "Use it to rehearse against a specific opponent before an event, or to test your own pick instincts. It's a heuristic reference tool — it can't replace in-game reads or knowledge of your opponent's habits."
+      ],
+      "method": [
+        "Based on type matchups, it scores each of your members against each opposing member.",
+        "When metagame statistics are available, the opponent's common moves and builds are factored into the evaluation.",
+        "Scores are aggregated per format: 3 recommended picks for singles, 4 picks plus suggested leads for doubles.",
+        "It doesn't account for in-game psychology, unconventional builds, or your own play style; treat the output as a reference only."
+      ],
+      "example": {
+        "intro": "When you have the opponent's published team list before a match:",
+        "steps": [
+          "Import or select your six members.",
+          "Add the opponent's six Pokémon from the list.",
+          "Choose singles or doubles and review the recommended picks and their scores."
+        ],
+        "result": "The page lists the suggested picks, the leads, and the matchup scores behind each recommendation.",
+        "interpretation": "Make your own pick decision first, then compare it with the recommendation. If they differ a lot, check which matchup drives the score. Understanding the difference is worth far more than copying the output."
+      },
+      "data": [
+        "Type effectiveness multipliers: the publicly known main-series chart.",
+        "Opponent build references: public Limitless tournament statistics (when available).",
+        "Applicable rules: the current Pokémon Champions format (pick 3 of 6 in singles, 4 of 6 in doubles)."
+      ],
+      "related": [
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        },
+        {
+          "label": "Usage stats",
+          "path": "/meta"
+        },
+        {
+          "label": "Article: How to read metagame stats & trend data",
+          "path": "/guide/meta-reading"
+        }
+      ]
+    },
+    "pokemonList": {
+      "purpose": [
+        "The Pokédex lists every Pokémon eligible under the current Champions rules, with name search (Chinese, English, Japanese) and type filters. Click any entry to open its detail page — base stats, learnable moves, type matchups, tournament stats, and a speed tier reference — and simulate actual stat values under different stat points and Natures.",
+        "It's ideal for shortlisting candidates early in team building, or for looking up the Pokémon your opponents used after a match."
+      ],
+      "method": [
+        "The roster is synced from the officially published Champions eligibility list — it is not every Pokémon.",
+        "Search supports Chinese, English, and Japanese names; type filters can be combined.",
+        "Artwork uses the official art provided by PokeAPI.",
+        "The detail page's stat simulation uses Champions rules (Lv. 50, 66 total stat points, 32 per stat, ±10% Natures)."
+      ],
+      "example": {
+        "intro": "Looking for a teammate to handle a Water-type threat:",
+        "steps": [
+          "Use the type filter to shortlist Grass or Electric candidates.",
+          "Open a candidate's detail page to confirm its base stats and learnable moves.",
+          "Check the speed tier reference on the detail page to confirm it acts where you need it to."
+        ],
+        "result": "You get a shortlist of candidates matching the type requirement, with detailed data for each.",
+        "interpretation": "When picking teammates, look beyond typing — also check their speed tier position and whether the key moves are there. Combining Pokédex data with the damage calculator lets you verify a pick can actually do its job before adding it to the team."
+      },
+      "data": [
+        "Eligibility roster: official Champions announcements (synced by our backend).",
+        "Names, base stats, and artwork: PokeAPI.",
+        "Tournament stats tab: public Limitless tournament data."
+      ],
+      "related": [
+        {
+          "label": "Type chart",
+          "path": "/types"
+        },
+        {
+          "label": "Speed tiers",
+          "path": "/speed-tiers"
+        },
+        {
+          "label": "Team Builder",
+          "path": "/team-builder"
+        }
+      ]
+    }
+  },
+  "credits": {
+    "title": "Data Sources & Credits",
+    "subtitle": "This page lists every data source Poké Champions uses, how it is licensed, and who holds the rights, along with our editorial policy and how to report errors.",
+    "trademark": {
+      "title": "Trademarks & copyright",
+      "body": [
+        "\"Pokémon\" and all Pokémon names and images are trademarks and copyrights of Nintendo, Creatures Inc., and GAME FREAK inc.; rights to the game content belong to The Pokémon Company and its affiliates.",
+        "Poké Champions is an unofficial fan project with no affiliation, sponsorship, or partnership with any of the companies above. We do not use official logos and do not republish official news articles in full; our official news page mirrors only headlines and short summaries with links back to the originals — always refer to the official source."
+      ]
+    },
+    "sources": {
+      "title": "Data sources",
+      "items": [
+        {
+          "name": "Pokémon Champions official website",
+          "desc": "The primary source for the eligible Pokémon roster and official announcements. Our official news page mirrors only titles and summaries, linking back to the originals.",
+          "url": "https://www.pokemonchampions.jp/"
+        },
+        {
+          "name": "PokeAPI",
+          "desc": "The source of Chinese, English, and Japanese names for Pokémon and items, as well as official artwork. PokeAPI is a community-maintained public data API; we cache its data server-side in line with its fair-use policy to avoid repeated requests.",
+          "url": "https://pokeapi.co/"
+        },
+        {
+          "name": "Limitless (play.limitlesstcg.com)",
+          "desc": "The source of public VGC tournament data, standings, and team lists. Tournament list and detail pages still use its public API, with attribution and links to the original events.",
+          "url": "https://play.limitlesstcg.com/"
+        },
+        {
+          "name": "OP.GG Pokémon Champions",
+          "desc": "The source of ranked-battle rankings and per-Pokémon move, item, ability, and teammate distributions. We cache public pages server-side at low frequency and do not mirror OP.GG content. The headline metric is rank, not pick rate. Written authorization is required before commercial or automated use.",
+          "url": "https://op.gg/pokemon-champions"
+        },
+        {
+          "name": "Game8",
+          "desc": "A reference for some numeric lookup data. We only compile numeric data and do not republish its articles.",
+          "url": "https://game8.jp/"
+        },
+        {
+          "name": "Pokémon Showdown",
+          "desc": "The team export feature outputs a plain-text team format compatible with Pokémon Showdown. We do not use its database content — we only follow its published text format specification.",
+          "url": "https://pokemonshowdown.com/"
+        }
+      ]
+    },
+    "editorial": {
+      "title": "Editorial policy & data verification",
+      "body": [
+        "Data follows the official roster, synced regularly by scheduled backend jobs; tournament lists follow the public Limitless API, and ranked snapshots come from public OP.GG pages. The formulas and assumptions behind tools such as the speed tiers and damage calculator are published in the info section on each tool page, so anyone can verify the math.",
+        "Guide articles are written by the site maintainer, based on the current Champions rules (Lv. 50, 66 total stat points, 32 max per stat) and the actual calculation logic of our tools. We do not cite unverified numbers, fabricate tournament results, or claim any official endorsement.",
+        "Different sources update at different paces, so site content may lag behind the latest in-game changes. Major corrections are recorded in the site changelog (the bell icon in the navigation bar)."
+      ]
+    },
+    "report": {
+      "title": "Error reports & contact",
+      "body": [
+        "If you find a data error, a translation issue, or a calculation that looks wrong, please report it via email or GitHub. Include the page link and the result you expected — once confirmed, the maintainer will fix it promptly and record the change in the changelog."
+      ],
+      "aboutLink": "About the maintainer"
+    },
+    "disclaimer": "This is an unofficial fan-made site with no affiliation with The Pokémon Company, Nintendo, Creatures Inc., or GAME FREAK inc. All Pokémon names and images are trademarks and copyrights of their respective owners."
   }
 }

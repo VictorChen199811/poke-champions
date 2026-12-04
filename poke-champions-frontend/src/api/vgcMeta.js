@@ -11,11 +11,38 @@ const metaClient = axios.create({
   headers: import.meta.env.VITE_API_KEY ? { 'X-Api-Key': import.meta.env.VITE_API_KEY } : {},
 })
 
+export const META_SOURCE = import.meta.env.VITE_META_SOURCE || 'limitless'
+export const DEFAULT_BATTLE_MODE = import.meta.env.VITE_META_BATTLE_MODE || 'double'
+
+export function isOpggMetaSource() {
+  return String(META_SOURCE).toLowerCase() !== 'limitless'
+}
+
+export function normalizeBattleMode(raw, fallback = DEFAULT_BATTLE_MODE) {
+  const v = String(raw || '').trim().toLowerCase()
+  if (v.startsWith('single') || v === 'sb' || v === 's') return 'single'
+  if (v.startsWith('double') || v === 'db' || v === 'd') return 'double'
+  return fallback === 'single' ? 'single' : 'double'
+}
+
+function rankedParams(params = {}) {
+  return {
+    battleMode: normalizeBattleMode(params.battleMode || params.format),
+    speciesId: params.speciesId,
+    compact: params.compact,
+  }
+}
+
 export const vgcMetaApi = {
   /**
-   * @param {{ format?: string, speciesId?: string, compact?: boolean }} params
+   * @param {{ format?: string, battleMode?: string, speciesId?: string, compact?: boolean }} params
    */
-  getSnapshot: (params) => metaClient.get('/vgc', { params }),
+  getSnapshot: (params) => {
+    if (!isOpggMetaSource()) {
+      return metaClient.get('/vgc', { params })
+    }
+    return metaClient.get('/ranked', { params: rankedParams(params) })
+  },
 
   /**
    * @param {{ format?: string, page?: number, size?: number }} params
@@ -32,11 +59,21 @@ export const vgcMetaApi = {
   /**
    * @param {{
    *  format?: string,
+   *  battleMode?: string,
    *  speciesIds: string[],
    *  topMoves?: number,
    *  topItems?: number,
    *  topAbilities?: number,
    * }} payload
    */
-  getSpeciesBatch: (payload) => metaClient.post('/vgc/species-batch', payload),
+  getSpeciesBatch: (payload) => {
+    if (!isOpggMetaSource()) {
+      return metaClient.post('/vgc/species-batch', payload)
+    }
+    const { format, battleMode, ...rest } = payload || {}
+    return metaClient.post('/ranked/species-batch', {
+      ...rest,
+      battleMode: normalizeBattleMode(battleMode || format),
+    })
+  },
 }

@@ -15,6 +15,7 @@ import {
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
 import ItemIcon from '../components/ItemIcon.vue'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
@@ -470,6 +471,8 @@ function downloadShowdownTxt() {
         </div>
       </section>
     </template>
+
+    <ToolInfoPanel section-key="teamOverview" />
 
     <ShareTeamModal :visible="shareModalVisible" @close="shareModalVisible = false" />
   </div>

@@ -13,8 +13,9 @@ const page = ref(0)
 const size = ref(18)
 const totalPages = ref(0)
 const totalElements = ref(0)
-const FORMAT_OPTIONS = ['M-A', 'M-B']
-const format = ref('M-B')
+const CURRENT_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
+const FORMAT_OPTIONS = [...new Set(['M-A', 'M-B', 'M-C', CURRENT_FORMAT])]
+const format = ref(CURRENT_FORMAT)
 const error = ref('')
 
 const hasRows = computed(() => tournaments.value.length > 0)
@@ -103,7 +104,7 @@ onMounted(fetchTournaments)
         <router-link
           v-for="row in tournaments"
           :key="row.tournamentId"
-          :to="localePath('/tournaments/' + row.tournamentId)"
+          :to="{ path: localePath('/tournaments/' + row.tournamentId), query: { format: row.format || format } }"
           class="tournament-card"
         >
           <div class="card-top">

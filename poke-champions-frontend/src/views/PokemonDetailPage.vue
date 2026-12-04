@@ -18,12 +18,16 @@ import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
 import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
+import { calcSpeeds, calcDoubled } from '../utils/speedTiersCalc'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import ItemIcon from '../components/ItemIcon.vue'
+import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
 
 const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
+const rankedSource = isOpggMetaSource()
+const vgcBattleMode = ref(DEFAULT_BATTLE_MODE)
 const route = useRoute()
 const { localePath } = useLocalePath()
 
@@ -206,6 +210,22 @@ function actualStatForPoints(p, pts, nature, key) {
       return 0
   }
 }
+
+// 速度線參考（與速度線頁相同的簡化公式，資料驅動）
+const speedBenchmarks = computed(() => {
+  const p = pokemon.value
+  if (!p || p.speed == null) return null
+  const s = calcSpeeds(p.speed)
+  const d = calcDoubled(p.speed)
+  return {
+    base: s.base,
+    noEv: s.noEv,
+    maxSpd: s.maxSpd,
+    extreme: s.extreme,
+    maxDoubled: d.maxDoubled,
+    extremeDoubled: d.extremeDoubled,
+  }
+})
 
 const actualStats = computed(() => {
   const p = pokemon.value
@@ -401,7 +421,7 @@ watch(tab, (v) => {
 })
 
 watch(
-  [tab, pokemon],
+  [tab, pokemon, vgcBattleMode],
   async () => {
     if (tab.value !== 'meta' || !pokemon.value) return
     const speciesId = limitlessSpeciesIdFromPokemon(pokemon.value)
@@ -417,7 +437,9 @@ watch(
     vgcMetaError.value = ''
     try {
       const [data, moveMap, itemMap] = await Promise.all([
-        fetchVgcMetaSnapshot({ format: VGC_FORMAT, speciesId, compact: true }),
+        rankedSource
+          ? fetchVgcMetaSnapshot({ battleMode: vgcBattleMode.value, speciesId, compact: true })
+          : fetchVgcMetaSnapshot({ format: VGC_FORMAT, speciesId, compact: true }),
         getMoveLookupMap(),
         getItemLookupMap(),
       ])
@@ -449,6 +471,15 @@ const tabs = computed(() => [
 const vgcMetaSummaryLine = computed(() => {
   const m = vgcMeta.value
   if (!m || m.message) return ''
+  if (rankedSource) {
+    return t('pokemonDetail.vgcMeta.rankedSummary', {
+      source: 'OP.GG',
+      mode: t(vgcBattleMode.value === 'single' ? 'vgcMetaPage.modeSingle' : 'vgcMetaPage.modeDouble'),
+      season: m.season || '—',
+      updated: formatMetaWindowEnd(m.sourceUpdatedAt || m.computedAt),
+      n: m.rankedCount ?? 0,
+    })
+  }
   return t('pokemonDetail.vgcMeta.summary', {
     format: m.format ?? VGC_FORMAT,
     end: formatMetaWindowEnd(m.windowEnd),
@@ -463,12 +494,12 @@ const vgcSpeciesIdLine = computed(() => {
 })
 
 const vgcBringRow = computed(() => {
-  const rows = vgcMeta.value?.speciesBring
+  const rows = rankedSource ? vgcMeta.value?.speciesRankings : vgcMeta.value?.speciesBring
   if (!Array.isArray(rows) || !rows.length) return null
   const target = (vgcSpeciesIdLine.value || '').toLowerCase()
   if (!target) return null
   const hit = rows.find((r) => (r.speciesId || '').toLowerCase() === target)
-  return hit ?? null
+  return hit ?? rows[0] ?? null
 })
 
 /** 僅顯示可對照圖鑑多語名之列（無對應則捨棄） */
@@ -663,6 +694,41 @@ const matchupSections = computed(() => {
             </div>
           </li>
         </ul>
+
+        <!-- 速度線參考（資料驅動） -->
+        <div v-if="speedBenchmarks" class="speed-ref">
+          <h2 class="speed-ref-title">
+            <span class="material-symbols-rounded">speed</span>
+            {{ t('pokemonDetail.speedRef.title') }}
+          </h2>
+          <p class="speed-ref-desc">{{ t('pokemonDetail.speedRef.desc', { base: speedBenchmarks.base }) }}</p>
+          <div class="speed-ref-grid">
+            <div class="speed-ref-cell">
+              <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.noEv') }}</span>
+              <strong>{{ speedBenchmarks.noEv }}</strong>
+            </div>
+            <div class="speed-ref-cell">
+              <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.max') }}</span>
+              <strong>{{ speedBenchmarks.maxSpd }}</strong>
+            </div>
+            <div class="speed-ref-cell">
+              <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.extreme') }}</span>
+              <strong>{{ speedBenchmarks.extreme }}</strong>
+            </div>
+            <div class="speed-ref-cell">
+              <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.doubled') }}</span>
+              <strong>{{ speedBenchmarks.maxDoubled }}</strong>
+            </div>
+            <div class="speed-ref-cell">
+              <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.extremeDoubled') }}</span>
+              <strong>{{ speedBenchmarks.extremeDoubled }}</strong>
+            </div>
+          </div>
+          <p class="speed-ref-note">
+            {{ t('pokemonDetail.speedRef.note') }}
+            <RouterLink :to="localePath('/speed-tiers')" class="speed-ref-link">{{ t('pokemonDetail.speedRef.link') }}</RouterLink>
+          </p>
+        </div>
       </section>
 
       <!-- Moves -->
@@ -754,7 +820,15 @@ const matchupSections = computed(() => {
 
       <!-- VGC / Limitless meta -->
       <section v-show="tab === 'meta'" class="panel vgc-meta-panel">
-        <p class="meta-footnote">{{ t('pokemonDetail.vgcMeta.footnote') }}</p>
+        <p class="meta-footnote">{{ t(rankedSource ? 'pokemonDetail.vgcMeta.rankedFootnote' : 'pokemonDetail.vgcMeta.footnote') }}</p>
+        <div v-if="rankedSource && tab === 'meta'" class="vgc-mode-toggle">
+          <button class="vgc-mode-btn" :class="{ active: vgcBattleMode === 'single' }" @click="vgcBattleMode = 'single'">
+            {{ t('vgcMetaPage.modeSingle') }}
+          </button>
+          <button class="vgc-mode-btn" :class="{ active: vgcBattleMode === 'double' }" @click="vgcBattleMode = 'double'">
+            {{ t('vgcMetaPage.modeDouble') }}
+          </button>
+        </div>
         <p v-if="vgcMetaLoading" class="empty-hint">
           <span class="material-symbols-rounded">hourglass_empty</span>
           {{ t('pokemonDetail.vgcMeta.loading') }}
@@ -778,12 +852,12 @@ const matchupSections = computed(() => {
             </p>
 
             <template v-if="vgcBringRow">
-              <h3 class="vgc-section-title">{{ t('pokemonDetail.vgcMeta.bringTitle') }}</h3>
+              <h3 class="vgc-section-title">{{ t(rankedSource ? 'pokemonDetail.vgcMeta.rankTitle' : 'pokemonDetail.vgcMeta.bringTitle') }}</h3>
               <p class="vgc-bring-line">
                 {{
-                  t('pokemonDetail.vgcMeta.bringValue', {
-                    pct: formatMetaRate(vgcBringRow.bringRate),
-                  })
+                  rankedSource
+                    ? t('pokemonDetail.vgcMeta.rankValue', { rank: vgcBringRow.rank ?? '—' })
+                    : t('pokemonDetail.vgcMeta.bringValue', { pct: formatMetaRate(vgcBringRow.bringRate) })
                 }}
               </p>
             </template>
@@ -1113,6 +1187,74 @@ const matchupSections = computed(() => {
   background: var(--bg-card);
   backdrop-filter: var(--glass-blur);
   animation: fadeIn 0.3s ease;
+}
+
+.speed-ref {
+  margin-top: 28px;
+  padding: 20px 24px;
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+
+.speed-ref-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.speed-ref-title .material-symbols-rounded {
+  font-size: 20px;
+  color: var(--accent);
+}
+
+.speed-ref-desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.speed-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+
+.speed-ref-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: center;
+}
+
+.speed-ref-label {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+}
+
+.speed-ref-cell strong {
+  font-size: 1.15rem;
+  color: var(--text-primary);
+}
+
+.speed-ref-note {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+}
+
+.speed-ref-link {
+  color: var(--accent);
+  text-decoration: underline;
 }
 
 .stats-panel {
@@ -1672,11 +1814,21 @@ const matchupSections = computed(() => {
   gap: 14px;
 }
 
-.meta-footnote {
-  margin: 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  line-height: 1.5;
+.vgc-mode-toggle {
+  display: flex;
+  gap: 8px;
+}
+.vgc-mode-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+.vgc-mode-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
 }
 
 .vgc-teammates-footnote {

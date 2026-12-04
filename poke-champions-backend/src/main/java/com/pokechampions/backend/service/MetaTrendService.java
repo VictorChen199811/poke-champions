@@ -28,7 +28,7 @@ public class MetaTrendService {
     private final TypeEffectivenessRepository typeEffectivenessRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${limitless.active-vgc-format:M-A}")
+    @Value("${limitless.active-vgc-format:M-D}")
     private String defaultFormat;
 
     @Value("${meta.trend.window-days:7}")

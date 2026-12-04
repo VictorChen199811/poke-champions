@@ -123,6 +123,11 @@ public final class PokemonNameMapper {
         zh.put("超級路卡利歐Z", "lucario-mega-z");
         zh.put("超級具甲武者", "golisopod-mega");
         zh.put("超級戟脊龍", "baxcalibur-mega");
+        // M-D 新增 Mega
+        zh.put("超級拉帝亞斯", "latias-mega");
+        zh.put("超級拉帝歐斯", "latios-mega");
+        zh.put("超級席多藍恩", "heatran-mega");
+        zh.put("超級米立龍", "tatsugiri-mega");
 
         // 基礎形態（用於一般可參賽名單）
         zh.put("妙蛙花", "venusaur");
@@ -273,6 +278,11 @@ public final class PokemonNameMapper {
         en.put("Mega Lucario Z", "lucario-mega-z");
         en.put("Mega Golisopod", "golisopod-mega");
         en.put("Mega Baxcalibur", "baxcalibur-mega");
+        // M-D 新增 Mega
+        en.put("Mega Latias", "latias-mega");
+        en.put("Mega Latios", "latios-mega");
+        en.put("Mega Heatran", "heatran-mega");
+        en.put("Mega Tatsugiri", "tatsugiri-mega");
 
         EN_TO_API = Collections.unmodifiableMap(en);
     }

@@ -20,13 +20,15 @@ const rosterJobError = ref('')
 const rosterJobStarting = ref(false)
 let rosterJobPoll = null
 
-const config = ref({
+const opggConfig = ref({
   jobName: '',
   syncEnabled: false,
   syncCron: '',
-  activeVgcFormat: '',
-  serverTimeZone: '',
+  nextTriggerAt: '',
 })
+const opggRunning = ref(false)
+const opggRunError = ref('')
+const opggLastResult = ref(null)
 
 const syncReport = computed(() => lastResult.value?.sync ?? null)
 const snapshotInfo = computed(() => lastResult.value?.snapshot ?? null)
@@ -85,6 +87,13 @@ async function loadSchedule() {
       activeVgcFormat: data.activeVgcFormat ?? '',
       serverTimeZone: data.serverTimeZone ?? '',
     }
+    const opgg = data.opgg && typeof data.opgg === 'object' ? data.opgg : {}
+    opggConfig.value = {
+      jobName: opgg.jobName ?? 'opggRankedDaily',
+      syncEnabled: !!opgg.syncEnabled,
+      syncCron: opgg.syncCron ?? '',
+      nextTriggerAt: opgg.nextTriggerAt ?? '',
+    }
   } catch (e) {
     console.error(e)
     error.value = t('admin.schedule.loadError')
@@ -116,6 +125,28 @@ function triggerLabel(triggerType) {
   if (triggerType === 'MANUAL') return t('admin.schedule.historyTriggerManual')
   if (triggerType === 'SCHEDULED') return t('admin.schedule.historyTriggerScheduled')
   return triggerType || '—'
+}
+
+async function runOpggNow() {
+  opggRunning.value = true
+  opggRunError.value = ''
+  try {
+    const { data } = await adminApi.runOpggSchedule()
+    opggLastResult.value = data
+  } catch (e) {
+    console.error(e)
+    const d = e.response?.data
+    let msg = e.message
+    if (typeof d === 'string') {
+      msg = d
+    } else if (d && typeof d === 'object') {
+      msg = d.error ?? d.message ?? JSON.stringify(d)
+    }
+    opggRunError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
+  } finally {
+    opggRunning.value = false
+    loadHistory()
+  }
 }
 
 async function runNow() {
@@ -227,6 +258,34 @@ onUnmounted(stopRosterJobPolling)
           <dd><code>{{ config.serverTimeZone }}</code></dd>
         </dl>
         <p class="hint">{{ t('admin.schedule.cronHint') }}</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.opggSection') }}</h2>
+        <dl class="kv">
+          <dt>{{ t('admin.schedule.jobName') }}</dt>
+          <dd><code>{{ opggConfig.jobName }}</code></dd>
+          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
+          <dd>{{ opggConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
+          <dt>{{ t('admin.schedule.syncCron') }}</dt>
+          <dd><code>{{ opggConfig.syncCron || '—' }}</code></dd>
+        </dl>
+        <p class="hint">{{ t('admin.schedule.opggHint') }}</p>
+        <p v-if="opggRunError" class="msg msg-err">{{ opggRunError }}</p>
+        <p v-else-if="opggLastResult" class="hint">
+          {{ opggLastResult.ok ? t('admin.schedule.resultSuccess') : (opggLastResult.message || t('admin.schedule.runError')) }}
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn-primary"
+            :disabled="opggRunning"
+            @click="runOpggNow"
+          >
+            <span v-if="opggRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
+          </button>
+        </div>
       </div>
 
       <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->

@@ -123,7 +123,15 @@ const features = computed(() => [
           <span>{{ t('home.cta') }}</span>
           <span class="material-symbols-rounded">arrow_forward</span>
         </router-link>
+
+        <p class="hero-disclaimer">{{ t('home.unofficialNote') }}</p>
       </div>
+    </section>
+
+    <section class="site-intro container">
+      <h2 class="section-title">{{ t('home.introTitle') }}</h2>
+      <p>{{ t('home.introBody1') }}</p>
+      <p>{{ t('home.introBody2') }}</p>
     </section>
 
     <section class="features container">
@@ -396,6 +404,31 @@ const features = computed(() => [
 .feature-card:hover .feature-arrow {
   color: var(--text-primary);
   transform: translateX(4px);
+}
+
+.hero-disclaimer {
+  margin-top: 24px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 640px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.site-intro {
+  margin-top: 48px;
+  max-width: 760px;
+}
+
+.site-intro p {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.85;
+}
+
+.site-intro p + p {
+  margin-top: 12px;
 }
 
 @media (max-width: 768px) {

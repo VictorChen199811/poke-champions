@@ -89,6 +89,9 @@ public final class PokeApiSlugResolver {
         if (formId != null && formId.equals("0668-000")) {
             return "pyroar-male";
         }
+        if (formId != null && formId.equals("0658-001")) {
+            return "greninja-battle-bond";
+        }
 
         String exactOverride = SPECIAL_OVERRIDES.get(trimmed);
         if (exactOverride != null) {
