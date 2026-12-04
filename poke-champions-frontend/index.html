@@ -74,13 +74,37 @@
         document.documentElement.setAttribute('data-theme',t);
       })();
     </script>
+    <!-- Google Consent Mode v2：必須在 AdSense 與 gtag.js 之前執行。
+         預設全部拒絕（不寫 Cookie、只送無 Cookie 的匿名訊號）；使用者在同意橫幅按「接受」後才改成 granted。
+         選擇存在 localStorage 'poke-consent'（'granted' / 'denied'），見 src/composables/useConsent.js -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied',
+        wait_for_update: 500
+      });
+      (function(){
+        var c = null;
+        try { c = localStorage.getItem('poke-consent'); } catch (e) {}
+        if (c === 'granted') {
+          gtag('consent', 'update', {
+            ad_storage: 'granted',
+            ad_user_data: 'granted',
+            ad_personalization: 'granted',
+            analytics_storage: 'granted'
+          });
+        }
+      })();
+    </script>
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3273152247689370" crossorigin="anonymous"></script>
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-MN3EEBL4Y1"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
       gtag('js', new Date());
       gtag('config', 'G-MN3EEBL4Y1', { send_page_view: false });
     </script>

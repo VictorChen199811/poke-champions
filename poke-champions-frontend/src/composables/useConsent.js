@@ -1,0 +1,46 @@
+import { ref } from 'vue'
+
+/**
+ * GA／AdSense 的同意狀態（Google Consent Mode v2）。
+ * index.html 先以「全部拒絕」為預設；這裡記錄使用者的選擇並通知 gtag。
+ */
+export const CONSENT_STORAGE_KEY = 'poke-consent'
+const CONSENT_FIELDS = ['ad_storage', 'ad_user_data', 'ad_personalization', 'analytics_storage']
+
+function readStored() {
+  try {
+    const v = localStorage.getItem(CONSENT_STORAGE_KEY)
+    return v === 'granted' || v === 'denied' ? v : null
+  } catch {
+    return null
+  }
+}
+
+const choice = ref(readStored())
+const bannerOpen = ref(choice.value === null)
+
+function pushConsent(value) {
+  if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
+  window.gtag('consent', 'update', Object.fromEntries(CONSENT_FIELDS.map((k) => [k, value])))
+}
+
+export function useConsent() {
+  function setChoice(value) {
+    choice.value = value
+    try {
+      localStorage.setItem(CONSENT_STORAGE_KEY, value)
+    } catch {
+      /* 私密模式等情況寫不進去，仍然套用到本次瀏覽 */
+    }
+    pushConsent(value)
+    bannerOpen.value = false
+  }
+
+  return {
+    choice,
+    bannerOpen,
+    accept: () => setChoice('granted'),
+    decline: () => setChoice('denied'),
+    openSettings: () => { bannerOpen.value = true },
+  }
+}

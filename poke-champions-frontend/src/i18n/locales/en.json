@@ -2721,5 +2721,13 @@
       "aboutLink": "About the maintainer"
     },
     "disclaimer": "This is an unofficial fan-made site with no affiliation with The Pokémon Company, Nintendo, Creatures Inc., or GAME FREAK inc. All Pokémon names and images are trademarks and copyrights of their respective owners."
+  },
+  "consent": {
+    "title": "Cookies and analytics",
+    "body": "We use Google Analytics for traffic statistics and Google AdSense for ads. These services set cookies on your device only after you choose “Accept”. If you decline, every feature still works and you will only see non-personalized ads.",
+    "privacyLink": "Read the privacy policy",
+    "accept": "Accept",
+    "decline": "Decline",
+    "settingsLink": "Cookie settings"
   }
 }

@@ -2721,5 +2721,13 @@
       "aboutLink": "關於製作者"
     },
     "disclaimer": "本站為非官方粉絲作品，與 The Pokémon Company、Nintendo、Creatures Inc.、GAME FREAK inc. 無關。所有寶可夢相關名稱與圖像為其各自擁有者之商標與著作權。"
+  },
+  "consent": {
+    "title": "Cookie 與分析",
+    "body": "本站使用 Google Analytics 統計流量，並透過 Google AdSense 顯示廣告。按「接受」後，這些服務才會在你的裝置上設定 Cookie；按「拒絕」也能正常使用所有功能，只會收到非個人化廣告。",
+    "privacyLink": "閱讀隱私權政策",
+    "accept": "接受",
+    "decline": "拒絕",
+    "settingsLink": "Cookie 設定"
   }
 }

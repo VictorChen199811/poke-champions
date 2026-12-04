@@ -2718,5 +2718,13 @@
       "aboutLink": "開発者について"
     },
     "disclaimer": "本サイトは非公式のファンメイド作品であり、The Pokémon Company、Nintendo、Creatures Inc.、GAME FREAK inc. とは関係ありません。ポケモン関連のすべての名称・画像は、それぞれの権利者の商標および著作物です。"
+  },
+  "consent": {
+    "title": "Cookie と分析",
+    "body": "当サイトは Google アナリティクスでアクセスを集計し、Google AdSense で広告を表示しています。「同意する」を選ぶまで、これらのサービスは端末に Cookie を設定しません。「拒否する」を選んでもすべての機能を使え、表示される広告はパーソナライズされないものだけになります。",
+    "privacyLink": "プライバシーポリシーを読む",
+    "accept": "同意する",
+    "decline": "拒否する",
+    "settingsLink": "Cookie 設定"
   }
 }

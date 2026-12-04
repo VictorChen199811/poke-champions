@@ -8,8 +8,11 @@ import { useTheme } from './composables/useTheme'
 import { useAuth } from './composables/useAuth'
 import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
+import ConsentBanner from './components/ConsentBanner.vue'
+import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
+const { openSettings: openConsentSettings } = useConsent()
 const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
@@ -355,10 +358,12 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
           <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
+          <button type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
         </div>
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
+    <ConsentBanner v-if="!isAdminRoute" />
   </div>
 </template>
 
@@ -777,6 +782,17 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   color: var(--text-muted);
   transition: color 0.2s;
 }
+
+.footer-link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.footer-link-btn:hover { color: var(--text-primary); }
 
 .footer-links a:hover {
   color: var(--text-primary);
