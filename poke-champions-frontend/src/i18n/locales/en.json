@@ -662,7 +662,11 @@
     "showingCount": "Showing {shown} of {total}",
     "clearFilters": "Clear all filters",
     "expand": "Show",
-    "collapse": "Hide"
+    "collapse": "Hide",
+    "emptyWithQuery": "No Pokémon match “{query}”",
+    "emptyTip": "Search by English, Chinese or Japanese name, or Pokédex number. Separate keywords with spaces.",
+    "activeFilters": "Active filters:",
+    "removeFilter": "Remove filter {name}"
   },
   "pokemonDetail": {
     "backToList": "Back to Pokédex",

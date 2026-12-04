@@ -663,7 +663,11 @@
     "showingCount": "{total} 件中 {shown} 件を表示",
     "clearFilters": "条件をすべてクリア",
     "expand": "表示",
-    "collapse": "閉じる"
+    "collapse": "閉じる",
+    "emptyWithQuery": "「{query}」に一致するポケモンが見つかりません",
+    "emptyTip": "日本語・英語・中国語の名前や図鑑番号で検索できます。複数のキーワードはスペースで区切ってください。",
+    "activeFilters": "現在の条件：",
+    "removeFilter": "条件 {name} を外す"
   },
   "pokemonDetail": {
     "backToList": "図鑑に戻る",

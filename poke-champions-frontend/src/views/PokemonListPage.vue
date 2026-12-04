@@ -123,20 +123,34 @@ onMounted(async () => {
   }
 })
 
+// 關鍵字依空白切開，每個詞都要命中（AND）：「噴火龍 x」「mega 噴火龍」都找得到
+const searchTokens = computed(() =>
+  normalizeSearchKeyword(search.value).split(/\s+/).filter(Boolean),
+)
+
+function matchesToken(p, token) {
+  // 「#6」「0006」視為精確編號；純數字「25」則部分比對，方便邊打邊找
+  const exactDex = token.match(/^(?:#0*|0+)(\d+)$/)
+  if (exactDex) return Number(exactDex[1]) === Number(p.nationalDexNumber)
+  if (/^\d+$/.test(token) && String(p.nationalDexNumber ?? '').includes(token)) return true
+  return (
+    includesNormalized(p.displayName, token) ||
+    includesNormalized(p.chineseName, token) ||
+    includesNormalized(p.japaneseName, token) ||
+    includesNormalized(p.apiName, token)
+  )
+}
+
+const selectedTypeLabel = computed(() => {
+  const tp = types.value.find((x) => x.name === selectedType.value)
+  return tp ? localizedTypeName(tp) : selectedType.value
+})
+
 const filtered = computed(() => {
   let list = pokemonList.value
 
-  if (search.value) {
-    const raw = search.value.trim()
-    const q = normalizeSearchKeyword(raw)
-    list = list.filter(
-      (p) =>
-        includesNormalized(p.displayName, q) ||
-        includesNormalized(p.chineseName, q) ||
-        includesNormalized(p.japaneseName, q) ||
-        includesNormalized(p.apiName, q) ||
-        String(p.nationalDexNumber).includes(raw),
-    )
+  if (searchTokens.value.length) {
+    list = list.filter((p) => searchTokens.value.every((token) => matchesToken(p, token)))
   }
 
   if (selectedType.value) {
@@ -279,8 +293,46 @@ function getTypeClass(typeName) {
     </div>
 
     <div v-if="!loading && !error && filtered.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon">search_off</span>
-      <p>{{ t('pokemonList.empty') }}</p>
+      <span class="material-symbols-rounded empty-icon" aria-hidden="true">search_off</span>
+      <p class="empty-title">
+        {{ search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty') }}
+      </p>
+      <p class="empty-tip">{{ t('pokemonList.emptyTip') }}</p>
+
+      <div v-if="hasActiveFilters" class="empty-filters">
+        <span class="empty-filters-label">{{ t('pokemonList.activeFilters') }}</span>
+        <button
+          v-if="search.trim()"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: `「${search.trim()}」` })"
+          @click="search = ''"
+        >
+          「{{ search.trim() }}」
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+        <button
+          v-if="selectedType"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: selectedTypeLabel })"
+          @click="selectedType = ''"
+        >
+          {{ selectedTypeLabel }}
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+        <button
+          v-if="showMegaOnly"
+          type="button"
+          class="filter-chip"
+          :aria-label="t('pokemonList.removeFilter', { name: 'Mega' })"
+          @click="showMegaOnly = false"
+        >
+          Mega
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
+      </div>
+
       <button v-if="hasActiveFilters" type="button" class="reset-filters reset-filters-lg" @click="resetFilters">
         {{ t('pokemonList.clearFilters') }}
       </button>
@@ -541,6 +593,20 @@ function getTypeClass(typeName) {
 }
 
 .search-clear {
+  /* 點擊範圍 44×44（WCAG 2.5.5），視覺上仍是 28px 的小圓角方塊 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.search-clear .material-symbols-rounded {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -548,17 +614,20 @@ function getTypeClass(typeName) {
   height: 28px;
   border-radius: 8px;
   background: rgba(255, 255, 255, 0.06);
-  color: var(--text-muted);
-  transition: all 0.15s;
+  font-size: 16px;
+  transition: background 0.15s, color 0.15s;
 }
 
-.search-clear:hover {
-  background: rgba(255, 255, 255, 0.1);
+.search-clear:hover .material-symbols-rounded,
+.search-clear:focus-visible .material-symbols-rounded {
+  background: rgba(255, 255, 255, 0.12);
   color: var(--text-primary);
 }
 
-.search-clear .material-symbols-rounded {
-  font-size: 16px;
+.search-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 12px;
 }
 
 .filter-group {
@@ -633,7 +702,13 @@ function getTypeClass(typeName) {
   overflow: hidden;
 }
 
-.pokemon-card:hover {
+.pokemon-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.pokemon-card:hover,
+.pokemon-card:focus-visible {
   background: var(--bg-card-hover);
   transform: translateY(-4px);
   box-shadow: var(--shadow);
@@ -694,7 +769,8 @@ function getTypeClass(typeName) {
   transition: transform 0.3s ease;
 }
 
-.pokemon-card:hover .card-img-wrap img {
+.pokemon-card:hover .card-img-wrap img,
+.pokemon-card:focus-visible .card-img-wrap img {
   transform: scale(1.08);
 }
 
@@ -726,18 +802,83 @@ function getTypeClass(typeName) {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 80px 20px;
+  gap: 16px;
+  padding: 64px 24px;
   color: var(--text-muted);
+  text-align: center;
 }
 
 .empty-icon {
   font-size: 48px;
-  opacity: 0.5;
+  opacity: 0.6;
 }
 
 .empty-state p {
-  font-size: 1rem;
+  margin: 0;
+}
+
+.empty-title {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.empty-tip {
+  max-width: 420px;
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.empty-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+}
+
+.empty-filters-label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 4px 8px 4px 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.filter-chip .material-symbols-rounded {
+  font-size: 16px;
+  color: var(--text-muted);
+}
+
+.filter-chip:hover,
+.filter-chip:focus-visible {
+  border-color: var(--accent);
+}
+
+.filter-chip:hover .material-symbols-rounded,
+.filter-chip:focus-visible .material-symbols-rounded {
+  color: var(--accent);
+}
+
+/* 觸控裝置把小按鈕撐到 44px */
+@media (pointer: coarse) {
+  .reset-filters,
+  .filter-chip {
+    min-height: 44px;
+  }
 }
 
 @media (max-width: 768px) {

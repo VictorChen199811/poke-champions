@@ -662,7 +662,11 @@
     "showingCount": "顯示 {shown} / {total} 筆",
     "clearFilters": "清除所有條件",
     "expand": "展開",
-    "collapse": "收合"
+    "collapse": "收合",
+    "emptyWithQuery": "找不到「{query}」相關的寶可夢",
+    "emptyTip": "可輸入中文、英文、日文名稱或圖鑑編號，多個關鍵字請用空白分隔。",
+    "activeFilters": "目前條件：",
+    "removeFilter": "移除條件 {name}"
   },
   "pokemonDetail": {
     "backToList": "返回圖鑑",
