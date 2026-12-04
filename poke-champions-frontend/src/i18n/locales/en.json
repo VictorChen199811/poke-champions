@@ -915,7 +915,25 @@
       "done": "Done",
       "failed": "Import failed. Please try again later.",
       "movesCount": "{count} moves"
-    }
+    },
+    "missing": {
+      "moves": "Moves {count}/4",
+      "ability": "Ability",
+      "item": "Item",
+      "points": "{count} points left"
+    },
+    "incompleteBadge": "{count} to finish",
+    "memberIncomplete": "Still missing: {items}",
+    "memberComplete": "All set",
+    "summaryBar": {
+      "label": "Team summary",
+      "incomplete": "{count} members unfinished",
+      "allComplete": "All members finished",
+      "details": "Full analysis"
+    },
+    "sortByUsage": "Most used",
+    "moveUsage": "Used {pct}",
+    "optionsLabel": "{title} options"
   },
   "teamOverview": {
     "title": "Team Overview",

@@ -916,7 +916,25 @@
       "done": "完了",
       "failed": "読み込みに失敗しました。しばらくしてからもう一度お試しください。",
       "movesCount": "技 {count}"
-    }
+    },
+    "missing": {
+      "moves": "技 {count}/4",
+      "ability": "特性",
+      "item": "持ち物",
+      "points": "残り {count} ポイント"
+    },
+    "incompleteBadge": "未設定 {count} 件",
+    "memberIncomplete": "未設定：{items}",
+    "memberComplete": "設定完了",
+    "summaryBar": {
+      "label": "チーム概要",
+      "incomplete": "未設定のメンバー {count} 匹",
+      "allComplete": "全員設定完了",
+      "details": "詳しい分析"
+    },
+    "sortByUsage": "採用率順",
+    "moveUsage": "採用 {pct}",
+    "optionsLabel": "{title}の候補"
   },
   "teamOverview": {
     "title": "チーム概要",

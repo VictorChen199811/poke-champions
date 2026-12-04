@@ -915,7 +915,25 @@
       "done": "完成",
       "failed": "匯入失敗，請稍後再試。",
       "movesCount": "招式 {count}"
-    }
+    },
+    "missing": {
+      "moves": "招式 {count}/4",
+      "ability": "特性",
+      "item": "道具",
+      "points": "剩餘 {count} 點"
+    },
+    "incompleteBadge": "{count} 項未完成",
+    "memberIncomplete": "尚未完成：{items}",
+    "memberComplete": "設定完成",
+    "summaryBar": {
+      "label": "隊伍摘要",
+      "incomplete": "{count} 位隊員未完成",
+      "allComplete": "全員設定完成",
+      "details": "詳細分析"
+    },
+    "sortByUsage": "賽場常用",
+    "moveUsage": "常用 {pct}",
+    "optionsLabel": "{title}選項"
   },
   "teamOverview": {
     "title": "隊伍總覽",
