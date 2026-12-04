@@ -2197,6 +2197,11 @@
       "total": "共 {count} 場賽事",
       "empty": "目前沒有賽事資料。",
       "loadError": "載入賽事列表失敗。",
+      "emptyForFormat": "{format} 賽制目前還沒有賽事資料。",
+      "emptyHint": "可以從上方「賽制」切換到其他賽制查看。",
+      "fallbackNote": "{from} 賽制目前還沒有賽事，已改為顯示 {to}。",
+      "prevPage": "上一頁",
+      "nextPage": "下一頁",
       "viewOnLimitless": "前往 Limitless"
     },
     "detail": {
@@ -2213,7 +2218,10 @@
       "tera": "太晶",
       "viewOnLimitless": "前往 Limitless",
       "emptyStandings": "此賽事暫無排名資料。",
-      "loadError": "載入賽事詳情失敗。"
+      "loadError": "載入賽事詳情失敗。",
+      "notFound": "找不到這場賽事，可能已被移除或網址有誤。",
+      "retry": "重試",
+      "formatValue": "賽制：{format}"
     }
   },
   "admin": {

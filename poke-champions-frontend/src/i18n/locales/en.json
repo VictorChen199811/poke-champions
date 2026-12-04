@@ -2197,6 +2197,11 @@
       "total": "{count} tournaments",
       "empty": "No tournaments found.",
       "loadError": "Failed to load tournaments.",
+      "emptyForFormat": "No tournaments for {format} yet.",
+      "emptyHint": "Use “Format” above to switch to another format.",
+      "fallbackNote": "No {from} tournaments yet, so {to} is shown instead.",
+      "prevPage": "Previous page",
+      "nextPage": "Next page",
       "viewOnLimitless": "View on Limitless"
     },
     "detail": {
@@ -2213,7 +2218,10 @@
       "tera": "Tera",
       "viewOnLimitless": "View on Limitless",
       "emptyStandings": "No standings data for this tournament.",
-      "loadError": "Failed to load tournament details."
+      "loadError": "Failed to load tournament details.",
+      "notFound": "This tournament could not be found. It may have been removed, or the link is wrong.",
+      "retry": "Retry",
+      "formatValue": "Format: {format}"
     }
   },
   "admin": {

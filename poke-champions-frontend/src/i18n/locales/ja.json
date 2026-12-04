@@ -2194,6 +2194,11 @@
       "total": "{count} 件の大会",
       "empty": "大会データがありません。",
       "loadError": "大会一覧の読み込みに失敗しました。",
+      "emptyForFormat": "{format} のトーナメントはまだありません。",
+      "emptyHint": "上の「レギュレーション」から別のレギュレーションに切り替えられます。",
+      "fallbackNote": "{from} のトーナメントがまだないため、{to} を表示しています。",
+      "prevPage": "前のページ",
+      "nextPage": "次のページ",
       "viewOnLimitless": "Limitless で見る"
     },
     "detail": {
@@ -2210,7 +2215,10 @@
       "tera": "テラス",
       "viewOnLimitless": "Limitless で見る",
       "emptyStandings": "この大会の順位データはありません。",
-      "loadError": "大会詳細の読み込みに失敗しました。"
+      "loadError": "大会詳細の読み込みに失敗しました。",
+      "notFound": "このトーナメントは見つかりませんでした。削除されたか、URL が間違っている可能性があります。",
+      "retry": "再試行",
+      "formatValue": "レギュレーション：{format}"
     }
   },
   "admin": {
