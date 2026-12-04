@@ -1,4 +1,4 @@
-import { reactive, watch } from 'vue'
+import { reactive, ref, toRaw, watch } from 'vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { localizedName } from '../utils/localizedName'
 
@@ -167,13 +167,38 @@ function serializeForStorage(members) {
 const saved = loadFromStorage()
 const teamMembers = reactive(saved || Array.from({ length: 6 }, emptyMember))
 
+// 存檔狀態：'saved' | 'saving' | 'error'，讓畫面能顯示「已自動儲存」
+const saveStatus = ref('saved')
+
 let saveTimer = null
 watch(teamMembers, () => {
   clearTimeout(saveTimer)
+  saveStatus.value = 'saving'
   saveTimer = setTimeout(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeForStorage(teamMembers)))
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeForStorage(teamMembers)))
+      saveStatus.value = 'saved'
+    } catch (e) {
+      // 無痕模式或儲存空間已滿
+      saveStatus.value = 'error'
+      console.error('隊伍儲存失敗', e)
+    }
   }, 300)
 }, { deep: true })
+
+function deepClone(value) {
+  try {
+    return structuredClone(toRaw(value))
+  } catch {
+    // 若巢狀資料裡混入 Proxy，structuredClone 會失敗；資料皆來自 JSON，可安全退回 JSON 複製
+    return JSON.parse(JSON.stringify(value))
+  }
+}
+
+/** 深拷貝單一成員（含未序列化的招式／特性清單），供「復原」使用 */
+function snapshotMember(member) {
+  return deepClone(member)
+}
 
 export function useTeamStore() {
   function clearSlot(idx) {
@@ -195,9 +220,16 @@ export function useTeamStore() {
     }
   }
 
+  function restoreSlot(idx, snapshot) {
+    Object.assign(teamMembers[idx], emptyMember(), deepClone(snapshot))
+  }
+
   return {
     teamMembers,
     clearSlot,
+    restoreSlot,
+    snapshotMember,
+    saveStatus,
     pokemonDisplayName,
     emptyMember,
     refreshMemberData,

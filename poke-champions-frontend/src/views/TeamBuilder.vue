@@ -23,11 +23,27 @@ import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCat
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import {
+  parseShowdownPaste,
+  evsToStatPoints,
+  findByName,
+  findSpecies,
+  MAX_TEAM_SIZE,
+} from '../utils/showdownTeamImport'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
-const { teamMembers, clearSlot, pokemonDisplayName, refreshMemberData } = useTeamStore()
+const {
+  teamMembers,
+  clearSlot,
+  restoreSlot,
+  snapshotMember,
+  saveStatus,
+  emptyMember,
+  pokemonDisplayName,
+  refreshMemberData,
+} = useTeamStore()
 
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const META_BATTLE_MODE = DEFAULT_BATTLE_MODE
@@ -513,7 +529,232 @@ const filteredPokemon = computed(() => {
   )
 })
 
+// ═══════════════════════════════════════════════════
+//  同一隊不可重複（官方規則以全國圖鑑編號判定，地區形態也算同一種）
+// ═══════════════════════════════════════════════════
+function speciesKey(p) {
+  const dex = Number(p?.nationalDexNumber)
+  return Number.isFinite(dex) && dex > 0 ? `dex:${dex}` : `api:${String(p?.apiName || '').toLowerCase()}`
+}
+
+/** 除了正在編輯的那一格以外，各種族在哪一格 */
+const otherSlotBySpecies = computed(() => {
+  const map = new Map()
+  teamMembers.forEach((m, i) => {
+    if (!m.pokemon || i === activeSlot.value) return
+    const key = speciesKey(m.pokemon)
+    if (!map.has(key)) map.set(key, i)
+  })
+  return map
+})
+
+function inTeamSlot(p) {
+  const idx = otherSlotBySpecies.value.get(speciesKey(p))
+  return idx === undefined ? -1 : idx
+}
+
+/** 既有隊伍（例如舊版存下來的）若已有重複，列出重複的格數 */
+const duplicateSlotGroups = computed(() => {
+  const groups = new Map()
+  teamMembers.forEach((m, i) => {
+    if (!m.pokemon) return
+    const key = speciesKey(m.pokemon)
+    groups.set(key, [...(groups.get(key) || []), i + 1])
+  })
+  return [...groups.values()].filter((slots) => slots.length > 1)
+})
+
+// ═══════════════════════════════════════════════════
+//  可復原的操作（移除隊員、匯入隊伍）
+// ═══════════════════════════════════════════════════
+const UNDO_MS = 6000
+const undoToast = ref(null) // { message, restore }
+let undoTimer = null
+
+function showUndo(message, restore) {
+  clearTimeout(undoTimer)
+  undoToast.value = { message, restore }
+  undoTimer = setTimeout(dismissUndo, UNDO_MS)
+}
+
+function dismissUndo() {
+  clearTimeout(undoTimer)
+  undoToast.value = null
+}
+
+// 滑鼠移上或鍵盤聚焦時暫停倒數，避免使用者還在讀就消失
+function pauseUndo() {
+  clearTimeout(undoTimer)
+}
+
+function resumeUndo() {
+  if (!undoToast.value) return
+  clearTimeout(undoTimer)
+  undoTimer = setTimeout(dismissUndo, UNDO_MS)
+}
+
+function runUndo() {
+  const toast = undoToast.value
+  if (!toast) return
+  toast.restore()
+  dismissUndo()
+}
+
+onBeforeUnmount(() => clearTimeout(undoTimer))
+
+function removeMember(idx) {
+  const member = teamMembers[idx]
+  if (!member?.pokemon) return
+  const name = pokemonDisplayName(effectivePokemonBySlot.value[idx] || member.pokemon)
+  const snapshot = snapshotMember(member)
+  clearSlot(idx)
+  showUndo(t('teamBuilder.removedMember', { name }), () => {
+    // 若原本那格已被填上別隻，就放回第一個空位
+    const target = teamMembers[idx].pokemon ? teamMembers.findIndex((m) => !m.pokemon) : idx
+    if (target < 0) return
+    restoreSlot(target, snapshot)
+    activeSlot.value = target
+  })
+}
+
+// ═══════════════════════════════════════════════════
+//  匯入 Showdown
+// ═══════════════════════════════════════════════════
+const importOpen = ref(false)
+const importText = ref('')
+const importing = ref(false)
+const importWarnings = ref([]) // 匯入完成後需要使用者確認的事項
+const importError = ref('')
+const IMPORT_PLACEHOLDER = 'Pikachu @ Light Ball\nAbility: Static\nEVs: 2 HP / 32 SpA / 32 Spe\nModest Nature\n- Thunderbolt\n- Volt Switch'
+
+const filledCount = computed(() => teamMembers.filter((m) => m.pokemon).length)
+
+/** 即時預覽：只做不需要打 API 的比對（種族、道具、性格） */
+const importPreview = computed(() => {
+  const entries = parseShowdownPaste(importText.value)
+  const rows = []
+  const seen = new Set()
+  entries.forEach((entry, i) => {
+    const pokemon = findSpecies(allPokemon.value, entry.species)
+    const notes = []
+    let ok = Boolean(pokemon)
+    if (!pokemon) {
+      notes.push(t('teamBuilder.import.unknownSpecies', { name: entry.species }))
+    } else if (seen.has(speciesKey(pokemon))) {
+      ok = false
+      notes.push(t('teamBuilder.import.duplicateSpecies', { name: localizedName(pokemon) }))
+    }
+    if (ok && i >= MAX_TEAM_SIZE) ok = false
+    const item = entry.item ? findByName(allItems.value, entry.item) : null
+    if (ok && entry.item && !item) notes.push(t('teamBuilder.import.unknownItem', { name: entry.item }))
+    const natureOk = !entry.nature || Boolean(NATURE_DEFS[entry.nature])
+    if (ok && !natureOk) notes.push(t('teamBuilder.import.unknownNature', { name: entry.nature }))
+    if (pokemon && ok) seen.add(speciesKey(pokemon))
+    rows.push({ entry, pokemon, item, natureOk, ok, notes })
+  })
+  const importable = rows.filter((r) => r.ok).slice(0, MAX_TEAM_SIZE)
+  return { rows, importable, tooMany: rows.filter((r) => r.pokemon).length > MAX_TEAM_SIZE }
+})
+
+function openImport() {
+  importText.value = ''
+  importWarnings.value = []
+  importError.value = ''
+  importOpen.value = true
+}
+
+function closeImport() {
+  if (importing.value) return
+  importOpen.value = false
+}
+
+async function buildImportedMember(row) {
+  const { entry, pokemon, item, natureOk } = row
+  const name = localizedName(pokemon)
+  const warnings = []
+  const [typesRes, movesRes, abilitiesRes] = await Promise.allSettled([
+    pokemonRosterApi.getPokemonTypes(pokemon.apiName),
+    pokemonRosterApi.getPokemonMoves(pokemon.apiName),
+    pokemonRosterApi.getPokemonAbilities(pokemon.apiName),
+  ])
+  const learnable = movesRes.status === 'fulfilled' && Array.isArray(movesRes.value.data) ? movesRes.value.data : []
+  const abilities =
+    abilitiesRes.status === 'fulfilled' && Array.isArray(abilitiesRes.value.data) ? abilitiesRes.value.data : []
+
+  const moves = []
+  for (const moveName of entry.moves.slice(0, 4)) {
+    const move = findByName(learnable, moveName)
+    if (move && !moves.some((m) => m.name === move.name)) moves.push(move)
+    else if (!move) warnings.push(t('teamBuilder.import.unknownMove', { name, move: moveName }))
+  }
+
+  let ability = entry.ability ? findByName(abilities, entry.ability) : null
+  if (!ability && abilities.length === 1) ability = abilities[0]
+  if (!ability && entry.ability) warnings.push(t('teamBuilder.import.unknownAbility', { name, ability: entry.ability }))
+
+  const { points, converted } = evsToStatPoints(entry.evs)
+  if (converted) warnings.push(t('teamBuilder.import.evConverted', { name }))
+
+  return {
+    member: {
+      ...emptyMember(),
+      pokemon,
+      types: typesRes.status === 'fulfilled' ? resolveTypesFromPayload(typesRes.value.data) : [],
+      ability,
+      baseAbility: ability,
+      _availableAbilities: abilities,
+      _learnableMoves: learnable,
+      statPoints: points,
+      nature: natureOk && entry.nature ? entry.nature : 'serious',
+      moves: [...moves, null, null, null, null].slice(0, 4),
+      heldItem: item || null,
+    },
+    warnings,
+  }
+}
+
+async function confirmImport() {
+  const rows = importPreview.value.importable
+  if (!rows.length || importing.value) return
+  importing.value = true
+  importError.value = ''
+  try {
+    // 先全部準備好再一次寫入，避免匯入到一半失敗留下半套隊伍
+    const built = await Promise.all(rows.map(buildImportedMember))
+    const before = teamMembers.map((m) => snapshotMember(m))
+    teamMembers.forEach((_, i) => {
+      Object.assign(teamMembers[i], emptyMember(), built[i]?.member || {})
+    })
+    // 有帶超級石時，特性要依超級進化後的形態重新同步
+    teamMembers.forEach((m) => {
+      if (m.pokemon && m.heldItem) void syncMemberAbilities(m)
+    })
+    activeSlot.value = 0
+    showUndo(t('teamBuilder.import.imported', { count: built.length }), () => {
+      before.forEach((snap, i) => restoreSlot(i, snap))
+    })
+    const warnings = built.flatMap((b) => b.warnings)
+    importWarnings.value = warnings
+    if (!warnings.length) importOpen.value = false
+  } catch (e) {
+    console.error('匯入 Showdown 失敗', e)
+    importError.value = t('teamBuilder.import.failed')
+  } finally {
+    importing.value = false
+  }
+}
+
+function onPickerKeydown(e) {
+  if (e.key !== 'Escape') return
+  if (importOpen.value) closeImport()
+  else if (pokemonPickerOpen.value) pokemonPickerOpen.value = false
+}
+onMounted(() => window.addEventListener('keydown', onPickerKeydown))
+onBeforeUnmount(() => window.removeEventListener('keydown', onPickerKeydown))
+
 async function selectPokemon(p) {
+  // 已在其他格的同種寶可夢不能再選（清單上也已標示為不可選）
+  if (inTeamSlot(p) >= 0) return
   const member = teamMembers[activeSlot.value]
   member.pokemon = p
   member.statPoints = { hp:0, attack:0, defense:0, specialAttack:0, specialDefense:0, speed:0 }
@@ -1174,10 +1415,33 @@ const editTab = ref('stats')
         <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">groups</span>
         {{ t('teamBuilder.title') }}
       </h1>
-      <router-link :to="localePath('/team-overview')" class="btn-overview" v-if="teamMembers.some(m => m.pokemon)">
-        <span class="material-symbols-rounded">summarize</span>
-        {{ t('teamBuilder.viewOverview') }}
-      </router-link>
+      <div class="page-header-actions">
+        <p
+          v-if="filledCount"
+          class="save-status"
+          :class="`save-status-${saveStatus}`"
+          role="status"
+        >
+          <span class="material-symbols-rounded" aria-hidden="true">
+            {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
+          </span>
+          {{
+            saveStatus === 'error'
+              ? t('teamBuilder.saveError')
+              : saveStatus === 'saving'
+                ? t('teamBuilder.saveSaving')
+                : t('teamBuilder.saveSaved')
+          }}
+        </p>
+        <button type="button" class="btn-import" @click="openImport">
+          <span class="material-symbols-rounded" aria-hidden="true">upload</span>
+          {{ t('teamBuilder.import.button') }}
+        </button>
+        <router-link :to="localePath('/team-overview')" class="btn-overview" v-if="filledCount">
+          <span class="material-symbols-rounded" aria-hidden="true">summarize</span>
+          {{ t('teamBuilder.viewOverview') }}
+        </router-link>
+      </div>
     </div>
 
     <!-- ═══ 頂部 6 Slot 卡片 ═══ -->
@@ -1205,8 +1469,14 @@ const editTab = ref('stats')
             >{{ t('pokemon.types.' + tp) }}</span>
           </div>
           <span v-if="member.ability" class="slot-ability">{{ localizedName(member.ability) }}</span>
-          <button class="slot-clear" @click.stop="clearSlot(idx)" :title="t('common.remove')">
-            <span class="material-symbols-rounded">close</span>
+          <button
+            type="button"
+            class="slot-clear"
+            :title="t('teamBuilder.removeMember', { name: pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon) })"
+            :aria-label="t('teamBuilder.removeMember', { name: pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon) })"
+            @click.stop="removeMember(idx)"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </template>
         <template v-else>
@@ -1215,6 +1485,11 @@ const editTab = ref('stats')
         </template>
       </div>
     </section>
+
+    <p v-for="slots in duplicateSlotGroups" :key="slots.join('-')" class="duplicate-warning" role="status">
+      <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+      {{ t('teamBuilder.duplicateWarning', { slots: slots.join('、') }) }}
+    </p>
 
     <!-- ═══ 主內容區：左側編輯 + 右側分析 ═══ -->
     <div class="builder-body">
@@ -1736,22 +2011,149 @@ const editTab = ref('stats')
             :placeholder="t('teamBuilder.searchPokemon')"
             autofocus
           />
+          <p v-if="otherSlotBySpecies.size" class="picker-rule-hint">
+            <span class="material-symbols-rounded" aria-hidden="true">info</span>
+            {{ t('teamBuilder.speciesClauseHint') }}
+          </p>
           <div class="picker-list pokemon-picker-list">
             <div
               v-for="p in filteredPokemon"
               :key="p.apiName"
               class="picker-item pokemon-picker-item"
+              :class="{ 'in-team': inTeamSlot(p) >= 0 }"
+              :aria-disabled="inTeamSlot(p) >= 0 || undefined"
+              :title="inTeamSlot(p) >= 0 ? t('teamBuilder.speciesClauseHint') : undefined"
               @click="selectPokemon(p)"
             >
-              <img :src="getPokemonImageUrl(p)" class="picker-pokemon-img" />
+              <img :src="getPokemonImageUrl(p)" class="picker-pokemon-img" alt="" />
               <div class="picker-pokemon-info">
                 <span class="picker-pokemon-name">{{ localizedName(p) }}</span>
                 <span class="picker-pokemon-sub">{{ p.displayName }}</span>
               </div>
+              <span v-if="inTeamSlot(p) >= 0" class="picker-in-team">
+                {{ t('teamBuilder.inTeamSlot', { n: inTeamSlot(p) + 1 }) }}
+              </span>
             </div>
             <div v-if="filteredPokemon.length === 0" class="picker-empty">{{ t('common.noResults') }}</div>
           </div>
         </div>
+      </div>
+    </Teleport>
+
+    <!-- ═══ 匯入 Showdown 彈窗 ═══ -->
+    <Teleport to="body">
+      <div v-if="importOpen" class="modal-backdrop" @click.self="closeImport">
+        <div
+          class="modal-content import-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="import-title"
+        >
+          <div class="picker-header">
+            <h3 id="import-title">{{ t('teamBuilder.import.title') }}</h3>
+            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closeImport">
+              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            </button>
+          </div>
+
+          <div class="import-body">
+            <template v-if="importWarnings.length">
+              <p class="import-result-title">
+                <span class="material-symbols-rounded" aria-hidden="true">task_alt</span>
+                {{ t('teamBuilder.import.resultTitle') }}
+              </p>
+              <ul class="import-notes">
+                <li v-for="(w, i) in importWarnings" :key="i">{{ w }}</li>
+              </ul>
+            </template>
+
+            <template v-else>
+              <p class="import-desc">{{ t('teamBuilder.import.desc') }}</p>
+              <textarea
+                v-model="importText"
+                class="import-textarea"
+                rows="9"
+                spellcheck="false"
+                :aria-label="t('teamBuilder.import.label')"
+                :placeholder="IMPORT_PLACEHOLDER"
+                autofocus
+              ></textarea>
+
+              <div class="import-preview" aria-live="polite">
+                <p v-if="!importPreview.rows.length" class="import-empty">{{ t('teamBuilder.import.empty') }}</p>
+                <template v-else>
+                  <p class="import-preview-title">
+                    {{ t('teamBuilder.import.previewTitle') }} ·
+                    {{ t('teamBuilder.import.recognized', { count: importPreview.importable.length }) }}
+                  </p>
+                  <ul class="import-rows">
+                    <li
+                      v-for="(row, i) in importPreview.rows"
+                      :key="i"
+                      class="import-row"
+                      :class="{ skipped: !row.ok }"
+                    >
+                      <span class="material-symbols-rounded import-row-icon" aria-hidden="true">
+                        {{ row.ok ? (row.notes.length ? 'error' : 'check_circle') : 'block' }}
+                      </span>
+                      <div class="import-row-main">
+                        <strong>{{ row.pokemon ? localizedName(row.pokemon) : row.entry.species }}</strong>
+                        <span v-if="row.ok" class="import-row-meta">
+                          {{ row.item ? localizedName(row.item) + ' · ' : '' }}{{ t('teamBuilder.import.movesCount', { count: row.entry.moves.length }) }}
+                        </span>
+                        <span v-for="(n, j) in row.notes" :key="j" class="import-row-note">{{ n }}</span>
+                      </div>
+                    </li>
+                  </ul>
+                  <p v-if="importPreview.tooMany" class="import-row-note">{{ t('teamBuilder.import.tooMany') }}</p>
+                </template>
+              </div>
+
+              <p v-if="filledCount && importPreview.importable.length" class="import-replace-note">
+                <span class="material-symbols-rounded" aria-hidden="true">info</span>
+                {{ t('teamBuilder.import.replaceNote', { count: filledCount }) }}
+              </p>
+              <p v-if="importError" class="import-error" role="alert">{{ importError }}</p>
+            </template>
+          </div>
+
+          <div class="import-actions">
+            <template v-if="importWarnings.length">
+              <button type="button" class="import-btn import-btn-primary" @click="importOpen = false">{{ t('teamBuilder.import.done') }}</button>
+            </template>
+            <template v-else>
+              <button type="button" class="import-btn" :disabled="importing" @click="closeImport">{{ t('common.cancel') }}</button>
+              <button
+                type="button"
+                class="import-btn import-btn-primary"
+                :disabled="!importPreview.importable.length || importing"
+                @click="confirmImport"
+              >
+                {{ importing ? t('teamBuilder.import.importing') : t('teamBuilder.import.confirm', { count: importPreview.importable.length }) }}
+              </button>
+            </template>
+          </div>
+        </div>
+      </div>
+    </Teleport>
+
+    <!-- ═══ 可復原提示 ═══ -->
+    <Teleport to="body">
+      <div
+        v-if="undoToast"
+        class="undo-toast"
+        role="status"
+        aria-live="polite"
+        @mouseenter="pauseUndo"
+        @mouseleave="resumeUndo"
+        @focusin="pauseUndo"
+        @focusout="resumeUndo"
+      >
+        <span class="undo-toast-msg">{{ undoToast.message }}</span>
+        <button type="button" class="undo-toast-action" @click="runUndo">{{ t('teamBuilder.undo') }}</button>
+        <button type="button" class="undo-toast-close" :aria-label="t('teamBuilder.dismiss')" @click="dismissUndo">
+          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        </button>
       </div>
     </Teleport>
 
@@ -1765,9 +2167,299 @@ const editTab = ref('stats')
 /* ═══ 頁首 ═══ */
 .page-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
   margin-bottom: 28px;
+}
+
+.page-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+}
+
+.save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.save-status .material-symbols-rounded { font-size: 16px; }
+.save-status-saved .material-symbols-rounded { color: var(--success, #4ade80); }
+.save-status-error { color: var(--danger); font-weight: 600; }
+
+.btn-import {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.btn-import:hover,
+.btn-import:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-import .material-symbols-rounded { font-size: 18px; }
+
+.duplicate-warning {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: -12px 0 24px;
+  padding: 12px 16px;
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  border-radius: var(--radius-sm);
+  background: rgba(245, 158, 11, 0.1);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+}
+
+.duplicate-warning .material-symbols-rounded { color: #f59e0b; font-size: 20px; }
+
+/* ═══ 選擇清單：已在隊伍中 ═══ */
+.picker-rule-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 8px 16px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.picker-rule-hint .material-symbols-rounded { font-size: 16px; }
+
+.pokemon-picker-item.in-team {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.picker-in-team {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+/* ═══ 匯入 Showdown ═══ */
+.import-modal { max-width: 560px; max-height: 88vh; }
+
+.import-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.import-desc,
+.import-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.import-textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.import-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.import-preview-title {
+  margin: 0 0 8px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.import-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.import-row {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.import-row-icon { font-size: 18px; color: var(--success, #4ade80); }
+.import-row.skipped .import-row-icon { color: var(--danger); }
+
+.import-row-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.88rem;
+}
+
+.import-row.skipped strong { text-decoration: line-through; color: var(--text-muted); }
+
+.import-row-meta,
+.import-row-note {
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.import-row:not(.skipped) .import-row-note { color: #f59e0b; }
+
+.import-replace-note,
+.import-result-title {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.import-replace-note .material-symbols-rounded,
+.import-result-title .material-symbols-rounded { font-size: 18px; }
+
+.import-result-title { color: var(--text-primary); font-weight: 600; }
+
+.import-notes {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+
+.import-error { margin: 0; color: var(--danger); font-size: 0.85rem; }
+
+.import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border);
+}
+
+.import-btn {
+  min-height: 40px;
+  padding: 8px 20px;
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.import-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ═══ 可復原提示 ═══ */
+.undo-toast {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 24px;
+  z-index: 1100;
+  width: fit-content;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 16px;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  background: var(--bg-secondary);
+  box-shadow: var(--shadow-lg);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  animation: slideUp 0.2s ease;
+}
+
+.undo-toast-msg {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.undo-toast-action {
+  min-height: 36px;
+  padding: 4px 12px;
+  border: none;
+  border-radius: 8px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.undo-toast-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.undo-toast-action:focus-visible,
+.undo-toast-close:focus-visible,
+.btn-import:focus-visible,
+.import-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .undo-toast-action,
+  .undo-toast-close { min-height: 44px; min-width: 44px; }
 }
 
 .page-header .page-title { margin-bottom: 0; }
@@ -1861,22 +2553,45 @@ const editTab = ref('stats')
   position: absolute;
   top: 4px;
   right: 4px;
-  width: 22px;
-  height: 22px;
+  width: 28px;
+  height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: none;
   border-radius: 50%;
   background: rgba(255,60,60,0.15);
   color: var(--danger);
-  font-size: 14px;
+  font-size: 16px;
+  cursor: pointer;
   opacity: 0;
-  transition: opacity 0.15s;
+  transition: opacity 0.15s, background 0.15s;
 }
 
-.slot-card:hover .slot-clear { opacity: 1; }
+/* 視覺 28px，點擊範圍擴大到 44px（WCAG 2.5.5） */
+.slot-clear::before {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
 
-.slot-clear .material-symbols-rounded { font-size: 14px; }
+.slot-card:hover .slot-clear,
+.slot-card:focus-within .slot-clear,
+.slot-clear:focus-visible { opacity: 1; }
+
+.slot-clear:hover { background: rgba(255,60,60,0.28); }
+
+.slot-clear:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 觸控裝置沒有 hover，移除鈕要一直看得到 */
+@media (hover: none) {
+  .slot-clear { opacity: 1; }
+}
+
+.slot-clear .material-symbols-rounded { font-size: 16px; }
 
 .slot-plus {
   font-size: 32px;
