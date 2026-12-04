@@ -949,7 +949,19 @@ onMounted(async () => {
 
     <!-- ═══════════ 結果（sticky 底部）═══════════ -->
     <div class="result-sticky">
-      <section v-if="damagePreview" class="result-card">
+      <section v-if="damagePreview && damagePreview.immune" class="result-card result-immune" aria-live="polite">
+        <div class="result-top">
+          <div class="result-left">
+            <h2>{{ t('damageCalc.resultTitle') }}</h2>
+            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+          </div>
+          <div class="result-center">
+            <span class="dmg-range">0</span>
+            <span class="dmg-label">{{ t('damageCalc.immuneResult', { type: t('pokemon.types.' + damagePreview.moveType) }) }}</span>
+          </div>
+        </div>
+      </section>
+      <section v-else-if="damagePreview" class="result-card">
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
