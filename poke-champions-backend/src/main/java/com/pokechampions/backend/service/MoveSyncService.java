@@ -104,7 +104,11 @@ public class MoveSyncService {
 
         Document doc = fetchDocument(url);
         List<RawMoveEntry> rawMoves = parseMovesTable(doc);
-        log.info("解析到 {} 筆招式資料", rawMoves.size());
+        log.info("Game8 招式頁: title='{}' tables={} bytes={} parsed={}",
+                doc.title(), doc.select("table").size(), doc.outerHtml().length(), rawMoves.size());
+        if (rawMoves.isEmpty()) {
+            throw new IllegalStateException("Game8 招式頁未解析到資料，停止同步");
+        }
 
         int created = 0, updated = 0, failed = 0;
 

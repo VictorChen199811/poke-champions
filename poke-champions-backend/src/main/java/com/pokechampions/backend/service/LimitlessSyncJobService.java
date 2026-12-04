@@ -33,7 +33,7 @@ public class LimitlessSyncJobService {
             LimitlessTournamentSyncService tournamentSyncService,
             VgcMetaAggregationService aggregationService,
             @Value("${limitless.sync-enabled:true}") boolean syncEnabled,
-            @Value("${limitless.active-vgc-format:M-A}") String activeVgcFormat,
+            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat,
             @Value("${limitless.sync-cron:0 0 6 * * *}") String syncCron,
             @Value("${limitless.sync-zone:Asia/Taipei}") String syncZone) {
         this.tournamentSyncService = tournamentSyncService;

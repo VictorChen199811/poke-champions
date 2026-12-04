@@ -20,13 +20,20 @@ const rosterJobError = ref('')
 const rosterJobStarting = ref(false)
 let rosterJobPoll = null
 
-const config = ref({
+const opggConfig = ref({
   jobName: '',
   syncEnabled: false,
   syncCron: '',
-  activeVgcFormat: '',
-  serverTimeZone: '',
+  nextTriggerAt: '',
 })
+const opggRunning = ref(false)
+const opggRunError = ref('')
+const opggLastResult = ref(null)
+
+const battleDataConfig = ref({ jobName: '', syncEnabled: false, syncCron: '', nextTriggerAt: '' })
+const battleDataRunning = ref(false)
+const battleDataRunError = ref('')
+const battleDataLastResult = ref(null)
 
 const syncReport = computed(() => lastResult.value?.sync ?? null)
 const snapshotInfo = computed(() => lastResult.value?.snapshot ?? null)
@@ -85,6 +92,20 @@ async function loadSchedule() {
       activeVgcFormat: data.activeVgcFormat ?? '',
       serverTimeZone: data.serverTimeZone ?? '',
     }
+    const opgg = data.opgg && typeof data.opgg === 'object' ? data.opgg : {}
+    opggConfig.value = {
+      jobName: opgg.jobName ?? 'opggRankedDaily',
+      syncEnabled: !!opgg.syncEnabled,
+      syncCron: opgg.syncCron ?? '',
+      nextTriggerAt: opgg.nextTriggerAt ?? '',
+    }
+    const bd = data.battleData && typeof data.battleData === 'object' ? data.battleData : {}
+    battleDataConfig.value = {
+      jobName: bd.jobName ?? 'battleDataRankedDaily',
+      syncEnabled: !!bd.syncEnabled,
+      syncCron: bd.syncCron ?? '',
+      nextTriggerAt: bd.nextTriggerAt ?? '',
+    }
   } catch (e) {
     console.error(e)
     error.value = t('admin.schedule.loadError')
@@ -116,6 +137,45 @@ function triggerLabel(triggerType) {
   if (triggerType === 'MANUAL') return t('admin.schedule.historyTriggerManual')
   if (triggerType === 'SCHEDULED') return t('admin.schedule.historyTriggerScheduled')
   return triggerType || '—'
+}
+
+async function runBattleDataNow() {
+  battleDataRunning.value = true
+  battleDataRunError.value = ''
+  try {
+    const { data } = await adminApi.runBattleDataSchedule()
+    battleDataLastResult.value = data
+  } catch (e) {
+    console.error(e)
+    const d = e.response?.data
+    const msg = typeof d === 'string' ? d : (d?.error ?? d?.message ?? e.message)
+    battleDataRunError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
+  } finally {
+    battleDataRunning.value = false
+    loadHistory()
+  }
+}
+
+async function runOpggNow() {
+  opggRunning.value = true
+  opggRunError.value = ''
+  try {
+    const { data } = await adminApi.runOpggSchedule()
+    opggLastResult.value = data
+  } catch (e) {
+    console.error(e)
+    const d = e.response?.data
+    let msg = e.message
+    if (typeof d === 'string') {
+      msg = d
+    } else if (d && typeof d === 'object') {
+      msg = d.error ?? d.message ?? JSON.stringify(d)
+    }
+    opggRunError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
+  } finally {
+    opggRunning.value = false
+    loadHistory()
+  }
 }
 
 async function runNow() {
@@ -195,6 +255,78 @@ onMounted(() => {
 })
 
 onUnmounted(stopRosterJobPolling)
+
+// ─── 官方資料同步（官方名單 + PokeAPI + Showdown）───
+const OFFICIAL_KINDS = [
+  { kind: 'MOVES', labelKey: 'admin.schedule.officialMoves' },
+  { kind: 'ITEMS', labelKey: 'admin.schedule.officialItems' },
+  { kind: 'LEARNSETS', labelKey: 'admin.schedule.officialLearnsets' },
+]
+const officialJob = ref(null)
+const officialError = ref('')
+const officialStarting = ref(false)
+const officialPrune = ref(false)
+let officialPoll = null
+
+const officialBusy = computed(() =>
+  officialStarting.value || ['QUEUED', 'RUNNING'].includes(officialJob.value?.status))
+
+/** 結果摘要：數值直接顯示，清單顯示筆數（完整內容見原始 JSON） */
+const officialSummary = computed(() => {
+  const result = officialJob.value?.result
+  if (!result || typeof result !== 'object') return []
+  return Object.entries(result)
+    .filter(([key]) => !['dryRun', 'prune'].includes(key))
+    .map(([key, value]) => [key, Array.isArray(value) ? value.length : value])
+})
+
+const officialRawJson = computed(() =>
+  officialJob.value ? JSON.stringify(officialJob.value.result ?? officialJob.value, null, 2) : '')
+
+function officialKindLabel(kind) {
+  const entry = OFFICIAL_KINDS.find(k => k.kind === kind)
+  return entry ? t(entry.labelKey) : kind
+}
+
+function stopOfficialPolling() {
+  if (officialPoll) {
+    window.clearInterval(officialPoll)
+    officialPoll = null
+  }
+}
+
+async function refreshOfficialJob() {
+  if (!officialJob.value?.id) return
+  try {
+    const { data } = await rosterAdminApi.getOfficialSyncJob(officialJob.value.id)
+    officialJob.value = data
+    if (['SUCCEEDED', 'FAILED'].includes(data.status)) stopOfficialPolling()
+  } catch (e) {
+    officialError.value = e.response?.data?.error || e.message
+    stopOfficialPolling()
+  }
+}
+
+async function startOfficialSync(kind, dryRun) {
+  if (!dryRun && !window.confirm(t('admin.schedule.officialApplyConfirm', { kind: officialKindLabel(kind) }))) {
+    return
+  }
+  officialStarting.value = true
+  officialError.value = ''
+  try {
+    const prune = kind === 'LEARNSETS' && officialPrune.value
+    const { data } = await rosterAdminApi.startOfficialSyncJob(kind, dryRun, prune)
+    officialJob.value = data
+    stopOfficialPolling()
+    officialPoll = window.setInterval(refreshOfficialJob, 3000)
+  } catch (e) {
+    officialError.value = e.response?.data?.error || e.message
+  } finally {
+    officialStarting.value = false
+  }
+}
+
+onUnmounted(stopOfficialPolling)
 </script>
 
 <template>
@@ -227,6 +359,61 @@ onUnmounted(stopRosterJobPolling)
           <dd><code>{{ config.serverTimeZone }}</code></dd>
         </dl>
         <p class="hint">{{ t('admin.schedule.cronHint') }}</p>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.opggSection') }}</h2>
+        <dl class="kv">
+          <dt>{{ t('admin.schedule.jobName') }}</dt>
+          <dd><code>{{ opggConfig.jobName }}</code></dd>
+          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
+          <dd>{{ opggConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
+          <dt>{{ t('admin.schedule.syncCron') }}</dt>
+          <dd><code>{{ opggConfig.syncCron || '—' }}</code></dd>
+        </dl>
+        <p class="hint">{{ t('admin.schedule.opggHint') }}</p>
+        <p v-if="opggRunError" class="msg msg-err">{{ opggRunError }}</p>
+        <p v-else-if="opggLastResult" class="hint">
+          {{ opggLastResult.ok ? t('admin.schedule.resultSuccess') : (opggLastResult.message || t('admin.schedule.runError')) }}
+        </p>
+        <div class="actions">
+          <button
+            type="button"
+            class="btn-primary"
+            :disabled="opggRunning"
+            @click="runOpggNow"
+          >
+            <span v-if="opggRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.battleDataSection') }}</h2>
+        <dl class="kv">
+          <dt>{{ t('admin.schedule.jobName') }}</dt>
+          <dd><code>{{ battleDataConfig.jobName }}</code></dd>
+          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
+          <dd>{{ battleDataConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
+          <dt>{{ t('admin.schedule.syncCron') }}</dt>
+          <dd><code>{{ battleDataConfig.syncCron || '—' }}</code></dd>
+          <dt v-if="battleDataConfig.nextTriggerAt">{{ t('admin.schedule.battleDataNextRun') }}</dt>
+          <dd v-if="battleDataConfig.nextTriggerAt">{{ formatDt(battleDataConfig.nextTriggerAt) }}</dd>
+        </dl>
+        <p class="hint">{{ t('admin.schedule.battleDataHint') }}</p>
+        <p v-if="battleDataRunError" class="msg msg-err">{{ battleDataRunError }}</p>
+        <p v-else-if="battleDataLastResult" class="hint">
+          {{ battleDataLastResult.ok
+            ? t('admin.schedule.battleDataResult', { n: battleDataLastResult.requestsUsed ?? 0 })
+            : (battleDataLastResult.message || t('admin.schedule.runError')) }}
+        </p>
+        <div class="actions">
+          <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
+            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
+          </button>
+        </div>
       </div>
 
       <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->
@@ -338,6 +525,59 @@ onUnmounted(stopRosterJobPolling)
             ? t('admin.schedule.rosterJobRunning')
             : t('admin.schedule.rosterJobStart') }}
         </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.officialTitle') }}</h2>
+        <p class="hint roster-hint">{{ t('admin.schedule.officialHint') }}</p>
+        <p v-if="officialError" class="msg msg-err">{{ officialError }}</p>
+
+        <div v-for="entry in OFFICIAL_KINDS" :key="entry.kind" class="official-row">
+          <span class="official-label">{{ t(entry.labelKey) }}</span>
+          <button type="button" class="btn-secondary" :disabled="officialBusy"
+                  @click="startOfficialSync(entry.kind, true)">
+            {{ t('admin.schedule.officialDryRun') }}
+          </button>
+          <button type="button" class="btn-primary" :disabled="officialBusy"
+                  @click="startOfficialSync(entry.kind, false)">
+            {{ t('admin.schedule.officialApply') }}
+          </button>
+        </div>
+        <label class="official-prune">
+          <input v-model="officialPrune" type="checkbox" :disabled="officialBusy">
+          {{ t('admin.schedule.officialPrune') }}
+        </label>
+
+        <template v-if="officialJob">
+          <p v-if="officialBusy" class="hint">
+            <span class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ t('admin.schedule.officialRunning') }}
+          </p>
+          <dl class="kv roster-job">
+            <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
+            <dd><code>{{ officialKindLabel(officialJob.kind) }} · {{ officialJob.status }}</code></dd>
+            <dt>{{ t('admin.schedule.officialMode') }}</dt>
+            <dd>{{ officialJob.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}</dd>
+            <dt>{{ t('admin.schedule.rosterJobStartedAt') }}</dt>
+            <dd>{{ formatDt(officialJob.startedAt) }}</dd>
+            <dt v-if="officialJob.finishedAt">{{ t('admin.schedule.finishedAt') }}</dt>
+            <dd v-if="officialJob.finishedAt">{{ formatDt(officialJob.finishedAt) }}</dd>
+          </dl>
+          <p v-if="officialJob.error" class="msg msg-err">{{ officialJob.error }}</p>
+          <template v-if="officialSummary.length">
+            <h3 class="sub-title">{{ t('admin.schedule.officialSummary') }}</h3>
+            <dl class="kv">
+              <template v-for="[key, value] in officialSummary" :key="key">
+                <dt><code>{{ key }}</code></dt>
+                <dd>{{ value }}</dd>
+              </template>
+            </dl>
+            <details class="raw-wrap">
+              <summary>{{ t('admin.schedule.rawJson') }}</summary>
+              <pre class="json">{{ officialRawJson }}</pre>
+            </details>
+          </template>
+        </template>
       </div>
 
       <div class="actions">
@@ -613,6 +853,39 @@ onUnmounted(stopRosterJobPolling)
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid var(--accent, #f97316);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent, #f97316);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.official-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.official-label {
+  min-width: 96px;
+  font-weight: 600;
+}
+.official-prune {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  font-size: 0.9em;
 }
 
 .msg {

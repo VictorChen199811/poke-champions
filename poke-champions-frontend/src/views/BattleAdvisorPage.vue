@@ -13,8 +13,10 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { recommendBattlePicks, resolveTypes } from '../utils/battleAdvisor'
+import { DEFAULT_BATTLE_MODE, isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const BUILDER_SOURCE = '__builder__'
 
 const { t } = useI18n()
@@ -338,6 +340,9 @@ async function loadOpponentMeta() {
     if (!speciesIds.length) return
     const batch = await fetchSpeciesBatch({
       format: VGC_FORMAT,
+      battleMode: isOpggMetaSource()
+        ? normalizeBattleMode(format.value, DEFAULT_BATTLE_MODE)
+        : DEFAULT_BATTLE_MODE,
       speciesIds,
       topMoves: 4,
       topItems: 0,
@@ -584,6 +589,8 @@ onMounted(async () => {
         </div>
       </Transition>
     </Teleport>
+
+    <ToolInfoPanel section-key="battleAdvisor" />
   </div>
 </template>
 

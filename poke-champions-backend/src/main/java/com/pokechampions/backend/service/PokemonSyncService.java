@@ -158,6 +158,13 @@ public class PokemonSyncService {
                         pokemon.getSpeed(), pokemon.getBaseStatTotal());
 
             } catch (Exception e) {
+                if ("tatsugiri-mega".equals(name)) {
+                    // PokeAPI 尚無此 M-D 新形態；種族值參照 Serebii Champions Pokédex。
+                    // https://www.serebii.net/pokedex-champions/tatsugiri/
+                    applyMegaTatsugiriFallback(pokemon);
+                    success++;
+                    continue;
+                }
                 log.warn("  ✗ {} 查詢失敗: {}", name, e.getMessage());
                 failed++;
             }
@@ -165,6 +172,30 @@ public class PokemonSyncService {
 
         log.info("========== 種族值+屬性同步完成: 成功 {}, 失敗 {}, 共 {} ==========", success, failed, apiNames.size());
         return new SyncReport(apiNames.size(), success, failed);
+    }
+
+    private void applyMegaTatsugiriFallback(Pokemon pokemon) {
+        pokemon.applyStats(68, 65, 90, 135, 125, 92);
+        pokemonRepository.save(pokemon);
+        String[] types = {"dragon", "water"};
+        for (int i = 0; i < types.length; i++) {
+            String typeName = types[i];
+            PokemonType type = typeRepository.findByName(typeName)
+                    .orElseThrow(() -> new IllegalStateException("缺少屬性: " + typeName));
+            int slot = i + 1;
+            PokemonTypeSlot row = typeSlotRepository.findByPokemon(pokemon).stream()
+                    .filter(existing -> existing.getSlot() == slot)
+                    .findFirst()
+                    .orElseGet(() -> new PokemonTypeSlot(pokemon, type, slot));
+            row.setType(type);
+            typeSlotRepository.save(row);
+        }
+        Ability ability = abilityRepository.findByName("special-order")
+                .orElseGet(() -> abilityRepository.save(new Ability("special-order", "Special Order")));
+        if (pokemonAbilityRepository.findByPokemon(pokemon).isEmpty()) {
+            pokemonAbilityRepository.save(new PokemonAbility(pokemon, ability, 1, false));
+        }
+        log.info("  ✓ tatsugiri-mega 已由 M-D 備援資料補齊種族值、屬性與特性");
     }
 
     @SuppressWarnings("unchecked")

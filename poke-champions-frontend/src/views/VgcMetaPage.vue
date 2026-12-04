@@ -14,18 +14,22 @@ import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abi
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import ItemIcon from '../components/ItemIcon.vue'
+import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode, rankedSourceLabel } from '../api/vgcMeta'
+import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
 const { fetchSnapshot } = useVgcMetaCached()
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
-const FORMAT_OPTIONS = [...new Set(['M-A', 'M-B', VGC_FORMAT])]
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
+const FORMAT_OPTIONS = [...new Set(['M-A', 'M-B', 'M-C', VGC_FORMAT])]
+const rankedSource = isOpggMetaSource()
 
 const loading = ref(true)
 const error = ref('')
 const format = ref(VGC_FORMAT)
+const battleMode = ref(normalizeBattleMode(route.query.mode, DEFAULT_BATTLE_MODE))
 const snapshot = ref(null)
 const activeTab = ref('usage')
 
@@ -48,24 +52,34 @@ const moveLookup = ref(null)
 const itemLookup = ref(null)
 const abilityLookup = ref(null)
 
-const tabs = computed(() => [
-  { id: 'usage', label: t('vgcMetaPage.usageTitle'), icon: 'leaderboard' },
-  { id: 'moves', label: t('vgcMetaPage.movesTitle'), icon: 'bolt' },
-  { id: 'items', label: t('vgcMetaPage.itemsTitle'), icon: 'backpack' },
-])
+const tabs = computed(() => {
+  const usage = { id: 'usage', label: t(rankedSource ? 'vgcMetaPage.usageTitle' : 'vgcMetaPage.usageTitle'), icon: 'leaderboard' }
+  if (rankedSource) return [usage]
+  return [
+    usage,
+    { id: 'moves', label: t('vgcMetaPage.movesTitle'), icon: 'bolt' },
+    { id: 'items', label: t('vgcMetaPage.itemsTitle'), icon: 'backpack' },
+  ]
+})
 
 function normalizeTab(tab) {
   const v = String(tab || '').toLowerCase()
-  if (v === 'moves' || v === 'items' || v === 'usage') return v
+  if (!rankedSource && (v === 'moves' || v === 'items' || v === 'usage')) return v
   return 'usage'
 }
 
 function defaultTabFromRoute() {
+  if (rankedSource) return 'usage'
   if (String(route.name || '') === 'moves') return 'moves'
   return normalizeTab(route.query.tab)
 }
 
 const speciesBring = computed(() => {
+  if (rankedSource) {
+    const rows = snapshot.value?.speciesRankings
+    if (!Array.isArray(rows)) return []
+    return rows.slice().sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999))
+  }
   const rows = snapshot.value?.speciesBring
   if (!Array.isArray(rows)) return []
   return rows.slice().sort((a, b) => b.bringRate - a.bringRate)
@@ -283,12 +297,20 @@ const globalItems = computed(() => {
   return rows.slice().sort((a, b) => b.rate - a.rate)
 })
 
+function formatRankChange(value) {
+  if (value == null || Number.isNaN(Number(value))) return ''
+  const n = Number(value)
+  if (n > 0) return `+${n}`
+  if (n < 0) return String(n)
+  return '='
+}
+
 const windowEndFormatted = computed(() => {
-  const val = snapshot.value?.windowEnd
+  const val = snapshot.value?.sourceUpdatedAt || snapshot.value?.windowEnd
   if (!val) return '—'
   const d = new Date(val)
   if (Number.isNaN(d.getTime())) return '—'
-  return d.toLocaleDateString()
+  return d.toLocaleString()
 })
 
 function speciesDisplayName(speciesId) {
@@ -430,7 +452,9 @@ async function loadGlobalSnapshot() {
   loading.value = true
   error.value = ''
   try {
-    const data = await fetchSnapshot({ format: format.value })
+    const data = rankedSource
+      ? await fetchSnapshot({ battleMode: battleMode.value })
+      : await fetchSnapshot({ format: format.value })
     snapshot.value = data
   } catch (e) {
     snapshot.value = null
@@ -458,7 +482,9 @@ async function selectSpecies(speciesId) {
   const id = (detailReqId += 1)
   try {
     const [data, moveMap, itemMap, abilityMap] = await Promise.all([
-      fetchSnapshot({ format: format.value, speciesId, compact: true }),
+      fetchSnapshot(rankedSource
+        ? { battleMode: battleMode.value, speciesId, compact: true }
+        : { format: format.value, speciesId, compact: true }),
       getMoveLookupMap(),
       getItemLookupMap(),
       getAbilityLookupMap(),
@@ -531,8 +557,18 @@ const detailTeammates = computed(() => {
 const selectedName = computed(() => speciesDisplayName(selectedSpeciesId.value))
 
 watch(format, () => {
+  if (rankedSource) return
   selectedSpeciesId.value = null
   detailData.value = null
+  loadGlobalSnapshot()
+})
+
+watch(battleMode, () => {
+  if (!rankedSource) return
+  selectedSpeciesId.value = null
+  detailData.value = null
+  const query = { ...route.query, mode: battleMode.value }
+  router.replace({ query })
   loadGlobalSnapshot()
 })
 
@@ -571,7 +607,7 @@ onMounted(async () => {
     slugMap.value = buildPokemonByLimitlessSlugMap(Array.isArray(roster) ? roster : [])
   } catch { /* non-critical */ }
 
-  if (route.query.highlight) {
+  if (route.query.highlight && !rankedSource) {
     await toggleMoveDetails(String(route.query.highlight))
     activeTab.value = 'moves'
   }
@@ -586,7 +622,14 @@ onMounted(async () => {
         {{ t('vgcMetaPage.title') }}
       </h1>
       <div class="header-actions">
-        <label class="format-field">
+        <label v-if="rankedSource" class="format-field">
+          <span>{{ t('vgcMetaPage.modeLabel') }}</span>
+          <select v-model="battleMode" class="format-select">
+            <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
+            <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
+          </select>
+        </label>
+        <label v-else class="format-field">
           <span>{{ t('vgcMetaPage.formatLabel') }}</span>
           <select v-model="format" class="format-select">
             <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
@@ -615,16 +658,29 @@ onMounted(async () => {
     <template v-else>
       <div class="summary-bar">
         <span class="summary-text">
-          {{ t('vgcMetaPage.summary', { format: snapshot.format || format, end: windowEndFormatted, n: snapshot.totalTeams ?? 0 }) }}
+        <span class="summary-text">
+          {{
+            rankedSource
+              ? t('vgcMetaPage.rankedSummary', {
+                  source: rankedSourceLabel(snapshot),
+                  mode: t(battleMode === 'single' ? 'vgcMetaPage.modeSingle' : 'vgcMetaPage.modeDouble'),
+                  season: snapshot.season || '—',
+                  updated: windowEndFormatted,
+                  n: snapshot.rankedCount ?? 0,
+                })
+              : t('vgcMetaPage.summary', { format: snapshot.format || format, end: windowEndFormatted, n: snapshot.totalTeams ?? 0 })
+          }}
+        </span>
         </span>
         <span v-if="snapshot.lowSampleWarning" class="summary-warn">
           <span class="material-symbols-rounded">warning</span>
           {{ t('vgcMetaPage.lowSample') }}
         </span>
       </div>
+      <RankedSourceAttribution v-if="rankedSource" :meta="snapshot" />
 
       <!-- Sub-tabs -->
-      <div class="sub-tabs">
+      <div v-if="tabs.length > 1" class="sub-tabs">
         <button
           v-for="tab in tabs"
           :key="tab.id"
@@ -676,7 +732,7 @@ onMounted(async () => {
             :class="{ selected: selectedSpeciesId === row.speciesId }"
             @click="selectSpecies(row.speciesId)"
           >
-            <span class="usage-rank">{{ idx + 1 }}</span>
+            <span class="usage-rank">{{ row.rank || idx + 1 }}</span>
             <img
               v-if="speciesSprite(row.speciesId)"
               :src="speciesSprite(row.speciesId)"
@@ -685,12 +741,26 @@ onMounted(async () => {
               loading="lazy"
             />
             <div class="usage-info">
-              <span class="usage-name">{{ speciesDisplayName(row.speciesId) }}</span>
+              <span class="usage-name">
+                {{ speciesDisplayName(row.speciesId) }}
+                <span v-if="rankedSource && row.isNew" class="rank-new">{{ t('vgcMetaPage.rankNew') }}</span>
+              </span>
               <div class="usage-bar-wrap">
-                <div class="usage-bar" :style="{ width: `${formatRateNum(row.bringRate)}%` }"></div>
+                <div
+                  class="usage-bar"
+                  :style="{ width: `${formatRateNum(rankedSource ? row.rankScore : row.bringRate)}%` }"
+                ></div>
               </div>
             </div>
-            <span class="usage-pct">{{ formatRate(row.bringRate) }}</span>
+            <span class="usage-pct">
+              <template v-if="rankedSource">
+                {{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}
+                <span v-if="formatRankChange(row.rankChange)" class="rank-delta" :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }">
+                  {{ formatRankChange(row.rankChange) }}
+                </span>
+              </template>
+              <template v-else>{{ formatRate(row.bringRate) }}</template>
+            </span>
           </div>
         </div>
       </section>
@@ -875,6 +945,16 @@ onMounted(async () => {
               />
               <div class="detail-header-text">
                 <h2 class="detail-name">{{ selectedName }}</h2>
+                <p v-if="rankedSource && detailData?.speciesRankings?.[0]" class="detail-rank-line">
+                  {{ t('vgcMetaPage.rankValue', { rank: detailData.speciesRankings[0].rank }) }}
+                  <span
+                    v-if="formatRankChange(detailData.speciesRankings[0].rankChange)"
+                    class="rank-delta"
+                    :class="{ up: detailData.speciesRankings[0].rankChange > 0, down: detailData.speciesRankings[0].rankChange < 0 }"
+                  >
+                    {{ formatRankChange(detailData.speciesRankings[0].rankChange) }}
+                  </span>
+                </p>
                 <router-link
                   v-if="speciesPokemon(selectedSpeciesId)"
                   :to="localePath('/pokemon/' + speciesPokemon(selectedSpeciesId).apiName)"
@@ -1315,9 +1395,28 @@ onMounted(async () => {
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--accent);
-  min-width: 48px;
+  min-width: 72px;
   text-align: right;
   font-variant-numeric: tabular-nums;
+}
+
+.rank-delta {
+  margin-left: 6px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.rank-delta.up { color: #3dd68c; }
+.rank-delta.down { color: #ff6b7a; }
+.rank-new {
+  margin-left: 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.detail-rank-line {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
 }
 
 /* type filter */

@@ -22,12 +22,16 @@ import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } 
 import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ItemIcon from '../components/ItemIcon.vue'
+import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers, clearSlot, pokemonDisplayName, refreshMemberData } = useTeamStore()
 
-const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
+const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
+const META_BATTLE_MODE = DEFAULT_BATTLE_MODE
+const rankedSource = isOpggMetaSource()
 const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)
 const vgcTeamMetaLoading = ref(false)
@@ -118,11 +122,17 @@ function resolveTypesFromPayload(payload) {
 }
 
 function buildThreatRowsFromSnapshot(snapshot, speciesIds = []) {
-  const bringRows = Array.isArray(snapshot?.speciesBring) ? snapshot.speciesBring : []
+  const bringRows = rankedSource
+    ? (Array.isArray(snapshot?.speciesRankings) ? snapshot.speciesRankings : [])
+    : (Array.isArray(snapshot?.speciesBring) ? snapshot.speciesBring : [])
   const moveRows = Array.isArray(snapshot?.speciesMoves) ? snapshot.speciesMoves : []
   const itemRows = Array.isArray(snapshot?.speciesItems) ? snapshot.speciesItems : []
   const abilityRows = Array.isArray(snapshot?.speciesAbilities) ? snapshot.speciesAbilities : []
-  const bringMap = new Map(bringRows.map((row) => [normalizeMetaSpeciesId(row.speciesId), Number(row.bringRate) || 0]))
+  const bringMap = new Map(bringRows.map((row) => [
+    normalizeMetaSpeciesId(row.speciesId),
+    Number(rankedSource ? row.rankScore : row.bringRate) || 0,
+  ]))
+  const rankMap = new Map(bringRows.map((row) => [normalizeMetaSpeciesId(row.speciesId), row.rank ?? null]))
   return speciesIds.map((speciesId) => {
     const sid = normalizeMetaSpeciesId(speciesId)
     const moves = moveRows
@@ -140,6 +150,8 @@ function buildThreatRowsFromSnapshot(snapshot, speciesIds = []) {
     return {
       speciesId: sid,
       bringRate: bringMap.get(sid) || 0,
+      rankScore: bringMap.get(sid) || 0,
+      rank: rankMap.get(sid) ?? null,
       moves,
       items,
       abilities,
@@ -152,11 +164,17 @@ async function loadVgcMatchupData() {
   vgcMatchupLoading.value = true
   vgcMatchupErr.value = ''
   try {
-    const snapshot = await fetchVgcTeamMeta({ format: VGC_FORMAT })
+    const snapshot = rankedSource
+      ? await fetchVgcTeamMeta({ battleMode: META_BATTLE_MODE })
+      : await fetchVgcTeamMeta({ format: VGC_FORMAT })
     vgcMatchupSnapshot.value = snapshot
-    const bringRows = Array.isArray(snapshot?.speciesBring)
-      ? snapshot.speciesBring.slice().sort((a, b) => (Number(b.bringRate) || 0) - (Number(a.bringRate) || 0))
-      : []
+    const bringRows = rankedSource
+      ? (Array.isArray(snapshot?.speciesRankings)
+        ? snapshot.speciesRankings.slice().sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999))
+        : [])
+      : (Array.isArray(snapshot?.speciesBring)
+        ? snapshot.speciesBring.slice().sort((a, b) => (Number(b.bringRate) || 0) - (Number(a.bringRate) || 0))
+        : [])
     const speciesIds = bringRows
       .map((row) => normalizeMetaSpeciesId(row.speciesId))
       .filter(Boolean)
@@ -168,6 +186,7 @@ async function loadVgcMatchupData() {
     try {
       const batch = await fetchVgcSpeciesBatch({
         format: VGC_FORMAT,
+        battleMode: META_BATTLE_MODE,
         speciesIds,
         topMoves: VGC_THREAT_MOVE_LIMIT,
         topItems: 4,
@@ -177,6 +196,8 @@ async function loadVgcMatchupData() {
       vgcMatchupRows.value = rows.map((row) => ({
         ...row,
         speciesId: normalizeMetaSpeciesId(row.speciesId),
+        rankScore: Number(row.rankScore ?? row.bringRate) || 0,
+        bringRate: Number(row.rankScore ?? row.bringRate) || 0,
       }))
     } catch (e) {
       // fallback：批次端點失敗時，改用既有 snapshot 內聚合資料完成分析
@@ -219,28 +240,13 @@ onMounted(async () => {
       teamMembers.map(async (member) => {
         if (!member.pokemon) return
         try {
-          const [abRes, movRes] = await Promise.allSettled([
-            pokemonRosterApi.getPokemonAbilities(member.pokemon.apiName),
-            pokemonRosterApi.getPokemonMoves(member.pokemon.apiName),
-          ])
-          if (abRes.status === 'fulfilled') {
-            const raw = abRes.value.data
-            member._availableAbilities = Array.isArray(raw) ? raw : []
-            const sel = member.ability
-            if (sel?.name && member._availableAbilities.length) {
-              const still = member._availableAbilities.find((x) => x.name === sel.name)
-              member.ability = still || (member._availableAbilities.length === 1 ? member._availableAbilities[0] : null)
-            } else if (member._availableAbilities.length === 1) {
-              member.ability = member._availableAbilities[0]
-            }
-          }
-          if (movRes.status === 'fulfilled') {
-            const md = movRes.value.data
-            member._learnableMoves = Array.isArray(md) ? md : []
-          }
+          const movRes = await pokemonRosterApi.getPokemonMoves(member.pokemon.apiName)
+          member._learnableMoves = Array.isArray(movRes.data) ? movRes.data : []
         } catch (e) {
-          console.error('補齊隊伍成員招式/特性失敗', e)
+          member._learnableMoves = []
+          console.error('補齊隊伍成員招式失敗', e)
         }
+        await syncMemberAbilities(member)
       }),
     )
     await loadVgcMatchupData()
@@ -305,6 +311,47 @@ function resolveEffectivePokemon(member) {
 const effectivePokemonBySlot = computed(() =>
   teamMembers.map((member) => resolveEffectivePokemon(member)),
 )
+const abilitySyncRequestIds = new WeakMap()
+
+function isMemberMegaEvolved(member) {
+  const base = member?.pokemon
+  const effective = resolveEffectivePokemon(member)
+  return Boolean(base && effective && !isMegaPokemon(base) && isMegaPokemon(effective))
+}
+
+function syncSelectedAbility(member, abilities, preferredAbility) {
+  const preferredName = String(preferredAbility?.name || '')
+  const matching = abilities.find((ability) => ability.name === preferredName)
+  member.ability = matching || (abilities.length === 1 ? abilities[0] : null)
+}
+
+async function syncMemberAbilities(member) {
+  if (!member?.pokemon) return
+  const effective = resolveEffectivePokemon(member)
+  const requestId = (abilitySyncRequestIds.get(member) || 0) + 1
+  abilitySyncRequestIds.set(member, requestId)
+  const megaEvolved = isMemberMegaEvolved(member)
+
+  try {
+    const res = await pokemonRosterApi.getPokemonAbilities(effective.apiName)
+    if (abilitySyncRequestIds.get(member) !== requestId) return
+
+    const abilities = Array.isArray(res.data) ? res.data : []
+    member._availableAbilities = abilities
+    if (megaEvolved) {
+      member.ability = abilities[0] || null
+      return
+    }
+
+    syncSelectedAbility(member, abilities, member.baseAbility || member.ability)
+    member.baseAbility = null
+  } catch (e) {
+    if (abilitySyncRequestIds.get(member) !== requestId) return
+    member._availableAbilities = []
+    member.ability = null
+    console.error('補齊隊伍成員特性失敗', e)
+  }
+}
 
 async function ensurePokemonTypesLoaded(apiName) {
   const key = String(apiName || '').toLowerCase()
@@ -354,6 +401,7 @@ const resolvedTypesBySlot = computed(() =>
 const activeEffectivePokemon = computed(() => effectivePokemonBySlot.value[activeSlot.value] || active.value?.pokemon || null)
 const activeResolvedTypes = computed(() => resolvedTypesBySlot.value[activeSlot.value] || [])
 const activeBasePokemon = computed(() => active.value?.pokemon || null)
+const activeIsMegaEvolved = computed(() => isMemberMegaEvolved(active.value))
 
 const activeVgcSpeciesId = computed(() => {
   const p = activeEffectivePokemon.value
@@ -361,7 +409,7 @@ const activeVgcSpeciesId = computed(() => {
 })
 
 const vgcTeamBring = computed(() => {
-  const rows = vgcTeamMeta.value?.speciesBring
+  const rows = rankedSource ? vgcTeamMeta.value?.speciesRankings : vgcTeamMeta.value?.speciesBring
   if (!Array.isArray(rows) || !rows.length) return null
   const target = (activeVgcSpeciesId.value || '').toLowerCase()
   if (!target) return null
@@ -418,7 +466,9 @@ watch(
     vgcTeamMetaDebounce = setTimeout(async () => {
       vgcTeamMetaDebounce = null
       try {
-        const data = await fetchVgcTeamMeta({ format: VGC_FORMAT, speciesId, compact: true })
+        const data = rankedSource
+          ? await fetchVgcTeamMeta({ battleMode: META_BATTLE_MODE, speciesId, compact: true })
+          : await fetchVgcTeamMeta({ format: VGC_FORMAT, speciesId, compact: true })
         if (id !== vgcTeamMetaReqId) return
         vgcTeamMeta.value = data
       } catch (e) {
@@ -471,6 +521,7 @@ async function selectPokemon(p) {
   member.moves = [null, null, null, null]
   member.heldItem = null
   member.ability = null
+  member.baseAbility = null
   member._availableAbilities = []
   pokemonPickerOpen.value = false
   pokemonSearch.value = ''
@@ -721,13 +772,18 @@ const filteredItems = computed(() => {
 })
 
 function selectItem(item) {
+  if (!isMemberMegaEvolved(active.value)) {
+    active.value.baseAbility = active.value.ability
+  }
   active.value.heldItem = item
+  void syncMemberAbilities(active.value)
   itemPickerOpen.value = false
   itemSearch.value = ''
 }
 
 function clearItem() {
   active.value.heldItem = null
+  void syncMemberAbilities(active.value)
 }
 
 // ═══════════════════════════════════════════════════
@@ -887,7 +943,7 @@ const teamMetaMatchup = computed(() => {
       : Array.isArray(threatPokemon?.types)
         ? threatPokemon.types.map((x) => String(x || '').toLowerCase()).filter(Boolean)
         : []
-    const bringRate = Number(row.bringRate) || 0
+    const bringRate = Number(row.rankScore ?? row.bringRate) || 0
     const moves = Array.isArray(row.moves) ? row.moves.slice(0, VGC_THREAT_MOVE_LIMIT) : []
     const pressuredByMember = {}
 
@@ -956,6 +1012,8 @@ const teamMetaMatchup = computed(() => {
     matchupRows.push({
       speciesId,
       bringRate,
+      rank: row.rank ?? null,
+      rankScore: bringRate,
       pressureScore,
       counterScore,
       netThreat,
@@ -1188,7 +1246,11 @@ const editTab = ref('stats')
               <p v-if="vgcTeamMeta.message" class="vgc-meta-compact-muted">{{ t('teamBuilder.vgcMeta.noData') }}</p>
               <template v-else>
                 <p v-if="vgcTeamBring" class="vgc-bring-line">
-                  {{ t('teamBuilder.vgcMeta.bring', { pct: formatVgcPct(vgcTeamBring.bringRate) }) }}
+                  {{
+                    rankedSource
+                      ? t('teamBuilder.vgcMeta.rank', { rank: vgcTeamBring.rank ?? '—' })
+                      : t('teamBuilder.vgcMeta.bring', { pct: formatVgcPct(vgcTeamBring.bringRate) })
+                  }}
                 </p>
                 <p
                   v-else-if="!vgcTeamTopMoves.length && !vgcTeamTopItems.length"
@@ -1231,7 +1293,8 @@ const editTab = ref('stats')
                   :key="`${a.name}-${a.slot ?? ''}`"
                   class="ability-option"
                   :class="{ selected: active.ability && active.ability.name === a.name }"
-                  @click="active.ability = a"
+                  :disabled="activeIsMegaEvolved"
+                  @click="!activeIsMegaEvolved && (active.ability = a)"
                 >
                   {{ localizedName(a) }}
                 </button>
@@ -1552,7 +1615,7 @@ const editTab = ref('stats')
                 <div v-for="row in visibleThreats" :key="'threat-' + row.speciesId" class="meta-matchup-item">
                   <div class="meta-matchup-item-main">
                     <span class="meta-species-name">{{ threatDisplayName(row.speciesId) }}</span>
-                    <span class="meta-rate">{{ formatVgcPct(row.bringRate) }}</span>
+                    <span class="meta-rate">{{ rankedSource ? t('teamBuilder.vgcMeta.rank', { rank: row.rank ?? '—' }) : formatVgcPct(row.bringRate) }}</span>
                   </div>
                   <p class="meta-moves-line">
                     {{ t('teamBuilder.metaMatchup.commonMoves') }}:
@@ -1594,7 +1657,7 @@ const editTab = ref('stats')
               <div v-if="teamMetaMatchup.bestMatchups.length" class="meta-matchup-list">
                 <div v-for="row in visibleBestMatchups" :key="'good-' + row.speciesId" class="meta-matchup-item good">
                   <span class="meta-species-name">{{ threatDisplayName(row.speciesId) }}</span>
-                  <span class="meta-rate">{{ formatVgcPct(row.bringRate) }}</span>
+                  <span class="meta-rate">{{ rankedSource ? t('teamBuilder.vgcMeta.rank', { rank: row.rank ?? '—' }) : formatVgcPct(row.bringRate) }}</span>
                   <p v-if="row.counterHints?.length" class="meta-moves-line">
                     {{
                       row.counterHints
@@ -1691,6 +1754,8 @@ const editTab = ref('stats')
         </div>
       </div>
     </Teleport>
+
+    <ToolInfoPanel section-key="teamBuilder" />
   </div>
 
   <div v-else class="loading">{{ t('common.loading') }}</div>
@@ -2028,6 +2093,11 @@ const editTab = ref('stats')
   border-color: var(--accent);
   color: var(--accent);
   font-weight: 600;
+}
+
+.ability-option:disabled {
+  cursor: default;
+  opacity: 1;
 }
 
 .ability-desc {

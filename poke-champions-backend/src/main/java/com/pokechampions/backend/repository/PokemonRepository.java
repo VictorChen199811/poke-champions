@@ -12,6 +12,8 @@ public interface PokemonRepository extends JpaRepository<Pokemon, Long> {
 
     Optional<Pokemon> findByApiName(String apiName);
 
+    Optional<Pokemon> findFirstByApiNameOrderByIdAsc(String apiName);
+
     Optional<Pokemon> findByFormId(String formId);
 
     List<Pokemon> findByIsMegaTrue();

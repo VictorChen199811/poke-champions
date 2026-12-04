@@ -9,7 +9,8 @@ export function getPokemonImageUrl(pokemon) {
     const info = megaMapping[dex4]
     if (info) {
       let sub
-      if (api.endsWith('-mega-x')) sub = info.x
+      if (api.endsWith('-mega-z')) sub = info.z ?? info.mega ?? info.x
+      else if (api.endsWith('-mega-x')) sub = info.x
       else if (api.endsWith('-mega-y')) sub = info.y
       else sub = info.mega ?? info.x
 

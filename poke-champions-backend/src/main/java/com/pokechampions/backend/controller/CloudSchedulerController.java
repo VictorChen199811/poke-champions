@@ -1,6 +1,9 @@
 package com.pokechampions.backend.controller;
 
+import com.pokechampions.backend.service.BattleDataSyncJobService;
 import com.pokechampions.backend.service.LimitlessSyncJobService;
+import com.pokechampions.backend.service.OpggRankedSyncService;
+import com.pokechampions.backend.service.OpggSyncJobService;
 import com.pokechampions.backend.service.ScheduleRunHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -25,14 +28,20 @@ public class CloudSchedulerController {
     private static final String SCHEDULER_TOKEN_HEADER = "X-Scheduler-Token";
 
     private final LimitlessSyncJobService limitlessSyncJobService;
+    private final OpggSyncJobService opggSyncJobService;
+    private final BattleDataSyncJobService battleDataSyncJobService;
     private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final String schedulerToken;
 
     public CloudSchedulerController(
             LimitlessSyncJobService limitlessSyncJobService,
+            OpggSyncJobService opggSyncJobService,
+            BattleDataSyncJobService battleDataSyncJobService,
             ScheduleRunHistoryService scheduleRunHistoryService,
             @Value("${scheduler.limitless.token:}") String schedulerToken) {
         this.limitlessSyncJobService = limitlessSyncJobService;
+        this.opggSyncJobService = opggSyncJobService;
+        this.battleDataSyncJobService = battleDataSyncJobService;
         this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.schedulerToken = schedulerToken;
     }
@@ -82,6 +91,94 @@ public class CloudSchedulerController {
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Scheduler run failed"));
         }
+    }
+
+    @PostMapping("/opgg/run")
+    @Operation(summary = "由 Cloud Scheduler 觸發 OP.GG 排名同步（會尊重 opgg.sync-enabled）")
+    public ResponseEntity<?> runOpggDaily(
+            @RequestHeader(value = SCHEDULER_TOKEN_HEADER, required = false) String schedulerHeaderToken) {
+        ResponseEntity<?> authError = unauthorizedIfInvalid(schedulerHeaderToken);
+        if (authError != null) {
+            return authError;
+        }
+        Instant startedAt = Instant.now();
+        try {
+            OpggRankedSyncService.SyncResult result = opggSyncJobService.run(true);
+            Map<String, Object> body = new LinkedHashMap<>(opggSyncJobService.toAdminRunResponse(result));
+            Instant finishedAt = Instant.now();
+            body.put("finishedAt", finishedAt.toString());
+            body.put("source", "cloud-scheduler");
+            boolean skipped = !result.ok() && "sync-disabled".equals(result.errorCode());
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_SCHEDULED,
+                    skipped
+                            ? ScheduleRunHistoryService.STATUS_SKIPPED
+                            : (result.ok() ? ScheduleRunHistoryService.STATUS_SUCCESS
+                            : ScheduleRunHistoryService.STATUS_FAILED),
+                    startedAt,
+                    finishedAt,
+                    result.message(),
+                    body
+            );
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            Instant finishedAt = Instant.now();
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_SCHEDULED,
+                    ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt,
+                    finishedAt,
+                    e.getMessage(),
+                    Map.of("source", "cloud-scheduler", "jobName", "opggRankedDaily")
+            );
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "OP.GG scheduler run failed"));
+        }
+    }
+
+    @PostMapping("/battle-data/run")
+    @Operation(summary = "由 Cloud Scheduler 觸發 Battle Data 排位同步（會尊重 battle-data.sync-enabled）")
+    public ResponseEntity<?> runBattleDataDaily(
+            @RequestHeader(value = SCHEDULER_TOKEN_HEADER, required = false) String schedulerHeaderToken) {
+        ResponseEntity<?> authError = unauthorizedIfInvalid(schedulerHeaderToken);
+        if (authError != null) {
+            return authError;
+        }
+        Instant startedAt = Instant.now();
+        try {
+            OpggRankedSyncService.SyncResult result = battleDataSyncJobService.run(true);
+            Map<String, Object> body = new LinkedHashMap<>(battleDataSyncJobService.toAdminRunResponse(result));
+            Instant finishedAt = Instant.now();
+            body.put("finishedAt", finishedAt.toString());
+            body.put("source", "cloud-scheduler");
+            boolean skipped = "sync-disabled".equals(result.errorCode());
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_SCHEDULED,
+                    skipped ? ScheduleRunHistoryService.STATUS_SKIPPED
+                            : (result.ok() ? ScheduleRunHistoryService.STATUS_SUCCESS
+                            : ScheduleRunHistoryService.STATUS_FAILED),
+                    startedAt, finishedAt, result.message(), body);
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_SCHEDULED, ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt, Instant.now(), e.getMessage(),
+                    Map.of("source", "cloud-scheduler", "jobName", BattleDataSyncJobService.JOB_NAME));
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Battle Data scheduler run failed"));
+        }
+    }
+
+    private ResponseEntity<?> unauthorizedIfInvalid(String schedulerHeaderToken) {
+        if (schedulerToken == null || schedulerToken.isBlank()) {
+            return ResponseEntity.status(503)
+                    .body(Map.of("error", "Scheduler token not configured"));
+        }
+        if (!constantTimeEquals(schedulerToken, schedulerHeaderToken)) {
+            return ResponseEntity.status(401)
+                    .body(Map.of("error", "Unauthorized scheduler token"));
+        }
+        return null;
     }
 
     private boolean constantTimeEquals(String expected, String provided) {

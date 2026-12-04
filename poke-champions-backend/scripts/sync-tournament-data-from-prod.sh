@@ -13,7 +13,7 @@
 
 set -euo pipefail
 
-INSTANCE="poke-champions:asia-east1:poke-champions-project"
+INSTANCE="poke-champions:asia-east1:poke-champions-pg"
 PROXY_PORT="${PROXY_PORT:-5433}"
 PROXY_BIN="${PROXY_BIN:-/tmp/cloud-sql-proxy}"
 DUMP_FILE="${DUMP_FILE:-/tmp/poke-prod-tournament-data.sql}"

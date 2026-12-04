@@ -30,6 +30,8 @@ public final class PokeApiSlugResolver {
     private static final Map<String, String> SPECIAL_OVERRIDES = Map.ofEntries(
             Map.entry("Mr. Rime", "mr-rime"),
             Map.entry("Kommo-o", "kommo-o"),
+            Map.entry("Farfetch’d", "farfetchd"),
+            Map.entry("Sirfetch’d", "sirfetchd"),
             Map.entry("Mime Jr.", "mime-jr"),
             Map.entry("Mr. Mime", "mr-mime"),
             Map.entry("Type: Null", "type-null"),
@@ -40,6 +42,7 @@ public final class PokeApiSlugResolver {
             Map.entry("Mimikyu", "mimikyu-disguised"),
             Map.entry("Morpeko", "morpeko-full-belly"),
             Map.entry("Maushold", "maushold-family-of-four"),
+            Map.entry("Toxtricity (Low Key Form)", "toxtricity-low-key"),
             Map.entry("Palafin", "palafin-zero")
     );
 
@@ -51,8 +54,49 @@ public final class PokeApiSlugResolver {
      * @return PokeAPI slug，如 "raichu-alola"
      */
     public static String resolve(String displayName) {
+        return resolve(displayName, null);
+    }
+
+    /**
+     * 將官方名冊的英文顯示名與 form ID 轉成 PokeAPI slug。
+     * 同名但不同型態的寶可夢（如怒鸚哥）必須由 form ID 區分。
+     */
+    public static String resolve(String displayName, String formId) {
         if (displayName == null || displayName.isBlank()) return null;
         String trimmed = displayName.trim();
+
+        if (trimmed.equalsIgnoreCase("Squawkabilly") && formId != null) {
+            return switch (formId) {
+                case "0931-000" -> "squawkabilly-green-plumage";
+                case "0931-001" -> "squawkabilly-blue-plumage";
+                case "0931-002" -> "squawkabilly-yellow-plumage";
+                case "0931-003" -> "squawkabilly-white-plumage";
+                default -> "squawkabilly-green-plumage";
+            };
+        }
+
+        if (trimmed.equalsIgnoreCase("Maushold") && formId != null) {
+            return switch (formId) {
+                case "0925-001" -> "maushold-family-of-three";
+                default -> "maushold-family-of-four";
+            };
+        }
+
+        if (formId != null && formId.equals("0670-005")) {
+            return "floette-eternal";
+        }
+
+        if (formId != null && formId.equals("0668-000")) {
+            return "pyroar-male";
+        }
+        if (formId != null && formId.equals("0658-001")) {
+            return "greninja-battle-bond";
+        }
+
+        String exactOverride = SPECIAL_OVERRIDES.get(trimmed);
+        if (exactOverride != null) {
+            return exactOverride;
+        }
 
         // 特殊名稱覆蓋
         for (var entry : SPECIAL_OVERRIDES.entrySet()) {

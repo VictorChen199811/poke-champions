@@ -353,6 +353,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
           <router-link :to="localePath('/guide/vgc-basics')">{{ t('footer.guide') }}</router-link>
           <router-link :to="localePath('/about')">{{ t('footer.about') }}</router-link>
+          <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
           <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
         </div>

@@ -28,7 +28,7 @@ public class MetaTrendService {
     private final TypeEffectivenessRepository typeEffectivenessRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    @Value("${limitless.active-vgc-format:M-A}")
+    @Value("${limitless.active-vgc-format:M-D}")
     private String defaultFormat;
 
     @Value("${meta.trend.window-days:7}")
@@ -180,10 +180,23 @@ public class MetaTrendService {
     }
 
     private Pokemon findPokemonBySpeciesId(String speciesId) {
-        return pokemonRepository.findByApiName(speciesId).orElseGet(() -> {
-            String normalized = speciesId.replace('_', '-');
-            return pokemonRepository.findByApiName(normalized).orElse(null);
-        });
+        Pokemon hit = firstByApiName(speciesId);
+        if (hit != null) {
+            return hit;
+        }
+        String normalized = speciesId.replace('_', '-');
+        if (!normalized.equals(speciesId)) {
+            return firstByApiName(normalized);
+        }
+        return null;
+    }
+
+    /**
+     * {@code apiName} 不是唯一鍵（唯一約束是 apiName+formId），一家鼠等型態可能共用 slug。
+     * 趨勢只需要種族值／屬性，取第一筆即可，避免 NonUniqueResultException。
+     */
+    private Pokemon firstByApiName(String apiName) {
+        return pokemonRepository.findFirstByApiNameOrderByIdAsc(apiName).orElse(null);
     }
 
     private Map<String, Map<String, Double>> buildTypeMap() {
@@ -350,9 +363,8 @@ public class MetaTrendService {
             var node = objectMapper.readTree(raw);
             if (!node.isObject()) return true;
             var weeks = node.get("weeks");
-            var species = node.get("species");
-            return weeks == null || !weeks.isArray() || weeks.size() < 2
-                    || species == null || !species.isArray() || species.isEmpty();
+            // 已算出週期資料即視為完整摘要；species 為空代表該窗口沒有樣本，不應每次請求都重算。
+            return weeks == null || !weeks.isArray() || weeks.size() < 2;
         } catch (Exception e) {
             return true;
         }

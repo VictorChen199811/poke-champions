@@ -32,13 +32,13 @@ public class OfficialRosterScraperService {
 
     private static final String NEWS_BASE_URL = "https://news.pokemon-home.com/{lang}/page/{pageId}.html";
 
-    @Value("${scraper.page-id:776}")
+    @Value("${scraper.page-id:878}")
     private String defaultPageId;
 
     @Value("${scraper.timeout-ms:15000}")
     private int timeoutMs;
 
-    @Value("${scraper.eligible-url:https://web-view.app.pokemonchampions.jp/battle/pages/events/rs178066986988lmoqpm/{lang}/pokemon.html}")
+    @Value("${scraper.eligible-url:https://web-view.app.pokemonchampions.jp/battle/pages/events/rs179440087330payxlf/{lang}/pokemon.html}")
     private String eligibleUrlTemplate;
 
     private final SeasonRepository seasonRepository;
@@ -53,6 +53,7 @@ public class OfficialRosterScraperService {
         this.seasonPokemonRepository = seasonPokemonRepository;
     }
 
+    @Transactional
     public ScrapedResult scrape() {
         return scrape(defaultPageId);
     }
@@ -118,6 +119,10 @@ public class OfficialRosterScraperService {
             List<RawPokemonEntry> entriesEn = parseEligiblePokemon(eligibleEn);
             List<RawPokemonEntry> entriesTc = parseEligiblePokemon(eligibleTc);
             log.info("可參賽名單: EN={} 隻, TC={} 隻", entriesEn.size(), entriesTc.size());
+            if (entriesEn.size() < 200 || entriesTc.size() != entriesEn.size()) {
+                throw new IllegalStateException("官方可參賽名冊不完整，停止同步: EN="
+                        + entriesEn.size() + ", TC=" + entriesTc.size());
+            }
 
             Map<String, String> formIdToChineseName = new LinkedHashMap<>();
             for (RawPokemonEntry tc : entriesTc) {
@@ -125,7 +130,7 @@ public class OfficialRosterScraperService {
             }
 
             for (RawPokemonEntry entry : entriesEn) {
-                String apiSlug = PokeApiSlugResolver.resolve(entry.displayName());
+                String apiSlug = PokeApiSlugResolver.resolve(entry.displayName(), entry.formId());
                 if (apiSlug == null || apiSlug.isBlank()) {
                     log.warn("  ⚠ 無法解析 slug: {} ({})", entry.displayName(), entry.formId());
                     continue;
@@ -169,6 +174,9 @@ public class OfficialRosterScraperService {
                     return p;
                 });
                 mega.setMega(true);
+                if (mega.getNationalDexNumber() == 0) {
+                    mega.setNationalDexNumber(guessDexFromMegaSlug(megaSlug, allPokemon));
+                }
                 String megaZh = apiToMegaZh.get(megaSlug);
                 if (megaZh != null) {
                     mega.setChineseName(megaZh);
@@ -220,7 +228,7 @@ public class OfficialRosterScraperService {
         return titleEl.text().trim()
                 .replaceAll("^(關於|About)\\s*「?", "")
                 .replaceAll("」$", "")
-                .replaceFirst("\\s*\\(Updated on [^)]+\\)$", "")
+                .replaceFirst("\\s*\\(Updated(?: on)? [^)]+\\)$", "")
                 .trim();
     }
 
@@ -257,6 +265,7 @@ public class OfficialRosterScraperService {
                 String text = textNode.getWholeText().trim()
                         .replaceAll("\\u200B", "")
                         .replaceAll("\\u00A0", " ")
+                        .replaceFirst("^[•·]\\s*", "")
                         .replaceAll("\\s+", " ")
                         .trim();
                 if (!text.isEmpty()) {
@@ -308,7 +317,8 @@ public class OfficialRosterScraperService {
     private int guessDexFromMegaSlug(String megaSlug, List<Pokemon> allPokemon) {
         String baseName = megaSlug.split("-mega")[0];
         return allPokemon.stream()
-                .filter(p -> p.getApiName().equals(baseName))
+                .filter(p -> p.getApiName().equals(baseName)
+                        || p.getApiName().startsWith(baseName + "-"))
                 .findFirst()
                 .map(Pokemon::getNationalDexNumber)
                 .orElse(0);

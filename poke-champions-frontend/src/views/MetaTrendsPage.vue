@@ -3,9 +3,12 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { fetchMetaTrends } from '../api/metaTrends'
+import { vgcMetaApi, isOpggMetaSource, DEFAULT_BATTLE_MODE, rankedSourceLabel } from '../api/vgcMeta'
+import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { localizedName } from '../utils/localizedName'
 import { getMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatalog'
+import { buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import SpeciesTrendLineChart from '../components/SpeciesTrendLineChart.vue'
 
 const { t, locale } = useI18n()
@@ -13,10 +16,13 @@ const { localePath } = useLocalePath()
 const loading = ref(false)
 const error = ref('')
 const trend = ref(null)
+const ranked = ref(null)
+const battleMode = ref(DEFAULT_BATTLE_MODE)
 const pokemonBySlug = ref(new Map())
 const moveLookup = ref(new Map())
+const rankedSource = isOpggMetaSource()
 
-const defaultFormat = import.meta.env.VITE_VGC_META_FORMAT || 'M-B'
+const defaultFormat = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 
 const speciesTrend = computed(() => Array.isArray(trend.value?.speciesTrend) ? trend.value.speciesTrend : [])
 const speciesHistory = computed(() => {
@@ -27,19 +33,33 @@ const speciesHistory = computed(() => {
 const moveTrend = computed(() => Array.isArray(trend.value?.moveTrend) ? trend.value.moveTrend : [])
 const weaknessTrend = computed(() => Array.isArray(trend.value?.weaknessTrend) ? trend.value.weaknessTrend : [])
 
+const rankedMovers = computed(() => {
+  const rows = Array.isArray(ranked.value?.speciesRankings) ? ranked.value.speciesRankings : []
+  return rows
+    .filter((row) => row.rankChange != null && Number(row.rankChange) !== 0)
+    .slice()
+    .sort((a, b) => Math.abs(Number(b.rankChange) || 0) - Math.abs(Number(a.rankChange) || 0))
+})
+
 async function load() {
   loading.value = true
   error.value = ''
   try {
-    const [trendData, pokemonRes, moveMap] = await Promise.all([
-      fetchMetaTrends(defaultFormat),
+    const [pokemonRes, moveMap] = await Promise.all([
       pokemonRosterApi.getPokemonList(),
       getMoveLookupMap(),
     ])
-    trend.value = trendData
     const list = Array.isArray(pokemonRes.data) ? pokemonRes.data : []
-    pokemonBySlug.value = new Map(list.map((p) => [String(p.apiName || '').toLowerCase(), p]))
+    pokemonBySlug.value = buildPokemonByLimitlessSlugMap(list)
     moveLookup.value = moveMap || new Map()
+    if (rankedSource) {
+      const { data } = await vgcMetaApi.getSnapshot({ battleMode: battleMode.value })
+      ranked.value = data
+      trend.value = null
+    } else {
+      trend.value = await fetchMetaTrends(defaultFormat)
+      ranked.value = null
+    }
   } catch (e) {
     error.value = t('metaTrendsPage.loadError')
   } finally {
@@ -52,6 +72,12 @@ function withSign(v) {
   return `${n >= 0 ? '+' : ''}${(n * 100).toFixed(2)}%`
 }
 
+function formatRankChange(v) {
+  const n = Number(v || 0)
+  if (n > 0) return `+${n}`
+  return String(n)
+}
+
 function speciesLabel(slug) {
   const hit = pokemonBySlug.value.get(String(slug || '').toLowerCase())
   return hit ? localizedName(hit) : slug
@@ -60,7 +86,8 @@ function speciesLabel(slug) {
 function speciesDetailPath(slug) {
   const id = String(slug || '').trim()
   if (!id) return localePath('/pokemon')
-  return localePath(`/pokemon/${encodeURIComponent(id)}`)
+  const hit = pokemonBySlug.value.get(id.toLowerCase())
+  return localePath(`/pokemon/${encodeURIComponent(hit?.apiName || id)}`)
 }
 
 function moveLabel(moveKey) {
@@ -79,11 +106,47 @@ onMounted(load)
         <span class="material-symbols-rounded title-icon">monitoring</span>
         {{ t('metaTrendsPage.title') }}
       </h1>
-      <p class="page-desc">{{ t('metaTrendsPage.subtitle') }}</p>
+      <p class="page-desc">{{ t(rankedSource ? 'metaTrendsPage.rankedSubtitle' : 'metaTrendsPage.subtitle') }}</p>
+      <div v-if="rankedSource" class="mode-row">
+        <button class="mode-btn" :class="{ active: battleMode === 'single' }" @click="battleMode = 'single'; load()">
+          {{ t('vgcMetaPage.modeSingle') }}
+        </button>
+        <button class="mode-btn" :class="{ active: battleMode === 'double' }" @click="battleMode = 'double'; load()">
+          {{ t('vgcMetaPage.modeDouble') }}
+        </button>
+      </div>
     </header>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <p v-else-if="error" class="error-msg">{{ error }}</p>
+
+    <template v-else-if="rankedSource">
+      <p class="chart-hint">
+        {{
+          t('metaTrendsPage.rankedSummary', {
+            source: rankedSourceLabel(ranked),
+            season: ranked?.season || '—',
+            comparison: ranked?.comparisonSeason || '—',
+            n: ranked?.rankedCount ?? 0,
+          })
+        }}
+      </p>
+      <RankedSourceAttribution :meta="ranked" />
+      <section class="meta-block">
+        <h2>{{ t('metaTrendsPage.rankedTitle') }}</h2>
+        <div class="rows">
+          <div v-for="row in rankedMovers.slice(0, 20)" :key="row.speciesId" class="row-item">
+            <router-link :to="speciesDetailPath(row.speciesId)" class="name species-link">
+              #{{ row.rank }} {{ speciesLabel(row.speciesId) }}
+            </router-link>
+            <span class="value" :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }">
+              {{ formatRankChange(row.rankChange) }}
+            </span>
+          </div>
+        </div>
+        <p v-if="!rankedMovers.length" class="chart-hint">{{ t('metaTrendsPage.rankedEmpty') }}</p>
+      </section>
+    </template>
 
     <template v-else>
       <section class="meta-block">
@@ -125,7 +188,6 @@ onMounted(load)
           </div>
         </div>
       </section>
-
     </template>
   </div>
 </template>
@@ -155,29 +217,37 @@ onMounted(load)
   color: var(--text-muted);
 }
 
-.meta-block {
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--bg-card);
-  padding: 20px;
-  margin-bottom: 14px;
+.mode-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
 }
 
-.meta-block h2 {
-  margin-bottom: 12px;
-  font-size: 1.05rem;
+.mode-btn {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+}
+
+.mode-btn.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.meta-block {
+  margin-bottom: 28px;
 }
 
 .chart-hint {
   color: var(--text-muted);
-  font-size: 0.88rem;
-  margin: -4px 0 14px;
+  font-size: 0.9rem;
 }
 
 .delta-subtitle {
-  margin: 20px 0 10px;
-  font-size: 0.95rem;
-  color: var(--text-secondary);
+  margin-top: 18px;
 }
 
 .rows {
@@ -190,39 +260,26 @@ onMounted(load)
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  font-size: 0.9rem;
-  border-bottom: 1px dashed var(--border);
-  padding-bottom: 8px;
-}
-
-.row-item:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
 }
 
 .name {
-  color: var(--text-secondary);
+  color: var(--text-primary);
 }
 
 .species-link {
-  color: var(--accent);
   text-decoration: none;
-  font-weight: 600;
-}
-
-.species-link:hover {
-  text-decoration: underline;
-}
-
-.value {
-  font-weight: 700;
 }
 
 .value.up {
-  color: #f97373;
+  color: #3dd68c;
 }
 
 .value.down {
-  color: #60a5fa;
+  color: #ff6b7a;
+}
+
+.loading,
+.error-msg {
+  color: var(--text-muted);
 }
 </style>

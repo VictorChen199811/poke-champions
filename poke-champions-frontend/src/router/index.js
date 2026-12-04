@@ -112,7 +112,8 @@ const router = createRouter({
           path: 'teams/:shareCode',
           name: 'team-detail',
           component: TeamDetailPage,
-          meta: { titleKey: 'routes.teamDetail.title', descKey: 'routes.teamDetail.description' },
+          // UGC 動態頁：內容薄且可能失效，避免被大量索引
+          meta: { titleKey: 'routes.teamDetail.title', descKey: 'routes.teamDetail.description', noindex: true },
         },
         {
           path: 'my-teams',
@@ -122,6 +123,7 @@ const router = createRouter({
             titleKey: 'routes.myTeams.title',
             descKey: 'routes.myTeams.description',
             requiresAuth: true,
+            noindex: true,
           },
         },
         {
@@ -165,7 +167,7 @@ const router = createRouter({
           redirect: (to) => ({ name: 'guide', params: { locale: to.params.locale, slug: 'vgc-basics' } }),
         },
         {
-          path: 'guide/:slug(vgc-basics|ev-training|speed-tiers)',
+          path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes)',
           name: 'guide',
           component: () => import('../views/GuidePage.vue'),
           meta: { titleKey: 'routes.guide.title', descKey: 'routes.guide.description' },
@@ -181,6 +183,12 @@ const router = createRouter({
           name: 'terms',
           component: () => import('../views/TermsPage.vue'),
           meta: { titleKey: 'routes.terms.title', descKey: 'routes.terms.description' },
+        },
+        {
+          path: 'credits',
+          name: 'credits',
+          component: () => import('../views/CreditsPage.vue'),
+          meta: { titleKey: 'routes.credits.title', descKey: 'routes.credits.description' },
         },
       ],
     },
@@ -307,8 +315,12 @@ function updateHreflang(routePath) {
 router.afterEach((to) => {
   if (to.path.startsWith('/admin')) {
     document.title = 'Admin — Poké Champions'
+    setMeta('robots', 'noindex,nofollow')
     return
   }
+
+  // noindex：UGC 動態頁、需登入頁；其餘恢復預設 index
+  setMeta('robots', to.meta.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large')
   const { t } = i18n.global
   const title = to.meta.titleKey ? t(to.meta.titleKey) : SITE
   const description = to.meta.descKey ? t(to.meta.descKey) : ''

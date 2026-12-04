@@ -42,7 +42,7 @@ public class VgcMetaController {
             LimitlessTournamentRepository tournamentRepository,
             LimitlessStandingRepository standingRepository,
             HeldItemRepository heldItemRepository,
-            @Value("${limitless.active-vgc-format:M-A}") String defaultFormat) {
+            @Value("${limitless.active-vgc-format:M-D}") String defaultFormat) {
         this.snapshotQueryService = snapshotQueryService;
         this.tournamentSyncService = tournamentSyncService;
         this.aggregationService = aggregationService;

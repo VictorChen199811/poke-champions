@@ -2,7 +2,10 @@ package com.pokechampions.backend.controller;
 
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
+import com.pokechampions.backend.service.BattleDataSyncJobService;
 import com.pokechampions.backend.service.LimitlessSyncJobService;
+import com.pokechampions.backend.service.OpggRankedSyncService;
+import com.pokechampions.backend.service.OpggSyncJobService;
 import com.pokechampions.backend.service.ScheduleRunHistoryService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,17 +33,23 @@ public class AdminController {
 
     private final SharedTeamRepository repo;
     private final LimitlessSyncJobService limitlessSyncJobService;
+    private final OpggSyncJobService opggSyncJobService;
+    private final BattleDataSyncJobService battleDataSyncJobService;
     private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final String adminUsername;
     private final String adminPassword;
 
     public AdminController(SharedTeamRepository repo,
                            LimitlessSyncJobService limitlessSyncJobService,
+                           OpggSyncJobService opggSyncJobService,
+                           BattleDataSyncJobService battleDataSyncJobService,
                            ScheduleRunHistoryService scheduleRunHistoryService,
                            @Value("${admin.username:}") String adminUsername,
                            @Value("${admin.password:}") String adminPassword) {
         this.repo = repo;
         this.limitlessSyncJobService = limitlessSyncJobService;
+        this.opggSyncJobService = opggSyncJobService;
+        this.battleDataSyncJobService = battleDataSyncJobService;
         this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
@@ -86,8 +95,13 @@ public class AdminController {
         if (err != null) {
             return err;
         }
-        Map<String, Object> body = new LinkedHashMap<>(limitlessSyncJobService.scheduleConfigForAdmin());
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("limitless", limitlessSyncJobService.scheduleConfigForAdmin());
+        body.put("opgg", opggSyncJobService.scheduleConfigForAdmin());
+        body.put("battleData", battleDataSyncJobService.scheduleConfigForAdmin());
         body.put("serverTimeZone", TimeZone.getDefault().getID());
+        // 向後相容：舊管理頁仍讀頂層 Limitless 欄位
+        body.putAll(limitlessSyncJobService.scheduleConfigForAdmin());
         return ResponseEntity.ok(body);
     }
 
@@ -127,6 +141,73 @@ public class AdminController {
             );
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Run failed"));
+        }
+    }
+
+    @PostMapping("/schedule/opgg/run")
+    @Operation(summary = "立即執行 OP.GG 排名同步（不受 opgg.sync-enabled 關閉影響；失敗時保留舊快照）")
+    public ResponseEntity<?> runOpggSchedule(@RequestHeader("Authorization") String auth) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        Instant startedAt = Instant.now();
+        try {
+            OpggRankedSyncService.SyncResult result = opggSyncJobService.run(false);
+            Map<String, Object> body = new LinkedHashMap<>(opggSyncJobService.toAdminRunResponse(result));
+            Instant finishedAt = Instant.now();
+            body.put("finishedAt", finishedAt.toString());
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL,
+                    result.ok()
+                            ? ScheduleRunHistoryService.STATUS_SUCCESS
+                            : ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt,
+                    finishedAt,
+                    result.message(),
+                    body
+            );
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            Instant finishedAt = Instant.now();
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL,
+                    ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt,
+                    finishedAt,
+                    e.getMessage(),
+                    Map.of("jobName", "opggRankedDaily")
+            );
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "OP.GG run failed"));
+        }
+    }
+
+    @PostMapping("/schedule/battle-data/run")
+    @Operation(summary = "立即執行 Battle Data 排位同步（不受 battle-data.sync-enabled 關閉影響；失敗時保留舊快照）")
+    public ResponseEntity<?> runBattleDataSchedule(@RequestHeader("Authorization") String auth) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        Instant startedAt = Instant.now();
+        try {
+            OpggRankedSyncService.SyncResult result = battleDataSyncJobService.run(false);
+            Map<String, Object> body = new LinkedHashMap<>(battleDataSyncJobService.toAdminRunResponse(result));
+            Instant finishedAt = Instant.now();
+            body.put("finishedAt", finishedAt.toString());
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL,
+                    result.ok() ? ScheduleRunHistoryService.STATUS_SUCCESS : ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt, finishedAt, result.message(), body);
+            return ResponseEntity.ok(body);
+        } catch (Exception e) {
+            scheduleRunHistoryService.record(
+                    ScheduleRunHistoryService.TRIGGER_MANUAL, ScheduleRunHistoryService.STATUS_FAILED,
+                    startedAt, Instant.now(), e.getMessage(),
+                    Map.of("jobName", BattleDataSyncJobService.JOB_NAME));
+            return ResponseEntity.status(500)
+                    .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Battle Data run failed"));
         }
     }
 

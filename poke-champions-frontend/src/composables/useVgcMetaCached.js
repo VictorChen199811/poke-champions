@@ -1,17 +1,22 @@
-import { vgcMetaApi } from '../api/vgcMeta'
+import { vgcMetaApi, isOpggMetaSource, normalizeBattleMode, DEFAULT_BATTLE_MODE } from '../api/vgcMeta'
 
 const DEFAULT_TTL_MS = 120_000
 const store = new Map()
 const inflight = new Map()
 
 function cacheKey(params) {
-  const { format = 'M-A', speciesId = '', compact = false } = params || {}
+  if (isOpggMetaSource()) {
+    const { battleMode = DEFAULT_BATTLE_MODE, speciesId = '', compact = false } = params || {}
+    return `opgg|${normalizeBattleMode(battleMode)}|${speciesId}|${compact ? '1' : '0'}`
+  }
+  const { format = import.meta.env.VITE_VGC_META_FORMAT || 'M-D', speciesId = '', compact = false } = params || {}
   return `${format}|${speciesId}|${compact ? '1' : '0'}`
 }
 
 function batchCacheKey(payload) {
   const {
-    format = 'M-A',
+    format = import.meta.env.VITE_VGC_META_FORMAT || 'M-D',
+    battleMode = DEFAULT_BATTLE_MODE,
     speciesIds = [],
     topMoves = 4,
     topItems = 4,
@@ -24,11 +29,14 @@ function batchCacheKey(payload) {
       .map((x) => x.toLowerCase())
       .sort()
     : []
+  if (isOpggMetaSource()) {
+    return `batch|opgg|${normalizeBattleMode(battleMode)}|${ids.join(',')}|${topMoves}|${topItems}|${topAbilities}`
+  }
   return `batch|${format}|${ids.join(',')}|${topMoves}|${topItems}|${topAbilities}`
 }
 
 /**
- * 帶記憶體快取與 in-flight 合併，避免重複打 /api/meta/vgc。
+ * 帶記憶體快取與 in-flight 合併，避免重複打 meta API。
  */
 export function useVgcMetaCached(ttlMs = DEFAULT_TTL_MS) {
   async function fetchSnapshot(params) {
@@ -79,11 +87,12 @@ export function useVgcMetaCached(ttlMs = DEFAULT_TTL_MS) {
     return p
   }
 
-  function invalidatePrefix(format) {
-    const prefix = `${format || 'M-A'}|`
-    const batchPart = `|${format || 'M-A'}|`
+  function invalidatePrefix(formatOrMode) {
+    const token = String(formatOrMode || '')
     for (const k of store.keys()) {
-      if (k.startsWith(prefix) || k.includes(batchPart)) store.delete(k)
+      if (k.includes(`|${token}|`) || k.startsWith(`${token}|`) || k.includes(`opgg|${token}|`)) {
+        store.delete(k)
+      }
     }
   }
 

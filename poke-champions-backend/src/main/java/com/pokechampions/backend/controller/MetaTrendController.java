@@ -4,6 +4,8 @@ import com.pokechampions.backend.entity.MetaTrendDigest;
 import com.pokechampions.backend.service.MetaTrendService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,6 +16,8 @@ import java.util.Map;
 @RequestMapping("/api/meta/trends")
 @Tag(name = "Meta 趨勢", description = "熱門物種、常見弱點/招式與速度區間的週期趨勢")
 public class MetaTrendController {
+
+    private static final Logger log = LoggerFactory.getLogger(MetaTrendController.class);
 
     private final MetaTrendService metaTrendService;
 
@@ -30,20 +34,38 @@ public class MetaTrendController {
         return metaTrendService.latest(format)
                 .<ResponseEntity<?>>map(digest -> {
                     if (autoCompute && metaTrendService.isSpeciesHistoryMissing(digest)) {
-                        digest = metaTrendService.recompute(format);
+                        digest = recomputeOrKeep(format, digest);
                     }
                     return ResponseEntity.ok(metaTrendService.toResponse(digest));
                 })
                 .orElseGet(() -> {
                     if (!autoCompute) {
-                        return ResponseEntity.ok(Map.of(
-                                "format", format,
-                                "message", "尚無趨勢資料，請先執行 refresh"
-                        ));
+                        return emptyDigestResponse(format);
                     }
-                    MetaTrendDigest digest = metaTrendService.recompute(format);
-                    return ResponseEntity.ok(metaTrendService.toResponse(digest));
+                    try {
+                        MetaTrendDigest digest = metaTrendService.recompute(format);
+                        return ResponseEntity.ok(metaTrendService.toResponse(digest));
+                    } catch (RuntimeException e) {
+                        log.warn("Meta 趨勢重算失敗: format={}", format, e);
+                        return emptyDigestResponse(format);
+                    }
                 });
+    }
+
+    private MetaTrendDigest recomputeOrKeep(String format, MetaTrendDigest current) {
+        try {
+            return metaTrendService.recompute(format);
+        } catch (RuntimeException e) {
+            log.warn("Meta 趨勢重算失敗，改回傳既有摘要: format={}", format, e);
+            return current;
+        }
+    }
+
+    private static ResponseEntity<Map<String, Object>> emptyDigestResponse(String format) {
+        return ResponseEntity.ok(Map.of(
+                "format", format,
+                "message", "尚無趨勢資料，請先執行 refresh"
+        ));
     }
 
     @PostMapping("/refresh")

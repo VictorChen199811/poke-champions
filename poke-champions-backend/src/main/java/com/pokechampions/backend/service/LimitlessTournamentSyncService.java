@@ -45,7 +45,7 @@ public class LimitlessTournamentSyncService {
             @Value("${limitless.request-delay-ms:400}") int requestDelayMs,
             @Value("${limitless.page-size:50}") int pageSize,
             @Value("${limitless.max-pages:30}") int maxPages,
-            @Value("${limitless.active-vgc-format:M-A}") String activeVgcFormat) {
+            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat) {
         this.limitlessClient = limitlessClient;
         this.tournamentRepository = tournamentRepository;
         this.standingRepository = standingRepository;

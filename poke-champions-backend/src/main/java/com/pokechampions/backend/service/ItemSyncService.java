@@ -73,7 +73,9 @@ public class ItemSyncService {
             Map.entry("greninjite", "greninja-mega"),
             Map.entry("scraftinite", "scrafty-mega"),
             Map.entry("raichunite-x", "raichu-mega-x"),
-            Map.entry("raichunite-y", "raichu-mega-y")
+            Map.entry("raichunite-y", "raichu-mega-y"),
+            Map.entry("heatranite", "heatran-mega"),
+            Map.entry("tatsugirinite", "tatsugiri-mega")
     );
 
     /** 僅在「資料庫無法反推 Mega 形態」時使用 Gemini。 */
@@ -93,6 +95,9 @@ public class ItemSyncService {
 
     @Value("${scraper.timeout-ms:15000}")
     private int timeoutMs;
+
+    @Value("${scraper.eligible-items-url:https://web-view.app.pokemonchampions.jp/battle/pages/events/rs179440087330payxlf/en/item.html}")
+    private String eligibleItemsUrl;
 
     @Value("${scraper.pokeapi-delay-ms:600}")
     private int pokeApiDelayMs;
@@ -115,6 +120,35 @@ public class ItemSyncService {
     public ItemSyncService(HeldItemRepository heldItemRepository, PokemonRepository pokemonRepository) {
         this.heldItemRepository = heldItemRepository;
         this.pokemonRepository = pokemonRepository;
+    }
+
+    /** 補齊 M-D 官方名單中新開放的四種進化石，保留既有道具的詳細資料。 */
+    @Transactional
+    public int syncMdMegaStonesFromOfficial() {
+        Document doc = fetchDocument(eligibleItemsUrl);
+        Map<String, String> stones = Map.of(
+                "Latiasite", "拉帝亞斯進化石",
+                "Latiosite", "拉帝歐斯進化石",
+                "Heatranite", "席多藍恩進化石",
+                "Tatsugirinite", "米立龍進化石");
+        Set<String> listed = new HashSet<>();
+        for (Element element : doc.select("p")) {
+            listed.add(element.text().replaceFirst("^[・•]\\s*", "").trim());
+        }
+        if (!listed.containsAll(stones.keySet())) {
+            throw new IllegalStateException("M-D 官方道具名單缺少新進化石，停止同步");
+        }
+        int created = 0;
+        for (var entry : stones.entrySet()) {
+            String slug = RosterSlugUtils.toSlug(entry.getKey());
+            if (heldItemRepository.findByName(slug).isPresent()) continue;
+            HeldItem item = new HeldItem(slug, entry.getKey(), ItemCategory.MEGA_STONE,
+                    null, null, null);
+            item.setChineseName(entry.getValue());
+            heldItemRepository.save(item);
+            created++;
+        }
+        return created;
     }
 
     /**

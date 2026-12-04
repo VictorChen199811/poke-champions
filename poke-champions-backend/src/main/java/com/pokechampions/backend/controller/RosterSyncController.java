@@ -22,6 +22,9 @@ public class RosterSyncController {
     private final TypeSyncService typeSyncService;
     private final TypeMatchupService typeMatchupService;
     private final MoveSyncService moveSyncService;
+    private final ChampionsDataSyncService championsDataSyncService;
+    private final ChampionsDataSyncJobService championsDataSyncJobService;
+    private final PokeBaseFallbackSyncService pokeBaseFallbackSyncService;
     private final RosterMoveSyncJobService rosterMoveSyncJobService;
     private final ItemSyncService itemSyncService;
     private final AbilitySyncService abilitySyncService;
@@ -41,6 +44,9 @@ public class RosterSyncController {
                                 TypeSyncService typeSyncService,
                                 TypeMatchupService typeMatchupService,
                                 MoveSyncService moveSyncService,
+                                ChampionsDataSyncService championsDataSyncService,
+                                ChampionsDataSyncJobService championsDataSyncJobService,
+                                PokeBaseFallbackSyncService pokeBaseFallbackSyncService,
                                 RosterMoveSyncJobService rosterMoveSyncJobService,
                                 ItemSyncService itemSyncService,
                                 AbilitySyncService abilitySyncService,
@@ -59,6 +65,9 @@ public class RosterSyncController {
         this.typeSyncService = typeSyncService;
         this.typeMatchupService = typeMatchupService;
         this.moveSyncService = moveSyncService;
+        this.championsDataSyncService = championsDataSyncService;
+        this.championsDataSyncJobService = championsDataSyncJobService;
+        this.pokeBaseFallbackSyncService = pokeBaseFallbackSyncService;
         this.rosterMoveSyncJobService = rosterMoveSyncJobService;
         this.itemSyncService = itemSyncService;
         this.abilitySyncService = abilitySyncService;
@@ -105,10 +114,11 @@ public class RosterSyncController {
     @Operation(summary = "爬取並同步名冊頁", description = "爬取官方賽季／名冊 HTML 並同步賽季與可用寶可夢資料。")
     @PostMapping("/scrape")
     public ResponseEntity<OfficialRosterScraperService.ScrapedResult> scrape(
-            @Parameter(description = "官方賽制公告頁 ID", example = "776")
-            @RequestParam(defaultValue = "776") String pageId
+            @Parameter(description = "官方賽制公告頁 ID；省略時使用目前賽制設定", example = "878")
+            @RequestParam(required = false) String pageId
     ) {
-        return ResponseEntity.ok(scraperService.scrape(pageId));
+        return ResponseEntity.ok(pageId == null || pageId.isBlank()
+                ? scraperService.scrape() : scraperService.scrape(pageId));
     }
 
     @Operation(summary = "同步寶可夢能力值", description = "僅針對尚未同步過的寶可夢，從 Game8 等來源補齊種族值等統計資料。")
@@ -120,16 +130,21 @@ public class RosterSyncController {
     @Operation(summary = "完整同步名冊與能力值", description = "先執行名冊爬取（scrape），再執行能力值同步（sync-stats），一次完成兩步。")
     @PostMapping("/full-sync")
     public ResponseEntity<Map<String, Object>> fullSync(
-            @Parameter(description = "官方賽制公告頁 ID", example = "776")
-            @RequestParam(defaultValue = "776") String pageId
+            @Parameter(description = "官方賽制公告頁 ID；省略時使用目前賽制設定", example = "878")
+            @RequestParam(required = false) String pageId
     ) {
-        OfficialRosterScraperService.ScrapedResult scrapeResult = scraperService.scrape(pageId);
+        OfficialRosterScraperService.ScrapedResult scrapeResult = pageId == null || pageId.isBlank()
+                ? scraperService.scrape() : scraperService.scrape(pageId);
         List<String> appliedFixes = applyKnownPokemonDataFixes();
         PokemonSyncService.SyncReport syncReport = pokemonSyncService.syncUnsyncedOnly();
         Map<String, Object> response = new LinkedHashMap<>();
         response.put("scrape", scrapeResult);
         response.put("dataFixes", Map.of("applied", appliedFixes, "total", appliedFixes.size()));
         response.put("sync", syncReport);
+        String regulationName = scrapeResult.season() == null ? null : scrapeResult.season().getRegulationName();
+        if (regulationName != null && regulationName.contains("M-D")) {
+            response.put("newMegaStones", itemSyncService.syncMdMegaStonesFromOfficial());
+        }
         return ResponseEntity.ok(response);
     }
 
@@ -346,6 +361,61 @@ public class RosterSyncController {
         return ResponseEntity.ok(moveSyncService.syncFromGame8());
     }
 
+    // ─── 官方名單 + PokeAPI + Showdown（取代 Game8 / PokéBase）───
+
+    @Operation(summary = "官方來源：同步招式",
+            description = "官方可使用招式名單（en/tc/ja 名稱）+ PokeAPI 數值與說明，套用 Showdown champions 覆寫與 Champions PP 規則。預設 dryRun 只回報差異。")
+    @PostMapping("/official/sync-moves")
+    public ResponseEntity<ChampionsDataSyncService.MoveSyncReport> syncOfficialMoves(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncMoves(dryRun));
+    }
+
+    @Operation(summary = "官方來源：同步持有物",
+            description = "官方可使用持有物名單（en/tc/ja 名稱）+ PokeAPI 說明。預設 dryRun 只回報差異。")
+    @PostMapping("/official/sync-items")
+    public ResponseEntity<ChampionsDataSyncService.ItemSyncReport> syncOfficialItems(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncItems(dryRun));
+    }
+
+    @Operation(summary = "Showdown：同步可學招式",
+            description = "以 Showdown champions learnsets 比對 pokemon_moves。新增關聯標記為 COMMUNITY／未驗證；prune=true 才刪除 Showdown 沒有的非手動關聯。預設 dryRun。")
+    @PostMapping("/official/sync-learnsets")
+    public ResponseEntity<ChampionsDataSyncService.LearnsetSyncReport> syncShowdownLearnsets(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun,
+            @Parameter(description = "true 時刪除 Showdown 沒有的關聯（MANUAL 除外）")
+            @RequestParam(defaultValue = "false") boolean prune
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncLearnsets(dryRun, prune));
+    }
+
+    @Operation(summary = "官方來源：背景同步工作",
+            description = "以背景工作執行 MOVES／ITEMS／LEARNSETS 同步，避免請求逾時；以 GET /official/jobs/{jobId} 查詢結果。")
+    @PostMapping("/official/jobs")
+    public ResponseEntity<ChampionsDataSyncJobService.JobStatus> startOfficialSyncJob(
+            @RequestParam ChampionsDataSyncJobService.Kind kind,
+            @RequestParam(defaultValue = "true") boolean dryRun,
+            @RequestParam(defaultValue = "false") boolean prune
+    ) {
+        return ResponseEntity.accepted().body(championsDataSyncJobService.start(kind, dryRun, prune));
+    }
+
+    @Operation(summary = "官方來源：查詢背景同步工作")
+    @GetMapping("/official/jobs/{jobId}")
+    public ResponseEntity<?> getOfficialSyncJob(@PathVariable String jobId) {
+        try {
+            return ResponseEntity.ok(championsDataSyncJobService.get(jobId));
+        } catch (ChampionsDataSyncJobService.JobNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     /** 爬取每招的 Game8 詳情頁，同步 accuracy + 可學習寶可夢 */
     @Operation(summary = "同步招式詳情與可學習者", description = "逐招爬取 Game8 詳情頁，更新命中率，並建立／更新寶可夢與招式的關聯。")
     @PostMapping("/sync-pokemon-moves")
@@ -354,6 +424,28 @@ public class RosterSyncController {
             @RequestParam(defaultValue = "false") boolean forceRefresh
     ) {
         return ResponseEntity.ok(moveSyncService.syncPokemonMovesFromGame8(forceRefresh));
+    }
+
+    @Operation(summary = "以 PokéBase 補齊名冊缺漏資料",
+            description = "可指定賽季內的寶可夢；招式關聯標記為未經 Champions 官方驗證。")
+    @PostMapping("/sync-pokebase-fallback")
+    public ResponseEntity<PokeBaseFallbackSyncService.SyncReport> syncPokeBaseFallback(
+            @Parameter(description = "賽季 ID", example = "5")
+            @RequestParam Long seasonId,
+            @Parameter(description = "限定同步的寶可夢 apiName，可重複傳入")
+            @RequestParam(required = false) List<String> apiNames,
+            @Parameter(description = "是否同時補齊特性")
+            @RequestParam(defaultValue = "true") boolean includeAbilities
+    ) {
+        Set<String> selectedNames = apiNames == null ? Set.of() : Set.copyOf(apiNames);
+        List<Pokemon> pokemon = new ArrayList<>();
+        for (SeasonPokemon seasonPokemon : seasonPokemonRepository.findBySeasonId(seasonId)) {
+            Pokemon entry = seasonPokemon.getPokemon();
+            if (selectedNames.isEmpty() || selectedNames.contains(entry.getApiName())) {
+                pokemon.add(entry);
+            }
+        }
+        return ResponseEntity.ok(pokeBaseFallbackSyncService.syncMissingData(pokemon, includeAbilities));
     }
 
     @Operation(summary = "背景同步招式可學習者",
@@ -476,6 +568,15 @@ public class RosterSyncController {
                     return ResponseEntity.ok(moves);
                 })
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @Operation(summary = "從已知形態補齊招式", description = "僅用於已確認共用學習池的形態；新關聯標記為社群來源、未驗證。")
+    @PostMapping("/pokemon/{apiName}/inherit-moves")
+    public ResponseEntity<Map<String, Object>> inheritPokemonMoves(
+            @PathVariable String apiName,
+            @RequestParam String sourceApiName) {
+        int linked = pokeBaseFallbackSyncService.inheritMoves(sourceApiName, apiName);
+        return ResponseEntity.ok(Map.of("source", sourceApiName, "target", apiName, "linked", linked));
     }
 
     /** 手動補充寶可夢招式關聯（Game8 未收錄時使用） */

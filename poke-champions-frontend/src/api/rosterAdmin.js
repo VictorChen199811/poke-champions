@@ -21,6 +21,11 @@ export const rosterAdminApi = {
   syncMoveNames: (forceRefresh = false) =>
     rosterClient.post('/sync-move-names', null, { params: { forceRefresh } }),
   syncItems: () => rosterClient.post('/sync-items'),
+  // 官方名單 + PokeAPI + Showdown（kind: MOVES | ITEMS | LEARNSETS）
+  startOfficialSyncJob: (kind, dryRun = true, prune = false) =>
+    rosterClient.post('/official/jobs', null, { params: { kind, dryRun, prune } }),
+  getOfficialSyncJob: (jobId) =>
+    rosterClient.get(`/official/jobs/${encodeURIComponent(jobId)}`),
   syncItemChineseNames: (forceRefresh = false) =>
     rosterClient.post('/sync-item-chinese-names', null, { params: { forceRefresh } }),
   syncAbilities: (forceRefresh = false) =>
