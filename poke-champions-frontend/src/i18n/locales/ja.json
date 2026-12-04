@@ -41,7 +41,8 @@
     "doubles": "ダブル",
     "deleteConfirmTitle": "本当に削除しますか？",
     "deleteConfirmMsg": "「{title}」を完全に削除します。この操作は取り消せません。",
-    "confirmDelete": "削除する"
+    "confirmDelete": "削除する",
+    "deleteError": "削除できませんでした。チームはまだ残っています。接続を確認して、もう一度お試しください。"
   },
   "common": {
     "loading": "読み込み中",
@@ -56,7 +57,11 @@
     "resultCount": "{count} 件",
     "allTypes": "すべてのタイプ",
     "allCategories": "すべての分類",
-    "cancel": "キャンセル"
+    "cancel": "キャンセル",
+    "selectPokemon": "ポケモンを選ぶ",
+    "searchPokemon": "ポケモンを検索（日本語・英語・中国語）",
+    "confirm": "決定",
+    "typeToConfirm": "確認のため「{text}」と入力してください"
   },
   "rankedSource": {
     "providedBy": "ランクデータ提供："
@@ -1976,7 +1981,11 @@
       "speed": "素早さ面で明確な優位",
       "risky": "注意：高リスク対面が {value} 件あります",
       "balanced": "攻防のバランスがよく、柔軟に選出しやすい"
-    }
+    },
+    "changeOpponent": "相手の {n} 匹目：{name}（Enter で変更）",
+    "clearOpponent": "{name} を外す",
+    "alreadyPicked": "選択済み",
+    "speciesClauseHint": "同じポケモンは 1 匹しか選べません（同種禁止）。"
   },
   "newsPage": {
     "title": "公式ニュース",
@@ -2118,7 +2127,8 @@
       "notOwner": "このチームのオーナーではありません",
       "editMember": "ポケモンを編集",
       "rentalCodeLabel": "レンタルコード（任意）",
-      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力",
+      "reportError": "報告を送信できませんでした。しばらくしてからもう一度お試しください。"
     },
     "shareModal": {
       "title": "チームを共有",
@@ -2176,7 +2186,8 @@
     "loadError": "環境統計の読み込みに失敗しました",
     "allTypes": "全て",
     "showMoreLearners": "さらに表示（+{n}）",
-    "showLessLearners": "表示をたたむ"
+    "showLessLearners": "表示をたたむ",
+    "openDetail": "{rank} 位 {name}：詳細を開く"
   },
   "tournaments": {
     "list": {

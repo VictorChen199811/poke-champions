@@ -20,6 +20,7 @@ import {
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import PokemonPicker from '../components/ui/PokemonPicker.vue'
 
 const EV_PRESETS = [0, 4, 12, 20, 32]
 const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
@@ -83,24 +84,10 @@ const moveSortKey = ref('type')
 const lastRespectsBoostCount = ref(0)
 const pokePickerOpen = ref(false)
 const pokePickerTarget = ref('attacker')
-const pokeSearch = ref('')
 
 const baseForms = computed(() =>
   allPokemon.value.filter((p) => !p.mega && !p.isMega).sort(comparePokemonByFormId),
 )
-
-const filteredPokemon = computed(() => {
-  const q = normalizeSearchKeyword(pokeSearch.value)
-  const list = baseForms.value
-  if (!q) return list
-  return list.filter(
-    (p) =>
-      includesNormalized(p.displayName, q) ||
-      includesNormalized(p.chineseName, q) ||
-      includesNormalized(p.japaneseName, q) ||
-      includesNormalized(p.apiName, q),
-  )
-})
 
 const selectedMoveIsPhysical = computed(() => {
   const m = selectedMove.value
@@ -216,7 +203,6 @@ async function applyPokemon(side, p) {
 function openPokePicker(target) {
   pokePickerTarget.value = target
   pokePickerOpen.value = true
-  pokeSearch.value = ''
 }
 function closePokePicker() { pokePickerOpen.value = false }
 
@@ -1011,27 +997,14 @@ onMounted(async () => {
       <p v-else class="result-hint">{{ t('damageCalc.needAll') }}</p>
     </div>
 
-    <!-- Picker modal -->
-    <Teleport to="body">
-      <div v-if="pokePickerOpen" class="picker-overlay" @click.self="closePokePicker">
-        <div class="picker-modal">
-          <div class="picker-header">
-            <h3>{{ t('damageCalc.selectPokemon') }}</h3>
-            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closePokePicker">
-              <span class="material-symbols-rounded">close</span>
-            </button>
-          </div>
-          <input v-model="pokeSearch" type="search" class="picker-search" :placeholder="t('common.search')" />
-          <div class="picker-list">
-            <button v-for="p in filteredPokemon" :key="p.apiName + (p.formId ?? '')" type="button" class="picker-row" @click="pickPokemon(p)">
-              <img :src="getPokemonImageUrl(p)" class="picker-sprite" alt="" />
-              <span class="picker-name">{{ pokeLabel(p) }}</span>
-            </button>
-            <p v-if="!filteredPokemon.length" class="picker-empty">{{ t('common.noResults') }}</p>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <!-- Picker modal（共用 PokemonPicker：dialog 語意、焦點鎖定、Esc、方向鍵） -->
+    <PokemonPicker
+      :open="pokePickerOpen"
+      :title="t('damageCalc.selectPokemon')"
+      :pokemon="baseForms"
+      @select="pickPokemon"
+      @close="closePokePicker"
+    />
   </div>
 </template>
 

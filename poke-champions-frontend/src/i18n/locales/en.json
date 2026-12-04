@@ -41,7 +41,8 @@
     "doubles": "Doubles",
     "deleteConfirmTitle": "Delete this team?",
     "deleteConfirmMsg": "This will permanently delete \"{title}\". This action cannot be undone.",
-    "confirmDelete": "Delete"
+    "confirmDelete": "Delete",
+    "deleteError": "Could not delete; the team is still there. Check your connection and try again."
   },
   "common": {
     "loading": "Loading",
@@ -56,7 +57,11 @@
     "resultCount": "{count} results",
     "allTypes": "All Types",
     "allCategories": "All Categories",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "selectPokemon": "Choose a Pokémon",
+    "searchPokemon": "Search Pokémon (any language)",
+    "confirm": "Confirm",
+    "typeToConfirm": "Type “{text}” to confirm"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"
@@ -1975,7 +1980,11 @@
       "speed": "Clear speed-side advantage",
       "risky": "Watch out: {value} high-risk matchups",
       "balanced": "Balanced offense and defense, good flexible pick"
-    }
+    },
+    "changeOpponent": "Opponent slot {n}: {name} (press Enter to change)",
+    "clearOpponent": "Remove {name}",
+    "alreadyPicked": "Already picked",
+    "speciesClauseHint": "Each species can only be picked once (Species Clause)."
   },
   "newsPage": {
     "title": "Official News",
@@ -2117,7 +2126,8 @@
       "notOwner": "You are not the owner of this team",
       "editMember": "Edit Pokémon",
       "rentalCodeLabel": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code"
+      "rentalCodePlaceholder": "Enter in-game rental code",
+      "reportError": "Could not send the report. Please try again later."
     },
     "shareModal": {
       "title": "Share Team",
@@ -2179,7 +2189,8 @@
     "loadError": "Failed to load usage stats",
     "allTypes": "All",
     "showMoreLearners": "Show more (+{n})",
-    "showLessLearners": "Show less learners"
+    "showLessLearners": "Show less learners",
+    "openDetail": "#{rank} {name}: open details"
   },
   "tournaments": {
     "list": {

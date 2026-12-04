@@ -7,6 +7,7 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { useAuth } from '../composables/useAuth'
 import { teamShareApi } from '../api/teamShareApi'
 import { pokemonRosterApi } from '../api/pokemonRoster'
+import BaseModal from './ui/BaseModal.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -111,15 +112,18 @@ function resetAndClose() {
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="visible" class="modal-overlay" @click.self="resetAndClose">
+  <BaseModal
+    :open="visible"
+    :title="successCode ? t('teamShare.shareModal.successTitle') : t('teamShare.shareModal.title')"
+    :persistent="submitting"
+    max-width="520px"
+    @close="resetAndClose"
+  >
         <div class="modal-box">
           <!-- Success -->
           <template v-if="successCode">
             <div class="success-content">
-              <span class="material-symbols-rounded success-icon">check_circle</span>
-              <h3>{{ t('teamShare.shareModal.successTitle') }}</h3>
+              <span class="material-symbols-rounded success-icon" aria-hidden="true">check_circle</span>
               <p class="success-code">{{ successCode }}</p>
               <div class="success-actions">
                 <button type="button" class="btn-go-team" @click="goToTeam">
@@ -135,13 +139,6 @@ function resetAndClose() {
 
           <!-- Form -->
           <template v-else>
-            <div class="modal-header">
-              <span class="material-symbols-rounded modal-icon">share</span>
-              <h3>{{ t('teamShare.shareModal.title') }}</h3>
-              <button type="button" class="modal-close" @click="resetAndClose">
-                <span class="material-symbols-rounded">close</span>
-              </button>
-            </div>
 
             <div v-if="!hasTeam" class="no-team-warn">
               <span class="material-symbols-rounded">warning</span>
@@ -204,14 +201,11 @@ function resetAndClose() {
             </form>
           </template>
         </div>
-      </div>
-    </Transition>
-  </Teleport>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
-.modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 520px; max-height: 90vh; overflow-y: auto; }
+.modal-box { padding: 20px 24px 24px; }
 .modal-header { display: flex; align-items: center; gap: 8px; margin-bottom: 20px; }
 .modal-header h3 { flex: 1; font-size: 1.1rem; font-weight: 700; }
 .modal-icon { font-size: 22px; color: var(--accent); }
@@ -256,6 +250,5 @@ function resetAndClose() {
 
 .spin { animation: spin 1s linear infinite; font-size: 18px; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }
-.modal-enter-from, .modal-leave-to { opacity: 0; }
+
 </style>

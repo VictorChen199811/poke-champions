@@ -1,4 +1,5 @@
 <script setup>
+import BaseModal from '../components/ui/BaseModal.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -507,10 +508,6 @@ function toggleDetailSection(section) {
   detailSectionsOpen.value = { ...detailSectionsOpen.value, [section]: !current }
 }
 
-function onModalBackdrop(e) {
-  if (e.target === e.currentTarget) closeModal()
-}
-
 function switchToSpecies(speciesId) {
   selectSpecies(speciesId)
 }
@@ -721,7 +718,12 @@ onMounted(async () => {
             :key="row.speciesId"
             class="usage-row"
             :class="{ selected: selectedSpeciesId === row.speciesId }"
+            role="button"
+            tabindex="0"
+            :aria-label="t('vgcMetaPage.openDetail', { name: speciesDisplayName(row.speciesId), rank: row.rank || idx + 1 })"
             @click="selectSpecies(row.speciesId)"
+            @keydown.enter.prevent="selectSpecies(row.speciesId)"
+            @keydown.space.prevent="selectSpecies(row.speciesId)"
           >
             <span class="usage-rank">{{ row.rank || idx + 1 }}</span>
             <img
@@ -923,11 +925,14 @@ onMounted(async () => {
       </section>
     </template>
 
-    <!-- Modal overlay -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="selectedSpeciesId" class="modal-backdrop" @mousedown="onModalBackdrop">
-          <div class="modal-panel">
+    <!-- 詳情彈窗（共用 BaseModal：dialog 語意、焦點鎖定、Esc、關閉後焦點回到排行列） -->
+    <BaseModal
+      :open="!!selectedSpeciesId"
+      labelledby="vgc-detail-title"
+      max-width="520px"
+      @close="closeModal"
+    >
+          <div v-if="selectedSpeciesId" class="modal-panel">
             <div class="detail-header">
               <img
                 v-if="speciesSprite(selectedSpeciesId)"
@@ -935,7 +940,7 @@ onMounted(async () => {
                 class="detail-sprite"
               />
               <div class="detail-header-text">
-                <h2 class="detail-name">{{ selectedName }}</h2>
+                <h2 id="vgc-detail-title" class="detail-name">{{ selectedName }}</h2>
                 <p v-if="rankedSource && detailData?.speciesRankings?.[0]" class="detail-rank-line">
                   {{ t('vgcMetaPage.rankValue', { rank: detailData.speciesRankings[0].rank }) }}
                   <span
@@ -955,8 +960,8 @@ onMounted(async () => {
                   {{ t('vgcMetaPage.pokemonDetailLink') }}
                 </router-link>
               </div>
-              <button class="detail-close" @click="closeModal">
-                <span class="material-symbols-rounded">close</span>
+              <button type="button" class="detail-close" :aria-label="t('common.close')" @click="closeModal">
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
             </div>
 
@@ -1105,7 +1110,11 @@ onMounted(async () => {
                       v-for="row in detailTeammates"
                       :key="row.teammateSpeciesId"
                       class="teammate-card"
+                      role="button"
+                      tabindex="0"
                       @click="switchToSpecies(row.teammateSpeciesId)"
+                      @keydown.enter.prevent="switchToSpecies(row.teammateSpeciesId)"
+                      @keydown.space.prevent="switchToSpecies(row.teammateSpeciesId)"
                     >
                       <img
                         v-if="speciesSprite(row.teammateSpeciesId)"
@@ -1121,9 +1130,7 @@ onMounted(async () => {
               </div>
             </template>
           </div>
-        </div>
-      </Transition>
-    </Teleport>
+    </BaseModal>
   </div>
 </template>
 
@@ -1707,51 +1714,8 @@ onMounted(async () => {
 }
 
 /* ════════ Modal ════════ */
-:global(.modal-backdrop) {
-  position: fixed;
-  inset: 0;
-  z-index: 9000;
-  background: rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+.modal-panel {
   padding: 24px;
-}
-
-:global(.modal-panel) {
-  background: var(--bg-card, #1a1b3a);
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  width: 100%;
-  max-width: 520px;
-  max-height: calc(100vh - 48px);
-  overflow-y: auto;
-  padding: 24px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
-}
-
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 0.2s ease;
-}
-
-.modal-enter-active :global(.modal-panel),
-.modal-leave-active :global(.modal-panel) {
-  transition: transform 0.2s ease;
-}
-
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
-}
-
-.modal-enter-from :global(.modal-panel) {
-  transform: scale(0.95) translateY(10px);
-}
-
-.modal-leave-to :global(.modal-panel) {
-  transform: scale(0.95) translateY(10px);
 }
 
 .detail-header {
@@ -1940,12 +1904,7 @@ onMounted(async () => {
     font-size: 0.82rem;
   }
 
-  :global(.modal-backdrop) {
-    padding: 12px;
-  }
-
-  :global(.modal-panel) {
-    max-width: 100%;
+  .modal-panel {
     padding: 16px;
   }
 

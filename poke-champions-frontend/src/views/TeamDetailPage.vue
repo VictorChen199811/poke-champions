@@ -1,4 +1,5 @@
 <script setup>
+import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -46,11 +47,13 @@ const editingMember = computed(() => {
 
 const deleteConfirm = ref(false)
 const deleting = ref(false)
+const deleteError = ref('')
 const copied = ref(false)
 let copiedTimer = null
 
 const reportConfirmVisible = ref(false)
 const reporting = ref(false)
+const reportError = ref('')
 const reported = ref(false)
 
 const isOwner = computed(() => team.value?.isOwner === true)
@@ -81,6 +84,7 @@ function hasReported(code) {
 
 function openReportConfirm() {
   if (hasReported(shareCode.value) || reported.value) return
+  reportError.value = ''
   reportConfirmVisible.value = true
 }
 
@@ -92,7 +96,7 @@ async function submitReport() {
     reported.value = true
     reportConfirmVisible.value = false
   } catch {
-    reportConfirmVisible.value = false
+    reportError.value = t('teamShare.detailPage.reportError')
   } finally {
     reporting.value = false
   }
@@ -228,17 +232,18 @@ async function saveEdit() {
 
 async function doDelete() {
   deleting.value = true
+  deleteError.value = ''
   try {
     await teamShareApi.delete(shareCode.value)
+    deleteConfirm.value = false
     router.push(localePath('/teams'))
   } catch (err) {
-    if (err.response?.status === 403) {
-      saveError.value = t('teamShare.detailPage.notOwner')
-      isEditing.value = false
-    }
+    // 失敗時留在確認框裡說明原因，不要默默關掉
+    deleteError.value = err.response?.status === 403
+      ? t('teamShare.detailPage.notOwner')
+      : t('myTeams.deleteError')
   } finally {
     deleting.value = false
-    deleteConfirm.value = false
   }
 }
 
@@ -376,7 +381,7 @@ onMounted(() => {
               <span v-else class="material-symbols-rounded">save</span>
               {{ t('teamShare.detailPage.save') }}
             </button>
-            <button type="button" class="btn-delete" @click="deleteConfirm = true">
+            <button type="button" class="btn-delete" @click="deleteError = ''; deleteConfirm = true">
               <span class="material-symbols-rounded">delete</span>
             </button>
             <button type="button" class="btn-cancel" @click="cancelEdit">
@@ -500,46 +505,30 @@ onMounted(() => {
       </Teleport>
 
       <!-- Delete confirm -->
-      <Teleport to="body">
-        <Transition name="modal">
-          <div v-if="deleteConfirm" class="modal-overlay" @click.self="deleteConfirm = false">
-            <div class="modal-box">
-              <h3 class="delete-title">{{ t('teamShare.detailPage.deleteConfirmTitle') }}</h3>
-              <p class="delete-msg">{{ t('teamShare.detailPage.deleteConfirmMsg') }}</p>
-              <div class="modal-actions">
-                <button type="button" class="btn-cancel" @click="deleteConfirm = false">{{ t('common.close') }}</button>
-                <button type="button" class="btn-danger" :disabled="deleting" @click="doDelete">
-                  <span v-if="deleting" class="material-symbols-rounded spin">progress_activity</span>
-                  {{ t('teamShare.detailPage.deleteBtn') }}
-                </button>
-              </div>
-            </div>
-          </div>
-        </Transition>
-      </Teleport>
+      <ConfirmDialog
+        :open="deleteConfirm"
+        :title="t('teamShare.detailPage.deleteConfirmTitle')"
+        :message="t('teamShare.detailPage.deleteConfirmMsg')"
+        :confirm-label="t('teamShare.detailPage.deleteBtn')"
+        danger
+        :busy="deleting"
+        :error="deleteError"
+        @confirm="doDelete"
+        @cancel="deleteConfirm = false"
+      />
     </template>
 
     <!-- Report confirm -->
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="reportConfirmVisible" class="modal-overlay" @click.self="reportConfirmVisible = false">
-          <div class="modal-box">
-            <h3 class="report-title">
-              <span class="material-symbols-rounded">flag</span>
-              {{ t('teamShare.detailPage.reportTitle') }}
-            </h3>
-            <p class="report-msg">{{ t('teamShare.detailPage.reportMsg') }}</p>
-            <div class="modal-actions">
-              <button type="button" class="btn-cancel" @click="reportConfirmVisible = false">{{ t('common.close') }}</button>
-              <button type="button" class="btn-danger" :disabled="reporting" @click="submitReport">
-                <span v-if="reporting" class="material-symbols-rounded spin">progress_activity</span>
-                {{ t('teamShare.detailPage.reportConfirm') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <ConfirmDialog
+      :open="reportConfirmVisible"
+      :title="t('teamShare.detailPage.reportTitle')"
+      :message="t('teamShare.detailPage.reportMsg')"
+      :confirm-label="t('teamShare.detailPage.reportConfirm')"
+      :busy="reporting"
+      :error="reportError"
+      @confirm="submitReport"
+      @cancel="reportConfirmVisible = false"
+    />
   </div>
 </template>
 

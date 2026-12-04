@@ -1,4 +1,5 @@
 <script setup>
+import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { ref, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
@@ -17,6 +18,7 @@ const loading = ref(true)
 const error = ref('')
 const deleteTarget = ref(null)
 const deleting = ref(false)
+const deleteError = ref('')
 
 async function fetchTeams() {
   loading.value = true
@@ -41,6 +43,7 @@ function goToBuilder() {
 }
 
 function confirmDelete(team) {
+  deleteError.value = ''
   deleteTarget.value = team
 }
 
@@ -53,6 +56,8 @@ async function doDelete() {
     fetchTeams()
   } catch (e) {
     console.error('Failed to delete', e)
+    // 失敗時留在確認框裡說明原因，使用者才知道沒刪掉、可以重試
+    deleteError.value = t('myTeams.deleteError')
   } finally {
     deleting.value = false
   }
@@ -156,25 +161,17 @@ onMounted(fetchTeams)
       </div>
     </div>
 
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="deleteTarget" class="modal-overlay" @click.self="deleteTarget = null">
-          <div class="modal-box">
-            <h3 class="delete-title">{{ t('myTeams.deleteConfirmTitle') }}</h3>
-            <p class="delete-msg">
-              {{ t('myTeams.deleteConfirmMsg', { title: deleteTarget.title }) }}
-            </p>
-            <div class="modal-actions">
-              <button class="btn-cancel" @click="deleteTarget = null">{{ t('common.cancel') }}</button>
-              <button class="btn-danger" :disabled="deleting" @click="doDelete">
-                <span v-if="deleting" class="material-symbols-rounded spin">progress_activity</span>
-                {{ t('myTeams.confirmDelete') }}
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <ConfirmDialog
+      :open="!!deleteTarget"
+      :title="t('myTeams.deleteConfirmTitle')"
+      :message="deleteTarget ? t('myTeams.deleteConfirmMsg', { title: deleteTarget.title }) : ''"
+      :confirm-label="t('myTeams.confirmDelete')"
+      danger
+      :busy="deleting"
+      :error="deleteError"
+      @confirm="doDelete"
+      @cancel="deleteTarget = null"
+    />
   </div>
 </template>
 

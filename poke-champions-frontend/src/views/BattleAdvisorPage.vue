@@ -1,5 +1,6 @@
 <script setup>
 import { isMegaPokemon } from '../utils/battleRules'
+import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -39,7 +40,6 @@ const metaLoading = ref(false)
 const metaError = ref('')
 const pickerOpen = ref(false)
 const pickerIndex = ref(0)
-const search = ref('')
 const snapshotCache = new Map()
 
 // 對手選的是「隊伍裡的寶可夢」，Mega 型態要靠道具進化，不放進清單
@@ -56,17 +56,9 @@ const takenOpponentDex = computed(() => {
   })
   return set
 })
-const filteredPokemon = computed(() => {
-  const q = search.value.trim().toLowerCase()
-  const pool = rosterSorted.value.filter((p) => !takenOpponentDex.value.has(Number(p.nationalDexNumber)))
-  if (!q) return pool
-  return pool.filter((p) =>
-    (p.displayName || '').toLowerCase().includes(q) ||
-    (p.chineseName || '').toLowerCase().includes(q) ||
-    (p.japaneseName || '').toLowerCase().includes(q) ||
-    (p.apiName || '').toLowerCase().includes(q),
-  )
-})
+function opponentDisabledReason(p) {
+  return takenOpponentDex.value.has(Number(p?.nationalDexNumber)) ? t('battleAdvisor.alreadyPicked') : ''
+}
 const selectedCount = computed(() => myTeam.value.filter((m) => !!m?.pokemon).length)
 const opponentCount = computed(() => opponentTeam.value.filter((m) => !!m?.pokemon).length)
 const requiredPickCount = computed(() => (format.value === 'doubles' ? 4 : 3))
@@ -311,12 +303,10 @@ async function fetchMyTeams() {
 function openPicker(index) {
   pickerIndex.value = index
   pickerOpen.value = true
-  search.value = ''
 }
 
 function closePicker() {
   pickerOpen.value = false
-  search.value = ''
 }
 
 async function selectOpponentPokemon(pokemon) {
@@ -489,10 +479,29 @@ onMounted(async () => {
         </p>
         <p v-if="metaError" class="error-text">{{ metaError }}</p>
         <div class="team-grid">
-          <article v-for="(member, idx) in opponentTeam" :key="`opp-${idx}`" class="pokemon-card picker-card" :class="{ empty: !member?.pokemon }" @click="openPicker(idx)">
+          <article
+            v-for="(member, idx) in opponentTeam"
+            :key="`opp-${idx}`"
+            class="pokemon-card picker-card"
+            :class="{ empty: !member?.pokemon }"
+            role="button"
+            tabindex="0"
+            :aria-label="member?.pokemon
+              ? t('battleAdvisor.changeOpponent', { n: idx + 1, name: pokemonLabel(member.pokemon) })
+              : t('battleAdvisor.pickOpponent', { n: idx + 1 })"
+            @click="openPicker(idx)"
+            @keydown.enter.self.prevent="openPicker(idx)"
+            @keydown.space.self.prevent="openPicker(idx)"
+          >
             <template v-if="member?.pokemon">
-              <button class="clear-btn" @click.stop="clearOpponent(idx)">
-                <span class="material-symbols-rounded">close</span>
+              <button
+                type="button"
+                class="clear-btn"
+                :aria-label="t('battleAdvisor.clearOpponent', { name: pokemonLabel(member.pokemon) })"
+                @click.stop="clearOpponent(idx)"
+                @keydown.stop
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
               <img :src="getPokemonImageUrl(member.pokemon)" :alt="pokemonLabel(member.pokemon)" />
               <div>
@@ -508,7 +517,7 @@ onMounted(async () => {
               </div>
             </template>
             <span v-else>
-              <span class="material-symbols-rounded">add</span>
+              <span class="material-symbols-rounded" aria-hidden="true">add</span>
               {{ t('battleAdvisor.pickOpponent', { n: idx + 1 }) }}
             </span>
           </article>
@@ -584,27 +593,15 @@ onMounted(async () => {
       </section>
     </template>
 
-    <Teleport to="body">
-      <Transition name="modal">
-        <div v-if="pickerOpen" class="modal-overlay" @click.self="closePicker">
-          <div class="picker-modal">
-            <div class="picker-header">
-              <h3>{{ t('battleAdvisor.pickOpponentTitle') }}</h3>
-              <button @click="closePicker">
-                <span class="material-symbols-rounded">close</span>
-              </button>
-            </div>
-            <input v-model="search" class="search-input" :placeholder="t('battleAdvisor.searchPokemon')" />
-            <div class="picker-list">
-              <button v-for="pokemon in filteredPokemon" :key="pokemon.apiName" class="picker-row" @click="selectOpponentPokemon(pokemon)">
-                <img :src="getPokemonImageUrl(pokemon)" :alt="pokemonLabel(pokemon)" />
-                <span>{{ pokemonLabel(pokemon) }}</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </Transition>
-    </Teleport>
+    <PokemonPicker
+      :open="pickerOpen"
+      :title="t('battleAdvisor.pickOpponentTitle')"
+      :pokemon="rosterSorted"
+      :disabled-reason="opponentDisabledReason"
+      :hint="takenOpponentDex.size ? t('battleAdvisor.speciesClauseHint') : ''"
+      @select="selectOpponentPokemon"
+      @close="closePicker"
+    />
 
     <ToolInfoPanel section-key="battleAdvisor" />
   </div>

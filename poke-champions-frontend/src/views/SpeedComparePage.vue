@@ -10,8 +10,8 @@ import { calcSpeeds } from '../utils/speedTiersCalc'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
-import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import PokemonPicker from '../components/ui/PokemonPicker.vue'
 
 const { t } = useI18n()
 const { teamMembers } = useTeamStore()
@@ -34,7 +34,6 @@ const savedTeamSnapshotCache = new Map()
 const pickerOpen = ref(false)
 const pickerSide = ref('ally')
 const pickerIndex = ref(0)
-const search = ref('')
 const sortMetric = ref('extreme')
 
 /** 含超級進化形態；依圖鑑／形態排序 */
@@ -50,29 +49,14 @@ const importSourceOptions = computed(() => [
 ])
 const importedAllyCount = computed(() => allySlots.value.filter((x) => !!x.pokemon).length)
 
-const filteredPokemon = computed(() => {
-  const q = normalizeSearchKeyword(search.value)
-  const list = rosterSorted.value
-  if (!q) return list
-  return list.filter(
-    (p) =>
-      includesNormalized(p.displayName, q) ||
-      includesNormalized(p.chineseName, q) ||
-      includesNormalized(p.japaneseName, q) ||
-      includesNormalized(p.apiName, q),
-  )
-})
-
 function openPicker(side, index) {
   pickerSide.value = side
   pickerIndex.value = index
   pickerOpen.value = true
-  search.value = ''
 }
 
 function closePicker() {
   pickerOpen.value = false
-  search.value = ''
 }
 
 function selectPokemon(p) {
@@ -380,44 +364,26 @@ onMounted(async () => {
       <p v-else class="empty-hint">{{ t('speedCompare.emptyHint') }}</p>
     </template>
 
-    <Teleport to="body">
-      <div v-if="pickerOpen" class="picker-overlay" @click.self="closePicker">
-        <div class="picker-modal">
-          <div class="picker-header">
-            <h3>{{ t('speedCompare.pickerTitle') }}</h3>
-            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closePicker">
-              <span class="material-symbols-rounded">close</span>
-            </button>
-          </div>
-          <input v-model="search" type="search" class="picker-search" :placeholder="t('common.search')" />
-          <div class="picker-list">
-            <button
-              v-for="p in filteredPokemon"
-              :key="p.apiName + (p.formId ?? '')"
-              type="button"
-              class="picker-row"
-              @click="selectPokemon(p)"
-            >
-              <img :src="getPokemonImageUrl(p)" class="picker-sprite" alt="" />
-              <div class="picker-row-text">
-                <span class="picker-name">{{ pokeLabel(p) }}</span>
-                <span class="picker-meta">
-                  {{ t('speedCompare.colBase') }} {{ p.speed }}
-                  <span v-if="p.mega || p.isMega" class="mega-tag">Mega</span>
-                </span>
-              </div>
-              <span
-                v-for="tn in (p.types || [])"
-                :key="tn"
-                class="type-chip"
-                :class="typeBadgeClasses(tn)"
-              >{{ t('pokemon.types.' + String(tn || '').toLowerCase(), tn) }}</span>
-            </button>
-            <p v-if="!filteredPokemon.length" class="picker-empty">{{ t('common.noResults') }}</p>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <PokemonPicker
+      :open="pickerOpen"
+      :title="t('speedCompare.pickerTitle')"
+      :pokemon="rosterSorted"
+      @select="selectPokemon"
+      @close="closePicker"
+    >
+      <template #sub="{ pokemon: p }">
+        {{ t('speedCompare.colBase') }} {{ p.speed }}
+        <span v-if="p.mega || p.isMega" class="mega-tag">Mega</span>
+      </template>
+      <template #extra="{ pokemon: p }">
+        <span
+          v-for="tn in (p.types || [])"
+          :key="tn"
+          class="type-chip"
+          :class="typeBadgeClasses(tn)"
+        >{{ t('pokemon.types.' + String(tn || '').toLowerCase(), tn) }}</span>
+      </template>
+    </PokemonPicker>
 
     <ToolInfoPanel section-key="speedCompare" />
   </div>
