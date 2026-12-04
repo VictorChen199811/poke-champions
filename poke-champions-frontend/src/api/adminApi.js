@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { invalidateCacheOnWrite } from './cache'
 
 function adminBaseURL() {
   const root = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -13,6 +14,8 @@ const adminClient = axios.create({
     ? { 'X-Api-Key': import.meta.env.VITE_API_KEY }
     : {},
 })
+
+adminClient.interceptors.response.use(invalidateCacheOnWrite)
 
 adminClient.interceptors.request.use((config) => {
   const token = sessionStorage.getItem('admin_token')

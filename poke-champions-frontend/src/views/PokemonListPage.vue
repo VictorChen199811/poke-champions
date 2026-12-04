@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -22,6 +22,12 @@ const pokemonList = ref([])
 const types = ref([])
 const loading = ref(true)
 const error = ref(null)
+// 名冊有快取時幾毫秒就載完，延遲 150ms 才顯示「載入中」，避免切回圖鑑時閃一下
+const showLoading = ref(false)
+const loadingTimer = setTimeout(() => {
+  if (loading.value) showLoading.value = true
+}, 150)
+onUnmounted(() => clearTimeout(loadingTimer))
 
 // 篩選條件以網址為準（?q=&type=&mega=1），返回、重新整理、分享連結都能還原
 function queryString(value) {
@@ -120,6 +126,8 @@ onMounted(async () => {
     error.value = t('pokemonList.loadError')
   } finally {
     loading.value = false
+    showLoading.value = false
+    clearTimeout(loadingTimer)
   }
 })
 
@@ -257,7 +265,7 @@ function getTypeClass(typeName) {
       </div>
     </section>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
+    <div v-if="loading" class="loading" :class="{ 'loading-pending': !showLoading }">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
 
     <div v-else class="pokemon-grid">
@@ -480,6 +488,11 @@ function getTypeClass(typeName) {
 
 .page-header {
   margin-bottom: 24px;
+}
+
+/* 保留版面高度但先不顯示，避免快取命中時閃出「載入中」 */
+.loading-pending {
+  visibility: hidden;
 }
 
 .page-header .page-title {

@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { invalidateCacheOnWrite } from './cache'
 
 function rosterBaseURL() {
   const root = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -12,3 +13,6 @@ export const rosterClient = axios.create({
     ? { 'X-Api-Key': import.meta.env.VITE_API_KEY }
     : {},
 })
+
+// 後台同步名冊等寫入成功後，清掉名冊快取，避免看到舊資料
+rosterClient.interceptors.response.use(invalidateCacheOnWrite)
