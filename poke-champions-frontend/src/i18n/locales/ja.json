@@ -707,8 +707,8 @@
     "remainingPoints": "残りポイント",
     "natureUp": "性格：この能力×1.1",
     "natureDown": "性格：この能力×0.9",
-    "clearAll": "すべて減らす",
-    "fillAll": "すべて最大",
+    "clearAll": "この能力を0に",
+    "fillAll": "この能力を最大に",
     "noMoveData": "習得技データがありません",
     "moveTable": {
       "name": "技名",
@@ -740,7 +740,14 @@
       "extremeDoubled": "急速×2",
       "note": "×2 の数値は、すいすい・ようりょくそなど素早さが 2 倍になる効果の発動中に適用されます（先に ×2 してからせいかく補正）。全ポケモンの素早さ分布を比較したい場合は、",
       "link": "素早さの指標ページへ"
-    }
+    },
+    "baseTotal": "種族値合計",
+    "baseShort": "種族",
+    "statsNote": "各行の大きな数字は Lv.50 の実数値です。下の性格と能力ポイントで配分を試せます。",
+    "stepperLegend": "−− 0に　− 1減らす　+ 1増やす　++ 最大（各 {max} まで）",
+    "stepAria": "{stat}：{action}",
+    "stepDec": "1ポイント減らす",
+    "stepInc": "1ポイント増やす"
   },
   "movesPage": {
     "title": "技検索",

@@ -706,8 +706,8 @@
     "remainingPoints": "剩餘點數",
     "natureUp": "性格：此能力 ×1.1",
     "natureDown": "性格：此能力 ×0.9",
-    "clearAll": "全部減點",
-    "fillAll": "全部加點",
+    "clearAll": "此項歸零",
+    "fillAll": "此項加滿",
     "noMoveData": "尚無可學招式資料",
     "moveTable": {
       "name": "招式名稱",
@@ -739,7 +739,14 @@
       "extremeDoubled": "急速×2",
       "note": "翻倍數值適用於悠遊自如、葉綠素等速度翻倍效果生效時（先 ×2 再套用性格修正）。想比較全部寶可夢的速度分布，請到",
       "link": "速度線頁"
-    }
+    },
+    "baseTotal": "種族值總和",
+    "baseShort": "種族",
+    "statsNote": "每列的大數字為 Lv.50 實數值，可用下方性格與能力點數模擬配點。",
+    "stepperLegend": "−− 歸零　− 減 1　+ 加 1　++ 加滿（每項上限 {max} 點）",
+    "stepAria": "{stat}：{action}",
+    "stepDec": "減 1 點",
+    "stepInc": "加 1 點"
   },
   "movesPage": {
     "title": "招式查詢",

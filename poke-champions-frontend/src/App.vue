@@ -398,6 +398,23 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   letter-spacing: -0.02em;
 }
 
+.logo-text {
+  white-space: nowrap;
+}
+
+/* 小螢幕放不下文字 Logo 時只留圖示；文字仍保留給讀屏軟體 */
+@media (max-width: 480px) {
+  .logo-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 .logo-pokeball {
   width: 28px;
   height: 28px;

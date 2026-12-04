@@ -698,8 +698,9 @@ function getTypeClass(typeName) {
   padding: 16px;
   transition: all 0.25s ease;
   text-align: center;
-  backdrop-filter: var(--glass-blur);
   overflow: hidden;
+  /* 不用 backdrop-filter：377 張卡片各自做模糊合成，捲動時負擔大，視覺差異卻很小。
+     也刻意不用 content-visibility，避免卡片高度估算誤差讓「返回時還原捲動位置」對不準 */
 }
 
 .pokemon-card:focus-visible {

@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, RouterLink } from 'vue-router'
+import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -30,6 +30,7 @@ const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const rankedSource = isOpggMetaSource()
 const vgcBattleMode = ref(DEFAULT_BATTLE_MODE)
 const route = useRoute()
+const router = useRouter()
 const { localePath } = useLocalePath()
 
 const loading = ref(true)
@@ -41,7 +42,12 @@ const matchup = ref(null)
 const learnedMoves = ref([])
 const abilities = ref([])
 
-const tab = ref('stats')
+// 分頁記在網址（?tab=moves），重新整理或分享連結都會停在同一頁
+const TAB_IDS = ['stats', 'moves', 'matchup', 'meta']
+function tabFromQuery(value) {
+  return TAB_IDS.includes(value) ? value : 'stats'
+}
+const tab = ref(tabFromQuery(route.query.tab))
 const natureExpanded = ref(false)
 const selectedMove = ref(null)
 const moveSortKey = ref('type')
@@ -272,6 +278,12 @@ const natureEffectSummary = computed(() => {
   return t('pokemon.natureEffect', { name: t('pokemon.natures.' + id), up: upStr, down: downStr })
 })
 
+const baseStatTotal = computed(() => {
+  const p = pokemon.value
+  if (!p) return 0
+  return STAT_KEYS.reduce((sum, key) => sum + Number(p[key] ?? 0), 0)
+})
+
 const statRows = computed(() => {
   const p = pokemon.value
   const act = actualStats.value
@@ -402,7 +414,7 @@ watch(
   () => {
     currentNature.value = 'serious'
     statPoints.value = emptyPoints()
-    tab.value = 'stats'
+    tab.value = tabFromQuery(route.query.tab)
     selectedMove.value = null
     abilities.value = []
     pokemonRosterForVgc.value = []
@@ -419,7 +431,21 @@ watch(
 
 watch(tab, (v) => {
   if (v !== 'moves') selectedMove.value = null
+  if (route.name !== 'pokemon-detail') return
+  const current = tabFromQuery(route.query.tab)
+  if (current === v && (v !== 'stats' || !route.query.tab)) return
+  const query = { ...route.query }
+  if (v === 'stats') delete query.tab
+  else query.tab = v
+  router.replace({ query })
 })
+
+watch(
+  () => route.query.tab,
+  (v) => {
+    if (route.name === 'pokemon-detail') tab.value = tabFromQuery(v)
+  },
+)
 
 watch(
   [tab, pokemon, vgcBattleMode],
@@ -579,22 +605,32 @@ const matchupSections = computed(() => {
         </div>
       </header>
 
-      <nav class="tab-bar" :aria-label="t('pokemonDetail.tabs.stats')">
+      <nav class="tab-bar" role="tablist" :aria-label="localizedName(pokemon)">
         <button
           v-for="t in tabs"
           :key="t.id"
           type="button"
+          role="tab"
           class="tab-btn"
           :class="{ active: tab === t.id }"
+          :aria-selected="tab === t.id"
           @click="tab = t.id"
         >
-          <span class="material-symbols-rounded tab-icon">{{ t.icon }}</span>
+          <span class="material-symbols-rounded tab-icon" aria-hidden="true">{{ t.icon }}</span>
           <span>{{ t.label }}</span>
         </button>
       </nav>
 
       <!-- Stats -->
       <section v-show="tab === 'stats'" class="panel stats-panel">
+        <div class="base-summary">
+          <div class="base-summary-total">
+            <span>{{ t('pokemonDetail.baseTotal') }}</span>
+            <strong>{{ baseStatTotal }}</strong>
+          </div>
+          <p class="base-summary-note">{{ t('pokemonDetail.statsNote') }}</p>
+        </div>
+
         <div class="nature-collapse">
           <button type="button" class="nature-toggle" @click="natureExpanded = !natureExpanded">
             <span class="material-symbols-rounded" style="font-size: 18px">psychology</span>
@@ -621,11 +657,13 @@ const matchupSections = computed(() => {
           <div class="ev-track">
             <div class="ev-fill" :style="{ width: ((TOTAL_EV - remainingPoints) / TOTAL_EV * 100) + '%' }"></div>
           </div>
+          <p class="stepper-legend">{{ t('pokemonDetail.stepperLegend', { max: MAX_PER }) }}</p>
         </div>
 
         <ul class="stat-list">
           <li v-for="row in statRows" :key="row.key" class="stat-row">
             <div class="stat-head">
+              <span class="stat-name-col">
               <span class="stat-label-wrap">
                 <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
                 <span v-if="row.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
@@ -635,6 +673,8 @@ const matchupSections = computed(() => {
                   <span class="material-symbols-rounded">trending_down</span>
                 </span>
               </span>
+              <span class="stat-base">{{ t('pokemonDetail.baseShort') }} {{ row.base }}</span>
+              </span>
               <span class="stat-actual">{{ row.actual }}</span>
               <div class="stepper">
                 <button
@@ -643,6 +683,7 @@ const matchupSections = computed(() => {
                   :disabled="(statPoints[row.key] || 0) <= 0"
                   @click="clearStatPoint(row.key)"
                   :title="t('pokemonDetail.clearAll')"
+                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.clearAll') })"
                 >
                   <span class="bulk-label">−−</span>
                 </button>
@@ -651,15 +692,17 @@ const matchupSections = computed(() => {
                   class="step-btn"
                   :disabled="(statPoints[row.key] || 0) <= 0"
                   @click="adjustStatPoint(row.key, -1)"
+                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
                 >
                   <span class="material-symbols-rounded">remove</span>
                 </button>
-                <span class="pts">{{ row.points }}</span>
+                <span class="pts" aria-live="polite">{{ row.points }}</span>
                 <button
                   type="button"
                   class="step-btn"
                   :disabled="remainingPoints <= 0 || (statPoints[row.key] || 0) >= MAX_PER"
                   @click="adjustStatPoint(row.key, 1)"
+                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
                 >
                   <span class="material-symbols-rounded">add</span>
                 </button>
@@ -669,6 +712,7 @@ const matchupSections = computed(() => {
                   :disabled="remainingPoints <= 0 || (statPoints[row.key] || 0) >= MAX_PER"
                   @click="maxStatPoint(row.key)"
                   :title="t('pokemonDetail.fillAll')"
+                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.fillAll') })"
                 >
                   <span class="bulk-label">++</span>
                 </button>
@@ -1406,6 +1450,61 @@ const matchupSections = computed(() => {
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
+}
+
+.base-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.base-summary-total {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.base-summary-total strong {
+  color: var(--text-primary);
+  font-size: 1.4rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.base-summary-note {
+  flex: 1 1 240px;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.stepper-legend {
+  margin: 8px 0 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.stat-name-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 4.5em;
+}
+
+.stat-base {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .stat-label-wrap {

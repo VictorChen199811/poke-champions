@@ -706,8 +706,8 @@
     "remainingPoints": "Remaining Points",
     "natureUp": "Nature: ×1.1 to this stat",
     "natureDown": "Nature: ×0.9 to this stat",
-    "clearAll": "Clear All",
-    "fillAll": "Max All",
+    "clearAll": "Reset this stat",
+    "fillAll": "Max this stat",
     "noMoveData": "No learnable move data available",
     "moveTable": {
       "name": "Move",
@@ -739,7 +739,14 @@
       "extremeDoubled": "Max + Nature ×2",
       "note": "Doubled values apply while a Speed-doubling effect such as Swift Swim or Chlorophyll is active (×2 first, then the Nature modifier). To compare the speed distribution of every Pokémon, head to the",
       "link": "speed tiers page"
-    }
+    },
+    "baseTotal": "Base stat total",
+    "baseShort": "Base",
+    "statsNote": "The large number in each row is the Lv.50 stat. Use the nature and points below to simulate a spread.",
+    "stepperLegend": "−− reset · − minus 1 · + plus 1 · ++ max (up to {max} per stat)",
+    "stepAria": "{stat}: {action}",
+    "stepDec": "minus 1 point",
+    "stepInc": "plus 1 point"
   },
   "movesPage": {
     "title": "Move Lookup",
