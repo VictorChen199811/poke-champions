@@ -1,6 +1,6 @@
 <script setup>
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
-import { ref, onMounted } from 'vue'
+import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -8,10 +8,13 @@ import { useAuth } from '../composables/useAuth'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const router = useRouter()
 const { localePath } = useLocalePath()
-const { user } = useAuth()
+const { user, isLoggedIn, waitForInit, signInWithGoogle } = useAuth()
+const authReady = ref(false)
+const loginError = ref('')
+const statusMsg = ref('')
 
 const teams = ref([])
 const loading = ref(true)
@@ -21,6 +24,11 @@ const deleting = ref(false)
 const deleteError = ref('')
 
 async function fetchTeams() {
+  if (!isLoggedIn.value) {
+    teams.value = []
+    loading.value = false
+    return
+  }
   loading.value = true
   error.value = ''
   try {
@@ -51,8 +59,10 @@ async function doDelete() {
   if (!deleteTarget.value) return
   deleting.value = true
   try {
+    const title = deleteTarget.value.title
     await teamShareApi.delete(deleteTarget.value.shareCode)
     deleteTarget.value = null
+    statusMsg.value = t('myTeams.deleted', { title })
     fetchTeams()
   } catch (e) {
     console.error('Failed to delete', e)
@@ -65,10 +75,22 @@ async function doDelete() {
 
 function formatDate(dt) {
   if (!dt) return ''
-  return new Date(dt).toLocaleDateString()
+  return new Date(dt).toLocaleDateString(locale.value)
 }
 
-onMounted(fetchTeams)
+async function handleLogin() {
+  loginError.value = ''
+  try {
+    await signInWithGoogle()
+  } catch (e) {
+    console.error('Login failed', e)
+    loginError.value = t('myTeams.loginFailed')
+  }
+}
+
+// 等 Firebase 判斷完登入狀態再決定顯示什麼；登入／登出後自動重新載入
+waitForInit().then(() => { authReady.value = true })
+watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immediate: true })
 </script>
 
 <template>
@@ -92,7 +114,27 @@ onMounted(fetchTeams)
       </button>
     </div>
 
-    <div v-if="loading" class="loading-state">
+    <p class="sr-only" role="status" aria-live="polite">{{ statusMsg }}</p>
+    <p v-if="statusMsg" class="status-msg">
+      <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+      {{ statusMsg }}
+    </p>
+
+    <div v-if="!authReady" class="loading-state">
+      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+    </div>
+
+    <div v-else-if="!isLoggedIn" class="empty-state login-state">
+      <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+      <p>{{ t('myTeams.loginRequired') }}</p>
+      <button type="button" class="btn-create" @click="handleLogin">
+        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+        {{ t('auth.loginWithGoogle') }}
+      </button>
+      <p v-if="loginError" class="error-text" role="alert">{{ loginError }}</p>
+    </div>
+
+    <div v-else-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin">progress_activity</span>
     </div>
 
@@ -151,11 +193,11 @@ onMounted(fetchTeams)
         </div>
 
         <div class="card-actions" @click.stop>
-          <button class="action-btn btn-view" @click="goToTeam(team.shareCode)" :title="t('myTeams.view')">
-            <span class="material-symbols-rounded">open_in_new</span>
+          <button type="button" class="action-btn btn-view" :aria-label="t('myTeams.viewNamed', { title: team.title })" :title="t('myTeams.view')" @click="goToTeam(team.shareCode)">
+            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
           </button>
-          <button class="action-btn btn-delete" @click="confirmDelete(team)" :title="t('myTeams.delete')">
-            <span class="material-symbols-rounded">delete</span>
+          <button type="button" class="action-btn btn-delete" :aria-label="t('myTeams.deleteNamed', { title: team.title })" :title="t('myTeams.delete')" @click="confirmDelete(team)">
+            <span class="material-symbols-rounded" aria-hidden="true">delete</span>
           </button>
         </div>
       </div>
@@ -176,6 +218,19 @@ onMounted(fetchTeams)
 </template>
 
 <style scoped>
+.status-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+}
+.login-state .error-text { color: var(--text-primary); }
 .my-teams-page { padding-top: 8px; }
 
 .page-header {
@@ -318,17 +373,15 @@ onMounted(fetchTeams)
   right: 14px;
   display: flex;
   gap: 6px;
-  opacity: 0;
-  transition: opacity 0.2s;
 }
-.team-card:hover .card-actions { opacity: 1; }
+/* 原本平常透明、只有滑鼠移上去才出現，手機和鍵盤使用者等於看不到；改成一直顯示 */
 
 .action-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
+  width: 40px;
+  height: 40px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-card);

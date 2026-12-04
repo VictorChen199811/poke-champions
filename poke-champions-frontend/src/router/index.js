@@ -147,7 +147,7 @@ const router = createRouter({
           meta: {
             titleKey: 'routes.myTeams.title',
             descKey: 'routes.myTeams.description',
-            requiresAuth: true,
+            // 不在路由擋未登入：頁面自己顯示「請先登入」，登入後留在原頁（原本會被默默導回首頁）
             noindex: true,
           },
         },

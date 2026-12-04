@@ -42,7 +42,12 @@
     "deleteConfirmTitle": "本当に削除しますか？",
     "deleteConfirmMsg": "「{title}」を完全に削除します。この操作は取り消せません。",
     "confirmDelete": "削除する",
-    "deleteError": "削除できませんでした。チームはまだ残っています。接続を確認して、もう一度お試しください。"
+    "deleteError": "削除できませんでした。チームはまだ残っています。接続を確認して、もう一度お試しください。",
+    "loginRequired": "「マイチーム」には共有したチームが表示されます。Google でログインしてください。",
+    "loginFailed": "ログインが完了しませんでした。もう一度お試しください。",
+    "deleted": "「{title}」を削除しました。",
+    "viewNamed": "「{title}」を見る",
+    "deleteNamed": "「{title}」を削除"
   },
   "common": {
     "loading": "読み込み中",
@@ -2105,7 +2110,9 @@
       "noTeams": "まだチームがありません。最初に共有しよう！",
       "goToTeamBuilder": "チーム構築へ",
       "tagSingles": "シングル",
-      "tagDoubles": "ダブル"
+      "tagDoubles": "ダブル",
+      "loadError": "チーム一覧を読み込めませんでした。接続を確認して、もう一度お試しください。",
+      "retry": "再試行"
     },
     "detailPage": {
       "notFound": "チームが見つかりません",
@@ -2128,7 +2135,13 @@
       "editMember": "ポケモンを編集",
       "rentalCodeLabel": "レンタルコード（任意）",
       "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力",
-      "reportError": "報告を送信できませんでした。しばらくしてからもう一度お試しください。"
+      "reportError": "報告を送信できませんでした。しばらくしてからもう一度お試しください。",
+      "importToBuilder": "チームビルダーに取り込む",
+      "copyShowdown": "Showdown 形式でコピー",
+      "showdownCopied": "Showdown 形式でコピーしました。Showdown やチームビルダーの取り込みに貼り付けられます。",
+      "copyFailed": "コピーできませんでした。ブラウザでクリップボードの使用が許可されているか確認してください。",
+      "importConfirmTitle": "今のチームを置き換えますか？",
+      "importConfirmMsg": "チームビルダーにはすでにチームがあります。取り込むとこのチームに置き換わります。"
     },
     "shareModal": {
       "title": "チームを共有",
@@ -2146,7 +2159,17 @@
       "noTeamWarning": "チームにポケモンがいません。先にチーム編成で追加してください。",
       "loginRequired": "チームを共有するにはGoogleアカウントでログインしてください",
       "rentalCodeOptional": "レンタルコード（任意）",
-      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力"
+      "rentalCodePlaceholder": "ゲーム内のレンタルコードを入力",
+      "successHint": "下のリンクをコピーして、友だちやコミュニティに共有できます。",
+      "shareLink": "チームの共有リンク",
+      "copyLink": "リンクをコピー",
+      "linkCopied": "コピーしました",
+      "shareCodeLabel": "共有コード：",
+      "previewLabel": "共有するチーム（{n} 匹）",
+      "previewNote": "技・持ち物・特性・能力ポイント・性格も一緒に共有されます。",
+      "publicHelpOn": "公開：「チームを探す」一覧に表示され、誰でも見られます。",
+      "publicHelpOff": "非公開：一覧には表示されませんが、リンクを知っている人は見られます。",
+      "ownerVisible": "チームページにはあなたの Google の名前とプロフィール画像が表示されます。"
     }
   },
   "vgcMetaPage": {

@@ -13,7 +13,9 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName } from '../utils/localizedName'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
-import { STAT_KEYS, STAT_COLORS, calcStat } from '../composables/useTeamStore'
+import { STAT_KEYS, STAT_COLORS, calcStat, useTeamStore } from '../composables/useTeamStore'
+import { teamToShowdownPaste } from '../utils/showdownTeamExport'
+import { copyText } from '../utils/clipboard'
 import PokemonMemberEditor from '../components/PokemonMemberEditor.vue'
 import ItemIcon from '../components/ItemIcon.vue'
 
@@ -75,6 +77,40 @@ async function copyCode() {
     clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => { copied.value = false }, 2000)
   } catch {}
+}
+
+/* ═══ 拿去用：匯入組隊建構器、複製 Showdown 文字 ═══ */
+const { teamMembers: builderMembers, restoreSlot } = useTeamStore()
+const importConfirmOpen = ref(false)
+const actionMsg = ref('')
+let actionMsgTimer = null
+
+function flashAction(msg) {
+  actionMsg.value = msg
+  clearTimeout(actionMsgTimer)
+  actionMsgTimer = setTimeout(() => { actionMsg.value = '' }, 3000)
+}
+
+const builderHasTeam = computed(() => builderMembers.some((m) => m?.pokemon))
+
+function requestImportToBuilder() {
+  // 組隊建構器裡已經有隊伍時，先確認會被取代
+  if (builderHasTeam.value) importConfirmOpen.value = true
+  else importToBuilder()
+}
+
+function importToBuilder() {
+  const snapshot = Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : []
+  for (let i = 0; i < builderMembers.length; i++) {
+    restoreSlot(i, snapshot[i]?.pokemon ? snapshot[i] : {})
+  }
+  importConfirmOpen.value = false
+  router.push(localePath('/team-builder'))
+}
+
+async function copyShowdown() {
+  const ok = await copyText(teamToShowdownPaste(filledMembers.value))
+  flashAction(ok ? t('teamShare.detailPage.showdownCopied') : t('teamShare.detailPage.copyFailed'))
 }
 
 const REPORT_KEY_PREFIX = 'reported_'
@@ -362,6 +398,14 @@ onMounted(() => {
         </div>
         <div class="header-actions">
           <template v-if="!isEditing">
+            <button type="button" class="btn-edit btn-use" :disabled="!filledMembers.length" @click="requestImportToBuilder">
+              <span class="material-symbols-rounded" aria-hidden="true">construction</span>
+              {{ t('teamShare.detailPage.importToBuilder') }}
+            </button>
+            <button type="button" class="btn-report btn-copy-showdown" :disabled="!filledMembers.length" @click="copyShowdown">
+              <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+              {{ t('teamShare.detailPage.copyShowdown') }}
+            </button>
             <button
               type="button" class="btn-report" :class="{ reported }" :disabled="reported"
               @click="openReportConfirm"
@@ -518,6 +562,17 @@ onMounted(() => {
       />
     </template>
 
+    <p v-if="actionMsg" class="action-toast" role="status">{{ actionMsg }}</p>
+
+    <ConfirmDialog
+      :open="importConfirmOpen"
+      :title="t('teamShare.detailPage.importConfirmTitle')"
+      :message="t('teamShare.detailPage.importConfirmMsg')"
+      :confirm-label="t('teamShare.detailPage.importToBuilder')"
+      @confirm="importToBuilder"
+      @cancel="importConfirmOpen = false"
+    />
+
     <!-- Report confirm -->
     <ConfirmDialog
       :open="reportConfirmVisible"
@@ -533,6 +588,23 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.action-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 950;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+  font-size: 0.9rem;
+}
 .expired-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin-bottom: 20px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm, 10px); color: #f59e0b; font-size: 0.9rem; font-weight: 600; }
 .expired-banner .material-symbols-rounded { font-size: 22px; }
 
@@ -556,7 +628,8 @@ onMounted(() => {
 .meta-item { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
 .meta-item .material-symbols-rounded { font-size: 16px; }
 
-.header-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.header-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+.header-actions > button { white-space: nowrap; min-height: 44px; }
 .btn-report { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-muted); }
 .btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: #ef4444; }
 .btn-report.reported { cursor: default; opacity: 0.6; }

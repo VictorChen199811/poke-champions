@@ -42,7 +42,12 @@
     "deleteConfirmTitle": "Delete this team?",
     "deleteConfirmMsg": "This will permanently delete \"{title}\". This action cannot be undone.",
     "confirmDelete": "Delete",
-    "deleteError": "Could not delete; the team is still there. Check your connection and try again."
+    "deleteError": "Could not delete; the team is still there. Check your connection and try again.",
+    "loginRequired": "“My Teams” lists the teams you have shared. Sign in with Google to see them.",
+    "loginFailed": "Sign-in did not complete. Please try again.",
+    "deleted": "Deleted “{title}”.",
+    "viewNamed": "View “{title}”",
+    "deleteNamed": "Delete “{title}”"
   },
   "common": {
     "loading": "Loading",
@@ -2104,7 +2109,9 @@
       "noTeams": "No teams yet. Be the first to share!",
       "goToTeamBuilder": "Team builder",
       "tagSingles": "Singles",
-      "tagDoubles": "Doubles"
+      "tagDoubles": "Doubles",
+      "loadError": "Could not load the team list. Check your connection and try again.",
+      "retry": "Retry"
     },
     "detailPage": {
       "notFound": "Team not found",
@@ -2127,7 +2134,13 @@
       "editMember": "Edit Pokémon",
       "rentalCodeLabel": "Rental code (optional)",
       "rentalCodePlaceholder": "Enter in-game rental code",
-      "reportError": "Could not send the report. Please try again later."
+      "reportError": "Could not send the report. Please try again later.",
+      "importToBuilder": "Import to Team Builder",
+      "copyShowdown": "Copy Showdown text",
+      "showdownCopied": "Showdown text copied. Paste it into Showdown or the Team Builder import.",
+      "copyFailed": "Could not copy. Check that the browser allows clipboard access.",
+      "importConfirmTitle": "Replace your current team?",
+      "importConfirmMsg": "The Team Builder already has a team. Importing will replace it with this one."
     },
     "shareModal": {
       "title": "Share Team",
@@ -2149,7 +2162,17 @@
       "noTeamWarning": "No Pokémon in team. Add members in Team Builder first.",
       "loginRequired": "Please sign in with Google to share your team",
       "rentalCodeOptional": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code"
+      "rentalCodePlaceholder": "Enter in-game rental code",
+      "successHint": "Copy the link below and share it with friends or your community.",
+      "shareLink": "Team share link",
+      "copyLink": "Copy link",
+      "linkCopied": "Copied",
+      "shareCodeLabel": "Share code:",
+      "previewLabel": "Team to share ({n} Pokémon)",
+      "previewNote": "Moves, items, abilities, stat points and Natures are shared too.",
+      "publicHelpOn": "Public: the team appears in the Team Explorer list and anyone can see it.",
+      "publicHelpOff": "Not public: it won’t appear in the list, but anyone with the link can still see it.",
+      "ownerVisible": "The team page shows your Google name and profile picture."
     }
   },
   "vgcMetaPage": {

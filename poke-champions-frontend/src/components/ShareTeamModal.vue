@@ -3,11 +3,14 @@ import { ref, computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '../composables/useTeamStore'
+import { getPokemonImageUrl } from '../utils/pokemonImage'
+import { localizedName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useAuth } from '../composables/useAuth'
 import { teamShareApi } from '../api/teamShareApi'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import BaseModal from './ui/BaseModal.vue'
+import { copyText } from '../utils/clipboard'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -26,6 +29,17 @@ const battleFormat = ref('singles')
 const submitting = ref(false)
 const errorMsg = ref('')
 const successCode = ref('')
+const linkCopied = ref(false)
+
+/** 分享成功後的完整網址（含語系），可以直接貼給別人 */
+const shareUrl = computed(() =>
+  successCode.value ? `${window.location.origin}${localePath(`/teams/${successCode.value}`)}` : '',
+)
+
+async function copyShareUrl() {
+  linkCopied.value = await copyText(shareUrl.value)
+  if (linkCopied.value) setTimeout(() => { linkCopied.value = false }, 2500)
+}
 
 const filledMembers = computed(() => teamMembers.filter(m => m.pokemon))
 const hasTeam = computed(() => filledMembers.value.length > 0)
@@ -107,6 +121,7 @@ function resetAndClose() {
   battleFormat.value = 'singles'
   errorMsg.value = ''
   successCode.value = ''
+  linkCopied.value = false
   emit('close')
 }
 </script>
@@ -124,7 +139,23 @@ function resetAndClose() {
           <template v-if="successCode">
             <div class="success-content">
               <span class="material-symbols-rounded success-icon" aria-hidden="true">check_circle</span>
-              <p class="success-code">{{ successCode }}</p>
+              <p class="success-hint">{{ t('teamShare.shareModal.successHint') }}</p>
+              <div class="share-link-row">
+                <input
+                  class="share-link-input"
+                  type="text"
+                  readonly
+                  :value="shareUrl"
+                  :aria-label="t('teamShare.shareModal.shareLink')"
+                  @focus="$event.target.select()"
+                />
+                <button type="button" class="btn-copy-link" @click="copyShareUrl">
+                  <span class="material-symbols-rounded" aria-hidden="true">{{ linkCopied ? 'check' : 'content_copy' }}</span>
+                  {{ linkCopied ? t('teamShare.shareModal.linkCopied') : t('teamShare.shareModal.copyLink') }}
+                </button>
+              </div>
+              <p class="sr-only" aria-live="polite">{{ linkCopied ? t('teamShare.shareModal.linkCopied') : '' }}</p>
+              <p class="success-code-line">{{ t('teamShare.shareModal.shareCodeLabel') }}<code>{{ successCode }}</code></p>
               <div class="success-actions">
                 <button type="button" class="btn-go-team" @click="goToTeam">
                   <span class="material-symbols-rounded">open_in_new</span>
@@ -155,6 +186,16 @@ function resetAndClose() {
             </div>
 
             <form v-else class="share-form" @submit.prevent="onSubmit">
+              <div class="share-preview">
+                <span class="form-section-label">{{ t('teamShare.shareModal.previewLabel', { n: filledMembers.length }) }}</span>
+                <ul class="share-preview-list">
+                  <li v-for="(m, i) in filledMembers" :key="i">
+                    <img :src="getPokemonImageUrl(m.pokemon)" alt="" />
+                    <span>{{ localizedName(m.pokemon) }}</span>
+                  </li>
+                </ul>
+                <p class="share-preview-note">{{ t('teamShare.shareModal.previewNote') }}</p>
+              </div>
               <label class="form-label">
                 <span>{{ t('teamShare.shareModal.teamTitle') }} *</span>
                 <input v-model="title" type="text" maxlength="100" required />
@@ -185,9 +226,13 @@ function resetAndClose() {
               </div>
 
               <label class="form-check">
-                <input v-model="isPublic" type="checkbox" />
+                <input v-model="isPublic" type="checkbox" aria-describedby="share-public-help" />
                 <span>{{ t('teamShare.shareModal.publicLabel') }}</span>
               </label>
+              <p id="share-public-help" class="public-help">
+                {{ isPublic ? t('teamShare.shareModal.publicHelpOn') : t('teamShare.shareModal.publicHelpOff') }}
+                {{ t('teamShare.shareModal.ownerVisible') }}
+              </p>
 
               <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
 
@@ -243,7 +288,20 @@ function resetAndClose() {
 .success-content { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; text-align: center; }
 .success-icon { font-size: 48px; color: #4ade80; }
 .success-content h3 { font-size: 1.15rem; font-weight: 700; }
-.success-code { font-size: 1.5rem; font-weight: 800; color: var(--accent); letter-spacing: 0.05em; padding: 8px 20px; background: var(--accent-soft); border-radius: var(--radius-sm); }
+.success-hint { margin: 0; color: var(--text-secondary); font-size: 0.9rem; }
+.share-link-row { display: flex; gap: 8px; width: 100%; }
+.share-link-input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); font: inherit; font-size: 0.85rem; }
+.btn-copy-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-primary); color: var(--text-primary); font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.success-code-line { margin: 0; color: var(--text-secondary); font-size: 0.85rem; }
+.success-code-line code { margin-left: 6px; font-weight: 700; color: var(--text-primary); }
+.share-preview { display: flex; flex-direction: column; gap: 8px; }
+.form-section-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.share-preview-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.share-preview-list li { display: flex; align-items: center; gap: 6px; min-width: 0; padding: 4px 6px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.8rem; }
+.share-preview-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.share-preview-list img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.share-preview-note { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
+.public-help { margin: -6px 0 0 26px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
 .success-actions { display: flex; gap: 10px; margin-top: 8px; }
 .btn-go-team { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-done { padding: 10px 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
