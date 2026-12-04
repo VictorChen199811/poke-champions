@@ -703,6 +703,8 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
 .menu-toggle {
   display: none;
+  /* 不讓 Logo 或右側按鈕把漢堡鈕擠成 0 寬（正式站 375px 曾發生） */
+  flex-shrink: 0;
   width: 40px;
   height: 40px;
   background: none;
