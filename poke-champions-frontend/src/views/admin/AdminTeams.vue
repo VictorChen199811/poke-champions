@@ -280,7 +280,7 @@ onMounted(fetchTeams)
   align-items: center;
   gap: 8px;
   padding: 8px 14px;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   border: 1px solid var(--border, #334155);
   border-radius: 10px;
   flex: 1;
@@ -339,7 +339,7 @@ onMounted(fetchTeams)
 .teams-table th {
   text-align: left;
   padding: 12px 14px;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   color: var(--text-muted, #94a3b8);
   font-weight: 600;
   font-size: 0.78rem;

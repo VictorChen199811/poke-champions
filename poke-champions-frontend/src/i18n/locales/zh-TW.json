@@ -2310,7 +2310,18 @@
       "rosterJobStartedAt": "開始時間",
       "rosterJobProgress": "同步進度",
       "rosterJobProcessed": "已處理招式",
-      "rosterJobLinked": "新增關聯"
+      "rosterJobLinked": "新增關聯",
+      "officialNeedDryRun": "請先試算，才能寫入。",
+      "officialPruneWarn": "勾選後寫入時會永久刪除資料庫裡 Showdown 沒有的招式關聯（手動建立的除外），無法復原。寫入前請先用相同設定試算，確認要刪幾筆。",
+      "officialApplyTitle": "寫入「{kind}」同步結果",
+      "officialApplyBasedOn": "以下數字來自 {time} 的試算。",
+      "officialApplyAdd": "會新增 {n} 筆關聯。",
+      "officialApplyRemove": "會永久刪除 {n} 筆 Showdown 沒有的關聯，無法復原。建議先備份資料庫。",
+      "officialApplyNoRemove": "沒有勾選刪除，不會刪除任何資料。",
+      "officialApplyDelete": "寫入並刪除 {n} 筆",
+      "officialDeleteWord": "刪除",
+      "officialApplyFailed": "寫入失敗，資料沒有變更。",
+      "sessionExpired": "登入已過期，請重新登入後台再試一次。"
     }
   },
   "langSwitcher": {

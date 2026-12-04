@@ -75,7 +75,7 @@ async function onSubmit() {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   padding: 20px;
 }
 
@@ -122,7 +122,7 @@ async function onSubmit() {
   padding: 12px 16px;
   border: 1px solid var(--border, #334155);
   border-radius: 10px;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
   color: var(--text-primary, #f1f5f9);
   font-size: 0.95rem;
   font-family: inherit;

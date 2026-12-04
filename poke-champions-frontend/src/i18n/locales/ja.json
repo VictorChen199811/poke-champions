@@ -2307,7 +2307,18 @@
       "rosterJobStartedAt": "開始時刻",
       "rosterJobProgress": "同期の進捗",
       "rosterJobProcessed": "処理済みの技",
-      "rosterJobLinked": "追加した関連"
+      "rosterJobLinked": "追加した関連",
+      "officialNeedDryRun": "書き込む前に試算してください。",
+      "officialPruneWarn": "チェックすると、書き込み時に Showdown にない技の関連（手動作成分を除く）を完全に削除します。元に戻せません。先に同じ設定で試算し、削除件数を確認してください。",
+      "officialApplyTitle": "「{kind}」の同期結果を書き込む",
+      "officialApplyBasedOn": "以下の数値は {time} の試算結果です。",
+      "officialApplyAdd": "{n} 件の関連を追加します。",
+      "officialApplyRemove": "Showdown にない関連 {n} 件を完全に削除します。元に戻せません。先にデータベースをバックアップしてください。",
+      "officialApplyNoRemove": "削除はチェックされていないため、何も削除しません。",
+      "officialApplyDelete": "書き込んで {n} 件削除",
+      "officialDeleteWord": "削除",
+      "officialApplyFailed": "書き込みに失敗しました。データは変更されていません。",
+      "sessionExpired": "管理画面のログインが期限切れです。再ログインしてからもう一度お試しください。"
     }
   },
   "langSwitcher": {

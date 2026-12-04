@@ -2310,7 +2310,18 @@
       "rosterJobStartedAt": "Started at",
       "rosterJobProgress": "Sync progress",
       "rosterJobProcessed": "Moves processed",
-      "rosterJobLinked": "Links created"
+      "rosterJobLinked": "Links created",
+      "officialNeedDryRun": "Run a dry run first before writing.",
+      "officialPruneWarn": "When checked, writing permanently deletes move links that Showdown does not have (manual links excluded). This cannot be undone. Run a dry run with the same setting first to see how many will be deleted.",
+      "officialApplyTitle": "Write “{kind}” sync results",
+      "officialApplyBasedOn": "These numbers come from the dry run at {time}.",
+      "officialApplyAdd": "{n} links will be added.",
+      "officialApplyRemove": "{n} links not in Showdown will be permanently deleted. This cannot be undone. Back up the database first.",
+      "officialApplyNoRemove": "Deletion is not checked; nothing will be deleted.",
+      "officialApplyDelete": "Write and delete {n}",
+      "officialDeleteWord": "DELETE",
+      "officialApplyFailed": "Write failed; no data was changed.",
+      "sessionExpired": "Your admin session has expired. Log in again and retry."
     }
   },
   "langSwitcher": {

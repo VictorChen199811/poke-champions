@@ -65,7 +65,7 @@ function isActive(item) {
 .admin-layout {
   display: flex;
   min-height: 100vh;
-  background: var(--bg-base, #0f172a);
+  background: var(--bg-primary);
 }
 
 .admin-sidebar {
