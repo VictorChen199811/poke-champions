@@ -1,5 +1,7 @@
 package com.pokechampions.backend.controller;
 
+import com.pokechampions.backend.config.AdminTokenService;
+
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
 import com.pokechampions.backend.service.BattleDataSyncJobService;
@@ -17,11 +19,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import javax.crypto.Mac;
-import javax.crypto.spec.SecretKeySpec;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
-import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TimeZone;
@@ -38,6 +36,7 @@ public class AdminController {
     private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final String adminUsername;
     private final String adminPassword;
+    private final AdminTokenService adminTokenService;
 
     public AdminController(SharedTeamRepository repo,
                            LimitlessSyncJobService limitlessSyncJobService,
@@ -45,7 +44,8 @@ public class AdminController {
                            BattleDataSyncJobService battleDataSyncJobService,
                            ScheduleRunHistoryService scheduleRunHistoryService,
                            @Value("${admin.username:}") String adminUsername,
-                           @Value("${admin.password:}") String adminPassword) {
+                           @Value("${admin.password:}") String adminPassword,
+                           AdminTokenService adminTokenService) {
         this.repo = repo;
         this.limitlessSyncJobService = limitlessSyncJobService;
         this.opggSyncJobService = opggSyncJobService;
@@ -53,6 +53,7 @@ public class AdminController {
         this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
+        this.adminTokenService = adminTokenService;
     }
 
     @PostMapping("/login")
@@ -324,11 +325,7 @@ public class AdminController {
     }
 
     private String generateToken() {
-        long ts = System.currentTimeMillis();
-        String payload = ts + ":" + adminPassword;
-        String sig = hmacSha256(payload, adminPassword);
-        return Base64.getUrlEncoder().withoutPadding()
-                .encodeToString((ts + ":" + sig).getBytes(StandardCharsets.UTF_8));
+        return adminTokenService.generateToken();
     }
 
     private ResponseEntity<?> checkAuth(String auth) {
@@ -349,31 +346,6 @@ public class AdminController {
     }
 
     private boolean verifyToken(String token) {
-        try {
-            String decoded = new String(
-                    Base64.getUrlDecoder().decode(token), StandardCharsets.UTF_8);
-            String[] parts = decoded.split(":", 2);
-            if (parts.length != 2) return false;
-
-            long ts = Long.parseLong(parts[0]);
-            long now = System.currentTimeMillis();
-            if (now - ts > 24 * 60 * 60 * 1000) return false;
-
-            String expectedSig = hmacSha256(ts + ":" + adminPassword, adminPassword);
-            return expectedSig.equals(parts[1]);
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private static String hmacSha256(String data, String key) {
-        try {
-            Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(key.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] hash = mac.doFinal(data.getBytes(StandardCharsets.UTF_8));
-            return Base64.getUrlEncoder().withoutPadding().encodeToString(hash);
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
+        return adminTokenService.verifyToken(token);
     }
 }
