@@ -792,7 +792,7 @@
   },
   "teamBuilder": {
     "title": "Team Builder",
-    "viewOverview": "View Overview",
+    "viewOverview": "Overview & share",
     "position": "Slot {n}",
     "selectPokemon": "Select Pokémon",
     "searchPokemon": "Search Pokémon name…",
@@ -933,7 +933,14 @@
     },
     "sortByUsage": "Most used",
     "moveUsage": "Used {pct}",
-    "optionsLabel": "{title} options"
+    "optionsLabel": "{title} options",
+    "statHead": {
+      "stat": "Stat",
+      "base": "Base",
+      "actual": "Lv.50",
+      "points": "Points"
+    },
+    "loadingEditor": "Loading roster and move data…"
   },
   "teamOverview": {
     "title": "Team Overview",

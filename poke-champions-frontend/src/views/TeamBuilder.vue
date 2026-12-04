@@ -907,6 +907,12 @@ async function selectPokemon(p) {
 // ═══════════════════════════════════════════════════
 //  能力值
 // ═══════════════════════════════════════════════════
+const activeBaseTotal = computed(() => {
+  const p = activeEffectivePokemon.value || active.value.pokemon
+  if (!p) return 0
+  return STAT_KEYS.reduce((sum, key) => sum + Number(p[key] ?? 0), 0)
+})
+
 const remainingPoints = computed(() => {
   const pts = active.value.statPoints
   const used = STAT_KEYS.reduce((s, k) => s + (pts[k] || 0), 0)
@@ -1548,7 +1554,8 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 </script>
 
 <template>
-  <div class="container team-builder" v-if="!dataLoading">
+  <!-- 隊伍存在瀏覽器裡，不必等名冊載完：頁首、6 格與摘要先顯示，只有編輯區等待資料 -->
+  <div class="container team-builder">
     <div class="page-header">
       <h1 class="page-title">
         <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px">groups</span>
@@ -1572,7 +1579,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 : t('teamBuilder.saveSaved')
           }}
         </p>
-        <button type="button" class="btn-import" @click="openImport">
+        <button type="button" class="btn-import" :disabled="dataLoading" @click="openImport">
           <span class="material-symbols-rounded" aria-hidden="true">upload</span>
           {{ t('teamBuilder.import.button') }}
         </button>
@@ -1659,7 +1666,13 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     </section>
 
     <!-- ═══ 主內容區：左側編輯 + 右側分析 ═══ -->
-    <div class="builder-body">
+    <div v-if="dataLoading" class="builder-loading" role="status" aria-live="polite">
+      <div class="builder-loading-block"></div>
+      <div class="builder-loading-block builder-loading-side"></div>
+      <span class="builder-loading-text">{{ t('teamBuilder.loadingEditor') }}</span>
+    </div>
+
+    <div v-else class="builder-body">
       <!-- 左側 -->
       <section class="editor-panel">
         <template v-if="active.pokemon">
@@ -1756,15 +1769,18 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           </div>
 
           <!-- 編輯分頁 -->
-          <nav class="edit-tabs">
+          <nav class="edit-tabs" role="tablist" :aria-label="pokemonDisplayName(activeEffectivePokemon || active.pokemon)">
             <button
               v-for="tab in [{id:'stats',label:t('teamBuilder.tabs.stats'),icon:'bar_chart'},{id:'moves',label:t('teamBuilder.tabs.moves'),icon:'bolt'},{id:'item',label:t('teamBuilder.tabs.items'),icon:'inventory_2'}]"
               :key="tab.id"
+              type="button"
+              role="tab"
               class="edit-tab"
               :class="{ active: editTab === tab.id }"
+              :aria-selected="editTab === tab.id"
               @click="editTab = tab.id"
             >
-              <span class="material-symbols-rounded">{{ tab.icon }}</span>
+              <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
               {{ tab.label }}
             </button>
           </nav>
@@ -1786,11 +1802,22 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
             <!-- 剩餘點數 -->
             <div class="ev-remaining">
-              {{ t('teamBuilder.remainingPoints') }}<strong :class="{ zero: remainingPoints === 0 }">{{ remainingPoints }}</strong> / {{ TOTAL_EV }}
+              <span>
+                {{ t('teamBuilder.remainingPoints') }}<strong :class="{ zero: remainingPoints === 0 }">{{ remainingPoints }}</strong> / {{ TOTAL_EV }}
+              </span>
+              <span class="ev-base-total">{{ t('pokemonDetail.baseTotal') }} <strong>{{ activeBaseTotal }}</strong></span>
             </div>
+            <p class="stepper-legend">{{ t('pokemonDetail.stepperLegend', { max: MAX_PER }) }}</p>
 
             <!-- 能力值條 -->
             <div class="stat-rows">
+              <div class="stat-row stat-row-head" aria-hidden="true">
+                <span>{{ t('teamBuilder.statHead.stat') }}</span>
+                <span class="stat-base">{{ t('teamBuilder.statHead.base') }}</span>
+                <span></span>
+                <span class="stat-actual">{{ t('teamBuilder.statHead.actual') }}</span>
+                <span class="stat-head-points">{{ t('teamBuilder.statHead.points') }}</span>
+              </div>
               <div v-for="row in statRows" :key="row.key" class="stat-row">
                 <span class="stat-label-wrap">
                   <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
@@ -1801,17 +1828,43 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                     <span class="material-symbols-rounded">trending_down</span>
                   </span>
                 </span>
-                <span class="stat-base"></span>
+                <span class="stat-base" :title="t('teamBuilder.statHead.base')">{{ row.base }}</span>
                 <div class="stat-bar-track">
                   <div class="stat-bar-fill" :style="{ width: row.barPct + '%', background: row.color }"></div>
                 </div>
                 <span class="stat-actual">{{ row.actual }}</span>
                 <div class="stat-stepper">
-                  <button class="step-btn" @click="clearStatPoint(row.key)" :title="t('pokemonDetail.clearAll')">--</button>
-                  <button class="step-btn" @click="adjustStatPoint(row.key, -1)">−</button>
-                  <span class="step-val">{{ active.statPoints[row.key] }}</span>
-                  <button class="step-btn" @click="adjustStatPoint(row.key, 1)">+</button>
-                  <button class="step-btn" @click="maxStatPoint(row.key)" :title="t('pokemonDetail.fillAll')">++</button>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    :disabled="!active.statPoints[row.key]"
+                    :title="t('pokemonDetail.clearAll')"
+                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.clearAll') })"
+                    @click="clearStatPoint(row.key)"
+                  >--</button>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    :disabled="!active.statPoints[row.key]"
+                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
+                    @click="adjustStatPoint(row.key, -1)"
+                  >−</button>
+                  <span class="step-val" aria-live="polite">{{ active.statPoints[row.key] }}</span>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    :disabled="remainingPoints <= 0 || active.statPoints[row.key] >= MAX_PER"
+                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
+                    @click="adjustStatPoint(row.key, 1)"
+                  >+</button>
+                  <button
+                    type="button"
+                    class="step-btn"
+                    :disabled="remainingPoints <= 0 || active.statPoints[row.key] >= MAX_PER"
+                    :title="t('pokemonDetail.fillAll')"
+                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.fillAll') })"
+                    @click="maxStatPoint(row.key)"
+                  >++</button>
                 </div>
               </div>
             </div>
@@ -2440,8 +2493,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
     <ToolInfoPanel section-key="teamBuilder" />
   </div>
-
-  <div v-else class="loading">{{ t('common.loading') }}</div>
 </template>
 
 <style scoped>
@@ -2499,6 +2550,46 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .btn-import .material-symbols-rounded { font-size: 18px; }
+.btn-import:disabled { opacity: 0.5; cursor: wait; }
+
+/* ═══ 編輯區載入中（骨架） ═══ */
+.builder-loading {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 24px;
+}
+
+.builder-loading-block {
+  min-height: 420px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(90deg, var(--bg-card) 0%, var(--bg-card-hover) 50%, var(--bg-card) 100%);
+  background-size: 200% 100%;
+  animation: builderShimmer 1.4s ease-in-out infinite;
+}
+
+.builder-loading-text {
+  position: absolute;
+  top: 24px;
+  left: 24px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+@keyframes builderShimmer {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-loading-block { animation: none; }
+}
+
+@media (max-width: 1024px) {
+  .builder-loading { grid-template-columns: 1fr; }
+  .builder-loading-side { display: none; }
+}
 
 .duplicate-warning {
   display: flex;
@@ -3214,12 +3305,17 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   margin-bottom: 20px;
   border-bottom: 1px solid var(--border);
   padding-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .edit-tab {
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: 5px;
+  min-height: 40px;
+  white-space: nowrap; /* 避免「招式」被拆成兩行 */
   padding: 8px 16px;
   border-radius: var(--radius-sm);
   font-size: 0.84rem;
@@ -3232,6 +3328,15 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .edit-tab:hover { color: var(--text-secondary); background: var(--bg-glass); }
 .edit-tab.active { color: var(--accent); background: var(--accent-soft); }
 .edit-tab .material-symbols-rounded { font-size: 18px; }
+
+.edit-tab:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .edit-tab { padding: 8px 12px; }
+}
 
 /* ═══ 性格 ═══ */
 .nature-section {
@@ -3283,9 +3388,35 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 /* ═══ EV ═══ */
 .ev-remaining {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 16px;
   font-size: 0.82rem;
   color: var(--text-secondary);
-  margin-bottom: 12px;
+  margin-bottom: 4px;
+}
+
+.ev-base-total strong { color: var(--text-primary); font-variant-numeric: tabular-nums; }
+
+.stepper-legend {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.stat-row-head {
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.stat-row-head .stat-actual { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+.stat-head-points { text-align: center; }
+
+@media (max-width: 768px) {
+  /* 手機版步進器獨立一行，標頭的「能力點數」沒有對應欄位 */
+  .stat-head-points { display: none; }
 }
 
 .ev-remaining strong { color: var(--accent); }
@@ -3368,6 +3499,18 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .step-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+.step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+.step-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* 觸控裝置把步進鈕撐到 44px（手機版步進器本來就獨立一行，放得下） */
+@media (pointer: coarse) {
+  .step-btn { width: 44px; height: 44px; font-size: 0.85rem; }
+}
 
 .step-val {
   width: 26px;

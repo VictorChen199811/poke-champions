@@ -792,7 +792,7 @@
   },
   "teamBuilder": {
     "title": "隊伍建構器",
-    "viewOverview": "查看總覽",
+    "viewOverview": "總覽與分享",
     "position": "位置 {n}",
     "selectPokemon": "選擇寶可夢",
     "searchPokemon": "搜尋寶可夢名稱…",
@@ -933,7 +933,14 @@
     },
     "sortByUsage": "賽場常用",
     "moveUsage": "常用 {pct}",
-    "optionsLabel": "{title}選項"
+    "optionsLabel": "{title}選項",
+    "statHead": {
+      "stat": "能力",
+      "base": "種族",
+      "actual": "Lv.50",
+      "points": "能力點數"
+    },
+    "loadingEditor": "正在載入名冊與招式資料…"
   },
   "teamOverview": {
     "title": "隊伍總覽",

@@ -793,7 +793,7 @@
   },
   "teamBuilder": {
     "title": "チームビルダー",
-    "viewOverview": "概要を見る",
+    "viewOverview": "概要と共有",
     "position": "スロット {n}",
     "selectPokemon": "ポケモンを選ぶ",
     "searchPokemon": "ポケモン名で検索…",
@@ -934,7 +934,14 @@
     },
     "sortByUsage": "採用率順",
     "moveUsage": "採用 {pct}",
-    "optionsLabel": "{title}の候補"
+    "optionsLabel": "{title}の候補",
+    "statHead": {
+      "stat": "能力",
+      "base": "種族",
+      "actual": "Lv.50",
+      "points": "能力ポイント"
+    },
+    "loadingEditor": "図鑑と技のデータを読み込み中…"
   },
   "teamOverview": {
     "title": "チーム概要",
