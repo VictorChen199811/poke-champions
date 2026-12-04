@@ -22,6 +22,8 @@ public class RosterSyncController {
     private final TypeSyncService typeSyncService;
     private final TypeMatchupService typeMatchupService;
     private final MoveSyncService moveSyncService;
+    private final ChampionsDataSyncService championsDataSyncService;
+    private final ChampionsDataSyncJobService championsDataSyncJobService;
     private final PokeBaseFallbackSyncService pokeBaseFallbackSyncService;
     private final RosterMoveSyncJobService rosterMoveSyncJobService;
     private final ItemSyncService itemSyncService;
@@ -42,6 +44,8 @@ public class RosterSyncController {
                                 TypeSyncService typeSyncService,
                                 TypeMatchupService typeMatchupService,
                                 MoveSyncService moveSyncService,
+                                ChampionsDataSyncService championsDataSyncService,
+                                ChampionsDataSyncJobService championsDataSyncJobService,
                                 PokeBaseFallbackSyncService pokeBaseFallbackSyncService,
                                 RosterMoveSyncJobService rosterMoveSyncJobService,
                                 ItemSyncService itemSyncService,
@@ -61,6 +65,8 @@ public class RosterSyncController {
         this.typeSyncService = typeSyncService;
         this.typeMatchupService = typeMatchupService;
         this.moveSyncService = moveSyncService;
+        this.championsDataSyncService = championsDataSyncService;
+        this.championsDataSyncJobService = championsDataSyncJobService;
         this.pokeBaseFallbackSyncService = pokeBaseFallbackSyncService;
         this.rosterMoveSyncJobService = rosterMoveSyncJobService;
         this.itemSyncService = itemSyncService;
@@ -353,6 +359,61 @@ public class RosterSyncController {
     @PostMapping("/sync-moves")
     public ResponseEntity<MoveSyncService.MoveSyncReport> syncMoves() {
         return ResponseEntity.ok(moveSyncService.syncFromGame8());
+    }
+
+    // ─── 官方名單 + PokeAPI + Showdown（取代 Game8 / PokéBase）───
+
+    @Operation(summary = "官方來源：同步招式",
+            description = "官方可使用招式名單（en/tc/ja 名稱）+ PokeAPI 數值與說明，套用 Showdown champions 覆寫與 Champions PP 規則。預設 dryRun 只回報差異。")
+    @PostMapping("/official/sync-moves")
+    public ResponseEntity<ChampionsDataSyncService.MoveSyncReport> syncOfficialMoves(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncMoves(dryRun));
+    }
+
+    @Operation(summary = "官方來源：同步持有物",
+            description = "官方可使用持有物名單（en/tc/ja 名稱）+ PokeAPI 說明。預設 dryRun 只回報差異。")
+    @PostMapping("/official/sync-items")
+    public ResponseEntity<ChampionsDataSyncService.ItemSyncReport> syncOfficialItems(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncItems(dryRun));
+    }
+
+    @Operation(summary = "Showdown：同步可學招式",
+            description = "以 Showdown champions learnsets 比對 pokemon_moves。新增關聯標記為 COMMUNITY／未驗證；prune=true 才刪除 Showdown 沒有的非手動關聯。預設 dryRun。")
+    @PostMapping("/official/sync-learnsets")
+    public ResponseEntity<ChampionsDataSyncService.LearnsetSyncReport> syncShowdownLearnsets(
+            @Parameter(description = "true 時只回報差異、不寫入")
+            @RequestParam(defaultValue = "true") boolean dryRun,
+            @Parameter(description = "true 時刪除 Showdown 沒有的關聯（MANUAL 除外）")
+            @RequestParam(defaultValue = "false") boolean prune
+    ) {
+        return ResponseEntity.ok(championsDataSyncService.syncLearnsets(dryRun, prune));
+    }
+
+    @Operation(summary = "官方來源：背景同步工作",
+            description = "以背景工作執行 MOVES／ITEMS／LEARNSETS 同步，避免請求逾時；以 GET /official/jobs/{jobId} 查詢結果。")
+    @PostMapping("/official/jobs")
+    public ResponseEntity<ChampionsDataSyncJobService.JobStatus> startOfficialSyncJob(
+            @RequestParam ChampionsDataSyncJobService.Kind kind,
+            @RequestParam(defaultValue = "true") boolean dryRun,
+            @RequestParam(defaultValue = "false") boolean prune
+    ) {
+        return ResponseEntity.accepted().body(championsDataSyncJobService.start(kind, dryRun, prune));
+    }
+
+    @Operation(summary = "官方來源：查詢背景同步工作")
+    @GetMapping("/official/jobs/{jobId}")
+    public ResponseEntity<?> getOfficialSyncJob(@PathVariable String jobId) {
+        try {
+            return ResponseEntity.ok(championsDataSyncJobService.get(jobId));
+        } catch (ChampionsDataSyncJobService.JobNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 
     /** 爬取每招的 Game8 詳情頁，同步 accuracy + 可學習寶可夢 */

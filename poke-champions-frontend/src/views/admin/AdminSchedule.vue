@@ -226,6 +226,78 @@ onMounted(() => {
 })
 
 onUnmounted(stopRosterJobPolling)
+
+// ─── 官方資料同步（官方名單 + PokeAPI + Showdown）───
+const OFFICIAL_KINDS = [
+  { kind: 'MOVES', labelKey: 'admin.schedule.officialMoves' },
+  { kind: 'ITEMS', labelKey: 'admin.schedule.officialItems' },
+  { kind: 'LEARNSETS', labelKey: 'admin.schedule.officialLearnsets' },
+]
+const officialJob = ref(null)
+const officialError = ref('')
+const officialStarting = ref(false)
+const officialPrune = ref(false)
+let officialPoll = null
+
+const officialBusy = computed(() =>
+  officialStarting.value || ['QUEUED', 'RUNNING'].includes(officialJob.value?.status))
+
+/** 結果摘要：數值直接顯示，清單顯示筆數（完整內容見原始 JSON） */
+const officialSummary = computed(() => {
+  const result = officialJob.value?.result
+  if (!result || typeof result !== 'object') return []
+  return Object.entries(result)
+    .filter(([key]) => !['dryRun', 'prune'].includes(key))
+    .map(([key, value]) => [key, Array.isArray(value) ? value.length : value])
+})
+
+const officialRawJson = computed(() =>
+  officialJob.value ? JSON.stringify(officialJob.value.result ?? officialJob.value, null, 2) : '')
+
+function officialKindLabel(kind) {
+  const entry = OFFICIAL_KINDS.find(k => k.kind === kind)
+  return entry ? t(entry.labelKey) : kind
+}
+
+function stopOfficialPolling() {
+  if (officialPoll) {
+    window.clearInterval(officialPoll)
+    officialPoll = null
+  }
+}
+
+async function refreshOfficialJob() {
+  if (!officialJob.value?.id) return
+  try {
+    const { data } = await rosterAdminApi.getOfficialSyncJob(officialJob.value.id)
+    officialJob.value = data
+    if (['SUCCEEDED', 'FAILED'].includes(data.status)) stopOfficialPolling()
+  } catch (e) {
+    officialError.value = e.response?.data?.error || e.message
+    stopOfficialPolling()
+  }
+}
+
+async function startOfficialSync(kind, dryRun) {
+  if (!dryRun && !window.confirm(t('admin.schedule.officialApplyConfirm', { kind: officialKindLabel(kind) }))) {
+    return
+  }
+  officialStarting.value = true
+  officialError.value = ''
+  try {
+    const prune = kind === 'LEARNSETS' && officialPrune.value
+    const { data } = await rosterAdminApi.startOfficialSyncJob(kind, dryRun, prune)
+    officialJob.value = data
+    stopOfficialPolling()
+    officialPoll = window.setInterval(refreshOfficialJob, 3000)
+  } catch (e) {
+    officialError.value = e.response?.data?.error || e.message
+  } finally {
+    officialStarting.value = false
+  }
+}
+
+onUnmounted(stopOfficialPolling)
 </script>
 
 <template>
@@ -397,6 +469,59 @@ onUnmounted(stopRosterJobPolling)
             ? t('admin.schedule.rosterJobRunning')
             : t('admin.schedule.rosterJobStart') }}
         </button>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.officialTitle') }}</h2>
+        <p class="hint roster-hint">{{ t('admin.schedule.officialHint') }}</p>
+        <p v-if="officialError" class="msg msg-err">{{ officialError }}</p>
+
+        <div v-for="entry in OFFICIAL_KINDS" :key="entry.kind" class="official-row">
+          <span class="official-label">{{ t(entry.labelKey) }}</span>
+          <button type="button" class="btn-secondary" :disabled="officialBusy"
+                  @click="startOfficialSync(entry.kind, true)">
+            {{ t('admin.schedule.officialDryRun') }}
+          </button>
+          <button type="button" class="btn-primary" :disabled="officialBusy"
+                  @click="startOfficialSync(entry.kind, false)">
+            {{ t('admin.schedule.officialApply') }}
+          </button>
+        </div>
+        <label class="official-prune">
+          <input v-model="officialPrune" type="checkbox" :disabled="officialBusy">
+          {{ t('admin.schedule.officialPrune') }}
+        </label>
+
+        <template v-if="officialJob">
+          <p v-if="officialBusy" class="hint">
+            <span class="material-symbols-rounded spin sm">progress_activity</span>
+            {{ t('admin.schedule.officialRunning') }}
+          </p>
+          <dl class="kv roster-job">
+            <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
+            <dd><code>{{ officialKindLabel(officialJob.kind) }} · {{ officialJob.status }}</code></dd>
+            <dt>{{ t('admin.schedule.officialMode') }}</dt>
+            <dd>{{ officialJob.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}</dd>
+            <dt>{{ t('admin.schedule.rosterJobStartedAt') }}</dt>
+            <dd>{{ formatDt(officialJob.startedAt) }}</dd>
+            <dt v-if="officialJob.finishedAt">{{ t('admin.schedule.finishedAt') }}</dt>
+            <dd v-if="officialJob.finishedAt">{{ formatDt(officialJob.finishedAt) }}</dd>
+          </dl>
+          <p v-if="officialJob.error" class="msg msg-err">{{ officialJob.error }}</p>
+          <template v-if="officialSummary.length">
+            <h3 class="sub-title">{{ t('admin.schedule.officialSummary') }}</h3>
+            <dl class="kv">
+              <template v-for="[key, value] in officialSummary" :key="key">
+                <dt><code>{{ key }}</code></dt>
+                <dd>{{ value }}</dd>
+              </template>
+            </dl>
+            <details class="raw-wrap">
+              <summary>{{ t('admin.schedule.rawJson') }}</summary>
+              <pre class="json">{{ officialRawJson }}</pre>
+            </details>
+          </template>
+        </template>
       </div>
 
       <div class="actions">
@@ -672,6 +797,39 @@ onUnmounted(stopRosterJobPolling)
 .btn-primary:disabled {
   opacity: 0.6;
   cursor: not-allowed;
+}
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border: 1px solid var(--accent, #f97316);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--accent, #f97316);
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-secondary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.official-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.official-label {
+  min-width: 96px;
+  font-weight: 600;
+}
+.official-prune {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 12px;
+  font-size: 0.9em;
 }
 
 .msg {
