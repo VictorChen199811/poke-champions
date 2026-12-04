@@ -659,7 +659,11 @@
     "newThisSeasonError": "今期追加のポケモンを読み込めませんでした。",
     "searchPlaceholder": "名前・図鑑番号で検索...",
     "empty": "条件に一致するポケモンが見つかりません",
-    "loadError": "データの読み込みに失敗しました。バックエンドが起動しているか確認してください。"
+    "loadError": "データの読み込みに失敗しました。バックエンドが起動しているか確認してください。",
+    "showingCount": "{total} 件中 {shown} 件を表示",
+    "clearFilters": "条件をすべてクリア",
+    "expand": "表示",
+    "collapse": "閉じる"
   },
   "pokemonDetail": {
     "backToList": "図鑑に戻る",

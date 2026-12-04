@@ -644,7 +644,6 @@
       "vgcMeta": {
         "title": "環境統計",
         "desc": "查看積分對戰排名與熱門配招分布，並保留 Limitless 公開賽事列表"
-
       }
     },
     "unofficialNote": "Poké Champions 為非官方粉絲工具網站，與 Nintendo、Creatures Inc.、GAME FREAK inc. 及 The Pokémon Company 無任何隸屬、贊助或合作關係。",
@@ -657,9 +656,13 @@
     "newThisSeason": "本期新增",
     "newThisSeasonDescription": "相較 M-C 新加入的寶可夢，向右滑動可查看更多。",
     "newThisSeasonError": "暫時無法載入本期新增名單。",
-    "searchPlaceholder": "搜尋名稱、圖鑑編號...",
+    "searchPlaceholder": "搜尋名稱或編號，如：皮卡丘、25",
     "empty": "沒有找到符合條件的寶可夢",
-    "loadError": "無法載入資料，請確認後端服務是否啟動"
+    "loadError": "無法載入資料，請確認後端服務是否啟動",
+    "showingCount": "顯示 {shown} / {total} 筆",
+    "clearFilters": "清除所有條件",
+    "expand": "展開",
+    "collapse": "收合"
   },
   "pokemonDetail": {
     "backToList": "返回圖鑑",

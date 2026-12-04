@@ -25,9 +25,30 @@ const ORIGIN = 'https://victorpoke-champions.com'
 const GA_MEASUREMENT_ID = 'G-MN3EEBL4Y1'
 const LOCALE_RE = SUPPORTED_LOCALES.map(l => l.replace('-', '\\-')).join('|')
 
+function waitForScrollable(position, timeout = 3000) {
+  return new Promise((resolve) => {
+    const start = performance.now()
+    const check = () => {
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      if (maxScroll >= position.top || performance.now() - start > timeout) {
+        resolve(position)
+      } else {
+        requestAnimationFrame(check)
+      }
+    }
+    check()
+  })
+}
+
 const router = createRouter({
   history: createWebHistory(),
-  scrollBehavior: () => ({ top: 0 }),
+  scrollBehavior(to, from, savedPosition) {
+    // 只改 query（例如圖鑑篩選同步到網址）時不要跳回頂部
+    if (from.matched.length && to.path === from.path) return false
+    // 上一頁／下一頁：等非同步內容撐開高度後再還原捲動位置
+    if (savedPosition) return waitForScrollable(savedPosition)
+    return { top: 0 }
+  },
   routes: [
     {
       path: '/',

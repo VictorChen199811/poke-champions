@@ -15,7 +15,7 @@
   --bg-glass: rgba(255, 255, 255, 0.04);
   --text-primary: #eef0ff;
   --text-secondary: #a8adc6;
-  --text-muted: #5e6385;
+  --text-muted: #8a8fb3; /* WCAG AA：底色 5.95:1、卡片 5.31:1 */
   --accent: #e6534f;
   --accent-hover: #ff6b5e;
   --accent-soft: rgba(230, 83, 79, 0.15);
@@ -67,7 +67,7 @@
   --bg-glass: rgba(0, 0, 0, 0.03);
   --text-primary: #1a1c2e;
   --text-secondary: #4a4e6a;
-  --text-muted: #8b8fa8;
+  --text-muted: #5f6380; /* WCAG AA：底色 5.2:1、卡片 5.72:1 */
   --accent: #d94440;
   --accent-hover: #c03030;
   --accent-soft: rgba(217, 68, 64, 0.12);

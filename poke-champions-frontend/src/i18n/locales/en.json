@@ -658,7 +658,11 @@
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
-    "loadError": "Failed to load data. Please check if the backend is running."
+    "loadError": "Failed to load data. Please check if the backend is running.",
+    "showingCount": "Showing {shown} of {total}",
+    "clearFilters": "Clear all filters",
+    "expand": "Show",
+    "collapse": "Hide"
   },
   "pokemonDetail": {
     "backToList": "Back to Pokédex",
