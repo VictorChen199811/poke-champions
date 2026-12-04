@@ -2,6 +2,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
 import { SUPPORTED_LOCALES, detectLocale, setLocale } from '../i18n'
 import { useAuth } from '../composables/useAuth'
+import { isOpggMetaSource } from '../api/vgcMeta'
 import HomePage from '../views/HomePage.vue'
 import PokemonListPage from '../views/PokemonListPage.vue'
 import PokemonDetailPage from '../views/PokemonDetailPage.vue'
@@ -76,10 +77,13 @@ const router = createRouter({
           meta: { titleKey: 'routes.pokemonDetail.title', descKey: 'routes.pokemonDetail.description' },
         },
         {
+          // 舊的招式列表網址：招式查詢已改由環境統計提供（積分對戰來源沒有招式分頁），導向 /meta
           path: 'moves',
-          name: 'moves',
-          component: VgcMetaPage,
-          meta: { titleKey: 'routes.moves.title', descKey: 'routes.moves.description' },
+          redirect: (to) => ({
+            name: 'vgc-meta',
+            params: to.params,
+            query: isOpggMetaSource() ? {} : { tab: 'moves' },
+          }),
         },
         {
           path: 'types',

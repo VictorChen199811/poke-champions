@@ -86,8 +86,7 @@ const isContentNavActive = computed(() => {
     p.startsWith('/meta') ||
     p.startsWith('/meta-trends') ||
     p.startsWith('/news') ||
-    p.startsWith('/tournaments') ||
-    p.startsWith('/moves')
+    p.startsWith('/tournaments')
   )
 })
 

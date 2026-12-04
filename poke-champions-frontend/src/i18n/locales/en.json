@@ -619,10 +619,6 @@
         "title": "Pokédex",
         "desc": "Browse eligible Pokémon for Champions, view types, learnable moves, and stat simulation"
       },
-      "moves": {
-        "title": "Move Lookup",
-        "desc": "Search move data, filter by type or category, see which Pokémon can learn them"
-      },
       "types": {
         "title": "Type Matchups",
         "desc": "Pick one or two types to see defensive weaknesses, resistances and immunities"
@@ -1853,10 +1849,6 @@
     "pokemonDetail": {
       "title": "Pokémon Details — Poké Champions",
       "description": "View detailed base stats, types, learnable moves, and evolution chain."
-    },
-    "moves": {
-      "title": "Move List — Poké Champions",
-      "description": "Search and filter Pokémon moves, view power, accuracy, PP, and effect descriptions."
     },
     "types": {
       "title": "Type Matchup Lookup — Poké Champions",

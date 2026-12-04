@@ -60,35 +60,6 @@
     <priority>0.9</priority>
   </url>
 
-  <!-- Moves -->
-  <url>
-    <loc>https://victorpoke-champions.com/zh-TW/moves</loc>
-    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/moves"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/moves"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/moves"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/moves"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://victorpoke-champions.com/en/moves</loc>
-    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/moves"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/moves"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/moves"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/moves"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://victorpoke-champions.com/ja/moves</loc>
-    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/moves"/>
-    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/moves"/>
-    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/moves"/>
-    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/moves"/>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
-
   <!-- Types -->
   <url>
     <loc>https://victorpoke-champions.com/zh-TW/types</loc>

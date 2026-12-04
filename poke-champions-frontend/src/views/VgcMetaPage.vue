@@ -70,7 +70,6 @@ function normalizeTab(tab) {
 
 function defaultTabFromRoute() {
   if (rankedSource) return 'usage'
-  if (String(route.name || '') === 'moves') return 'moves'
   return normalizeTab(route.query.tab)
 }
 

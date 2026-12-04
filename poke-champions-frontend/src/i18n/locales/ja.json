@@ -620,10 +620,6 @@
         "title": "ポケモン図鑑",
         "desc": "チャンピオンズ対象ポケモンを閲覧、タイプ・習得技・能力値シミュレーション"
       },
-      "moves": {
-        "title": "技検索",
-        "desc": "技データを検索、タイプ・分類でフィルタ、習得ポケモンを確認"
-      },
       "types": {
         "title": "タイプ相性",
         "desc": "1〜2 タイプを選び、防御時の弱点・耐性・無効を確認"
@@ -1854,10 +1850,6 @@
     "pokemonDetail": {
       "title": "ポケモン詳細 — Poké Champions",
       "description": "種族値・タイプ・習得技・進化情報の詳細を確認。"
-    },
-    "moves": {
-      "title": "技一覧 — Poké Champions",
-      "description": "ポケモンの技を検索・フィルタ、威力・命中率・PP・効果を確認。"
     },
     "types": {
       "title": "タイプ相性チェック — Poké Champions",

@@ -619,10 +619,6 @@
         "title": "寶可夢圖鑑",
         "desc": "瀏覽冠軍賽可用寶可夢，查看屬性、可學招式與能力值模擬"
       },
-      "moves": {
-        "title": "招式查詢",
-        "desc": "搜尋招式資料，依屬性或分類篩選，查看哪些寶可夢可以學習"
-      },
       "types": {
         "title": "屬性相剋",
         "desc": "選擇 1～2 個屬性，查詢防禦時的弱點、抵抗與免疫"
@@ -1853,10 +1849,6 @@
     "pokemonDetail": {
       "title": "寶可夢詳情 — Poké Champions",
       "description": "查看寶可夢的詳細種族值、屬性、可學招式與進化鏈。"
-    },
-    "moves": {
-      "title": "招式列表 — Poké Champions",
-      "description": "搜尋與篩選寶可夢招式，查看威力、命中率、PP 與效果說明。"
     },
     "types": {
       "title": "屬性相剋查詢 — Poké Champions",
