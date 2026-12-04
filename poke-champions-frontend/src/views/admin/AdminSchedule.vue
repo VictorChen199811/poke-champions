@@ -20,6 +20,14 @@ const rosterJobError = ref('')
 const rosterJobStarting = ref(false)
 let rosterJobPoll = null
 
+const config = ref({
+  jobName: '',
+  syncEnabled: false,
+  syncCron: '',
+  activeVgcFormat: '',
+  serverTimeZone: '',
+})
+
 const opggConfig = ref({
   jobName: '',
   syncEnabled: false,
