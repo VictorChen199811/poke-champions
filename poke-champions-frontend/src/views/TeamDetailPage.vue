@@ -591,7 +591,7 @@ onMounted(() => {
 .action-toast {
   position: fixed;
   left: 50%;
-  bottom: 24px;
+  bottom: calc(var(--tabbar-h) + 24px);
   z-index: 950;
   transform: translateX(-50%);
   width: max-content;

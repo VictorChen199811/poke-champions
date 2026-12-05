@@ -87,6 +87,9 @@
   --stat-special-defense: #62bc5a;
   --stat-speed: #fa7179;
 
+  /* 手機底部分頁列高度（桌面為 0）；貼底的浮動元素用它往上讓位 */
+  --tabbar-h: 0px;
+
   /* ── 設計 token：字階、間距、圓角（新元件一律使用；舊頁面逐步換過來） ── */
   --fs-xs: 0.75rem;
   --fs-sm: 0.875rem;
@@ -406,5 +409,11 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --tabbar-h: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 }

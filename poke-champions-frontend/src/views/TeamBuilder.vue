@@ -2679,7 +2679,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: 24px;
+  bottom: calc(var(--tabbar-h) + 24px);
   z-index: 1100;
   width: fit-content;
   margin-inline: auto;

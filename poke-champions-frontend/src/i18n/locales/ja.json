@@ -22,9 +22,10 @@
     "themeLight": "ライトモード",
     "themeDark": "ダークモード",
     "myTeams": "マイチーム",
-    "openMenu": "メニューを開く",
-    "closeMenu": "メニューを閉じる",
-    "language": "言語"
+    "language": "言語",
+    "tabBar": "メインナビゲーション",
+    "tabTools": "ツール",
+    "more": "その他"
   },
   "auth": {
     "login": "ログイン",

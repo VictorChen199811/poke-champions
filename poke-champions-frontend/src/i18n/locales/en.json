@@ -22,9 +22,10 @@
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
     "myTeams": "My Teams",
-    "openMenu": "Open menu",
-    "closeMenu": "Close menu",
-    "language": "Language"
+    "language": "Language",
+    "tabBar": "Main navigation",
+    "tabTools": "Tools",
+    "more": "More"
   },
   "auth": {
     "login": "Login",

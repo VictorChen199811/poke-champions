@@ -46,7 +46,7 @@ watch(bannerOpen, async (open) => {
   position: fixed;
   left: 16px;
   right: 16px;
-  bottom: 16px;
+  bottom: calc(var(--tabbar-h) + 16px);
   z-index: 900;
   max-width: 960px;
   margin: 0 auto;

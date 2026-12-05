@@ -1452,7 +1452,7 @@ onMounted(async () => {
 
 /* ── Result (sticky bottom) ── */
 .result-sticky {
-  position: fixed; bottom: 0; left: 0; right: 0; z-index: 300;
+  position: fixed; bottom: var(--tabbar-h); left: 0; right: 0; z-index: 300;
   background: var(--bg-secondary);
   border-top: 1px solid var(--border);
   box-shadow: 0 -4px 24px rgba(0,0,0,0.25);

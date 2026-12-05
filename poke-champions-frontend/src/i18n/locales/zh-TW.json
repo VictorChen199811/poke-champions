@@ -22,9 +22,10 @@
     "themeLight": "淺色模式",
     "themeDark": "深色模式",
     "myTeams": "我的隊伍",
-    "openMenu": "開啟選單",
-    "closeMenu": "關閉選單",
-    "language": "語言"
+    "language": "語言",
+    "tabBar": "主要導覽",
+    "tabTools": "工具",
+    "more": "更多"
   },
   "auth": {
     "login": "登入",

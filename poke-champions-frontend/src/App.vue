@@ -10,6 +10,7 @@ import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
 import ConsentBanner from './components/ConsentBanner.vue'
 import GlobalSearch from './components/GlobalSearch.vue'
+import MobileTabBar from './components/MobileTabBar.vue'
 import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
@@ -25,7 +26,6 @@ const themeIcon = computed(() => {
   return 'contrast'
 })
 const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).toUpperCase() + themePreference.value.slice(1)}`))
-const mobileMenuOpen = ref(false)
 const searchOpen = ref(false)
 const contentMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
@@ -134,6 +134,27 @@ const toolsNavChildren = computed(() => [
   { name: t('nav.damageCalc'), path: localePath('/damage-calc'), icon: 'calculate' },
 ])
 
+/** 手機底部分頁列：圖鑑直接前往，其餘分頁展開子選單；「更多」另含主題與語言 */
+const mobileTabs = computed(() => {
+  const p = pathTail.value
+  return [
+    { id: 'pokedex', label: t('nav.pokedex'), icon: 'menu_book', to: localePath('/pokemon'), active: p.startsWith('/pokemon') },
+    { id: 'team', label: t('nav.teamMenu'), icon: 'groups', children: teamNavChildren.value, active: isTeamNavActive.value },
+    { id: 'tools', label: t('nav.tabTools'), icon: 'construction', children: toolsNavChildren.value, active: isToolsNavActive.value },
+    { id: 'content', label: t('nav.contentMenu'), icon: 'insights', children: contentNavChildren.value, active: isContentNavActive.value },
+    {
+      id: 'more',
+      label: t('nav.more'),
+      icon: 'more_horiz',
+      children: [
+        { name: t('nav.home'), path: localePath('/'), icon: 'home' },
+        { name: t('footer.about'), path: localePath('/about'), icon: 'info' },
+      ],
+      active: p === '/' || p.startsWith('/about') || p.startsWith('/credits') || p.startsWith('/privacy') || p.startsWith('/terms'),
+    },
+  ]
+})
+
 const footerLinks = computed(() => [
   ...simpleNav.value,
   ...contentNavChildren.value,
@@ -167,7 +188,6 @@ function toggleToolsMenu() {
 }
 
 function afterNavClick() {
-  mobileMenuOpen.value = false
   closeMenus()
 }
 
@@ -189,7 +209,6 @@ function onGlobalPointerDown(e) {
 }
 
 function openSearch() {
-  mobileMenuOpen.value = false
   closeMenus()
   searchOpen.value = true
 }
@@ -219,18 +238,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'has-tabbar': !isAdminRoute }">
     <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <header v-if="!isAdminRoute" class="navbar">
       <div class="container navbar-inner">
-        <!-- 手機選單按鈕放在最左側（Logo 之前） -->
-        <button type="button" class="menu-toggle"
-          :aria-label="t(mobileMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')"
-          :aria-expanded="mobileMenuOpen"
-          aria-controls="primary-nav"
-          @click="mobileMenuOpen = !mobileMenuOpen">
-          <span class="hamburger" :class="{ open: mobileMenuOpen }"></span>
-        </button>
         <router-link to="/" class="logo" @click="afterNavClick">
           <div class="logo-pokeball">
             <div class="pokeball-top"></div>
@@ -239,7 +250,7 @@ onUnmounted(() => {
           <span class="logo-text">Poké Champions</span>
         </router-link>
 
-        <nav id="primary-nav" class="nav-links" :class="{ open: mobileMenuOpen }">
+        <nav id="primary-nav" class="nav-links">
           <router-link
             v-for="link in simpleNav"
             :key="link.path"
@@ -334,17 +345,6 @@ onUnmounted(() => {
               </router-link>
             </div>
           </div>
-
-          <!-- 手機版：主題與語言收進選單，頂列只留搜尋、通知與登入 -->
-          <div class="nav-prefs">
-            <button type="button" class="nav-pref-btn" @click="cycleTheme">
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
-              <span>{{ themeLabel }}</span>
-            </button>
-            <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">
-              <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
-            </select>
-          </div>
         </nav>
 
         <div class="nav-actions">
@@ -425,6 +425,20 @@ onUnmounted(() => {
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
+    <MobileTabBar v-if="!isAdminRoute" :tabs="mobileTabs">
+      <template #extra="{ tab }">
+        <!-- 主題與語言放在「更多」分頁 -->
+        <div v-if="tab.id === 'more'" class="nav-prefs">
+          <button type="button" class="nav-pref-btn" @click="cycleTheme">
+            <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
+            <span>{{ themeLabel }}</span>
+          </button>
+          <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">
+            <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
+          </select>
+        </div>
+      </template>
+    </MobileTabBar>
     <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
     <ConsentBanner v-if="!isAdminRoute" />
   </div>
@@ -470,7 +484,7 @@ onUnmounted(() => {
 }
 
 /* 小螢幕放不下文字 Logo 時只留圖示；文字仍保留給讀屏軟體 */
-@media (max-width: 480px) {
+@media (max-width: 340px) {
   .logo-text {
     position: absolute;
     width: 1px;
@@ -660,10 +674,6 @@ onUnmounted(() => {
   font-size: 22px;
 }
 
-.nav-prefs {
-  display: none;
-}
-
 .lang-select {
   height: 36px;
   padding: 0 10px;
@@ -773,42 +783,6 @@ onUnmounted(() => {
   color: var(--danger);
 }
 
-.menu-toggle {
-  display: none;
-  /* 不讓 Logo 或右側按鈕把漢堡鈕擠成 0 寬（正式站 375px 曾發生） */
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  background: none;
-  border-radius: 10px;
-  position: relative;
-  transition: background 0.2s;
-}
-
-.menu-toggle:hover {
-  background: var(--bg-glass);
-}
-
-.hamburger,
-.hamburger::before,
-.hamburger::after {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--text-primary);
-  position: absolute;
-  left: 10px;
-  transition: all 0.3s ease;
-  border-radius: 2px;
-}
-
-.hamburger { top: 19px; }
-.hamburger::before { content: ''; top: -6px; left: 0; }
-.hamburger::after { content: ''; top: 6px; left: 0; }
-.hamburger.open { background: transparent; }
-.hamburger.open::before { top: 0; transform: rotate(45deg); }
-.hamburger.open::after { top: 0; transform: rotate(-45deg); }
-
 .main-content {
   flex: 1;
   padding: 40px 0;
@@ -881,12 +855,16 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
-  .menu-toggle {
-    display: block;
-    margin-left: -10px;
-    margin-right: 6px;
+  /* 手機版導覽改由底部分頁列負責，頂列只留 Logo、搜尋、通知與登入 */
+  .nav-links {
+    display: none;
   }
 
+  .has-tabbar {
+    padding-bottom: var(--tabbar-h);
+  }
+
+  /* 主題與語言移到底部分頁列的「更多」 */
   .nav-actions .pref-desktop {
     display: none;
   }
@@ -896,7 +874,7 @@ onUnmounted(() => {
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 8px;
+    margin-top: 12px;
     padding-top: 12px;
     border-top: 1px solid var(--border);
   }
@@ -930,40 +908,6 @@ onUnmounted(() => {
   /* 選單按鈕與 Logo 靠左，其餘按鈕靠右 */
   .logo {
     margin-right: auto;
-  }
-
-  .nav-links {
-    display: none;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    /* 完全不透明的底色：半透明的 --navbar-bg 在淺色主題會讓頁面內容透出來 */
-    background: var(--bg-secondary);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
-    gap: 4px;
-    align-items: stretch;
-  }
-
-  .nav-links.open {
-    display: flex;
-    animation: slideUp 0.25s ease;
-  }
-
-  .nav-dropdown-panel {
-    position: static;
-    margin-top: 4px;
-    margin-bottom: 8px;
-    box-shadow: none;
-    border: 1px solid var(--border);
-    background: var(--bg-glass);
-  }
-
-  .nav-dropdown-trigger {
-    width: 100%;
-    justify-content: flex-start;
   }
 
   .login-btn-text {
