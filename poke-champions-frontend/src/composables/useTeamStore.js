@@ -106,6 +106,26 @@ export function getDefenseMatchupByTypes(defTypes) {
   return { immunities, quadWeaknesses, weaknesses, neutral, resistances, quadResistances }
 }
 
+/**
+ * 攻擊方視角：所選招式屬性（1 個以上）對每個單一防禦屬性的最佳倍率，依倍率分桶。
+ * @param {string[]} atkTypes 例如 ['fire'] 或 ['fire','ground']
+ * @returns {{ superEffective: {type:string}[], neutral: {type:string}[], resisted: {type:string}[], noEffect: {type:string}[] } | null}
+ */
+export function getAttackCoverageByTypes(atkTypes) {
+  const normalized = (atkTypes || []).map((x) => String(x).toLowerCase()).filter((x) => EFF[x])
+  if (!normalized.length) return null
+  const out = { superEffective: [], neutral: [], resisted: [], noEffect: [] }
+  for (const def of ALL_TYPES) {
+    const best = Math.max(...normalized.map((atk) => EFF[atk][def]))
+    const item = { type: def }
+    if (best >= 2) out.superEffective.push(item)
+    else if (best === 0) out.noEffect.push(item)
+    else if (best < 1) out.resisted.push(item)
+    else out.neutral.push(item)
+  }
+  return out
+}
+
 // ═══════════════════════════════════════════════════
 //  能力值計算
 // ═══════════════════════════════════════════════════

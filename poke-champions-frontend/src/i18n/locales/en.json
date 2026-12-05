@@ -632,7 +632,7 @@
       },
       "types": {
         "title": "Type Matchups",
-        "desc": "Pick one or two types to see defensive weaknesses, resistances and immunities"
+        "desc": "Check defensive weaknesses, offensive coverage, or the full 18×18 type chart"
       },
       "speedTiers": {
         "title": "Speed Tiers",
@@ -821,7 +821,7 @@
     "loadError": "Failed to load type data",
     "explainer": {
       "title": "How to read type matchups",
-      "lead": "Type matchups are the foundation of team building and pick decisions. This page calculates from the defender's point of view, helping you understand how a single type or dual-type combination handles all 18 attacking types.",
+      "lead": "Type matchups are the foundation of team building and pick decisions. This page lets you check how a single type or dual-type combination handles all 18 attacking types, see what a set of move types can hit, or read the full 18×18 chart.",
       "sections": [
         {
           "title": "Start with shared weaknesses",
@@ -836,6 +836,27 @@
           "body": "A 0x immunity can block an attack completely, enabling switches, tempo turns, and forced move changes. When reading the chart, also check whether your team has reliable answers to common Ground, Electric, and Ghost attacks."
         }
       ]
+    },
+    "mode": {
+      "label": "View",
+      "defense": "Defense",
+      "attack": "Attack",
+      "chart": "Chart"
+    },
+    "hintAttack": "Tap 1–{max} move types to see the best multiplier against each defending type",
+    "attackOf": "{type} offensive matchups",
+    "coverageTitle": "Best coverage of the selected move types",
+    "attack": {
+      "super": "Super effective (2×)",
+      "neutral": "Neutral (1×)",
+      "resisted": "Not very effective (0.5×)",
+      "none": "No effect (0×)"
+    },
+    "chart": {
+      "caption": "Type effectiveness chart",
+      "note": "Rows are the attacking move type, columns are the defending type; blank means 1×.",
+      "attacker": "Attack",
+      "defender": "Defense"
     }
   },
   "teamBuilder": {
@@ -2556,7 +2577,7 @@
     },
     "types": {
       "purpose": [
-        "The type matchup lookup lets you pick one or two types and lists their defensive multipliers against all 18 attacking types (weaknesses, resistances, immunities). It is the most basic reference for team building, picks and post-game review. It currently works from the defending side only; a full 18×18 chart is not available yet.",
+        "The type matchup lookup has three views: Defense (pick one or two types to list their multipliers against all 18 attacking types), Attack (pick one to four move types to list the best multiplier against each defending type) and the full 18×18 chart. It is the most basic reference for team building, picks and post-game review.",
         "Use it to check the weaknesses and resistances of any Pokémon or dual-type combination. Note: the chart covers typing only — it does not account for Abilities (such as Levitate) or items that change matchups."
       ],
       "method": [
