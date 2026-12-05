@@ -64,7 +64,7 @@
 ```bash
 cd poke-champions-backend
 
-# 設定環境變數（或直接修改 application.properties）
+# 設定環境變數（密碼與金鑰不要寫進 application.properties）
 export SPRING_DATASOURCE_PASSWORD=你的密碼
 export GEMINI_API_KEY=你的Gemini_API_Key
 
@@ -110,6 +110,8 @@ npm run dev
 | `SPRING_DATASOURCE_USERNAME` | 資料庫使用者 | `postgres` |
 | `SPRING_DATASOURCE_PASSWORD` | 資料庫密碼 | — |
 | `GEMINI_API_KEY` | Google Gemini API Key（翻譯用） | — |
+| `ADMIN_USERNAME` | 管理員帳號 | `admin` |
+| `ADMIN_PASSWORD` | 管理員密碼。沒有預設值，未設定時管理員登入回 503 | — |
 | `APP_API_KEY` | API 存取金鑰（選用，設定後所有 `/api/**` 需帶 `X-Api-Key` header）。這把金鑰會打包進前端，**不是**寫入權限；同步與寫入 API 另外需要管理員 token（見 `poke-champions-backend/ROSTER_SYNC_RUNBOOK.md`） | — |
 | `APP_CORS_EXTRA_ORIGINS` | 額外允許的 CORS 來源（逗號分隔） | — |
 
