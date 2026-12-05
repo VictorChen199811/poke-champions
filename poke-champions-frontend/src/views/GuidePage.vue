@@ -4,18 +4,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
 
-const GUIDE_SLUGS = [
-  'vgc-basics',
-  'team-building',
-  'ev-training',
-  'speed-tiers',
-  'speed-control-doubles',
-  'damage-factors',
-  'team-analysis',
-  'meta-reading',
-  'showdown-export',
-  'common-mistakes',
-]
+import { GUIDE_SLUGS } from '../constants/guides'
 
 const route = useRoute()
 const { t, tm, rt, te } = useI18n()
@@ -88,6 +77,10 @@ watch(
 <template>
   <div class="guide-page container">
     <aside class="guide-nav" :aria-label="t('guides.navLabel')">
+      <router-link :to="localePath('/guide')" class="guide-nav-index">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        {{ t('guides.index.backToIndex') }}
+      </router-link>
       <router-link
         v-for="item in guideNav"
         :key="item.slug"
@@ -166,6 +159,21 @@ watch(
   border: 1px solid var(--border);
   border-radius: var(--radius);
 }
+
+.guide-nav-index {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px 8px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.guide-nav-index:hover { color: var(--accent-text); }
+.guide-nav-index .material-symbols-rounded { font-size: 18px; }
 
 .guide-nav-link {
   padding: 10px 12px;

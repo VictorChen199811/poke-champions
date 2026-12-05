@@ -1907,6 +1907,26 @@
           "path": "/damage-calc"
         }
       ]
+    },
+    "index": {
+      "title": "Guides",
+      "desc": "Ten guides covering rules, builds and analysis. The numbers are the suggested reading order.",
+      "read": "Read",
+      "backToIndex": "All guides",
+      "groups": {
+        "start": {
+          "title": "Getting started",
+          "desc": "Learn the rules, then build your first team."
+        },
+        "build": {
+          "title": "Builds & numbers",
+          "desc": "Stat points, damage and speed: make every point count."
+        },
+        "analyze": {
+          "title": "Analysis & tools",
+          "desc": "Review your team, read meta data and take your team elsewhere."
+        }
+      }
     }
   },
   "natureGrid": {
@@ -2022,6 +2042,10 @@
     "notFound": {
       "title": "Page not found — Poké Champions",
       "description": "The page you are looking for could not be found."
+    },
+    "guideIndex": {
+      "title": "Guides — Poké Champions",
+      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — ten articles in suggested reading order."
     }
   },
   "battleAdvisor": {

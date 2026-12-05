@@ -189,7 +189,9 @@ const router = createRouter({
         },
         {
           path: 'guide',
-          redirect: (to) => ({ name: 'guide', params: { locale: to.params.locale, slug: 'vgc-basics' } }),
+          name: 'guide-index',
+          component: () => import('../views/GuideIndexPage.vue'),
+          meta: { titleKey: 'routes.guideIndex.title', descKey: 'routes.guideIndex.description' },
         },
         {
           path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes)',

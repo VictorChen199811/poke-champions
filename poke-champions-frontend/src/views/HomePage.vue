@@ -101,7 +101,7 @@ const features = computed(() => [
     icon: 'school',
     title: t('footer.guide'),
     desc: t('home.feature.guide.desc'),
-    link: localePath('/guide/vgc-basics'),
+    link: localePath('/guide'),
     gradient: 'linear-gradient(135deg, rgba(171, 106, 200, 0.15), rgba(74, 144, 217, 0.1))',
     iconColor: '#ab6ac8',
   },

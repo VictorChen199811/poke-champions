@@ -1907,6 +1907,26 @@
           "path": "/damage-calc"
         }
       ]
+    },
+    "index": {
+      "title": "教學指南",
+      "desc": "10 篇從規則、配置到分析的教學，編號是建議的閱讀順序。",
+      "read": "閱讀",
+      "backToIndex": "所有教學",
+      "groups": {
+        "start": {
+          "title": "入門",
+          "desc": "先了解規則，再組出第一支隊伍。"
+        },
+        "build": {
+          "title": "配置與數值",
+          "desc": "能力點數、傷害與速度：把每一點投資用在刀口上。"
+        },
+        "analyze": {
+          "title": "分析與工具",
+          "desc": "檢查隊伍、閱讀環境資料，並把隊伍帶到其他平台。"
+        }
+      }
     }
   },
   "natureGrid": {
@@ -2022,6 +2042,10 @@
     "notFound": {
       "title": "找不到頁面 — Poké Champions",
       "description": "找不到你要的頁面。"
+    },
+    "guideIndex": {
+      "title": "教學指南總覽 — Poké Champions",
+      "description": "寶可夢冠軍賽教學指南總覽：入門規則、能力點數與速度配置、隊伍分析與環境判讀，共 10 篇，依建議閱讀順序排列。"
     }
   },
   "battleAdvisor": {

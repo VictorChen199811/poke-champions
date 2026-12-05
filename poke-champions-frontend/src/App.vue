@@ -112,7 +112,7 @@ const contentNavChildren = computed(() => [
   { name: t('nav.metaTrends'), path: localePath('/meta-trends'), icon: 'monitoring' },
   { name: t('nav.news'), path: localePath('/news'), icon: 'feed' },
   { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
-  { name: t('footer.guide'), path: localePath('/guide/vgc-basics'), icon: 'school' },
+  { name: t('footer.guide'), path: localePath('/guide'), icon: 'school' },
 ])
 
 const teamNavChildren = computed(() => {
