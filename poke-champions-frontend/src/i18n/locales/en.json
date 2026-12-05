@@ -23,7 +23,8 @@
     "themeDark": "Dark mode",
     "myTeams": "My Teams",
     "openMenu": "Open menu",
-    "closeMenu": "Close menu"
+    "closeMenu": "Close menu",
+    "language": "Language"
   },
   "auth": {
     "login": "Login",
@@ -671,7 +672,29 @@
     "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
     "introTitle": "What is Poké Champions?",
     "introBody1": "Poké Champions is a data lookup and team-building companion built for Pokémon Champions. The format uses Lv. 50 battles, its own stat point system (66 points total, 32 max per stat), and singles/doubles team selection. This site brings the eligible Pokémon roster, type matchups, move data, speed tiers, damage estimates, and public tournament statistics together in one place, in Traditional Chinese, English, and Japanese.",
-    "introBody2": "A suggested workflow: start in the Pokédex to shortlist candidates and see where they sit on the speed tiers, then use the Team Builder to set moves, Natures, stat points, and held items for all six members. Next, run the Team Overview to check shared weaknesses and offensive coverage, and finally verify key matchups with the damage calculator. Every formula and assumption used by these tools is published in the info section on each page and in the guide articles."
+    "introBody2": "A suggested workflow: start in the Pokédex to shortlist candidates and see where they sit on the speed tiers, then use the Team Builder to set moves, Natures, stat points, and held items for all six members. Next, run the Team Overview to check shared weaknesses and offensive coverage, and finally verify key matchups with the damage calculator. Every formula and assumption used by these tools is published in the info section on each page and in the guide articles.",
+    "dashboard": {
+      "title": "At a glance",
+      "more": "View all",
+      "loadError": "Could not load. Please try again later.",
+      "empty": "Nothing to show yet",
+      "team": {
+        "title": "My team",
+        "continue": "Continue editing",
+        "start": "Start a team",
+        "empty": "No team yet. Start with your first Pokémon."
+      },
+      "meta": {
+        "title": "Top {n} Pokémon"
+      },
+      "news": {
+        "title": "Latest news"
+      },
+      "tournaments": {
+        "title": "Recent tournaments",
+        "players": "{n} players"
+      }
+    }
   },
   "pokemonList": {
     "title": "Pokédex",

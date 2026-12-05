@@ -1,5 +1,6 @@
 <script setup>
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
+import HomeDashboard from '../components/HomeDashboard.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -129,6 +130,8 @@ const features = computed(() => [
       </div>
     </section>
 
+    <HomeDashboard />
+
     <section class="features container">
       <h2 class="section-title">{{ t('home.featuresTitle') }}</h2>
       <div class="feature-grid">
@@ -164,7 +167,7 @@ const features = computed(() => [
 .hero {
   position: relative;
   text-align: center;
-  padding: 80px 0 60px;
+  padding: 56px 0 40px;
   margin-top: -40px;
   overflow: hidden;
 }
@@ -251,7 +254,7 @@ const features = computed(() => [
   font-size: 1.05rem;
   line-height: 1.7;
   max-width: 480px;
-  margin: 0 auto 40px;
+  margin: 0 auto 28px;
 }
 
 .stat-row {
@@ -342,16 +345,16 @@ const features = computed(() => [
 }
 
 .feature-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
 }
 
 .feature-card {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 24px 28px;
+  gap: 16px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   transition: all 0.25s ease;
@@ -435,7 +438,7 @@ const features = computed(() => [
 
 @media (max-width: 768px) {
   .hero {
-    padding: 48px 0 40px;
+    padding: 40px 0 28px;
     margin-top: -24px;
   }
 
@@ -460,9 +463,13 @@ const features = computed(() => [
     font-size: 1.5rem;
   }
 
+  .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .feature-card {
-    padding: 20px;
-    gap: 16px;
+    padding: 16px;
+    gap: 14px;
   }
 }
 </style>

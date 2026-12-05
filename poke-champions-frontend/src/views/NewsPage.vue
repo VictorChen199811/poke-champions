@@ -3,7 +3,7 @@ import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
-import { fetchOfficialNews } from '../api/officialNews'
+import { fetchOfficialNews, newsSourceHref as sourceHref } from '../api/officialNews'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -33,15 +33,6 @@ function formatDate(item) {
   const d = new Date(raw)
   if (Number.isNaN(d.getTime())) return String(raw)
   return d.toLocaleDateString(locale.value, { year: 'numeric', month: 'short', day: 'numeric' })
-}
-
-function sourceHref(item) {
-  const raw = String(item?.sourceUrl || '').trim()
-  if (!raw) return ''
-  return raw.replace(
-    /^https:\/\/www\.pokemonchampions\.jp\/([a-z-]+)\/news\/page\/(.+)$/i,
-    'https://champions-news.pokemon-home.com/$1/page/$2',
-  )
 }
 
 function itemTimestamp(item) {

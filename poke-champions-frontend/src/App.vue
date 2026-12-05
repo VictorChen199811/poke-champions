@@ -223,6 +223,14 @@ onUnmounted(() => {
     <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <header v-if="!isAdminRoute" class="navbar">
       <div class="container navbar-inner">
+        <!-- 手機選單按鈕放在最左側（Logo 之前） -->
+        <button type="button" class="menu-toggle"
+          :aria-label="t(mobileMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="primary-nav"
+          @click="mobileMenuOpen = !mobileMenuOpen">
+          <span class="hamburger" :class="{ open: mobileMenuOpen }"></span>
+        </button>
         <router-link to="/" class="logo" @click="afterNavClick">
           <div class="logo-pokeball">
             <div class="pokeball-top"></div>
@@ -326,6 +334,17 @@ onUnmounted(() => {
               </router-link>
             </div>
           </div>
+
+          <!-- 手機版：主題與語言收進選單，頂列只留搜尋、通知與登入 -->
+          <div class="nav-prefs">
+            <button type="button" class="nav-pref-btn" @click="cycleTheme">
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
+              <span>{{ themeLabel }}</span>
+            </button>
+            <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">
+              <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
+            </select>
+          </div>
         </nav>
 
         <div class="nav-actions">
@@ -340,15 +359,15 @@ onUnmounted(() => {
             <span class="material-symbols-rounded" aria-hidden="true">search</span>
           </button>
           <ChangelogBell @panel-open="closeMenus" />
-          <button type="button" class="theme-toggle" :title="themeLabel" @click="cycleTheme">
+          <button type="button" class="theme-toggle pref-desktop" :title="themeLabel" :aria-label="themeLabel" @click="cycleTheme">
             <span class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
           </button>
-          <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select">
+          <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select pref-desktop" :aria-label="t('nav.language')">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
           </select>
 
           <div v-if="!authLoading" class="user-area">
-            <button v-if="!isLoggedIn" type="button" class="login-btn" @click="handleGoogleLogin">
+            <button v-if="!isLoggedIn" type="button" class="login-btn" :aria-label="t('auth.login')" @click="handleGoogleLogin">
               <span class="material-symbols-rounded" aria-hidden="true">login</span>
               <span class="login-btn-text">{{ t('auth.login') }}</span>
             </button>
@@ -382,13 +401,6 @@ onUnmounted(() => {
           </div>
         </div>
 
-        <button type="button" class="menu-toggle"
-          :aria-label="t(mobileMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')"
-          :aria-expanded="mobileMenuOpen"
-          aria-controls="primary-nav"
-          @click="mobileMenuOpen = !mobileMenuOpen">
-          <span class="hamburger" :class="{ open: mobileMenuOpen }"></span>
-        </button>
       </div>
     </header>
 
@@ -623,39 +635,48 @@ onUnmounted(() => {
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
+/* 頂列圖示按鈕（搜尋、主題）與通知鈴鐺同一套樣式：無框、40px、hover 才有底色 */
 .theme-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
   color: var(--text-secondary);
-  transition: all 0.2s;
+  transition: background 0.15s, color 0.15s;
 }
 .theme-toggle:hover {
   color: var(--text-primary);
-  background: var(--bg-card-hover);
+  background: var(--bg-glass);
 }
 .theme-toggle .material-symbols-rounded {
-  font-size: 18px;
+  font-size: 22px;
+}
+
+.nav-prefs {
+  display: none;
 }
 
 .lang-select {
-  padding: 6px 10px;
+  height: 36px;
+  padding: 0 10px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: 10px;
   color: var(--text-secondary);
   font-size: 0.82rem;
   outline: none;
   cursor: pointer;
+}
+.nav-actions .lang-select {
+  margin-left: 4px;
 }
 .lang-select option {
   background: var(--bg-secondary);
@@ -664,15 +685,16 @@ onUnmounted(() => {
 .user-area {
   display: flex;
   align-items: center;
-  margin-left: 4px;
+  margin-left: 6px;
 }
 
 .login-btn {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 10px;
   background: var(--accent-strong);
   color: var(--on-accent);
   border: none;
@@ -781,8 +803,8 @@ onUnmounted(() => {
 }
 
 .hamburger { top: 19px; }
-.hamburger::before { content: ''; top: -6px; }
-.hamburger::after { content: ''; top: 6px; }
+.hamburger::before { content: ''; top: -6px; left: 0; }
+.hamburger::after { content: ''; top: 6px; left: 0; }
 .hamburger.open { background: transparent; }
 .hamburger.open::before { top: 0; transform: rotate(45deg); }
 .hamburger.open::after { top: 0; transform: rotate(-45deg); }
@@ -861,6 +883,53 @@ onUnmounted(() => {
 @media (max-width: 768px) {
   .menu-toggle {
     display: block;
+    margin-left: -10px;
+    margin-right: 6px;
+  }
+
+  .nav-actions .pref-desktop {
+    display: none;
+  }
+
+  .nav-prefs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .nav-pref-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    border-radius: 10px;
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .nav-pref-btn:hover {
+    background: var(--bg-glass);
+    color: var(--text-primary);
+  }
+
+  .nav-prefs .lang-select {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  /* 選單按鈕與 Logo 靠左，其餘按鈕靠右 */
+  .logo {
+    margin-right: auto;
   }
 
   .nav-links {

@@ -23,7 +23,8 @@
     "themeDark": "深色模式",
     "myTeams": "我的隊伍",
     "openMenu": "開啟選單",
-    "closeMenu": "關閉選單"
+    "closeMenu": "關閉選單",
+    "language": "語言"
   },
   "auth": {
     "login": "登入",
@@ -671,7 +672,29 @@
     "unofficialNote": "Poké Champions 為非官方粉絲工具網站，與 Nintendo、Creatures Inc.、GAME FREAK inc. 及 The Pokémon Company 無任何隸屬、贊助或合作關係。",
     "introTitle": "Poké Champions 是什麼？",
     "introBody1": "Poké Champions 是針對「寶可夢冠軍賽（Pokémon Champions）」打造的資料查詢與組隊輔助網站。冠軍賽採用 Lv.50、獨立的能力點數規則（總計 66 點、單項上限 32 點）與單打／雙打選出制，本站把可用寶可夢名冊、屬性相剋、招式資料、速度線、傷害估算與公開賽事統計整合在同一個地方，並提供中、英、日三種語言。",
-    "introBody2": "建議的使用流程：先在圖鑑確認候選寶可夢與速度線位置，再用隊伍建立器完成 6 隻成員的招式、性格、努力值與道具配置，接著透過隊伍總覽檢查共同弱點與攻擊覆蓋，最後用傷害計算器驗證關鍵對位。所有工具使用的公式與假設條件，都公開在各頁面的說明區塊與攻略文章中。"
+    "introBody2": "建議的使用流程：先在圖鑑確認候選寶可夢與速度線位置，再用隊伍建立器完成 6 隻成員的招式、性格、努力值與道具配置，接著透過隊伍總覽檢查共同弱點與攻擊覆蓋，最後用傷害計算器驗證關鍵對位。所有工具使用的公式與假設條件，都公開在各頁面的說明區塊與攻略文章中。",
+    "dashboard": {
+      "title": "現況一覽",
+      "more": "看全部",
+      "loadError": "載入失敗，請稍後再試",
+      "empty": "目前沒有資料",
+      "team": {
+        "title": "我的隊伍",
+        "continue": "繼續編輯",
+        "start": "開始組隊",
+        "empty": "還沒有隊伍，從第一隻寶可夢開始。"
+      },
+      "meta": {
+        "title": "熱門寶可夢前 {n} 名"
+      },
+      "news": {
+        "title": "最新消息"
+      },
+      "tournaments": {
+        "title": "近期賽事",
+        "players": "{n} 人"
+      }
+    }
   },
   "pokemonList": {
     "title": "寶可夢圖鑑",
