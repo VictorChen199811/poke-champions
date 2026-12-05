@@ -21,7 +21,9 @@
     "themeSystem": "システムテーマ",
     "themeLight": "ライトモード",
     "themeDark": "ダークモード",
-    "myTeams": "マイチーム"
+    "myTeams": "マイチーム",
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる"
   },
   "auth": {
     "login": "ログイン",
@@ -624,7 +626,7 @@
   },
   "home": {
     "badge": "ポケモンチャンピオンズ",
-    "desc": "ポケモンデータ・タイプ相性・技情報を素早く検索",
+    "desc": "ポケモンデータ・タイプ相性・環境統計を素早く検索",
     "descLine2": "チャンピオンへの道を準備しよう",
     "cta": "探索を始める",
     "featuresTitle": "機能一覧",
@@ -655,7 +657,22 @@
       },
       "vgcMeta": {
         "title": "環境統計",
-        "desc": "ランクバトルの順位と人気の型、および Limitless の公開大会一覧"
+        "desc": "ランクバトルの使用率ランキングと、各ポケモンの人気の技・道具・特性"
+      },
+      "battleAdvisor": {
+        "desc": "自分のチームを読み込み、相手の6匹を選ぶと、選出と先発の候補を提案"
+      },
+      "teams": {
+        "desc": "他のプレイヤーが共有したチームを閲覧し、チーム編成に読み込めます"
+      },
+      "tournaments": {
+        "desc": "公開大会の順位・戦績・参加チームを閲覧"
+      },
+      "news": {
+        "desc": "公式のお知らせを自動で集約し、原文へのリンクを掲載"
+      },
+      "guide": {
+        "desc": "ルール、能力ポイント、構築の考え方まで学べる入門ガイド 10 本"
       }
     },
     "unofficialNote": "Poké Champions は非公式のファンメイドツールサイトであり、Nintendo、Creatures Inc.、GAME FREAK inc. および The Pokémon Company とは一切の提携・後援・協力関係はありません。",
@@ -1872,7 +1889,7 @@
   "routes": {
     "home": {
       "title": "Poké Champions — ポケモンチャンピオンズ データ検索＆チーム編成ツール",
-      "description": "チャンピオンズ対象ポケモン・タイプ相性・技情報を検索し、最強チームをオンラインで編成。"
+      "description": "チャンピオンズ対象ポケモン・タイプ相性・環境統計を検索し、最強チームをオンラインで編成。"
     },
     "pokemonList": {
       "title": "ポケモン図鑑 — Poké Champions",
@@ -1961,6 +1978,10 @@
     "credits": {
       "title": "データ出典と権利表記 — Poké Champions",
       "description": "Poké Champions が使用しているデータソース・画像の出典・ライセンスを項目ごとに掲載し、本サイトの編集方針、誤りの報告方法、ポケモン関連の商標・著作権の帰属についても説明します。"
+    },
+    "notFound": {
+      "title": "ページが見つかりません — Poké Champions",
+      "description": "お探しのページは見つかりませんでした。"
     }
   },
   "battleAdvisor": {
@@ -2065,7 +2086,14 @@
       "t60_69": "基礎素早さ 60-69",
       "t42_59": "基礎素早さ 42-59",
       "t0_41": "基礎素早さ 0-41"
-    }
+    },
+    "risersTitle": "順位上昇",
+    "fallersTitle": "順位下降",
+    "scopeLabel": "比較範囲",
+    "scopeTop": "上位 {n}",
+    "scopeAll": "すべて",
+    "scopeHint": "今シーズンまたは前シーズンに上位 {n} 位以内だったポケモンのみ表示しています。",
+    "rankMove": "前シーズン #{prev} → 今シーズン #{rank}"
   },
   "speedTiers": {
     "title": "素早さの指標",
@@ -2792,5 +2820,11 @@
     "accept": "同意する",
     "decline": "拒否する",
     "settingsLink": "Cookie 設定"
+  },
+  "notFound": {
+    "title": "ページが見つかりません",
+    "desc": "URL が間違っているか、ページが移動または削除された可能性があります。",
+    "backHome": "ホームに戻る",
+    "suggestions": "または次のページへ"
   }
 }

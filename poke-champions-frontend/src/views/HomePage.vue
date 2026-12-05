@@ -1,32 +1,10 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { pokemonRosterApi } from '../api/pokemonRoster'
-import { typeRosterApi } from '../api/typeRoster'
 import { useLocalePath } from '../composables/useLocalePath'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
-
-const stats = ref({ pokemon: 0, types: 0 })
-const loading = ref(true)
-
-onMounted(async () => {
-  try {
-    const [pokemonRes, typesRes] = await Promise.all([
-      pokemonRosterApi.getPokemonList(),
-      typeRosterApi.getTypes(),
-    ])
-    stats.value = {
-      pokemon: Array.isArray(pokemonRes.data) ? pokemonRes.data.length : 0,
-      types: Array.isArray(typesRes.data) ? typesRes.data.length : 0,
-    }
-  } catch (e) {
-    console.error('Failed to load stats:', e)
-  } finally {
-    loading.value = false
-  }
-})
 
 const features = computed(() => [
   {
@@ -85,6 +63,46 @@ const features = computed(() => [
     gradient: 'linear-gradient(135deg, rgba(255, 179, 71, 0.15), rgba(230, 83, 79, 0.1))',
     iconColor: '#ffb347',
   },
+  {
+    icon: 'psychology_alt',
+    title: t('nav.battleAdvisor'),
+    desc: t('home.feature.battleAdvisor.desc'),
+    link: localePath('/battle-advisor'),
+    gradient: 'linear-gradient(135deg, rgba(74, 144, 217, 0.15), rgba(171, 106, 200, 0.1))',
+    iconColor: '#8fa8de',
+  },
+  {
+    icon: 'explore',
+    title: t('nav.teams'),
+    desc: t('home.feature.teams.desc'),
+    link: localePath('/teams'),
+    gradient: 'linear-gradient(135deg, rgba(98, 188, 90, 0.15), rgba(255, 179, 71, 0.1))',
+    iconColor: '#62bc5a',
+  },
+  {
+    icon: 'emoji_events',
+    title: t('nav.tournaments'),
+    desc: t('home.feature.tournaments.desc'),
+    link: localePath('/tournaments'),
+    gradient: 'linear-gradient(135deg, rgba(252, 208, 0, 0.14), rgba(255, 151, 65, 0.1))',
+    iconColor: '#e6bc00',
+  },
+  {
+    icon: 'feed',
+    title: t('nav.news'),
+    desc: t('home.feature.news.desc'),
+    link: localePath('/news'),
+    gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.12), rgba(74, 144, 217, 0.12))',
+    iconColor: '#e55353',
+  },
+  {
+    icon: 'school',
+    title: t('footer.guide'),
+    desc: t('home.feature.guide.desc'),
+    link: localePath('/guide/vgc-basics'),
+    gradient: 'linear-gradient(135deg, rgba(171, 106, 200, 0.15), rgba(74, 144, 217, 0.1))',
+    iconColor: '#ab6ac8',
+  },
 ])
 </script>
 
@@ -100,24 +118,6 @@ const features = computed(() => [
         <div class="hero-badge">{{ t('home.badge') }}</div>
         <h1 class="hero-title">Poké Champions</h1>
         <p class="hero-desc">{{ t('home.desc') }}<br/>{{ t('home.descLine2') }}</p>
-
-        <!-- <div v-if="!loading" class="stat-row">
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ff9741" aria-hidden="true">catching_pokemon</span>
-            <span class="stat-num">{{ stats.pokemon }}</span>
-            <span class="stat-label">寶可夢</span>
-          </div>
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ab6ac8" aria-hidden="true">category</span>
-            <span class="stat-num">{{ stats.types }}</span>
-            <span class="stat-label">屬性</span>
-          </div>
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #4a90d9" aria-hidden="true">bolt</span>
-            <span class="stat-num">{{ stats.moves }}</span>
-            <span class="stat-label">招式</span>
-          </div>
-        </div> -->
 
         <router-link :to="localePath('/pokemon')" class="hero-cta">
           <span>{{ t('home.cta') }}</span>

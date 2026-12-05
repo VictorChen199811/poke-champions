@@ -70,7 +70,13 @@ const pathTail = computed(() => {
 
 const isTeamNavActive = computed(() => {
   const p = pathTail.value
-  return p.startsWith('/team-builder') || p.startsWith('/battle-advisor') || p.startsWith('/teams')
+  return (
+    p.startsWith('/team-builder') ||
+    p.startsWith('/team-overview') ||
+    p.startsWith('/battle-advisor') ||
+    p.startsWith('/teams') ||
+    p.startsWith('/my-teams')
+  )
 })
 
 const isToolsNavActive = computed(() => {
@@ -89,7 +95,8 @@ const isContentNavActive = computed(() => {
     p.startsWith('/meta') ||
     p.startsWith('/meta-trends') ||
     p.startsWith('/news') ||
-    p.startsWith('/tournaments')
+    p.startsWith('/tournaments') ||
+    p.startsWith('/guide')
   )
 })
 
@@ -103,6 +110,7 @@ const contentNavChildren = computed(() => [
   { name: t('nav.metaTrends'), path: localePath('/meta-trends'), icon: 'monitoring' },
   { name: t('nav.news'), path: localePath('/news'), icon: 'feed' },
   { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
+  { name: t('footer.guide'), path: localePath('/guide/vgc-basics'), icon: 'school' },
 ])
 
 const teamNavChildren = computed(() => {
@@ -195,7 +203,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           <span class="logo-text">Poké Champions</span>
         </router-link>
 
-        <nav class="nav-links" :class="{ open: mobileMenuOpen }">
+        <nav id="primary-nav" class="nav-links" :class="{ open: mobileMenuOpen }">
           <router-link
             v-for="link in simpleNav"
             :key="link.path"
@@ -336,7 +344,11 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           </div>
         </div>
 
-        <button type="button" class="menu-toggle" :aria-label="t('common.close')" @click="mobileMenuOpen = !mobileMenuOpen">
+        <button type="button" class="menu-toggle"
+          :aria-label="t(mobileMenuOpen ? 'nav.closeMenu' : 'nav.openMenu')"
+          :aria-expanded="mobileMenuOpen"
+          aria-controls="primary-nav"
+          @click="mobileMenuOpen = !mobileMenuOpen">
           <span class="hamburger" :class="{ open: mobileMenuOpen }"></span>
         </button>
       </div>
@@ -354,7 +366,6 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         </div>
         <div class="footer-links">
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
-          <router-link :to="localePath('/guide/vgc-basics')">{{ t('footer.guide') }}</router-link>
           <router-link :to="localePath('/about')">{{ t('footer.about') }}</router-link>
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
@@ -820,9 +831,8 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
     left: 0;
     right: 0;
     flex-direction: column;
-    background: var(--navbar-bg, rgba(15, 16, 35, 0.95));
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    /* 完全不透明的底色：半透明的 --navbar-bg 在淺色主題會讓頁面內容透出來 */
+    background: var(--bg-secondary);
     border-bottom: 1px solid var(--border);
     padding: 12px 20px;
     gap: 4px;

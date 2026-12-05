@@ -21,7 +21,9 @@
     "themeSystem": "System theme",
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
-    "myTeams": "My Teams"
+    "myTeams": "My Teams",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu"
   },
   "auth": {
     "login": "Login",
@@ -623,7 +625,7 @@
   },
   "home": {
     "badge": "Pokémon Champions",
-    "desc": "Look up Pokémon data, type matchups, and move info",
+    "desc": "Look up Pokémon data, type matchups, and usage stats",
     "descLine2": "Prepare for your road to champion",
     "cta": "Start Exploring",
     "featuresTitle": "Features",
@@ -654,7 +656,22 @@
       },
       "vgcMeta": {
         "title": "Usage stats",
-        "desc": "Ranked-battle rankings and popular sets, plus public Limitless tournament lists"
+        "desc": "Ranked-battle usage rankings, plus popular moves, items, and abilities for each Pokémon"
+      },
+      "battleAdvisor": {
+        "desc": "Import your team, pick the opponent’s six, and get recommended picks and leads"
+      },
+      "teams": {
+        "desc": "Browse teams shared by other players and load them into the Team Builder"
+      },
+      "tournaments": {
+        "desc": "Browse standings, records, and teams from public tournaments"
+      },
+      "news": {
+        "desc": "Official announcements gathered automatically, with links to the source"
+      },
+      "guide": {
+        "desc": "Ten beginner guides covering rules, stat points, and team building"
       }
     },
     "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
@@ -1871,7 +1888,7 @@
   "routes": {
     "home": {
       "title": "Poké Champions — Pokémon Champions Data & Team Builder",
-      "description": "Look up eligible Pokémon, type matchups, move info, and build your best Champions team online."
+      "description": "Look up eligible Pokémon, type matchups, and usage stats, and build your best Champions team online."
     },
     "pokemonList": {
       "title": "Pokédex — Poké Champions",
@@ -1960,6 +1977,10 @@
     "credits": {
       "title": "Data Sources & Credits — Poké Champions",
       "description": "A full list of the data sources, image origins, and licensing notes used by Poké Champions, plus our editorial policy, how to report errors, and the trademark attribution for Pokémon properties."
+    },
+    "notFound": {
+      "title": "Page not found — Poké Champions",
+      "description": "The page you are looking for could not be found."
     }
   },
   "battleAdvisor": {
@@ -2064,7 +2085,14 @@
       "t60_69": "Base Speed 60-69",
       "t42_59": "Base Speed 42-59",
       "t0_41": "Base Speed 0-41"
-    }
+    },
+    "risersTitle": "Climbing",
+    "fallersTitle": "Falling",
+    "scopeLabel": "Comparison scope",
+    "scopeTop": "Top {n}",
+    "scopeAll": "All",
+    "scopeHint": "Only Pokémon ranked in the top {n} this season or last season are listed.",
+    "rankMove": "Last season #{prev} → this season #{rank}"
   },
   "speedTiers": {
     "title": "Speed tiers",
@@ -2795,5 +2823,11 @@
     "accept": "Accept",
     "decline": "Decline",
     "settingsLink": "Cookie settings"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The address may be mistyped, or the page has moved or been removed.",
+    "backHome": "Back to home",
+    "suggestions": "Or jump straight to"
   }
 }
