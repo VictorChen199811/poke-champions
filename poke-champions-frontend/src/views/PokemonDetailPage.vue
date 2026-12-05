@@ -148,12 +148,12 @@ onUnmounted(() => window.removeEventListener('keydown', onMoveDetailKeydown))
 
 const STAT_KEYS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
 const STAT_COLORS = {
-  hp: '#ff5555',
-  attack: '#ff9741',
-  defense: '#fcd000',
-  specialAttack: '#4a90d9',
-  specialDefense: '#62bc5a',
-  speed: '#fa7179',
+  hp: 'var(--stat-hp)',
+  attack: 'var(--stat-attack)',
+  defense: 'var(--stat-defense)',
+  specialAttack: 'var(--stat-special-attack)',
+  specialDefense: 'var(--stat-special-defense)',
+  speed: 'var(--stat-speed)',
 }
 const TOTAL_EV = 66
 const MAX_PER = 32
@@ -247,7 +247,7 @@ const actualStats = computed(() => {
   return out
 })
 
-const STAT_BAR_POINTS_COLOR = '#38bdf8'
+const STAT_BAR_POINTS_COLOR = 'var(--points)'
 
 const currentNatureLabel = computed(() => {
   const id = currentNature.value
@@ -743,7 +743,7 @@ const matchupSections = computed(() => {
                   class="bar-seg bar-seg-base"
                   :style="{
                     flex: `${row.barFlexBase} 1 0%`,
-                    background: `linear-gradient(90deg, ${row.color}, ${row.color}88)`,
+                    background: `linear-gradient(90deg, ${row.color}, color-mix(in srgb, ${row.color} 55%, transparent))`,
                   }"
                 />
                 <div
@@ -751,7 +751,7 @@ const matchupSections = computed(() => {
                   class="bar-seg bar-seg-points"
                   :style="{
                     flex: `${row.barFlexPoints} 1 0%`,
-                    background: `linear-gradient(90deg, ${row.pointsBarColor}, ${row.pointsBarColor}aa)`,
+                    background: `linear-gradient(90deg, ${row.pointsBarColor}, color-mix(in srgb, ${row.pointsBarColor} 67%, transparent))`,
                   }"
                 />
               </div>
@@ -1740,7 +1740,7 @@ const matchupSections = computed(() => {
   transition: color 0.15s;
 }
 .sortable-th:hover {
-  color: var(--text-primary, #fff);
+  color: var(--text-primary);
 }
 .sort-arrow {
   font-size: 0.65rem;
@@ -1750,7 +1750,7 @@ const matchupSections = computed(() => {
 }
 .sort-arrow.active {
   opacity: 1;
-  color: var(--color-accent, #60a5fa);
+  color: var(--accent-text);
 }
 
 .detail-moves-table td {
@@ -1973,7 +1973,7 @@ const matchupSections = computed(() => {
 .matchup-title.warn { color: var(--warning); }
 .matchup-title.good { color: var(--success); }
 .matchup-title.great { color: var(--success); }
-.matchup-title.immune { color: #9999bb; }
+.matchup-title.immune { color: var(--eff-immune); }
 .matchup-title.neutral-cls { color: var(--text-muted); }
 
 .matchup-badges {
@@ -2034,7 +2034,7 @@ const matchupSections = computed(() => {
   border-radius: 10px;
   background: rgba(250, 180, 50, 0.12);
   border: 1px solid rgba(250, 180, 50, 0.35);
-  color: #e8b84a;
+  color: var(--warning);
   font-size: 0.85rem;
 }
 

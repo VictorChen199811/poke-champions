@@ -619,7 +619,7 @@ onMounted(() => {
 .team-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 .rental-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--accent-soft); border-radius: var(--radius-xs); color: var(--accent-text); font-size: 0.82rem; font-weight: 700; }
 .rental-badge.copyable { cursor: pointer; transition: background 0.2s; }
-.rental-badge.copyable:hover { background: var(--accent-strong); color: #fff; }
+.rental-badge.copyable:hover { background: var(--accent-strong); color: var(--on-accent); }
 .rental-badge .material-symbols-rounded { font-size: 16px; }
 .rental-badge .copy-icon { font-size: 14px; opacity: 0.6; }
 .rental-badge.copyable:hover .copy-icon { opacity: 1; }
@@ -631,7 +631,7 @@ onMounted(() => {
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
 .header-actions > button { white-space: nowrap; min-height: 44px; }
 .btn-report { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-muted); }
-.btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: #ef4444; color: var(--danger); }
+.btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); }
 .btn-report.reported { cursor: default; opacity: 0.6; }
 .btn-report .material-symbols-rounded { font-size: 18px; }
 .report-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: var(--danger); }
@@ -640,11 +640,11 @@ onMounted(() => {
 
 .btn-edit, .btn-save, .btn-cancel, .btn-delete { display: flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
 .btn-edit { background: var(--accent-soft); border-color: var(--accent-glow); color: var(--accent-text); }
-.btn-edit:hover { background: var(--accent-strong); color: #fff; }
-.btn-save { background: var(--accent-strong); border-color: var(--accent); color: #fff; }
+.btn-edit:hover { background: var(--accent-strong); color: var(--on-accent); }
+.btn-save { background: var(--accent-strong); border-color: var(--accent); color: var(--on-accent); }
 .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
 .btn-delete { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); color: var(--danger); padding: 10px 12px; }
-.btn-delete:hover { background: #f87171; color: #fff; }
+.btn-delete:hover { background: var(--danger-strong); color: var(--on-accent); }
 .btn-cancel { background: var(--bg-glass); color: var(--text-secondary); }
 .btn-cancel:hover { background: var(--bg-elevated); color: var(--text-primary); }
 .btn-edit .material-symbols-rounded, .btn-save .material-symbols-rounded, .btn-delete .material-symbols-rounded { font-size: 18px; }
@@ -701,7 +701,7 @@ onMounted(() => {
 .mc-stat-bar-track { height: 6px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; }
 .mc-stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
 .mc-stat-val { font-size: 0.72rem; font-weight: 700; text-align: right; }
-.mc-stat-ev { font-size: 0.62rem; color: #38bdf8; font-weight: 600; }
+.mc-stat-ev { font-size: 0.62rem; color: var(--points); font-weight: 600; }
 
 .mc-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
 .mc-move-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-glass); border-radius: var(--radius-xs); font-size: 0.76rem; min-width: 0; overflow: hidden; }
@@ -713,14 +713,14 @@ onMounted(() => {
 .loading-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 80px 0; color: var(--text-muted); }
 .empty-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 80px 20px; color: var(--text-muted); }
 .empty-icon { font-size: 56px; }
-.btn-go-list { padding: 10px 24px; background: var(--accent-strong); border-radius: var(--radius-sm); color: #fff; font-weight: 600; font-size: 0.9rem; }
+.btn-go-list { padding: 10px 24px; background: var(--accent-strong); border-radius: var(--radius-sm); color: var(--on-accent); font-weight: 600; font-size: 0.9rem; }
 
 .modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
 .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 400px; }
 .delete-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
 .delete-msg { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.btn-danger { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: #f87171; border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-danger { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--danger-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .spin { animation: spin 1s linear infinite; }

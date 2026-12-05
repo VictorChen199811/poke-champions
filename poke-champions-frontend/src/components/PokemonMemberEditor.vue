@@ -559,7 +559,7 @@ function moveTypeStr(mv) {
 
 .empty-editor { display: flex; align-items: center; justify-content: center; min-height: 200px; }
 .btn-add { display: flex; align-items: center; gap: 8px; padding: 12px 24px; background: var(--accent-soft); border: 2px dashed var(--accent); border-radius: 10px; color: var(--accent-text); font-size: 0.94rem; font-weight: 600; cursor: pointer; font-family: inherit; }
-.btn-add:hover { background: var(--accent-strong); color: #fff; border-style: solid; }
+.btn-add:hover { background: var(--accent-strong); color: var(--on-accent); border-style: solid; }
 
 .modal-backdrop { position: fixed; inset: 0; z-index: 1000; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; padding: 20px; }
 .modal-content { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 14px; width: 100%; max-width: 460px; max-height: 80vh; display: flex; flex-direction: column; overflow: hidden; }

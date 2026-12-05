@@ -21,7 +21,8 @@ export const TYPE_ZH = {
 
 export const STAT_KEYS = ['hp','attack','defense','specialAttack','specialDefense','speed']
 export const STAT_LABELS = { hp:'HP', attack:'攻擊', defense:'防禦', specialAttack:'特攻', specialDefense:'特防', speed:'速度' }
-export const STAT_COLORS = { hp:'#ff5555', attack:'#ff9741', defense:'#fcd000', specialAttack:'#4a90d9', specialDefense:'#62bc5a', speed:'#fa7179' }
+// 值是 CSS 變數（定義在 style.css，淺色主題有較深的版本），只能用在 style 綁定
+export const STAT_COLORS = { hp:'var(--stat-hp)', attack:'var(--stat-attack)', defense:'var(--stat-defense)', specialAttack:'var(--stat-special-attack)', specialDefense:'var(--stat-special-defense)', speed:'var(--stat-speed)' }
 export const TOTAL_EV = 66
 export const MAX_PER = 32
 export const CATEGORY_LABELS = { PHYSICAL: '物理', SPECIAL: '特殊', STATUS: '變化' }

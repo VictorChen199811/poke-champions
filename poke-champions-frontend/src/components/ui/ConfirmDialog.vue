@@ -103,7 +103,7 @@ function cancel() {
   margin: 0;
   padding: 8px 12px;
   border-radius: 8px;
-  border: 1px solid var(--danger, #d64545);
+  border: 1px solid var(--danger);
   color: var(--text-primary);
   font-size: 0.85rem;
 }
@@ -124,7 +124,7 @@ function cancel() {
   gap: 6px;
 }
 .confirm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.confirm-ok.danger { background: #b42318; border-color: #b42318; color: #fff; }
+.confirm-ok.danger { background: var(--danger-strong); border-color: var(--danger-strong); color: var(--on-accent); }
 .spin { animation: spin 1s linear infinite; font-size: 18px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

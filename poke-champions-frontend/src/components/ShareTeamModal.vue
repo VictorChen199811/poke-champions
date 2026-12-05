@@ -262,7 +262,7 @@ function resetAndClose() {
 .login-prompt { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0; text-align: center; }
 .login-prompt .material-symbols-rounded { font-size: 48px; color: var(--text-muted); }
 .login-prompt p { color: var(--text-secondary); font-size: 0.9rem; }
-.btn-login { display: flex; align-items: center; gap: 8px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-login { display: flex; align-items: center; gap: 8px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: 0.9rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 
 .share-form { display: flex; flex-direction: column; gap: 14px; }
 .form-label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
@@ -282,7 +282,7 @@ function resetAndClose() {
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 6px; }
 .btn-cancel { padding: 10px 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
 .btn-cancel:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.btn-submit { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity 0.2s; }
+.btn-submit { display: flex; align-items: center; gap: 6px; padding: 10px 24px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: opacity 0.2s; }
 .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .success-content { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 20px 0; text-align: center; }
@@ -303,7 +303,7 @@ function resetAndClose() {
 .share-preview-note { margin: 0; font-size: 0.78rem; color: var(--text-secondary); }
 .public-help { margin: -6px 0 0 26px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
 .success-actions { display: flex; gap: 10px; margin-top: 8px; }
-.btn-go-team { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: #fff; font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-go-team { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--accent-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-done { padding: 10px 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-secondary); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
 
 .spin { animation: spin 1s linear infinite; font-size: 18px; }

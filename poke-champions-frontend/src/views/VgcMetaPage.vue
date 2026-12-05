@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -604,29 +605,26 @@ onMounted(async () => {
 
 <template>
   <div class="container meta-page">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">insights</span>
-        {{ t('vgcMetaPage.title') }}
-      </h1>
-      <div class="header-actions">
-        <label v-if="rankedSource" class="format-field">
-          <span>{{ t('vgcMetaPage.modeLabel') }}</span>
-          <select v-model="battleMode" class="format-select">
-            <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
-            <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
-          </select>
-        </label>
-        <label v-else class="format-field">
-          <span>{{ t('vgcMetaPage.formatLabel') }}</span>
-          <select v-model="format" class="format-select">
-            <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
-          </select>
-        </label>
-      </div>
-    </div>
+    <PageHeader icon="insights" :title="t('vgcMetaPage.title')" :desc="t('vgcMetaPage.subtitle')">
+      <template #actions>
+        <div class="header-actions">
+          <label v-if="rankedSource" class="format-field">
+            <span>{{ t('vgcMetaPage.modeLabel') }}</span>
+            <select v-model="battleMode" class="format-select">
+              <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
+              <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
+            </select>
+          </label>
+          <label v-else class="format-field">
+            <span>{{ t('vgcMetaPage.formatLabel') }}</span>
+            <select v-model="format" class="format-select">
+              <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
+            </select>
+          </label>
+        </div>
+      </template>
+    </PageHeader>
 
-    <p class="subtitle">{{ t('vgcMetaPage.subtitle') }}</p>
 
     <div v-if="loading" class="state-msg">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -1135,30 +1133,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-icon { font-size: 28px; }
-
-.subtitle {
-  margin-bottom: 20px;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
 .header-actions {
   display: flex;
   align-items: center;
@@ -1221,7 +1195,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #ffb347;
+  color: var(--warning);
   font-weight: 600;
 }
 
@@ -1460,7 +1434,7 @@ onMounted(async () => {
 
 .all-type-chip {
   background: linear-gradient(135deg, #808090, #686878);
-  color: #fff;
+  color: var(--on-accent);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
@@ -1659,23 +1633,7 @@ onMounted(async () => {
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
-.category-badge.physical {
-  background: linear-gradient(135deg, rgba(255, 117, 117, 0.24), rgba(220, 71, 71, 0.26));
-  border-color: rgba(255, 148, 148, 0.55);
-  color: #ffe2e2;
-}
-
-.category-badge.special {
-  background: linear-gradient(135deg, rgba(113, 173, 255, 0.26), rgba(62, 114, 220, 0.28));
-  border-color: rgba(148, 196, 255, 0.55);
-  color: #e3f0ff;
-}
-
-.category-badge.status {
-  background: linear-gradient(135deg, rgba(140, 145, 164, 0.34), rgba(102, 107, 128, 0.44));
-  border-color: rgba(196, 204, 230, 0.48);
-  color: #f4f7ff;
-}
+/* 物理／特殊／變化的底色與字色沿用 style.css 的 .category-badge（兩個主題都看得清楚） */
 
 /* rate cells (shared) */
 .rate-cell {
@@ -1894,10 +1852,6 @@ onMounted(async () => {
 
 /* responsive */
 @media (max-width: 640px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 
   .sub-tab {
     padding: 8px 12px;

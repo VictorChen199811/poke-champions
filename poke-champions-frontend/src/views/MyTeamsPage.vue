@@ -274,7 +274,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   gap: 6px;
   padding: 10px 20px;
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   border-radius: 10px;
   font-size: 0.88rem;
@@ -336,8 +336,8 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   align-items: center;
   gap: 3px;
 }
-.badge-singles { background: rgba(59,130,246,0.12); color: #3b82f6; }
-.badge-doubles { background: rgba(168,85,247,0.12); color: #a855f7; }
+.badge-singles { background: rgba(59,130,246,0.12); color: var(--info); }
+.badge-doubles { background: rgba(168,85,247,0.12); color: var(--violet); }
 .badge-private { background: rgba(245,158,11,0.12); color: var(--warning); }
 
 .card-preview {
@@ -392,7 +392,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 .btn-view { color: var(--accent-text); }
 .btn-view:hover { background: var(--accent-soft); border-color: var(--accent); }
 .btn-delete { color: var(--danger); }
-.btn-delete:hover { background: rgba(239,68,68,0.12); border-color: #ef4444; }
+.btn-delete:hover { background: rgba(239,68,68,0.12); border-color: var(--danger); }
 
 .loading-state, .empty-state, .error-state {
   display: flex;
@@ -419,8 +419,8 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   z-index: 9999;
 }
 .modal-box {
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border, #334155);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
   border-radius: 16px;
   padding: 28px;
   max-width: 420px;
@@ -442,7 +442,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   gap: 6px;
 }
 .btn-cancel { background: transparent; color: var(--text-muted); }
-.btn-danger { background: #ef4444; border-color: #ef4444; color: #fff; font-weight: 600; }
+.btn-danger { background: var(--danger-strong); border-color: var(--danger-strong); color: var(--on-accent); font-weight: 600; }
 .btn-danger:disabled { opacity: 0.5; }
 
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }

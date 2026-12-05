@@ -1,4 +1,6 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -81,37 +83,31 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 <template>
   <div class="container team-list-page">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">explore</span>
-        {{ t('teamShare.listPage.title') }}
-      </h1>
-      <div class="page-header-actions">
-        <router-link
-          :to="localePath('/team-builder')"
-          class="btn-to-builder"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">construction</span>
-          {{ t('teamShare.listPage.goToTeamBuilder') }}
-        </router-link>
-        <div class="sort-tabs">
-          <button
-            :class="['sort-tab', { active: sort === 'latest' }]"
-            @click="changeSort('latest')"
-          >
-            <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
-            {{ t('teamShare.listPage.sortLatest') }}
-          </button>
-          <button
-            :class="['sort-tab', { active: sort === 'popular' }]"
-            @click="changeSort('popular')"
-          >
-            <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
-            {{ t('teamShare.listPage.sortPopular') }}
-          </button>
+    <PageHeader icon="explore" :title="t('teamShare.listPage.title')">
+      <template #actions>
+        <div class="page-header-actions">
+          <BaseButton variant="primary" icon="construction" :to="localePath('/team-builder')">
+            {{ t('teamShare.listPage.goToTeamBuilder') }}
+          </BaseButton>
+          <div class="sort-tabs">
+            <button
+              :class="['sort-tab', { active: sort === 'latest' }]"
+              @click="changeSort('latest')"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+              {{ t('teamShare.listPage.sortLatest') }}
+            </button>
+            <button
+              :class="['sort-tab', { active: sort === 'popular' }]"
+              @click="changeSort('popular')"
+            >
+              <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+              {{ t('teamShare.listPage.sortPopular') }}
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </template>
+    </PageHeader>
 
     <!-- 載入中 -->
     <div v-if="loading" class="loading-state">
@@ -196,16 +192,6 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 <style scoped>
 .retry-btn { width: auto; padding: 0 16px; }
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 32px;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.page-header .page-title { margin-bottom: 0; }
 
 .page-header-actions {
   display: flex;
@@ -213,31 +199,6 @@ watch([sort, page], fetchTeams, { immediate: true })
   flex-wrap: wrap;
   gap: 10px;
 }
-
-.btn-to-builder {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  background: var(--accent-strong);
-  border: none;
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  font-family: inherit;
-  text-decoration: none;
-  cursor: pointer;
-  transition: opacity 0.2s, transform 0.2s;
-  white-space: nowrap;
-}
-
-.btn-to-builder:hover {
-  opacity: 0.92;
-  transform: translateY(-1px);
-}
-
-.btn-to-builder .material-symbols-rounded { font-size: 18px; }
 
 .sort-tabs {
   display: flex;
@@ -454,6 +415,5 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 @media (max-width: 640px) {
   .teams-grid { grid-template-columns: 1fr; }
-  .page-header { flex-direction: column; align-items: flex-start; }
 }
 </style>

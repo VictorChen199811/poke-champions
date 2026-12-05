@@ -1,4 +1,6 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -182,23 +184,16 @@ onMounted(async () => {
 
 <template>
   <div class="container speed-tiers-page">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">speed</span>
-        {{ t('speedTiers.title') }}
-      </h1>
-      <p class="page-desc">{{ t('speedTiers.subtitle') }}</p>
-    </header>
+    <PageHeader icon="speed" :title="t('speedTiers.title')" :desc="t('speedTiers.subtitle')" />
 
-    <section class="formula-card">
-      <h2>{{ t('speedTiers.formulaTitle') }}</h2>
+    <CollapsibleCard icon="function" :title="t('speedTiers.formulaTitle')">
       <ul class="formula-list">
         <li><code>{{ t('speedTiers.formulaNoEv') }}</code></li>
         <li><code>{{ t('speedTiers.formulaMax') }}</code></li>
         <li><code>{{ t('speedTiers.formulaExtreme') }}</code></li>
       </ul>
       <p class="formula-note">{{ t('speedTiers.formulaNote') }}</p>
-    </section>
+    </CollapsibleCard>
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -293,44 +288,6 @@ onMounted(async () => {
 <style scoped>
 .speed-tiers-page {
   padding-bottom: 48px;
-}
-
-.page-header {
-  margin-bottom: 28px;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.65rem;
-  margin-bottom: 8px;
-}
-
-.title-icon {
-  font-size: 1.75rem;
-  color: var(--accent-text);
-}
-
-.page-desc {
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  max-width: 720px;
-  line-height: 1.55;
-}
-
-.formula-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px 24px;
-  margin-bottom: 32px;
-}
-
-.formula-card h2 {
-  font-size: 1.05rem;
-  margin-bottom: 12px;
-  color: var(--text-primary);
 }
 
 .formula-list {

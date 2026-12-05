@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -209,14 +210,9 @@ onMounted(async () => {
 
 <template>
   <div class="container speed-compare-page">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">compare_arrows</span>
-        {{ t('speedCompare.title') }}
-      </h1>
-      <p class="page-desc">{{ t('speedCompare.subtitle') }}</p>
+    <PageHeader icon="compare_arrows" :title="t('speedCompare.title')" :desc="t('speedCompare.subtitle')">
       <p class="page-note">{{ t('speedCompare.formulaNote') }}</p>
-    </header>
+    </PageHeader>
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -394,31 +390,6 @@ onMounted(async () => {
   padding-bottom: 48px;
 }
 
-.page-header {
-  margin-bottom: 24px;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.65rem;
-  margin-bottom: 8px;
-}
-
-.title-icon {
-  font-size: 1.75rem;
-  color: var(--accent-text);
-}
-
-.page-desc {
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  max-width: 720px;
-  line-height: 1.55;
-  margin: 0 0 8px;
-}
-
 .page-note {
   font-size: 0.8rem;
   color: var(--text-muted);
@@ -532,11 +503,11 @@ onMounted(async () => {
 }
 
 .slots-heading.ally {
-  color: #4a90d9;
+  color: var(--side-ally);
 }
 
 .slots-heading.foe {
-  color: #e55353;
+  color: var(--side-enemy);
 }
 
 .slot-grid {
@@ -622,7 +593,7 @@ onMounted(async () => {
   border: none;
   border-radius: 6px;
   background: rgba(0, 0, 0, 0.35);
-  color: #fff;
+  color: var(--on-accent);
   font-size: 14px;
   line-height: 1;
   cursor: pointer;
@@ -723,12 +694,12 @@ onMounted(async () => {
 
 .side-tag.ally {
   background: rgba(74, 144, 217, 0.2);
-  color: #6ba3e8;
+  color: var(--side-ally);
 }
 
 .side-tag.foe {
   background: rgba(229, 83, 79, 0.2);
-  color: #e57373;
+  color: var(--side-enemy);
 }
 
 .slot-num {
@@ -894,7 +865,7 @@ onMounted(async () => {
   padding: 1px 5px;
   border-radius: 4px;
   background: linear-gradient(135deg, #ab6ac8, #7e6bc4);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .type-chip {

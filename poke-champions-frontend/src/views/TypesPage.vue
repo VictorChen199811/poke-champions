@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { typeRosterApi } from '../api/typeRoster'
@@ -82,7 +83,7 @@ const explainerSections = computed(() => {
 
 <template>
   <div class="container">
-    <h1 class="page-title">{{ t('typesPage.title') }}</h1>
+    <PageHeader icon="shield" :title="t('typesPage.title')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error-msg">{{ error }}</div>
@@ -197,11 +198,9 @@ const explainerSections = computed(() => {
   border-radius: 14px;
   font-weight: 700;
   font-size: 0.9rem;
-  color: #fff;
   border: 2px solid transparent;
-  transition: all 0.2s ease;
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   opacity: 0.85;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
 }
 
 .type-btn:hover {
@@ -227,24 +226,7 @@ const explainerSections = computed(() => {
   letter-spacing: 0.5px;
 }
 
-.type-btn.normal { background: linear-gradient(135deg, var(--type-normal), #8a8d97); }
-.type-btn.fire { background: linear-gradient(135deg, var(--type-fire), #e07a2a); }
-.type-btn.water { background: linear-gradient(135deg, var(--type-water), #3a78c0); }
-.type-btn.electric { background: linear-gradient(135deg, var(--type-electric), #e6bc00); color: #1a1a1a; text-shadow: none; }
-.type-btn.grass { background: linear-gradient(135deg, var(--type-grass), #4da44a); }
-.type-btn.ice { background: linear-gradient(135deg, var(--type-ice), #5db8a8); color: #1a1a1a; text-shadow: none; }
-.type-btn.fighting { background: linear-gradient(135deg, var(--type-fighting), #b03058); }
-.type-btn.poison { background: linear-gradient(135deg, var(--type-poison), #9050b0); }
-.type-btn.ground { background: linear-gradient(135deg, var(--type-ground), #c06030); }
-.type-btn.flying { background: linear-gradient(135deg, var(--type-flying), #7090c8); }
-.type-btn.psychic { background: linear-gradient(135deg, var(--type-psychic), #e05868); }
-.type-btn.bug { background: linear-gradient(135deg, var(--type-bug), #78a020); }
-.type-btn.rock { background: linear-gradient(135deg, var(--type-rock), #a89870); }
-.type-btn.ghost { background: linear-gradient(135deg, var(--type-ghost), #405090); }
-.type-btn.dragon { background: linear-gradient(135deg, var(--type-dragon), #0958a8); }
-.type-btn.dark { background: linear-gradient(135deg, var(--type-dark), #464050); }
-.type-btn.steel { background: linear-gradient(135deg, var(--type-steel), #487888); color: #e8e8e8; text-shadow: none; }
-.type-btn.fairy { background: linear-gradient(135deg, var(--type-fairy), #d070d0); }
+/* 各屬性的底色與字色在 style.css，與 .type-badge 共用 */
 
 .selection-bar {
   display: flex;
@@ -352,18 +334,18 @@ const explainerSections = computed(() => {
   flex-shrink: 0;
 }
 
-.matchup-dot.danger { background: #ff4444; }
-.matchup-dot.warn { background: #ffaa33; }
-.matchup-dot.good { background: #44bb66; }
-.matchup-dot.great { background: #22ddaa; }
-.matchup-dot.immune { background: #9999bb; }
+.matchup-dot.danger { background: var(--eff-4x); }
+.matchup-dot.warn { background: var(--eff-2x); }
+.matchup-dot.good { background: var(--eff-half); }
+.matchup-dot.great { background: var(--eff-quarter); }
+.matchup-dot.immune { background: var(--eff-immune); }
 .matchup-dot.neutral-cls { background: var(--text-muted); }
 
 .matchup-title.danger { color: var(--danger); }
 .matchup-title.warn { color: var(--warning); }
 .matchup-title.good { color: var(--success); }
 .matchup-title.great { color: var(--success); }
-.matchup-title.immune { color: #9999bb; }
+.matchup-title.immune { color: var(--eff-immune); }
 .matchup-title.neutral-cls { color: var(--text-muted); }
 
 .matchup-badges {

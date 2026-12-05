@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -56,7 +57,10 @@ const selectedSavedTeamMembers = ref(Array.from({ length: 6 }, () => null))
 const selectedSavedTeamLoading = ref(false)
 const selectedSavedTeamError = ref('')
 const savedTeamSnapshotCache = new Map()
-const teamImportCollapsed = ref(false)
+// 手機上預設收起隊伍列，讓攻擊方／防禦方留在第一屏
+const teamImportCollapsed = ref(
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches,
+)
 
 function freshStatPoints() {
   return { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 }
@@ -533,13 +537,7 @@ onMounted(async () => {
 
 <template>
   <div class="container damage-calc-page">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">calculate</span>
-        {{ t('damageCalc.title') }}
-      </h1>
-      <p class="page-desc">{{ t('damageCalc.subtitle') }}</p>
-    </header>
+    <PageHeader icon="calculate" :title="t('damageCalc.title')" :desc="t('damageCalc.subtitle')" />
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -1011,11 +1009,6 @@ onMounted(async () => {
 <style scoped>
 .damage-calc-page { padding-bottom: 200px; }
 
-.page-header { margin-bottom: 24px; }
-.page-title { display: flex; align-items: center; gap: 10px; font-size: 1.65rem; margin-bottom: 8px; }
-.title-icon { font-size: 1.75rem; color: var(--accent-text); }
-.page-desc { color: var(--text-muted); font-size: 0.92rem; max-width: 760px; line-height: 1.55; margin: 0; }
-
 .loading-state { display: flex; align-items: center; gap: 10px; padding: 48px; justify-content: center; color: var(--text-muted); }
 
 .team-import-card {
@@ -1180,11 +1173,11 @@ onMounted(async () => {
 }
 .team-slot-btn.atk:hover {
   border-color: rgba(229, 115, 115, 0.8);
-  color: #e57373;
+  color: var(--side-enemy);
 }
 .team-slot-btn.def:hover {
   border-color: rgba(74, 144, 217, 0.8);
-  color: #6ba3e8;
+  color: var(--side-ally);
 }
 .team-slot-empty {
   text-align: center;
@@ -1312,8 +1305,8 @@ onMounted(async () => {
   margin: 0 0 14px; font-size: 1.05rem;
   padding-bottom: 8px; border-bottom: 1px solid var(--border);
 }
-.side-title.atk { color: #e57373; }
-.side-title.def { color: #4a90d9; }
+.side-title.atk { color: var(--side-enemy); }
+.side-title.def { color: var(--side-ally); }
 
 /* ── Field blocks ── */
 .field-block { margin-bottom: 14px; }
@@ -1427,8 +1420,8 @@ onMounted(async () => {
   font-size: 0.65rem; font-weight: 600; font-family: inherit;
   cursor: pointer; transition: background 0.12s;
 }
-.rank-chip.active.negative { background: rgba(74,144,217,0.2); color: #6ba3e8; border-color: rgba(74,144,217,0.4); }
-.rank-chip.active.positive { background: rgba(229,83,79,0.2); color: #e57373; border-color: rgba(229,83,79,0.4); }
+.rank-chip.active.negative { background: rgba(74,144,217,0.2); color: var(--stat-down); border-color: rgba(74,144,217,0.4); }
+.rank-chip.active.positive { background: rgba(229,83,79,0.2); color: var(--stat-up); border-color: rgba(229,83,79,0.4); }
 .rank-chip.active:not(.negative):not(.positive) { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(98,188,90,0.4); }
 
 /* ── Toggle chips (weather/terrain/screen/status) ── */
@@ -1508,7 +1501,7 @@ onMounted(async () => {
   top: 0;
   left: 0;
   height: 100%;
-  background: #4a90d9;
+  background: var(--side-ally-solid);
   min-width: 0;
 }
 /* pctMin → pctMax：浮動範圍，橘紅半透明 */
@@ -1522,7 +1515,7 @@ onMounted(async () => {
 .damage-bar-overflow {
   font-size: 0.68rem;
   font-weight: 700;
-  color: #ff9a9a;
+  color: var(--danger);
   white-space: nowrap;
 }
 

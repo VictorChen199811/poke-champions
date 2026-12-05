@@ -73,7 +73,7 @@ const links = computed(() => [
   padding: 10px 24px;
   border-radius: var(--radius-sm);
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
 }
 

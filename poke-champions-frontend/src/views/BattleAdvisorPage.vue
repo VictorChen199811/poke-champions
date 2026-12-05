@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { isMegaPokemon } from '../utils/battleRules'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -400,25 +401,22 @@ onMounted(async () => {
 
 <template>
   <div class="container battle-advisor-page">
-    <section class="hero-card">
-      <div>
-        <p class="eyebrow">{{ t('battleAdvisor.eyebrow') }}</p>
-        <h1>{{ t('battleAdvisor.title') }}</h1>
-        <p>{{ t('battleAdvisor.subtitle') }}</p>
-        <p class="disclaimer">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
-          {{ t('battleAdvisor.disclaimer') }}
-        </p>
-      </div>
-      <div class="format-switch">
-        <button :class="{ active: format === 'singles' }" @click="format = 'singles'">
-          {{ t('battleAdvisor.singles') }}
-        </button>
-        <button :class="{ active: format === 'doubles' }" @click="format = 'doubles'">
-          {{ t('battleAdvisor.doubles') }}
-        </button>
-      </div>
-    </section>
+    <PageHeader icon="psychology_alt" :title="t('battleAdvisor.title')" :desc="t('battleAdvisor.subtitle')">
+      <template #actions>
+        <div class="format-switch">
+          <button type="button" :class="{ active: format === 'singles' }" :aria-pressed="format === 'singles'" @click="format = 'singles'">
+            {{ t('battleAdvisor.singles') }}
+          </button>
+          <button type="button" :class="{ active: format === 'doubles' }" :aria-pressed="format === 'doubles'" @click="format = 'doubles'">
+            {{ t('battleAdvisor.doubles') }}
+          </button>
+        </div>
+      </template>
+      <p class="disclaimer">
+        <span class="material-symbols-rounded" aria-hidden="true">info</span>
+        {{ t('battleAdvisor.disclaimer') }}
+      </p>
+    </PageHeader>
 
     <div v-if="loading" class="state-card">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -613,7 +611,6 @@ onMounted(async () => {
   padding-bottom: 40px;
 }
 
-.hero-card,
 .panel,
 .state-card {
   background: var(--bg-card);
@@ -622,27 +619,6 @@ onMounted(async () => {
   box-shadow: var(--shadow-card);
 }
 
-.hero-card {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px;
-  margin-bottom: 20px;
-}
-
-.eyebrow {
-  color: var(--accent-text);
-  font-weight: 700;
-  font-size: 0.8rem;
-  margin: 0 0 8px;
-}
-
-.hero-card h1 {
-  color: var(--text-primary);
-  margin: 0 0 8px;
-}
-
-.hero-card p,
 .panel-header p,
 .hint,
 .pokemon-card small,
@@ -660,6 +636,7 @@ onMounted(async () => {
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--bg-glass);
+  color: var(--text-muted);
   font-size: 0.84rem;
 }
 
@@ -682,6 +659,7 @@ onMounted(async () => {
   background: var(--bg-glass);
   color: var(--text-secondary);
   padding: 10px 16px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -876,7 +854,7 @@ onMounted(async () => {
   padding: 4px 8px;
   border-radius: 999px;
   background: rgba(239, 68, 68, 0.12);
-  color: #ff8a8a;
+  color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.28);
   font-size: 0.78rem;
   font-weight: 700;
@@ -981,7 +959,6 @@ onMounted(async () => {
 }
 
 @media (max-width: 720px) {
-  .hero-card,
   .panel-header {
     flex-direction: column;
   }

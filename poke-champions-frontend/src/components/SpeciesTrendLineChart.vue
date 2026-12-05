@@ -305,8 +305,8 @@ const tooltipBox = computed(() => {
 
 /* Tooltip */
 .tooltip-bg {
-  fill: var(--bg-card, #1e2130);
-  stroke: var(--border, #2e3450);
+  fill: var(--bg-card);
+  stroke: var(--border);
   stroke-width: 1;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
 }
@@ -321,7 +321,7 @@ const tooltipBox = computed(() => {
 }
 
 .tooltip-val {
-  fill: var(--text-secondary, #aab);
+  fill: var(--text-secondary);
 }
 
 /* 圖例 */

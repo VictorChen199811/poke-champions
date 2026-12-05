@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -180,9 +181,7 @@ function getTypeClass(typeName) {
 
 <template>
   <div class="container">
-    <div class="page-header">
-      <h1 class="page-title">{{ t('pokemonList.title') }}</h1>
-    </div>
+    <PageHeader icon="menu_book" :title="t('pokemonList.title')" />
 
     <div class="filters-sticky">
       <div class="filters-bar">
@@ -481,22 +480,14 @@ function getTypeClass(typeName) {
 }
 
 .new-season-mega {
-  color: #ffa500;
+  color: var(--mega);
   font-size: 0.65rem;
   font-weight: 800;
-}
-
-.page-header {
-  margin-bottom: 24px;
 }
 
 /* 保留版面高度但先不顯示，避免快取命中時閃出「載入中」 */
 .loading-pending {
   visibility: hidden;
-}
-
-.page-header .page-title {
-  margin-bottom: 0;
 }
 
 .filters-sticky {
@@ -692,7 +683,7 @@ function getTypeClass(typeName) {
 .mega-btn.active {
   background: linear-gradient(135deg, rgba(255, 107, 107, 0.15), rgba(255, 165, 0, 0.1));
   border-color: rgba(255, 107, 107, 0.3);
-  color: #ffa500;
+  color: var(--mega);
 }
 
 .pokemon-grid {
@@ -752,7 +743,7 @@ function getTypeClass(typeName) {
   padding: 2px 8px;
   border-radius: 20px;
   background: linear-gradient(135deg, #ff6b6b, #ffa500);
-  color: #fff;
+  color: var(--on-accent);
   letter-spacing: 0.5px;
 }
 

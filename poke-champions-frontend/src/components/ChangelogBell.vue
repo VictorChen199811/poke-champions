@@ -214,7 +214,7 @@ watch(latestVersionId, () => {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #e53935;
+  background: var(--danger-strong);
   box-shadow: 0 0 0 2px var(--bg-primary);
 }
 
@@ -316,7 +316,7 @@ watch(latestVersionId, () => {
 
 .notif-avatar .material-symbols-rounded {
   font-size: 20px;
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .avatar-latest {

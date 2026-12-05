@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -100,13 +101,7 @@ watch(locale, load)
 
 <template>
   <div class="news-page container">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">feed</span>
-        {{ t('newsPage.title') }}
-      </h1>
-      <p class="page-desc">{{ t('newsPage.subtitle') }}</p>
-    </header>
+    <PageHeader icon="feed" :title="t('newsPage.title')" :desc="t('newsPage.subtitle')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <p v-else-if="error" class="error-msg">{{ error }}</p>
@@ -173,26 +168,6 @@ watch(locale, load)
 <style scoped>
 .news-page {
   max-width: 980px;
-}
-
-.page-header {
-  margin-bottom: 24px;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.7rem;
-  margin-bottom: 8px;
-}
-
-.title-icon {
-  color: var(--accent-text);
-}
-
-.page-desc {
-  color: var(--text-muted);
 }
 
 .news-list {

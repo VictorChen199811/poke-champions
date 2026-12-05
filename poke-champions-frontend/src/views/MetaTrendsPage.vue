@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -136,12 +137,7 @@ onMounted(load)
 
 <template>
   <div class="meta-trends-page container">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">monitoring</span>
-        {{ t('metaTrendsPage.title') }}
-      </h1>
-      <p class="page-desc">{{ t(rankedSource ? 'metaTrendsPage.rankedSubtitle' : 'metaTrendsPage.subtitle') }}</p>
+    <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')" :desc="t(rankedSource ? 'metaTrendsPage.rankedSubtitle' : 'metaTrendsPage.subtitle')">
       <div v-if="rankedSource" class="mode-row">
         <button type="button" class="mode-btn" :class="{ active: battleMode === 'single' }" :aria-pressed="battleMode === 'single'" @click="battleMode = 'single'; load()">
           {{ t('vgcMetaPage.modeSingle') }}
@@ -150,7 +146,8 @@ onMounted(load)
           {{ t('vgcMetaPage.modeDouble') }}
         </button>
       </div>
-    </header>
+    
+    </PageHeader>
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <p v-else-if="error" class="error-msg">{{ error }}</p>
@@ -264,27 +261,6 @@ onMounted(load)
 <style scoped>
 .meta-trends-page {
   max-width: 1080px;
-}
-
-.page-header {
-  margin-bottom: 20px;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 8px;
-}
-
-.title-icon {
-  font-size: 2rem;
-  color: var(--accent-text);
-}
-
-.page-desc {
-  color: var(--text-secondary);
-  max-width: 70ch;
 }
 
 .mode-row,

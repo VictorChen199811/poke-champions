@@ -147,15 +147,15 @@ function labelFor(id) {
 }
 
 .nature-head-inner.dec {
-  color: #74cec0;
-  background: rgba(74, 206, 192, 0.1);
-  border: 1px solid rgba(74, 206, 192, 0.15);
+  color: var(--stat-down);
+  background: color-mix(in srgb, var(--stat-down) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stat-down) 20%, transparent);
 }
 
 .nature-head-inner.inc {
-  color: #ff9741;
-  background: rgba(255, 151, 65, 0.1);
-  border: 1px solid rgba(255, 151, 65, 0.15);
+  color: var(--stat-up);
+  background: color-mix(in srgb, var(--stat-up) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stat-up) 20%, transparent);
 }
 
 .nature-cell {
@@ -185,7 +185,7 @@ function labelFor(id) {
 }
 
 .nature-cell--active:not(.nature-cell--empty) {
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: 0 0 0 2px var(--accent-glow), 0 4px 12px var(--accent-glow);

@@ -1,4 +1,6 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
 import { computed, ref, nextTick, onMounted, watch } from 'vue'
 import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
@@ -306,54 +308,45 @@ function downloadShowdownTxt() {
 <template>
   <div ref="overviewRoot" class="container team-overview">
     <!-- 頁首 -->
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded page-title-icon" aria-hidden="true">summarize</span>
-        {{ t('teamOverview.title') }}
-      </h1>
-      <div class="page-header-actions overview-export-ignore">
-        <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
-          <summary class="btn-export-summary" @click="onExportSummaryClick">
-            <span class="material-symbols-rounded" aria-hidden="true">download</span>
-            {{ t('teamOverview.export') }}
-            <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
-          </summary>
-          <div class="export-dropdown-panel">
-            <button
-              type="button"
-              class="export-dropdown-item"
-              :disabled="teamCount === 0 || downloading"
-              @click="downloadOverviewPng"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">image</span>
-              {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
-            </button>
-            <button
-              type="button"
-              class="export-dropdown-item"
-              :disabled="teamCount === 0"
-              @click="downloadShowdownTxt"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">description</span>
-              {{ t('teamOverview.exportShowdown') }}
-            </button>
-          </div>
-        </details>
-        <button
-          type="button"
-          class="btn-share"
-          :disabled="teamCount === 0"
-          @click="shareModalVisible = true"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">share</span>
-          {{ t('teamShare.shareModal.title') }}
-        </button>
-        <router-link :to="localePath('/team-builder')" class="btn-back-edit">
-          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
-          {{ t('teamOverview.editTeam') }}
-        </router-link>
-      </div>
-    </div>
+    <PageHeader icon="summarize" :title="t('teamOverview.title')">
+      <template #actions>
+        <div class="page-header-actions overview-export-ignore">
+          <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
+            <summary class="btn-export-summary" @click="onExportSummaryClick">
+              <span class="material-symbols-rounded" aria-hidden="true">download</span>
+              {{ t('teamOverview.export') }}
+              <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="export-dropdown-panel">
+              <button
+                type="button"
+                class="export-dropdown-item"
+                :disabled="teamCount === 0 || downloading"
+                @click="downloadOverviewPng"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">image</span>
+                {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
+              </button>
+              <button
+                type="button"
+                class="export-dropdown-item"
+                :disabled="teamCount === 0"
+                @click="downloadShowdownTxt"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">description</span>
+                {{ t('teamOverview.exportShowdown') }}
+              </button>
+            </div>
+          </details>
+          <BaseButton variant="primary" icon="share" :disabled="teamCount === 0" @click="shareModalVisible = true">
+            {{ t('teamShare.shareModal.title') }}
+          </BaseButton>
+          <BaseButton icon="edit" :to="localePath('/team-builder')">
+            {{ t('teamOverview.editTeam') }}
+          </BaseButton>
+        </div>
+      </template>
+    </PageHeader>
 
     <template v-if="teamCount === 0">
       <div class="empty-state">
@@ -545,29 +538,6 @@ function downloadShowdownTxt() {
 
 <style scoped>
 /* ═══ 頁首 ═══ */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-.page-header .page-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
-  min-width: 0;
-  word-break: keep-all;
-}
-
-.page-title-icon {
-  font-size: 1.6rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
 .page-header-actions {
   display: flex;
   align-items: center;
@@ -613,7 +583,7 @@ function downloadShowdownTxt() {
 .btn-export-summary:hover {
   background: var(--accent-strong);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-export-summary .material-symbols-rounded:first-of-type {
@@ -675,53 +645,6 @@ function downloadShowdownTxt() {
   color: var(--accent-text);
 }
 
-.btn-share {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-glow);
-  border-radius: var(--radius-sm);
-  color: var(--accent-text);
-  font-size: 0.88rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-share:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.btn-share:disabled { opacity: 0.45; cursor: not-allowed; }
-
-.btn-share .material-symbols-rounded { font-size: 18px; }
-
-.btn-back-edit {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.btn-back-edit:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.btn-back-edit .material-symbols-rounded { font-size: 18px; }
-
 /* ═══ 空狀態 ═══ */
 .empty-state {
   display: flex;
@@ -738,7 +661,7 @@ function downloadShowdownTxt() {
   padding: 10px 24px;
   background: var(--accent-strong);
   border-radius: var(--radius-sm);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 600;
   font-size: 0.9rem;
 }
@@ -922,7 +845,7 @@ function downloadShowdownTxt() {
 
 .mc-stat-ev {
   font-size: 0.62rem;
-  color: #38bdf8;
+  color: var(--points);
   font-weight: 600;
 }
 
@@ -1016,7 +939,7 @@ function downloadShowdownTxt() {
   align-items: center;
   gap: 6px;
   font-size: 0.82rem;
-  color: #8ce68c;
+  color: var(--eff-good);
 }
 
 .analysis-ok .material-symbols-rounded { font-size: 18px; }
@@ -1033,7 +956,7 @@ function downloadShowdownTxt() {
   border-radius: var(--radius-xs);
 }
 
-.warn-count { font-size: 0.78rem; color: #ff8888; font-weight: 600; }
+.warn-count { font-size: 0.78rem; color: var(--eff-weak); font-weight: 600; }
 
 .ov-type-badge {
   font-size: 0.62rem !important;
@@ -1104,9 +1027,9 @@ function downloadShowdownTxt() {
   border-radius: 3px;
 }
 
-.dfg-w { background: rgba(255,60,60,0.15); color: #ff8888; }
-.dfg-r { background: rgba(74,144,217,0.15); color: #88bbff; }
-.dfg-i { background: rgba(180,180,180,0.12); color: #aaa; }
+.dfg-w { background: rgba(255,60,60,0.15); color: var(--eff-weak); }
+.dfg-r { background: rgba(74,144,217,0.15); color: var(--eff-resist); }
+.dfg-i { background: rgba(180,180,180,0.12); color: var(--eff-immune); }
 
 /* ═══ 匯出遮罩 ═══ */
 :global(.export-overlay) {
@@ -1125,7 +1048,7 @@ function downloadShowdownTxt() {
 
 :global(.export-overlay-spinner) {
   font-size: 48px;
-  color: #fff;
+  color: var(--on-accent);
   animation: export-spin 1.2s linear infinite;
 }
 
@@ -1157,15 +1080,6 @@ function downloadShowdownTxt() {
 }
 
 @media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: stretch;
-    margin-bottom: 20px;
-  }
-
-  .page-header .page-title {
-    white-space: nowrap;
-  }
 
   .page-header-actions {
     width: 100%;

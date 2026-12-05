@@ -635,7 +635,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   padding: 6px 14px;
   border-radius: 8px;
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
   font-size: 0.82rem;
   font-weight: 600;

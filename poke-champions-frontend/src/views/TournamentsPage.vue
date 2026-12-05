@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -106,22 +107,19 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 <template>
   <div class="container tournaments-page">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">emoji_events</span>
-        {{ t('tournaments.list.title') }}
-      </h1>
-      <div class="header-actions">
-        <label class="format-field">
-          <span>{{ t('tournaments.list.formatLabel') }}</span>
-          <select :value="format" class="format-select" @change="onFormatChange">
-            <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
-          </select>
-        </label>
-      </div>
-    </div>
+    <PageHeader icon="emoji_events" :title="t('tournaments.list.title')" :desc="t('tournaments.list.subtitle')">
+      <template #actions>
+        <div class="header-actions">
+          <label class="format-field">
+            <span>{{ t('tournaments.list.formatLabel') }}</span>
+            <select :value="format" class="format-select" @change="onFormatChange">
+              <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
+            </select>
+          </label>
+        </div>
+      </template>
+    </PageHeader>
 
-    <p class="subtitle">{{ t('tournaments.list.subtitle') }}</p>
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -221,29 +219,6 @@ watch([page, format], fetchTournaments, { immediate: true })
 .empty-hint {
   color: var(--text-secondary);
   font-size: 0.875rem;
-}
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-icon { font-size: 28px; }
-
-.subtitle {
-  margin-bottom: 20px;
-  color: var(--text-muted);
-  font-size: 0.9rem;
 }
 
 .header-actions {
@@ -459,6 +434,5 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 @media (max-width: 640px) {
   .card-grid { grid-template-columns: 1fr; }
-  .page-header { flex-direction: column; align-items: flex-start; }
 }
 </style>

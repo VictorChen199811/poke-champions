@@ -1,4 +1,6 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
 import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -1456,39 +1458,35 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 <template>
   <!-- 隊伍存在瀏覽器裡，不必等名冊載完：頁首、6 格與摘要先顯示，只有編輯區等待資料 -->
   <div class="container team-builder">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">groups</span>
-        {{ t('teamBuilder.title') }}
-      </h1>
-      <div class="page-header-actions">
-        <p
-          v-if="filledCount"
-          class="save-status"
-          :class="`save-status-${saveStatus}`"
-          role="status"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">
-            {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
-          </span>
-          {{
-            saveStatus === 'error'
-              ? t('teamBuilder.saveError')
-              : saveStatus === 'saving'
-                ? t('teamBuilder.saveSaving')
-                : t('teamBuilder.saveSaved')
-          }}
-        </p>
-        <button type="button" class="btn-import" :disabled="dataLoading" @click="openImport">
-          <span class="material-symbols-rounded" aria-hidden="true">upload</span>
-          {{ t('teamBuilder.import.button') }}
-        </button>
-        <router-link :to="localePath('/team-overview')" class="btn-overview" v-if="filledCount">
-          <span class="material-symbols-rounded" aria-hidden="true">summarize</span>
-          {{ t('teamBuilder.viewOverview') }}
-        </router-link>
-      </div>
-    </div>
+    <PageHeader icon="groups" :title="t('teamBuilder.title')">
+      <template #actions>
+        <div class="page-header-actions">
+          <p
+            v-if="filledCount"
+            class="save-status"
+            :class="`save-status-${saveStatus}`"
+            role="status"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">
+              {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
+            </span>
+            {{
+              saveStatus === 'error'
+                ? t('teamBuilder.saveError')
+                : saveStatus === 'saving'
+                  ? t('teamBuilder.saveSaving')
+                  : t('teamBuilder.saveSaved')
+            }}
+          </p>
+          <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
+            {{ t('teamBuilder.import.button') }}
+          </BaseButton>
+          <BaseButton v-if="filledCount" variant="primary" icon="summarize" :to="localePath('/team-overview')">
+            {{ t('teamBuilder.viewOverview') }}
+          </BaseButton>
+        </div>
+      </template>
+    </PageHeader>
 
     <!-- ═══ 頂部 6 Slot 卡片 ═══ -->
     <section class="team-slots">
@@ -2397,15 +2395,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 <style scoped>
 /* ═══ 頁首 ═══ */
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
 .page-header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2424,33 +2413,8 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .save-status .material-symbols-rounded { font-size: 16px; }
-.save-status-saved .material-symbols-rounded { color: var(--success, #4ade80); }
+.save-status-saved .material-symbols-rounded { color: var(--success); }
 .save-status-error { color: var(--danger); font-weight: 600; }
-
-.btn-import {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.btn-import:hover,
-.btn-import:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.btn-import .material-symbols-rounded { font-size: 18px; }
-.btn-import:disabled { opacity: 0.5; cursor: wait; }
 
 /* ═══ 編輯區載入中（骨架） ═══ */
 .builder-loading {
@@ -2595,7 +2559,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   align-items: flex-start;
 }
 
-.import-row-icon { font-size: 18px; color: var(--success, #4ade80); }
+.import-row-icon { font-size: 18px; color: var(--success); }
 .import-row.skipped .import-row-icon { color: var(--danger); }
 
 .import-row-main {
@@ -2664,7 +2628,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .import-btn-primary {
   border-color: var(--accent);
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .import-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -2723,7 +2687,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .undo-toast-action:focus-visible,
 .undo-toast-close:focus-visible,
-.btn-import:focus-visible,
 .import-btn:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -2733,29 +2696,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   .undo-toast-action,
   .undo-toast-close { min-height: 44px; min-width: 44px; }
 }
-
-.page-header .page-title { margin-bottom: 0; }
-
-.btn-overview {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--accent-strong);
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.btn-overview:hover {
-  background: var(--accent-hover);
-  box-shadow: 0 4px 16px var(--accent-glow);
-}
-
-.btn-overview .material-symbols-rounded { font-size: 18px; }
 
 /* ═══ 頂部 Slots ═══ */
 .team-slots {
@@ -3113,7 +3053,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .slot-status .material-symbols-rounded { font-size: 13px; }
 .slot-status.is-incomplete { color: var(--warning); }
-.slot-status.is-complete { color: var(--success, #4ade80); }
+.slot-status.is-complete { color: var(--success); }
 
 .editor-checklist {
   display: flex;
@@ -3126,7 +3066,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .editor-checklist .material-symbols-rounded { font-size: 16px; }
 .editor-checklist.is-incomplete { color: var(--warning); }
-.editor-checklist.is-complete { color: var(--success, #4ade80); }
+.editor-checklist.is-complete { color: var(--success); }
 
 /* ═══ 隊伍摘要列 ═══ */
 .summary-bar {
@@ -3781,7 +3721,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .btn-add-pokemon:hover {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   border-style: solid;
 }
 
@@ -3867,7 +3807,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: 1px solid rgba(255, 60, 60, 0.2);
   border-radius: var(--radius-sm);
   font-size: 0.8rem;
-  color: #ff8888;
+  color: var(--eff-weak);
   line-height: 1.4;
 }
 
@@ -3888,7 +3828,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: 1px solid rgba(98, 188, 90, 0.2);
   border-radius: var(--radius-sm);
   font-size: 0.82rem;
-  color: #8ce68c;
+  color: var(--eff-good);
   margin-bottom: 16px;
 }
 
@@ -3941,9 +3881,9 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border-radius: 4px;
 }
 
-.cnt-weak { background: rgba(255,60,60,0.15); color: #ff8888; }
-.cnt-resist { background: rgba(74,144,217,0.15); color: #88bbff; }
-.cnt-immune { background: rgba(180,180,180,0.12); color: #aaa; }
+.cnt-weak { background: rgba(255,60,60,0.15); color: var(--eff-weak); }
+.cnt-resist { background: rgba(74,144,217,0.15); color: var(--eff-resist); }
+.cnt-immune { background: rgba(180,180,180,0.12); color: var(--eff-immune); }
 
 .synergy-divider {
   border: none;
