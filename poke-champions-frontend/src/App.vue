@@ -474,7 +474,7 @@ onUnmounted(() => {
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -540,11 +540,11 @@ onUnmounted(() => {
   align-items: center;
   gap: 5px;
   padding: 8px 12px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -573,15 +573,15 @@ onUnmounted(() => {
   align-items: center;
   gap: 5px;
   padding: 8px 10px 8px 12px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
   border: none;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
 }
 
@@ -618,7 +618,7 @@ onUnmounted(() => {
   padding: 6px;
   background: var(--dropdown-bg, rgba(22, 24, 48, 0.98));
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   z-index: 200;
 }
@@ -628,8 +628,8 @@ onUnmounted(() => {
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 0.86rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
@@ -661,7 +661,7 @@ onUnmounted(() => {
   width: 40px;
   height: 40px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   transition: background 0.15s, color 0.15s;
@@ -679,9 +679,9 @@ onUnmounted(() => {
   padding: 0 10px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   outline: none;
   cursor: pointer;
 }
@@ -704,11 +704,11 @@ onUnmounted(() => {
   gap: 6px;
   height: 36px;
   padding: 0 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--accent-strong);
   color: var(--on-accent);
   border: none;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
@@ -761,13 +761,13 @@ onUnmounted(() => {
 }
 
 .user-name {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .user-email {
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -811,12 +811,12 @@ onUnmounted(() => {
 
 .footer-logo {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: var(--text-secondary);
 }
 
 .footer-brand p {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -827,7 +827,7 @@ onUnmounted(() => {
 }
 
 .footer-links a {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   transition: color 0.2s;
 }
@@ -837,7 +837,7 @@ onUnmounted(() => {
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -850,7 +850,7 @@ onUnmounted(() => {
 .footer-disclaimer {
   flex-basis: 100%;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
@@ -886,11 +886,11 @@ onUnmounted(() => {
     min-height: 44px;
     padding: 0 12px;
     border: none;
-    border-radius: 10px;
+    border-radius: var(--radius-sm);
     background: none;
     color: var(--text-secondary);
     font: inherit;
-    font-size: 0.9rem;
+    font-size: var(--fs-sm);
     font-weight: 500;
     cursor: pointer;
   }

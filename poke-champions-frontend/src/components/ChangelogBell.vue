@@ -186,7 +186,7 @@ watch(latestVersionId, () => {
   height: 40px;
   padding: 0;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -228,7 +228,7 @@ watch(latestVersionId, () => {
   flex-direction: column;
   background: var(--dropdown-bg, rgba(22, 24, 48, 0.98));
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
   z-index: 250;
   overflow: hidden;
@@ -246,7 +246,7 @@ watch(latestVersionId, () => {
 
 .panel-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -258,7 +258,7 @@ watch(latestVersionId, () => {
   width: 32px;
   height: 32px;
   border: none;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -276,7 +276,7 @@ watch(latestVersionId, () => {
 .panel-sub {
   margin: 0;
   padding: 8px 14px 10px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   line-height: 1.45;
   color: var(--text-muted);
   flex-shrink: 0;
@@ -295,7 +295,7 @@ watch(latestVersionId, () => {
   gap: 10px;
   align-items: flex-start;
   padding: 12px 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-card);
   border: 1px solid var(--border);
 }
@@ -357,19 +357,19 @@ watch(latestVersionId, () => {
 }
 
 .notif-badge {
-  font-size: 0.62rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-text);
 }
 
 .notif-headline {
   margin: 0;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
   line-height: 1.35;
@@ -384,13 +384,13 @@ watch(latestVersionId, () => {
 }
 
 .notif-version {
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .notif-date {
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   color: var(--text-muted);
 }
 
@@ -398,7 +398,7 @@ watch(latestVersionId, () => {
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text-secondary);
 }

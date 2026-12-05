@@ -105,11 +105,11 @@ const related = computed(() => {
   padding: 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 .tool-info-card h3 {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -117,7 +117,7 @@ const related = computed(() => {
 .tool-info-card p,
 .tool-info-card li {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -141,14 +141,14 @@ const related = computed(() => {
   font-weight: 600;
   color: var(--text-primary) !important;
   background: var(--accent-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin: 10px 0;
 }
 
 .tool-info-report {
   margin-top: 12px;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-sm) !important;
   color: var(--text-muted) !important;
 }
 
@@ -165,7 +165,7 @@ const related = computed(() => {
 }
 
 .related-label {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -174,12 +174,12 @@ const related = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--accent-text);
   padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-glass);
   transition: border-color 0.2s;
 }

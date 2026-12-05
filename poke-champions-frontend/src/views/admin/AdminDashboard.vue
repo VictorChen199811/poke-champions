@@ -7,9 +7,9 @@ const loading = ref(true)
 
 const cards = [
   { key: 'totalTeams',    label: '總隊伍數',    icon: 'groups',       color: '#3b82f6' },
-  { key: 'publicTeams',   label: '公開隊伍',    icon: 'public',       color: '#10b981' },
-  { key: 'reportedTeams', label: '被回報隊伍',  icon: 'flag',         color: '#f59e0b' },
-  { key: 'expiredTeams',  label: '已標記失效',  icon: 'cancel',       color: '#ef4444' },
+  { key: 'publicTeams',   label: '公開隊伍',    icon: 'public',       color: 'var(--success)' },
+  { key: 'reportedTeams', label: '被回報隊伍',  icon: 'flag',         color: 'var(--warning)' },
+  { key: 'expiredTeams',  label: '已標記失效',  icon: 'cancel',       color: 'var(--danger)' },
   { key: 'totalViews',    label: '總瀏覽數',    icon: 'visibility',   color: '#8b5cf6' },
 ]
 
@@ -57,18 +57,18 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.4rem;
-  color: var(--text-primary, #f1f5f9);
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
   margin: 0 0 28px;
 }
-.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent, #f97316); }
+.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent); }
 
 .loading-state {
   display: flex;
   justify-content: center;
   padding: 60px 0;
 }
-.loading-state .material-symbols-rounded { font-size: 32px; color: var(--accent, #f97316); }
+.loading-state .material-symbols-rounded { font-size: 32px; color: var(--accent); }
 
 .stats-grid {
   display: grid;
@@ -81,15 +81,15 @@ onMounted(async () => {
   align-items: center;
   gap: 16px;
   padding: 20px;
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border, #334155);
-  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .stat-icon {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -103,15 +103,15 @@ onMounted(async () => {
 }
 
 .stat-value {
-  font-size: 1.5rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
   line-height: 1.2;
 }
 
 .stat-label {
-  font-size: 0.8rem;
-  color: var(--text-muted, #94a3b8);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
   margin-top: 2px;
 }
 

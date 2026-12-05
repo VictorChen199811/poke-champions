@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -263,8 +264,8 @@ function getTypeClass(typeName) {
       </div>
     </section>
 
-    <div v-if="loading" class="loading" :class="{ 'loading-pending': !showLoading }">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <AsyncState v-if="loading" :class="{ 'loading-pending': !showLoading }" />
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
     <div v-else class="pokemon-grid">
       <router-link
@@ -298,11 +299,7 @@ function getTypeClass(typeName) {
       </router-link>
     </div>
 
-    <div v-if="!loading && !error && filtered.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon" aria-hidden="true">search_off</span>
-      <p class="empty-title">
-        {{ search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty') }}
-      </p>
+    <AsyncState v-if="!loading && !error && filtered.length === 0" state="empty" icon="search_off" :message="search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty')">
       <p class="empty-tip">{{ t('pokemonList.emptyTip') }}</p>
 
       <div v-if="hasActiveFilters" class="empty-filters">
@@ -342,7 +339,7 @@ function getTypeClass(typeName) {
       <button v-if="hasActiveFilters" type="button" class="reset-filters reset-filters-lg" @click="resetFilters">
         {{ t('pokemonList.clearFilters') }}
       </button>
-    </div>
+    </AsyncState>
 
     <ToolInfoPanel section-key="pokemonList" />
   </div>
@@ -378,7 +375,7 @@ function getTypeClass(typeName) {
 
 .new-season-kicker {
   color: var(--accent-text);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.1em;
 }
@@ -386,16 +383,16 @@ function getTypeClass(typeName) {
 .new-season-title {
   margin: 0;
   color: var(--text-primary);
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .new-season-count {
   min-width: 32px;
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 800;
   text-align: center;
 }
@@ -406,7 +403,7 @@ function getTypeClass(typeName) {
   gap: 4px;
   margin-left: auto;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -426,7 +423,7 @@ function getTypeClass(typeName) {
 .new-season-message {
   margin: 0 0 16px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .new-season-list {
@@ -445,7 +442,7 @@ function getTypeClass(typeName) {
   gap: 5px;
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   color: var(--text-primary);
   background: var(--bg-secondary);
   text-align: center;
@@ -462,7 +459,7 @@ function getTypeClass(typeName) {
 .new-season-dex {
   align-self: flex-start;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
 }
 
@@ -473,13 +470,13 @@ function getTypeClass(typeName) {
 }
 
 .new-season-card strong {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   line-height: 1.3;
 }
 
 .new-season-mega {
   color: var(--mega);
-  font-size: 0.65rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
 }
 
@@ -517,7 +514,7 @@ function getTypeClass(typeName) {
 .result-count {
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-variant-numeric: tabular-nums;
 }
 
@@ -528,11 +525,11 @@ function getTypeClass(typeName) {
   min-height: 32px;
   padding: 4px 12px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: transparent;
   cursor: pointer;
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   transition: border-color 0.2s, color 0.2s;
 }
@@ -550,7 +547,7 @@ function getTypeClass(typeName) {
 .reset-filters-lg {
   min-height: 44px;
   padding: 8px 20px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .search-box {
@@ -558,7 +555,7 @@ function getTypeClass(typeName) {
   align-items: center;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 0 14px;
   flex: 1;
   min-width: 220px;
@@ -583,7 +580,7 @@ function getTypeClass(typeName) {
   border: none;
   color: var(--text-primary);
   outline: none;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .search-input::-webkit-search-cancel-button {
@@ -614,7 +611,7 @@ function getTypeClass(typeName) {
   justify-content: center;
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.06);
   font-size: 16px;
   transition: background 0.15s, color 0.15s;
@@ -629,7 +626,7 @@ function getTypeClass(typeName) {
 .search-clear:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .filter-group {
@@ -642,11 +639,11 @@ function getTypeClass(typeName) {
   padding: 12px 16px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   color: var(--text-primary);
   outline: none;
   cursor: pointer;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   transition: border-color 0.2s;
 }
 
@@ -665,12 +662,12 @@ function getTypeClass(typeName) {
   padding: 12px 18px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
-  font-size: 0.88rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .mega-btn:hover {
@@ -698,7 +695,7 @@ function getTypeClass(typeName) {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   padding: 16px;
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   text-align: center;
   overflow: hidden;
   /* 不用 backdrop-filter：377 張卡片各自做模糊合成，捲動時負擔大，視覺差異卻很小。
@@ -726,7 +723,7 @@ function getTypeClass(typeName) {
 }
 
 .dex-num {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
@@ -736,10 +733,10 @@ function getTypeClass(typeName) {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   font-weight: 800;
   padding: 2px 8px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: linear-gradient(135deg, #ff6b6b, #ffa500);
   color: var(--on-accent);
   letter-spacing: 0.5px;
@@ -782,14 +779,14 @@ function getTypeClass(typeName) {
 }
 
 .poke-name {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   margin-bottom: 2px;
   color: var(--text-primary);
 }
 
 .poke-name-en {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   margin-bottom: 10px;
 }
@@ -801,34 +798,15 @@ function getTypeClass(typeName) {
   gap: 4px;
 }
 
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 64px 24px;
-  color: var(--text-muted);
-  text-align: center;
-}
-
-.empty-icon {
-  font-size: 48px;
-  opacity: 0.6;
-}
-
-.empty-state p {
-  margin: 0;
-}
-
 .empty-title {
   color: var(--text-primary);
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
 .empty-tip {
   max-width: 420px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -842,7 +820,7 @@ function getTypeClass(typeName) {
 
 .empty-filters-label {
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .filter-chip {
@@ -852,10 +830,10 @@ function getTypeClass(typeName) {
   min-height: 32px;
   padding: 4px 8px 4px 12px;
   border: 1px solid var(--border-light);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s, color 0.2s;

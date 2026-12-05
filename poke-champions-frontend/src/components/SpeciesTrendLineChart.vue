@@ -338,13 +338,13 @@ const tooltipBox = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .swatch {
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 
@@ -360,7 +360,7 @@ const tooltipBox = computed(() => {
 
 .chart-empty {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin: 0;
 }
 </style>

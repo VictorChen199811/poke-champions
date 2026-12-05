@@ -1,4 +1,6 @@
 <script setup>
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -39,6 +41,14 @@ const weaknessTrend = computed(() => Array.isArray(trend.value?.weaknessTrend) ?
 const TOP_SCOPE = 100
 const MOVERS_PER_COLUMN = 10
 const scope = ref('top')
+const scopeOptions = computed(() => [
+  { value: 'top', label: t('metaTrendsPage.scopeTop', { n: TOP_SCOPE }) },
+  { value: 'all', label: t('metaTrendsPage.scopeAll') },
+])
+const battleModeOptions = computed(() => [
+  { value: 'single', label: t('vgcMetaPage.modeSingle') },
+  { value: 'double', label: t('vgcMetaPage.modeDouble') },
+])
 
 const rankedMovers = computed(() => {
   const rows = Array.isArray(ranked.value?.speciesRankings) ? ranked.value.speciesRankings : []
@@ -138,19 +148,19 @@ onMounted(load)
 <template>
   <div class="meta-trends-page container">
     <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')">
-      <div v-if="rankedSource" class="mode-row">
-        <button type="button" class="mode-btn" :class="{ active: battleMode === 'single' }" :aria-pressed="battleMode === 'single'" @click="battleMode = 'single'; load()">
-          {{ t('vgcMetaPage.modeSingle') }}
-        </button>
-        <button type="button" class="mode-btn" :class="{ active: battleMode === 'double' }" :aria-pressed="battleMode === 'double'" @click="battleMode = 'double'; load()">
-          {{ t('vgcMetaPage.modeDouble') }}
-        </button>
-      </div>
+      <SegmentedControl
+        v-if="rankedSource"
+        v-model="battleMode"
+        size="sm"
+        :options="battleModeOptions"
+        :aria-label="t('vgcMetaPage.battleModeLabel')"
+        @change="load()"
+      />
     
     </PageHeader>
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <p v-else-if="error" class="error-msg">{{ error }}</p>
+    <AsyncState v-if="loading" />
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
     <template v-else-if="rankedSource">
       <div class="source-card">
@@ -168,14 +178,12 @@ onMounted(load)
       </div>
 
       <div class="scope-row">
-        <div class="scope-toggle" role="group" :aria-label="t('metaTrendsPage.scopeLabel')">
-          <button type="button" class="mode-btn" :class="{ active: scope === 'top' }" :aria-pressed="scope === 'top'" @click="scope = 'top'">
-            {{ t('metaTrendsPage.scopeTop', { n: TOP_SCOPE }) }}
-          </button>
-          <button type="button" class="mode-btn" :class="{ active: scope === 'all' }" :aria-pressed="scope === 'all'" @click="scope = 'all'">
-            {{ t('metaTrendsPage.scopeAll') }}
-          </button>
-        </div>
+        <SegmentedControl
+          v-model="scope"
+          size="sm"
+          :options="scopeOptions"
+          :aria-label="t('metaTrendsPage.scopeLabel')"
+        />
         <p v-if="scope === 'top'" class="chart-hint">{{ t('metaTrendsPage.scopeHint', { n: TOP_SCOPE }) }}</p>
       </div>
 
@@ -263,37 +271,6 @@ onMounted(load)
   max-width: 1080px;
 }
 
-.mode-row,
-.scope-toggle {
-  display: flex;
-  gap: 8px;
-}
-
-.mode-row {
-  margin-top: 16px;
-}
-
-.mode-btn {
-  min-height: 40px;
-  padding: 6px 18px;
-  border: 1px solid var(--border-light);
-  border-radius: 999px;
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  font-weight: 600;
-  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
-}
-
-.mode-btn:hover {
-  background: var(--bg-card-hover);
-}
-
-.mode-btn.active {
-  color: var(--accent-text);
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
 .source-card {
   padding: 12px 16px;
   margin-bottom: 16px;
@@ -312,7 +289,7 @@ onMounted(load)
 
 .chart-hint {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .mover-grid {
@@ -332,7 +309,7 @@ onMounted(load)
 }
 
 .meta-block > h2 {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -406,7 +383,7 @@ onMounted(load)
 }
 
 .mover-ranks {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -425,7 +402,7 @@ onMounted(load)
 
 .delta-subtitle {
   margin: 18px 0 8px;
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .rows {

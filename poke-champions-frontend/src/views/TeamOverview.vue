@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { computed, ref, nextTick, onMounted, watch } from 'vue'
@@ -349,11 +350,9 @@ function downloadShowdownTxt() {
     </PageHeader>
 
     <template v-if="teamCount === 0">
-      <div class="empty-state">
-        <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
-        <p>{{ t('teamOverview.emptyTeam') }}</p>
-        <router-link :to="localePath('/team-builder')" class="btn-go-build">{{ t('teamOverview.goToBuild') }}</router-link>
-      </div>
+      <AsyncState state="empty" icon="group_off" :message="t('teamOverview.emptyTeam')">
+        <BaseButton variant="primary" :to="localePath('/team-builder')">{{ t('teamOverview.goToBuild') }}</BaseButton>
+      </AsyncState>
     </template>
 
     <template v-else>
@@ -573,10 +572,10 @@ function downloadShowdownTxt() {
   border: 1px solid var(--accent-glow);
   border-radius: var(--radius-sm);
   color: var(--accent-text);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   user-select: none;
 }
 
@@ -623,7 +622,7 @@ function downloadShowdownTxt() {
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-primary);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
   text-align: left;
@@ -646,26 +645,6 @@ function downloadShowdownTxt() {
 }
 
 /* ═══ 空狀態 ═══ */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 80px 20px;
-  color: var(--text-muted);
-}
-
-.empty-icon { font-size: 56px; }
-
-.btn-go-build {
-  padding: 10px 24px;
-  background: var(--accent-strong);
-  border-radius: var(--radius-sm);
-  color: var(--on-accent);
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
 /* ═══ 成員卡片 ═══ */
 .members-grid {
   display: grid;
@@ -714,7 +693,7 @@ function downloadShowdownTxt() {
 .mc-info { flex: 1; min-width: 0; }
 
 .mc-name {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 4px;
   white-space: nowrap;
@@ -728,7 +707,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .mc-nature-name {
@@ -751,7 +730,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-ability-name {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -778,7 +757,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-held-name {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.25;
@@ -787,7 +766,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-held-empty .mc-held-empty-text {
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   color: var(--text-muted);
   text-align: center;
   line-height: 1.2;
@@ -810,7 +789,7 @@ function downloadShowdownTxt() {
   min-width: 0;
 }
 
-.mc-stat-label { font-size: 0.68rem; font-weight: 600; }
+.mc-stat-label { font-size: var(--fs-2xs); font-weight: 600; }
 
 .nature-trend {
   display: inline-flex;
@@ -841,10 +820,10 @@ function downloadShowdownTxt() {
   transition: width 0.3s ease;
 }
 
-.mc-stat-val { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); text-align: right; }
+.mc-stat-val { font-size: var(--fs-xs); font-weight: 700; color: var(--text-primary); text-align: right; }
 
 .mc-stat-ev {
-  font-size: 0.62rem;
+  font-size: var(--fs-2xs);
   color: var(--points);
   font-weight: 600;
 }
@@ -863,7 +842,7 @@ function downloadShowdownTxt() {
   padding: 6px 10px;
   background: var(--bg-glass);
   border-radius: var(--radius-xs);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .mc-move-chip.empty {
@@ -889,7 +868,7 @@ function downloadShowdownTxt() {
   text-overflow: ellipsis;
 }
 
-.mc-move-cat { font-size: 0.64rem; color: var(--text-muted); }
+.mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); }
 .mc-move-empty { color: var(--text-muted); }
 
 /* ═══ 分析區 ═══ */
@@ -899,7 +878,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   margin-bottom: 20px;
 }
@@ -927,7 +906,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -938,7 +917,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--eff-good);
 }
 
@@ -956,10 +935,10 @@ function downloadShowdownTxt() {
   border-radius: var(--radius-xs);
 }
 
-.warn-count { font-size: 0.78rem; color: var(--eff-weak); font-weight: 600; }
+.warn-count { font-size: var(--fs-xs); color: var(--eff-weak); font-weight: 600; }
 
 .ov-type-badge {
-  font-size: 0.62rem !important;
+  font-size: var(--fs-2xs) !important;
   padding: 2px 8px !important;
 }
 
@@ -981,7 +960,7 @@ function downloadShowdownTxt() {
 
 .coverage-note {
   margin-top: 10px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1021,7 +1000,7 @@ function downloadShowdownTxt() {
 .dfg-counts { display: flex; gap: 3px; }
 
 .dfg-c {
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 1px 4px;
   border-radius: 3px;
@@ -1053,7 +1032,7 @@ function downloadShowdownTxt() {
 }
 
 :global(.export-overlay-text) {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.02em;

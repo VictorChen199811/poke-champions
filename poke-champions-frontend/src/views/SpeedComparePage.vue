@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -231,10 +232,7 @@ onMounted(async () => {
   <div class="container speed-compare-page">
     <PageHeader icon="compare_arrows" :title="t('speedCompare.title')" />
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
     <template v-else>
       <section class="team-import-card">
@@ -407,15 +405,6 @@ onMounted(async () => {
   padding-bottom: 48px;
 }
 
-.loading-state {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 48px;
-  justify-content: center;
-  color: var(--text-muted);
-}
-
 .team-import-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -434,7 +423,7 @@ onMounted(async () => {
 
 .team-import-title {
   margin: 0;
-  font-size: 0.96rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
@@ -444,7 +433,7 @@ onMounted(async () => {
 
 .field-label {
   display: block;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 6px;
@@ -453,11 +442,11 @@ onMounted(async () => {
 .field-select {
   width: 100%;
   padding: 7px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-family: inherit;
 }
 
@@ -467,7 +456,7 @@ onMounted(async () => {
 
 .team-import-hint {
   margin: 0 0 8px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -505,7 +494,7 @@ onMounted(async () => {
 }
 
 .slots-heading {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   margin: 0 0 12px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
@@ -525,7 +514,7 @@ onMounted(async () => {
   gap: 10px;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .slot-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -566,7 +555,7 @@ onMounted(async () => {
 }
 
 .slot-name {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-align: center;
   line-height: 1.25;
@@ -577,7 +566,7 @@ onMounted(async () => {
 }
 
 .slot-spd {
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   color: var(--text-muted);
 }
 
@@ -587,7 +576,7 @@ onMounted(async () => {
 }
 
 .slot-placeholder {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
 }
 
 .slot-clear {
@@ -600,7 +589,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   border: none;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: rgba(0, 0, 0, 0.35);
   color: var(--on-accent);
   font-size: 14px;
@@ -627,24 +616,24 @@ onMounted(async () => {
 
 .result-toolbar h2 {
   margin: 0;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
 }
 
 .sort-label {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
 .sort-select {
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .table-wrap {
@@ -656,7 +645,7 @@ onMounted(async () => {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .data-table th,
@@ -694,10 +683,10 @@ onMounted(async () => {
 
 .side-tag {
   display: inline-block;
-  font-size: 0.65rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   text-transform: uppercase;
 }
 
@@ -713,7 +702,7 @@ onMounted(async () => {
 
 .slot-num {
   margin-left: 6px;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -724,14 +713,14 @@ onMounted(async () => {
 
 .bar-track {
   height: 8px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: var(--bg-glass);
   overflow: hidden;
 }
 
 .bar-fill {
   height: 100%;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   min-width: 4px;
   transition: width 0.25s ease;
 }
@@ -748,7 +737,7 @@ onMounted(async () => {
   text-align: center;
   color: var(--text-muted);
   padding: 32px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .picker-overlay {
@@ -771,7 +760,7 @@ onMounted(async () => {
   flex-direction: column;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
 }
 
@@ -785,7 +774,7 @@ onMounted(async () => {
 
 .picker-header h3 {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .picker-close {
@@ -794,7 +783,7 @@ onMounted(async () => {
   color: var(--text-muted);
   cursor: pointer;
   padding: 4px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .picker-close:hover {
@@ -805,11 +794,11 @@ onMounted(async () => {
 .picker-search {
   margin: 12px 16px;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .picker-list {
@@ -827,7 +816,7 @@ onMounted(async () => {
   padding: 10px 8px;
   margin-bottom: 4px;
   border: none;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
   text-align: left;
@@ -856,11 +845,11 @@ onMounted(async () => {
 
 .picker-name {
   font-weight: 600;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .picker-meta {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
@@ -869,18 +858,18 @@ onMounted(async () => {
 }
 
 .mega-tag {
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: linear-gradient(135deg, #ab6ac8, #7e6bc4);
   color: var(--on-accent);
 }
 
 .type-chip {
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   text-transform: capitalize;
 }
 
@@ -891,13 +880,4 @@ onMounted(async () => {
   margin: 0;
 }
 
-.spin {
-  animation: spin 0.9s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
 </style>

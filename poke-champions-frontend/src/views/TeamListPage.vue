@@ -1,4 +1,6 @@
 <script setup>
+import BasePager from '../components/ui/BasePager.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { ref, computed, watch } from 'vue'
@@ -110,22 +112,14 @@ watch([sort, page], fetchTeams, { immediate: true })
     </PageHeader>
 
     <!-- 載入中 -->
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
     <!-- 空狀態 -->
-    <div v-else-if="loadError" class="empty-state" role="alert">
-      <span class="material-symbols-rounded empty-icon" aria-hidden="true">cloud_off</span>
-      <p>{{ t('teamShare.listPage.loadError') }}</p>
-      <button type="button" class="page-btn retry-btn" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</button>
-    </div>
+    <AsyncState v-else-if="loadError" state="error" icon="cloud_off" :message="t('teamShare.listPage.loadError')">
+      <BaseButton icon="refresh" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</BaseButton>
+    </AsyncState>
 
-    <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
-      <p>{{ t('teamShare.listPage.noTeams') }}</p>
-    </div>
+    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t('teamShare.listPage.noTeams')" />
 
     <!-- 隊伍卡片 -->
     <template v-else>
@@ -166,33 +160,12 @@ watch([sort, page], fetchTeams, { immediate: true })
         </router-link>
       </div>
 
-      <!-- 分頁 -->
-      <div v-if="totalPages > 1" class="pagination">
-        <button
-          class="page-btn"
-          :disabled="page === 0"
-          :aria-label="t('common.prevPage')"
-          @click="goPage(page - 1)"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
-        </button>
-        <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
-        <button
-          class="page-btn"
-          :disabled="page >= totalPages - 1"
-          :aria-label="t('common.nextPage')"
-          @click="goPage(page + 1)"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-        </button>
-      </div>
+      <BasePager :page="page" :total-pages="totalPages" @change="goPage" />
     </template>
   </div>
 </template>
 
 <style scoped>
-.retry-btn { width: auto; padding: 0 16px; }
-
 .page-header-actions {
   display: flex;
   align-items: center;
@@ -215,14 +188,14 @@ watch([sort, page], fetchTeams, { immediate: true })
   gap: 5px;
   padding: 8px 16px;
   border: none;
-  border-radius: 7px;
+  border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-secondary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .sort-tab .material-symbols-rounded { font-size: 16px; }
@@ -233,27 +206,6 @@ watch([sort, page], fetchTeams, { immediate: true })
   background: var(--accent-soft);
   color: var(--accent-text);
 }
-
-.loading-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 80px 0;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 80px 20px;
-  color: var(--text-muted);
-}
-
-.empty-icon { font-size: 56px; }
 
 .teams-grid {
   display: grid;
@@ -270,7 +222,7 @@ watch([sort, page], fetchTeams, { immediate: true })
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   text-decoration: none;
   color: inherit;
 }
@@ -299,7 +251,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 }
 
 .team-card-title {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   line-height: 1.3;
   width: 100%;
@@ -312,7 +264,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 .bf-tag {
   flex-shrink: 0;
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 2px 8px;
   border-radius: var(--radius-xs);
@@ -323,13 +275,13 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 .team-card-owner {
   flex-shrink: 0;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
 }
 
 .team-card-desc {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: 1.5;
   overflow: hidden;
@@ -364,50 +316,11 @@ watch([sort, page], fetchTeams, { immediate: true })
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .meta-item .material-symbols-rounded { font-size: 14px; }
-
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 20px 0;
-}
-
-.page-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-glass);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.page-btn:hover:not(:disabled) {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border-color: var(--accent-glow);
-}
-
-.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-.page-info {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
 
 @media (max-width: 1024px) {
   .teams-grid { grid-template-columns: repeat(2, 1fr); }

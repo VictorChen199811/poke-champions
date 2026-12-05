@@ -66,7 +66,7 @@ defineProps({
 
 .ph-icon {
   flex: none;
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   color: var(--accent-text);
 }
 
@@ -91,7 +91,7 @@ defineProps({
   }
 
   .ph-icon {
-    font-size: 1.75rem;
+    font-size: var(--fs-2xl);
   }
 }
 </style>

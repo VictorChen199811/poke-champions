@@ -1,4 +1,6 @@
 <script setup>
+import BasePager from '../components/ui/BasePager.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -121,21 +123,13 @@ watch([page, format], fetchTournaments, { immediate: true })
     </PageHeader>
 
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
-    <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded" aria-hidden="true">error</span>
-      <span>{{ error }}</span>
-    </div>
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
-    <div v-else-if="!hasRows" class="empty-state">
-      <span class="material-symbols-rounded empty-icon" aria-hidden="true">event_busy</span>
-      <p>{{ t('tournaments.list.emptyForFormat', { format }) }}</p>
+    <AsyncState v-else-if="!hasRows" state="empty" icon="event_busy" :message="t('tournaments.list.emptyForFormat', { format })">
       <p class="empty-hint">{{ t('tournaments.list.emptyHint') }}</p>
-    </div>
+    </AsyncState>
 
     <template v-else>
       <p v-if="fallbackFrom" class="fallback-note" role="status">
@@ -190,15 +184,7 @@ watch([page, format], fetchTournaments, { immediate: true })
         </router-link>
       </div>
 
-      <div v-if="totalPages > 1" class="pagination">
-        <button class="page-btn" :disabled="page <= 0" :aria-label="t('tournaments.list.prevPage')" @click="goPage(page - 1)">
-          <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
-        </button>
-        <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
-        <button class="page-btn" :disabled="page >= totalPages - 1" :aria-label="t('tournaments.list.nextPage')" @click="goPage(page + 1)">
-          <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
-        </button>
-      </div>
+      <BasePager :page="page" :total-pages="totalPages" @change="goPage" />
     </template>
   </div>
 </template>
@@ -210,15 +196,15 @@ watch([page, format], fetchTournaments, { immediate: true })
   gap: 8px;
   margin: 0 0 12px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 }
 .empty-hint {
   color: var(--text-secondary);
-  font-size: 0.875rem;
+  font-size: var(--fs-sm);
 }
 
 .header-actions {
@@ -231,7 +217,7 @@ watch([page, format], fetchTournaments, { immediate: true })
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -250,7 +236,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 .meta-line {
   margin-bottom: 14px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -272,7 +258,7 @@ watch([page, format], fetchTournaments, { immediate: true })
   border-radius: var(--radius);
   text-decoration: none;
   color: inherit;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .tournament-card:hover {
@@ -305,7 +291,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 .card-title {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   line-height: 1.3;
   overflow: hidden;
@@ -324,7 +310,7 @@ watch([page, format], fetchTournaments, { immediate: true })
   height: 30px;
   border-radius: var(--radius-xs);
   color: var(--text-muted);
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .ext-link:hover {
@@ -345,7 +331,7 @@ watch([page, format], fetchTournaments, { immediate: true })
   align-items: center;
   gap: 4px;
   padding: 3px 9px;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   border-radius: var(--radius-xs);
   background: var(--bg-glass);
@@ -366,67 +352,13 @@ watch([page, format], fetchTournaments, { immediate: true })
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .meta-item .material-symbols-rounded { font-size: 14px; }
 
-/* ── states ── */
-.loading-state,
-.empty-state,
-.error-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 72px 0;
-  color: var(--text-muted);
-}
-
-.empty-state { flex-direction: column; }
-.empty-icon { font-size: 48px; }
-
 /* ── pagination ── */
-.pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  padding: 20px 0;
-}
-
-.page-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-glass);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.page-btn:hover:not(:disabled) {
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border-color: var(--accent-glow);
-}
-
-.page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-.page-info {
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-}
-
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* ── responsive ── */
 @media (max-width: 1024px) {
   .card-grid { grid-template-columns: repeat(2, 1fr); }

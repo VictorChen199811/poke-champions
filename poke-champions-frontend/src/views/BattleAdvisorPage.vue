@@ -608,7 +608,7 @@ onMounted(async () => {
 .state-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
 
@@ -630,7 +630,7 @@ onMounted(async () => {
 .import-controls button,
 .picker-header button {
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-glass);
   color: var(--text-secondary);
   padding: 10px 16px;
@@ -677,7 +677,7 @@ onMounted(async () => {
 .import-controls select {
   min-width: 180px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-primary);
   color: var(--text-primary);
   padding: 10px 12px;
@@ -700,7 +700,7 @@ onMounted(async () => {
   min-height: 86px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius);
   color: var(--text-primary);
 }
 
@@ -731,9 +731,9 @@ onMounted(async () => {
 
 .type-badge {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: white;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
 }
 
@@ -750,7 +750,7 @@ onMounted(async () => {
 .count-pill {
   color: var(--accent-text);
   background: var(--accent-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 6px 12px;
   font-weight: 700;
 }
@@ -780,7 +780,7 @@ onMounted(async () => {
 
 .lead-box {
   background: var(--accent-soft);
-  border-radius: 18px;
+  border-radius: var(--radius);
   padding: 14px;
   margin-bottom: 18px;
 }
@@ -806,7 +806,7 @@ onMounted(async () => {
   margin: 8px 0 0;
   padding-left: 18px;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .hard-matchups {
@@ -819,7 +819,7 @@ onMounted(async () => {
 
 .hard-title {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .hard-chip {
@@ -827,11 +827,11 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(239, 68, 68, 0.12);
   color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.28);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -882,7 +882,7 @@ onMounted(async () => {
   flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   padding: 18px;
 }
 
@@ -899,7 +899,7 @@ onMounted(async () => {
 
 .search-input {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-primary);
   color: var(--text-primary);
   padding: 12px 14px;
@@ -917,7 +917,7 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-glass);
   color: var(--text-primary);
   padding: 8px 10px;
@@ -933,7 +933,7 @@ onMounted(async () => {
   to { transform: rotate(360deg); }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .panel-header {
     flex-direction: column;
   }

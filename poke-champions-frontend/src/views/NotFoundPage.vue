@@ -55,7 +55,7 @@ const links = computed(() => [
 }
 
 .nf-title {
-  font-size: 1.6rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   margin-bottom: 8px;
 }
@@ -87,7 +87,7 @@ const links = computed(() => [
 
 .nf-links-title {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin-bottom: 12px;
 }
 

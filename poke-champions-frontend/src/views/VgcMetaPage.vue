@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
@@ -641,20 +642,11 @@ onMounted(async () => {
     </PageHeader>
 
 
-    <div v-if="loading" class="state-msg">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
-    <div v-else-if="error" class="state-msg error">
-      <span class="material-symbols-rounded" aria-hidden="true">error</span>
-      <span>{{ error }}</span>
-    </div>
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
-    <div v-else-if="snapshot?.message || !speciesBring.length" class="state-msg">
-      <span class="material-symbols-rounded" aria-hidden="true">info</span>
-      <span>{{ t('vgcMetaPage.noData') }}</span>
-    </div>
+    <AsyncState v-else-if="snapshot?.message || !speciesBring.length" state="empty" icon="info" :message="t('vgcMetaPage.noData')" />
 
     <template v-else>
       <div class="summary-bar">
@@ -868,9 +860,7 @@ onMounted(async () => {
                           <span class="material-symbols-rounded" aria-hidden="true">groups</span>
                           {{ t('movesPage.learners') }}
                         </h4>
-                        <div v-if="learnersLoading" class="state-msg compact">
-                          <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-                        </div>
+                        <AsyncState v-if="learnersLoading" compact />
                         <div v-else-if="moveLearners.length" class="learners-grid">
                           <router-link
                             v-for="p in displayedMoveLearners"
@@ -981,12 +971,8 @@ onMounted(async () => {
               :api-name="speciesPokemon(selectedSpeciesId).apiName"
             />
 
-            <div v-if="detailLoading" class="state-msg compact">
-              <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-            </div>
-            <div v-else-if="detailError" class="state-msg compact error">
-              <span>{{ detailError }}</span>
-            </div>
+            <AsyncState v-if="detailLoading" compact />
+            <AsyncState v-else-if="detailError" state="error" :message="detailError" />
             <template v-else-if="detailData && !detailData.message">
               <div class="modal-body">
                 <!-- Abilities -->
@@ -1161,7 +1147,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -1179,21 +1165,6 @@ onMounted(async () => {
 }
 
 /* states */
-.state-msg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 72px 0;
-  color: var(--text-muted);
-}
-
-.state-msg.compact { padding: 32px 0; }
-.state-msg.error { color: var(--danger); }
-
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* summary */
 .summary-bar {
   display: flex;
@@ -1204,7 +1175,7 @@ onMounted(async () => {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   flex-wrap: wrap;
 }
@@ -1236,7 +1207,7 @@ onMounted(async () => {
   justify-content: center;
   gap: 6px;
   padding: 10px 18px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-align: center;
   color: var(--text-muted);
@@ -1245,7 +1216,7 @@ onMounted(async () => {
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   font-family: inherit;
 }
 
@@ -1289,7 +1260,7 @@ onMounted(async () => {
   border-radius: var(--radius-sm);
   background: var(--bg-glass);
   color: var(--text-primary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
 /* usage cards */
@@ -1422,13 +1393,13 @@ onMounted(async () => {
 .rank-delta.down { color: var(--danger); }
 .rank-new {
   margin-left: 6px;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--accent-text);
 }
 .detail-rank-line {
   margin: 4px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -1464,8 +1435,8 @@ onMounted(async () => {
   min-width: 46px;
   min-height: 24px;
   padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 0.7rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.4px;
   line-height: 1;
@@ -1504,7 +1475,7 @@ onMounted(async () => {
   padding: 8px 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
   outline: none;
 }
@@ -1515,7 +1486,7 @@ onMounted(async () => {
 
 .move-sort-hint {
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .sortable-th {
@@ -1525,7 +1496,7 @@ onMounted(async () => {
 
 .sort-arrow {
   margin-left: 4px;
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   opacity: 0.4;
 }
 
@@ -1549,7 +1520,7 @@ onMounted(async () => {
 .agg-table th,
 .agg-table td {
   padding: 9px 14px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
@@ -1609,7 +1580,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   margin: 0 0 10px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -1623,12 +1594,12 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .learner-chip:hover {
@@ -1639,17 +1610,17 @@ onMounted(async () => {
 .move-learners-empty {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .learners-more-btn {
   margin-top: 10px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1666,8 +1637,8 @@ onMounted(async () => {
   min-width: 62px;
   min-height: 28px;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.76rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.3px;
   border: 1px solid transparent;
@@ -1690,14 +1661,14 @@ onMounted(async () => {
 }
 
 .move-presence-count {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .rate-bar {
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--accent), #74cec0);
   min-width: 2px;
   flex-shrink: 0;
@@ -1744,14 +1715,14 @@ onMounted(async () => {
 
 .detail-name {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
 }
 
 .detail-link {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   color: var(--accent-text);
   text-decoration: none;
 }
@@ -1771,7 +1742,7 @@ onMounted(async () => {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .detail-close:hover {
@@ -1791,7 +1762,7 @@ onMounted(async () => {
   justify-content: space-between;
   margin: 16px 0 10px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: inherit;
@@ -1809,7 +1780,7 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .modal-body > .detail-section-toggle:first-child { margin-top: 0; }
@@ -1837,7 +1808,7 @@ onMounted(async () => {
 .detail-table th,
 .detail-table td {
   padding: 7px 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
@@ -1865,7 +1836,7 @@ onMounted(async () => {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
 }
 
 .teammate-card:hover {
@@ -1881,7 +1852,7 @@ onMounted(async () => {
 }
 
 .teammate-name {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-align: center;
   overflow: hidden;
@@ -1891,7 +1862,7 @@ onMounted(async () => {
 }
 
 .teammate-rate {
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--accent-text);
 }
@@ -1901,7 +1872,7 @@ onMounted(async () => {
 
   .sub-tab {
     padding: 8px 12px;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 
   .modal-panel {

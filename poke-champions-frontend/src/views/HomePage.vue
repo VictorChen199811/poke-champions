@@ -227,10 +227,10 @@ const features = computed(() => [
 .hero-badge {
   display: inline-block;
   padding: 6px 18px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: 0.05em;
   margin-bottom: 20px;
@@ -251,7 +251,7 @@ const features = computed(() => [
 
 .hero-desc {
   color: var(--text-secondary);
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
   max-width: 480px;
   margin: 0 auto 28px;
@@ -290,14 +290,14 @@ const features = computed(() => [
 }
 
 .stat-num {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1;
 }
 
 .stat-label {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -308,11 +308,11 @@ const features = computed(() => [
   gap: 8px;
   padding: 14px 32px;
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
-  font-size: 0.95rem;
-  border-radius: 14px;
-  transition: all 0.25s ease;
+  font-size: var(--fs-md);
+  border-radius: var(--radius-md);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   box-shadow: 0 4px 20px var(--accent-glow);
 }
 
@@ -332,7 +332,7 @@ const features = computed(() => [
 }
 
 .section-title {
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
   margin-bottom: 24px;
   color: var(--text-primary);
@@ -357,7 +357,7 @@ const features = computed(() => [
   padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   backdrop-filter: var(--glass-blur);
 }
 
@@ -373,7 +373,7 @@ const features = computed(() => [
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
 }
@@ -388,7 +388,7 @@ const features = computed(() => [
 }
 
 .feature-body h3 {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 4px;
   color: var(--text-primary);
@@ -396,14 +396,14 @@ const features = computed(() => [
 
 .feature-body p {
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
 .feature-arrow {
   color: var(--text-muted);
   font-size: 24px;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   flex-shrink: 0;
 }
 
@@ -414,7 +414,7 @@ const features = computed(() => [
 
 .hero-disclaimer {
   margin-top: 24px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   line-height: 1.7;
   max-width: 640px;
@@ -428,7 +428,7 @@ const features = computed(() => [
 
 .site-intro p {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.85;
 }
 
@@ -443,11 +443,11 @@ const features = computed(() => [
   }
 
   .hero-title {
-    font-size: 2.4rem;
+    font-size: var(--fs-3xl);
   }
 
   .hero-desc {
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
   }
 
   .stat-row {
@@ -460,7 +460,7 @@ const features = computed(() => [
   }
 
   .stat-num {
-    font-size: 1.5rem;
+    font-size: var(--fs-xl);
   }
 
   .feature-grid {

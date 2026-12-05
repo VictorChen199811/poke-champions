@@ -72,7 +72,8 @@
     "typeToConfirm": "確認のため「{text}」と入力してください",
     "skipToContent": "本文へスキップ",
     "prevPage": "前のページ",
-    "nextPage": "次のページ"
+    "nextPage": "次のページ",
+    "pagination": "ページ送り"
   },
   "rankedSource": {
     "providedBy": "ランクデータ提供："
@@ -2318,7 +2319,8 @@
     "openDetail": "{rank} 位 {name}：詳細を開く",
     "rankUp": "前シーズンから {n} ランク上昇",
     "rankDown": "前シーズンから {n} ランク下降",
-    "rankSame": "前シーズンと同じ順位"
+    "rankSame": "前シーズンと同じ順位",
+    "battleModeLabel": "バトル形式"
   },
   "tournaments": {
     "list": {
@@ -2331,8 +2333,6 @@
       "emptyForFormat": "{format} のトーナメントはまだありません。",
       "emptyHint": "上の「レギュレーション」から別のレギュレーションに切り替えられます。",
       "fallbackNote": "{from} のトーナメントがまだないため、{to} を表示しています。",
-      "prevPage": "前のページ",
-      "nextPage": "次のページ",
       "viewOnLimitless": "Limitless で見る"
     },
     "detail": {

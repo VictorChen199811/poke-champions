@@ -72,7 +72,8 @@
     "typeToConfirm": "Type “{text}” to confirm",
     "skipToContent": "Skip to main content",
     "prevPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "pagination": "Pagination"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"
@@ -2321,7 +2322,8 @@
     "openDetail": "#{rank} {name}: open details",
     "rankUp": "Up {n} from last season",
     "rankDown": "Down {n} from last season",
-    "rankSame": "Same rank as last season"
+    "rankSame": "Same rank as last season",
+    "battleModeLabel": "Battle mode"
   },
   "tournaments": {
     "list": {
@@ -2334,8 +2336,6 @@
       "emptyForFormat": "No tournaments for {format} yet.",
       "emptyHint": "Use “Format” above to switch to another format.",
       "fallbackNote": "No {from} tournaments yet, so {to} is shown instead.",
-      "prevPage": "Previous page",
-      "nextPage": "Next page",
       "viewOnLimitless": "View on Limitless"
     },
     "detail": {

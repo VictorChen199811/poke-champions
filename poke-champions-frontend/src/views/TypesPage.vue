@@ -1,4 +1,7 @@
 <script setup>
+import BaseButton from '../components/ui/BaseButton.vue'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
@@ -23,9 +26,9 @@ const MODES = ['defense', 'attack', 'chart']
 const MAX_ATTACK_TYPES = 4
 const mode = computed(() => (MODES.includes(String(route.query.view)) ? String(route.query.view) : 'defense'))
 const modeTabs = computed(() => [
-  { id: 'defense', icon: 'shield', label: t('typesPage.mode.defense') },
-  { id: 'attack', icon: 'swords', label: t('typesPage.mode.attack') },
-  { id: 'chart', icon: 'grid_on', label: t('typesPage.mode.chart') },
+  { value: 'defense', icon: 'shield', label: t('typesPage.mode.defense') },
+  { value: 'attack', icon: 'swords', label: t('typesPage.mode.attack') },
+  { value: 'chart', icon: 'grid_on', label: t('typesPage.mode.chart') },
 ])
 
 function setMode(next) {
@@ -161,25 +164,18 @@ const explainerSections = computed(() => {
   <div class="container">
     <PageHeader icon="shield" :title="t('typesPage.title')" />
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <div v-else-if="error" class="error-msg">{{ error }}</div>
+    <AsyncState v-if="loading" />
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
     <template v-else>
-      <div class="mode-tabs" role="tablist" :aria-label="t('typesPage.mode.label')">
-        <button
-          v-for="m in modeTabs"
-          :key="m.id"
-          type="button"
-          role="tab"
-          class="mode-tab"
-          :class="{ active: mode === m.id }"
-          :aria-selected="mode === m.id"
-          @click="setMode(m.id)"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ m.icon }}</span>
-          <span>{{ m.label }}</span>
-        </button>
-      </div>
+      <SegmentedControl
+        class="mode-tabs"
+        :model-value="mode"
+        :options="modeTabs"
+        :aria-label="t('typesPage.mode.label')"
+        stretch
+        @update:model-value="setMode"
+      />
 
       <p v-if="mode !== 'chart'" class="hint">
         <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">touch_app</span>
@@ -215,10 +211,10 @@ const explainerSections = computed(() => {
           </span>
         </div>
         <div class="selection-actions">
-          <button type="button" class="btn-clear" @click="clearSelection">
+          <BaseButton size="sm" @click="clearSelection">
             <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
             {{ t('common.clear') }}
-          </button>
+          </BaseButton>
         </div>
       </div>
 
@@ -253,10 +249,10 @@ const explainerSections = computed(() => {
             <span v-for="tp in attackTypes" :key="tp" :class="`type-badge ${tp}`">{{ getChineseName(tp) }}</span>
           </div>
           <div class="selection-actions">
-            <button type="button" class="btn-clear" @click="attackTypes = []">
+            <BaseButton size="sm" @click="attackTypes = []">
               <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
               {{ t('common.clear') }}
-            </button>
+            </BaseButton>
           </div>
         </div>
 
@@ -350,41 +346,7 @@ const explainerSections = computed(() => {
 
 <style scoped>
 .mode-tabs {
-  display: inline-flex;
-  gap: 4px;
-  max-width: 100%;
   margin-bottom: var(--space-4);
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--bg-card);
-}
-
-.mode-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 0 16px;
-  border: none;
-  border-radius: var(--radius-pill);
-  background: none;
-  color: var(--text-secondary);
-  font: inherit;
-  cursor: pointer;
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.mode-tab .material-symbols-rounded { font-size: 18px; }
-.mode-tab:hover { color: var(--text-primary); }
-
-.mode-tab.active {
-  background: var(--accent-soft);
-  color: var(--accent-text);
 }
 
 .matchup-count {
@@ -432,7 +394,7 @@ const explainerSections = computed(() => {
   justify-content: center;
   width: 24px;
   height: 24px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   font-weight: 800;
 }
 
@@ -555,7 +517,7 @@ const explainerSections = computed(() => {
   gap: 8px;
   color: var(--text-secondary);
   margin-bottom: 24px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .type-grid {
@@ -571,9 +533,9 @@ const explainerSections = computed(() => {
   align-items: center;
   gap: 2px;
   padding: 14px 8px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   border: 2px solid transparent;
   transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
   opacity: 0.85;
@@ -595,7 +557,7 @@ const explainerSections = computed(() => {
 }
 
 .type-btn-en {
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   font-weight: 500;
   opacity: 0.75;
   text-transform: uppercase;
@@ -638,25 +600,6 @@ const explainerSections = computed(() => {
   flex-shrink: 0;
 }
 
-.btn-clear {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 10px 18px;
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
-  border-radius: 12px;
-  font-size: 0.88rem;
-  font-weight: 500;
-  transition: all 0.2s;
-  border: 1px solid var(--border);
-}
-
-.btn-clear:hover {
-  color: var(--text-primary);
-  border-color: var(--border-light);
-}
-
 .matchup-result {
   padding: 28px;
   background: var(--bg-card);
@@ -670,7 +613,7 @@ const explainerSections = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 28px;
 }
@@ -697,7 +640,7 @@ const explainerSections = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -736,7 +679,7 @@ const explainerSections = computed(() => {
   border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid var(--border);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   overflow-x: auto;
   color: var(--text-muted);
   font-family: 'SF Mono', ui-monospace, monospace;
@@ -754,7 +697,7 @@ const explainerSections = computed(() => {
 
 .guide-lead {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.75;
   margin-bottom: 18px;
 }
@@ -767,32 +710,23 @@ const explainerSections = computed(() => {
 
 .guide-item {
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-glass);
   border: 1px solid var(--border);
 }
 
 .guide-item h3 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   margin-bottom: 8px;
 }
 
 .guide-item p {
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 
 @media (max-width: 768px) {
-  .mode-tabs {
-    display: flex;
-  }
-
-  .mode-tab {
-    flex: 1;
-    padding: 0 8px;
-  }
-
   .chart-card {
     padding: var(--space-3);
   }
@@ -804,7 +738,7 @@ const explainerSections = computed(() => {
 
   .type-btn {
     padding: 10px 6px;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 
   .selection-bar {

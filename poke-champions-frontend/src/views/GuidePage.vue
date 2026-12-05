@@ -168,7 +168,7 @@ watch(
   padding: 0 12px 8px;
   border-bottom: 1px solid var(--border);
   color: var(--text-primary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
 }
 
@@ -177,9 +177,9 @@ watch(
 
 .guide-nav-link {
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   transition: background 0.2s, color 0.2s;
 }
@@ -194,12 +194,12 @@ watch(
   padding: 36px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
 }
 
 .eyebrow {
   color: var(--accent-text);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -215,14 +215,14 @@ watch(
 
 .lead {
   color: var(--text-secondary);
-  font-size: 1.02rem;
+  font-size: var(--fs-md);
   line-height: 1.8;
   margin-bottom: 12px;
 }
 
 .guide-updated {
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   margin-bottom: 32px;
 }
 
@@ -239,13 +239,13 @@ watch(
   margin-top: 14px;
   padding: 16px 20px;
   background: var(--accent-soft);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 
 .guide-example-label {
   font-weight: 700;
   color: var(--accent-text) !important;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-sm) !important;
   letter-spacing: 0.05em;
   margin-bottom: 6px;
 }
@@ -261,12 +261,12 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--accent-text);
   padding: 8px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-glass);
   transition: border-color 0.2s;
 }
@@ -295,14 +295,14 @@ watch(
 }
 
 .guide-section h2 {
-  font-size: 1.25rem;
+  font-size: var(--fs-lg);
   margin-bottom: 12px;
 }
 
 .guide-section p,
 .guide-section li {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.85;
 }
 
@@ -319,7 +319,7 @@ watch(
   margin-top: 6px;
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1024px) {
   .guide-page {
     grid-template-columns: 1fr;
   }

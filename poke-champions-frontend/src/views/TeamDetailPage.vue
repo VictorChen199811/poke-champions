@@ -1,4 +1,7 @@
 <script setup>
+import BaseButton from '../components/ui/BaseButton.vue'
+import BaseToast from '../components/ui/BaseToast.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -343,18 +346,13 @@ onMounted(() => {
 
 <template>
   <div class="container team-detail-page">
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
-    <div v-else-if="notFound" class="empty-state">
-      <span class="material-symbols-rounded empty-icon" aria-hidden="true">search_off</span>
-      <p>{{ t('teamShare.detailPage.notFound') }}</p>
-      <router-link :to="localePath('/teams')" class="btn-go-list">
+    <AsyncState v-else-if="notFound" state="empty" icon="search_off" :message="t('teamShare.detailPage.notFound')">
+      <BaseButton :to="localePath('/teams')">
         {{ t('teamShare.detailPage.backToList') }}
-      </router-link>
-    </div>
+      </BaseButton>
+    </AsyncState>
 
     <template v-else-if="team">
       <div v-if="team.expired" class="expired-banner">
@@ -398,39 +396,29 @@ onMounted(() => {
         </div>
         <div class="header-actions">
           <template v-if="!isEditing">
-            <button type="button" class="btn-edit btn-use" :disabled="!filledMembers.length" @click="requestImportToBuilder">
-              <span class="material-symbols-rounded" aria-hidden="true">construction</span>
+            <BaseButton variant="primary" icon="construction" :disabled="!filledMembers.length" @click="requestImportToBuilder">
               {{ t('teamShare.detailPage.importToBuilder') }}
-            </button>
-            <button type="button" class="btn-report btn-copy-showdown" :disabled="!filledMembers.length" @click="copyShowdown">
-              <span class="material-symbols-rounded" aria-hidden="true">content_copy</span>
+            </BaseButton>
+            <BaseButton icon="content_copy" :disabled="!filledMembers.length" @click="copyShowdown">
               {{ t('teamShare.detailPage.copyShowdown') }}
-            </button>
-            <button
-              type="button" class="btn-report" :class="{ reported }" :disabled="reported"
-              @click="openReportConfirm"
-              :title="reported ? t('teamShare.detailPage.alreadyReported') : t('teamShare.detailPage.reportBtn')"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">{{ reported ? 'check_circle' : 'flag' }}</span>
+            </BaseButton>
+            <BaseButton variant="ghost" :icon="reported ? 'check_circle' : 'flag'" :class="{ reported }" :disabled="reported" @click="openReportConfirm" :title="reported ? t('teamShare.detailPage.alreadyReported') : t('teamShare.detailPage.reportBtn')">
               {{ reported ? t('teamShare.detailPage.alreadyReported') : t('teamShare.detailPage.reportBtn') }}
-            </button>
-            <button v-if="isOwner" type="button" class="btn-edit" @click="startEditing">
-              <span class="material-symbols-rounded" aria-hidden="true">edit</span>
+            </BaseButton>
+            <BaseButton icon="edit" v-if="isOwner" @click="startEditing">
               {{ t('teamShare.detailPage.edit') }}
-            </button>
+            </BaseButton>
           </template>
           <template v-else>
-            <button type="button" class="btn-save" :disabled="saving || !editTitle.trim()" @click="saveEdit">
+            <BaseButton variant="primary" :disabled="saving || !editTitle.trim()" @click="saveEdit">
               <span v-if="saving" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
               <span v-else class="material-symbols-rounded" aria-hidden="true">save</span>
               {{ t('teamShare.detailPage.save') }}
-            </button>
-            <button type="button" class="btn-delete" :aria-label="t('teamShare.detailPage.deleteBtn')" @click="deleteError = ''; deleteConfirm = true">
-              <span class="material-symbols-rounded" aria-hidden="true">delete</span>
-            </button>
-            <button type="button" class="btn-cancel" @click="cancelEdit">
+            </BaseButton>
+            <BaseButton variant="danger" icon="delete" :aria-label="t('teamShare.detailPage.deleteBtn')" @click="deleteError = ''; deleteConfirm = true"></BaseButton>
+            <BaseButton variant="ghost" @click="cancelEdit">
               {{ t('common.close') }}
-            </button>
+            </BaseButton>
           </template>
         </div>
       </div>
@@ -562,7 +550,7 @@ onMounted(() => {
       />
     </template>
 
-    <p v-if="actionMsg" class="action-toast" role="status">{{ actionMsg }}</p>
+    <BaseToast :message="actionMsg" />
 
     <ConfirmDialog
       :open="importConfirmOpen"
@@ -588,81 +576,49 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.action-toast {
-  position: fixed;
-  left: 50%;
-  bottom: calc(var(--tabbar-h) + 24px);
-  z-index: 950;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: calc(100vw - 32px);
-  margin: 0;
-  padding: 10px 18px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
-  font-size: 0.9rem;
-}
-.expired-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin-bottom: 20px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm, 10px); color: var(--warning); font-size: 0.9rem; font-weight: 600; }
+.expired-banner { display: flex; align-items: center; gap: 10px; padding: 14px 18px; margin-bottom: 20px; background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm, 10px); color: var(--warning); font-size: var(--fs-sm); font-weight: 600; }
 .expired-banner .material-symbols-rounded { font-size: 22px; }
 
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
 .header-left { flex: 1; min-width: 0; }
-.back-link { display: inline-flex; align-items: center; gap: 4px; font-size: 0.82rem; color: var(--text-muted); margin-bottom: 8px; transition: color 0.2s; }
+.back-link { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: 8px; transition: color 0.2s; }
 .back-link:hover { color: var(--accent-text); }
 .back-link .material-symbols-rounded { font-size: 18px; }
-.page-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 10px; }
-.edit-title-input { width: 100%; padding: 8px 12px; background: var(--bg-glass); border: 1px solid var(--accent-glow); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 1.3rem; font-weight: 800; font-family: inherit; outline: none; }
+.page-title { font-size: var(--fs-xl); font-weight: 800; margin-bottom: 10px; }
+.edit-title-input { width: 100%; padding: 8px 12px; background: var(--bg-glass); border: 1px solid var(--accent-glow); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-xl); font-weight: 800; font-family: inherit; outline: none; }
 
 .team-meta { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
-.rental-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--accent-soft); border-radius: var(--radius-xs); color: var(--accent-text); font-size: 0.82rem; font-weight: 700; }
+.rental-badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; background: var(--accent-soft); border-radius: var(--radius-xs); color: var(--accent-text); font-size: var(--fs-sm); font-weight: 700; }
 .rental-badge.copyable { cursor: pointer; transition: background 0.2s; }
 .rental-badge.copyable:hover { background: var(--accent-strong); color: var(--on-accent); }
 .rental-badge .material-symbols-rounded { font-size: 16px; }
 .rental-badge .copy-icon { font-size: 14px; opacity: 0.6; }
 .rental-badge.copyable:hover .copy-icon { opacity: 1; }
-.bf-badge { font-size: 0.78rem; font-weight: 700; padding: 4px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text-secondary); }
+.bf-badge { font-size: var(--fs-xs); font-weight: 700; padding: 4px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); color: var(--text-secondary); }
 .meta-badge { /* shared */ }
-.meta-item { display: flex; align-items: center; gap: 4px; font-size: 0.8rem; color: var(--text-muted); }
+.meta-item { display: flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--text-muted); }
 .meta-item .material-symbols-rounded { font-size: 16px; }
 
 .header-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
 .header-actions > button { white-space: nowrap; min-height: 44px; }
-.btn-report { display: flex; align-items: center; gap: 6px; padding: 10px 16px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; background: transparent; color: var(--text-muted); }
-.btn-report:hover:not(:disabled) { background: rgba(239, 68, 68, 0.1); border-color: var(--danger); color: var(--danger); }
-.btn-report.reported { cursor: default; opacity: 0.6; }
-.btn-report .material-symbols-rounded { font-size: 18px; }
-.report-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; color: var(--danger); }
+.report-title { display: flex; align-items: center; gap: 8px; font-size: var(--fs-lg); color: var(--danger); }
 .report-title .material-symbols-rounded { font-size: 22px; }
-.report-msg { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin: 8px 0 16px; }
-
-.btn-edit, .btn-save, .btn-cancel, .btn-delete { display: flex; align-items: center; gap: 6px; padding: 10px 20px; border: 1px solid var(--border); border-radius: var(--radius-sm); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; transition: all 0.2s; }
-.btn-edit { background: var(--accent-soft); border-color: var(--accent-glow); color: var(--accent-text); }
-.btn-edit:hover { background: var(--accent-strong); color: var(--on-accent); }
-.btn-save { background: var(--accent-strong); border-color: var(--accent); color: var(--on-accent); }
-.btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
-.btn-delete { background: rgba(248, 113, 113, 0.1); border-color: rgba(248, 113, 113, 0.3); color: var(--danger); padding: 10px 12px; }
-.btn-delete:hover { background: var(--danger-strong); color: var(--on-accent); }
-.btn-cancel { background: var(--bg-glass); color: var(--text-secondary); }
-.btn-cancel:hover { background: var(--bg-elevated); color: var(--text-primary); }
-.btn-edit .material-symbols-rounded, .btn-save .material-symbols-rounded, .btn-delete .material-symbols-rounded { font-size: 18px; }
+.report-msg { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; margin: 8px 0 16px; }
 
 .edit-fields { display: flex; flex-direction: column; gap: 14px; padding: 20px; background: var(--bg-card); border: 1px solid var(--accent-glow); border-radius: var(--radius); margin-bottom: 24px; }
-.edit-label { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-.edit-label textarea, .edit-text-input { padding: 10px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: 0.9rem; font-family: inherit; resize: vertical; outline: none; }
+.edit-label { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
+.edit-label textarea, .edit-text-input { padding: 10px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-sm); font-family: inherit; resize: vertical; outline: none; }
 .edit-label textarea:focus, .edit-text-input:focus { border-color: var(--accent); }
-.edit-check { display: flex; align-items: center; gap: 8px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; }
+.edit-check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); cursor: pointer; }
 .edit-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .edit-battle-format { display: flex; flex-direction: column; gap: 8px; }
-.edit-bf-label { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.edit-bf-label { font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }
 .edit-bf-options { display: flex; flex-wrap: wrap; gap: 14px; }
-.edit-bf-option { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; color: var(--text-secondary); cursor: pointer; }
+.edit-bf-option { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); color: var(--text-secondary); cursor: pointer; }
 .edit-bf-option input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); }
 
-.save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: 0.85rem; margin-bottom: 20px; }
-.team-description { font-size: 0.92rem; color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); }
+.save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: var(--fs-sm); margin-bottom: 20px; }
+.team-description { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); }
 
 .members-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: hidden; }
 .member-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow: hidden; }
@@ -671,56 +627,51 @@ onMounted(() => {
 .editor-modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); width: 94%; max-width: 560px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
 .editor-modal-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
 .editor-modal-title-row { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.editor-modal-avatar { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; background: var(--bg-glass); border-radius: 8px; padding: 2px; flex-shrink: 0; }
-.editor-modal-title { font-size: 1rem; font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.editor-modal-avatar { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; background: var(--bg-glass); border-radius: var(--radius-sm); padding: 2px; flex-shrink: 0; }
+.editor-modal-title { font-size: var(--fs-md); font-weight: 700; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .editor-modal-body { flex: 1; overflow-y: auto; padding: 16px 20px; }
 
-.btn-close-editor { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: none; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; flex-shrink: 0; transition: all 0.2s; }
+.btn-close-editor { width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-sm); background: none; border: 1px solid var(--border); color: var(--text-muted); cursor: pointer; flex-shrink: 0; transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s; }
 .btn-close-editor:hover { color: var(--text-primary); background: var(--bg-glass); }
 .btn-close-editor .material-symbols-rounded { font-size: 18px; }
 
 .mc-header { display: flex; align-items: center; gap: 12px; }
 .mc-avatar { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--bg-glass); border-radius: var(--radius-sm); padding: 4px; flex-shrink: 0; }
 .mc-info { flex: 1; min-width: 0; }
-.mc-name { font-size: 1rem; font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mc-name { font-size: var(--fs-md); font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mc-types { display: flex; gap: 4px; margin-bottom: 4px; }
-.mc-nature { font-size: 0.74rem; color: var(--text-muted); }
-.mc-ability { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: 0.74rem; color: var(--text-secondary); }
+.mc-nature { font-size: var(--fs-xs); color: var(--text-muted); }
+.mc-ability { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: var(--fs-xs); color: var(--text-secondary); }
 .mc-ability .material-symbols-rounded { font-size: 14px; color: var(--accent-text); }
 
 .mc-right { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; max-width: 110px; overflow: hidden; }
 .mc-held { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; background: var(--bg-glass); border-radius: var(--radius-sm); max-width: 110px; }
-.mc-held-name { font-size: 0.68rem; font-weight: 700; text-align: center; word-break: break-word; line-height: 1.2; }
+.mc-held-name { font-size: var(--fs-2xs); font-weight: 700; text-align: center; word-break: break-word; line-height: 1.2; }
 
 .member-card.card-clickable { cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
 .member-card.card-clickable:hover { border-color: var(--accent-glow); box-shadow: 0 0 0 1px var(--accent-glow); }
 
 .mc-stats { display: flex; flex-direction: column; gap: 4px; }
 .mc-stat-row { display: grid; grid-template-columns: max-content 1fr 30px 24px; align-items: center; gap: 6px; }
-.mc-stat-label { font-size: 0.68rem; font-weight: 600; white-space: nowrap; }
+.mc-stat-label { font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap; }
 .mc-stat-bar-track { height: 6px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; }
 .mc-stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-.mc-stat-val { font-size: 0.72rem; font-weight: 700; text-align: right; }
-.mc-stat-ev { font-size: 0.62rem; color: var(--points); font-weight: 600; }
+.mc-stat-val { font-size: var(--fs-xs); font-weight: 700; text-align: right; }
+.mc-stat-ev { font-size: var(--fs-2xs); color: var(--points); font-weight: 600; }
 
 .mc-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
-.mc-move-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-glass); border-radius: var(--radius-xs); font-size: 0.76rem; min-width: 0; overflow: hidden; }
+.mc-move-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-glass); border-radius: var(--radius-xs); font-size: var(--fs-xs); min-width: 0; overflow: hidden; }
 .mc-move-chip.empty { justify-content: center; color: var(--text-muted); }
-.mc-move-chip :deep(.type-badge) { padding: 1px 6px; border-radius: 4px; font-size: 0.6rem; font-weight: 600; line-height: 1.4; letter-spacing: 0.3px; flex-shrink: 0; }
+.mc-move-chip :deep(.type-badge) { padding: 1px 6px; border-radius: var(--radius-xs); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.4; letter-spacing: 0.3px; flex-shrink: 0; }
 .mc-move-name { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-move-cat { font-size: 0.64rem; color: var(--text-muted); flex-shrink: 0; }
-
-.loading-state { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 80px 0; color: var(--text-muted); }
-.empty-state { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 80px 20px; color: var(--text-muted); }
-.empty-icon { font-size: 56px; }
-.btn-go-list { padding: 10px 24px; background: var(--accent-strong); border-radius: var(--radius-sm); color: var(--on-accent); font-weight: 600; font-size: 0.9rem; }
+.mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); flex-shrink: 0; }
 
 .modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
 .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 400px; }
-.delete-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; }
-.delete-msg { font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 20px; }
+.delete-title { font-size: var(--fs-lg); font-weight: 700; margin-bottom: 10px; }
+.delete-msg { font-size: var(--fs-sm); color: var(--text-secondary); margin-bottom: 20px; }
 .modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.btn-danger { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--danger-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: 0.88rem; font-weight: 600; font-family: inherit; cursor: pointer; }
+.btn-danger { display: flex; align-items: center; gap: 6px; padding: 10px 20px; background: var(--danger-strong); border: none; border-radius: var(--radius-sm); color: var(--on-accent); font-size: var(--fs-sm); font-weight: 600; font-family: inherit; cursor: pointer; }
 .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .spin { animation: spin 1s linear infinite; }

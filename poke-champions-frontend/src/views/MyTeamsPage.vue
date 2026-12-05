@@ -1,4 +1,6 @@
 <script setup>
+import BaseButton from '../components/ui/BaseButton.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import { ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -105,10 +107,9 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
         />
         <h1 class="page-title">{{ t('myTeams.title') }}</h1>
       </div>
-      <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded" aria-hidden="true">add</span>
+      <BaseButton variant="primary" icon="add" @click="goToBuilder">
         {{ t('myTeams.createNew') }}
-      </button>
+      </BaseButton>
     </div>
 
     <p class="sr-only" role="status" aria-live="polite">{{ statusMsg }}</p>
@@ -117,37 +118,24 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
       {{ statusMsg }}
     </p>
 
-    <div v-if="!authReady" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-    </div>
+    <AsyncState v-if="!authReady" />
 
-    <div v-else-if="!isLoggedIn" class="empty-state login-state">
-      <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
-      <p>{{ t('myTeams.loginRequired') }}</p>
-      <button type="button" class="btn-create" @click="handleLogin">
-        <span class="material-symbols-rounded" aria-hidden="true">login</span>
+    <AsyncState v-else-if="!isLoggedIn" state="empty" icon="account_circle" :message="t('myTeams.loginRequired')" class="login-state">
+      <BaseButton variant="primary" icon="login" @click="handleLogin">
         {{ t('auth.loginWithGoogle') }}
-      </button>
+      </BaseButton>
       <p v-if="loginError" class="error-text" role="alert">{{ loginError }}</p>
-    </div>
+    </AsyncState>
 
-    <div v-else-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-    </div>
+    <AsyncState v-else-if="loading" />
 
-    <div v-else-if="error" class="error-state">
-      <span class="material-symbols-rounded" aria-hidden="true">error</span>
-      <p>{{ error }}</p>
-    </div>
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
-    <div v-else-if="teams.length === 0" class="empty-state">
-      <span class="material-symbols-rounded" aria-hidden="true">inventory_2</span>
-      <p>{{ t('myTeams.empty') }}</p>
-      <button class="btn-create" @click="goToBuilder">
-        <span class="material-symbols-rounded" aria-hidden="true">add</span>
+    <AsyncState v-else-if="teams.length === 0" state="empty" icon="inventory_2" :message="t('myTeams.empty')">
+      <BaseButton variant="primary" icon="add" @click="goToBuilder">
         {{ t('myTeams.createFirst') }}
-      </button>
-    </div>
+      </BaseButton>
+    </AsyncState>
 
     <div v-else class="teams-grid">
       <div
@@ -222,10 +210,10 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   margin: 0 0 16px;
   padding: 10px 14px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 .login-state .error-text { color: var(--text-primary); }
 .my-teams-page { padding-top: 8px; }
@@ -253,29 +241,11 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 }
 
 .page-title {
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
 }
-
-.btn-create {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--accent-strong);
-  color: var(--on-accent);
-  border: none;
-  border-radius: 10px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-.btn-create:hover { opacity: 0.85; }
-.btn-create .material-symbols-rounded { font-size: 20px; }
 
 .teams-grid {
   display: grid;
@@ -286,7 +256,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 .team-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   padding: 18px;
   cursor: pointer;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -306,7 +276,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 }
 
 .card-title {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: var(--text-primary);
   margin: 0;
@@ -320,8 +290,8 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 
 .badge {
   padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 0.72rem;
+  border-radius: var(--radius-xs);
+  font-size: var(--fs-xs);
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -346,7 +316,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 .card-meta {
   display: flex;
   gap: 16px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin-bottom: 4px;
 }
@@ -374,10 +344,10 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   width: 40px;
   height: 40px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-card);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 .action-btn .material-symbols-rounded { font-size: 18px; }
 .btn-view { color: var(--accent-text); }
@@ -396,10 +366,6 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 }
 .loading-state .material-symbols-rounded,
 .empty-state .material-symbols-rounded,
-.error-state .material-symbols-rounded {
-  font-size: 48px;
-}
-
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -412,20 +378,20 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 .modal-box {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
   padding: 28px;
   max-width: 420px;
   width: 90%;
 }
-.delete-title { color: var(--danger); font-size: 1.1rem; margin: 0 0 8px; }
-.delete-msg { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
+.delete-title { color: var(--danger); font-size: var(--fs-lg); margin: 0 0 8px; }
+.delete-msg { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; margin: 0 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
 .btn-cancel, .btn-danger {
   padding: 8px 18px;
   border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
   font-family: inherit;
   cursor: pointer;
   display: flex;
@@ -438,9 +404,6 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
-
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
 
 @media (max-width: 640px) {
   .teams-grid { grid-template-columns: 1fr; }

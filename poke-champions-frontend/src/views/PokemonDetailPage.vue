@@ -1,4 +1,6 @@
 <script setup>
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import PokemonQuickActions from '../components/PokemonQuickActions.vue'
@@ -31,6 +33,10 @@ const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const rankedSource = isOpggMetaSource()
 const vgcBattleMode = ref(DEFAULT_BATTLE_MODE)
+const battleModeOptions = computed(() => [
+  { value: 'single', label: t('vgcMetaPage.modeSingle') },
+  { value: 'double', label: t('vgcMetaPage.modeDouble') },
+])
 const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
@@ -589,8 +595,8 @@ const matchupSections = computed(() => {
       <span>{{ t('pokemonDetail.backToList') }}</span>
     </RouterLink>
 
-    <p v-if="loading" class="loading">{{ t('common.loading') }}</p>
-    <p v-else-if="error" class="error-msg">{{ error }}</p>
+    <AsyncState v-if="loading" />
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
     <template v-else-if="pokemon">
       <header class="detail-hero">
@@ -914,19 +920,19 @@ const matchupSections = computed(() => {
       <!-- VGC / Limitless meta -->
       <section v-show="tab === 'meta'" class="panel vgc-meta-panel">
         <p class="meta-footnote">{{ t(rankedSource ? 'pokemonDetail.vgcMeta.rankedFootnote' : 'pokemonDetail.vgcMeta.footnote') }}</p>
-        <div v-if="rankedSource && tab === 'meta'" class="vgc-mode-toggle">
-          <button class="vgc-mode-btn" :class="{ active: vgcBattleMode === 'single' }" @click="vgcBattleMode = 'single'">
-            {{ t('vgcMetaPage.modeSingle') }}
-          </button>
-          <button class="vgc-mode-btn" :class="{ active: vgcBattleMode === 'double' }" @click="vgcBattleMode = 'double'">
-            {{ t('vgcMetaPage.modeDouble') }}
-          </button>
-        </div>
+        <SegmentedControl
+          v-if="rankedSource && tab === 'meta'"
+          v-model="vgcBattleMode"
+          class="vgc-mode-toggle"
+          size="sm"
+          :options="battleModeOptions"
+          :aria-label="t('vgcMetaPage.battleModeLabel')"
+        />
         <p v-if="vgcMetaLoading" class="empty-hint">
           <span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span>
           {{ t('pokemonDetail.vgcMeta.loading') }}
         </p>
-        <p v-else-if="vgcMetaError" class="error-msg">{{ vgcMetaError }}</p>
+        <AsyncState v-else-if="vgcMetaError" state="error" :message="vgcMetaError" />
         <template v-else-if="vgcMeta">
           <template v-if="vgcMeta.message">
             <p class="empty-hint">
@@ -1107,7 +1113,7 @@ const matchupSections = computed(() => {
   align-items: center;
   gap: 6px;
   margin-bottom: 24px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   transition: color 0.2s;
 }
@@ -1129,7 +1135,7 @@ const matchupSections = computed(() => {
   padding: 32px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   backdrop-filter: var(--glass-blur);
   animation: fadeIn 0.4s ease;
 }
@@ -1169,13 +1175,13 @@ const matchupSections = computed(() => {
 }
 
 .hero-dex {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-muted);
 }
 
 .hero-name {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   margin: 4px 0;
   letter-spacing: -0.03em;
@@ -1183,7 +1189,7 @@ const matchupSections = computed(() => {
 
 .hero-en {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin-bottom: 12px;
 }
 
@@ -1209,7 +1215,7 @@ const matchupSections = computed(() => {
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-glass);
   border: 1px solid var(--border);
   max-width: 100%;
@@ -1228,13 +1234,13 @@ const matchupSections = computed(() => {
 }
 
 .ability-name {
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
 .ability-desc {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   line-height: 1.5;
   word-break: break-word;
@@ -1256,11 +1262,11 @@ const matchupSections = computed(() => {
   background: var(--bg-card);
   color: var(--text-muted);
   padding: 10px 18px;
-  border-radius: 12px;
-  font-size: 0.85rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 600;
   white-space: nowrap;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .tab-icon {
@@ -1292,14 +1298,14 @@ const matchupSections = computed(() => {
   padding: 20px 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 .speed-ref-title {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 8px;
 }
@@ -1322,23 +1328,23 @@ const matchupSections = computed(() => {
   padding: 12px;
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   text-align: center;
 }
 
 .speed-ref-label {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .speed-ref-cell strong {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   color: var(--text-primary);
 }
 
 .speed-ref-note {
   margin-top: 12px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   line-height: 1.7;
 }
@@ -1368,7 +1374,7 @@ const matchupSections = computed(() => {
   padding: 14px 18px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--text-primary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-align: left;
   transition: background 0.15s;
@@ -1389,13 +1395,13 @@ const matchupSections = computed(() => {
 }
 
 .nature-current {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
 
 .nature-current-id {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-muted);
 }
@@ -1419,7 +1425,7 @@ const matchupSections = computed(() => {
 .nature-effect-summary {
   margin: 0;
   padding: 10px 14px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   color: var(--text-secondary);
   background: rgba(255, 255, 255, 0.03);
@@ -1438,13 +1444,13 @@ const matchupSections = computed(() => {
   display: flex;
   align-items: baseline;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   margin-bottom: 10px;
   color: var(--text-secondary);
 }
 
 .ev-bar-info strong {
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   color: var(--text-primary);
 }
 
@@ -1454,19 +1460,19 @@ const matchupSections = computed(() => {
 
 .ev-total {
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .ev-track {
   height: 6px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
 
 .ev-fill {
   height: 100%;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--accent), #ffb86b);
   transition: width 0.3s ease;
 }
@@ -1505,7 +1511,7 @@ const matchupSections = computed(() => {
   margin-bottom: 16px;
   padding: 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.02);
 }
 
@@ -1514,13 +1520,13 @@ const matchupSections = computed(() => {
   align-items: baseline;
   gap: 8px;
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
 .base-summary-total strong {
   color: var(--text-primary);
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -1529,14 +1535,14 @@ const matchupSections = computed(() => {
   flex: 1 1 240px;
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
 .stepper-legend {
   margin: 8px 0 0;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .stat-name-col {
@@ -1548,7 +1554,7 @@ const matchupSections = computed(() => {
 
 .stat-base {
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1562,7 +1568,7 @@ const matchupSections = computed(() => {
 .stat-label {
   font-weight: 700;
   min-width: 3em;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .nature-trend {
@@ -1586,7 +1592,7 @@ const matchupSections = computed(() => {
 }
 
 .stat-base {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   min-width: 2em;
 }
@@ -1604,11 +1610,11 @@ const matchupSections = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.04);
   color: var(--text-secondary);
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
 }
 
 .step-btn:hover:not(:disabled) {
@@ -1636,7 +1642,7 @@ const matchupSections = computed(() => {
 }
 
 .bulk-label {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: -1px;
   line-height: 1;
@@ -1647,12 +1653,12 @@ const matchupSections = computed(() => {
   text-align: center;
   font-variant-numeric: tabular-nums;
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .stat-actual {
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   min-width: 3em;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -1660,7 +1666,7 @@ const matchupSections = computed(() => {
 
 .bar-track {
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(255, 255, 255, 0.06);
   overflow: hidden;
 }
@@ -1669,7 +1675,7 @@ const matchupSections = computed(() => {
   display: flex;
   height: 100%;
   min-width: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   transition: width 0.3s ease;
 }
@@ -1686,7 +1692,7 @@ const matchupSections = computed(() => {
 
 .stat-formula {
   margin: 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   text-align: center;
   padding-top: 4px;
@@ -1694,7 +1700,7 @@ const matchupSections = computed(() => {
 
 .move-table-hint {
   margin: 0 0 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -1723,7 +1729,7 @@ const matchupSections = computed(() => {
 .detail-moves-table th {
   text-align: left;
   padding: 12px 14px;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1741,7 +1747,7 @@ const matchupSections = computed(() => {
   color: var(--text-primary);
 }
 .sort-arrow {
-  font-size: 0.65rem;
+  font-size: var(--fs-2xs);
   margin-left: 4px;
   opacity: 0.35;
   transition: opacity 0.15s;
@@ -1753,7 +1759,7 @@ const matchupSections = computed(() => {
 
 .detail-moves-table td {
   padding: 10px 14px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
@@ -1797,7 +1803,7 @@ const matchupSections = computed(() => {
   max-height: min(88vh, 640px);
   overflow-y: auto;
   padding: 24px 22px 20px;
-  border-radius: 18px;
+  border-radius: var(--radius);
   border: 1px solid var(--border);
   background: var(--bg-secondary);
   box-shadow: var(--shadow-lg);
@@ -1813,7 +1819,7 @@ const matchupSections = computed(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: rgba(255, 255, 255, 0.06);
   color: var(--text-secondary);
   transition: background 0.15s, color 0.15s;
@@ -1825,7 +1831,7 @@ const matchupSections = computed(() => {
 }
 
 .move-detail-title {
-  font-size: 1.35rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   margin: 0 40px 6px 0;
   letter-spacing: -0.02em;
@@ -1834,13 +1840,13 @@ const matchupSections = computed(() => {
 
 .move-detail-sub {
   margin: 0 0 4px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
 .move-detail-slug {
   margin: 0 0 18px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1858,7 +1864,7 @@ const matchupSections = computed(() => {
 }
 
 .move-detail-stat-label {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1866,13 +1872,13 @@ const matchupSections = computed(() => {
 }
 
 .move-detail-stat-val {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
 
 .move-detail-meta {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin-bottom: 16px;
   line-height: 1.5;
@@ -1893,7 +1899,7 @@ const matchupSections = computed(() => {
 }
 
 .move-detail-desc-heading {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -1903,7 +1909,7 @@ const matchupSections = computed(() => {
 
 .move-detail-desc {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: 1.65;
 }
@@ -1912,7 +1918,7 @@ const matchupSections = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--accent-text);
   transition: opacity 0.15s;
@@ -1924,7 +1930,7 @@ const matchupSections = computed(() => {
 
 .matchup-ability-note {
   margin-bottom: 16px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 .matchup-ability-note p { display: flex; align-items: center; gap: 6px; margin: 0 0 8px; }
@@ -1933,7 +1939,7 @@ const matchupSections = computed(() => {
 .matchup-ability-chip {
   min-height: 36px;
   padding: 6px 14px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
@@ -1944,9 +1950,9 @@ const matchupSections = computed(() => {
 .matchup-by-ability {
   margin-left: 4px;
   padding: 0 4px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   background: rgba(0, 0, 0, 0.35);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
 }
 .matchup-grid {
   display: flex;
@@ -1961,7 +1967,7 @@ const matchupSections = computed(() => {
 }
 
 .matchup-title {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -1987,39 +1993,25 @@ const matchupSections = computed(() => {
 }
 
 .vgc-mode-toggle {
-  display: flex;
-  gap: 8px;
+  margin-bottom: var(--space-3);
 }
-.vgc-mode-btn {
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-secondary);
-  border-radius: 999px;
-  padding: 4px 12px;
-  cursor: pointer;
-}
-.vgc-mode-btn.active {
-  color: var(--accent-text);
-  border-color: var(--accent);
-}
-
 .vgc-teammates-footnote {
   margin: -4px 0 10px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   line-height: 1.45;
 }
 
 .vgc-meta-summary {
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-secondary);
 }
 
 .vgc-species-id {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -2029,16 +2021,16 @@ const matchupSections = computed(() => {
   gap: 8px;
   margin: 0;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: rgba(250, 180, 50, 0.12);
   border: 1px solid rgba(250, 180, 50, 0.35);
   color: var(--warning);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .vgc-section-title {
   margin: 8px 0 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.4px;
@@ -2047,7 +2039,7 @@ const matchupSections = computed(() => {
 
 .vgc-bring-line {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: var(--text-primary);
 }
 
@@ -2055,7 +2047,7 @@ const matchupSections = computed(() => {
   max-height: 420px;
   overflow: auto;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
 }
 
 .vgc-table-scroll-short {
@@ -2065,7 +2057,7 @@ const matchupSections = computed(() => {
 .vgc-meta-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
 }
 
 .vgc-meta-table th,
@@ -2081,7 +2073,7 @@ const matchupSections = computed(() => {
   background: var(--bg-secondary);
   font-weight: 600;
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.3px;
 }
@@ -2113,7 +2105,7 @@ const matchupSections = computed(() => {
   align-items: center;
   gap: 8px;
   color: var(--text-muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .empty-hint .material-symbols-rounded {
@@ -2126,7 +2118,7 @@ const matchupSections = computed(() => {
   border-radius: var(--radius-sm);
   background: rgba(0, 0, 0, 0.2);
   border: 1px solid var(--border);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   overflow-x: auto;
   color: var(--text-muted);
   font-family: 'SF Mono', ui-monospace, monospace;
@@ -2144,7 +2136,7 @@ const matchupSections = computed(() => {
   }
 
   .hero-name {
-    font-size: 1.5rem;
+    font-size: var(--fs-xl);
   }
 
   .tab-bar {
@@ -2153,7 +2145,7 @@ const matchupSections = computed(() => {
 
   .tab-btn {
     padding: 8px 14px;
-    font-size: 0.8rem;
+    font-size: var(--fs-sm);
   }
 
   .panel {

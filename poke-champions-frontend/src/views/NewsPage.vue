@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -94,8 +95,8 @@ watch(locale, load)
   <div class="news-page container">
     <PageHeader icon="feed" :title="t('newsPage.title')" />
 
-    <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
-    <p v-else-if="error" class="error-msg">{{ error }}</p>
+    <AsyncState v-if="loading" />
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
     <section v-else class="news-list">
       <section class="summary-card">
@@ -144,14 +145,15 @@ watch(locale, load)
           <span class="news-category">{{ normalizeCategory(item.category) }}</span>
         </div>
         <h2>{{ item.title }}</h2>
-        <p v-if="item.summary">{{ item.summary }}</p>
+        <!-- 官方來源沒有內文摘要時，後端會把分類名稱填進 summary；與分類相同就不重複顯示 -->
+        <p v-if="item.summary && item.summary !== item.category">{{ item.summary }}</p>
         <a :href="sourceHref(item)" target="_blank" rel="noopener noreferrer" class="news-link">
           {{ t('newsPage.readSource') }}
           <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
         </a>
       </article>
 
-      <p v-if="items.length === 0" class="empty">{{ t('newsPage.empty') }}</p>
+      <AsyncState v-if="items.length === 0" state="empty" :message="t('newsPage.empty')" />
     </section>
   </div>
 </template>
@@ -175,7 +177,7 @@ watch(locale, load)
 }
 
 .summary-card h2 {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   margin-bottom: 14px;
 }
 
@@ -188,13 +190,13 @@ watch(locale, load)
 
 .summary-item {
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
 }
 
 .summary-label {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .summary-value {
@@ -215,9 +217,9 @@ watch(locale, load)
 
 .chip {
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 4px 10px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
 }
 
@@ -251,20 +253,20 @@ watch(locale, load)
 }
 
 .news-date {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
 .news-category {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 2px 10px;
   color: var(--text-secondary);
 }
 
 .news-card h2 {
-  font-size: 1.04rem;
+  font-size: var(--fs-md);
 }
 
 .news-card p {

@@ -223,7 +223,7 @@ function onKeydown(e) {
   background: var(--bg-glass);
   color: var(--text-primary);
   font: inherit;
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .gs-input:focus-visible {
@@ -301,14 +301,14 @@ function onKeydown(e) {
 
 .gs-name {
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .gs-sub {
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   overflow: hidden;
   text-overflow: ellipsis;

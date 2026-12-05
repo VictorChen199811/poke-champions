@@ -158,7 +158,7 @@ defineExpose({ close })
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 0.6875rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
 }
 

@@ -72,7 +72,8 @@
     "typeToConfirm": "請輸入「{text}」以確認",
     "skipToContent": "跳到主要內容",
     "prevPage": "上一頁",
-    "nextPage": "下一頁"
+    "nextPage": "下一頁",
+    "pagination": "分頁"
   },
   "rankedSource": {
     "providedBy": "排位資料提供："
@@ -2321,7 +2322,8 @@
     "openDetail": "第 {rank} 名 {name}：開啟詳情",
     "rankUp": "較上季上升 {n} 名",
     "rankDown": "較上季下滑 {n} 名",
-    "rankSame": "名次與上季相同"
+    "rankSame": "名次與上季相同",
+    "battleModeLabel": "對戰模式"
   },
   "tournaments": {
     "list": {
@@ -2334,8 +2336,6 @@
       "emptyForFormat": "{format} 賽制目前還沒有賽事資料。",
       "emptyHint": "可以從上方「賽制」切換到其他賽制查看。",
       "fallbackNote": "{from} 賽制目前還沒有賽事，已改為顯示 {to}。",
-      "prevPage": "上一頁",
-      "nextPage": "下一頁",
       "viewOnLimitless": "前往 Limitless"
     },
     "detail": {

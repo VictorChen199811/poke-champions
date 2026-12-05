@@ -1,4 +1,5 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import { ref, computed, onMounted } from 'vue'
@@ -196,10 +197,7 @@ onMounted(async () => {
       <p class="formula-note">{{ t('speedTiers.abilitySectionDesc') }}</p>
     </CollapsibleCard>
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
     <template v-else>
       <section v-if="weatherRows.length" class="ability-section">
@@ -296,26 +294,17 @@ onMounted(async () => {
 }
 
 .formula-list code {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   background: var(--bg-glass);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   color: var(--accent-text);
 }
 
 .formula-note {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin: 0;
-}
-
-.loading-state {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 48px;
-  justify-content: center;
-  color: var(--text-muted);
 }
 
 .ability-section {
@@ -323,12 +312,12 @@ onMounted(async () => {
 }
 
 .ability-section h2 {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   margin-bottom: 8px;
 }
 
 .section-desc {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin-bottom: 16px;
   max-width: 900px;
@@ -344,7 +333,7 @@ onMounted(async () => {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .data-table th,
@@ -401,9 +390,9 @@ onMounted(async () => {
 }
 
 .type-chip {
-  font-size: 0.65rem;
+  font-size: var(--fs-2xs);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   text-transform: capitalize;
 }
 
@@ -419,7 +408,7 @@ onMounted(async () => {
 
 .guide-lead {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.75;
   margin-bottom: 18px;
 }
@@ -432,19 +421,19 @@ onMounted(async () => {
 
 .guide-item {
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-glass);
   border: 1px solid var(--border);
 }
 
 .guide-item h3 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   margin-bottom: 8px;
 }
 
 .guide-item p {
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 
@@ -453,7 +442,7 @@ onMounted(async () => {
 }
 
 .tier-heading {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
@@ -489,7 +478,7 @@ onMounted(async () => {
 
 .tier-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin-bottom: 6px;
 }
 
@@ -497,7 +486,7 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -508,7 +497,7 @@ onMounted(async () => {
 
 @media (max-width: 768px) {
   .data-table {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
   .data-table th,
   .data-table td {

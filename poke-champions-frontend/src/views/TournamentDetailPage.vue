@@ -1,4 +1,6 @@
 <script setup>
+import BaseButton from '../components/ui/BaseButton.vue'
+import AsyncState from '../components/ui/AsyncState.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -216,16 +218,11 @@ onMounted(async () => {
       </span>
     </div>
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
-    <div v-else-if="error" class="error-state" role="alert">
-      <span class="material-symbols-rounded" aria-hidden="true">error</span>
-      <span>{{ error }}</span>
-      <button v-if="!notFound" type="button" class="retry-btn" @click="fetchDetail">{{ t('tournaments.detail.retry') }}</button>
-    </div>
+    <AsyncState v-else-if="error" state="error" icon="error" :message="error">
+      <BaseButton v-if="!notFound" icon="refresh" @click="fetchDetail">{{ t('tournaments.detail.retry') }}</BaseButton>
+    </AsyncState>
 
     <template v-else-if="tournament">
       <header class="header-card">
@@ -260,10 +257,7 @@ onMounted(async () => {
       <section class="standings-section">
         <h2 class="section-title">{{ t('tournaments.detail.standingsTitle') }}</h2>
 
-        <div v-if="!hasRows" class="empty-state">
-          <span class="material-symbols-rounded empty-icon" aria-hidden="true">table_rows_narrow</span>
-          <p>{{ t('tournaments.detail.emptyStandings') }}</p>
-        </div>
+        <AsyncState v-if="!hasRows" state="empty" icon="table_rows_narrow" :message="t('tournaments.detail.emptyStandings')" />
 
         <div v-else class="table-wrap">
           <table class="standings-table">
@@ -354,17 +348,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.retry-btn {
-  margin-left: 8px;
-  min-height: 36px;
-  padding: 6px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  color: var(--text-primary);
-  font: inherit;
-  cursor: pointer;
-}
 .back-line {
   display: flex;
   align-items: center;
@@ -379,7 +362,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   text-decoration: none;
   transition: color 0.2s;
 }
@@ -391,7 +374,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -424,7 +407,7 @@ onMounted(async () => {
 
 .page-title {
   margin: 0;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
 }
 
 .limitless-link {
@@ -432,7 +415,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 6px 14px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--accent-text);
   background: var(--accent-soft);
@@ -456,7 +439,7 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 4px 10px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   background: var(--bg-glass);
   border: 1px solid var(--border);
@@ -468,7 +451,7 @@ onMounted(async () => {
 /* ── standings table ── */
 .section-title {
   margin-bottom: 12px;
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
 }
 
 .table-wrap {
@@ -487,7 +470,7 @@ onMounted(async () => {
   padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   text-align: left;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
 .standings-table thead th {
@@ -586,7 +569,7 @@ onMounted(async () => {
 
 .mon-name {
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.2;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -597,7 +580,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   color: var(--accent-text);
   background: var(--accent-soft);
@@ -617,7 +600,7 @@ onMounted(async () => {
 .detail-row {
   display: flex;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   line-height: 1.4;
 }
 
@@ -638,7 +621,7 @@ onMounted(async () => {
 }
 
 .moves-section {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .moves-section .detail-label {
@@ -656,7 +639,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   padding: 4px 8px;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -667,29 +650,12 @@ onMounted(async () => {
   white-space: nowrap;
 }
 
-/* ── states ── */
-.loading-state,
-.empty-state,
-.error-state {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 72px 0;
-  color: var(--text-muted);
-}
-
-.empty-state { flex-direction: column; }
-.empty-icon { font-size: 46px; }
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* ── responsive ── */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .team-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
-@media (max-width: 560px) {
+@media (max-width: 640px) {
   .team-grid { grid-template-columns: 1fr; }
   .header-top { flex-direction: column; }
 }

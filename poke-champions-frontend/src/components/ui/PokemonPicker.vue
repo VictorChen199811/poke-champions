@@ -134,7 +134,7 @@ function onSearchKeydown(e) {
   background: var(--bg-glass);
   color: var(--text-primary);
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 .picker-search:focus-visible { outline: 2px solid var(--text-primary); outline-offset: -2px; }
 .picker-rule-hint {
@@ -145,7 +145,7 @@ function onSearchKeydown(e) {
   padding: 8px 16px;
   border-bottom: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 .picker-rule-hint .material-symbols-rounded { font-size: 16px; }
 .picker-list {
@@ -170,8 +170,8 @@ function onSearchKeydown(e) {
 .picker-item.is-disabled { cursor: not-allowed; opacity: 0.55; }
 .picker-img { width: 40px; height: 40px; object-fit: contain; flex-shrink: 0; }
 .picker-info { display: flex; flex-direction: column; min-width: 0; }
-.picker-name { font-weight: 600; font-size: 0.9rem; }
-.picker-sub { font-size: 0.75rem; color: var(--text-secondary); }
-.picker-reason { margin-left: auto; font-size: 0.75rem; color: var(--text-secondary); white-space: nowrap; }
+.picker-name { font-weight: 600; font-size: var(--fs-sm); }
+.picker-sub { font-size: var(--fs-xs); color: var(--text-secondary); }
+.picker-reason { margin-left: auto; font-size: var(--fs-xs); color: var(--text-secondary); white-space: nowrap; }
 .picker-empty { margin: 0; padding: 24px; text-align: center; color: var(--text-secondary); }
 </style>

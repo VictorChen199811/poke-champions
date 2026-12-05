@@ -23,7 +23,7 @@ const url = computed(() => rankedSourceUrl(props.meta))
 <style scoped>
 .ranked-source-attribution {
   margin: 4px 0 0;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   opacity: 0.75;
 }
 .ranked-source-attribution a {
