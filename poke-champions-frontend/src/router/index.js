@@ -189,7 +189,9 @@ const router = createRouter({
         },
         {
           path: 'guide',
-          redirect: (to) => ({ name: 'guide', params: { locale: to.params.locale, slug: 'vgc-basics' } }),
+          name: 'guide-index',
+          component: () => import('../views/GuideIndexPage.vue'),
+          meta: { titleKey: 'routes.guideIndex.title', descKey: 'routes.guideIndex.description' },
         },
         {
           path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes)',
@@ -214,6 +216,13 @@ const router = createRouter({
           name: 'credits',
           component: () => import('../views/CreditsPage.vue'),
           meta: { titleKey: 'routes.credits.title', descKey: 'routes.credits.description' },
+        },
+        {
+          // 語系底下找不到的網址：顯示 404 頁（noindex），不再默默導回首頁
+          path: ':pathMatch(.*)*',
+          name: 'not-found',
+          component: () => import('../views/NotFoundPage.vue'),
+          meta: { titleKey: 'routes.notFound.title', descKey: 'routes.notFound.description', noindex: true },
         },
       ],
     },
@@ -255,13 +264,8 @@ const router = createRouter({
     },
     {
       path: '/:pathMatch(.*)*',
-      redirect: (to) => {
-        const segments = to.path.split('/').filter(Boolean)
-        if (segments.length > 0 && SUPPORTED_LOCALES.includes(segments[0])) {
-          return `/${segments[0]}`
-        }
-        return `/${detectLocale()}${to.path}`
-      },
+      // 沒帶語系的網址：補上語系再比對一次；仍找不到就會落到語系底下的 404 頁
+      redirect: (to) => `/${detectLocale()}${to.path}`,
     },
   ],
 })

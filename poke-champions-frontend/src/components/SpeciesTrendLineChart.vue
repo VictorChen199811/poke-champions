@@ -305,8 +305,8 @@ const tooltipBox = computed(() => {
 
 /* Tooltip */
 .tooltip-bg {
-  fill: var(--bg-card, #1e2130);
-  stroke: var(--border, #2e3450);
+  fill: var(--bg-card);
+  stroke: var(--border);
   stroke-width: 1;
   filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.4));
 }
@@ -321,7 +321,7 @@ const tooltipBox = computed(() => {
 }
 
 .tooltip-val {
-  fill: var(--text-secondary, #aab);
+  fill: var(--text-secondary);
 }
 
 /* 圖例 */
@@ -338,13 +338,13 @@ const tooltipBox = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .swatch {
   width: 10px;
   height: 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 
@@ -360,7 +360,7 @@ const tooltipBox = computed(() => {
 
 .chart-empty {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin: 0;
 }
 </style>

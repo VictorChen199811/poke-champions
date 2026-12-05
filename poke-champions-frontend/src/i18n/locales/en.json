@@ -21,7 +21,11 @@
     "themeSystem": "System theme",
     "themeLight": "Light mode",
     "themeDark": "Dark mode",
-    "myTeams": "My Teams"
+    "myTeams": "My Teams",
+    "language": "Language",
+    "tabBar": "Main navigation",
+    "tabTools": "Tools",
+    "more": "More"
   },
   "auth": {
     "login": "Login",
@@ -30,7 +34,6 @@
   },
   "myTeams": {
     "title": "My Teams",
-    "subtitle": "Manage all your shared teams",
     "createNew": "Create New Team",
     "createFirst": "Create your first team",
     "empty": "You haven't shared any teams yet",
@@ -69,7 +72,8 @@
     "typeToConfirm": "Type “{text}” to confirm",
     "skipToContent": "Skip to main content",
     "prevPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "pagination": "Pagination"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"
@@ -400,8 +404,6 @@
   },
   "speedCompare": {
     "title": "Speed compare",
-    "subtitle": "Your side vs opponent, up to six each (including Mega forms); the table uses the same speed-tier assumptions and sorts results.",
-    "formulaNote": "Same as Speed tiers: no EV = base+20, max Speed = base+52, +Speed nature = floor(max×1.1). Only Pokémon with synced base Speed are listed.",
     "allyTitle": "Your team (6)",
     "foeTitle": "Opponent (6)",
     "slotEmpty": "Slot {n}",
@@ -438,7 +440,6 @@
   },
   "damageCalc": {
     "title": "Damage Calculator",
-    "subtitle": "Champions Lv.50 battle: abilities, weather, terrain, screens, items, rank, crit, status, Stealth Rock.",
     "attacker": "Attacker",
     "defender": "Defender",
     "selectPokemon": "Select Pokémon",
@@ -526,7 +527,6 @@
     "noLearnableMoves": "No learnset data yet—try another Pokémon or try again later.",
     "defEvHint": "Auto-matched to {stat} based on move category",
     "importTeamTitle": "Import from my team",
-    "importTeamSubtitle": "Quickly load any team slot into attacker or defender (includes effort points and nature boosts).",
     "importSourceLabel": "Import source",
     "collapseTeamRow": "Collapse team row",
     "expandTeamRow": "Expand team row",
@@ -542,7 +542,6 @@
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
     "importReadyCount": "Ready to import {filled}/6",
     "explainer": {
-      "eyebrow": "Damage Guide",
       "title": "How to use the damage calculator",
       "lead": "The damage calculator estimates Lv.50 damage ranges so you can test common matchups, check knockout odds, and decide how much bulk or offense a Pokémon needs.",
       "sections": [
@@ -623,7 +622,7 @@
   },
   "home": {
     "badge": "Pokémon Champions",
-    "desc": "Look up Pokémon data, type matchups, and move info",
+    "desc": "Look up Pokémon data, type matchups, and usage stats",
     "descLine2": "Prepare for your road to champion",
     "cta": "Start Exploring",
     "featuresTitle": "Features",
@@ -634,7 +633,7 @@
       },
       "types": {
         "title": "Type Matchups",
-        "desc": "Pick one or two types to see defensive weaknesses, resistances and immunities"
+        "desc": "Check defensive weaknesses, offensive coverage, or the full 18×18 type chart"
       },
       "speedTiers": {
         "title": "Speed Tiers",
@@ -654,18 +653,54 @@
       },
       "vgcMeta": {
         "title": "Usage stats",
-        "desc": "Ranked-battle rankings and popular sets, plus public Limitless tournament lists"
+        "desc": "Ranked-battle usage rankings, plus popular moves, items, and abilities for each Pokémon"
+      },
+      "battleAdvisor": {
+        "desc": "Import your team, pick the opponent’s six, and get recommended picks and leads"
+      },
+      "teams": {
+        "desc": "Browse teams shared by other players and load them into the Team Builder"
+      },
+      "tournaments": {
+        "desc": "Browse standings, records, and teams from public tournaments"
+      },
+      "news": {
+        "desc": "Official announcements gathered automatically, with links to the source"
+      },
+      "guide": {
+        "desc": "Ten beginner guides covering rules, stat points, and team building"
       }
     },
     "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
     "introTitle": "What is Poké Champions?",
     "introBody1": "Poké Champions is a data lookup and team-building companion built for Pokémon Champions. The format uses Lv. 50 battles, its own stat point system (66 points total, 32 max per stat), and singles/doubles team selection. This site brings the eligible Pokémon roster, type matchups, move data, speed tiers, damage estimates, and public tournament statistics together in one place, in Traditional Chinese, English, and Japanese.",
-    "introBody2": "A suggested workflow: start in the Pokédex to shortlist candidates and see where they sit on the speed tiers, then use the Team Builder to set moves, Natures, stat points, and held items for all six members. Next, run the Team Overview to check shared weaknesses and offensive coverage, and finally verify key matchups with the damage calculator. Every formula and assumption used by these tools is published in the info section on each page and in the guide articles."
+    "introBody2": "A suggested workflow: start in the Pokédex to shortlist candidates and see where they sit on the speed tiers, then use the Team Builder to set moves, Natures, stat points, and held items for all six members. Next, run the Team Overview to check shared weaknesses and offensive coverage, and finally verify key matchups with the damage calculator. Every formula and assumption used by these tools is published in the info section on each page and in the guide articles.",
+    "dashboard": {
+      "title": "At a glance",
+      "more": "View all",
+      "loadError": "Could not load. Please try again later.",
+      "empty": "Nothing to show yet",
+      "team": {
+        "title": "My team",
+        "continue": "Continue editing",
+        "start": "Start a team",
+        "empty": "No team yet. Start with your first Pokémon."
+      },
+      "meta": {
+        "title": "Top {n} Pokémon"
+      },
+      "news": {
+        "title": "Latest news"
+      },
+      "tournaments": {
+        "title": "Recent tournaments",
+        "players": "{n} players"
+      }
+    }
   },
   "pokemonList": {
     "title": "Pokédex",
     "newThisSeason": "New this season",
-    "newThisSeasonDescription": "Pokémon added since M-C. Scroll sideways to see more.",
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
@@ -747,7 +782,6 @@
     },
     "speedRef": {
       "title": "Speed tier reference",
-      "desc": "Calculated from base Speed {base} using the same simplified formulas as the speed tiers page, so you can quickly see where this Pokémon acts under different investments.",
       "noEv": "No investment",
       "max": "Max Speed (+32)",
       "extreme": "Max + Speed Nature",
@@ -787,9 +821,8 @@
     "defenseOf": "Defensive Matchups",
     "loadError": "Failed to load type data",
     "explainer": {
-      "eyebrow": "Type Guide",
       "title": "How to read type matchups",
-      "lead": "Type matchups are the foundation of team building and pick decisions. This page calculates from the defender's point of view, helping you understand how a single type or dual-type combination handles all 18 attacking types.",
+      "lead": "Type matchups are the foundation of team building and pick decisions. This page lets you check how a single type or dual-type combination handles all 18 attacking types, see what a set of move types can hit, or read the full 18×18 chart.",
       "sections": [
         {
           "title": "Start with shared weaknesses",
@@ -804,6 +837,27 @@
           "body": "A 0x immunity can block an attack completely, enabling switches, tempo turns, and forced move changes. When reading the chart, also check whether your team has reliable answers to common Ground, Electric, and Ghost attacks."
         }
       ]
+    },
+    "mode": {
+      "label": "View",
+      "defense": "Defense",
+      "attack": "Attack",
+      "chart": "Chart"
+    },
+    "hintAttack": "Tap 1–{max} move types to see the best multiplier against each defending type",
+    "attackOf": "{type} offensive matchups",
+    "coverageTitle": "Best coverage of the selected move types",
+    "attack": {
+      "super": "Super effective (2×)",
+      "neutral": "Neutral (1×)",
+      "resisted": "Not very effective (0.5×)",
+      "none": "No effect (0×)"
+    },
+    "chart": {
+      "caption": "Type effectiveness chart",
+      "note": "Rows are the attacking move type, columns are the defending type; blank means 1×.",
+      "attacker": "Attack",
+      "defender": "Defense"
     }
   },
   "teamBuilder": {
@@ -956,7 +1010,12 @@
       "actual": "Lv.50",
       "points": "Points"
     },
-    "loadingEditor": "Loading roster and move data…"
+    "loadingEditor": "Loading roster and move data…",
+    "quickAdd": {
+      "added": "Added {name} to slot {slot}",
+      "duplicate": "{name} is already on the team",
+      "full": "Team is full. Clear a slot before adding {name}."
+    }
   },
   "teamOverview": {
     "title": "Team Overview",
@@ -1849,6 +1908,26 @@
           "path": "/damage-calc"
         }
       ]
+    },
+    "index": {
+      "title": "Guides",
+      "desc": "Ten guides covering rules, builds and analysis. The numbers are the suggested reading order.",
+      "read": "Read",
+      "backToIndex": "All guides",
+      "groups": {
+        "start": {
+          "title": "Getting started",
+          "desc": "Learn the rules, then build your first team."
+        },
+        "build": {
+          "title": "Builds & numbers",
+          "desc": "Stat points, damage and speed: make every point count."
+        },
+        "analyze": {
+          "title": "Analysis & tools",
+          "desc": "Review your team, read meta data and take your team elsewhere."
+        }
+      }
     }
   },
   "natureGrid": {
@@ -1871,7 +1950,7 @@
   "routes": {
     "home": {
       "title": "Poké Champions — Pokémon Champions Data & Team Builder",
-      "description": "Look up eligible Pokémon, type matchups, move info, and build your best Champions team online."
+      "description": "Look up eligible Pokémon, type matchups, and usage stats, and build your best Champions team online."
     },
     "pokemonList": {
       "title": "Pokédex — Poké Champions",
@@ -1960,18 +2039,24 @@
     "credits": {
       "title": "Data Sources & Credits — Poké Champions",
       "description": "A full list of the data sources, image origins, and licensing notes used by Poké Champions, plus our editorial policy, how to report errors, and the trademark attribution for Pokémon properties."
+    },
+    "notFound": {
+      "title": "Page not found — Poké Champions",
+      "description": "The page you are looking for could not be found."
+    },
+    "guideIndex": {
+      "title": "Guides — Poké Champions",
+      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — ten articles in suggested reading order."
     }
   },
   "battleAdvisor": {
     "eyebrow": "Team Preview tool",
     "title": "Battle Advisor",
     "subtitle": "Import your full team, choose the opponent’s six Pokémon, and get recommended picks and leads for the selected format.",
-    "disclaimer": "Recommendations on this page are for reference only. Adjust your picks based on opponent habits, in-game reads, and tournament rules.",
     "singles": "Singles: pick 3",
     "doubles": "Doubles: pick 4",
     "currentBuilder": "Current Team Builder team",
     "myTeam": "Your team",
-    "myTeamHint": "Your side uses full move, EV, nature, and type data for scoring.",
     "importTeam": "Import team",
     "loginHint": "Sign in to import teams from My Teams.",
     "loadError": "Failed to load data. Please try again later.",
@@ -2014,7 +2099,6 @@
   },
   "newsPage": {
     "title": "Official News",
-    "subtitle": "Automatically synced announcements with source links to the official website.",
     "readSource": "Open official source",
     "empty": "No synced news yet.",
     "loadError": "Failed to load official news. Please try again later.",
@@ -2041,8 +2125,6 @@
   },
   "metaTrendsPage": {
     "title": "Meta Trends",
-    "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
-    "rankedSubtitle": "Compares ranked positions this season with last season. Lower rank numbers are better: “+” means the Pokémon moved up, “−” means it dropped.",
     "rankedTitle": "Biggest rank movers",
     "rankedSummary": "Source {source} · season {season} (vs {comparison}) · {n} ranked Pokémon",
     "rankedEmpty": "No comparable rank changes yet.",
@@ -2064,11 +2146,17 @@
       "t60_69": "Base Speed 60-69",
       "t42_59": "Base Speed 42-59",
       "t0_41": "Base Speed 0-41"
-    }
+    },
+    "risersTitle": "Climbing",
+    "fallersTitle": "Falling",
+    "scopeLabel": "Comparison scope",
+    "scopeTop": "Top {n}",
+    "scopeAll": "All",
+    "scopeHint": "Only Pokémon ranked in the top {n} this season or last season are listed.",
+    "rankMove": "Last season #{prev} → this season #{rank}"
   },
   "speedTiers": {
     "title": "Speed tiers",
-    "subtitle": "Uses synced base stats from this site’s roster. Tier bands follow common reference charts: grouped by base Speed stat (not by the computed +Spe value). Cards still show No EVs / Max / +Spe for lineups.",
     "formulaTitle": "Formulas",
     "formulaNoEv": "No EVs = base Speed + 20",
     "formulaMax": "Max Speed = base Speed + 52",
@@ -2077,7 +2165,6 @@
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
     "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
     "explainer": {
-      "eyebrow": "Speed Guide",
       "title": "How speed tiers affect picks and EVs",
       "lead": "Speed tiers are not just about who is faster. They help you decide how much Speed to invest, whether you need weather or speed control, and whether a matchup can be played from ahead.",
       "sections": [
@@ -2198,7 +2285,6 @@
   },
   "vgcMetaPage": {
     "title": "Usage Stats",
-    "subtitle": "Ranked-battle rankings are daily snapshots (source credited below). Move, item, ability, and teammate percentages appear only on each Pokémon’s detail view. This is not pick rate.",
     "formatLabel": "Format",
     "modeLabel": "Battle mode",
     "modeSingle": "Singles",
@@ -2229,12 +2315,15 @@
     "colTeammateRate": "Co-team",
     "itemNone": "No item",
     "pokemonDetailLink": "Pokémon details",
-    "clickHint": "Click a Pokémon to see moves, items, and teammates",
     "loadError": "Failed to load usage stats",
     "allTypes": "All",
     "showMoreLearners": "Show more (+{n})",
     "showLessLearners": "Show less learners",
-    "openDetail": "#{rank} {name}: open details"
+    "openDetail": "#{rank} {name}: open details",
+    "rankUp": "Up {n} from last season",
+    "rankDown": "Down {n} from last season",
+    "rankSame": "Same rank as last season",
+    "battleModeLabel": "Battle mode"
   },
   "tournaments": {
     "list": {
@@ -2247,8 +2336,6 @@
       "emptyForFormat": "No tournaments for {format} yet.",
       "emptyHint": "Use “Format” above to switch to another format.",
       "fallbackNote": "No {from} tournaments yet, so {to} is shown instead.",
-      "prevPage": "Previous page",
-      "nextPage": "Next page",
       "viewOnLimitless": "View on Limitless"
     },
     "detail": {
@@ -2514,7 +2601,7 @@
     },
     "types": {
       "purpose": [
-        "The type matchup lookup lets you pick one or two types and lists their defensive multipliers against all 18 attacking types (weaknesses, resistances, immunities). It is the most basic reference for team building, picks and post-game review. It currently works from the defending side only; a full 18×18 chart is not available yet.",
+        "The type matchup lookup has three views: Defense (pick one or two types to list their multipliers against all 18 attacking types), Attack (pick one to four move types to list the best multiplier against each defending type) and the full 18×18 chart. It is the most basic reference for team building, picks and post-game review.",
         "Use it to check the weaknesses and resistances of any Pokémon or dual-type combination. Note: the chart covers typing only — it does not account for Abilities (such as Levitate) or items that change matchups."
       ],
       "method": [
@@ -2795,5 +2882,27 @@
     "accept": "Accept",
     "decline": "Decline",
     "settingsLink": "Cookie settings"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The address may be mistyped, or the page has moved or been removed.",
+    "backHome": "Back to home",
+    "suggestions": "Or jump straight to"
+  },
+  "search": {
+    "title": "Search",
+    "openWithShortcut": "Search (press /)",
+    "placeholder": "Search Pokémon or features…",
+    "pokemon": "Pokémon",
+    "pages": "Features",
+    "hint": "↑↓ to move · Enter to open · Esc to close",
+    "loadError": "Could not load Pokémon data. Please try again later."
+  },
+  "quickActions": {
+    "label": "Use this Pokémon",
+    "addToTeam": "Add to team",
+    "attack": "Calc as attacker",
+    "defend": "Calc as defender",
+    "speed": "Compare speed"
   }
 }

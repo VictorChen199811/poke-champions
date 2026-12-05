@@ -1,4 +1,5 @@
 <script setup>
+import BaseButton from './BaseButton.vue'
 /**
  * 共用確認框（取代 window.confirm 與各頁自製的刪除框）。
  * role="alertdialog"；預設聚焦「取消」，避免誤按 Enter 直接送出；可要求輸入指定文字才能確認；
@@ -63,35 +64,28 @@ function cancel() {
       </p>
     </div>
     <template #footer>
-      <button type="button" class="confirm-btn confirm-cancel" :disabled="busy" @click="cancel">
+      <BaseButton class="confirm-cancel" :disabled="busy" @click="cancel">
         {{ cancelLabel || t('common.cancel') }}
-      </button>
-      <button
-        type="button"
-        class="confirm-btn confirm-ok"
-        :class="{ danger }"
-        :disabled="!canConfirm"
-        :aria-busy="busy || undefined"
-        @click="emit('confirm')"
-      >
+      </BaseButton>
+      <BaseButton :variant="danger ? 'danger' : 'primary'" :disabled="!canConfirm" :aria-busy="busy || undefined" @click="emit('confirm')">
         <span v-if="busy" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
         {{ confirmLabel || t('common.confirm') }}
-      </button>
+      </BaseButton>
     </template>
   </BaseModal>
 </template>
 
 <style scoped>
 .confirm-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-.confirm-message { color: var(--text-secondary); line-height: 1.6; font-size: 0.92rem; }
+.confirm-message { color: var(--text-secondary); line-height: 1.6; font-size: var(--fs-sm); }
 .confirm-message :deep(p) { margin: 0 0 8px; }
 .confirm-message :deep(p:last-child) { margin-bottom: 0; }
-.confirm-type { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; color: var(--text-secondary); }
+.confirm-type { display: flex; flex-direction: column; gap: 6px; font-size: var(--fs-sm); color: var(--text-secondary); }
 .confirm-type input {
   min-height: 44px;
   padding: 8px 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-primary);
   color: var(--text-primary);
   font: inherit;
@@ -102,29 +96,11 @@ function cancel() {
   gap: 6px;
   margin: 0;
   padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid var(--danger, #d64545);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--danger);
   color: var(--text-primary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
-.confirm-btn {
-  min-height: 44px;
-  min-width: 96px;
-  padding: 0 18px;
-  border-radius: 10px;
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-}
-.confirm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.confirm-ok.danger { background: #b42318; border-color: #b42318; color: #fff; }
 .spin { animation: spin 1s linear infinite; font-size: 18px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 </style>

@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
+import CollapsibleCard from './ui/CollapsibleCard.vue'
 
 const props = defineProps({
   sectionKey: { type: String, required: true },
@@ -31,12 +32,9 @@ const related = computed(() => {
 </script>
 
 <template>
+  <!-- 預設收合：內容仍在 DOM 裡（搜尋引擎讀得到），但不佔工具頁的版面 -->
   <section class="tool-info" :aria-label="t('toolInfo.headings.about')">
-    <h2 class="tool-info-title">
-      <span class="material-symbols-rounded" aria-hidden="true">info</span>
-      {{ t('toolInfo.headings.about') }}
-    </h2>
-
+    <CollapsibleCard class="tool-info-collapse" :title="t('toolInfo.headings.about')">
     <div class="tool-info-grid">
       <article class="tool-info-card">
         <h3>{{ t('toolInfo.headings.purpose') }}</h3>
@@ -73,6 +71,7 @@ const related = computed(() => {
         </p>
       </article>
     </div>
+    </CollapsibleCard>
 
     <div v-if="related.length" class="tool-info-related">
       <span class="related-label">{{ t('toolInfo.headings.related') }}</span>
@@ -89,20 +88,11 @@ const related = computed(() => {
   margin-top: 48px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
-.tool-info-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.tool-info-title .material-symbols-rounded {
-  font-size: 24px;
-  color: var(--accent-text);
+.tool-info-collapse {
+  margin-bottom: 0;
 }
 
 .tool-info-grid {
@@ -115,11 +105,11 @@ const related = computed(() => {
   padding: 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 .tool-info-card h3 {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -127,7 +117,7 @@ const related = computed(() => {
 .tool-info-card p,
 .tool-info-card li {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -151,14 +141,14 @@ const related = computed(() => {
   font-weight: 600;
   color: var(--text-primary) !important;
   background: var(--accent-soft);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   padding: 10px 14px;
   margin: 10px 0;
 }
 
 .tool-info-report {
   margin-top: 12px;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-sm) !important;
   color: var(--text-muted) !important;
 }
 
@@ -175,7 +165,7 @@ const related = computed(() => {
 }
 
 .related-label {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -184,12 +174,12 @@ const related = computed(() => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--accent-text);
   padding: 6px 12px;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: var(--bg-glass);
   transition: border-color 0.2s;
 }

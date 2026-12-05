@@ -21,7 +21,11 @@
     "themeSystem": "跟隨系統",
     "themeLight": "淺色模式",
     "themeDark": "深色模式",
-    "myTeams": "我的隊伍"
+    "myTeams": "我的隊伍",
+    "language": "語言",
+    "tabBar": "主要導覽",
+    "tabTools": "工具",
+    "more": "更多"
   },
   "auth": {
     "login": "登入",
@@ -30,7 +34,6 @@
   },
   "myTeams": {
     "title": "我的隊伍",
-    "subtitle": "管理你分享過的所有隊伍",
     "createNew": "建立新隊伍",
     "createFirst": "建立第一支隊伍",
     "empty": "你還沒有分享過任何隊伍",
@@ -69,7 +72,8 @@
     "typeToConfirm": "請輸入「{text}」以確認",
     "skipToContent": "跳到主要內容",
     "prevPage": "上一頁",
-    "nextPage": "下一頁"
+    "nextPage": "下一頁",
+    "pagination": "分頁"
   },
   "rankedSource": {
     "providedBy": "排位資料提供："
@@ -400,8 +404,6 @@
   },
   "speedCompare": {
     "title": "速度比較",
-    "subtitle": "左側為我方、右側為對手，各選最多 6 隻（含 Mega 形態）；下方表格依速度線頁相同方式計算並排序。",
-    "formulaNote": "與「速度線」頁一致：無努力 = 種族值+20、滿速 = 種族值+52、急速 = floor(滿速×1.1)；僅使用已同步種族速度的名冊資料。",
     "allyTitle": "我方（6）",
     "foeTitle": "對手（6）",
     "slotEmpty": "位置 {n}",
@@ -438,7 +440,6 @@
   },
   "damageCalc": {
     "title": "傷害計算",
-    "subtitle": "冠軍賽對戰環境 Lv.50：含特性、天候、場地、壁、道具、能力等級、擊中要害、狀態異常、隱形岩。",
     "attacker": "攻擊側",
     "defender": "防御側",
     "selectPokemon": "選擇寶可夢",
@@ -526,7 +527,6 @@
     "noLearnableMoves": "尚無可學招式資料，請稍後再試或更換寶可夢。",
     "defEvHint": "依攻擊方招式類型，自動對應{stat}",
     "importTeamTitle": "從我的隊伍匯入",
-    "importTeamSubtitle": "可快速把隊伍成員帶入攻擊方或防禦方（含能力點數與性格升降）。",
     "importSourceLabel": "匯入來源",
     "collapseTeamRow": "收折隊伍列",
     "expandTeamRow": "展開隊伍列",
@@ -542,7 +542,6 @@
     "loadSavedTeamError": "載入該隊伍內容失敗，請重新選擇或稍後再試。",
     "importReadyCount": "可匯入 {filled}/6",
     "explainer": {
-      "eyebrow": "Damage Guide",
       "title": "傷害計算的使用方式與限制",
       "lead": "傷害計算器可以快速估算 Lv.50 對戰中的傷害區間，適合用來檢查常見對位、確認是否能確定擊倒，或判斷防守方需要多少耐久投資。",
       "sections": [
@@ -623,7 +622,7 @@
   },
   "home": {
     "badge": "寶可夢冠軍賽",
-    "desc": "快速查詢寶可夢資料、屬性相剋與招式資訊",
+    "desc": "快速查詢寶可夢資料、屬性相剋與環境統計",
     "descLine2": "為你的冠軍之路做好準備",
     "cta": "開始探索",
     "featuresTitle": "功能總覽",
@@ -634,7 +633,7 @@
       },
       "types": {
         "title": "屬性相剋",
-        "desc": "選擇 1～2 個屬性，查詢防禦時的弱點、抵抗與免疫"
+        "desc": "查詢防禦弱點、攻擊打點範圍，或對照 18×18 相剋總表"
       },
       "speedTiers": {
         "title": "速度線",
@@ -654,18 +653,54 @@
       },
       "vgcMeta": {
         "title": "環境統計",
-        "desc": "查看積分對戰排名與熱門配招分布，並保留 Limitless 公開賽事列表"
+        "desc": "查看積分對戰的使用率排名，以及各寶可夢的熱門招式、道具與特性"
+      },
+      "battleAdvisor": {
+        "desc": "匯入我方隊伍、選擇對手 6 隻，取得建議的出戰成員與首發"
+      },
+      "teams": {
+        "desc": "瀏覽其他玩家分享的隊伍，一鍵帶進組隊建構器"
+      },
+      "tournaments": {
+        "desc": "瀏覽公開賽事的排名、戰績與參賽隊伍"
+      },
+      "news": {
+        "desc": "自動彙整官方公告，並附上原文連結"
+      },
+      "guide": {
+        "desc": "從規則、能力點數到組隊思路的 10 篇入門教學"
       }
     },
     "unofficialNote": "Poké Champions 為非官方粉絲工具網站，與 Nintendo、Creatures Inc.、GAME FREAK inc. 及 The Pokémon Company 無任何隸屬、贊助或合作關係。",
     "introTitle": "Poké Champions 是什麼？",
     "introBody1": "Poké Champions 是針對「寶可夢冠軍賽（Pokémon Champions）」打造的資料查詢與組隊輔助網站。冠軍賽採用 Lv.50、獨立的能力點數規則（總計 66 點、單項上限 32 點）與單打／雙打選出制，本站把可用寶可夢名冊、屬性相剋、招式資料、速度線、傷害估算與公開賽事統計整合在同一個地方，並提供中、英、日三種語言。",
-    "introBody2": "建議的使用流程：先在圖鑑確認候選寶可夢與速度線位置，再用隊伍建立器完成 6 隻成員的招式、性格、努力值與道具配置，接著透過隊伍總覽檢查共同弱點與攻擊覆蓋，最後用傷害計算器驗證關鍵對位。所有工具使用的公式與假設條件，都公開在各頁面的說明區塊與攻略文章中。"
+    "introBody2": "建議的使用流程：先在圖鑑確認候選寶可夢與速度線位置，再用隊伍建立器完成 6 隻成員的招式、性格、努力值與道具配置，接著透過隊伍總覽檢查共同弱點與攻擊覆蓋，最後用傷害計算器驗證關鍵對位。所有工具使用的公式與假設條件，都公開在各頁面的說明區塊與攻略文章中。",
+    "dashboard": {
+      "title": "現況一覽",
+      "more": "看全部",
+      "loadError": "載入失敗，請稍後再試",
+      "empty": "目前沒有資料",
+      "team": {
+        "title": "我的隊伍",
+        "continue": "繼續編輯",
+        "start": "開始組隊",
+        "empty": "還沒有隊伍，從第一隻寶可夢開始。"
+      },
+      "meta": {
+        "title": "熱門寶可夢前 {n} 名"
+      },
+      "news": {
+        "title": "最新消息"
+      },
+      "tournaments": {
+        "title": "近期賽事",
+        "players": "{n} 人"
+      }
+    }
   },
   "pokemonList": {
     "title": "寶可夢圖鑑",
     "newThisSeason": "本期新增",
-    "newThisSeasonDescription": "相較 M-C 新加入的寶可夢，向右滑動可查看更多。",
     "newThisSeasonError": "暫時無法載入本期新增名單。",
     "searchPlaceholder": "搜尋名稱或編號，如：皮卡丘、25",
     "empty": "沒有找到符合條件的寶可夢",
@@ -709,7 +744,7 @@
       "colItemRate": "占比",
       "itemNone": "無道具",
       "teammatesTitle": "常見隊友（前五名）",
-      "teammatesFootnote": "在有帶此寶可夢的隊伍樣本中，同隊出現比例最高的其他寶可夢。。",
+      "teammatesFootnote": "在有帶此寶可夢的隊伍樣本中，同隊出現比例最高的其他寶可夢。",
       "colTeammate": "隊友",
       "colTeammateRate": "同隊率"
     },
@@ -747,7 +782,6 @@
     },
     "speedRef": {
       "title": "速度線參考",
-      "desc": "以種族速度 {base} 套用與速度線頁相同的簡化公式計算，幫助你快速判斷這隻寶可夢在不同投資下的出手位置。",
       "noEv": "無努力",
       "max": "滿速（+32）",
       "extreme": "急速（+速性格）",
@@ -787,9 +821,8 @@
     "defenseOf": "的防禦相性",
     "loadError": "無法載入屬性資料",
     "explainer": {
-      "eyebrow": "Type Guide",
       "title": "如何閱讀屬性相剋",
-      "lead": "屬性相剋是組隊與選出判斷的基礎。本頁以防禦方角度計算倍率，適合用來確認一隻寶可夢或雙屬性組合在面對 18 種攻擊屬性時的風險。",
+      "lead": "屬性相剋是組隊與選出判斷的基礎。本頁可從防禦方確認一隻寶可夢或雙屬性組合面對 18 種攻擊屬性的風險，也能從攻擊方查看招式屬性的打點範圍，或直接對照完整的 18×18 總表。",
       "sections": [
         {
           "title": "先看共同弱點",
@@ -804,6 +837,27 @@
           "body": "0 倍免疫能直接阻斷對手招式，常用於換入、拖回合或逼迫對手改招。閱讀相剋表時，除了弱點，也應注意隊伍是否有穩定免疫地面、電、幽靈等常見攻擊屬性的選項。"
         }
       ]
+    },
+    "mode": {
+      "label": "檢視方式",
+      "defense": "防禦",
+      "attack": "攻擊",
+      "chart": "總表"
+    },
+    "hintAttack": "點選 1～{max} 個招式屬性，下方會顯示對各防禦屬性的最佳倍率",
+    "attackOf": "{type}的攻擊相性",
+    "coverageTitle": "所選招式屬性的最佳打點",
+    "attack": {
+      "super": "效果絕佳（2 倍）",
+      "neutral": "普通（1 倍）",
+      "resisted": "效果不好（0.5 倍）",
+      "none": "沒有效果（0 倍）"
+    },
+    "chart": {
+      "caption": "屬性相剋總表",
+      "note": "橫列是攻擊方的招式屬性，直欄是防禦方的屬性；空白代表 1 倍。",
+      "attacker": "攻擊",
+      "defender": "防禦"
     }
   },
   "teamBuilder": {
@@ -956,7 +1010,12 @@
       "actual": "Lv.50",
       "points": "能力點數"
     },
-    "loadingEditor": "正在載入名冊與招式資料…"
+    "loadingEditor": "正在載入名冊與招式資料…",
+    "quickAdd": {
+      "added": "已將 {name} 加入第 {slot} 格",
+      "duplicate": "{name} 已經在隊伍中",
+      "full": "隊伍已滿，請先清空一格再加入 {name}"
+    }
   },
   "teamOverview": {
     "title": "隊伍總覽",
@@ -1849,6 +1908,26 @@
           "path": "/damage-calc"
         }
       ]
+    },
+    "index": {
+      "title": "教學指南",
+      "desc": "10 篇從規則、配置到分析的教學，編號是建議的閱讀順序。",
+      "read": "閱讀",
+      "backToIndex": "所有教學",
+      "groups": {
+        "start": {
+          "title": "入門",
+          "desc": "先了解規則，再組出第一支隊伍。"
+        },
+        "build": {
+          "title": "配置與數值",
+          "desc": "能力點數、傷害與速度：把每一點投資用在刀口上。"
+        },
+        "analyze": {
+          "title": "分析與工具",
+          "desc": "檢查隊伍、閱讀環境資料，並把隊伍帶到其他平台。"
+        }
+      }
     }
   },
   "natureGrid": {
@@ -1871,7 +1950,7 @@
   "routes": {
     "home": {
       "title": "Poké Champions — 寶可夢冠軍賽資料查詢與組隊工具",
-      "description": "查詢寶可夢冠軍賽可用寶可夢、屬性相剋、招式資訊，並在線上組建你的最強隊伍。"
+      "description": "查詢寶可夢冠軍賽可用寶可夢、屬性相剋與環境統計，並在線上組建你的最強隊伍。"
     },
     "pokemonList": {
       "title": "寶可夢圖鑑 — Poké Champions",
@@ -1960,18 +2039,24 @@
     "credits": {
       "title": "資料來源與版權 — Poké Champions",
       "description": "逐項列出 Poké Champions 使用的資料來源、圖片出處與授權說明，以及本站的編輯方針、錯誤回報方式與寶可夢商標權利歸屬聲明。"
+    },
+    "notFound": {
+      "title": "找不到頁面 — Poké Champions",
+      "description": "找不到你要的頁面。"
+    },
+    "guideIndex": {
+      "title": "教學指南總覽 — Poké Champions",
+      "description": "寶可夢冠軍賽教學指南總覽：入門規則、能力點數與速度配置、隊伍分析與環境判讀，共 10 篇，依建議閱讀順序排列。"
     }
   },
   "battleAdvisor": {
     "eyebrow": "Team Preview 工具",
     "title": "選出推薦",
     "subtitle": "匯入我方完整隊伍，選擇對手 6 隻寶可夢，系統會依賽制推薦出戰成員與首發。",
-    "disclaimer": "本頁面所提供之內容僅作為參考，實際選出仍請依對手習慣、臨場判斷與賽事規則調整。",
     "singles": "單打：選 3 隻",
     "doubles": "雙打：選 4 隻",
     "currentBuilder": "目前組隊器隊伍",
     "myTeam": "我方隊伍",
-    "myTeamHint": "我方會使用完整配招、EV、性格與屬性資料進行評估。",
     "importTeam": "匯入隊伍",
     "loginHint": "登入後可從「我的隊伍」匯入已儲存隊伍。",
     "loadError": "載入資料失敗，請稍後再試。",
@@ -2014,7 +2099,6 @@
   },
   "newsPage": {
     "title": "官方最新消息",
-    "subtitle": "自動同步官方站點公告，並保留來源連結供你追蹤原文。",
     "readSource": "查看官方來源",
     "empty": "目前尚無同步資料。",
     "loadError": "載入官方消息失敗，請稍後再試。",
@@ -2041,8 +2125,6 @@
   },
   "metaTrendsPage": {
     "title": "Meta 趨勢",
-    "subtitle": "依近期賽事資料自動聚合：熱門寶可夢、招式、弱點與速度區間變化。",
-    "rankedSubtitle": "比較積分對戰本季與上季的名次。名次數字越小越好：「+」代表名次往前（上升），「−」代表往後（下滑）。",
     "rankedTitle": "名次變化最大的寶可夢",
     "rankedSummary": "來源 {source} · 賽季 {season}（對比 {comparison}）· {n} 隻上榜",
     "rankedEmpty": "目前沒有可比較的名次變化。",
@@ -2064,11 +2146,17 @@
       "t60_69": "基礎速度 60-69",
       "t42_59": "基礎速度 42-59",
       "t0_41": "基礎速度 0-41"
-    }
+    },
+    "risersTitle": "名次上升",
+    "fallersTitle": "名次下滑",
+    "scopeLabel": "比較範圍",
+    "scopeTop": "前 {n} 名",
+    "scopeAll": "全部",
+    "scopeHint": "只列出本季或上季排進前 {n} 名的寶可夢。",
+    "rankMove": "上季 #{prev} → 本季 #{rank}"
   },
   "speedTiers": {
     "title": "速度線",
-    "subtitle": "以下依本網站冠軍賽名冊中已同步種族值的寶可夢計算；分組與常見速查表相同，以「種族速度」區間為準（非以計算後的急速分組）。卡片上仍顯示無努力／滿速／急速供對線參考。",
     "formulaTitle": "計算方式",
     "formulaNoEv": "無努力速度 = 種族值 + 20",
     "formulaMax": "滿速 = 種族值 + 52",
@@ -2077,7 +2165,6 @@
     "abilitySectionTitle": "天氣／場地／輕裝等速度翻倍（×2）",
     "abilitySectionDesc": "下列為常見「悠遊自如／葉綠素／撥沙／撥雪」等效果之代表寶可夢，並含鬃岩狼人（白晝·撥沙）、摔角鷹人與大狃拉等具「輕裝」者（失去持有道具後速度翻倍；×2 欄數值供與天氣類對照）。「滿速×2」= 2×(種族值+52)；「急速×2」= floor(滿速×1.1)×2。若某列不適用速度×2（僅作單線極速對照），滿速×2／急速×2 以「—」表示。表格列依極速排序：有×2 者以「急速×2」由高到低，無×2 者以「急速」比較。若名冊中無該形態則不顯示。",
     "explainer": {
-      "eyebrow": "Speed Guide",
       "title": "速度線如何影響選出與努力值",
       "lead": "速度線不是只看誰比較快，而是用來判斷你需要投入多少速度、是否需要順風或天候輔助，以及面對常見對手時能否取得先手。",
       "sections": [
@@ -2198,7 +2285,6 @@
   },
   "vgcMetaPage": {
     "title": "環境統計",
-    "subtitle": "積分對戰排名為每日同步的統計快照（出處標示於下方）；招式、道具、特性與隊友百分比僅在個別寶可夢詳情顯示。這不是選取率。",
     "formatLabel": "賽制",
     "modeLabel": "對戰模式",
     "modeSingle": "單打",
@@ -2229,12 +2315,15 @@
     "colTeammateRate": "同隊率",
     "itemNone": "無道具",
     "pokemonDetailLink": "寶可夢詳細資訊",
-    "clickHint": "點擊寶可夢查看招式、道具與隊友詳情",
     "loadError": "載入環境統計失敗",
     "allTypes": "全部",
     "showMoreLearners": "展開更多（+{n}）",
     "showLessLearners": "收合可學習者",
-    "openDetail": "第 {rank} 名 {name}：開啟詳情"
+    "openDetail": "第 {rank} 名 {name}：開啟詳情",
+    "rankUp": "較上季上升 {n} 名",
+    "rankDown": "較上季下滑 {n} 名",
+    "rankSame": "名次與上季相同",
+    "battleModeLabel": "對戰模式"
   },
   "tournaments": {
     "list": {
@@ -2247,8 +2336,6 @@
       "emptyForFormat": "{format} 賽制目前還沒有賽事資料。",
       "emptyHint": "可以從上方「賽制」切換到其他賽制查看。",
       "fallbackNote": "{from} 賽制目前還沒有賽事，已改為顯示 {to}。",
-      "prevPage": "上一頁",
-      "nextPage": "下一頁",
       "viewOnLimitless": "前往 Limitless"
     },
     "detail": {
@@ -2514,7 +2601,7 @@
     },
     "types": {
       "purpose": [
-        "屬性相剋查詢讓你選 1～2 個屬性，列出它受到 18 種攻擊屬性時的防禦倍率（弱點、抵抗、免疫）。它是組隊、選出與對戰複盤時最基礎的判斷工具。目前只能從防禦方查詢，尚未提供 18×18 的完整相剋表。",
+        "屬性相剋查詢有三種檢視：防禦（選 1～2 個屬性，列出受到 18 種攻擊屬性時的倍率）、攻擊（選 1～4 個招式屬性，列出對各防禦屬性的最佳倍率）與 18×18 總表。它是組隊、選出與對戰複盤時最基礎的判斷工具。",
         "適合想確認某隻寶可夢（或雙屬性組合）弱點與抗性的玩家。注意：本表僅計算屬性本身，不包含特性（如飄浮）或道具改變的相性。"
       ],
       "method": [
@@ -2795,5 +2882,27 @@
     "accept": "接受",
     "decline": "拒絕",
     "settingsLink": "Cookie 設定"
+  },
+  "notFound": {
+    "title": "找不到這個頁面",
+    "desc": "網址可能打錯了，或這個頁面已經搬走或移除。",
+    "backHome": "回首頁",
+    "suggestions": "或是直接前往"
+  },
+  "search": {
+    "title": "搜尋",
+    "openWithShortcut": "搜尋（按 / 開啟）",
+    "placeholder": "搜尋寶可夢或功能…",
+    "pokemon": "寶可夢",
+    "pages": "功能",
+    "hint": "↑↓ 選擇 · Enter 開啟 · Esc 關閉",
+    "loadError": "寶可夢資料載入失敗，請稍後再試"
+  },
+  "quickActions": {
+    "label": "用這隻寶可夢",
+    "addToTeam": "加入隊伍",
+    "attack": "當攻擊方算傷害",
+    "defend": "當防禦方算傷害",
+    "speed": "比速度"
   }
 }

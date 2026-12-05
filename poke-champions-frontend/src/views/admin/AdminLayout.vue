@@ -71,8 +71,8 @@ function isActive(item) {
 .admin-sidebar {
   width: 220px;
   flex-shrink: 0;
-  background: var(--bg-card, #1e293b);
-  border-right: 1px solid var(--border, #334155);
+  background: var(--bg-card);
+  border-right: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   padding: 20px 12px;
@@ -90,12 +90,12 @@ function isActive(item) {
 }
 .sidebar-brand .material-symbols-rounded {
   font-size: 28px;
-  color: var(--accent, #f97316);
+  color: var(--accent);
 }
 .brand-text {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 
 .sidebar-nav {
@@ -110,11 +110,11 @@ function isActive(item) {
   align-items: center;
   gap: 10px;
   padding: 10px 12px;
-  border-radius: 8px;
-  color: var(--text-muted, #94a3b8);
-  font-size: 0.88rem;
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
   text-decoration: none;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
   cursor: pointer;
   border: none;
   background: none;
@@ -124,19 +124,19 @@ function isActive(item) {
 }
 .nav-item .material-symbols-rounded { font-size: 20px; }
 .nav-item:hover {
-  background: rgba(255,255,255,0.05);
-  color: var(--text-primary, #f1f5f9);
+  background: var(--bg-glass);
+  color: var(--text-primary);
 }
 .nav-item.active {
-  background: var(--accent-soft, rgba(249,115,22,0.12));
-  color: var(--accent, #f97316);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 .sidebar-footer {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  border-top: 1px solid var(--border, #334155);
+  border-top: 1px solid var(--border);
   padding-top: 12px;
   margin-top: 12px;
 }
@@ -167,7 +167,7 @@ function isActive(item) {
   .sidebar-footer {
     flex-direction: row;
     border-top: none;
-    border-left: 1px solid var(--border, #334155);
+    border-left: 1px solid var(--border);
     padding-top: 0;
     padding-left: 12px;
     margin-top: 0;

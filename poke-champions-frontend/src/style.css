@@ -60,6 +60,58 @@
   --accent-text: #ff8a85;
   --focus-ring: #8ab4ff;
 
+  /* ── 設計 token：語意色（深色主題；淺色主題在下方覆寫，文字用途皆 ≥ 4.5:1） ── */
+  --on-accent: #fff;            /* 實心 accent／危險按鈕上的文字 */
+  --danger-strong: #c62828;     /* 實心危險按鈕底色（白字 5.6:1） */
+  --violet: #c084fc;
+  --side-ally: #6ba3e8;         /* 我方／防禦方文字 */
+  --side-enemy: #e57373;        /* 對手／攻擊方文字 */
+  --side-ally-solid: #4a90d9;
+  --side-enemy-solid: #e55353;
+  --stat-up: #e57373;           /* 能力上升（性格、能力等級） */
+  --stat-down: #6ba3e8;         /* 能力下降 */
+  --eff-weak: #ff8888;          /* 相剋：弱點文字 */
+  --eff-resist: #88bbff;        /* 相剋：抵抗文字 */
+  --eff-immune: #aaaac4;        /* 相剋：免疫文字 */
+  --eff-good: #8ce68c;          /* 覆蓋到／安全 */
+  --eff-4x: #ff4444;            /* 相剋倍率圓點 */
+  --eff-2x: #ffaa33;
+  --eff-half: #44bb66;
+  --eff-quarter: #22ddaa;
+  --points: #38bdf8;            /* 能力點數加成 */
+  --mega: #ffa500;
+  --stat-hp: #ff5555;
+  --stat-attack: #ff9741;
+  --stat-defense: #fcd000;
+  --stat-special-attack: #4a90d9;
+  --stat-special-defense: #62bc5a;
+  --stat-speed: #fa7179;
+
+  /* 手機底部分頁列高度（桌面為 0）；貼底的浮動元素用它往上讓位 */
+  --tabbar-h: 0px;
+
+  /* ── 設計 token：字階、間距、圓角（新元件一律使用；舊頁面逐步換過來） ── */
+  --fs-2xs: 0.6875rem;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-md: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.375rem;
+  --fs-2xl: 1.75rem;
+  --fs-3xl: 2.25rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --radius-md: 12px;
+  --radius-xl: 20px;
+  --radius-pill: 999px;
+  --control-h: 44px;            /* 觸控目標最小高度 */
+
   font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   line-height: 1.6;
   color: var(--text-primary);
@@ -91,6 +143,27 @@
   --accent-strong: #b8322e;
   --accent-text: #b8322e;
   --focus-ring: #1d4ed8;
+  --violet: #7e22ce;
+  --side-ally: #1f5fa8;
+  --side-enemy: #b8322e;
+  --stat-up: #b8322e;
+  --stat-down: #1f5fa8;
+  --eff-weak: #b42318;
+  --eff-resist: #1f5fa8;
+  --eff-immune: #5f6380;
+  --eff-good: #166534;
+  --eff-4x: #d32f2f;
+  --eff-2x: #c77700;
+  --eff-half: #2e8b47;
+  --eff-quarter: #0f9d7a;
+  --points: #0369a1;
+  --mega: #b45309;
+  --stat-hp: #c62828;
+  --stat-attack: #b45309;
+  --stat-defense: #8a6d00;
+  --stat-special-attack: #1d5fa8;
+  --stat-special-defense: #2e7d32;
+  --stat-speed: #b83250;
   --navbar-bg: rgba(240, 241, 248, 0.82);
   --dropdown-bg: rgba(255, 255, 255, 0.96);
   color-scheme: light;
@@ -197,7 +270,7 @@ img {
   display: inline-flex;
   align-items: center;
   padding: 3px 12px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   font-size: 0.75rem;
   font-weight: 700;
   color: #fff;
@@ -207,39 +280,45 @@ img {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
+/* 屬性按鈕（屬性相剋頁）與徽章共用同一組底色與字色 */
+.type-btn {
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
 /* 屬性徽章對比（WCAG 1.4.3）：淺底色改用深色字；水、毒、地面、鋼改用較深的底色配白字，兩端漸層都 ≥ 4.5:1 */
-.type-badge.normal,
-.type-badge.fire,
-.type-badge.grass,
-.type-badge.flying,
-.type-badge.psychic,
-.type-badge.bug,
-.type-badge.rock,
-.type-badge.fairy { color: #1a1a1a; text-shadow: none; }
-.type-badge.normal { background: linear-gradient(135deg, var(--type-normal), #8a8d97); }
-.type-badge.fire { background: linear-gradient(135deg, var(--type-fire), #e07a2a); }
-.type-badge.water { background: linear-gradient(135deg, #2f6fb5, #275f9e); }
-.type-badge.electric { background: linear-gradient(135deg, var(--type-electric), #e6bc00); color: #1a1a1a; text-shadow: none; }
-.type-badge.grass { background: linear-gradient(135deg, var(--type-grass), #4da44a); }
-.type-badge.ice { background: linear-gradient(135deg, var(--type-ice), #5db8a8); color: #1a1a1a; text-shadow: none; }
-.type-badge.fighting { background: linear-gradient(135deg, var(--type-fighting), #b03058); }
-.type-badge.poison { background: linear-gradient(135deg, #8a4aa8, #743c92); }
-.type-badge.ground { background: linear-gradient(135deg, #a8531f, #934619); }
-.type-badge.flying { background: linear-gradient(135deg, var(--type-flying), #7090c8); }
-.type-badge.psychic { background: linear-gradient(135deg, var(--type-psychic), #e05868); }
-.type-badge.bug { background: linear-gradient(135deg, var(--type-bug), #78a020); }
-.type-badge.rock { background: linear-gradient(135deg, var(--type-rock), #a89870); }
-.type-badge.ghost { background: linear-gradient(135deg, var(--type-ghost), #405090); }
-.type-badge.dragon { background: linear-gradient(135deg, var(--type-dragon), #0958a8); }
-.type-badge.dark { background: linear-gradient(135deg, var(--type-dark), #464050); }
-.type-badge.steel { background: linear-gradient(135deg, #3d7184, #335f70); color: #fff; }
-.type-badge.fairy { background: linear-gradient(135deg, var(--type-fairy), #d070d0); }
+.type-badge.normal, .type-btn.normal,
+.type-badge.fire, .type-btn.fire,
+.type-badge.grass, .type-btn.grass,
+.type-badge.flying, .type-btn.flying,
+.type-badge.psychic, .type-btn.psychic,
+.type-badge.bug, .type-btn.bug,
+.type-badge.rock, .type-btn.rock,
+.type-badge.fairy, .type-btn.fairy { color: #1a1a1a; text-shadow: none; }
+.type-badge.normal, .type-btn.normal { background: linear-gradient(135deg, var(--type-normal), #8a8d97); }
+.type-badge.fire, .type-btn.fire { background: linear-gradient(135deg, var(--type-fire), #e07a2a); }
+.type-badge.water, .type-btn.water { background: linear-gradient(135deg, #2f6fb5, #275f9e); }
+.type-badge.electric, .type-btn.electric { background: linear-gradient(135deg, var(--type-electric), #e6bc00); color: #1a1a1a; text-shadow: none; }
+.type-badge.grass, .type-btn.grass { background: linear-gradient(135deg, var(--type-grass), #4da44a); }
+.type-badge.ice, .type-btn.ice { background: linear-gradient(135deg, var(--type-ice), #5db8a8); color: #1a1a1a; text-shadow: none; }
+.type-badge.fighting, .type-btn.fighting { background: linear-gradient(135deg, var(--type-fighting), #b03058); }
+.type-badge.poison, .type-btn.poison { background: linear-gradient(135deg, #8a4aa8, #743c92); }
+.type-badge.ground, .type-btn.ground { background: linear-gradient(135deg, #a8531f, #934619); }
+.type-badge.flying, .type-btn.flying { background: linear-gradient(135deg, var(--type-flying), #7090c8); }
+.type-badge.psychic, .type-btn.psychic { background: linear-gradient(135deg, var(--type-psychic), #e05868); }
+.type-badge.bug, .type-btn.bug { background: linear-gradient(135deg, var(--type-bug), #78a020); }
+.type-badge.rock, .type-btn.rock { background: linear-gradient(135deg, var(--type-rock), #a89870); }
+.type-badge.ghost, .type-btn.ghost { background: linear-gradient(135deg, var(--type-ghost), #405090); }
+.type-badge.dragon, .type-btn.dragon { background: linear-gradient(135deg, var(--type-dragon), #0958a8); }
+.type-badge.dark, .type-btn.dark { background: linear-gradient(135deg, var(--type-dark), #464050); }
+.type-badge.steel, .type-btn.steel { background: linear-gradient(135deg, #3d7184, #335f70); color: #fff; }
+.type-badge.fairy, .type-btn.fairy { background: linear-gradient(135deg, var(--type-fairy), #d070d0); }
 
 .category-badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.4px;
@@ -260,7 +339,7 @@ img {
 
 ::-webkit-scrollbar-thumb {
   background: rgba(255, 255, 255, 0.1);
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -333,5 +412,11 @@ img {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    --tabbar-h: calc(56px + env(safe-area-inset-bottom, 0px));
   }
 }

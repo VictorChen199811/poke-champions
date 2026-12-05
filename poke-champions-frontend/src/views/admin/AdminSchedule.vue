@@ -716,18 +716,18 @@ onUnmounted(stopOfficialPolling)
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.4rem;
-  color: var(--text-primary, #f1f5f9);
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
   margin: 0 0 8px;
 }
 .page-title .material-symbols-rounded {
   font-size: 28px;
-  color: var(--accent, #f97316);
+  color: var(--accent);
 }
 
 .page-sub {
-  color: var(--text-muted, #94a3b8);
-  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
   margin: 0 0 24px;
 }
 
@@ -738,7 +738,7 @@ onUnmounted(stopOfficialPolling)
 }
 .loading-state .material-symbols-rounded {
   font-size: 32px;
-  color: var(--accent, #f97316);
+  color: var(--accent);
 }
 .spin {
   animation: spin 0.9s linear infinite;
@@ -755,15 +755,15 @@ onUnmounted(stopOfficialPolling)
 }
 
 .card {
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border, #334155);
-  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
   padding: 20px;
   margin-bottom: 20px;
 }
 
 .card-result-wrap {
-  border-color: rgba(148, 163, 184, 0.25);
+  border-color: var(--border-light);
 }
 
 .result-heading {
@@ -774,42 +774,42 @@ onUnmounted(stopOfficialPolling)
 }
 .section-icon {
   font-size: 22px;
-  color: var(--accent, #f97316);
+  color: var(--accent);
 }
 
 .result-state.running {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  color: var(--text-secondary, #e2e8f0);
-  font-size: 0.95rem;
+  color: var(--text-secondary);
+  font-size: var(--fs-md);
   line-height: 1.5;
 }
 
 .result-empty {
   margin: 0;
-  color: var(--text-muted, #94a3b8);
-  font-size: 0.95rem;
+  color: var(--text-muted);
+  font-size: var(--fs-md);
   line-height: 1.55;
 }
 
 .result-success {
   margin: 0 0 16px;
-  font-size: 0.95rem;
-  color: #86efac;
+  font-size: var(--fs-md);
+  color: var(--success);
   display: flex;
   align-items: center;
   gap: 6px;
 }
 .ok-inline {
   font-size: 20px;
-  color: #34d399;
+  color: var(--success);
 }
 
 .result-warn {
   margin: 0 0 12px;
-  color: #fcd34d;
-  font-size: 0.9rem;
+  color: var(--warning);
+  font-size: var(--fs-sm);
 }
 
 .result-err {
@@ -817,16 +817,16 @@ onUnmounted(stopOfficialPolling)
 }
 
 .sub-title {
-  font-size: 0.95rem;
-  color: var(--text-secondary, #e2e8f0);
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
   margin: 20px 0 10px;
   padding-bottom: 6px;
-  border-bottom: 1px solid var(--border, #334155);
+  border-bottom: 1px solid var(--border);
 }
 
 .card-title {
-  font-size: 1rem;
-  color: var(--text-secondary, #e2e8f0);
+  font-size: var(--fs-md);
+  color: var(--text-secondary);
   margin: 0 0 12px;
 }
 
@@ -842,8 +842,8 @@ onUnmounted(stopOfficialPolling)
 }
 
 .history-item {
-  border: 1px solid var(--border, #334155);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   padding: 12px;
   background: rgba(15, 23, 42, 0.3);
 }
@@ -859,32 +859,32 @@ onUnmounted(stopOfficialPolling)
   display: inline-flex;
   align-items: center;
   padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
 .history-status.success {
-  color: #34d399;
-  background: rgba(16, 185, 129, 0.12);
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 12%, transparent);
 }
 .history-status.failed {
   color: var(--danger);
-  background: rgba(239, 68, 68, 0.12);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
 }
 .history-status.skipped {
   color: var(--warning);
-  background: rgba(245, 158, 11, 0.12);
+  background: color-mix(in srgb, var(--warning) 12%, transparent);
 }
 
 .history-trigger {
-  font-size: 0.75rem;
-  color: var(--text-muted, #94a3b8);
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
 }
 
 .history-kv {
   grid-template-columns: 100px 1fr;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
 }
 
 .kv {
@@ -892,31 +892,31 @@ onUnmounted(stopOfficialPolling)
   grid-template-columns: 160px 1fr;
   gap: 8px 16px;
   margin: 0;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
 }
 .kv dt {
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   margin: 0;
 }
 .kv dd {
   margin: 0;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
 }
 .kv dd.val-warn {
-  color: #fca5a5;
+  color: var(--danger);
   font-weight: 600;
 }
 .kv code {
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   background: rgba(0, 0, 0, 0.25);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
 }
 
 .hint {
   margin: 16px 0 0;
-  font-size: 0.85rem;
-  color: var(--text-muted, #94a3b8);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
   line-height: 1.5;
 }
 
@@ -930,9 +930,9 @@ onUnmounted(stopOfficialPolling)
   gap: 8px;
   padding: 10px 20px;
   border: none;
-  border-radius: 10px;
-  background: var(--accent, #f97316);
-  color: #0f172a;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -945,10 +945,10 @@ onUnmounted(stopOfficialPolling)
   align-items: center;
   gap: 8px;
   padding: 10px 20px;
-  border: 1px solid var(--accent, #f97316);
-  border-radius: 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--accent, #f97316);
+  color: var(--accent);
   font-weight: 600;
   cursor: pointer;
 }
@@ -966,8 +966,8 @@ onUnmounted(stopOfficialPolling)
   min-width: 96px;
   font-weight: 600;
 }
-.official-need-dry { font-size: 0.78rem; }
-.official-prune-warn { margin-top: 4px; font-size: 0.78rem; }
+.official-need-dry { font-size: var(--fs-xs); }
+.official-prune-warn { margin-top: 4px; font-size: var(--fs-xs); }
 .official-prune {
   display: flex;
   align-items: center;
@@ -979,19 +979,19 @@ onUnmounted(stopOfficialPolling)
 .msg {
   margin: 0 0 16px;
   padding: 12px 14px;
-  border-radius: 8px;
-  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
 }
 .msg-err {
-  background: rgba(239, 68, 68, 0.15);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.35);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  color: var(--danger);
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
 
 .raw-wrap {
   margin-top: 20px;
-  font-size: 0.85rem;
-  color: var(--text-muted, #94a3b8);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 .raw-wrap summary {
   cursor: pointer;
@@ -1001,9 +1001,9 @@ onUnmounted(stopOfficialPolling)
   margin: 10px 0 0;
   padding: 12px;
   background: rgba(0, 0, 0, 0.35);
-  border-radius: 8px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-xs);
   overflow-x: auto;
-  color: var(--text-secondary, #e2e8f0);
+  color: var(--text-secondary);
 }
 </style>

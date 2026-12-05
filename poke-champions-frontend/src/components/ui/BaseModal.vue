@@ -178,7 +178,7 @@ defineExpose({ titleId })
 }
 .base-modal-title {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 .base-modal-close {
@@ -189,7 +189,7 @@ defineExpose({ titleId })
   align-items: center;
   justify-content: center;
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-secondary);
   cursor: pointer;

@@ -254,15 +254,15 @@ onMounted(fetchTeams)
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 1.4rem;
-  color: var(--text-primary, #f1f5f9);
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
   margin: 0 0 24px;
 }
-.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent, #f97316); }
+.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent); }
 .title-count {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 400;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   margin-left: auto;
 }
 
@@ -281,18 +281,18 @@ onMounted(fetchTeams)
   gap: 8px;
   padding: 8px 14px;
   background: var(--bg-primary);
-  border: 1px solid var(--border, #334155);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   flex: 1;
   min-width: 200px;
 }
-.search-box .material-symbols-rounded { font-size: 20px; color: var(--text-muted, #94a3b8); }
+.search-box .material-symbols-rounded { font-size: 20px; color: var(--text-muted); }
 .search-box input {
   flex: 1;
   background: transparent;
   border: none;
-  color: var(--text-primary, #f1f5f9);
-  font-size: 0.88rem;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
   font-family: inherit;
   outline: none;
 }
@@ -307,85 +307,85 @@ onMounted(fetchTeams)
   align-items: center;
   gap: 4px;
   padding: 7px 14px;
-  border: 1px solid var(--border, #334155);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-muted, #94a3b8);
-  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 .filter-tab .material-symbols-rounded { font-size: 16px; }
 .filter-tab.active, .sort-btn.active {
-  background: var(--accent-soft, rgba(249,115,22,0.12));
-  border-color: var(--accent-glow, rgba(249,115,22,0.3));
-  color: var(--accent, #f97316);
+  background: var(--accent-soft);
+  border-color: var(--accent-glow);
+  color: var(--accent);
 }
 
 /* Table */
 .table-wrap {
   overflow-x: auto;
-  border: 1px solid var(--border, #334155);
-  border-radius: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
 }
 
 .teams-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .teams-table th {
   text-align: left;
   padding: 12px 14px;
   background: var(--bg-primary);
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  border-bottom: 1px solid var(--border, #334155);
+  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .teams-table td {
   padding: 10px 14px;
-  border-bottom: 1px solid var(--border, #334155);
-  color: var(--text-primary, #f1f5f9);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
   vertical-align: middle;
 }
 
 .teams-table tbody tr:last-child td { border-bottom: none; }
-.teams-table tbody tr:hover { background: rgba(255,255,255,0.02); }
+.teams-table tbody tr:hover { background: var(--bg-glass); }
 .row-expired { opacity: 0.55; }
 
 .col-code { font-weight: 600; font-family: monospace; white-space: nowrap; }
 .col-title { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .col-num { text-align: center; }
-.col-date { white-space: nowrap; color: var(--text-muted, #94a3b8); font-size: 0.82rem; }
+.col-date { white-space: nowrap; color: var(--text-muted); font-size: var(--fs-sm); }
 
 .report-badge {
   display: inline-block;
   padding: 2px 8px;
-  border-radius: 99px;
-  background: rgba(245, 158, 11, 0.15);
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
   color: var(--warning);
   font-weight: 600;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .status-badge {
   display: inline-block;
   padding: 3px 10px;
-  border-radius: 99px;
-  font-size: 0.75rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
   font-weight: 600;
   white-space: nowrap;
 }
-.status-ok { background: rgba(16,185,129,0.12); color: #10b981; }
-.status-reported { background: rgba(245,158,11,0.12); color: var(--warning); }
-.status-expired { background: rgba(239,68,68,0.12); color: var(--danger); }
+.status-ok { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); }
+.status-reported { background: color-mix(in srgb, var(--warning) 12%, transparent); color: var(--warning); }
+.status-expired { background: color-mix(in srgb, var(--danger) 12%, transparent); color: var(--danger); }
 
 /* Actions */
 .col-actions {
@@ -400,20 +400,20 @@ onMounted(fetchTeams)
   justify-content: center;
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border, #334155);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: transparent;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 .action-btn .material-symbols-rounded { font-size: 18px; }
 
 .btn-expire { color: var(--warning); }
-.btn-expire:hover { background: rgba(245,158,11,0.15); border-color: #f59e0b; }
-.btn-restore { color: #10b981; }
-.btn-restore:hover { background: rgba(16,185,129,0.15); border-color: #10b981; }
+.btn-expire:hover { background: color-mix(in srgb, var(--warning) 15%, transparent); border-color: var(--warning); }
+.btn-restore { color: var(--success); }
+.btn-restore:hover { background: color-mix(in srgb, var(--success) 15%, transparent); border-color: var(--success); }
 .btn-del { color: var(--danger); }
-.btn-del:hover { background: rgba(239,68,68,0.15); border-color: #ef4444; }
+.btn-del:hover { background: color-mix(in srgb, var(--danger) 15%, transparent); border-color: var(--danger); }
 
 /* Empty / Loading */
 .loading-state, .empty-state {
@@ -422,13 +422,13 @@ onMounted(fetchTeams)
   align-items: center;
   justify-content: center;
   padding: 60px 0;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
   gap: 12px;
 }
 .loading-state .material-symbols-rounded,
 .empty-state .material-symbols-rounded {
   font-size: 40px;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 
 /* Pagination */
@@ -445,14 +445,14 @@ onMounted(fetchTeams)
   justify-content: center;
   width: 36px;
   height: 36px;
-  border: 1px solid var(--border, #334155);
-  border-radius: 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: transparent;
-  color: var(--text-primary, #f1f5f9);
+  color: var(--text-primary);
   cursor: pointer;
 }
 .page-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.page-info { font-size: 0.85rem; color: var(--text-muted, #94a3b8); }
+.page-info { font-size: var(--fs-sm); color: var(--text-muted); }
 
 /* Delete Modal */
 .modal-overlay {
@@ -465,22 +465,22 @@ onMounted(fetchTeams)
   z-index: 9999;
 }
 .modal-box {
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border, #334155);
-  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 28px;
   max-width: 420px;
   width: 90%;
 }
-.delete-title { color: var(--danger); font-size: 1.1rem; margin: 0 0 8px; }
-.delete-msg { color: var(--text-muted, #94a3b8); font-size: 0.9rem; line-height: 1.5; margin: 0 0 20px; }
+.delete-title { color: var(--danger); font-size: var(--fs-lg); margin: 0 0 8px; }
+.delete-msg { color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.5; margin: 0 0 20px; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; }
 
 .btn-cancel, .btn-danger {
   padding: 8px 18px;
-  border: 1px solid var(--border, #334155);
-  border-radius: 8px;
-  font-size: 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
   font-family: inherit;
   cursor: pointer;
   display: flex;
@@ -489,12 +489,12 @@ onMounted(fetchTeams)
 }
 .btn-cancel {
   background: transparent;
-  color: var(--text-muted, #94a3b8);
+  color: var(--text-muted);
 }
 .btn-danger {
-  background: #ef4444;
-  border-color: #ef4444;
-  color: #fff;
+  background: var(--danger-strong);
+  border-color: var(--danger);
+  color: var(--on-accent);
   font-weight: 600;
 }
 .btn-danger:disabled { opacity: 0.5; }

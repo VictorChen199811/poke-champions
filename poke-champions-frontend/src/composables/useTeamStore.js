@@ -21,7 +21,8 @@ export const TYPE_ZH = {
 
 export const STAT_KEYS = ['hp','attack','defense','specialAttack','specialDefense','speed']
 export const STAT_LABELS = { hp:'HP', attack:'攻擊', defense:'防禦', specialAttack:'特攻', specialDefense:'特防', speed:'速度' }
-export const STAT_COLORS = { hp:'#ff5555', attack:'#ff9741', defense:'#fcd000', specialAttack:'#4a90d9', specialDefense:'#62bc5a', speed:'#fa7179' }
+// 值是 CSS 變數（定義在 style.css，淺色主題有較深的版本），只能用在 style 綁定
+export const STAT_COLORS = { hp:'var(--stat-hp)', attack:'var(--stat-attack)', defense:'var(--stat-defense)', specialAttack:'var(--stat-special-attack)', specialDefense:'var(--stat-special-defense)', speed:'var(--stat-speed)' }
 export const TOTAL_EV = 66
 export const MAX_PER = 32
 export const CATEGORY_LABELS = { PHYSICAL: '物理', SPECIAL: '特殊', STATUS: '變化' }
@@ -103,6 +104,26 @@ export function getDefenseMatchupByTypes(defTypes) {
     else neutral.push(item)
   }
   return { immunities, quadWeaknesses, weaknesses, neutral, resistances, quadResistances }
+}
+
+/**
+ * 攻擊方視角：所選招式屬性（1 個以上）對每個單一防禦屬性的最佳倍率，依倍率分桶。
+ * @param {string[]} atkTypes 例如 ['fire'] 或 ['fire','ground']
+ * @returns {{ superEffective: {type:string}[], neutral: {type:string}[], resisted: {type:string}[], noEffect: {type:string}[] } | null}
+ */
+export function getAttackCoverageByTypes(atkTypes) {
+  const normalized = (atkTypes || []).map((x) => String(x).toLowerCase()).filter((x) => EFF[x])
+  if (!normalized.length) return null
+  const out = { superEffective: [], neutral: [], resisted: [], noEffect: [] }
+  for (const def of ALL_TYPES) {
+    const best = Math.max(...normalized.map((atk) => EFF[atk][def]))
+    const item = { type: def }
+    if (best >= 2) out.superEffective.push(item)
+    else if (best === 0) out.noEffect.push(item)
+    else if (best < 1) out.resisted.push(item)
+    else out.neutral.push(item)
+  }
+  return out
 }
 
 // ═══════════════════════════════════════════════════

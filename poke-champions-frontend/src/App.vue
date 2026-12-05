@@ -9,6 +9,8 @@ import { useAuth } from './composables/useAuth'
 import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
 import ConsentBanner from './components/ConsentBanner.vue'
+import GlobalSearch from './components/GlobalSearch.vue'
+import MobileTabBar from './components/MobileTabBar.vue'
 import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
@@ -24,7 +26,7 @@ const themeIcon = computed(() => {
   return 'contrast'
 })
 const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).toUpperCase() + themePreference.value.slice(1)}`))
-const mobileMenuOpen = ref(false)
+const searchOpen = ref(false)
 const contentMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
@@ -70,7 +72,13 @@ const pathTail = computed(() => {
 
 const isTeamNavActive = computed(() => {
   const p = pathTail.value
-  return p.startsWith('/team-builder') || p.startsWith('/battle-advisor') || p.startsWith('/teams')
+  return (
+    p.startsWith('/team-builder') ||
+    p.startsWith('/team-overview') ||
+    p.startsWith('/battle-advisor') ||
+    p.startsWith('/teams') ||
+    p.startsWith('/my-teams')
+  )
 })
 
 const isToolsNavActive = computed(() => {
@@ -89,7 +97,8 @@ const isContentNavActive = computed(() => {
     p.startsWith('/meta') ||
     p.startsWith('/meta-trends') ||
     p.startsWith('/news') ||
-    p.startsWith('/tournaments')
+    p.startsWith('/tournaments') ||
+    p.startsWith('/guide')
   )
 })
 
@@ -103,6 +112,7 @@ const contentNavChildren = computed(() => [
   { name: t('nav.metaTrends'), path: localePath('/meta-trends'), icon: 'monitoring' },
   { name: t('nav.news'), path: localePath('/news'), icon: 'feed' },
   { name: t('nav.tournaments'), path: localePath('/tournaments'), icon: 'emoji_events' },
+  { name: t('footer.guide'), path: localePath('/guide'), icon: 'school' },
 ])
 
 const teamNavChildren = computed(() => {
@@ -123,6 +133,27 @@ const toolsNavChildren = computed(() => [
   { name: t('nav.speedCompare'), path: localePath('/speed-compare'), icon: 'compare_arrows' },
   { name: t('nav.damageCalc'), path: localePath('/damage-calc'), icon: 'calculate' },
 ])
+
+/** 手機底部分頁列：圖鑑直接前往，其餘分頁展開子選單；「更多」另含主題與語言 */
+const mobileTabs = computed(() => {
+  const p = pathTail.value
+  return [
+    { id: 'pokedex', label: t('nav.pokedex'), icon: 'menu_book', to: localePath('/pokemon'), active: p.startsWith('/pokemon') },
+    { id: 'team', label: t('nav.teamMenu'), icon: 'groups', children: teamNavChildren.value, active: isTeamNavActive.value },
+    { id: 'tools', label: t('nav.tabTools'), icon: 'construction', children: toolsNavChildren.value, active: isToolsNavActive.value },
+    { id: 'content', label: t('nav.contentMenu'), icon: 'insights', children: contentNavChildren.value, active: isContentNavActive.value },
+    {
+      id: 'more',
+      label: t('nav.more'),
+      icon: 'more_horiz',
+      children: [
+        { name: t('nav.home'), path: localePath('/'), icon: 'home' },
+        { name: t('footer.about'), path: localePath('/about'), icon: 'info' },
+      ],
+      active: p === '/' || p.startsWith('/about') || p.startsWith('/credits') || p.startsWith('/privacy') || p.startsWith('/terms'),
+    },
+  ]
+})
 
 const footerLinks = computed(() => [
   ...simpleNav.value,
@@ -157,7 +188,6 @@ function toggleToolsMenu() {
 }
 
 function afterNavClick() {
-  mobileMenuOpen.value = false
   closeMenus()
 }
 
@@ -178,12 +208,37 @@ function onGlobalPointerDown(e) {
   closeMenus()
 }
 
-onMounted(() => document.addEventListener('mousedown', onGlobalPointerDown))
-onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown))
+function openSearch() {
+  closeMenus()
+  searchOpen.value = true
+}
+
+/** 全站搜尋快捷鍵：「/」或 Ctrl/⌘+K；正在輸入文字或已有彈窗時不攔截「/」 */
+function onGlobalKeydown(e) {
+  if (isAdminRoute.value || searchOpen.value) return
+  const isCmdK = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k'
+  if (!isCmdK) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+    const el = e.target
+    if (el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return
+    if (document.querySelector('[aria-modal="true"]')) return
+  }
+  e.preventDefault()
+  openSearch()
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', onGlobalPointerDown)
+  document.addEventListener('keydown', onGlobalKeydown)
+})
+onUnmounted(() => {
+  document.removeEventListener('mousedown', onGlobalPointerDown)
+  document.removeEventListener('keydown', onGlobalKeydown)
+})
 </script>
 
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'has-tabbar': !isAdminRoute }">
     <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <header v-if="!isAdminRoute" class="navbar">
       <div class="container navbar-inner">
@@ -195,7 +250,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           <span class="logo-text">Poké Champions</span>
         </router-link>
 
-        <nav class="nav-links" :class="{ open: mobileMenuOpen }">
+        <nav id="primary-nav" class="nav-links">
           <router-link
             v-for="link in simpleNav"
             :key="link.path"
@@ -293,16 +348,26 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         </nav>
 
         <div class="nav-actions">
+          <button
+            type="button"
+            class="theme-toggle search-toggle"
+            :title="t('search.openWithShortcut')"
+            :aria-label="t('search.title')"
+            aria-haspopup="dialog"
+            @click="openSearch"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+          </button>
           <ChangelogBell @panel-open="closeMenus" />
-          <button type="button" class="theme-toggle" :title="themeLabel" @click="cycleTheme">
+          <button type="button" class="theme-toggle pref-desktop" :title="themeLabel" :aria-label="themeLabel" @click="cycleTheme">
             <span class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
           </button>
-          <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select">
+          <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select pref-desktop" :aria-label="t('nav.language')">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
           </select>
 
           <div v-if="!authLoading" class="user-area">
-            <button v-if="!isLoggedIn" type="button" class="login-btn" @click="handleGoogleLogin">
+            <button v-if="!isLoggedIn" type="button" class="login-btn" :aria-label="t('auth.login')" @click="handleGoogleLogin">
               <span class="material-symbols-rounded" aria-hidden="true">login</span>
               <span class="login-btn-text">{{ t('auth.login') }}</span>
             </button>
@@ -336,9 +401,6 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
           </div>
         </div>
 
-        <button type="button" class="menu-toggle" :aria-label="t('common.close')" @click="mobileMenuOpen = !mobileMenuOpen">
-          <span class="hamburger" :class="{ open: mobileMenuOpen }"></span>
-        </button>
       </div>
     </header>
 
@@ -354,7 +416,6 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         </div>
         <div class="footer-links">
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
-          <router-link :to="localePath('/guide/vgc-basics')">{{ t('footer.guide') }}</router-link>
           <router-link :to="localePath('/about')">{{ t('footer.about') }}</router-link>
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
@@ -364,6 +425,21 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
+    <MobileTabBar v-if="!isAdminRoute" :tabs="mobileTabs">
+      <template #extra="{ tab }">
+        <!-- 主題與語言放在「更多」分頁 -->
+        <div v-if="tab.id === 'more'" class="nav-prefs">
+          <button type="button" class="nav-pref-btn" @click="cycleTheme">
+            <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
+            <span>{{ themeLabel }}</span>
+          </button>
+          <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">
+            <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
+          </select>
+        </div>
+      </template>
+    </MobileTabBar>
+    <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
     <ConsentBanner v-if="!isAdminRoute" />
   </div>
 </template>
@@ -398,7 +474,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   color: var(--text-primary);
   letter-spacing: -0.02em;
 }
@@ -408,7 +484,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 }
 
 /* 小螢幕放不下文字 Logo 時只留圖示；文字仍保留給讀屏軟體 */
-@media (max-width: 480px) {
+@media (max-width: 340px) {
   .logo-text {
     position: absolute;
     width: 1px;
@@ -464,11 +540,11 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   align-items: center;
   gap: 5px;
   padding: 8px 12px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   text-decoration: none;
   white-space: nowrap;
 }
@@ -497,15 +573,15 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   align-items: center;
   gap: 5px;
   padding: 8px 10px 8px 12px;
-  border-radius: 12px;
-  font-size: 0.84rem;
+  border-radius: var(--radius-md);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
   border: none;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   white-space: nowrap;
 }
 
@@ -542,7 +618,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   padding: 6px;
   background: var(--dropdown-bg, rgba(22, 24, 48, 0.98));
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   z-index: 200;
 }
@@ -552,8 +628,8 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   align-items: center;
   gap: 8px;
   padding: 10px 14px;
-  border-radius: 8px;
-  font-size: 0.86rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   text-decoration: none;
@@ -573,39 +649,44 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .nav-actions {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 2px;
   flex-shrink: 0;
 }
 
+/* 頂列圖示按鈕（搜尋、主題）與通知鈴鐺同一套樣式：無框、40px、hover 才有底色 */
 .theme-toggle {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
+  width: 40px;
+  height: 40px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
   color: var(--text-secondary);
-  transition: all 0.2s;
+  transition: background 0.15s, color 0.15s;
 }
 .theme-toggle:hover {
   color: var(--text-primary);
-  background: var(--bg-card-hover);
+  background: var(--bg-glass);
 }
 .theme-toggle .material-symbols-rounded {
-  font-size: 18px;
+  font-size: 22px;
 }
 
 .lang-select {
-  padding: 6px 10px;
+  height: 36px;
+  padding: 0 10px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   outline: none;
   cursor: pointer;
+}
+.nav-actions .lang-select {
+  margin-left: 4px;
 }
 .lang-select option {
   background: var(--bg-secondary);
@@ -614,19 +695,20 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .user-area {
   display: flex;
   align-items: center;
-  margin-left: 4px;
+  margin-left: 6px;
 }
 
 .login-btn {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 14px;
-  border-radius: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   border: none;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
@@ -679,13 +761,13 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 }
 
 .user-name {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .user-email {
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -700,42 +782,6 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .logout-link:hover {
   color: var(--danger);
 }
-
-.menu-toggle {
-  display: none;
-  /* 不讓 Logo 或右側按鈕把漢堡鈕擠成 0 寬（正式站 375px 曾發生） */
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  background: none;
-  border-radius: 10px;
-  position: relative;
-  transition: background 0.2s;
-}
-
-.menu-toggle:hover {
-  background: var(--bg-glass);
-}
-
-.hamburger,
-.hamburger::before,
-.hamburger::after {
-  display: block;
-  width: 20px;
-  height: 2px;
-  background: var(--text-primary);
-  position: absolute;
-  left: 10px;
-  transition: all 0.3s ease;
-  border-radius: 2px;
-}
-
-.hamburger { top: 19px; }
-.hamburger::before { content: ''; top: -6px; }
-.hamburger::after { content: ''; top: 6px; }
-.hamburger.open { background: transparent; }
-.hamburger.open::before { top: 0; transform: rotate(45deg); }
-.hamburger.open::after { top: 0; transform: rotate(-45deg); }
 
 .main-content {
   flex: 1;
@@ -765,12 +811,12 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 
 .footer-logo {
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: var(--text-secondary);
 }
 
 .footer-brand p {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -781,7 +827,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 }
 
 .footer-links a {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   transition: color 0.2s;
 }
@@ -791,7 +837,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
   border: 0;
   background: none;
   font: inherit;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   cursor: pointer;
 }
@@ -804,48 +850,64 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
 .footer-disclaimer {
   flex-basis: 100%;
   color: var(--text-muted);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   line-height: 1.7;
 }
 
 @media (max-width: 768px) {
-  .menu-toggle {
-    display: block;
-  }
-
+  /* 手機版導覽改由底部分頁列負責，頂列只留 Logo、搜尋、通知與登入 */
   .nav-links {
     display: none;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background: var(--navbar-bg, rgba(15, 16, 35, 0.95));
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 20px;
-    gap: 4px;
-    align-items: stretch;
   }
 
-  .nav-links.open {
+  .has-tabbar {
+    padding-bottom: var(--tabbar-h);
+  }
+
+  /* 主題與語言移到底部分頁列的「更多」 */
+  .nav-actions .pref-desktop {
+    display: none;
+  }
+
+  .nav-prefs {
     display: flex;
-    animation: slideUp 0.25s ease;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
   }
 
-  .nav-dropdown-panel {
-    position: static;
-    margin-top: 4px;
-    margin-bottom: 8px;
-    box-shadow: none;
-    border: 1px solid var(--border);
+  .nav-pref-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: none;
+    color: var(--text-secondary);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .nav-pref-btn:hover {
     background: var(--bg-glass);
+    color: var(--text-primary);
   }
 
-  .nav-dropdown-trigger {
-    width: 100%;
-    justify-content: flex-start;
+  .nav-prefs .lang-select {
+    height: 44px;
+    padding: 0 14px;
+  }
+
+  /* 選單按鈕與 Logo 靠左，其餘按鈕靠右 */
+  .logo {
+    margin-right: auto;
   }
 
   .login-btn-text {

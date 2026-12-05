@@ -1,4 +1,7 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -182,33 +185,23 @@ onMounted(async () => {
 
 <template>
   <div class="container speed-tiers-page">
-    <header class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">speed</span>
-        {{ t('speedTiers.title') }}
-      </h1>
-      <p class="page-desc">{{ t('speedTiers.subtitle') }}</p>
-    </header>
+    <PageHeader icon="speed" :title="t('speedTiers.title')" />
 
-    <section class="formula-card">
-      <h2>{{ t('speedTiers.formulaTitle') }}</h2>
+    <CollapsibleCard icon="function" :title="t('speedTiers.formulaTitle')">
       <ul class="formula-list">
         <li><code>{{ t('speedTiers.formulaNoEv') }}</code></li>
         <li><code>{{ t('speedTiers.formulaMax') }}</code></li>
         <li><code>{{ t('speedTiers.formulaExtreme') }}</code></li>
       </ul>
       <p class="formula-note">{{ t('speedTiers.formulaNote') }}</p>
-    </section>
+      <p class="formula-note">{{ t('speedTiers.abilitySectionDesc') }}</p>
+    </CollapsibleCard>
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
     <template v-else>
       <section v-if="weatherRows.length" class="ability-section">
         <h2>{{ t('speedTiers.abilitySectionTitle') }}</h2>
-        <p class="section-desc">{{ t('speedTiers.abilitySectionDesc') }}</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -273,9 +266,7 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section class="content-guide-card">
-        <p class="guide-eyebrow">{{ t('speedTiers.explainer.eyebrow') }}</p>
-        <h2>{{ t('speedTiers.explainer.title') }}</h2>
+      <CollapsibleCard class="guide-collapse" icon="menu_book" :title="t('speedTiers.explainer.title')">
         <p class="guide-lead">{{ t('speedTiers.explainer.lead') }}</p>
         <div class="guide-grid">
           <article v-for="section in explainerSections" :key="section.title" class="guide-item">
@@ -283,7 +274,7 @@ onMounted(async () => {
             <p>{{ section.body }}</p>
           </article>
         </div>
-      </section>
+      </CollapsibleCard>
 
       <ToolInfoPanel section-key="speedTiers" />
     </template>
@@ -295,44 +286,6 @@ onMounted(async () => {
   padding-bottom: 48px;
 }
 
-.page-header {
-  margin-bottom: 28px;
-}
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.65rem;
-  margin-bottom: 8px;
-}
-
-.title-icon {
-  font-size: 1.75rem;
-  color: var(--accent-text);
-}
-
-.page-desc {
-  color: var(--text-muted);
-  font-size: 0.92rem;
-  max-width: 720px;
-  line-height: 1.55;
-}
-
-.formula-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 22px 24px;
-  margin-bottom: 32px;
-}
-
-.formula-card h2 {
-  font-size: 1.05rem;
-  margin-bottom: 12px;
-  color: var(--text-primary);
-}
-
 .formula-list {
   margin: 0 0 12px;
   padding-left: 1.2rem;
@@ -341,26 +294,17 @@ onMounted(async () => {
 }
 
 .formula-list code {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   background: var(--bg-glass);
   padding: 2px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   color: var(--accent-text);
 }
 
 .formula-note {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin: 0;
-}
-
-.loading-state {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 48px;
-  justify-content: center;
-  color: var(--text-muted);
 }
 
 .ability-section {
@@ -368,12 +312,12 @@ onMounted(async () => {
 }
 
 .ability-section h2 {
-  font-size: 1.15rem;
+  font-size: var(--fs-lg);
   margin-bottom: 8px;
 }
 
 .section-desc {
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   margin-bottom: 16px;
   max-width: 900px;
@@ -389,7 +333,7 @@ onMounted(async () => {
 .data-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .data-table th,
@@ -446,37 +390,25 @@ onMounted(async () => {
 }
 
 .type-chip {
-  font-size: 0.65rem;
+  font-size: var(--fs-2xs);
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
   text-transform: capitalize;
 }
 
-.content-guide-card {
-  margin-top: 40px;
-  padding: 28px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.guide-collapse {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
 }
 
-.guide-eyebrow {
-  color: var(--accent-text);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.content-guide-card h2 {
-  font-size: 1.25rem;
-  margin-bottom: 10px;
+/* 教學卡片與工具說明面板連在一起時縮小間距 */
+.guide-collapse + .tool-info {
+  margin-top: var(--space-3);
 }
 
 .guide-lead {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.75;
   margin-bottom: 18px;
 }
@@ -489,19 +421,19 @@ onMounted(async () => {
 
 .guide-item {
   padding: 18px;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-glass);
   border: 1px solid var(--border);
 }
 
 .guide-item h3 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   margin-bottom: 8px;
 }
 
 .guide-item p {
   color: var(--text-secondary);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   line-height: 1.65;
 }
 
@@ -510,7 +442,7 @@ onMounted(async () => {
 }
 
 .tier-heading {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   margin-bottom: 14px;
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
@@ -546,7 +478,7 @@ onMounted(async () => {
 
 .tier-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   margin-bottom: 6px;
 }
 
@@ -554,7 +486,7 @@ onMounted(async () => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 12px;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -565,7 +497,7 @@ onMounted(async () => {
 
 @media (max-width: 768px) {
   .data-table {
-    font-size: 0.75rem;
+    font-size: var(--fs-xs);
   }
   .data-table th,
   .data-table td {

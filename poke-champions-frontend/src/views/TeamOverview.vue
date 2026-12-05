@@ -1,4 +1,7 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
 import { computed, ref, nextTick, onMounted, watch } from 'vue'
 import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
@@ -306,61 +309,50 @@ function downloadShowdownTxt() {
 <template>
   <div ref="overviewRoot" class="container team-overview">
     <!-- 頁首 -->
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded page-title-icon" aria-hidden="true">summarize</span>
-        {{ t('teamOverview.title') }}
-      </h1>
-      <div class="page-header-actions overview-export-ignore">
-        <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
-          <summary class="btn-export-summary" @click="onExportSummaryClick">
-            <span class="material-symbols-rounded" aria-hidden="true">download</span>
-            {{ t('teamOverview.export') }}
-            <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
-          </summary>
-          <div class="export-dropdown-panel">
-            <button
-              type="button"
-              class="export-dropdown-item"
-              :disabled="teamCount === 0 || downloading"
-              @click="downloadOverviewPng"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">image</span>
-              {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
-            </button>
-            <button
-              type="button"
-              class="export-dropdown-item"
-              :disabled="teamCount === 0"
-              @click="downloadShowdownTxt"
-            >
-              <span class="material-symbols-rounded" aria-hidden="true">description</span>
-              {{ t('teamOverview.exportShowdown') }}
-            </button>
-          </div>
-        </details>
-        <button
-          type="button"
-          class="btn-share"
-          :disabled="teamCount === 0"
-          @click="shareModalVisible = true"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">share</span>
-          {{ t('teamShare.shareModal.title') }}
-        </button>
-        <router-link :to="localePath('/team-builder')" class="btn-back-edit">
-          <span class="material-symbols-rounded" aria-hidden="true">edit</span>
-          {{ t('teamOverview.editTeam') }}
-        </router-link>
-      </div>
-    </div>
+    <PageHeader icon="summarize" :title="t('teamOverview.title')">
+      <template #actions>
+        <div class="page-header-actions overview-export-ignore">
+          <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
+            <summary class="btn-export-summary" @click="onExportSummaryClick">
+              <span class="material-symbols-rounded" aria-hidden="true">download</span>
+              {{ t('teamOverview.export') }}
+              <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
+            </summary>
+            <div class="export-dropdown-panel">
+              <button
+                type="button"
+                class="export-dropdown-item"
+                :disabled="teamCount === 0 || downloading"
+                @click="downloadOverviewPng"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">image</span>
+                {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
+              </button>
+              <button
+                type="button"
+                class="export-dropdown-item"
+                :disabled="teamCount === 0"
+                @click="downloadShowdownTxt"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">description</span>
+                {{ t('teamOverview.exportShowdown') }}
+              </button>
+            </div>
+          </details>
+          <BaseButton variant="primary" icon="share" :disabled="teamCount === 0" @click="shareModalVisible = true">
+            {{ t('teamShare.shareModal.title') }}
+          </BaseButton>
+          <BaseButton icon="edit" :to="localePath('/team-builder')">
+            {{ t('teamOverview.editTeam') }}
+          </BaseButton>
+        </div>
+      </template>
+    </PageHeader>
 
     <template v-if="teamCount === 0">
-      <div class="empty-state">
-        <span class="material-symbols-rounded empty-icon" aria-hidden="true">group_off</span>
-        <p>{{ t('teamOverview.emptyTeam') }}</p>
-        <router-link :to="localePath('/team-builder')" class="btn-go-build">{{ t('teamOverview.goToBuild') }}</router-link>
-      </div>
+      <AsyncState state="empty" icon="group_off" :message="t('teamOverview.emptyTeam')">
+        <BaseButton variant="primary" :to="localePath('/team-builder')">{{ t('teamOverview.goToBuild') }}</BaseButton>
+      </AsyncState>
     </template>
 
     <template v-else>
@@ -545,29 +537,6 @@ function downloadShowdownTxt() {
 
 <style scoped>
 /* ═══ 頁首 ═══ */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 32px;
-}
-
-.page-header .page-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 0;
-  min-width: 0;
-  word-break: keep-all;
-}
-
-.page-title-icon {
-  font-size: 1.6rem;
-  line-height: 1;
-  flex-shrink: 0;
-}
-
 .page-header-actions {
   display: flex;
   align-items: center;
@@ -603,17 +572,17 @@ function downloadShowdownTxt() {
   border: 1px solid var(--accent-glow);
   border-radius: var(--radius-sm);
   color: var(--accent-text);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   user-select: none;
 }
 
 .btn-export-summary:hover {
   background: var(--accent-strong);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--on-accent);
 }
 
 .btn-export-summary .material-symbols-rounded:first-of-type {
@@ -653,7 +622,7 @@ function downloadShowdownTxt() {
   border-radius: var(--radius-xs);
   background: transparent;
   color: var(--text-primary);
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   font-family: inherit;
   text-align: left;
@@ -675,74 +644,7 @@ function downloadShowdownTxt() {
   color: var(--accent-text);
 }
 
-.btn-share {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-glow);
-  border-radius: var(--radius-sm);
-  color: var(--accent-text);
-  font-size: 0.88rem;
-  font-weight: 600;
-  font-family: inherit;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.btn-share:hover:not(:disabled) {
-  background: var(--accent-strong);
-  border-color: var(--accent);
-  color: #fff;
-}
-
-.btn-share:disabled { opacity: 0.45; cursor: not-allowed; }
-
-.btn-share .material-symbols-rounded { font-size: 18px; }
-
-.btn-back-edit {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: all 0.2s;
-}
-
-.btn-back-edit:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
-}
-
-.btn-back-edit .material-symbols-rounded { font-size: 18px; }
-
 /* ═══ 空狀態 ═══ */
-.empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 80px 20px;
-  color: var(--text-muted);
-}
-
-.empty-icon { font-size: 56px; }
-
-.btn-go-build {
-  padding: 10px 24px;
-  background: var(--accent-strong);
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-weight: 600;
-  font-size: 0.9rem;
-}
-
 /* ═══ 成員卡片 ═══ */
 .members-grid {
   display: grid;
@@ -791,7 +693,7 @@ function downloadShowdownTxt() {
 .mc-info { flex: 1; min-width: 0; }
 
 .mc-name {
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 4px;
   white-space: nowrap;
@@ -805,7 +707,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .mc-nature-name {
@@ -828,7 +730,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-ability-name {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-secondary);
 }
@@ -855,7 +757,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-held-name {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   color: var(--text-primary);
   line-height: 1.25;
@@ -864,7 +766,7 @@ function downloadShowdownTxt() {
 }
 
 .mc-held-empty .mc-held-empty-text {
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   color: var(--text-muted);
   text-align: center;
   line-height: 1.2;
@@ -887,7 +789,7 @@ function downloadShowdownTxt() {
   min-width: 0;
 }
 
-.mc-stat-label { font-size: 0.68rem; font-weight: 600; }
+.mc-stat-label { font-size: var(--fs-2xs); font-weight: 600; }
 
 .nature-trend {
   display: inline-flex;
@@ -918,11 +820,11 @@ function downloadShowdownTxt() {
   transition: width 0.3s ease;
 }
 
-.mc-stat-val { font-size: 0.72rem; font-weight: 700; color: var(--text-primary); text-align: right; }
+.mc-stat-val { font-size: var(--fs-xs); font-weight: 700; color: var(--text-primary); text-align: right; }
 
 .mc-stat-ev {
-  font-size: 0.62rem;
-  color: #38bdf8;
+  font-size: var(--fs-2xs);
+  color: var(--points);
   font-weight: 600;
 }
 
@@ -940,7 +842,7 @@ function downloadShowdownTxt() {
   padding: 6px 10px;
   background: var(--bg-glass);
   border-radius: var(--radius-xs);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .mc-move-chip.empty {
@@ -966,7 +868,7 @@ function downloadShowdownTxt() {
   text-overflow: ellipsis;
 }
 
-.mc-move-cat { font-size: 0.64rem; color: var(--text-muted); }
+.mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); }
 .mc-move-empty { color: var(--text-muted); }
 
 /* ═══ 分析區 ═══ */
@@ -976,7 +878,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.3rem;
+  font-size: var(--fs-xl);
   font-weight: 800;
   margin-bottom: 20px;
 }
@@ -1004,7 +906,7 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   margin-bottom: 12px;
 }
@@ -1015,8 +917,8 @@ function downloadShowdownTxt() {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.82rem;
-  color: #8ce68c;
+  font-size: var(--fs-sm);
+  color: var(--eff-good);
 }
 
 .analysis-ok .material-symbols-rounded { font-size: 18px; }
@@ -1033,10 +935,10 @@ function downloadShowdownTxt() {
   border-radius: var(--radius-xs);
 }
 
-.warn-count { font-size: 0.78rem; color: #ff8888; font-weight: 600; }
+.warn-count { font-size: var(--fs-xs); color: var(--eff-weak); font-weight: 600; }
 
 .ov-type-badge {
-  font-size: 0.62rem !important;
+  font-size: var(--fs-2xs) !important;
   padding: 2px 8px !important;
 }
 
@@ -1058,7 +960,7 @@ function downloadShowdownTxt() {
 
 .coverage-note {
   margin-top: 10px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -1098,15 +1000,15 @@ function downloadShowdownTxt() {
 .dfg-counts { display: flex; gap: 3px; }
 
 .dfg-c {
-  font-size: 0.6rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 1px 4px;
   border-radius: 3px;
 }
 
-.dfg-w { background: rgba(255,60,60,0.15); color: #ff8888; }
-.dfg-r { background: rgba(74,144,217,0.15); color: #88bbff; }
-.dfg-i { background: rgba(180,180,180,0.12); color: #aaa; }
+.dfg-w { background: rgba(255,60,60,0.15); color: var(--eff-weak); }
+.dfg-r { background: rgba(74,144,217,0.15); color: var(--eff-resist); }
+.dfg-i { background: rgba(180,180,180,0.12); color: var(--eff-immune); }
 
 /* ═══ 匯出遮罩 ═══ */
 :global(.export-overlay) {
@@ -1125,12 +1027,12 @@ function downloadShowdownTxt() {
 
 :global(.export-overlay-spinner) {
   font-size: 48px;
-  color: #fff;
+  color: var(--on-accent);
   animation: export-spin 1.2s linear infinite;
 }
 
 :global(.export-overlay-text) {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: rgba(255, 255, 255, 0.85);
   letter-spacing: 0.02em;
@@ -1157,15 +1059,6 @@ function downloadShowdownTxt() {
 }
 
 @media (max-width: 768px) {
-  .page-header {
-    flex-direction: column;
-    align-items: stretch;
-    margin-bottom: 20px;
-  }
-
-  .page-header .page-title {
-    white-space: nowrap;
-  }
 
   .page-header-actions {
     width: 100%;

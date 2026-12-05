@@ -129,7 +129,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 .hero-badge {
   width: 64px;
   height: 64px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: var(--accent-soft);
   display: flex;
   align-items: center;
@@ -142,14 +142,14 @@ const reportParas = computed(() => strArray('credits.report.body'))
 }
 
 .hero-section h1 {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .hero-subtitle {
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: var(--fs-md);
   max-width: 560px;
 }
 
@@ -157,7 +157,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 16px;
 }
@@ -171,12 +171,12 @@ const reportParas = computed(() => strArray('credits.report.body'))
   padding: 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 .credits-card p {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -191,14 +191,14 @@ const reportParas = computed(() => strArray('credits.report.body'))
 }
 
 .source-card h3 {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 8px;
 }
 
 .source-license {
   margin-top: 8px;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-sm) !important;
   color: var(--text-muted) !important;
 }
 
@@ -207,7 +207,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
   align-items: center;
   gap: 4px;
   margin-top: 10px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--accent-text);
   word-break: break-all;
 }
@@ -227,14 +227,14 @@ const reportParas = computed(() => strArray('credits.report.body'))
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.86rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   padding: 8px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .report-link:hover {
@@ -248,7 +248,7 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
 .credits-disclaimer {
   text-align: center;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
   line-height: 1.7;
 }

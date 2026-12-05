@@ -82,9 +82,9 @@ async function onSubmit() {
 .login-card {
   width: 100%;
   max-width: 380px;
-  background: var(--bg-card, #1e293b);
-  border: 1px solid var(--border, #334155);
-  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   padding: 40px 32px;
   display: flex;
   flex-direction: column;
@@ -94,22 +94,22 @@ async function onSubmit() {
 
 .login-icon .material-symbols-rounded {
   font-size: 48px;
-  color: var(--accent, #f97316);
+  color: var(--accent);
 }
 
 .login-card h1 {
-  font-size: 1.2rem;
-  color: var(--text-primary, #f1f5f9);
+  font-size: var(--fs-lg);
+  color: var(--text-primary);
   margin: 0;
 }
 
 .login-error {
   width: 100%;
   padding: 10px 14px;
-  border-radius: 8px;
-  background: rgba(239, 68, 68, 0.15);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
   color: var(--danger);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   text-align: center;
 }
 
@@ -120,11 +120,11 @@ async function onSubmit() {
 .login-field input {
   width: 100%;
   padding: 12px 16px;
-  border: 1px solid var(--border, #334155);
-  border-radius: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   background: var(--bg-primary);
-  color: var(--text-primary, #f1f5f9);
-  font-size: 0.95rem;
+  color: var(--text-primary);
+  font-size: var(--fs-md);
   font-family: inherit;
   outline: none;
   transition: border-color 0.2s;
@@ -132,7 +132,7 @@ async function onSubmit() {
 }
 
 .login-field input:focus {
-  border-color: var(--accent, #f97316);
+  border-color: var(--accent);
 }
 
 .login-btn {
@@ -143,10 +143,10 @@ async function onSubmit() {
   gap: 8px;
   padding: 12px;
   border: none;
-  border-radius: 10px;
-  background: var(--accent, #f97316);
-  color: #fff;
-  font-size: 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: var(--fs-md);
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;

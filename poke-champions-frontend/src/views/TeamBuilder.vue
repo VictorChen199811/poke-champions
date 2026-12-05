@@ -1,4 +1,7 @@
 <script setup>
+import BaseToast from '../components/ui/BaseToast.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
 import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -16,6 +19,8 @@ import {
   getAttackEffectiveness, getDefenseMultipliers, calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
+import { useRoute, useRouter } from 'vue-router'
+import { findPokemonByApiName, queryString, resolveBaseForm } from '../utils/pokemonHandoff'
 import { buildPokemonByLimitlessSlugMap, limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
@@ -43,6 +48,8 @@ import {
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 const {
   teamMembers,
   clearSlot,
@@ -214,6 +221,7 @@ onMounted(async () => {
   } finally {
     dataLoading.value = false
   }
+  await applyAddFromQuery()
 })
 
 // ═══════════════════════════════════════════════════
@@ -500,7 +508,7 @@ function resumeUndo() {
 function runUndo() {
   const toast = undoToast.value
   if (!toast) return
-  toast.restore()
+  toast.restore?.()
   dismissUndo()
 }
 
@@ -753,6 +761,42 @@ function openSynergy(section) {
 }
 onMounted(() => window.addEventListener('keydown', onPickerKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onPickerKeydown))
+
+/**
+ * 工具互通：從圖鑑、環境統計或全站搜尋帶入的寶可夢（?add=）放進第一個空位。
+ * 處理完就把參數從網址拿掉，重新整理時不會重複加入。
+ */
+async function applyAddFromQuery() {
+  const apiName = queryString(route.query.add)
+  if (!apiName) return
+  const query = { ...route.query }
+  delete query.add
+  router.replace({ query })
+
+  const p = resolveBaseForm(allPokemon.value, findPokemonByApiName(allPokemon.value, apiName))
+  if (!p) return
+  const name = pokemonDisplayName(p)
+  const key = speciesKey(p)
+  const existing = teamMembers.findIndex((m) => m.pokemon && speciesKey(m.pokemon) === key)
+  if (existing >= 0) {
+    activeSlot.value = existing
+    showUndo(t('teamBuilder.quickAdd.duplicate', { name }))
+    return
+  }
+  const empty = teamMembers.findIndex((m) => !m.pokemon)
+  if (empty < 0) {
+    showUndo(t('teamBuilder.quickAdd.full', { name }))
+    return
+  }
+  activeSlot.value = empty
+  await selectPokemon(p)
+  showUndo(t('teamBuilder.quickAdd.added', { name, slot: empty + 1 }), () => clearSlot(empty))
+}
+
+watch(
+  () => route.query.add,
+  (value) => { if (value && !dataLoading.value) applyAddFromQuery() },
+)
 
 async function selectPokemon(p) {
   // 已在其他格的同種寶可夢不能再選（清單上也已標示為不可選）
@@ -1456,39 +1500,35 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 <template>
   <!-- 隊伍存在瀏覽器裡，不必等名冊載完：頁首、6 格與摘要先顯示，只有編輯區等待資料 -->
   <div class="container team-builder">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded" style="font-size:1.6rem;vertical-align:middle;margin-right:8px" aria-hidden="true">groups</span>
-        {{ t('teamBuilder.title') }}
-      </h1>
-      <div class="page-header-actions">
-        <p
-          v-if="filledCount"
-          class="save-status"
-          :class="`save-status-${saveStatus}`"
-          role="status"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">
-            {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
-          </span>
-          {{
-            saveStatus === 'error'
-              ? t('teamBuilder.saveError')
-              : saveStatus === 'saving'
-                ? t('teamBuilder.saveSaving')
-                : t('teamBuilder.saveSaved')
-          }}
-        </p>
-        <button type="button" class="btn-import" :disabled="dataLoading" @click="openImport">
-          <span class="material-symbols-rounded" aria-hidden="true">upload</span>
-          {{ t('teamBuilder.import.button') }}
-        </button>
-        <router-link :to="localePath('/team-overview')" class="btn-overview" v-if="filledCount">
-          <span class="material-symbols-rounded" aria-hidden="true">summarize</span>
-          {{ t('teamBuilder.viewOverview') }}
-        </router-link>
-      </div>
-    </div>
+    <PageHeader icon="groups" :title="t('teamBuilder.title')">
+      <template #actions>
+        <div class="page-header-actions">
+          <p
+            v-if="filledCount"
+            class="save-status"
+            :class="`save-status-${saveStatus}`"
+            role="status"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">
+              {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
+            </span>
+            {{
+              saveStatus === 'error'
+                ? t('teamBuilder.saveError')
+                : saveStatus === 'saving'
+                  ? t('teamBuilder.saveSaving')
+                  : t('teamBuilder.saveSaved')
+            }}
+          </p>
+          <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
+            {{ t('teamBuilder.import.button') }}
+          </BaseButton>
+          <BaseButton v-if="filledCount" variant="primary" icon="summarize" :to="localePath('/team-overview')">
+            {{ t('teamBuilder.viewOverview') }}
+          </BaseButton>
+        </div>
+      </template>
+    </PageHeader>
 
     <!-- ═══ 頂部 6 Slot 卡片 ═══ -->
     <section class="team-slots">
@@ -1593,10 +1633,9 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 }}
               </p>
             </div>
-            <button class="btn-change-pokemon" @click="pokemonPickerOpen = true">
-              <span class="material-symbols-rounded" aria-hidden="true">swap_horiz</span>
+            <BaseButton size="sm" icon="swap_horiz" @click="pokemonPickerOpen = true">
               {{ t('common.change') }}
-            </button>
+            </BaseButton>
           </div>
 
           <div class="vgc-meta-compact">
@@ -2353,18 +2392,13 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
           <div class="import-actions">
             <template v-if="importWarnings.length">
-              <button type="button" class="import-btn import-btn-primary" @click="importOpen = false">{{ t('teamBuilder.import.done') }}</button>
+              <BaseButton variant="primary" @click="importOpen = false">{{ t('teamBuilder.import.done') }}</BaseButton>
             </template>
             <template v-else>
-              <button type="button" class="import-btn" :disabled="importing" @click="closeImport">{{ t('common.cancel') }}</button>
-              <button
-                type="button"
-                class="import-btn import-btn-primary"
-                :disabled="!importPreview.importable.length || importing"
-                @click="confirmImport"
-              >
+              <BaseButton :disabled="importing" @click="closeImport">{{ t('common.cancel') }}</BaseButton>
+              <BaseButton variant="primary" :disabled="!importPreview.importable.length || importing" @click="confirmImport">
                 {{ importing ? t('teamBuilder.import.importing') : t('teamBuilder.import.confirm', { count: importPreview.importable.length }) }}
-              </button>
+              </BaseButton>
             </template>
           </div>
         </div>
@@ -2372,24 +2406,15 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     </Teleport>
 
     <!-- ═══ 可復原提示 ═══ -->
-    <Teleport to="body">
-      <div
-        v-if="undoToast"
-        class="undo-toast"
-        role="status"
-        aria-live="polite"
-        @mouseenter="pauseUndo"
-        @mouseleave="resumeUndo"
-        @focusin="pauseUndo"
-        @focusout="resumeUndo"
-      >
-        <span class="undo-toast-msg">{{ undoToast.message }}</span>
-        <button type="button" class="undo-toast-action" @click="runUndo">{{ t('teamBuilder.undo') }}</button>
-        <button type="button" class="undo-toast-close" :aria-label="t('teamBuilder.dismiss')" @click="dismissUndo">
-          <span class="material-symbols-rounded" aria-hidden="true">close</span>
-        </button>
-      </div>
-    </Teleport>
+    <BaseToast
+      :message="undoToast?.message || ''"
+      :action-label="undoToast?.restore ? t('teamBuilder.undo') : ''"
+      closable
+      @action="runUndo"
+      @close="dismissUndo"
+      @pause="pauseUndo"
+      @resume="resumeUndo"
+    />
 
     <ToolInfoPanel section-key="teamBuilder" />
   </div>
@@ -2397,15 +2422,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 <style scoped>
 /* ═══ 頁首 ═══ */
-.page-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  margin-bottom: 28px;
-}
-
 .page-header-actions {
   display: flex;
   flex-wrap: wrap;
@@ -2420,37 +2436,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   gap: 4px;
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .save-status .material-symbols-rounded { font-size: 16px; }
-.save-status-saved .material-symbols-rounded { color: var(--success, #4ade80); }
+.save-status-saved .material-symbols-rounded { color: var(--success); }
 .save-status-error { color: var(--danger); font-weight: 600; }
-
-.btn-import {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 40px;
-  padding: 8px 16px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.btn-import:hover,
-.btn-import:focus-visible {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
-.btn-import .material-symbols-rounded { font-size: 18px; }
-.btn-import:disabled { opacity: 0.5; cursor: wait; }
 
 /* ═══ 編輯區載入中（骨架） ═══ */
 .builder-loading {
@@ -2474,7 +2465,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   top: 24px;
   left: 24px;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 @keyframes builderShimmer {
@@ -2501,7 +2492,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   border-radius: var(--radius-sm);
   background: rgba(245, 158, 11, 0.1);
   color: var(--text-primary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .duplicate-warning .material-symbols-rounded { color: var(--warning); font-size: 20px; }
@@ -2514,7 +2505,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   margin: 0;
   padding: 8px 16px;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
 }
 
@@ -2529,9 +2520,9 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   margin-left: auto;
   padding: 2px 8px;
   border: 1px solid var(--border-light);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 
@@ -2550,7 +2541,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .import-empty {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
 }
 
@@ -2562,7 +2553,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   background: var(--bg-card);
   color: var(--text-primary);
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
   resize: vertical;
 }
@@ -2576,7 +2567,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .import-preview-title {
   margin: 0 0 8px;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -2595,14 +2586,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   align-items: flex-start;
 }
 
-.import-row-icon { font-size: 18px; color: var(--success, #4ade80); }
+.import-row-icon { font-size: 18px; color: var(--success); }
 .import-row.skipped .import-row-icon { color: var(--danger); }
 
 .import-row-main {
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .import-row.skipped strong { text-decoration: line-through; color: var(--text-muted); }
@@ -2610,7 +2601,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .import-row-meta,
 .import-row-note {
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .import-row:not(.skipped) .import-row-note { color: var(--warning); }
@@ -2622,7 +2613,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   gap: 6px;
   margin: 0;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
@@ -2635,11 +2626,11 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   margin: 0;
   padding-left: 20px;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   line-height: 1.7;
 }
 
-.import-error { margin: 0; color: var(--danger); font-size: 0.85rem; }
+.import-error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
 
 .import-actions {
   display: flex;
@@ -2649,113 +2640,11 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   border-top: 1px solid var(--border);
 }
 
-.import-btn {
-  min-height: 40px;
-  padding: 8px 20px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--text-secondary);
-  font-size: 0.88rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .import-btn-primary {
   border-color: var(--accent);
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
 }
-
-.import-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-
-/* ═══ 可復原提示 ═══ */
-.undo-toast {
-  position: fixed;
-  left: 16px;
-  right: 16px;
-  bottom: 24px;
-  z-index: 1100;
-  width: fit-content;
-  margin-inline: auto;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 8px 8px 16px;
-  border: 1px solid var(--border-light);
-  border-radius: 12px;
-  background: var(--bg-secondary);
-  box-shadow: var(--shadow-lg);
-  color: var(--text-primary);
-  font-size: 0.9rem;
-  animation: slideUp 0.2s ease;
-}
-
-.undo-toast-msg {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.undo-toast-action {
-  min-height: 36px;
-  padding: 4px 12px;
-  border: none;
-  border-radius: 8px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.undo-toast-close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  border: none;
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.undo-toast-action:focus-visible,
-.undo-toast-close:focus-visible,
-.btn-import:focus-visible,
-.import-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@media (pointer: coarse) {
-  .undo-toast-action,
-  .undo-toast-close { min-height: 44px; min-width: 44px; }
-}
-
-.page-header .page-title { margin-bottom: 0; }
-
-.btn-overview {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 20px;
-  background: var(--accent-strong);
-  border-radius: var(--radius-sm);
-  color: #fff;
-  font-size: 0.88rem;
-  font-weight: 600;
-  transition: all 0.2s;
-  white-space: nowrap;
-}
-
-.btn-overview:hover {
-  background: var(--accent-hover);
-  box-shadow: 0 4px 16px var(--accent-glow);
-}
-
-.btn-overview .material-symbols-rounded { font-size: 18px; }
 
 /* ═══ 頂部 Slots ═══ */
 .team-slots {
@@ -2776,7 +2665,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   border: 2px solid transparent;
   border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
   min-height: 120px;
   justify-content: center;
 }
@@ -2804,7 +2693,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .slot-name {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   text-align: center;
@@ -2871,7 +2760,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .slot-label {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -2910,7 +2799,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .editor-pokemon-name {
-  font-size: 1.35rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
   margin-bottom: 4px;
 }
@@ -2918,26 +2807,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .editor-types {
   display: flex;
   gap: 6px;
-}
-
-.btn-change-pokemon {
-  margin-left: auto;
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 8px 14px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  color: var(--text-secondary);
-  font-size: 0.82rem;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-
-.btn-change-pokemon:hover {
-  background: var(--bg-elevated);
-  color: var(--text-primary);
 }
 
 .vgc-meta-compact {
@@ -2950,7 +2819,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .vgc-meta-compact-title {
   margin: 0 0 8px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.35px;
@@ -2960,7 +2829,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 .vgc-meta-compact-muted,
 .vgc-meta-compact-err {
   margin: 0;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .vgc-meta-compact-muted {
@@ -2973,7 +2842,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .vgc-bring-line {
   margin: 0 0 8px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -2984,7 +2853,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .vgc-mini-label {
   display: block;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-muted);
   margin-bottom: 4px;
@@ -3004,7 +2873,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   justify-content: space-between;
   align-items: baseline;
   gap: 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -3045,7 +2914,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .ability-section-label {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-secondary);
   flex-shrink: 0;
@@ -3059,14 +2928,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .ability-option {
   padding: 5px 14px;
-  border-radius: 20px;
-  font-size: 0.8rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-sm);
   font-weight: 500;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid var(--border);
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .ability-option:hover {
@@ -3089,14 +2958,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .ability-desc {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   line-height: 1.5;
   color: var(--text-muted);
   padding: 2px 0 0;
 }
 
 .slot-ability {
-  font-size: 0.64rem;
+  font-size: var(--fs-2xs);
   color: var(--text-muted);
   text-align: center;
   line-height: 1.2;
@@ -3106,27 +2975,27 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  font-size: 0.66rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
   line-height: 1.2;
 }
 
 .slot-status .material-symbols-rounded { font-size: 13px; }
 .slot-status.is-incomplete { color: var(--warning); }
-.slot-status.is-complete { color: var(--success, #4ade80); }
+.slot-status.is-complete { color: var(--success); }
 
 .editor-checklist {
   display: flex;
   align-items: flex-start;
   gap: 4px;
   margin: 8px 0 0;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   line-height: 1.4;
 }
 
 .editor-checklist .material-symbols-rounded { font-size: 16px; }
 .editor-checklist.is-incomplete { color: var(--warning); }
-.editor-checklist.is-complete { color: var(--success, #4ade80); }
+.editor-checklist.is-complete { color: var(--success); }
 
 /* ═══ 隊伍摘要列 ═══ */
 .summary-bar {
@@ -3152,10 +3021,10 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
   min-height: 36px;
   padding: 4px 12px;
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   cursor: pointer;
   transition: border-color 0.15s;
 }
@@ -3176,7 +3045,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: none;
   background: transparent;
   color: var(--accent-text);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   cursor: pointer;
 }
@@ -3218,11 +3087,11 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   white-space: nowrap; /* 避免「招式」被拆成兩行 */
   padding: 8px 16px;
   border-radius: var(--radius-sm);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-muted);
   background: none;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .edit-tab:hover { color: var(--text-secondary); background: var(--bg-glass); }
@@ -3254,23 +3123,23 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 10px 14px;
   background: var(--bg-glass);
   color: var(--text-primary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
 .nature-toggle-label { font-weight: 600; }
 
 .nature-current-tag {
   padding: 2px 10px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
 .nature-effect-tag {
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   margin-left: auto;
 }
 
@@ -3292,7 +3161,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 4px 16px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   margin-bottom: 4px;
 }
@@ -3302,16 +3171,16 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .stepper-legend {
   margin: 0 0 12px;
   color: var(--text-muted);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
 }
 
 .stat-row-head {
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 600;
 }
 
-.stat-row-head .stat-actual { font-size: 0.7rem; font-weight: 600; color: var(--text-muted); }
+.stat-row-head .stat-actual { font-size: var(--fs-2xs); font-weight: 600; color: var(--text-muted); }
 .stat-head-points { text-align: center; }
 
 @media (max-width: 768px) {
@@ -3338,7 +3207,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   min-width: 0;
 }
 
-.stat-label { font-size: 0.78rem; font-weight: 600; }
+.stat-label { font-size: var(--fs-xs); font-weight: 600; }
 
 .nature-trend {
   display: inline-flex;
@@ -3355,23 +3224,23 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .nature-trend-up { color: var(--success); }
 
 .nature-trend-down { color: var(--danger); }
-.stat-base { font-size: 0.72rem; color: var(--text-muted); text-align: right; }
+.stat-base { font-size: var(--fs-xs); color: var(--text-muted); text-align: right; }
 
 .stat-bar-track {
   height: 10px;
   background: rgba(255,255,255,0.05);
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   overflow: hidden;
 }
 
 .stat-bar-fill {
   height: 100%;
-  border-radius: 5px;
+  border-radius: var(--radius-xs);
   transition: width 0.3s ease;
 }
 
 .stat-actual {
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
   text-align: right;
@@ -3389,13 +3258,13 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 6px;
+  border-radius: var(--radius-xs);
   background: var(--bg-glass);
   border: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
 }
 
 .step-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
@@ -3409,13 +3278,13 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 /* 觸控裝置把步進鈕撐到 44px（手機版步進器本來就獨立一行，放得下） */
 @media (pointer: coarse) {
-  .step-btn { width: 44px; height: 44px; font-size: 0.85rem; }
+  .step-btn { width: 44px; height: 44px; font-size: var(--fs-sm); }
 }
 
 .step-val {
   width: 26px;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--accent-text);
 }
@@ -3437,7 +3306,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   min-height: 60px;
 }
 
@@ -3459,7 +3328,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .move-slot-name {
   display: block;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
   white-space: nowrap;
@@ -3468,7 +3337,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .move-slot-meta {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
@@ -3491,7 +3360,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .move-slot-empty-text {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -3510,18 +3379,18 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .item-current-name {
   display: block;
   font-weight: 700;
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   color: var(--text-primary);
 }
 
 .item-current-en {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
 .item-current-effect {
   margin-top: 6px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -3530,7 +3399,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .item-clear-btn {
   padding: 6px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: rgba(255,60,60,0.1);
   color: var(--danger);
 }
@@ -3539,7 +3408,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 20px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
 }
 
 .btn-pick-item {
@@ -3552,10 +3421,10 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   color: var(--text-secondary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   justify-content: center;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .btn-pick-item:hover {
@@ -3581,7 +3450,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .picker-header h3 {
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
 }
 
@@ -3591,7 +3460,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: none;
   color: var(--text-muted);
 }
@@ -3611,7 +3480,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   background: var(--bg-glass);
   border: none;
   color: var(--text-primary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   outline: none;
 }
 
@@ -3623,7 +3492,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: none;
   border-left: 1px solid var(--border);
   color: var(--text-secondary);
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   outline: none;
   cursor: pointer;
   white-space: nowrap;
@@ -3632,7 +3501,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .picker-duplicate-hint {
   margin: 0;
   padding: 8px 14px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   color: var(--danger);
   background: color-mix(in srgb, var(--danger) 14%, transparent);
   border-bottom: 1px solid var(--border);
@@ -3650,7 +3519,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   padding: 8px 14px;
   cursor: pointer;
   transition: background 0.15s;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .picker-item:hover,
@@ -3662,10 +3531,10 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .picker-item-usage {
   margin-left: auto;
   padding: 1px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   white-space: nowrap;
 }
@@ -3675,7 +3544,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 .picker-header-sub {
   margin-left: 8px;
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
 }
 
@@ -3688,28 +3557,28 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .picker-item-type {
-  font-size: 0.62rem !important;
+  font-size: var(--fs-2xs) !important;
   padding: 1px 8px !important;
   flex-shrink: 0;
 }
 
 .picker-item-name { flex: 1; font-weight: 500; color: var(--text-primary); }
-.picker-item-cat { color: var(--text-muted); font-size: 0.72rem; }
-.picker-item-power { color: var(--text-secondary); font-size: 0.72rem; width: 28px; text-align: right; }
-.picker-item-pp { color: var(--text-muted); font-size: 0.68rem; width: 42px; }
+.picker-item-cat { color: var(--text-muted); font-size: var(--fs-xs); }
+.picker-item-power { color: var(--text-secondary); font-size: var(--fs-xs); width: 28px; text-align: right; }
+.picker-item-pp { color: var(--text-muted); font-size: var(--fs-2xs); width: 42px; }
 
 .picker-empty {
   padding: 24px;
   text-align: center;
   color: var(--text-muted);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
 }
 
 .item-cat-tag {
-  font-size: 0.66rem !important;
+  font-size: var(--fs-2xs) !important;
   background: var(--bg-glass);
   padding: 2px 8px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-muted);
 }
 
@@ -3754,8 +3623,8 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .picker-pokemon-info { display: flex; flex-direction: column; }
-.picker-pokemon-name { font-weight: 600; font-size: 0.88rem; color: var(--text-primary); }
-.picker-pokemon-sub { font-size: 0.72rem; color: var(--text-muted); }
+.picker-pokemon-name { font-weight: 600; font-size: var(--fs-sm); color: var(--text-primary); }
+.picker-pokemon-sub { font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* ═══ 空位編輯 ═══ */
 .empty-editor {
@@ -3774,14 +3643,14 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border: 2px dashed var(--accent);
   border-radius: var(--radius);
   color: var(--accent-text);
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 600;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .btn-add-pokemon:hover {
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   border-style: solid;
 }
 
@@ -3801,7 +3670,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 16px;
 }
@@ -3817,7 +3686,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .synergy-summary-line {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   font-weight: 500;
   color: var(--text-muted);
   line-height: 1.3;
@@ -3848,7 +3717,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   text-align: center;
   color: var(--text-muted);
   padding: 20px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
 .synergy-warnings {
@@ -3866,15 +3735,15 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   background: rgba(255, 60, 60, 0.08);
   border: 1px solid rgba(255, 60, 60, 0.2);
   border-radius: var(--radius-sm);
-  font-size: 0.8rem;
-  color: #ff8888;
+  font-size: var(--fs-sm);
+  color: var(--eff-weak);
   line-height: 1.4;
 }
 
 .warn-icon { font-size: 18px; color: var(--danger); flex-shrink: 0; }
 
 .warn-type-badge {
-  font-size: 0.62rem !important;
+  font-size: var(--fs-2xs) !important;
   padding: 1px 8px !important;
   vertical-align: middle;
 }
@@ -3887,8 +3756,8 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   background: rgba(98, 188, 90, 0.08);
   border: 1px solid rgba(98, 188, 90, 0.2);
   border-radius: var(--radius-sm);
-  font-size: 0.82rem;
-  color: #8ce68c;
+  font-size: var(--fs-sm);
+  color: var(--eff-good);
   margin-bottom: 16px;
 }
 
@@ -3909,7 +3778,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   border-radius: var(--radius-xs);
   background: var(--bg-glass);
   border: 1px solid transparent;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
 }
 
 .synergy-cell.cell-danger {
@@ -3935,15 +3804,15 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .cnt {
-  font-size: 0.62rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   padding: 1px 5px;
-  border-radius: 4px;
+  border-radius: var(--radius-xs);
 }
 
-.cnt-weak { background: rgba(255,60,60,0.15); color: #ff8888; }
-.cnt-resist { background: rgba(74,144,217,0.15); color: #88bbff; }
-.cnt-immune { background: rgba(180,180,180,0.12); color: #aaa; }
+.cnt-weak { background: rgba(255,60,60,0.15); color: var(--eff-weak); }
+.cnt-resist { background: rgba(74,144,217,0.15); color: var(--eff-resist); }
+.cnt-immune { background: rgba(180,180,180,0.12); color: var(--eff-immune); }
 
 .synergy-divider {
   border: none;
@@ -3953,8 +3822,8 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .coverage-grid { display: flex; flex-wrap: wrap; gap: 5px; }
 .badge-dim { opacity: 0.2; }
-.ov-type-badge { font-size: 0.72rem; padding: 3px 8px; border-radius: 4px; }
-.coverage-note { margin-top: 10px; font-size: 0.78rem; color: var(--text-muted); }
+.ov-type-badge { font-size: var(--fs-xs); padding: 3px 8px; border-radius: var(--radius-xs); }
+.coverage-note { margin-top: 10px; font-size: var(--fs-xs); color: var(--text-muted); }
 
 .meta-matchup-block {
   margin-top: 12px;
@@ -3970,7 +3839,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .meta-guidance-line {
   margin: 0;
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   line-height: 1.4;
 }
@@ -3982,7 +3851,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .meta-matchup-heading {
   margin: 0 0 8px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-secondary);
 }
@@ -4021,27 +3890,27 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 }
 
 .meta-species-name {
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-primary);
 }
 
 .meta-rate {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--accent-text);
   font-weight: 700;
 }
 
 .meta-moves-line {
   margin: 0;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   line-height: 1.35;
 }
 
 .meta-threatened-line {
   margin: 2px 0 0;
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-secondary);
   line-height: 1.35;
 }
@@ -4050,11 +3919,11 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   margin-top: 6px;
   align-self: center;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-secondary);
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
 }
 
@@ -4105,7 +3974,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   }
 
   .synergy-summary-line {
-    font-size: 0.7rem;
+    font-size: var(--fs-2xs);
     max-width: 220px;
   }
 
@@ -4114,7 +3983,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   }
 
   .meta-species-name {
-    font-size: 0.76rem;
+    font-size: var(--fs-xs);
   }
 
   .synergy-panel {

@@ -1,8 +1,11 @@
 <script setup>
+import AsyncState from '../components/ui/AsyncState.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import PokemonQuickActions from '../components/PokemonQuickActions.vue'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -296,6 +299,20 @@ const globalItems = computed(() => {
   if (!Array.isArray(rows)) return []
   return rows.slice().sort((a, b) => b.rate - a.rate)
 })
+
+function rankChangeIcon(value) {
+  const n = Number(value)
+  if (n > 0) return 'arrow_upward'
+  if (n < 0) return 'arrow_downward'
+  return 'remove'
+}
+
+function rankChangeLabel(value) {
+  const n = Number(value)
+  if (n > 0) return t('vgcMetaPage.rankUp', { n })
+  if (n < 0) return t('vgcMetaPage.rankDown', { n: Math.abs(n) })
+  return t('vgcMetaPage.rankSame')
+}
 
 function formatRankChange(value) {
   if (value == null || Number.isNaN(Number(value))) return ''
@@ -604,44 +621,32 @@ onMounted(async () => {
 
 <template>
   <div class="container meta-page">
-    <div class="page-header">
-      <h1 class="page-title">
-        <span class="material-symbols-rounded title-icon" aria-hidden="true">insights</span>
-        {{ t('vgcMetaPage.title') }}
-      </h1>
-      <div class="header-actions">
-        <label v-if="rankedSource" class="format-field">
-          <span>{{ t('vgcMetaPage.modeLabel') }}</span>
-          <select v-model="battleMode" class="format-select">
-            <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
-            <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
-          </select>
-        </label>
-        <label v-else class="format-field">
-          <span>{{ t('vgcMetaPage.formatLabel') }}</span>
-          <select v-model="format" class="format-select">
-            <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
-          </select>
-        </label>
-      </div>
-    </div>
+    <PageHeader icon="insights" :title="t('vgcMetaPage.title')">
+      <template #actions>
+        <div class="header-actions">
+          <label v-if="rankedSource" class="format-field">
+            <span>{{ t('vgcMetaPage.modeLabel') }}</span>
+            <select v-model="battleMode" class="format-select">
+              <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
+              <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
+            </select>
+          </label>
+          <label v-else class="format-field">
+            <span>{{ t('vgcMetaPage.formatLabel') }}</span>
+            <select v-model="format" class="format-select">
+              <option v-for="opt in FORMAT_OPTIONS" :key="opt" :value="opt">{{ opt }}</option>
+            </select>
+          </label>
+        </div>
+      </template>
+    </PageHeader>
 
-    <p class="subtitle">{{ t('vgcMetaPage.subtitle') }}</p>
 
-    <div v-if="loading" class="state-msg">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-      <span>{{ t('common.loading') }}</span>
-    </div>
+    <AsyncState v-if="loading" />
 
-    <div v-else-if="error" class="state-msg error">
-      <span class="material-symbols-rounded" aria-hidden="true">error</span>
-      <span>{{ error }}</span>
-    </div>
+    <AsyncState v-else-if="error" state="error" :message="error" />
 
-    <div v-else-if="snapshot?.message || !speciesBring.length" class="state-msg">
-      <span class="material-symbols-rounded" aria-hidden="true">info</span>
-      <span>{{ t('vgcMetaPage.noData') }}</span>
-    </div>
+    <AsyncState v-else-if="snapshot?.message || !speciesBring.length" state="empty" icon="info" :message="t('vgcMetaPage.noData')" />
 
     <template v-else>
       <div class="summary-bar">
@@ -707,11 +712,6 @@ onMounted(async () => {
           >{{ localizedTypeName(tp) }}</button>
         </div>
 
-        <p class="click-hint">
-          <span class="material-symbols-rounded" aria-hidden="true">touch_app</span>
-          {{ t('vgcMetaPage.clickHint') }}
-        </p>
-
         <div class="usage-list">
           <div
             v-for="(row, idx) in filteredSpecies"
@@ -725,35 +725,37 @@ onMounted(async () => {
             @keydown.enter.prevent="selectSpecies(row.speciesId)"
             @keydown.space.prevent="selectSpecies(row.speciesId)"
           >
-            <span class="usage-rank">{{ row.rank || idx + 1 }}</span>
+            <div class="usage-card-top">
+              <span class="usage-rank">{{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}</span>
+              <template v-if="rankedSource">
+                <span v-if="row.isNew" class="rank-chip new">{{ t('vgcMetaPage.rankNew') }}</span>
+                <span
+                  v-else-if="row.rankChange != null"
+                  class="rank-chip"
+                  :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }"
+                  :title="rankChangeLabel(row.rankChange)"
+                >
+                  <span class="material-symbols-rounded" aria-hidden="true">{{ rankChangeIcon(row.rankChange) }}</span>
+                  <span aria-hidden="true">{{ Math.abs(row.rankChange) || '' }}</span>
+                  <span class="sr-only">{{ rankChangeLabel(row.rankChange) }}</span>
+                </span>
+              </template>
+              <span v-else class="rank-chip rate">{{ formatRate(row.bringRate) }}</span>
+            </div>
             <img
               v-if="speciesSprite(row.speciesId)"
               :src="speciesSprite(row.speciesId)"
-              :alt="speciesDisplayName(row.speciesId)"
+              alt=""
               class="usage-sprite"
               loading="lazy"
             />
-            <div class="usage-info">
-              <span class="usage-name">
-                {{ speciesDisplayName(row.speciesId) }}
-                <span v-if="rankedSource && row.isNew" class="rank-new">{{ t('vgcMetaPage.rankNew') }}</span>
+            <span v-else class="usage-sprite usage-sprite-empty" aria-hidden="true"></span>
+            <span class="usage-name">{{ speciesDisplayName(row.speciesId) }}</span>
+            <div class="usage-types">
+              <span v-for="tp in speciesTypeNames(row.speciesId)" :key="tp" :class="typeBadgeClasses(tp)">
+                {{ localizedTypeName(tp) }}
               </span>
-              <div class="usage-bar-wrap">
-                <div
-                  class="usage-bar"
-                  :style="{ width: `${formatRateNum(rankedSource ? row.rankScore : row.bringRate)}%` }"
-                ></div>
-              </div>
             </div>
-            <span class="usage-pct">
-              <template v-if="rankedSource">
-                {{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}
-                <span v-if="formatRankChange(row.rankChange)" class="rank-delta" :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }">
-                  {{ formatRankChange(row.rankChange) }}
-                </span>
-              </template>
-              <template v-else>{{ formatRate(row.bringRate) }}</template>
-            </span>
           </div>
         </div>
       </section>
@@ -858,9 +860,7 @@ onMounted(async () => {
                           <span class="material-symbols-rounded" aria-hidden="true">groups</span>
                           {{ t('movesPage.learners') }}
                         </h4>
-                        <div v-if="learnersLoading" class="state-msg compact">
-                          <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-                        </div>
+                        <AsyncState v-if="learnersLoading" compact />
                         <div v-else-if="moveLearners.length" class="learners-grid">
                           <router-link
                             v-for="p in displayedMoveLearners"
@@ -965,12 +965,14 @@ onMounted(async () => {
               </button>
             </div>
 
-            <div v-if="detailLoading" class="state-msg compact">
-              <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-            </div>
-            <div v-else-if="detailError" class="state-msg compact error">
-              <span>{{ detailError }}</span>
-            </div>
+            <PokemonQuickActions
+              v-if="speciesPokemon(selectedSpeciesId)"
+              class="detail-actions"
+              :api-name="speciesPokemon(selectedSpeciesId).apiName"
+            />
+
+            <AsyncState v-if="detailLoading" compact />
+            <AsyncState v-else-if="detailError" state="error" :message="detailError" />
             <template v-else-if="detailData && !detailData.message">
               <div class="modal-body">
                 <!-- Abilities -->
@@ -1135,30 +1137,6 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 8px;
-  flex-wrap: wrap;
-}
-
-.page-title {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.title-icon { font-size: 28px; }
-
-.subtitle {
-  margin-bottom: 20px;
-  color: var(--text-muted);
-  font-size: 0.9rem;
-}
-
 .header-actions {
   display: flex;
   align-items: center;
@@ -1169,7 +1147,7 @@ onMounted(async () => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -1187,21 +1165,6 @@ onMounted(async () => {
 }
 
 /* states */
-.state-msg {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 72px 0;
-  color: var(--text-muted);
-}
-
-.state-msg.compact { padding: 32px 0; }
-.state-msg.error { color: var(--danger); }
-
-.spin { animation: spin 1s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* summary */
 .summary-bar {
   display: flex;
@@ -1212,7 +1175,7 @@ onMounted(async () => {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   flex-wrap: wrap;
 }
@@ -1221,7 +1184,7 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #ffb347;
+  color: var(--warning);
   font-weight: 600;
 }
 
@@ -1244,7 +1207,7 @@ onMounted(async () => {
   justify-content: center;
   gap: 6px;
   padding: 10px 18px;
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   text-align: center;
   color: var(--text-muted);
@@ -1253,7 +1216,7 @@ onMounted(async () => {
   border-bottom: 2px solid transparent;
   margin-bottom: -2px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   font-family: inherit;
 }
 
@@ -1297,37 +1260,27 @@ onMounted(async () => {
   border-radius: var(--radius-sm);
   background: var(--bg-glass);
   color: var(--text-primary);
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
 }
 
-.click-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.click-hint .material-symbols-rounded { font-size: 16px; }
-
-/* usage list */
+/* usage cards */
 .usage-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--space-3);
 }
 
 .usage-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
 .usage-row:hover {
@@ -1335,67 +1288,100 @@ onMounted(async () => {
   background: var(--bg-card-hover);
 }
 
+@media (hover: hover) {
+  .usage-row:hover { transform: translateY(-2px); }
+}
+
 .usage-row.selected {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
+.usage-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 26px;
+}
+
 .usage-rank {
-  width: 28px;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
   color: var(--text-muted);
-  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-chip .material-symbols-rounded { font-size: 16px; }
+
+.rank-chip.up {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+
+.rank-chip.down {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.rank-chip.new,
+.rank-chip.rate {
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
 .usage-sprite {
-  width: 36px;
-  height: 36px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
-  image-rendering: pixelated;
-  flex-shrink: 0;
 }
 
-.usage-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.usage-sprite-empty {
+  border-radius: 50%;
+  background: var(--bg-glass);
 }
 
 .usage-name {
-  font-size: 0.84rem;
-  font-weight: 600;
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.usage-bar-wrap {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
+.usage-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 22px;
 }
 
-.usage-bar {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), #74cec0);
-  min-width: 2px;
-  transition: width 0.3s ease;
-}
+@media (max-width: 480px) {
+  .usage-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 
-.usage-pct {
-  flex-shrink: 0;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--accent-text);
-  min-width: 72px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  .usage-sprite {
+    width: 60px;
+    height: 60px;
+  }
 }
 
 .rank-delta {
@@ -1407,13 +1393,13 @@ onMounted(async () => {
 .rank-delta.down { color: var(--danger); }
 .rank-new {
   margin-left: 6px;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--accent-text);
 }
 .detail-rank-line {
   margin: 4px 0 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
 }
 
@@ -1449,8 +1435,8 @@ onMounted(async () => {
   min-width: 46px;
   min-height: 24px;
   padding: 3px 10px;
-  border-radius: 20px;
-  font-size: 0.7rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 0.4px;
   line-height: 1;
@@ -1460,7 +1446,7 @@ onMounted(async () => {
 
 .all-type-chip {
   background: linear-gradient(135deg, #808090, #686878);
-  color: #fff;
+  color: var(--on-accent);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
 }
 
@@ -1489,7 +1475,7 @@ onMounted(async () => {
   padding: 8px 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   color: var(--text-primary);
   outline: none;
 }
@@ -1500,7 +1486,7 @@ onMounted(async () => {
 
 .move-sort-hint {
   color: var(--text-muted);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
 }
 
 .sortable-th {
@@ -1510,7 +1496,7 @@ onMounted(async () => {
 
 .sort-arrow {
   margin-left: 4px;
-  font-size: 0.68rem;
+  font-size: var(--fs-2xs);
   opacity: 0.4;
 }
 
@@ -1534,7 +1520,7 @@ onMounted(async () => {
 .agg-table th,
 .agg-table td {
   padding: 9px 14px;
-  font-size: 0.84rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
@@ -1594,7 +1580,7 @@ onMounted(async () => {
   align-items: center;
   gap: 5px;
   margin: 0 0 10px;
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   color: var(--text-muted);
 }
 
@@ -1608,12 +1594,12 @@ onMounted(async () => {
   display: inline-flex;
   align-items: center;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: var(--text-primary);
   text-decoration: none;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .learner-chip:hover {
@@ -1624,17 +1610,17 @@ onMounted(async () => {
 .move-learners-empty {
   margin: 0;
   color: var(--text-muted);
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
 }
 
 .learners-more-btn {
   margin-top: 10px;
   padding: 6px 10px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-card);
   color: var(--text-primary);
-  font-size: 0.76rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   cursor: pointer;
 }
@@ -1651,31 +1637,15 @@ onMounted(async () => {
   min-width: 62px;
   min-height: 28px;
   padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.76rem;
+  border-radius: var(--radius-xl);
+  font-size: var(--fs-xs);
   font-weight: 800;
   letter-spacing: 0.3px;
   border: 1px solid transparent;
   text-shadow: 0 1px 1px rgba(0, 0, 0, 0.25);
 }
 
-.category-badge.physical {
-  background: linear-gradient(135deg, rgba(255, 117, 117, 0.24), rgba(220, 71, 71, 0.26));
-  border-color: rgba(255, 148, 148, 0.55);
-  color: #ffe2e2;
-}
-
-.category-badge.special {
-  background: linear-gradient(135deg, rgba(113, 173, 255, 0.26), rgba(62, 114, 220, 0.28));
-  border-color: rgba(148, 196, 255, 0.55);
-  color: #e3f0ff;
-}
-
-.category-badge.status {
-  background: linear-gradient(135deg, rgba(140, 145, 164, 0.34), rgba(102, 107, 128, 0.44));
-  border-color: rgba(196, 204, 230, 0.48);
-  color: #f4f7ff;
-}
+/* 物理／特殊／變化的底色與字色沿用 style.css 的 .category-badge（兩個主題都看得清楚） */
 
 /* rate cells (shared) */
 .rate-cell {
@@ -1691,14 +1661,14 @@ onMounted(async () => {
 }
 
 .move-presence-count {
-  font-size: 0.72rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-variant-numeric: tabular-nums;
 }
 
 .rate-bar {
   height: 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: linear-gradient(90deg, var(--accent), #74cec0);
   min-width: 2px;
   flex-shrink: 0;
@@ -1733,6 +1703,11 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
+.detail-actions {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
 .detail-header-text {
   flex: 1;
   min-width: 0;
@@ -1740,14 +1715,14 @@ onMounted(async () => {
 
 .detail-name {
   margin: 0 0 4px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
 }
 
 .detail-link {
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   color: var(--accent-text);
   text-decoration: none;
 }
@@ -1767,7 +1742,7 @@ onMounted(async () => {
   background: transparent;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
 }
 
 .detail-close:hover {
@@ -1787,7 +1762,7 @@ onMounted(async () => {
   justify-content: space-between;
   margin: 16px 0 10px;
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-glass);
   color: inherit;
@@ -1805,7 +1780,7 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
   margin: 0;
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
 }
 
 .modal-body > .detail-section-toggle:first-child { margin-top: 0; }
@@ -1833,7 +1808,7 @@ onMounted(async () => {
 .detail-table th,
 .detail-table td {
   padding: 7px 10px;
-  font-size: 0.8rem;
+  font-size: var(--fs-sm);
   border-bottom: 1px solid var(--border);
   text-align: left;
 }
@@ -1861,7 +1836,7 @@ onMounted(async () => {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
 }
 
 .teammate-card:hover {
@@ -1877,7 +1852,7 @@ onMounted(async () => {
 }
 
 .teammate-name {
-  font-size: 0.74rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   text-align: center;
   overflow: hidden;
@@ -1887,21 +1862,17 @@ onMounted(async () => {
 }
 
 .teammate-rate {
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   color: var(--accent-text);
 }
 
 /* responsive */
 @media (max-width: 640px) {
-  .page-header {
-    flex-direction: column;
-    align-items: flex-start;
-  }
 
   .sub-tab {
     padding: 8px 12px;
-    font-size: 0.82rem;
+    font-size: var(--fs-sm);
   }
 
   .modal-panel {

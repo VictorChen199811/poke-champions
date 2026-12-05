@@ -104,7 +104,7 @@ function labelFor(id) {
 }
 
 .nature-panel-title {
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -118,7 +118,7 @@ function labelFor(id) {
 }
 
 .nature-corner {
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
 }
 
 .nature-col-head,
@@ -135,8 +135,8 @@ function labelFor(id) {
   align-items: center;
   gap: 2px;
   padding: 6px 4px;
-  border-radius: 8px;
-  font-size: 0.68rem;
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-2xs);
   font-weight: 700;
   line-height: 1.2;
   width: 100%;
@@ -147,15 +147,15 @@ function labelFor(id) {
 }
 
 .nature-head-inner.dec {
-  color: #74cec0;
-  background: rgba(74, 206, 192, 0.1);
-  border: 1px solid rgba(74, 206, 192, 0.15);
+  color: var(--stat-down);
+  background: color-mix(in srgb, var(--stat-down) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stat-down) 20%, transparent);
 }
 
 .nature-head-inner.inc {
-  color: #ff9741;
-  background: rgba(255, 151, 65, 0.1);
-  border: 1px solid rgba(255, 151, 65, 0.15);
+  color: var(--stat-up);
+  background: color-mix(in srgb, var(--stat-up) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--stat-up) 20%, transparent);
 }
 
 .nature-cell {
@@ -164,11 +164,11 @@ function labelFor(id) {
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   cursor: pointer;
-  font-size: 0.75rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   color: var(--text-primary);
   background: rgba(255, 255, 255, 0.04);
-  transition: all 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
 }
 
 .nature-cell:hover:not(:disabled) {
@@ -185,7 +185,7 @@ function labelFor(id) {
 }
 
 .nature-cell--active:not(.nature-cell--empty) {
-  color: #fff;
+  color: var(--on-accent);
   border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: 0 0 0 2px var(--accent-glow), 0 4px 12px var(--accent-glow);
@@ -196,18 +196,18 @@ function labelFor(id) {
   line-height: 1.25;
 }
 
-@media (max-width: 520px) {
+@media (max-width: 640px) {
   .nature-grid {
     grid-template-columns: 60px repeat(5, minmax(0, 1fr));
     gap: 4px;
   }
   .nature-cell {
-    font-size: 0.65rem;
+    font-size: var(--fs-2xs);
     padding: 6px 2px;
     min-height: 38px;
   }
   .nature-head-inner {
-    font-size: 0.6rem;
+    font-size: var(--fs-2xs);
   }
 }
 </style>

@@ -127,7 +127,7 @@ const siteSections = computed(() => {
 .hero-badge {
   width: 64px;
   height: 64px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: var(--accent-soft);
   display: flex;
   align-items: center;
@@ -140,14 +140,14 @@ const siteSections = computed(() => {
 }
 
 .hero-section h1 {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .hero-subtitle {
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: var(--fs-md);
 }
 
 .creator-card {
@@ -156,7 +156,7 @@ const siteSections = computed(() => {
   padding: 32px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   align-items: flex-start;
 }
 
@@ -183,23 +183,23 @@ const siteSections = computed(() => {
 }
 
 .creator-info h2 {
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
 }
 
 .creator-role {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--accent-text);
   font-weight: 600;
   background: var(--accent-soft);
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   width: fit-content;
 }
 
 .creator-bio {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   margin-top: 4px;
 }
@@ -212,10 +212,10 @@ const siteSections = computed(() => {
 }
 
 .skill-tag {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 600;
   padding: 4px 12px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   border: 1px solid var(--border);
   color: var(--text-secondary);
@@ -231,14 +231,14 @@ const siteSections = computed(() => {
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-secondary);
   padding: 8px 16px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-secondary);
   border: 1px solid var(--border);
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
 }
 
 .creator-link:hover {
@@ -255,7 +255,7 @@ const siteSections = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 20px;
 }
@@ -275,18 +275,18 @@ const siteSections = computed(() => {
   padding: 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
 }
 
 .story-card h3 {
-  font-size: 1rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 10px;
 }
 
 .story-card p {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.75;
 }
 
@@ -304,7 +304,7 @@ const siteSections = computed(() => {
   padding: 24px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius);
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -318,7 +318,7 @@ const siteSections = computed(() => {
 .milestone-icon {
   width: 40px;
   height: 40px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--accent-soft);
   display: flex;
   align-items: center;
@@ -331,12 +331,12 @@ const siteSections = computed(() => {
 }
 
 .milestone-card h3 {
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   font-weight: 700;
 }
 
 .milestone-card p {
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -349,7 +349,7 @@ const siteSections = computed(() => {
   padding: 36px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -362,19 +362,19 @@ const siteSections = computed(() => {
 }
 
 .thanks-card h2 {
-  font-size: 1.2rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
 }
 
 .thanks-card p {
   color: var(--text-secondary);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
   line-height: 1.6;
   max-width: 540px;
 }
 
 .disclaimer {
-  font-size: 0.78rem !important;
+  font-size: var(--fs-xs) !important;
   color: var(--text-muted) !important;
   margin-top: 8px;
 }
@@ -403,7 +403,7 @@ const siteSections = computed(() => {
   }
 
   .hero-section h1 {
-    font-size: 1.6rem;
+    font-size: var(--fs-2xl);
   }
 }
 </style>

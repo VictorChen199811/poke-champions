@@ -1,32 +1,12 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
+import HomeDashboard from '../components/HomeDashboard.vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { pokemonRosterApi } from '../api/pokemonRoster'
-import { typeRosterApi } from '../api/typeRoster'
 import { useLocalePath } from '../composables/useLocalePath'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
-
-const stats = ref({ pokemon: 0, types: 0 })
-const loading = ref(true)
-
-onMounted(async () => {
-  try {
-    const [pokemonRes, typesRes] = await Promise.all([
-      pokemonRosterApi.getPokemonList(),
-      typeRosterApi.getTypes(),
-    ])
-    stats.value = {
-      pokemon: Array.isArray(pokemonRes.data) ? pokemonRes.data.length : 0,
-      types: Array.isArray(typesRes.data) ? typesRes.data.length : 0,
-    }
-  } catch (e) {
-    console.error('Failed to load stats:', e)
-  } finally {
-    loading.value = false
-  }
-})
 
 const features = computed(() => [
   {
@@ -85,6 +65,46 @@ const features = computed(() => [
     gradient: 'linear-gradient(135deg, rgba(255, 179, 71, 0.15), rgba(230, 83, 79, 0.1))',
     iconColor: '#ffb347',
   },
+  {
+    icon: 'psychology_alt',
+    title: t('nav.battleAdvisor'),
+    desc: t('home.feature.battleAdvisor.desc'),
+    link: localePath('/battle-advisor'),
+    gradient: 'linear-gradient(135deg, rgba(74, 144, 217, 0.15), rgba(171, 106, 200, 0.1))',
+    iconColor: '#8fa8de',
+  },
+  {
+    icon: 'explore',
+    title: t('nav.teams'),
+    desc: t('home.feature.teams.desc'),
+    link: localePath('/teams'),
+    gradient: 'linear-gradient(135deg, rgba(98, 188, 90, 0.15), rgba(255, 179, 71, 0.1))',
+    iconColor: '#62bc5a',
+  },
+  {
+    icon: 'emoji_events',
+    title: t('nav.tournaments'),
+    desc: t('home.feature.tournaments.desc'),
+    link: localePath('/tournaments'),
+    gradient: 'linear-gradient(135deg, rgba(252, 208, 0, 0.14), rgba(255, 151, 65, 0.1))',
+    iconColor: '#e6bc00',
+  },
+  {
+    icon: 'feed',
+    title: t('nav.news'),
+    desc: t('home.feature.news.desc'),
+    link: localePath('/news'),
+    gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.12), rgba(74, 144, 217, 0.12))',
+    iconColor: '#e55353',
+  },
+  {
+    icon: 'school',
+    title: t('footer.guide'),
+    desc: t('home.feature.guide.desc'),
+    link: localePath('/guide'),
+    gradient: 'linear-gradient(135deg, rgba(171, 106, 200, 0.15), rgba(74, 144, 217, 0.1))',
+    iconColor: '#ab6ac8',
+  },
 ])
 </script>
 
@@ -101,24 +121,6 @@ const features = computed(() => [
         <h1 class="hero-title">Poké Champions</h1>
         <p class="hero-desc">{{ t('home.desc') }}<br/>{{ t('home.descLine2') }}</p>
 
-        <!-- <div v-if="!loading" class="stat-row">
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ff9741" aria-hidden="true">catching_pokemon</span>
-            <span class="stat-num">{{ stats.pokemon }}</span>
-            <span class="stat-label">寶可夢</span>
-          </div>
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #ab6ac8" aria-hidden="true">category</span>
-            <span class="stat-num">{{ stats.types }}</span>
-            <span class="stat-label">屬性</span>
-          </div>
-          <div class="stat-card">
-            <span class="material-symbols-rounded stat-icon" style="color: #4a90d9" aria-hidden="true">bolt</span>
-            <span class="stat-num">{{ stats.moves }}</span>
-            <span class="stat-label">招式</span>
-          </div>
-        </div> -->
-
         <router-link :to="localePath('/pokemon')" class="hero-cta">
           <span>{{ t('home.cta') }}</span>
           <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
@@ -128,11 +130,7 @@ const features = computed(() => [
       </div>
     </section>
 
-    <section class="site-intro container">
-      <h2 class="section-title">{{ t('home.introTitle') }}</h2>
-      <p>{{ t('home.introBody1') }}</p>
-      <p>{{ t('home.introBody2') }}</p>
-    </section>
+    <HomeDashboard />
 
     <section class="features container">
       <h2 class="section-title">{{ t('home.featuresTitle') }}</h2>
@@ -155,6 +153,13 @@ const features = computed(() => [
         </router-link>
       </div>
     </section>
+
+    <section class="site-intro container">
+      <CollapsibleCard :title="t('home.introTitle')">
+        <p>{{ t('home.introBody1') }}</p>
+        <p>{{ t('home.introBody2') }}</p>
+      </CollapsibleCard>
+    </section>
   </div>
 </template>
 
@@ -162,7 +167,7 @@ const features = computed(() => [
 .hero {
   position: relative;
   text-align: center;
-  padding: 80px 0 60px;
+  padding: 56px 0 40px;
   margin-top: -40px;
   overflow: hidden;
 }
@@ -222,10 +227,10 @@ const features = computed(() => [
 .hero-badge {
   display: inline-block;
   padding: 6px 18px;
-  border-radius: 30px;
+  border-radius: var(--radius-pill);
   background: var(--accent-soft);
   color: var(--accent-text);
-  font-size: 0.82rem;
+  font-size: var(--fs-sm);
   font-weight: 600;
   letter-spacing: 0.05em;
   margin-bottom: 20px;
@@ -246,10 +251,10 @@ const features = computed(() => [
 
 .hero-desc {
   color: var(--text-secondary);
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   line-height: 1.7;
   max-width: 480px;
-  margin: 0 auto 40px;
+  margin: 0 auto 28px;
 }
 
 .stat-row {
@@ -285,14 +290,14 @@ const features = computed(() => [
 }
 
 .stat-num {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   color: var(--text-primary);
   line-height: 1;
 }
 
 .stat-label {
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   font-weight: 500;
 }
@@ -303,11 +308,11 @@ const features = computed(() => [
   gap: 8px;
   padding: 14px 32px;
   background: var(--accent-strong);
-  color: #fff;
+  color: var(--on-accent);
   font-weight: 700;
-  font-size: 0.95rem;
-  border-radius: 14px;
-  transition: all 0.25s ease;
+  font-size: var(--fs-md);
+  border-radius: var(--radius-md);
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   box-shadow: 0 4px 20px var(--accent-glow);
 }
 
@@ -327,7 +332,7 @@ const features = computed(() => [
 }
 
 .section-title {
-  font-size: 1.4rem;
+  font-size: var(--fs-xl);
   font-weight: 700;
   margin-bottom: 24px;
   color: var(--text-primary);
@@ -335,23 +340,24 @@ const features = computed(() => [
 }
 
 .features {
-  padding-bottom: 60px;
+  margin-top: 48px;
+  padding-bottom: 24px;
 }
 
 .feature-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
 }
 
 .feature-card {
   display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 24px 28px;
+  gap: 16px;
+  padding: 18px 20px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  transition: all 0.25s ease;
+  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   backdrop-filter: var(--glass-blur);
 }
 
@@ -367,7 +373,7 @@ const features = computed(() => [
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: rgba(255, 255, 255, 0.06);
   flex-shrink: 0;
 }
@@ -382,7 +388,7 @@ const features = computed(() => [
 }
 
 .feature-body h3 {
-  font-size: 1.05rem;
+  font-size: var(--fs-md);
   font-weight: 700;
   margin-bottom: 4px;
   color: var(--text-primary);
@@ -390,14 +396,14 @@ const features = computed(() => [
 
 .feature-body p {
   color: var(--text-secondary);
-  font-size: 0.88rem;
+  font-size: var(--fs-sm);
   line-height: 1.5;
 }
 
 .feature-arrow {
   color: var(--text-muted);
   font-size: 24px;
-  transition: all 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
   flex-shrink: 0;
 }
 
@@ -408,7 +414,7 @@ const features = computed(() => [
 
 .hero-disclaimer {
   margin-top: 24px;
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   line-height: 1.7;
   max-width: 640px;
@@ -417,13 +423,12 @@ const features = computed(() => [
 }
 
 .site-intro {
-  margin-top: 48px;
-  max-width: 760px;
+  padding-bottom: 48px;
 }
 
 .site-intro p {
   color: var(--text-secondary);
-  font-size: 0.95rem;
+  font-size: var(--fs-md);
   line-height: 1.85;
 }
 
@@ -433,16 +438,16 @@ const features = computed(() => [
 
 @media (max-width: 768px) {
   .hero {
-    padding: 48px 0 40px;
+    padding: 40px 0 28px;
     margin-top: -24px;
   }
 
   .hero-title {
-    font-size: 2.4rem;
+    font-size: var(--fs-3xl);
   }
 
   .hero-desc {
-    font-size: 0.95rem;
+    font-size: var(--fs-md);
   }
 
   .stat-row {
@@ -455,12 +460,16 @@ const features = computed(() => [
   }
 
   .stat-num {
-    font-size: 1.5rem;
+    font-size: var(--fs-xl);
+  }
+
+  .feature-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .feature-card {
-    padding: 20px;
-    gap: 16px;
+    padding: 16px;
+    gap: 14px;
   }
 }
 </style>

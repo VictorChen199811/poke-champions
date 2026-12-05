@@ -58,7 +58,7 @@ const sections = computed(() => {
 .hero-badge {
   width: 64px;
   height: 64px;
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   background: var(--accent-soft);
   display: flex;
   align-items: center;
@@ -71,20 +71,20 @@ const sections = computed(() => {
 }
 
 .hero-section h1 {
-  font-size: 2rem;
+  font-size: var(--fs-2xl);
   font-weight: 800;
   letter-spacing: -0.03em;
 }
 
 .hero-subtitle {
   color: var(--text-muted);
-  font-size: 0.9rem;
+  font-size: var(--fs-sm);
 }
 
 .terms-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 20px;
+  border-radius: var(--radius-xl);
   padding: 36px;
   display: flex;
   flex-direction: column;
@@ -95,7 +95,7 @@ const sections = computed(() => {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 1.1rem;
+  font-size: var(--fs-lg);
   font-weight: 700;
   margin-bottom: 10px;
 }
@@ -107,7 +107,7 @@ const sections = computed(() => {
 
 .terms-section p {
   color: var(--text-secondary);
-  font-size: 0.92rem;
+  font-size: var(--fs-sm);
   line-height: 1.8;
 }
 
@@ -121,7 +121,7 @@ const sections = computed(() => {
   }
 
   .hero-section h1 {
-    font-size: 1.6rem;
+    font-size: var(--fs-2xl);
   }
 }
 </style>

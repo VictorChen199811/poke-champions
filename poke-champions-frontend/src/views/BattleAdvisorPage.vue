@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { isMegaPokemon } from '../utils/battleRules'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import { computed, onMounted, ref, watch } from 'vue'
@@ -400,25 +401,18 @@ onMounted(async () => {
 
 <template>
   <div class="container battle-advisor-page">
-    <section class="hero-card">
-      <div>
-        <p class="eyebrow">{{ t('battleAdvisor.eyebrow') }}</p>
-        <h1>{{ t('battleAdvisor.title') }}</h1>
-        <p>{{ t('battleAdvisor.subtitle') }}</p>
-        <p class="disclaimer">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
-          {{ t('battleAdvisor.disclaimer') }}
-        </p>
-      </div>
-      <div class="format-switch">
-        <button :class="{ active: format === 'singles' }" @click="format = 'singles'">
-          {{ t('battleAdvisor.singles') }}
-        </button>
-        <button :class="{ active: format === 'doubles' }" @click="format = 'doubles'">
-          {{ t('battleAdvisor.doubles') }}
-        </button>
-      </div>
-    </section>
+    <PageHeader icon="psychology_alt" :title="t('battleAdvisor.title')" :desc="t('battleAdvisor.subtitle')">
+      <template #actions>
+        <div class="format-switch">
+          <button type="button" :class="{ active: format === 'singles' }" :aria-pressed="format === 'singles'" @click="format = 'singles'">
+            {{ t('battleAdvisor.singles') }}
+          </button>
+          <button type="button" :class="{ active: format === 'doubles' }" :aria-pressed="format === 'doubles'" @click="format = 'doubles'">
+            {{ t('battleAdvisor.doubles') }}
+          </button>
+        </div>
+      </template>
+    </PageHeader>
 
     <div v-if="loading" class="state-card">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -428,10 +422,7 @@ onMounted(async () => {
     <template v-else>
       <section class="panel">
         <div class="panel-header">
-          <div>
-            <h2>{{ t('battleAdvisor.myTeam') }}</h2>
-            <p>{{ t('battleAdvisor.myTeamHint') }}</p>
-          </div>
+          <h2>{{ t('battleAdvisor.myTeam') }}</h2>
           <div class="import-controls">
             <select v-model="selectedSource">
               <option v-for="opt in sourceOptions" :key="opt.value" :value="opt.value">
@@ -613,59 +604,20 @@ onMounted(async () => {
   padding-bottom: 40px;
 }
 
-.hero-card,
 .panel,
 .state-card {
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 24px;
+  border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
 }
 
-.hero-card {
-  display: flex;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 28px;
-  margin-bottom: 20px;
-}
-
-.eyebrow {
-  color: var(--accent-text);
-  font-weight: 700;
-  font-size: 0.8rem;
-  margin: 0 0 8px;
-}
-
-.hero-card h1 {
-  color: var(--text-primary);
-  margin: 0 0 8px;
-}
-
-.hero-card p,
 .panel-header p,
 .hint,
 .pokemon-card small,
 .result-card small,
 .source-card small {
   color: var(--text-muted);
-}
-
-.disclaimer {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-glass);
-  font-size: 0.84rem;
-}
-
-.disclaimer .material-symbols-rounded {
-  font-size: 18px;
-  color: var(--accent-text);
 }
 
 .format-switch {
@@ -678,10 +630,11 @@ onMounted(async () => {
 .import-controls button,
 .picker-header button {
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: var(--bg-glass);
   color: var(--text-secondary);
   padding: 10px 16px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -724,7 +677,7 @@ onMounted(async () => {
 .import-controls select {
   min-width: 180px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--bg-primary);
   color: var(--text-primary);
   padding: 10px 12px;
@@ -747,7 +700,7 @@ onMounted(async () => {
   min-height: 86px;
   background: var(--bg-glass);
   border: 1px solid var(--border);
-  border-radius: 18px;
+  border-radius: var(--radius);
   color: var(--text-primary);
 }
 
@@ -778,9 +731,9 @@ onMounted(async () => {
 
 .type-badge {
   padding: 2px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: white;
-  font-size: 0.7rem;
+  font-size: var(--fs-2xs);
   font-weight: 700;
 }
 
@@ -797,7 +750,7 @@ onMounted(async () => {
 .count-pill {
   color: var(--accent-text);
   background: var(--accent-soft);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 6px 12px;
   font-weight: 700;
 }
@@ -827,7 +780,7 @@ onMounted(async () => {
 
 .lead-box {
   background: var(--accent-soft);
-  border-radius: 18px;
+  border-radius: var(--radius);
   padding: 14px;
   margin-bottom: 18px;
 }
@@ -853,7 +806,7 @@ onMounted(async () => {
   margin: 8px 0 0;
   padding-left: 18px;
   color: var(--text-secondary);
-  font-size: 0.85rem;
+  font-size: var(--fs-sm);
 }
 
 .hard-matchups {
@@ -866,7 +819,7 @@ onMounted(async () => {
 
 .hard-title {
   color: var(--text-muted);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
 }
 
 .hard-chip {
@@ -874,11 +827,11 @@ onMounted(async () => {
   align-items: center;
   gap: 4px;
   padding: 4px 8px;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: rgba(239, 68, 68, 0.12);
-  color: #ff8a8a;
+  color: var(--danger);
   border: 1px solid rgba(239, 68, 68, 0.28);
-  font-size: 0.78rem;
+  font-size: var(--fs-xs);
   font-weight: 700;
 }
 
@@ -929,7 +882,7 @@ onMounted(async () => {
   flex-direction: column;
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: var(--radius-xl);
   padding: 18px;
 }
 
@@ -946,7 +899,7 @@ onMounted(async () => {
 
 .search-input {
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-primary);
   color: var(--text-primary);
   padding: 12px 14px;
@@ -964,7 +917,7 @@ onMounted(async () => {
   align-items: center;
   gap: 10px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   background: var(--bg-glass);
   color: var(--text-primary);
   padding: 8px 10px;
@@ -980,8 +933,7 @@ onMounted(async () => {
   to { transform: rotate(360deg); }
 }
 
-@media (max-width: 720px) {
-  .hero-card,
+@media (max-width: 768px) {
   .panel-header {
     flex-direction: column;
   }

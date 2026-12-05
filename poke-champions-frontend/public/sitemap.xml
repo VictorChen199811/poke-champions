@@ -410,6 +410,33 @@
 
   <!-- Guides -->
   <url>
+    <loc>https://victorpoke-champions.com/zh-TW/guide</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/guide</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/guide</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/guide"/>
+    <changefreq>weekly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://victorpoke-champions.com/zh-TW/guide/vgc-basics</loc>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/guide/vgc-basics"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/guide/vgc-basics"/>
