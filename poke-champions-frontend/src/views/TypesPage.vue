@@ -1,4 +1,5 @@
 <script setup>
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -155,9 +156,7 @@ const explainerSections = computed(() => {
         <pre v-else class="raw-json">{{ JSON.stringify(matchup, null, 2) }}</pre>
       </div>
 
-      <section class="content-guide-card">
-        <p class="guide-eyebrow">{{ t('typesPage.explainer.eyebrow') }}</p>
-        <h2>{{ t('typesPage.explainer.title') }}</h2>
+      <CollapsibleCard class="guide-collapse" icon="menu_book" :title="t('typesPage.explainer.title')">
         <p class="guide-lead">{{ t('typesPage.explainer.lead') }}</p>
         <div class="guide-grid">
           <article v-for="section in explainerSections" :key="section.title" class="guide-item">
@@ -165,7 +164,7 @@ const explainerSections = computed(() => {
             <p>{{ section.body }}</p>
           </article>
         </div>
-      </section>
+      </CollapsibleCard>
 
       <ToolInfoPanel section-key="types" />
     </template>
@@ -366,26 +365,14 @@ const explainerSections = computed(() => {
   font-family: 'SF Mono', ui-monospace, monospace;
 }
 
-.content-guide-card {
-  margin-top: 32px;
-  padding: 28px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.guide-collapse {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
 }
 
-.guide-eyebrow {
-  color: var(--accent-text);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.content-guide-card h2 {
-  font-size: 1.25rem;
-  margin-bottom: 10px;
+/* 教學卡片與工具說明面板連在一起時縮小間距 */
+.guide-collapse + .tool-info {
+  margin-top: var(--space-3);
 }
 
 .guide-lead {

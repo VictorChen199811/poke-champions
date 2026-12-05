@@ -184,7 +184,7 @@ onMounted(async () => {
 
 <template>
   <div class="container speed-tiers-page">
-    <PageHeader icon="speed" :title="t('speedTiers.title')" :desc="t('speedTiers.subtitle')" />
+    <PageHeader icon="speed" :title="t('speedTiers.title')" />
 
     <CollapsibleCard icon="function" :title="t('speedTiers.formulaTitle')">
       <ul class="formula-list">
@@ -193,6 +193,7 @@ onMounted(async () => {
         <li><code>{{ t('speedTiers.formulaExtreme') }}</code></li>
       </ul>
       <p class="formula-note">{{ t('speedTiers.formulaNote') }}</p>
+      <p class="formula-note">{{ t('speedTiers.abilitySectionDesc') }}</p>
     </CollapsibleCard>
 
     <div v-if="loading" class="loading-state">
@@ -203,7 +204,6 @@ onMounted(async () => {
     <template v-else>
       <section v-if="weatherRows.length" class="ability-section">
         <h2>{{ t('speedTiers.abilitySectionTitle') }}</h2>
-        <p class="section-desc">{{ t('speedTiers.abilitySectionDesc') }}</p>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -268,9 +268,7 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section class="content-guide-card">
-        <p class="guide-eyebrow">{{ t('speedTiers.explainer.eyebrow') }}</p>
-        <h2>{{ t('speedTiers.explainer.title') }}</h2>
+      <CollapsibleCard class="guide-collapse" icon="menu_book" :title="t('speedTiers.explainer.title')">
         <p class="guide-lead">{{ t('speedTiers.explainer.lead') }}</p>
         <div class="guide-grid">
           <article v-for="section in explainerSections" :key="section.title" class="guide-item">
@@ -278,7 +276,7 @@ onMounted(async () => {
             <p>{{ section.body }}</p>
           </article>
         </div>
-      </section>
+      </CollapsibleCard>
 
       <ToolInfoPanel section-key="speedTiers" />
     </template>
@@ -409,26 +407,14 @@ onMounted(async () => {
   text-transform: capitalize;
 }
 
-.content-guide-card {
-  margin-top: 40px;
-  padding: 28px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.guide-collapse {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
 }
 
-.guide-eyebrow {
-  color: var(--accent-text);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.content-guide-card h2 {
-  font-size: 1.25rem;
-  margin-bottom: 10px;
+/* 教學卡片與工具說明面板連在一起時縮小間距 */
+.guide-collapse + .tool-info {
+  margin-top: var(--space-3);
 }
 
 .guide-lead {

@@ -1,4 +1,5 @@
 <script setup>
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -128,12 +129,6 @@ const features = computed(() => [
       </div>
     </section>
 
-    <section class="site-intro container">
-      <h2 class="section-title">{{ t('home.introTitle') }}</h2>
-      <p>{{ t('home.introBody1') }}</p>
-      <p>{{ t('home.introBody2') }}</p>
-    </section>
-
     <section class="features container">
       <h2 class="section-title">{{ t('home.featuresTitle') }}</h2>
       <div class="feature-grid">
@@ -154,6 +149,13 @@ const features = computed(() => [
           <span class="material-symbols-rounded feature-arrow" aria-hidden="true">chevron_right</span>
         </router-link>
       </div>
+    </section>
+
+    <section class="site-intro container">
+      <CollapsibleCard :title="t('home.introTitle')">
+        <p>{{ t('home.introBody1') }}</p>
+        <p>{{ t('home.introBody2') }}</p>
+      </CollapsibleCard>
     </section>
   </div>
 </template>
@@ -335,7 +337,8 @@ const features = computed(() => [
 }
 
 .features {
-  padding-bottom: 60px;
+  margin-top: 48px;
+  padding-bottom: 24px;
 }
 
 .feature-grid {
@@ -417,8 +420,7 @@ const features = computed(() => [
 }
 
 .site-intro {
-  margin-top: 48px;
-  max-width: 760px;
+  padding-bottom: 48px;
 }
 
 .site-intro p {

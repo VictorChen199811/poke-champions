@@ -101,7 +101,7 @@ watch(locale, load)
 
 <template>
   <div class="news-page container">
-    <PageHeader icon="feed" :title="t('newsPage.title')" :desc="t('newsPage.subtitle')" />
+    <PageHeader icon="feed" :title="t('newsPage.title')" />
 
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <p v-else-if="error" class="error-msg">{{ error }}</p>

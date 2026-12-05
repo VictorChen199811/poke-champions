@@ -1,4 +1,5 @@
 <script setup>
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -537,7 +538,7 @@ onMounted(async () => {
 
 <template>
   <div class="container damage-calc-page">
-    <PageHeader icon="calculate" :title="t('damageCalc.title')" :desc="t('damageCalc.subtitle')" />
+    <PageHeader icon="calculate" :title="t('damageCalc.title')" />
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -547,10 +548,7 @@ onMounted(async () => {
     <template v-else>
       <section class="team-import-card" :class="{ collapsed: teamImportCollapsed }">
         <div class="team-import-head">
-          <div>
-            <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
-            <p class="team-import-subtitle">{{ t('damageCalc.importTeamSubtitle') }}</p>
-          </div>
+          <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
           <div class="team-import-tools">
             <div class="team-import-source">
               <label class="field-label">{{ t('damageCalc.importSourceLabel') }}</label>
@@ -915,9 +913,7 @@ onMounted(async () => {
         </section>
       </div>
 
-      <section class="content-guide-card">
-        <p class="guide-eyebrow">{{ t('damageCalc.explainer.eyebrow') }}</p>
-        <h2>{{ t('damageCalc.explainer.title') }}</h2>
+      <CollapsibleCard class="guide-collapse" icon="menu_book" :title="t('damageCalc.explainer.title')">
         <p class="guide-lead">{{ t('damageCalc.explainer.lead') }}</p>
         <div class="guide-grid">
           <article v-for="section in explainerSections" :key="section.title" class="guide-item">
@@ -925,7 +921,7 @@ onMounted(async () => {
             <p>{{ section.body }}</p>
           </article>
         </div>
-      </section>
+      </CollapsibleCard>
 
       <ToolInfoPanel section-key="damageCalc" />
 
@@ -1032,11 +1028,6 @@ onMounted(async () => {
   margin: 0;
   font-size: 0.98rem;
   font-weight: 700;
-}
-.team-import-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.8rem;
-  color: var(--text-muted);
 }
 .team-import-tools {
   display: flex;
@@ -1194,26 +1185,14 @@ onMounted(async () => {
   margin-bottom: 28px;
 }
 
-.content-guide-card {
-  margin-bottom: 28px;
-  padding: 28px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
+.guide-collapse {
+  margin-top: var(--space-6);
+  margin-bottom: 0;
 }
 
-.guide-eyebrow {
-  color: var(--accent-text);
-  font-size: 0.76rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  margin-bottom: 8px;
-}
-
-.content-guide-card h2 {
-  font-size: 1.25rem;
-  margin-bottom: 10px;
+/* 教學卡片與工具說明面板連在一起時縮小間距 */
+.guide-collapse + .tool-info {
+  margin-top: var(--space-3);
 }
 
 .guide-lead {

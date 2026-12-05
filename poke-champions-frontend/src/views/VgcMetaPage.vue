@@ -298,6 +298,20 @@ const globalItems = computed(() => {
   return rows.slice().sort((a, b) => b.rate - a.rate)
 })
 
+function rankChangeIcon(value) {
+  const n = Number(value)
+  if (n > 0) return 'arrow_upward'
+  if (n < 0) return 'arrow_downward'
+  return 'remove'
+}
+
+function rankChangeLabel(value) {
+  const n = Number(value)
+  if (n > 0) return t('vgcMetaPage.rankUp', { n })
+  if (n < 0) return t('vgcMetaPage.rankDown', { n: Math.abs(n) })
+  return t('vgcMetaPage.rankSame')
+}
+
 function formatRankChange(value) {
   if (value == null || Number.isNaN(Number(value))) return ''
   const n = Number(value)
@@ -605,7 +619,7 @@ onMounted(async () => {
 
 <template>
   <div class="container meta-page">
-    <PageHeader icon="insights" :title="t('vgcMetaPage.title')" :desc="t('vgcMetaPage.subtitle')">
+    <PageHeader icon="insights" :title="t('vgcMetaPage.title')">
       <template #actions>
         <div class="header-actions">
           <label v-if="rankedSource" class="format-field">
@@ -705,11 +719,6 @@ onMounted(async () => {
           >{{ localizedTypeName(tp) }}</button>
         </div>
 
-        <p class="click-hint">
-          <span class="material-symbols-rounded" aria-hidden="true">touch_app</span>
-          {{ t('vgcMetaPage.clickHint') }}
-        </p>
-
         <div class="usage-list">
           <div
             v-for="(row, idx) in filteredSpecies"
@@ -723,35 +732,37 @@ onMounted(async () => {
             @keydown.enter.prevent="selectSpecies(row.speciesId)"
             @keydown.space.prevent="selectSpecies(row.speciesId)"
           >
-            <span class="usage-rank">{{ row.rank || idx + 1 }}</span>
+            <div class="usage-card-top">
+              <span class="usage-rank">{{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}</span>
+              <template v-if="rankedSource">
+                <span v-if="row.isNew" class="rank-chip new">{{ t('vgcMetaPage.rankNew') }}</span>
+                <span
+                  v-else-if="row.rankChange != null"
+                  class="rank-chip"
+                  :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }"
+                  :title="rankChangeLabel(row.rankChange)"
+                >
+                  <span class="material-symbols-rounded" aria-hidden="true">{{ rankChangeIcon(row.rankChange) }}</span>
+                  <span aria-hidden="true">{{ Math.abs(row.rankChange) || '' }}</span>
+                  <span class="sr-only">{{ rankChangeLabel(row.rankChange) }}</span>
+                </span>
+              </template>
+              <span v-else class="rank-chip rate">{{ formatRate(row.bringRate) }}</span>
+            </div>
             <img
               v-if="speciesSprite(row.speciesId)"
               :src="speciesSprite(row.speciesId)"
-              :alt="speciesDisplayName(row.speciesId)"
+              alt=""
               class="usage-sprite"
               loading="lazy"
             />
-            <div class="usage-info">
-              <span class="usage-name">
-                {{ speciesDisplayName(row.speciesId) }}
-                <span v-if="rankedSource && row.isNew" class="rank-new">{{ t('vgcMetaPage.rankNew') }}</span>
+            <span v-else class="usage-sprite usage-sprite-empty" aria-hidden="true"></span>
+            <span class="usage-name">{{ speciesDisplayName(row.speciesId) }}</span>
+            <div class="usage-types">
+              <span v-for="tp in speciesTypeNames(row.speciesId)" :key="tp" :class="typeBadgeClasses(tp)">
+                {{ localizedTypeName(tp) }}
               </span>
-              <div class="usage-bar-wrap">
-                <div
-                  class="usage-bar"
-                  :style="{ width: `${formatRateNum(rankedSource ? row.rankScore : row.bringRate)}%` }"
-                ></div>
-              </div>
             </div>
-            <span class="usage-pct">
-              <template v-if="rankedSource">
-                {{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}
-                <span v-if="formatRankChange(row.rankChange)" class="rank-delta" :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }">
-                  {{ formatRankChange(row.rankChange) }}
-                </span>
-              </template>
-              <template v-else>{{ formatRate(row.bringRate) }}</template>
-            </span>
           </div>
         </div>
       </section>
@@ -1274,34 +1285,24 @@ onMounted(async () => {
   font-size: 0.84rem;
 }
 
-.click-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
-.click-hint .material-symbols-rounded { font-size: 16px; }
-
-/* usage list */
+/* usage cards */
 .usage-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: var(--space-3);
 }
 
 .usage-row {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
+  gap: var(--space-2);
+  padding: var(--space-3);
   background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
 }
 
 .usage-row:hover {
@@ -1309,67 +1310,100 @@ onMounted(async () => {
   background: var(--bg-card-hover);
 }
 
+@media (hover: hover) {
+  .usage-row:hover { transform: translateY(-2px); }
+}
+
 .usage-row.selected {
   border-color: var(--accent);
   background: var(--accent-soft);
 }
 
+.usage-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 26px;
+}
+
 .usage-rank {
-  width: 28px;
-  text-align: center;
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: var(--fs-sm);
+  font-weight: 800;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
   color: var(--text-muted);
-  flex-shrink: 0;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rank-chip .material-symbols-rounded { font-size: 16px; }
+
+.rank-chip.up {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+}
+
+.rank-chip.down {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 14%, transparent);
+}
+
+.rank-chip.new,
+.rank-chip.rate {
+  color: var(--accent-text);
+  background: var(--accent-soft);
 }
 
 .usage-sprite {
-  width: 36px;
-  height: 36px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
-  image-rendering: pixelated;
-  flex-shrink: 0;
 }
 
-.usage-info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.usage-sprite-empty {
+  border-radius: 50%;
+  background: var(--bg-glass);
 }
 
 .usage-name {
-  font-size: 0.84rem;
-  font-weight: 600;
+  max-width: 100%;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  text-align: center;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.usage-bar-wrap {
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
+.usage-types {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 22px;
 }
 
-.usage-bar {
-  height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--accent), #74cec0);
-  min-width: 2px;
-  transition: width 0.3s ease;
-}
+@media (max-width: 480px) {
+  .usage-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
 
-.usage-pct {
-  flex-shrink: 0;
-  font-size: 0.84rem;
-  font-weight: 700;
-  color: var(--accent-text);
-  min-width: 72px;
-  text-align: right;
-  font-variant-numeric: tabular-nums;
+  .usage-sprite {
+    width: 60px;
+    height: 60px;
+  }
 }
 
 .rank-delta {

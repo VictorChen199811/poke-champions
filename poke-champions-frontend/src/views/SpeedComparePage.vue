@@ -210,9 +210,7 @@ onMounted(async () => {
 
 <template>
   <div class="container speed-compare-page">
-    <PageHeader icon="compare_arrows" :title="t('speedCompare.title')" :desc="t('speedCompare.subtitle')">
-      <p class="page-note">{{ t('speedCompare.formulaNote') }}</p>
-    </PageHeader>
+    <PageHeader icon="compare_arrows" :title="t('speedCompare.title')" />
 
     <div v-if="loading" class="loading-state">
       <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -388,14 +386,6 @@ onMounted(async () => {
 <style scoped>
 .speed-compare-page {
   padding-bottom: 48px;
-}
-
-.page-note {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  margin: 0;
-  max-width: 720px;
-  line-height: 1.45;
 }
 
 .loading-state {

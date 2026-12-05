@@ -412,10 +412,6 @@ onMounted(async () => {
           </button>
         </div>
       </template>
-      <p class="disclaimer">
-        <span class="material-symbols-rounded" aria-hidden="true">info</span>
-        {{ t('battleAdvisor.disclaimer') }}
-      </p>
     </PageHeader>
 
     <div v-if="loading" class="state-card">
@@ -426,10 +422,7 @@ onMounted(async () => {
     <template v-else>
       <section class="panel">
         <div class="panel-header">
-          <div>
-            <h2>{{ t('battleAdvisor.myTeam') }}</h2>
-            <p>{{ t('battleAdvisor.myTeamHint') }}</p>
-          </div>
+          <h2>{{ t('battleAdvisor.myTeam') }}</h2>
           <div class="import-controls">
             <select v-model="selectedSource">
               <option v-for="opt in sourceOptions" :key="opt.value" :value="opt.value">
@@ -625,24 +618,6 @@ onMounted(async () => {
 .result-card small,
 .source-card small {
   color: var(--text-muted);
-}
-
-.disclaimer {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin: 10px 0 0;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--bg-glass);
-  color: var(--text-muted);
-  font-size: 0.84rem;
-}
-
-.disclaimer .material-symbols-rounded {
-  font-size: 18px;
-  color: var(--accent-text);
 }
 
 .format-switch {

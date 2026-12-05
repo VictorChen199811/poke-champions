@@ -246,7 +246,6 @@ function getTypeClass(typeName) {
         </span>
       </button>
       <div v-show="newSeasonExpanded" id="new-season-body" class="new-season-body">
-        <p v-if="!newPokemonError" class="new-season-desc">{{ t('pokemonList.newThisSeasonDescription') }}</p>
         <p v-if="newPokemonError" class="new-season-message">{{ t('pokemonList.newThisSeasonError') }}</p>
         <div v-else-if="newPokemon.length" class="new-season-list">
           <router-link
@@ -424,7 +423,6 @@ function getTypeClass(typeName) {
   padding: 0 24px 16px;
 }
 
-.new-season-desc,
 .new-season-message {
   margin: 0 0 16px;
   color: var(--text-muted);

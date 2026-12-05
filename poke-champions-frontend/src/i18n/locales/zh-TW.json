@@ -32,7 +32,6 @@
   },
   "myTeams": {
     "title": "我的隊伍",
-    "subtitle": "管理你分享過的所有隊伍",
     "createNew": "建立新隊伍",
     "createFirst": "建立第一支隊伍",
     "empty": "你還沒有分享過任何隊伍",
@@ -402,8 +401,6 @@
   },
   "speedCompare": {
     "title": "速度比較",
-    "subtitle": "左側為我方、右側為對手，各選最多 6 隻（含 Mega 形態）；下方表格依速度線頁相同方式計算並排序。",
-    "formulaNote": "與「速度線」頁一致：無努力 = 種族值+20、滿速 = 種族值+52、急速 = floor(滿速×1.1)；僅使用已同步種族速度的名冊資料。",
     "allyTitle": "我方（6）",
     "foeTitle": "對手（6）",
     "slotEmpty": "位置 {n}",
@@ -440,7 +437,6 @@
   },
   "damageCalc": {
     "title": "傷害計算",
-    "subtitle": "冠軍賽對戰環境 Lv.50：含特性、天候、場地、壁、道具、能力等級、擊中要害、狀態異常、隱形岩。",
     "attacker": "攻擊側",
     "defender": "防御側",
     "selectPokemon": "選擇寶可夢",
@@ -528,7 +524,6 @@
     "noLearnableMoves": "尚無可學招式資料，請稍後再試或更換寶可夢。",
     "defEvHint": "依攻擊方招式類型，自動對應{stat}",
     "importTeamTitle": "從我的隊伍匯入",
-    "importTeamSubtitle": "可快速把隊伍成員帶入攻擊方或防禦方（含能力點數與性格升降）。",
     "importSourceLabel": "匯入來源",
     "collapseTeamRow": "收折隊伍列",
     "expandTeamRow": "展開隊伍列",
@@ -544,7 +539,6 @@
     "loadSavedTeamError": "載入該隊伍內容失敗，請重新選擇或稍後再試。",
     "importReadyCount": "可匯入 {filled}/6",
     "explainer": {
-      "eyebrow": "Damage Guide",
       "title": "傷害計算的使用方式與限制",
       "lead": "傷害計算器可以快速估算 Lv.50 對戰中的傷害區間，適合用來檢查常見對位、確認是否能確定擊倒，或判斷防守方需要多少耐久投資。",
       "sections": [
@@ -682,7 +676,6 @@
   "pokemonList": {
     "title": "寶可夢圖鑑",
     "newThisSeason": "本期新增",
-    "newThisSeasonDescription": "相較 M-C 新加入的寶可夢，向右滑動可查看更多。",
     "newThisSeasonError": "暫時無法載入本期新增名單。",
     "searchPlaceholder": "搜尋名稱或編號，如：皮卡丘、25",
     "empty": "沒有找到符合條件的寶可夢",
@@ -726,7 +719,7 @@
       "colItemRate": "占比",
       "itemNone": "無道具",
       "teammatesTitle": "常見隊友（前五名）",
-      "teammatesFootnote": "在有帶此寶可夢的隊伍樣本中，同隊出現比例最高的其他寶可夢。。",
+      "teammatesFootnote": "在有帶此寶可夢的隊伍樣本中，同隊出現比例最高的其他寶可夢。",
       "colTeammate": "隊友",
       "colTeammateRate": "同隊率"
     },
@@ -764,7 +757,6 @@
     },
     "speedRef": {
       "title": "速度線參考",
-      "desc": "以種族速度 {base} 套用與速度線頁相同的簡化公式計算，幫助你快速判斷這隻寶可夢在不同投資下的出手位置。",
       "noEv": "無努力",
       "max": "滿速（+32）",
       "extreme": "急速（+速性格）",
@@ -804,7 +796,6 @@
     "defenseOf": "的防禦相性",
     "loadError": "無法載入屬性資料",
     "explainer": {
-      "eyebrow": "Type Guide",
       "title": "如何閱讀屬性相剋",
       "lead": "屬性相剋是組隊與選出判斷的基礎。本頁以防禦方角度計算倍率，適合用來確認一隻寶可夢或雙屬性組合在面對 18 種攻擊屬性時的風險。",
       "sections": [
@@ -1987,12 +1978,10 @@
     "eyebrow": "Team Preview 工具",
     "title": "選出推薦",
     "subtitle": "匯入我方完整隊伍，選擇對手 6 隻寶可夢，系統會依賽制推薦出戰成員與首發。",
-    "disclaimer": "本頁面所提供之內容僅作為參考，實際選出仍請依對手習慣、臨場判斷與賽事規則調整。",
     "singles": "單打：選 3 隻",
     "doubles": "雙打：選 4 隻",
     "currentBuilder": "目前組隊器隊伍",
     "myTeam": "我方隊伍",
-    "myTeamHint": "我方會使用完整配招、EV、性格與屬性資料進行評估。",
     "importTeam": "匯入隊伍",
     "loginHint": "登入後可從「我的隊伍」匯入已儲存隊伍。",
     "loadError": "載入資料失敗，請稍後再試。",
@@ -2035,7 +2024,6 @@
   },
   "newsPage": {
     "title": "官方最新消息",
-    "subtitle": "自動同步官方站點公告，並保留來源連結供你追蹤原文。",
     "readSource": "查看官方來源",
     "empty": "目前尚無同步資料。",
     "loadError": "載入官方消息失敗，請稍後再試。",
@@ -2062,8 +2050,6 @@
   },
   "metaTrendsPage": {
     "title": "Meta 趨勢",
-    "subtitle": "依近期賽事資料自動聚合：熱門寶可夢、招式、弱點與速度區間變化。",
-    "rankedSubtitle": "比較積分對戰本季與上季的名次。名次數字越小越好：「+」代表名次往前（上升），「−」代表往後（下滑）。",
     "rankedTitle": "名次變化最大的寶可夢",
     "rankedSummary": "來源 {source} · 賽季 {season}（對比 {comparison}）· {n} 隻上榜",
     "rankedEmpty": "目前沒有可比較的名次變化。",
@@ -2096,7 +2082,6 @@
   },
   "speedTiers": {
     "title": "速度線",
-    "subtitle": "以下依本網站冠軍賽名冊中已同步種族值的寶可夢計算；分組與常見速查表相同，以「種族速度」區間為準（非以計算後的急速分組）。卡片上仍顯示無努力／滿速／急速供對線參考。",
     "formulaTitle": "計算方式",
     "formulaNoEv": "無努力速度 = 種族值 + 20",
     "formulaMax": "滿速 = 種族值 + 52",
@@ -2105,7 +2090,6 @@
     "abilitySectionTitle": "天氣／場地／輕裝等速度翻倍（×2）",
     "abilitySectionDesc": "下列為常見「悠遊自如／葉綠素／撥沙／撥雪」等效果之代表寶可夢，並含鬃岩狼人（白晝·撥沙）、摔角鷹人與大狃拉等具「輕裝」者（失去持有道具後速度翻倍；×2 欄數值供與天氣類對照）。「滿速×2」= 2×(種族值+52)；「急速×2」= floor(滿速×1.1)×2。若某列不適用速度×2（僅作單線極速對照），滿速×2／急速×2 以「—」表示。表格列依極速排序：有×2 者以「急速×2」由高到低，無×2 者以「急速」比較。若名冊中無該形態則不顯示。",
     "explainer": {
-      "eyebrow": "Speed Guide",
       "title": "速度線如何影響選出與努力值",
       "lead": "速度線不是只看誰比較快，而是用來判斷你需要投入多少速度、是否需要順風或天候輔助，以及面對常見對手時能否取得先手。",
       "sections": [
@@ -2226,7 +2210,6 @@
   },
   "vgcMetaPage": {
     "title": "環境統計",
-    "subtitle": "積分對戰排名為每日同步的統計快照（出處標示於下方）；招式、道具、特性與隊友百分比僅在個別寶可夢詳情顯示。這不是選取率。",
     "formatLabel": "賽制",
     "modeLabel": "對戰模式",
     "modeSingle": "單打",
@@ -2257,12 +2240,14 @@
     "colTeammateRate": "同隊率",
     "itemNone": "無道具",
     "pokemonDetailLink": "寶可夢詳細資訊",
-    "clickHint": "點擊寶可夢查看招式、道具與隊友詳情",
     "loadError": "載入環境統計失敗",
     "allTypes": "全部",
     "showMoreLearners": "展開更多（+{n}）",
     "showLessLearners": "收合可學習者",
-    "openDetail": "第 {rank} 名 {name}：開啟詳情"
+    "openDetail": "第 {rank} 名 {name}：開啟詳情",
+    "rankUp": "較上季上升 {n} 名",
+    "rankDown": "較上季下滑 {n} 名",
+    "rankSame": "名次與上季相同"
   },
   "tournaments": {
     "list": {

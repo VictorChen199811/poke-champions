@@ -103,10 +103,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
           class="header-avatar"
           referrerpolicy="no-referrer"
         />
-        <div>
-          <h1 class="page-title">{{ t('myTeams.title') }}</h1>
-          <p class="page-subtitle">{{ t('myTeams.subtitle') }}</p>
-        </div>
+        <h1 class="page-title">{{ t('myTeams.title') }}</h1>
       </div>
       <button class="btn-create" @click="goToBuilder">
         <span class="material-symbols-rounded" aria-hidden="true">add</span>
@@ -260,12 +257,6 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
   font-weight: 700;
   color: var(--text-primary);
   margin: 0;
-}
-
-.page-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-  margin: 2px 0 0;
 }
 
 .btn-create {

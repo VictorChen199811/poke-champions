@@ -137,7 +137,7 @@ onMounted(load)
 
 <template>
   <div class="meta-trends-page container">
-    <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')" :desc="t(rankedSource ? 'metaTrendsPage.rankedSubtitle' : 'metaTrendsPage.subtitle')">
+    <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')">
       <div v-if="rankedSource" class="mode-row">
         <button type="button" class="mode-btn" :class="{ active: battleMode === 'single' }" :aria-pressed="battleMode === 'single'" @click="battleMode = 'single'; load()">
           {{ t('vgcMetaPage.modeSingle') }}

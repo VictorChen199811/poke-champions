@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
+import CollapsibleCard from './ui/CollapsibleCard.vue'
 
 const props = defineProps({
   sectionKey: { type: String, required: true },
@@ -31,12 +32,9 @@ const related = computed(() => {
 </script>
 
 <template>
+  <!-- 預設收合：內容仍在 DOM 裡（搜尋引擎讀得到），但不佔工具頁的版面 -->
   <section class="tool-info" :aria-label="t('toolInfo.headings.about')">
-    <h2 class="tool-info-title">
-      <span class="material-symbols-rounded" aria-hidden="true">info</span>
-      {{ t('toolInfo.headings.about') }}
-    </h2>
-
+    <CollapsibleCard class="tool-info-collapse" :title="t('toolInfo.headings.about')">
     <div class="tool-info-grid">
       <article class="tool-info-card">
         <h3>{{ t('toolInfo.headings.purpose') }}</h3>
@@ -73,6 +71,7 @@ const related = computed(() => {
         </p>
       </article>
     </div>
+    </CollapsibleCard>
 
     <div v-if="related.length" class="tool-info-related">
       <span class="related-label">{{ t('toolInfo.headings.related') }}</span>
@@ -89,20 +88,11 @@ const related = computed(() => {
   margin-top: 48px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--space-4);
 }
 
-.tool-info-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 1.2rem;
-  font-weight: 700;
-}
-
-.tool-info-title .material-symbols-rounded {
-  font-size: 24px;
-  color: var(--accent-text);
+.tool-info-collapse {
+  margin-bottom: 0;
 }
 
 .tool-info-grid {

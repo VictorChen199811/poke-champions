@@ -32,7 +32,6 @@
   },
   "myTeams": {
     "title": "My Teams",
-    "subtitle": "Manage all your shared teams",
     "createNew": "Create New Team",
     "createFirst": "Create your first team",
     "empty": "You haven't shared any teams yet",
@@ -402,8 +401,6 @@
   },
   "speedCompare": {
     "title": "Speed compare",
-    "subtitle": "Your side vs opponent, up to six each (including Mega forms); the table uses the same speed-tier assumptions and sorts results.",
-    "formulaNote": "Same as Speed tiers: no EV = base+20, max Speed = base+52, +Speed nature = floor(max×1.1). Only Pokémon with synced base Speed are listed.",
     "allyTitle": "Your team (6)",
     "foeTitle": "Opponent (6)",
     "slotEmpty": "Slot {n}",
@@ -440,7 +437,6 @@
   },
   "damageCalc": {
     "title": "Damage Calculator",
-    "subtitle": "Champions Lv.50 battle: abilities, weather, terrain, screens, items, rank, crit, status, Stealth Rock.",
     "attacker": "Attacker",
     "defender": "Defender",
     "selectPokemon": "Select Pokémon",
@@ -528,7 +524,6 @@
     "noLearnableMoves": "No learnset data yet—try another Pokémon or try again later.",
     "defEvHint": "Auto-matched to {stat} based on move category",
     "importTeamTitle": "Import from my team",
-    "importTeamSubtitle": "Quickly load any team slot into attacker or defender (includes effort points and nature boosts).",
     "importSourceLabel": "Import source",
     "collapseTeamRow": "Collapse team row",
     "expandTeamRow": "Expand team row",
@@ -544,7 +539,6 @@
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
     "importReadyCount": "Ready to import {filled}/6",
     "explainer": {
-      "eyebrow": "Damage Guide",
       "title": "How to use the damage calculator",
       "lead": "The damage calculator estimates Lv.50 damage ranges so you can test common matchups, check knockout odds, and decide how much bulk or offense a Pokémon needs.",
       "sections": [
@@ -682,7 +676,6 @@
   "pokemonList": {
     "title": "Pokédex",
     "newThisSeason": "New this season",
-    "newThisSeasonDescription": "Pokémon added since M-C. Scroll sideways to see more.",
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
@@ -764,7 +757,6 @@
     },
     "speedRef": {
       "title": "Speed tier reference",
-      "desc": "Calculated from base Speed {base} using the same simplified formulas as the speed tiers page, so you can quickly see where this Pokémon acts under different investments.",
       "noEv": "No investment",
       "max": "Max Speed (+32)",
       "extreme": "Max + Speed Nature",
@@ -804,7 +796,6 @@
     "defenseOf": "Defensive Matchups",
     "loadError": "Failed to load type data",
     "explainer": {
-      "eyebrow": "Type Guide",
       "title": "How to read type matchups",
       "lead": "Type matchups are the foundation of team building and pick decisions. This page calculates from the defender's point of view, helping you understand how a single type or dual-type combination handles all 18 attacking types.",
       "sections": [
@@ -1987,12 +1978,10 @@
     "eyebrow": "Team Preview tool",
     "title": "Battle Advisor",
     "subtitle": "Import your full team, choose the opponent’s six Pokémon, and get recommended picks and leads for the selected format.",
-    "disclaimer": "Recommendations on this page are for reference only. Adjust your picks based on opponent habits, in-game reads, and tournament rules.",
     "singles": "Singles: pick 3",
     "doubles": "Doubles: pick 4",
     "currentBuilder": "Current Team Builder team",
     "myTeam": "Your team",
-    "myTeamHint": "Your side uses full move, EV, nature, and type data for scoring.",
     "importTeam": "Import team",
     "loginHint": "Sign in to import teams from My Teams.",
     "loadError": "Failed to load data. Please try again later.",
@@ -2035,7 +2024,6 @@
   },
   "newsPage": {
     "title": "Official News",
-    "subtitle": "Automatically synced announcements with source links to the official website.",
     "readSource": "Open official source",
     "empty": "No synced news yet.",
     "loadError": "Failed to load official news. Please try again later.",
@@ -2062,8 +2050,6 @@
   },
   "metaTrendsPage": {
     "title": "Meta Trends",
-    "subtitle": "Auto-generated from recent tournaments: species, move, weakness, and speed-bucket shifts.",
-    "rankedSubtitle": "Compares ranked positions this season with last season. Lower rank numbers are better: “+” means the Pokémon moved up, “−” means it dropped.",
     "rankedTitle": "Biggest rank movers",
     "rankedSummary": "Source {source} · season {season} (vs {comparison}) · {n} ranked Pokémon",
     "rankedEmpty": "No comparable rank changes yet.",
@@ -2096,7 +2082,6 @@
   },
   "speedTiers": {
     "title": "Speed tiers",
-    "subtitle": "Uses synced base stats from this site’s roster. Tier bands follow common reference charts: grouped by base Speed stat (not by the computed +Spe value). Cards still show No EVs / Max / +Spe for lineups.",
     "formulaTitle": "Formulas",
     "formulaNoEv": "No EVs = base Speed + 20",
     "formulaMax": "Max Speed = base Speed + 52",
@@ -2105,7 +2090,6 @@
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
     "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
     "explainer": {
-      "eyebrow": "Speed Guide",
       "title": "How speed tiers affect picks and EVs",
       "lead": "Speed tiers are not just about who is faster. They help you decide how much Speed to invest, whether you need weather or speed control, and whether a matchup can be played from ahead.",
       "sections": [
@@ -2226,7 +2210,6 @@
   },
   "vgcMetaPage": {
     "title": "Usage Stats",
-    "subtitle": "Ranked-battle rankings are daily snapshots (source credited below). Move, item, ability, and teammate percentages appear only on each Pokémon’s detail view. This is not pick rate.",
     "formatLabel": "Format",
     "modeLabel": "Battle mode",
     "modeSingle": "Singles",
@@ -2257,12 +2240,14 @@
     "colTeammateRate": "Co-team",
     "itemNone": "No item",
     "pokemonDetailLink": "Pokémon details",
-    "clickHint": "Click a Pokémon to see moves, items, and teammates",
     "loadError": "Failed to load usage stats",
     "allTypes": "All",
     "showMoreLearners": "Show more (+{n})",
     "showLessLearners": "Show less learners",
-    "openDetail": "#{rank} {name}: open details"
+    "openDetail": "#{rank} {name}: open details",
+    "rankUp": "Up {n} from last season",
+    "rankDown": "Down {n} from last season",
+    "rankSame": "Same rank as last season"
   },
   "tournaments": {
     "list": {

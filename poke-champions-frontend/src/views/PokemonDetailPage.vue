@@ -765,7 +765,6 @@ const matchupSections = computed(() => {
             <span class="material-symbols-rounded" aria-hidden="true">speed</span>
             {{ t('pokemonDetail.speedRef.title') }}
           </h2>
-          <p class="speed-ref-desc">{{ t('pokemonDetail.speedRef.desc', { base: speedBenchmarks.base }) }}</p>
           <div class="speed-ref-grid">
             <div class="speed-ref-cell">
               <span class="speed-ref-label">{{ t('pokemonDetail.speedRef.noEv') }}</span>
@@ -1302,13 +1301,6 @@ const matchupSections = computed(() => {
 .speed-ref-title .material-symbols-rounded {
   font-size: 20px;
   color: var(--accent-text);
-}
-
-.speed-ref-desc {
-  font-size: 0.86rem;
-  color: var(--text-secondary);
-  line-height: 1.7;
-  margin-bottom: 14px;
 }
 
 .speed-ref-grid {
