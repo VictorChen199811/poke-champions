@@ -965,7 +965,12 @@
       "actual": "Lv.50",
       "points": "能力ポイント"
     },
-    "loadingEditor": "図鑑と技のデータを読み込み中…"
+    "loadingEditor": "図鑑と技のデータを読み込み中…",
+    "quickAdd": {
+      "added": "{name} を {slot} 番目に追加しました",
+      "duplicate": "{name} はすでにチームにいます",
+      "full": "チームが満員です。枠を空けてから {name} を追加してください。"
+    }
   },
   "teamOverview": {
     "title": "チーム概要",
@@ -2811,5 +2816,21 @@
     "desc": "URL が間違っているか、ページが移動または削除された可能性があります。",
     "backHome": "ホームに戻る",
     "suggestions": "または次のページへ"
+  },
+  "search": {
+    "title": "検索",
+    "openWithShortcut": "検索（/ キーで開く）",
+    "placeholder": "ポケモンや機能を検索…",
+    "pokemon": "ポケモン",
+    "pages": "機能",
+    "hint": "↑↓ で選択 · Enter で開く · Esc で閉じる",
+    "loadError": "ポケモンデータの読み込みに失敗しました。時間をおいてお試しください。"
+  },
+  "quickActions": {
+    "label": "このポケモンで",
+    "addToTeam": "チームに追加",
+    "attack": "攻撃側でダメージ計算",
+    "defend": "防御側でダメージ計算",
+    "speed": "素早さを比較"
   }
 }

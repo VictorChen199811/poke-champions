@@ -9,6 +9,7 @@ import { useAuth } from './composables/useAuth'
 import { userApi } from './api/userApi'
 import ChangelogBell from './components/ChangelogBell.vue'
 import ConsentBanner from './components/ConsentBanner.vue'
+import GlobalSearch from './components/GlobalSearch.vue'
 import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
@@ -25,6 +26,7 @@ const themeIcon = computed(() => {
 })
 const themeLabel = computed(() => t(`nav.theme${themePreference.value.charAt(0).toUpperCase() + themePreference.value.slice(1)}`))
 const mobileMenuOpen = ref(false)
+const searchOpen = ref(false)
 const contentMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
@@ -186,8 +188,34 @@ function onGlobalPointerDown(e) {
   closeMenus()
 }
 
-onMounted(() => document.addEventListener('mousedown', onGlobalPointerDown))
-onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown))
+function openSearch() {
+  mobileMenuOpen.value = false
+  closeMenus()
+  searchOpen.value = true
+}
+
+/** 全站搜尋快捷鍵：「/」或 Ctrl/⌘+K；正在輸入文字或已有彈窗時不攔截「/」 */
+function onGlobalKeydown(e) {
+  if (isAdminRoute.value || searchOpen.value) return
+  const isCmdK = (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k'
+  if (!isCmdK) {
+    if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+    const el = e.target
+    if (el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return
+    if (document.querySelector('[aria-modal="true"]')) return
+  }
+  e.preventDefault()
+  openSearch()
+}
+
+onMounted(() => {
+  document.addEventListener('mousedown', onGlobalPointerDown)
+  document.addEventListener('keydown', onGlobalKeydown)
+})
+onUnmounted(() => {
+  document.removeEventListener('mousedown', onGlobalPointerDown)
+  document.removeEventListener('keydown', onGlobalKeydown)
+})
 </script>
 
 <template>
@@ -301,6 +329,16 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         </nav>
 
         <div class="nav-actions">
+          <button
+            type="button"
+            class="theme-toggle search-toggle"
+            :title="t('search.openWithShortcut')"
+            :aria-label="t('search.title')"
+            aria-haspopup="dialog"
+            @click="openSearch"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+          </button>
           <ChangelogBell @panel-open="closeMenus" />
           <button type="button" class="theme-toggle" :title="themeLabel" @click="cycleTheme">
             <span class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
@@ -375,6 +413,7 @@ onUnmounted(() => document.removeEventListener('mousedown', onGlobalPointerDown)
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
     </footer>
+    <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
     <ConsentBanner v-if="!isAdminRoute" />
   </div>
 </template>

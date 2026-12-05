@@ -18,6 +18,8 @@ import {
   getAttackEffectiveness, getDefenseMultipliers, calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
+import { useRoute, useRouter } from 'vue-router'
+import { findPokemonByApiName, queryString, resolveBaseForm } from '../utils/pokemonHandoff'
 import { buildPokemonByLimitlessSlugMap, limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { buildMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
@@ -45,6 +47,8 @@ import {
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
+const route = useRoute()
+const router = useRouter()
 const {
   teamMembers,
   clearSlot,
@@ -216,6 +220,7 @@ onMounted(async () => {
   } finally {
     dataLoading.value = false
   }
+  await applyAddFromQuery()
 })
 
 // ═══════════════════════════════════════════════════
@@ -502,7 +507,7 @@ function resumeUndo() {
 function runUndo() {
   const toast = undoToast.value
   if (!toast) return
-  toast.restore()
+  toast.restore?.()
   dismissUndo()
 }
 
@@ -755,6 +760,42 @@ function openSynergy(section) {
 }
 onMounted(() => window.addEventListener('keydown', onPickerKeydown))
 onBeforeUnmount(() => window.removeEventListener('keydown', onPickerKeydown))
+
+/**
+ * 工具互通：從圖鑑、環境統計或全站搜尋帶入的寶可夢（?add=）放進第一個空位。
+ * 處理完就把參數從網址拿掉，重新整理時不會重複加入。
+ */
+async function applyAddFromQuery() {
+  const apiName = queryString(route.query.add)
+  if (!apiName) return
+  const query = { ...route.query }
+  delete query.add
+  router.replace({ query })
+
+  const p = resolveBaseForm(allPokemon.value, findPokemonByApiName(allPokemon.value, apiName))
+  if (!p) return
+  const name = pokemonDisplayName(p)
+  const key = speciesKey(p)
+  const existing = teamMembers.findIndex((m) => m.pokemon && speciesKey(m.pokemon) === key)
+  if (existing >= 0) {
+    activeSlot.value = existing
+    showUndo(t('teamBuilder.quickAdd.duplicate', { name }))
+    return
+  }
+  const empty = teamMembers.findIndex((m) => !m.pokemon)
+  if (empty < 0) {
+    showUndo(t('teamBuilder.quickAdd.full', { name }))
+    return
+  }
+  activeSlot.value = empty
+  await selectPokemon(p)
+  showUndo(t('teamBuilder.quickAdd.added', { name, slot: empty + 1 }), () => clearSlot(empty))
+}
+
+watch(
+  () => route.query.add,
+  (value) => { if (value && !dataLoading.value) applyAddFromQuery() },
+)
 
 async function selectPokemon(p) {
   // 已在其他格的同種寶可夢不能再選（清單上也已標示為不可選）
@@ -2382,7 +2423,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
         @focusout="resumeUndo"
       >
         <span class="undo-toast-msg">{{ undoToast.message }}</span>
-        <button type="button" class="undo-toast-action" @click="runUndo">{{ t('teamBuilder.undo') }}</button>
+        <button v-if="undoToast.restore" type="button" class="undo-toast-action" @click="runUndo">{{ t('teamBuilder.undo') }}</button>
         <button type="button" class="undo-toast-close" :aria-label="t('teamBuilder.dismiss')" @click="dismissUndo">
           <span class="material-symbols-rounded" aria-hidden="true">close</span>
         </button>

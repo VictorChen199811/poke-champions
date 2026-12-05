@@ -3,6 +3,8 @@ import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -43,6 +45,7 @@ const TOTAL_EV = 66
 const MAX_PER = 32
 
 const { t, tm, rt } = useI18n()
+const route = useRoute()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
 const BUILDER_SOURCE_KEY = '__builder__'
@@ -524,11 +527,26 @@ watch(isLoggedIn, async (loggedIn) => {
   }
 })
 
+/** 工具互通：從圖鑑、環境統計或全站搜尋帶入攻擊方／防禦方（?attacker=、?defender=） */
+async function applyHandoffFromQuery() {
+  for (const side of ['attacker', 'defender']) {
+    const p = findPokemonByApiName(allPokemon.value, queryString(route.query[side]))
+    const box = side === 'attacker' ? attacker : defender
+    if (p && box.pokemon?.apiName !== p.apiName) await applyPokemon(side, p)
+  }
+}
+
+watch(
+  () => [route.query.attacker, route.query.defender],
+  () => { if (allPokemon.value.length) applyHandoffFromQuery() },
+)
+
 onMounted(async () => {
   loading.value = true
   try {
     const pokRes = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(pokRes.data) ? pokRes.data : []
+    await applyHandoffFromQuery()
     await waitForInit()
     if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) { console.error(e) }

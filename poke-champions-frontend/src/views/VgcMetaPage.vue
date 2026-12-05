@@ -4,6 +4,7 @@ import BaseModal from '../components/ui/BaseModal.vue'
 import { ref, computed, onMounted, watch, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
+import PokemonQuickActions from '../components/PokemonQuickActions.vue'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -974,6 +975,12 @@ onMounted(async () => {
               </button>
             </div>
 
+            <PokemonQuickActions
+              v-if="speciesPokemon(selectedSpeciesId)"
+              class="detail-actions"
+              :api-name="speciesPokemon(selectedSpeciesId).apiName"
+            />
+
             <div v-if="detailLoading" class="state-msg compact">
               <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
             </div>
@@ -1723,6 +1730,11 @@ onMounted(async () => {
   object-fit: contain;
   image-rendering: pixelated;
   flex-shrink: 0;
+}
+
+.detail-actions {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
 }
 
 .detail-header-text {

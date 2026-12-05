@@ -964,7 +964,12 @@
       "actual": "Lv.50",
       "points": "Points"
     },
-    "loadingEditor": "Loading roster and move data…"
+    "loadingEditor": "Loading roster and move data…",
+    "quickAdd": {
+      "added": "Added {name} to slot {slot}",
+      "duplicate": "{name} is already on the team",
+      "full": "Team is full. Clear a slot before adding {name}."
+    }
   },
   "teamOverview": {
     "title": "Team Overview",
@@ -2814,5 +2819,21 @@
     "desc": "The address may be mistyped, or the page has moved or been removed.",
     "backHome": "Back to home",
     "suggestions": "Or jump straight to"
+  },
+  "search": {
+    "title": "Search",
+    "openWithShortcut": "Search (press /)",
+    "placeholder": "Search Pokémon or features…",
+    "pokemon": "Pokémon",
+    "pages": "Features",
+    "hint": "↑↓ to move · Enter to open · Esc to close",
+    "loadError": "Could not load Pokémon data. Please try again later."
+  },
+  "quickActions": {
+    "label": "Use this Pokémon",
+    "addToTeam": "Add to team",
+    "attack": "Calc as attacker",
+    "defend": "Calc as defender",
+    "speed": "Compare speed"
   }
 }

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
+import PokemonQuickActions from '../components/PokemonQuickActions.vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -621,6 +622,7 @@ const matchupSections = computed(() => {
               </p>
             </div>
           </div>
+          <PokemonQuickActions class="hero-actions" :api-name="pokemon.apiName" />
         </div>
       </header>
 
@@ -1189,6 +1191,10 @@ const matchupSections = computed(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+}
+
+.hero-actions {
+  margin-top: var(--space-4);
 }
 
 .hero-abilities {

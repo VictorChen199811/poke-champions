@@ -964,7 +964,12 @@
       "actual": "Lv.50",
       "points": "能力點數"
     },
-    "loadingEditor": "正在載入名冊與招式資料…"
+    "loadingEditor": "正在載入名冊與招式資料…",
+    "quickAdd": {
+      "added": "已將 {name} 加入第 {slot} 格",
+      "duplicate": "{name} 已經在隊伍中",
+      "full": "隊伍已滿，請先清空一格再加入 {name}"
+    }
   },
   "teamOverview": {
     "title": "隊伍總覽",
@@ -2814,5 +2819,21 @@
     "desc": "網址可能打錯了，或這個頁面已經搬走或移除。",
     "backHome": "回首頁",
     "suggestions": "或是直接前往"
+  },
+  "search": {
+    "title": "搜尋",
+    "openWithShortcut": "搜尋（按 / 開啟）",
+    "placeholder": "搜尋寶可夢或功能…",
+    "pokemon": "寶可夢",
+    "pages": "功能",
+    "hint": "↑↓ 選擇 · Enter 開啟 · Esc 關閉",
+    "loadError": "寶可夢資料載入失敗，請稍後再試"
+  },
+  "quickActions": {
+    "label": "用這隻寶可夢",
+    "addToTeam": "加入隊伍",
+    "attack": "當攻擊方算傷害",
+    "defend": "當防禦方算傷害",
+    "speed": "比速度"
   }
 }

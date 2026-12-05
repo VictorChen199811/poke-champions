@@ -2,6 +2,8 @@
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
+import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -15,6 +17,7 @@ import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 
 const { t } = useI18n()
+const route = useRoute()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
 const BUILDER_SOURCE_KEY = '__builder__'
@@ -192,12 +195,28 @@ watch(isLoggedIn, async (loggedIn) => {
   }
 })
 
+/** 工具互通：把帶入的寶可夢放進對手方第一個空位（?foe=），我方沿用目前隊伍 */
+function applyHandoffFromQuery() {
+  const p = findPokemonByApiName(allPokemon.value, queryString(route.query.foe))
+  if (!p) return
+  const slots = foeSlots.value
+  if (slots.some((s) => s.pokemon?.apiName === p.apiName)) return
+  const empty = slots.findIndex((s) => !s.pokemon)
+  slots[empty < 0 ? 0 : empty].pokemon = p
+}
+
+watch(
+  () => route.query.foe,
+  () => { if (allPokemon.value.length) applyHandoffFromQuery() },
+)
+
 onMounted(async () => {
   loading.value = true
   try {
     const { data } = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(data) ? data : []
     applyImportedMembersToAlly(teamMembers)
+    applyHandoffFromQuery()
     await waitForInit()
     if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) {
