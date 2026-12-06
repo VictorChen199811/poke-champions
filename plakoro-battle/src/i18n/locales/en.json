@@ -212,10 +212,10 @@
       "shield": "Damage -{n}",
       "immune": "Immune",
       "diceChoice": "Choose which energy dice to roll",
-      "diceFewer": "You can roll only {n} this turn. Choose which ones.",
-      "diceMore": "You can roll {n} this turn: all of your dice, plus {extra} extra of your choice.",
+      "diceFewer": "Tap to choose {n} dice to roll.",
+      "diceMore": "Roll each die once. Tap dice to assign {extra} extra rolls.",
       "diceAuto": "Back to auto",
-      "diceNeed": "Choose {n} more",
+      "diceNeed": "{n} short",
       "diceOver": "{n} too many",
       "dieN": "Die {n}",
       "dieTimes": "×{n}",
@@ -238,7 +238,12 @@
       "evoDie": "Evolution die",
       "evoOk": "Evolve",
       "evoNg": "No evolution",
-      "foeTurn": "Turn: {who}"
+      "foeTurn": "Turn: {who}",
+      "diceAutoNote": "Dice are picked automatically for your chosen move.",
+      "diceSame": "All your dice have the same faces, so any choice works.",
+      "diceManual": "Choose myself",
+      "dieSkip": "No roll",
+      "dicePicked": "Selected {n}/{total}"
     },
     "log": {
       "start": "Battle start. {who} goes first.",
