@@ -6,6 +6,7 @@ import PkModal from './ui/PkModal.vue'
 import PkButton from './ui/PkButton.vue'
 import EnergyPip from './EnergyPip.vue'
 import FaceIcon from './FaceIcon.vue'
+import RichText from './RichText.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { faceGroupRate } from '../game/probability.js'
 import { charWeights } from '../game/settings.js'
@@ -54,14 +55,14 @@ const title = computed(() => (props.move ? text.moveLabel(props.move) : ''))
         </div>
         <div v-if="move.baseEffects.length" class="md__row md__row--block">
           <dt>{{ t('plakoro.baseEffect') }}</dt>
-          <dd>{{ text.effectsText(move.baseEffects) }}</dd>
+          <dd><RichText :text="text.effectsText(move.baseEffects)" /></dd>
         </div>
         <div class="md__row md__row--block">
           <dt>{{ t('plakoro.diceEffect') }}</dt>
           <dd>
             <p v-for="(g, i) in move.dice" :key="i" class="md__group">
               <span class="md__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" /><span class="md__pct">{{ percent(g.faces) }}%</span></span>
-              {{ text.effectsText(g.effects) }}
+              <RichText :text="text.effectsText(g.effects)" />
             </p>
           </dd>
         </div>

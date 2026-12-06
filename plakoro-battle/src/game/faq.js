@@ -32,13 +32,13 @@ export function setupText(locale) {
   return { steps: pick('steps'), turn: pick('turn') }
 }
 
-/** 把內文拆成文字、換行、方向與能量圖示，交給畫面元件顯示 */
+/** 把內文拆成文字、換行、方向與能量圖示、其他官方圖示（icon，例如進化圖案），交給畫面元件顯示 */
 export function tokenize(text) {
   const parts = []
   for (const [i, line] of text.split('\n').entries()) {
     if (i > 0) parts.push({ kind: 'break' })
     let last = 0
-    for (const m of line.matchAll(/\{\{(face|type):([a-z]+)\}\}/g)) {
+    for (const m of line.matchAll(/\{\{(face|type|icon):([a-z]+)\}\}/g)) {
       if (m.index > last) parts.push({ kind: 'text', value: line.slice(last, m.index) })
       parts.push({ kind: m[1], value: m[2] })
       last = m.index + m[0].length

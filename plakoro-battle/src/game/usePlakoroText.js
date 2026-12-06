@@ -71,7 +71,8 @@ export function usePlakoroText() {
         return fx(key, { n: Math.abs(e.delta) })
       }
       case 'diceRolls': return fx('diceRolls', { n: e.count })
-      case 'evolve': return fx('evolve', { n: e.hpBonus })
+      // 卡面上「擲出進化圖案」是用圖示表示的，這裡放一個標記，由 RichText 換成官方圖示
+      case 'evolve': return fx('evolve', { n: e.hpBonus, icon: '{{icon:evolution}}' })
       case 'rerollDice': return fx(e.replacesBase ? 'rerollDiceReplace' : 'rerollDice', { n: e.count })
       case 'rerollOpponentEnergy':
       case 'swapChips':

@@ -167,7 +167,7 @@
       "repeatMove": "反覆使用本招式，直到失敗為止",
       "lockOwnDiceFace": "自己下一回合的角色骰固定為這次的方向",
       "unsupported": "（尚未支援的效果）",
-      "evolve": "同時擲進化骰與角色骰，進化骰成功就進化，HP +{n}",
+      "evolve": "同時擲進化骰與角色骰，擲出 {icon} 就進化，HP +{n}",
       "extraTurn": "再進行一次自己的回合（進化骰失敗也可以）",
       "rerollDice": "自己下一回合可重擲角色骰 {n} 次",
       "rerollDiceReplace": "改為可重擲 {n} 次",
@@ -302,7 +302,8 @@
     "evolveHint": "帶了「進化機會！」，要先選好進化後要用的 4 張招式卡。已選 {n}／4",
     "extraDie": "進化後追加 · 第 {n} 顆",
     "needStageMoves": "{name}還要再選 {n} 張招式",
-    "readyToStart": "配置完成，可以開始"
+    "readyToStart": "配置完成，可以開始",
+    "evolutionIcon": "進化圖案"
   },
   "home": {
     "title": "PLAKORO 資料與對戰",

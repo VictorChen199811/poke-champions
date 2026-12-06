@@ -167,7 +167,7 @@
       "repeatMove": "Use this move again until it fails",
       "lockOwnDiceFace": "Your next turn: character die is set to this roll's orientation",
       "unsupported": "(effect not supported yet)",
-      "evolve": "Roll the evolution die with the character die; if the evolution die succeeds, evolve and gain {n} HP",
+      "evolve": "Roll the evolution die with the character die; on {icon}, evolve and gain {n} HP",
       "extraTurn": "Take another turn (even if the evolution die fails)",
       "rerollDice": "Your next turn: may reroll the character die {n} time(s)",
       "rerollDiceReplace": "May reroll {n} times instead",
@@ -302,7 +302,8 @@
     "evolveHint": "You included \"Evolution Chance!\", so choose the 4 move cards to use after evolving. Selected {n}/4",
     "extraDie": "Added after evolving · Die {n}",
     "needStageMoves": "Choose {n} more move(s) for {name}",
-    "readyToStart": "Setup complete. Ready to start."
+    "readyToStart": "Setup complete. Ready to start.",
+    "evolutionIcon": "Evolution symbol"
   },
   "home": {
     "title": "PLAKORO Data & Battle",
