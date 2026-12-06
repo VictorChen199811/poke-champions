@@ -113,7 +113,9 @@ for (const die of dice) {
     die.thumb = `thumb/${file}`
   } catch {
     try {
-      await run('magick', [target, '-resize', `${THUMB_SIZE}x${THUMB_SIZE}`, '-quality', '82', thumb])
+      const args = [target, '-resize', `${THUMB_SIZE}x${THUMB_SIZE}`, '-quality', '82', thumb]
+      // ImageMagick 7 的指令是 magick，6（多數 Linux 套件庫）是 convert
+      await run('magick', args).catch(() => run('convert', args))
       die.thumb = `thumb/${file}`
     } catch {
       die.thumb = file

@@ -11,7 +11,8 @@
     "import-cards": "node scripts/import-official.mjs",
     "import-faq": "node scripts/import-faq.mjs",
     "import-products": "node scripts/import-products.mjs",
-    "import-dice": "node scripts/import-dice.mjs"
+    "import-dice": "node scripts/import-dice.mjs",
+    "sync": "node scripts/sync-official.mjs"
   },
   "dependencies": {
     "vue": "^3.4.35",
