@@ -7,6 +7,7 @@ import EnergyPip from '../components/EnergyPip.vue'
 import EnergyFace from '../components/EnergyFace.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
+import ProductDetailModal from '../components/ProductDetailModal.vue'
 import { ENERGY_TYPES } from '../engine/index.js'
 import { PRODUCTS, productImage } from '../game/products.js'
 import { countType, comboCount, typeTotals, CHIP_PRODUCT_IDS, CHIP_ENTRIES, RANDOM_PACK_IDS } from '../game/chips.js'
@@ -64,6 +65,11 @@ const results = computed(() => {
   return rows.map((r, i) => [r, i]).sort((a, b) => b[0][key] - a[0][key] || b[0].total - a[0].total || a[1] - b[1]).map(([r]) => r)
 })
 
+// ── 商品詳情：留在這一頁用彈窗打開（?id=），不跳到商品一覽 ──
+const openedId = computed(() => (typeof route.query.id === 'string' && byId.has(route.query.id) ? route.query.id : null))
+const openDetail = (id) => router.push({ query: { ...route.query, id } })
+const closeDetail = () => router.replace({ query: { ...route.query, id: undefined } })
+
 const sameAsList = (ids) => ids.map(productName).join(locale.value === 'en' ? ', ' : '、')
 const partsPhoto = (chips) => (chips.photo ? `${import.meta.env.BASE_URL}images/products/${chips.photo}` : null)
 const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded != null ? t('products.yen', { n: p.priceTaxIncluded.toLocaleString(locale.value) }) : null].filter(Boolean).join(' · ')
@@ -106,7 +112,7 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
             <img :src="productImage(e.product)" alt="" loading="lazy" width="72" height="72">
           </span>
           <div class="chips__body">
-            <p class="chips__name"><RouterLink :to="{ name: 'products', params: { locale }, query: { id: e.product.id } }" class="chips__link">{{ entryName(e) }}</RouterLink><span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__name"><button type="button" class="chips__link" @click="openDetail(e.product.id)">{{ entryName(e) }}</button><span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
             <p class="chips__meta">{{ metaLine(e.product) }}<template v-if="e.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p class="chips__tops">
               <span v-for="[type, n] in typeTotals(e.chips).slice(0, 4)" :key="type" class="chips__top"><EnergyPip :type="type" size="sm" />{{ n }}</span>
@@ -141,7 +147,7 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
             <img :src="productImage(r.product)" alt="" loading="lazy" width="72" height="72">
           </span>
           <div class="chips__body">
-            <p class="chips__name"><RouterLink :to="{ name: 'products', params: { locale }, query: { id: r.product.id } }" class="chips__link">{{ entryName(r) }}</RouterLink><span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__name"><button type="button" class="chips__link" @click="openDetail(r.product.id)">{{ entryName(r) }}</button><span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
             <p class="chips__meta">{{ metaLine(r.product) }}<template v-if="r.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p v-if="r.chips.sameAs" class="chips__meta">{{ t('chips.sameAs', { list: sameAsList(r.chips.sameAs) }) }}</p>
             <p class="chips__combo">
@@ -169,11 +175,13 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
       <h2 id="chips-none-title" class="chips__h2">{{ t('chips.noDataTitle') }}</h2>
       <ul class="chips__none">
         <li v-for="p in withoutData" :key="p.id">
-          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: p.id } }">{{ productName(p) }}</RouterLink>
+          <button type="button" class="chips__textlink" @click="openDetail(p.id)">{{ productName(p) }}</button>
           <span class="chips__meta">{{ p.category === 'explore' ? t('chips.random') : t('chips.unknown') }}</span>
         </li>
       </ul>
     </section>
+
+    <ProductDetailModal :product-id="openedId" :finder-link="false" @close="closeDetail" />
 
     <p class="chips__source">{{ t('chips.source') }}</p>
     <RouterLink v-if="isDev" :to="{ name: 'chip-review', params: { locale } }" class="chips__review">{{ t('chips.review') }} →</RouterLink>
@@ -209,7 +217,9 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 /* 整列都可以點：商品名稱的連結延伸蓋住整張卡，點進去看商品詳情與能量構成 */
 .chips__row { position: relative; transition: border-color 0.15s, background 0.15s; }
 .chips__row:hover { background: var(--bg-card-hover); border-color: var(--accent); }
-.chips__link { color: inherit; text-decoration: none; }
+.chips__link { padding: 0; font: inherit; font-weight: inherit; color: inherit; text-align: left; background: none; border: 0; cursor: pointer; }
+.chips__textlink { padding: 0; font: inherit; color: var(--accent-text); text-decoration: underline; background: none; border: 0; cursor: pointer; }
+.chips__textlink:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .chips__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
 .chips__link:focus-visible { outline: none; }
 .chips__link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }

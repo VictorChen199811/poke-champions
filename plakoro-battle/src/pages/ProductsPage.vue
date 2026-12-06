@@ -3,15 +3,12 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import PkModal from '../components/ui/PkModal.vue'
-import PkButton from '../components/ui/PkButton.vue'
-import EnergyPip from '../components/EnergyPip.vue'
+import ProductDetailModal from '../components/ProductDetailModal.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { dexById } from '../game/dex.js'
 import { PRODUCTS, PRODUCT_CATEGORIES, productImage, isUpcoming, releaseKey } from '../game/products.js'
 import { useProductName } from '../game/useProductName.js'
-import EnergyFace from '../components/EnergyFace.vue'
-import { CHIP_ENTRIES } from '../game/chips.js'
+import { useProductFormat } from '../game/useProductFormat.js'
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
@@ -20,21 +17,7 @@ const router = useRouter()
 
 const { productName, terms } = useProductName()
 
-const dateFormat = computed(() => ({
-  day: new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }),
-  month: new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long' }),
-}))
-function releaseText(p) {
-  const { date, precision } = p.release
-  if (!date) return t('products.noDate')
-  if (precision === 'day') return dateFormat.value.day.format(new Date(`${date}T00:00:00`))
-  // 只公布到月份的是預定發售
-  return t('products.planned', { date: dateFormat.value.month.format(new Date(`${date}-01T00:00:00`)) })
-}
-const priceText = (p) =>
-  p.priceTaxIncluded == null
-    ? t('products.noPrice')
-    : `${t('products.yen', { n: p.priceTaxIncluded.toLocaleString(locale.value) })}${locale.value === 'en' ? ` (${terms.value.labels.taxIncluded})` : `（${terms.value.labels.taxIncluded}）`}`
+const { releaseText, priceText } = useProductFormat()
 
 const items = computed(() =>
   PRODUCTS.map((p) => {
@@ -84,20 +67,6 @@ const visible = computed(() => {
 const opened = computed(() => items.value.find((p) => p.id === route.query.id) ?? null)
 const open = (id) => router.push({ query: { ...route.query, id } })
 const close = () => router.replace({ query: { ...route.query, id: undefined } })
-/** 開啟中的商品的能量構成：一般商品一筆；探險盒組是每隻寶可夢各一筆；沒有資料就是空的 */
-const energy = computed(() => (opened.value ? CHIP_ENTRIES.filter((e) => e.productId === opened.value.id) : []))
-const energyRows = (chips) => [
-  { key: 'fixed', label: t('chips.fixed'), faces: [...chips.convex, ...chips.concave].map((x) => [x]) },
-  { key: 'single', label: t('products.energySingle'), faces: chips.single.map((x) => [x]) },
-  { key: 'double', label: t('products.energyDouble'), faces: chips.double },
-].filter((r) => r.faces.length)
-
-const contentLabel = (c) => {
-  const base = terms.value.items[c.item] ?? c.nameJa
-  if (!c.pokemon) return base
-  const detail = `${text.pokemonLabel(c.pokemon)}${c.finish ? `・${terms.value.finish[c.finish] ?? c.finish}` : ''}`
-  return locale.value === 'en' ? `${base} (${detail.replace('・', ', ')})` : `${base}（${detail}）`
-}
 </script>
 
 <template>
@@ -158,68 +127,7 @@ const contentLabel = (c) => {
       </li>
     </ul>
 
-    <PkModal :open="!!opened" :title="opened?.name ?? ''" @close="close">
-      <template v-if="opened">
-        <div class="pd">
-          <img v-if="productImage(opened)" class="pd__img" :src="productImage(opened)" :alt="opened.name" width="480" height="480">
-          <p class="prod__tags">
-            <span class="prod__tag" :class="`prod__tag--${opened.category}`">{{ terms.categories[opened.category] }}</span>
-            <span v-for="tag in opened.tagsJa" :key="tag" class="prod__tag">{{ terms.tags[tag] ?? tag }}</span>
-            <span v-if="opened.category === 'explore'" class="prod__tag">{{ t('products.random') }}</span>
-            <span v-if="opened.upcoming" class="prod__tag prod__tag--soon">{{ t('products.upcoming') }}</span>
-          </p>
-          <p v-if="locale !== 'ja'" class="pd__ja" lang="ja">{{ opened.nameJa }}</p>
-          <dl class="pd__meta">
-            <div><dt>{{ terms.labels.price }}</dt><dd>{{ priceText(opened) }}</dd></div>
-            <div><dt>{{ terms.labels.releaseDate }}</dt><dd>{{ releaseText(opened) }}</dd></div>
-          </dl>
-
-          <section v-if="opened.allPokemon.length">
-            <h3 class="pd__h3">{{ opened.pokemon.length ? t('products.pokemonTitle') : t('products.featuredTitle') }}</h3>
-            <ul class="pd__mons">
-              <li v-for="id in opened.allPokemon" :key="id">
-                <RouterLink :to="{ name: 'pokemon-moves', params: { locale, pokemon: id } }" class="pd__mon">
-                  <EnergyPip :type="dexById.get(id).type" size="sm" />{{ text.pokemonLabel(id) }}
-                </RouterLink>
-              </li>
-            </ul>
-            <p v-if="opened.category === 'explore'" class="pd__note">{{ terms.labels.randomOne }}</p>
-          </section>
-
-          <section v-if="opened.contents.length">
-            <h3 class="pd__h3">{{ t('products.contentsTitle', { n: opened.contents.length }) }}</h3>
-            <ul class="pd__contents">
-              <li v-for="(c, i) in opened.contents" :key="i"><span>{{ contentLabel(c) }}</span><span class="pd__count">× {{ c.count }}</span></li>
-            </ul>
-          </section>
-
-          <section v-if="energy.length" class="pd__energy">
-            <h3 class="pd__h3">
-              {{ t('products.energyTitle') }}
-              <span v-if="!energy[0].chips.verified" class="prod__tag prod__tag--soon">{{ t('chips.unverified') }}</span>
-            </h3>
-            <p v-if="energy[0].chips.sameAs" class="pd__note">{{ t('chips.sameAs', { list: energy[0].chips.sameAs.map(productName).join(locale === 'en' ? ', ' : '、') }) }}</p>
-            <p v-if="energy[0].pokemon" class="pd__note">{{ t('products.energyRandom') }}</p>
-            <div v-for="e in energy" :key="e.id" class="pd__energy-block">
-              <p v-if="e.pokemon" class="pd__energy-mon">{{ text.pokemonLabel(e.pokemon) }}</p>
-              <dl class="pd__energy-rows">
-                <div v-for="r in energyRows(e.chips)" :key="r.key">
-                  <dt>{{ r.label }}<span class="pd__energy-n">× {{ r.faces.length }}</span></dt>
-                  <dd><EnergyFace v-for="(face, i) in r.faces" :key="i" :energies="face" size="lg" /></dd>
-                </div>
-              </dl>
-            </div>
-            <RouterLink :to="{ name: 'chips', params: { locale } }" class="pd__energy-link">{{ t('products.energyFinder') }} →</RouterLink>
-          </section>
-
-          <p class="pd__links">
-            <a :href="opened.officialUrl" target="_blank" rel="noopener">{{ t('products.official') }} ↗</a>
-            <a v-if="opened.hobbyUrl" :href="opened.hobbyUrl" target="_blank" rel="noopener">{{ t('products.hobby') }} ↗</a>
-          </p>
-          <div class="pd__actions"><PkButton @click="close">{{ t('site.close') }}</PkButton></div>
-        </div>
-      </template>
-    </PkModal>
+    <ProductDetailModal :product-id="opened?.id ?? null" @close="close" />
   </div>
 </template>
 
@@ -274,33 +182,5 @@ const contentLabel = (c) => {
 .prod__price { font-weight: 800; font-variant-numeric: tabular-nums; }
 .prod__date { font-size: 0.8rem; color: var(--text-secondary); }
 
-.pd { display: flex; flex-direction: column; gap: 12px; }
-.pd__img { width: 100%; max-height: 300px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); }
-.pd__ja { font-size: 0.8rem; color: var(--text-muted); }
-.pd__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
-.pd__meta > div { padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.pd__meta dt { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
-.pd__meta dd { font-weight: 700; }
-.pd__h3 { margin-bottom: 6px; font-size: 0.9rem; }
-.pd__mons { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
-.pd__mon { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: 0.85rem; text-decoration: none; border: 1px solid var(--border-light); border-radius: 999px; }
-.pd__mon:hover { border-color: var(--accent); background: var(--accent-soft); }
-.pd__note { margin-top: 6px; font-size: 0.78rem; color: var(--text-muted); }
-.pd__contents { list-style: none; border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.pd__contents li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 0.9rem; }
-.pd__contents li + li { border-top: 1px solid var(--border); }
-.pd__count { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pd__energy { padding: 12px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); }
-.pd__energy .pd__h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.pd__energy-block + .pd__energy-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
-.pd__energy-mon { margin-bottom: 4px; font-weight: 800; }
-.pd__energy-rows { display: flex; flex-direction: column; gap: 10px; }
-.pd__energy-rows dt { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
-.pd__energy-n { font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pd__energy-rows dd { display: flex; flex-wrap: wrap; gap: 5px; }
-.pd__energy-link { display: inline-block; margin-top: 10px; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
-.pd__energy-link:hover { text-decoration: underline; }
-.pd__links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; }
-.pd__actions { display: flex; justify-content: flex-end; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>
