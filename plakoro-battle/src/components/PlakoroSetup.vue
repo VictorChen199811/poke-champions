@@ -7,9 +7,10 @@ import PkSegmented from './ui/PkSegmented.vue'
 import EnergyPip from './EnergyPip.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { playablePokemon, dieFaces, ENERGY_TYPES, MOVES_PER_BATTLE } from '../engine/index.js'
+import { playablePokemon, dieFaces, ENERGY_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
+import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/settings.js'
 import { autoDice } from '../game/ai.js'
-import { energySuccessRate } from '../game/probability.js'
+import { energySuccessRate, moveExpectation } from '../game/probability.js'
 
 const props = defineProps({
   /** 指定一開始選好的寶可夢（從圖鑑帶過來） */
@@ -17,7 +18,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['start'])
 const { t } = useI18n()
-const { pokemonLabel, pokemonImage, typeLabel } = usePlakoroText()
+const { pokemonLabel, pokemonImage, typeLabel, faceLabel, moveLabel } = usePlakoroText()
 
 const STORAGE_KEY = 'plakoro-setup-v1'
 const roster = playablePokemon()
@@ -128,6 +129,14 @@ if (props.preset && byId.has(props.preset)) choosePokemon(props.preset)
 
 const missing = computed(() => MOVES_PER_BATTLE - form.moves.length)
 
+// ── 模擬設定：角色骰權重與期望值 ──
+const total = computed(() => weightTotal())
+const expectations = computed(() =>
+  pokemon.value.moves
+    .filter((m) => form.moves.includes(m.id))
+    .map((m) => ({ move: m, ...moveExpectation(m, form.dice, charWeights) })))
+const pct = (rate) => `${Math.round(rate * 100)}%`
+
 const levelOptions = computed(() => [
   { value: 'easy', label: t('plakoro.levelEasy') },
   { value: 'normal', label: t('plakoro.levelNormal') },
@@ -149,7 +158,7 @@ watch(form, () => {
 }, { deep: true })
 
 function start() {
-  if (missing.value > 0) return
+  if (missing.value > 0 || total.value !== 100) return
   emit('start', {
     player: { pokemonId: form.pokemonId, moves: [...form.moves], dice: JSON.parse(JSON.stringify(form.dice)) },
     opponentId: form.opponentId === 'random' ? null : form.opponentId,
@@ -295,9 +304,50 @@ function start() {
       </div>
     </section>
 
+    <details class="pk-step pk-settings">
+      <summary class="pk-settings__summary">{{ t('plakoro.settings.title') }}</summary>
+      <p class="pk-step__hint">{{ t('plakoro.settings.desc') }}</p>
+      <div class="pk-weights">
+        <div v-for="face in FACES" :key="face" class="pk-weight">
+          <span class="pk-weight__name">{{ faceLabel(face) }}</span>
+          <button type="button" class="pk-weight__btn" :disabled="charWeights[face] <= 0" :aria-label="t('plakoro.settings.minus', { face: faceLabel(face) })" @click="adjustWeight(face, -1)">−</button>
+          <span class="pk-weight__value">{{ charWeights[face] }}%</span>
+          <button type="button" class="pk-weight__btn" :disabled="charWeights[face] >= 100" :aria-label="t('plakoro.settings.plus', { face: faceLabel(face) })" @click="adjustWeight(face, 1)">＋</button>
+        </div>
+      </div>
+      <p class="pk-settings__total" role="status">
+        <span :class="{ 'pk-settings__bad': total !== 100 }">{{ t('plakoro.settings.total', { n: total }) }}</span>
+        <PkButton size="sm" @click="resetWeights">{{ t('plakoro.settings.reset') }}</PkButton>
+      </p>
+
+      <h3 class="pk-settings__h3">{{ t('plakoro.settings.evTitle') }}</h3>
+      <div class="pk-ev__wrap">
+        <table class="pk-ev">
+          <thead>
+            <tr>
+              <th scope="col">{{ t('plakoro.settings.evMove') }}</th>
+              <th scope="col">{{ t('plakoro.settings.evEnergy') }}</th>
+              <th scope="col">{{ t('plakoro.settings.evChar') }}</th>
+              <th scope="col">{{ t('plakoro.settings.evDamage') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="e in expectations" :key="e.move.id">
+              <th scope="row">{{ moveLabel(e.move) }}</th>
+              <td>{{ pct(e.energy) }}</td>
+              <td>{{ pct(e.char) }}</td>
+              <td>{{ e.damage.toFixed(1) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="pk-step__hint pk-settings__note">{{ t('plakoro.settings.evNote') }}</p>
+    </details>
+
     <div class="pk-start">
       <p v-if="missing > 0" class="pk-start__warn" role="status">{{ t('plakoro.needMoves', { n: missing }) }}</p>
-      <PkButton variant="primary" :disabled="missing > 0" @click="start">{{ t('plakoro.start') }}</PkButton>
+      <p v-else-if="total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</p>
+      <PkButton variant="primary" :disabled="missing > 0 || total !== 100" @click="start">{{ t('plakoro.start') }}</PkButton>
     </div>
   </div>
 </template>
@@ -363,6 +413,28 @@ button.pk-face:focus-visible, .pk-face__half:focus-visible, .pk-palette__btn:foc
   width: 100%; max-width: 260px; padding: 8px 10px; font: inherit; font-size: 16px;
   color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-xs);
 }
+
+.pk-settings__summary { cursor: pointer; font-size: 1.05rem; font-weight: 800; }
+.pk-settings[open] .pk-settings__summary { margin-bottom: 10px; }
+.pk-weights { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.pk-weight { display: flex; align-items: center; gap: 8px; padding: 6px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
+.pk-weight__name { flex: 1; font-size: 0.88rem; font-weight: 700; }
+.pk-weight__value { min-width: 3.2em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
+.pk-weight__btn {
+  width: 36px; height: 36px; font: inherit; font-size: 1.1rem; font-weight: 800; color: var(--text-primary);
+  background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xs); cursor: pointer;
+}
+.pk-weight__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pk-weight__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-settings__total { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; font-weight: 700; }
+.pk-settings__bad { color: var(--warning); }
+.pk-settings__h3 { margin: 18px 0 8px; font-size: 0.95rem; }
+.pk-settings__note { margin: 8px 0 0; }
+.pk-ev__wrap { overflow-x: auto; }
+.pk-ev { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+.pk-ev th, .pk-ev td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--border); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pk-ev th:first-child { text-align: left; white-space: normal; }
+.pk-ev thead th { font-size: 0.75rem; color: var(--text-muted); }
 
 .pk-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
 .pk-start__warn { font-size: 0.85rem; color: var(--warning); }

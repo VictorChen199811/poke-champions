@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import EnergyPip from './EnergyPip.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { faceGroupRate } from '../game/probability.js'
+import { charWeights } from '../game/settings.js'
 
 const props = defineProps({
   move: { type: Object, required: true },
@@ -55,7 +56,7 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
       <span class="pk-move__label">{{ t('plakoro.baseEffect') }}</span>{{ baseText }}
     </span>
     <span v-for="(g, i) in move.dice" :key="i" class="pk-move__line">
-      <span class="pk-move__faces">{{ facesLabel(g.faces) }}<span class="pk-move__pct">{{ percent(faceGroupRate(g.faces)) }}%</span></span>
+      <span class="pk-move__faces">{{ facesLabel(g.faces) }}<span class="pk-move__pct">{{ percent(faceGroupRate(g.faces, charWeights)) }}%</span></span>
       {{ effectsText(g.effects) }}
     </span>
 

@@ -7,6 +7,7 @@ import PkButton from './ui/PkButton.vue'
 import EnergyPip from './EnergyPip.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { faceGroupRate } from '../game/probability.js'
+import { charWeights } from '../game/settings.js'
 
 const props = defineProps({
   /** 要顯示的招式；null 表示關閉 */
@@ -16,7 +17,7 @@ defineEmits(['close'])
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
-const percent = (faces) => Math.round(faceGroupRate(faces) * 100)
+const percent = (faces) => Math.round(faceGroupRate(faces, charWeights) * 100)
 const title = computed(() => (props.move ? text.moveLabel(props.move) : ''))
 </script>
 

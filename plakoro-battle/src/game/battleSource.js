@@ -11,14 +11,14 @@
 //   submit(action) → Promise     送出自己的動作；不合法時 reject（RuleError）
 //   dispose()                    離開對戰
 
-import { createBattle, applyAction, createRoller } from '../engine/index.js'
+import { createBattle, applyAction, createRoller, deciderOf } from '../engine/index.js'
 import { chooseAiAction } from './ai.js'
 
 /**
  * @param {{ setup: object, you?: 0 | 1, level?: 'easy' | 'normal' | 'hard', roller?: object, rng?: () => number }} options
  */
-export function createLocalBattleSource({ setup, you = 0, level = 'normal', roller, rng = Math.random }) {
-  const dice = roller ?? createRoller(rng)
+export function createLocalBattleSource({ setup, you = 0, level = 'normal', roller, rng = Math.random, charWeights }) {
+  const dice = roller ?? createRoller(rng, charWeights)
   let state = createBattle(setup)
   let disposed = false
   const listeners = new Set()
@@ -33,10 +33,11 @@ export function createLocalBattleSource({ setup, you = 0, level = 'normal', roll
     emit(result.events, action.player)
   }
 
-  // 輪到電腦時一路出招，直到換回玩家或分出勝負。畫面自己排隊播放，這裡不需要計時。
+  // 輪到電腦做決定時一路處理，直到換玩家決定或分出勝負。畫面自己排隊播放，這裡不需要計時。
+  // 「輪到誰決定」不一定是行動方：例如要對手重擲能量骰時，是由非行動方來選。
   const runOpponent = () => {
-    while (!disposed && state.phase !== 'finished' && state.active !== you) {
-      step(chooseAiAction(state, level, rng))
+    while (!disposed && state.phase !== 'finished' && deciderOf(state) !== you) {
+      step(chooseAiAction(state, level, rng, charWeights))
     }
   }
 

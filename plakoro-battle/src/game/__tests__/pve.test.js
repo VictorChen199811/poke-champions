@@ -83,6 +83,7 @@ describe('電腦出招', () => {
     base.players[0] = { pokemonId: 'mew', moves: ['ねんりき', 'サイケこうせん', 'メモリースキップ', 'サイコショット'].map((n) => idOf('mew', n)), dice: autoDice([idOf('mew', 'ねんりき')]) }
     const state = createBattle(base)
     state.phase = 'chooseLock'
+    state.pending = { kind: 'lockMove', player: state.active }
     const action = chooseAiAction(state, 'normal', seeded(1))
     expect(action).toMatchObject({ type: 'lockMove', moveId: idOf('eevee', 'とっしん') })
   })
@@ -161,7 +162,7 @@ describe('圖鑑資料', () => {
   it('每隻寶可夢與每張招式都有中英文名稱與圖片', async () => {
     const { DEX, DEX_STATS } = await import('../dex.js')
     const { PRODUCTS } = await import('../names.js')
-    expect(DEX_STATS).toEqual({ pokemon: 29, moves: 235, playable: 11 })
+    expect(DEX_STATS).toEqual({ pokemon: 29, moves: 235, playable: 23 })
     for (const p of DEX) {
       expect(POKEMON[p.id]?.['zh-TW'], p.id).toBeTruthy()
       expect(POKEMON[p.id]?.en, p.id).toBeTruthy()
@@ -170,6 +171,69 @@ describe('圖鑑資料', () => {
       for (const m of p.moves) {
         expect(MOVES[m.nameJa], m.nameJa).toHaveLength(2)
         for (const id of m.products) expect(PRODUCTS[id], id).toBeTruthy()
+      }
+    }
+  })
+})
+
+describe('期望值與角色骰權重', () => {
+  const die = { fixed: ['electric', 'fighting'], single: ['electric', 'electric'], double: [['electric', 'electric'], ['electric', 'electric']] }
+  const dice = [die, die, die]
+  const move = (name) => cards.moves.find((m) => m.pokemon === 'pikachu' && m.nameJa === name)
+
+  it('權重改變時，各組方向的機率跟著改變', async () => {
+    const { faceGroupRate } = await import('../probability.js')
+    const even = { stand: 1, handstand: 1, back: 1, front: 1, left: 1, right: 1 }
+    expect(faceGroupRate(['stand', 'back'], even)).toBeCloseTo(1 / 3)
+    expect(faceGroupRate(['stand'], { ...even, stand: 5 })).toBeCloseTo(0.5)
+    expect(faceGroupRate(['stand'], { stand: 0, handstand: 0, back: 0, front: 0, left: 0, right: 0 })).toBe(0)
+  })
+
+  it('期望傷害 = 能量成功率 ×（招式傷害 + 各組機率 × 追加傷害）', async () => {
+    const { moveExpectation, energySuccessRate: rate } = await import('../probability.js')
+    // かじる：傷害 10，站立或仰躺追加 30
+    const bite = moveExpectation(move('かじる'), dice)
+    expect(bite.energy).toBeCloseTo(rate(dice, ['electric']))
+    expect(bite.char).toBeCloseTo(1 / 3)
+    expect(bite.damage).toBeCloseTo(bite.energy * (10 + (1 / 3) * 30))
+    // 10まんボルト：另一組方向沒有追加傷害，但也算「有效果」
+    const bolt = moveExpectation(move('10まんボルト'), dice)
+    expect(bolt.char).toBeCloseTo(1)
+    expect(bolt.damage).toBeCloseTo(bolt.energy * (30 + 0.5 * 30))
+    // 站立一定出現時，かじる一定追加
+    const sure = moveExpectation(move('かじる'), dice, { stand: 1, handstand: 0, back: 0, front: 0, left: 0, right: 0 })
+    expect(sure.damage).toBeCloseTo(sure.energy * 40)
+  })
+
+  it('電腦會處理回合中途的各種決定，隨機對戰照樣能打完', async () => {
+    const { deciderOf } = await import('../../engine/index.js')
+    // 把四種需要中途決定的招式都帶上場
+    const pick = (pokemon, names) => {
+      const p = playablePokemon().find((x) => x.id === pokemon)
+      const ids = names.map((n) => idOf(pokemon, n))
+      for (const m of p.moves) if (ids.length < 4 && !ids.includes(m.id)) ids.push(m.id)
+      return { pokemonId: pokemon, moves: ids, dice: autoDice(ids) }
+    }
+    const pairs = [
+      [pick('chansey', ['チャンスタックル', 'ラッキーパンチ']), pick('sableye', ['ほりかえす', 'そそのかす', 'ジュエルフラッシュ'])],
+      [pick('greninja', ['へんげぎり']), pick('sableye', ['そそのかす', 'ほりかえす'])],
+    ]
+    for (const [i, players] of pairs.entries()) {
+      for (const level of ['easy', 'normal']) {
+        const rng = seeded(100 + i)
+        const kinds = new Set()
+        // you 設成不存在的玩家，兩邊都交給電腦
+        let state = createBattle({ players, firstPlayer: i % 2 })
+        const { applyAction, createRoller } = await import('../../engine/index.js')
+        const roller = createRoller(rng)
+        for (let step = 0; step < 600 && state.phase !== 'finished'; step++) {
+          if (state.pending) kinds.add(state.pending.kind)
+          const action = chooseAiAction(state, level, rng)
+          expect(action.player).toBe(deciderOf(state))
+          state = applyAction(state, action, roller).state
+        }
+        expect(state.phase, `${level} #${i}`).toBe('finished')
+        expect(kinds.size).toBeGreaterThan(0)
       }
     }
   })

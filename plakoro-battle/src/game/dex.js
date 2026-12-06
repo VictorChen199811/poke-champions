@@ -1,6 +1,6 @@
 // 圖鑑用的資料整理：每隻寶可夢的招式依取得來源分組。
 import cards from '../data/cards.json'
-import { isMoveSupported } from '../engine/engine.js'
+import { isMoveSupported, MOVES_PER_BATTLE } from '../engine/engine.js'
 
 const movesByPokemon = new Map()
 for (const m of cards.moves) {
@@ -24,7 +24,7 @@ function build(p) {
     groups,
     sourceCount: new Set(moves.flatMap((m) => m.products)).size,
     /** 對戰模擬目前開放的寶可夢 */
-    playable: p.firstBatch && moves.some((m) => m.firstBatch && isMoveSupported(m)),
+    playable: p.hp === 120 && moves.filter(isMoveSupported).length >= MOVES_PER_BATTLE,
   }
 }
 

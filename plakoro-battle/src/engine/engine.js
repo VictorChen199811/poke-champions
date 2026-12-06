@@ -11,16 +11,16 @@ export const BASE_ENERGY_DICE = 3
 export const MOVES_PER_BATTLE = 4
 export const WEAKNESS_BONUS = 20
 
-/** 引擎目前能結算的效果。其餘（進化、重擲、指定對手招式、換晶片）需要額外的玩家決定，尚未支援。 */
+/** 引擎目前能結算的效果。進化相關（evolve、extraTurn）官方細則只有圖示說明，尚未支援。 */
 export const SUPPORTED_EFFECTS = new Set([
   'damage', 'damageFixed', 'damagePerSuccess', 'damagePerEnergy', 'damageMultiplier',
   'damagePerOpponentDice', 'damageByOpponentEnergy', 'copyOpponentLastMoveDamage',
   'selfDamage', 'cancelSelfDamage', 'noWeakness',
   'heal', 'healPerEnergy',
   'damageReduction', 'damageReductionPerEnergy', 'immunity',
-  'energyDice', 'diceRolls', 'rerollDiceUntilFail',
-  'lockMove', 'blockOpponentDice', 'forceOpponentDiceFace', 'opponentMoveFailsOnDice',
-  'fail', 'repeatMove', 'lockOwnDiceFace',
+  'energyDice', 'diceRolls', 'rerollDiceUntilFail', 'rerollDice', 'rerollOpponentEnergy',
+  'lockMove', 'chooseOpponentMove', 'blockOpponentDice', 'forceOpponentDiceFace', 'opponentMoveFailsOnDice',
+  'fail', 'repeatMove', 'lockOwnDiceFace', 'swapChips',
 ])
 
 // 「失敗為止」類效果在角色骰方向被固定時不會自然結束，擲到足以擊倒對手就停（FAQ：サンダーチェイン × ころばす）
@@ -110,6 +110,12 @@ const freshTurnMods = () => ({
   forcedFace: null,
   ownLockedFace: null,
   failOnFaces: [],
+  /** 這個回合可以重擲角色骰的次數 */
+  rerolls: 0,
+  /** 這個回合擲出的能量骰，對手可以指定幾顆重擲 */
+  rerollEnergy: 0,
+  /** 這個回合要用的招式由對手選 */
+  moveChosenByOpponent: false,
 })
 
 /** 在對手的下一個回合保護自己的效果 */
@@ -154,7 +160,7 @@ export function createBattle(db, setup) {
     }
   })
 
-  const state = { phase: 'chooseMove', turn: 1, active: firstPlayer, firstPlayer, players, pending: null, winner: null }
+  const state = { phase: 'chooseMove', turn: 1, active: firstPlayer, firstPlayer, players, pending: null, turnCtx: null, winner: null }
   beginTurn(state)
   return state
 }
@@ -168,6 +174,17 @@ function beginTurn(state) {
   opp.moveDamageTakenLastOpponentTurn = 0
   state.phase = 'chooseMove'
   state.pending = null
+  state.turnCtx = null
+  // 對手上一回合用了「指定對手招式」：這個回合的招式由對手來選
+  if (me.current.moveChosenByOpponent) {
+    state.phase = 'decide'
+    state.pending = { kind: 'pickOpponentMove', player: 1 - state.active }
+  }
+}
+
+/** 現在該由哪一位玩家做決定。回合中途的選擇（例如要對手重擲）可能輪到非行動方。 */
+export function deciderOf(state) {
+  return state.pending?.player ?? state.active
 }
 
 function endTurn(state) {
@@ -225,64 +242,209 @@ function validateDiceSelection(selection, n) {
 // ── 動作 ──────────────────────────────────────────────────
 
 /**
+ * 動作一覽（player 必須是 deciderOf(state)）：
+ *   useMove          { moveId, dice? }        選招式並擲骰
+ *   pickOpponentMove { moveId }               替對手選這個回合的招式
+ *   rerollEnergy     { dice: number[] }       指定對手擲出的哪幾顆能量骰要重擲（依擲出的順序編號）
+ *   reroll / keepRoll                         重擲角色骰／保留目前結果
+ *   lockMove         { moveId }               封鎖對手一個招式
+ *   swapChips        { changes: [{ die, single, double }] }  更換晶片；空陣列表示不換
+ *
  * @param {ReturnType<typeof buildDb>} db
  * @param {object} state createBattle 或上一次 applyAction 回傳的狀態（不會被修改）
- * @param {{ type: 'useMove', player: 0|1, moveId: string, dice?: number[] } | { type: 'lockMove', player: 0|1, moveId: string }} action
+ * @param {{ type: string, player: 0|1 }} action
  * @param {{ energy: (die: object) => string[], char: () => string }} roller
  * @returns {{ state: object, events: object[] }}
  */
 export function applyAction(db, state, action, roller) {
   if (state.phase === 'finished') throw new RuleError('對戰已結束')
-  if (action.player !== state.active) throw new RuleError('現在不是你的回合')
+  if (action.player !== deciderOf(state)) throw new RuleError('現在不是你做決定的時候')
   const next = structuredClone(state)
   const events = []
+  const kind = next.pending?.kind ?? null
+  const me = next.players[next.active]
+  const opp = next.players[1 - next.active]
 
-  if (action.type === 'useMove') {
-    if (next.phase !== 'chooseMove') throw new RuleError('現在不能選招式')
-    useMove(db, next, action, roller, events)
-  } else if (action.type === 'lockMove') {
-    if (next.phase !== 'chooseLock') throw new RuleError('現在不能封鎖招式')
-    const opp = next.players[1 - next.active]
-    if (!opp.moves.includes(action.moveId)) throw new RuleError('只能選對手的招式')
-    opp.next.lockedMoveId = action.moveId
-    events.push({ type: 'moveLocked', player: 1 - next.active, moveId: action.moveId })
-    endTurn(next)
-  } else {
-    throw new RuleError(`未知的動作：${action.type}`)
+  switch (action.type) {
+    case 'useMove':
+      if (next.phase !== 'chooseMove') throw new RuleError('現在不能選招式')
+      startMove(db, next, action.moveId, action.dice, roller, events, null)
+      break
+
+    case 'pickOpponentMove':
+      if (kind !== 'pickOpponentMove') throw new RuleError('現在不能替對手選招式')
+      next.pending = null
+      startMove(db, next, action.moveId, undefined, roller, events, action.player)
+      break
+
+    case 'rerollEnergy': {
+      if (kind !== 'rerollEnergy') throw new RuleError('現在不能指定重擲能量骰')
+      const rolls = next.turnCtx.stage.rolls
+      const picks = action.dice
+      if (!Array.isArray(picks) || picks.length !== next.pending.count || new Set(picks).size !== picks.length
+        || !picks.every((i) => Number.isInteger(i) && i >= 0 && i < rolls.length)) {
+        throw new RuleError(`必須選 ${next.pending.count} 顆要重擲的能量骰`)
+      }
+      for (const i of picks) rolls[i].energies = roller.energy(me.dice[rolls[i].die])
+      next.turnCtx.stage.rerolled = [...picks].sort((a, b) => a - b)
+      next.pending = null
+      advance(db, next, roller, events)
+      break
+    }
+
+    case 'reroll':
+    case 'keepRoll': {
+      if (kind !== 'rerollChar') throw new RuleError('現在不能重擲角色骰')
+      const ctx = next.turnCtx
+      if (action.type === 'reroll') {
+        // 重擲會取代原本的結果（FAQ：チャンスタックル）
+        const face = roller.char()
+        ctx.stage.faces[ctx.stage.faces.length - 1] = face
+        ctx.rerollsLeft -= 1
+        const move = db.moves.get(ctx.moveId)
+        events.push({ type: 'charRoll', player: next.active, face, hit: move.dice.some((g) => g.faces.includes(face)), forced: false, reroll: true })
+      } else {
+        ctx.rerollsLeft = 0 // 可以不重擲，或重擲一次後就不再重擲（FAQ）
+      }
+      if (ctx.rerollsLeft > 0) {
+        next.pending.left = ctx.rerollsLeft // 還有次數：看過新結果後再決定
+      } else {
+        next.pending = null
+        advance(db, next, roller, events)
+      }
+      break
+    }
+
+    case 'lockMove':
+      if (next.phase !== 'chooseLock') throw new RuleError('現在不能封鎖招式')
+      if (!opp.moves.includes(action.moveId)) throw new RuleError('只能選對手的招式')
+      opp.next.lockedMoveId = action.moveId
+      events.push({ type: 'moveLocked', player: 1 - next.active, moveId: action.moveId })
+      endTurn(next)
+      break
+
+    case 'swapChips': {
+      if (kind !== 'swapChips') throw new RuleError('現在不能更換晶片')
+      const changes = action.changes ?? []
+      if (!Array.isArray(changes) || changes.length > next.pending.count || new Set(changes.map((c) => c.die)).size !== changes.length) {
+        throw new RuleError(`最多更換 ${next.pending.count} 顆能量骰的晶片`)
+      }
+      for (const c of changes) {
+        const die = me.dice[c.die]
+        if (!die) throw new RuleError('能量骰編號錯誤')
+        // 只能換晶片，固定面不能動（FAQ）
+        const changed = { fixed: die.fixed, single: c.single, double: c.double }
+        validateDie(changed)
+        me.dice[c.die] = structuredClone(changed)
+        events.push({ type: 'chipsSwapped', player: next.active, die: c.die })
+      }
+      endTurn(next)
+      break
+    }
+
+    default:
+      throw new RuleError(`未知的動作：${action.type}`)
   }
   return { state: next, events }
 }
 
-function useMove(db, state, action, roller, events) {
+function startMove(db, state, moveId, dice, roller, events, chosenBy) {
+  if (!legalMoves(state).includes(moveId)) throw new RuleError('這個回合不能使用這個招式')
   const me = state.players[state.active]
-  if (!legalMoves(state).includes(action.moveId)) throw new RuleError('這個回合不能使用這個招式')
-  const move = db.moves.get(action.moveId)
   const n = energyDiceCount(state)
-  const selection = action.dice ?? defaultDiceSelection(db, state, action.moveId)
+  const selection = dice ?? defaultDiceSelection(db, state, moveId)
   validateDiceSelection(selection, n)
 
-  events.push({ type: 'moveChosen', player: state.active, moveId: move.id, diceCount: n })
-
-  const turn = { moveId: move.id, energySucceeded: false, lastEnergyCheckSucceeded: false }
-  let wantsLock = false
-  // 「再使用一次」會重跑整個流程，骰數維持不變（FAQ：エレキラッシュ）
-  for (let attempt = 0; attempt < MAX_CHAIN; attempt++) {
-    const r = resolveAttempt(db, state, move, selection, roller, events)
-    turn.lastEnergyCheckSucceeded = r.energyOk
-    if (r.energyOk) turn.energySucceeded = true
-    wantsLock ||= r.wantsLock
-    if (decideWinner(state, events)) break
-    if (!r.repeat) break
+  state.phase = 'resolving'
+  state.turnCtx = {
+    moveId,
+    selection,
+    attempt: 0,
+    stage: null,
+    energySucceeded: false,
+    lastEnergyCheckSucceeded: false,
+    wantsLock: false,
+    wantsSwap: 0,
+    rerollsLeft: me.current.rerolls,
+    energyRerollsLeft: me.current.rerollEnergy,
   }
-  me.lastTurn = turn
+  events.push({ type: 'moveChosen', player: state.active, moveId, diceCount: n, chosenBy })
+  advance(db, state, roller, events)
+}
 
+/**
+ * 推進一個回合的結算，直到回合結束或需要玩家做決定為止。
+ * 進度記在 state.turnCtx.stage：null（還沒擲能量骰）→ energy（已擲，等檢定）→ char（已擲角色骰，等結算）。
+ */
+function advance(db, state, roller, events) {
+  const ctx = state.turnCtx
+  const move = db.moves.get(ctx.moveId)
+  const me = state.players[state.active]
+  const mods = me.current
+  const pause = (pending) => {
+    state.phase = 'decide'
+    state.pending = pending
+  }
+  state.phase = 'resolving'
+
+  // 「再使用一次」會重跑整個流程，骰數維持不變（FAQ：エレキラッシュ）
+  for (;;) {
+    if (!ctx.stage) {
+      const rolls = ctx.selection.map((i) => ({ die: i, energies: roller.energy(me.dice[i]) }))
+      ctx.stage = { step: 'energy', rolls, rerolled: null }
+      // 對手可以指定重擲的能量骰：不論這招成不成功都要重擲（FAQ：ジュエルフラッシュ），骰數不夠就能擲幾顆算幾顆
+      const count = Math.min(ctx.energyRerollsLeft, rolls.length)
+      if (count > 0) {
+        ctx.energyRerollsLeft = 0
+        events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(rolls), success: null })
+        return pause({ kind: 'rerollEnergy', player: 1 - state.active, count })
+      }
+    }
+
+    if (ctx.stage.step === 'energy') {
+      const energies = ctx.stage.rolls.flatMap((r) => r.energies)
+      const ok = checkCost(move.cost, energies)
+      ctx.lastEnergyCheckSucceeded = ok
+      if (ok) ctx.energySucceeded = true
+      events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(ctx.stage.rolls), success: ok, rerolled: ctx.stage.rerolled })
+      if (!ok) {
+        // 失敗時不做角色骰檢定，回合直接結束（FAQ）
+        events.push({ type: 'moveFailed', player: state.active, moveId: move.id, reason: 'energy' })
+        break
+      }
+      ctx.stage.faces = rollCharDice(state, move, roller, events)
+      ctx.stage.step = 'char'
+      // 可以重擲時先停下來問；方向被固定或不能擲骰時重擲沒有意義（FAQ：チャンスタックル × まっさかさま）
+      const free = !mods.blockDice && !mods.forcedFace && !mods.ownLockedFace
+      if (ctx.rerollsLeft > 0 && free && ctx.stage.faces.length > 0) {
+        return pause({ kind: 'rerollChar', player: state.active, left: ctx.rerollsLeft })
+      }
+    }
+
+    if (ctx.stage.step === 'char') {
+      const r = resolveEffects(db, state, move, ctx.stage, roller, events)
+      ctx.wantsLock ||= r.wantsLock
+      ctx.wantsSwap = Math.max(ctx.wantsSwap, r.wantsSwap)
+      if (decideWinner(state, events)) break
+      if (!r.repeat || ctx.attempt >= MAX_CHAIN) break
+      ctx.attempt += 1
+      ctx.stage = null
+    }
+  }
+
+  me.lastTurn = { moveId: ctx.moveId, energySucceeded: ctx.energySucceeded, lastEnergyCheckSucceeded: ctx.lastEnergyCheckSucceeded }
+  const { wantsLock, wantsSwap } = ctx
+  state.turnCtx = null
   if (state.phase === 'finished') return
   if (wantsLock) {
     state.phase = 'chooseLock'
     state.pending = { kind: 'lockMove', player: state.active }
-    return
+  } else if (wantsSwap > 0) {
+    state.phase = 'decide'
+    state.pending = { kind: 'swapChips', player: state.active, count: wantsSwap }
+  } else {
+    endTurn(state)
   }
-  endTurn(state)
 }
 
 /** 雙方同時歸零時，使用招式的一方落敗（FAQ） */
@@ -324,24 +486,11 @@ function conditionMet(db, state, condition, roller, events) {
   }
 }
 
-function resolveAttempt(db, state, move, selection, roller, events) {
+/** 角色骰檢定：回傳擲出的方向（不能擲骰時是空陣列） */
+function rollCharDice(state, move, roller, events) {
   const me = state.players[state.active]
   const opp = state.players[1 - state.active]
   const mods = me.current
-  const result = { energyOk: false, repeat: false, wantsLock: false }
-
-  // 1. 能量檢定
-  const rolls = selection.map((i) => ({ die: i, energies: roller.energy(me.dice[i]) }))
-  const energies = rolls.flatMap((r) => r.energies)
-  result.energyOk = checkCost(move.cost, energies)
-  events.push({ type: 'energyRoll', player: state.active, rolls, success: result.energyOk })
-  if (!result.energyOk) {
-    // 失敗時不做角色骰檢定，回合直接結束（FAQ）
-    events.push({ type: 'moveFailed', player: state.active, moveId: move.id, reason: 'energy' })
-    return result
-  }
-
-  // 2. 角色骰檢定
   const groupFor = (face) => move.dice.find((g) => g.faces.includes(face))
   const rollChar = () => {
     // 被對手固定方向優先於自己鎖定的方向（FAQ：しそくえんざん × まっさかさま）
@@ -351,25 +500,38 @@ function resolveAttempt(db, state, move, selection, roller, events) {
     return { face, group }
   }
 
-  const charRolls = []
   if (mods.blockDice) {
     events.push({ type: 'charRollBlocked', player: state.active })
-  } else {
-    const count = move.baseEffects.find((e) => e.kind === 'diceRolls')?.count ?? 1
-    for (let i = 0; i < count; i++) charRolls.push(rollChar())
-    // 「再擲一次，直到失敗」
-    let last = charRolls[charRolls.length - 1]
-    let chained = 0
-    while (last.group?.effects.some((e) => e.kind === 'rerollDiceUntilFail') && chained < MAX_CHAIN) {
-      const bonus = charRolls.reduce((s, r) => s + (r.group?.effects.find((e) => e.kind === 'damage')?.amount ?? 0), 0)
-      if ((move.damage ?? 0) + bonus >= opp.hp + opp.shield.reduction) break
-      last = rollChar()
-      charRolls.push(last)
-      chained++
-    }
+    return []
   }
-  const faces = charRolls.map((r) => r.face)
-  const applied = [...move.baseEffects, ...charRolls.flatMap((r) => r.group?.effects ?? [])]
+  const charRolls = []
+  const count = move.baseEffects.find((e) => e.kind === 'diceRolls')?.count ?? 1
+  for (let i = 0; i < count; i++) charRolls.push(rollChar())
+  // 「再擲一次，直到失敗」
+  let last = charRolls[charRolls.length - 1]
+  let chained = 0
+  while (last.group?.effects.some((e) => e.kind === 'rerollDiceUntilFail') && chained < MAX_CHAIN) {
+    const bonus = charRolls.reduce((s, r) => s + (r.group?.effects.find((e) => e.kind === 'damage')?.amount ?? 0), 0)
+    if ((move.damage ?? 0) + bonus >= opp.hp + opp.shield.reduction) break
+    last = rollChar()
+    charRolls.push(last)
+    chained++
+  }
+  return charRolls.map((r) => r.face)
+}
+
+/** 能量檢定成功、角色骰也擲完之後，結算招式的全部效果 */
+function resolveEffects(db, state, move, stage, roller, events) {
+  const me = state.players[state.active]
+  const opp = state.players[1 - state.active]
+  const mods = me.current
+  const result = { repeat: false, wantsLock: false, wantsSwap: 0 }
+  const energies = stage.rolls.flatMap((r) => r.energies)
+  const faces = stage.faces
+  const applied = [
+    ...move.baseEffects,
+    ...faces.flatMap((face) => move.dice.find((g) => g.faces.includes(face))?.effects ?? []),
+  ]
 
   if (applied.some((e) => e.kind === 'fail') || mods.failOnFaces.some((f) => faces.includes(f))) {
     events.push({ type: 'moveFailed', player: state.active, moveId: move.id, reason: 'charDice' })
@@ -460,6 +622,19 @@ function resolveAttempt(db, state, move, selection, roller, events) {
         break
       case 'lockOwnDiceFace':
         me.next.ownLockedFace = faces[faces.length - 1]
+        break
+      case 'rerollDice':
+        // 卡面的「1 次」會被角色骰效果的「改為 2 次」取代
+        me.next.rerolls = e.replacesBase ? e.count : Math.max(me.next.rerolls, e.count)
+        break
+      case 'rerollOpponentEnergy':
+        opp.next.rerollEnergy += e.count
+        break
+      case 'chooseOpponentMove':
+        opp.next.moveChosenByOpponent = true
+        break
+      case 'swapChips':
+        result.wantsSwap = Math.max(result.wantsSwap, e.count)
         break
       case 'repeatMove':
         result.repeat = true

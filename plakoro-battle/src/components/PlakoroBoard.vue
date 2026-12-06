@@ -1,14 +1,14 @@
 <script setup>
 // 對戰畫面。只透過「對戰來源」拿狀態與送動作，不直接呼叫規則引擎的結算，
 // 所以同一個元件可以接本機（PVE）或連線（PVP）的來源。
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PkButton from './ui/PkButton.vue'
 import PkModal from './ui/PkModal.vue'
 import EnergyPip from './EnergyPip.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { db, legalMoves, energyDiceCount, defaultDiceSelection } from '../engine/index.js'
+import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, BASE_ENERGY_DICE, ENERGY_TYPES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
 
 const props = defineProps({
@@ -61,18 +61,33 @@ async function playEvent(e) {
     case 'moveChosen':
       Object.assign(lastRoll, { player: e.player, energy: [], success: null, chars: [] })
       addLog(t('plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
+      if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
       return wait(550)
     case 'energyRoll': {
       Object.assign(lastRoll, { player: e.player, energy: e.rolls.map((r) => r.energies), success: e.success, chars: [] })
       const energies = text.energiesLabel(e.rolls.flatMap((r) => r.energies))
+      if (e.success === null) {
+        // 還要等對手指定重擲，先只顯示擲出的結果
+        addLog(t('plakoro.log.energyRolled', { energies }))
+        return wait(600)
+      }
+      if (e.rerolled?.length) addLog(t('plakoro.log.energyRerolled', { n: e.rerolled.length }))
       addLog(t(e.success ? 'plakoro.log.energyOk' : 'plakoro.log.energyFail', { energies }), e.success ? 'good' : 'bad')
       return wait(750)
     }
     case 'charRoll':
+      if (e.reroll) {
+        lastRoll.chars.splice(-1, 1, { face: e.face, hit: e.hit })
+        addLog(t(e.hit ? 'plakoro.log.charReroll' : 'plakoro.log.charRerollMiss', { face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
+        return wait(650)
+      }
       lastRoll.chars.push({ face: e.face, hit: e.hit })
       if (e.forced) addLog(t('plakoro.log.charForced', { face: text.faceLabel(e.face) }))
       addLog(t(e.hit ? 'plakoro.log.charHit' : 'plakoro.log.charMiss', { face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
       return wait(650)
+    case 'chipsSwapped':
+      addLog(t('plakoro.log.chipsSwapped', { who: who(e.player), n: e.die + 1 }))
+      return wait(450)
     case 'charRollBlocked':
       addLog(t('plakoro.log.charBlocked'))
       return wait(450)
@@ -151,13 +166,59 @@ onBeforeUnmount(() => {
 // ── 畫面狀態 ──
 const finished = computed(() => !busy.value && shown.value.phase === 'finished')
 const myTurn = computed(() => !busy.value && shown.value.phase === 'chooseMove' && shown.value.active === you)
-const choosingLock = computed(() => !busy.value && shown.value.phase === 'chooseLock' && shown.value.active === you)
+/** 輪到自己做的回合中途決定（重擲、封鎖招式、替對手選招式…）；沒有就是 null */
+const decision = computed(() => (!busy.value && shown.value.pending?.player === you ? shown.value.pending : null))
+const deciding = (kind) => decision.value?.kind === kind
+const choosingLock = computed(() => deciding('lockMove'))
 const banner = computed(() => {
   if (finished.value) return shown.value.winner === you ? t('plakoro.board.win') : t('plakoro.board.lose')
   if (busy.value) return t('plakoro.board.playing')
-  return shown.value.active === you ? t('plakoro.board.yourTurn') : t('plakoro.board.cpuTurn')
+  if (decision.value) return t('plakoro.board.decide')
+  if (deciderOf(shown.value) !== you) return shown.value.active === you ? t('plakoro.board.waiting') : t('plakoro.board.cpuTurn')
+  return t('plakoro.board.yourTurn')
 })
 const diceCount = computed(() => (shown.value.phase === 'chooseMove' ? energyDiceCount(shown.value) : null))
+
+// ── 自己選要擲哪幾顆能量骰（骰數不是 3 顆時；要擲哪幾顆由擲骰的人決定）──
+/** 每顆骰要擲幾次；null 表示交給系統依招式自動挑 */
+const diceCounts = ref(null)
+watch(() => shown.value.turn, () => (diceCounts.value = null))
+const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value !== BASE_ENERGY_DICE)
+const maxPerDie = computed(() =>
+  diceCount.value <= BASE_ENERGY_DICE ? 1 : 1 + Math.ceil((diceCount.value - BASE_ENERGY_DICE) / BASE_ENERGY_DICE))
+const minPerDie = computed(() => (diceCount.value > BASE_ENERGY_DICE ? 1 : 0))
+function cycleDie(i) {
+  const counts = diceCounts.value ? [...diceCounts.value] : Array(BASE_ENERGY_DICE).fill(minPerDie.value)
+  counts[i] = counts[i] >= maxPerDie.value ? minPerDie.value : counts[i] + 1
+  diceCounts.value = counts
+}
+const diceMissing = computed(() => (diceCounts.value ? diceCount.value - diceCounts.value.reduce((a, b) => a + b, 0) : 0))
+const manualSelection = computed(() =>
+  canChooseDice.value && diceCounts.value && diceMissing.value === 0
+    ? [0, 1, 2].filter((i) => diceCounts.value[i] > 0).concat(diceCounts.value.flatMap((c, i) => Array(Math.max(0, c - 1)).fill(i)))
+    : null)
+const diceBlocked = computed(() => canChooseDice.value && !!diceCounts.value && diceMissing.value !== 0)
+const myDice = computed(() => shown.value.players[you].dice.map(dieFaces))
+
+// ── 回合中途的決定 ──
+const stage = computed(() => shown.value.turnCtx?.stage ?? null)
+const rerollFace = computed(() => stage.value?.faces?.[stage.value.faces.length - 1] ?? null)
+const energyPicks = ref([])
+watch(() => decision.value?.kind, () => (energyPicks.value = []))
+function toggleEnergyPick(i) {
+  const picks = energyPicks.value
+  if (picks.includes(i)) energyPicks.value = picks.filter((x) => x !== i)
+  else if (picks.length < decision.value.count) energyPicks.value = [...picks, i]
+}
+const foeLegalMoves = computed(() => (deciding('pickOpponentMove') ? legalMoves(shown.value, foe).map((id) => db.moves.get(id)) : []))
+
+const swap = reactive({ die: 0, single: [], double: [] })
+function loadSwapDie(i) {
+  const die = shown.value.players[you].dice[i]
+  Object.assign(swap, { die: i, single: [...die.single], double: die.double.map((c) => [...c]) })
+}
+loadSwapDie(0) // 彈窗的內容在關閉時也會渲染，草稿一開始就要有完整的結構
+watch(() => deciding('swapChips'), (on) => on && loadSwapDie(0))
 
 const side = (player) => {
   const p = shown.value.players[player]
@@ -193,10 +254,10 @@ function moveNote(id) {
 }
 const rates = computed(() => {
   const out = {}
-  if (!myTurn.value) return out
+  if (!myTurn.value || diceBlocked.value) return out
   const p = shown.value.players[you]
   for (const id of p.moves) {
-    const dice = defaultDiceSelection(shown.value, id, you).map((i) => p.dice[i])
+    const dice = (manualSelection.value ?? defaultDiceSelection(shown.value, id, you)).map((i) => p.dice[i])
     out[id] = energySuccessRate(dice, db.moves.get(id).cost)
   }
   return out
@@ -211,8 +272,14 @@ async function act(action) {
     error.value = e.message
   }
 }
-const useMove = (moveId) => myTurn.value && legal.value.has(moveId) && act({ type: 'useMove', moveId })
+const useMove = (moveId) =>
+  myTurn.value && !diceBlocked.value && legal.value.has(moveId)
+  && act({ type: 'useMove', moveId, ...(manualSelection.value ? { dice: manualSelection.value } : {}) })
 const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveId })
+const pickOpponentMove = (moveId) => deciding('pickOpponentMove') && act({ type: 'pickOpponentMove', moveId })
+const confirmEnergyPicks = () => energyPicks.value.length === decision.value?.count && act({ type: 'rerollEnergy', dice: energyPicks.value })
+const applySwap = () => act({ type: 'swapChips', changes: [{ die: swap.die, single: [...swap.single], double: swap.double.map((c) => [...c]) }] })
+const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </script>
 
 <template>
@@ -274,6 +341,35 @@ const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveI
             </span>
           </template>
         </div>
+        <!-- 回合中途要自己決定的事 -->
+        <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
+          <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
+          <p class="pk-decide__desc">{{ t('plakoro.board.rerollDesc', { face: text.faceLabel(rerollFace), n: decision.left }) }}</p>
+          <div class="pk-decide__actions">
+            <PkButton variant="primary" @click="act({ type: 'reroll' })">{{ t('plakoro.board.rerollYes') }}</PkButton>
+            <PkButton @click="act({ type: 'keepRoll' })">{{ t('plakoro.board.rerollNo') }}</PkButton>
+          </div>
+        </div>
+        <div v-if="deciding('rerollEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollEnergyTitle')">
+          <p class="pk-decide__title">{{ t('plakoro.board.rerollEnergyTitle') }}</p>
+          <p class="pk-decide__desc">{{ t('plakoro.board.rerollEnergyDesc', { n: decision.count }) }}</p>
+          <div class="pk-decide__dice">
+            <button
+              v-for="(r, i) in stage.rolls"
+              :key="i"
+              type="button"
+              class="pk-pick"
+              :class="{ 'pk-pick--on': energyPicks.includes(i) }"
+              :aria-pressed="energyPicks.includes(i)"
+              :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
+              @click="toggleEnergyPick(i)"
+            >
+              <EnergyPip v-for="(e, j) in r.energies" :key="j" :type="e" />
+            </button>
+          </div>
+          <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
+        </div>
+
         <div v-if="finished" class="pk-end">
           <PkButton variant="primary" @click="$emit('again')">{{ t('plakoro.board.again') }}</PkButton>
           <PkButton @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
@@ -285,13 +381,37 @@ const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveI
       <div v-if="s.player === you" class="pk-my-moves">
         <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
         <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
+        <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
+          <p class="pk-dice-choice__desc">
+            {{ diceCount < BASE_ENERGY_DICE ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - BASE_ENERGY_DICE }) }}
+          </p>
+          <div class="pk-dice-choice__row">
+            <button
+              v-for="(faces, i) in myDice"
+              :key="i"
+              type="button"
+              class="pk-pick pk-pick--die"
+              :class="{ 'pk-pick--on': diceCounts && diceCounts[i] > minPerDie }"
+              :aria-pressed="!!diceCounts && diceCounts[i] > minPerDie"
+              @click="cycleDie(i)"
+            >
+              <span class="pk-pick__label">{{ t('plakoro.board.dieN', { n: i + 1 }) }}<template v-if="diceCounts"> · {{ t('plakoro.board.dieTimes', { n: diceCounts[i] }) }}</template></span>
+              <span class="pk-pick__faces"><template v-for="(face, f) in faces" :key="f"><EnergyPip v-for="(e, j) in face" :key="j" :type="e" size="sm" /></template></span>
+            </button>
+          </div>
+          <p v-if="diceCounts" class="pk-dice-choice__state" role="status">
+            <span v-if="diceMissing > 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceNeed', { n: diceMissing }) }}</span>
+            <span v-else-if="diceMissing < 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceOver', { n: -diceMissing }) }}</span>
+            <PkButton size="sm" variant="ghost" @click="diceCounts = null">{{ t('plakoro.board.diceAuto') }}</PkButton>
+          </p>
+        </div>
         <div class="pk-my-moves__grid">
           <PlakoroMoveCard
             v-for="m in s.moves"
             :key="m.id"
             :move="m"
             selectable
-            :disabled="!legal.has(m.id)"
+            :disabled="!legal.has(m.id) || diceBlocked"
             :note="moveNote(m.id)"
             :energy-rate="rates[m.id] ?? null"
             @select="useMove"
@@ -307,6 +427,53 @@ const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveI
         <li v-for="l in log" :key="l.id" class="pk-log__item" :class="l.tone ? `pk-log__item--${l.tone}` : ''">{{ l.message }}</li>
       </ol>
     </section>
+
+    <PkModal :open="deciding('pickOpponentMove')" :title="t('plakoro.board.pickTitle')" persistent>
+      <p class="pk-lock__desc">{{ t('plakoro.board.pickDesc') }}</p>
+      <div class="pk-lock__grid">
+        <PlakoroMoveCard v-for="m in foeLegalMoves" :key="m.id" :move="m" selectable compact @select="pickOpponentMove" />
+      </div>
+    </PkModal>
+
+    <PkModal :open="deciding('swapChips')" :title="t('plakoro.board.swapTitle')" persistent>
+      <p class="pk-lock__desc">{{ t('plakoro.board.swapDesc') }}</p>
+      <div class="pk-swap">
+        <div class="pk-swap__dice" role="radiogroup" :aria-label="t('plakoro.board.swapPick')">
+          <button
+            v-for="i in [0, 1, 2]"
+            :key="i"
+            type="button"
+            role="radio"
+            class="pk-pick"
+            :class="{ 'pk-pick--on': swap.die === i }"
+            :aria-checked="swap.die === i"
+            @click="loadSwapDie(i)"
+          >
+            {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+          </button>
+        </div>
+        <div class="pk-swap__chips">
+          <label v-for="i in [0, 1]" :key="'s' + i" class="pk-swap__chip">
+            <span>{{ t('plakoro.single') }} {{ i + 1 }}</span>
+            <select v-model="swap.single[i]">
+              <option v-for="type in ENERGY_TYPES" :key="type" :value="type">{{ text.typeLabel(type) }}</option>
+            </select>
+          </label>
+          <template v-for="i in [0, 1]" :key="'d' + i">
+            <label v-for="h in [0, 1]" :key="'d' + i + h" class="pk-swap__chip">
+              <span>{{ t('plakoro.double') }} {{ i + 1 }}-{{ h + 1 }}</span>
+              <select v-model="swap.double[i][h]">
+                <option v-for="type in ENERGY_TYPES" :key="type" :value="type">{{ text.typeLabel(type) }}</option>
+              </select>
+            </label>
+          </template>
+        </div>
+        <div class="pk-decide__actions">
+          <PkButton variant="primary" @click="applySwap">{{ t('plakoro.board.swapApply') }}</PkButton>
+          <PkButton @click="skipSwap">{{ t('plakoro.board.swapSkip') }}</PkButton>
+        </div>
+      </div>
+    </PkModal>
 
     <PkModal :open="choosingLock" :title="t('plakoro.board.lockTitle')" persistent>
       <p class="pk-lock__desc">{{ t('plakoro.board.lockDesc') }}</p>
@@ -363,6 +530,33 @@ const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveI
 .pk-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .pk-my-moves__title { margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary); }
+
+.pk-decide { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: center; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-sm); }
+.pk-decide__title { font-weight: 800; }
+.pk-decide__desc { font-size: 0.88rem; color: var(--text-secondary); }
+.pk-decide__actions, .pk-decide__dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pk-pick {
+  display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 6px 10px;
+  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-primary);
+  background: var(--bg-card); border: 2px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
+}
+.pk-pick:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-pick--on { border-color: var(--accent); background: var(--accent-soft); }
+.pk-pick--die { flex-direction: column; align-items: flex-start; gap: 4px; }
+.pk-pick__label { font-size: 0.75rem; color: var(--text-secondary); }
+.pk-pick__faces { display: flex; flex-wrap: wrap; gap: 2px; }
+
+.pk-dice-choice { margin-bottom: 10px; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pk-dice-choice__desc { margin-bottom: 8px; font-size: 0.88rem; color: var(--text-secondary); }
+.pk-dice-choice__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pk-dice-choice__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
+.pk-dice-choice__warn { font-weight: 700; color: var(--warning); }
+
+.pk-swap { display: flex; flex-direction: column; gap: 12px; }
+.pk-swap__dice { display: flex; gap: 8px; }
+.pk-swap__chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pk-swap__chip { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+.pk-swap__chip select { height: 40px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xs); }
 .pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
 .pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
 

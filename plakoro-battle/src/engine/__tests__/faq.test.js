@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest'
 import cards from '../../data/cards.json'
 import {
   buildDb, createBattle, applyAction, legalMoves, energyDiceCount, isMoveSupported,
-  checkCost, validateDie, createRoller, RuleError,
+  checkCost, validateDie, createRoller, RuleError, deciderOf,
 } from '../engine.js'
 
 const db = buildDb(cards)
@@ -74,6 +74,17 @@ function battle(first, second) {
       const r = applyAction(db, b.state, { type: 'lockMove', player, moveId: id }, roller)
       b.state = r.state
       b.events = r.events
+    },
+    /** 現在該做決定的玩家送出動作（回合中途的選擇用）；可先排好接下來的擲骰結果 */
+    act(action, { energy = [], char = [] } = {}) {
+      energyQueue.length = 0
+      charQueue.length = 0
+      energyQueue.push(...energy)
+      charQueue.push(...char)
+      const r = applyAction(db, b.state, { ...action, player: deciderOf(b.state) }, roller)
+      b.state = r.state
+      b.events = r.events
+      return r.events
     },
     damageDealt: () => b.events.filter((e) => e.type === 'damage').reduce((s, e) => s + e.amount, 0),
   }
@@ -486,6 +497,148 @@ describe('擲到失敗為止', () => {
   })
 })
 
+describe('重擲角色骰（チャンスタックル）', () => {
+  const start = (char) => {
+    const b = battle(['chansey', ['チャンスタックル', 'はたく']], ['altaria', ['ふわふわひこう']])
+    b.use('チャンスタックル', { energy: [x2('flying')], char: [char] })
+    return b
+  }
+
+  it('下一個自己回合可以重擲 1 次，重擲後以新的方向結算（招式 #10）', () => {
+    const b = start('left')
+    b.use('ふわふわひこう', { energy: [x2('flying')], char: ['stand'] })
+    b.use('はたく', { energy: [x2('flying'), E('fire')], char: ['left'] })
+    // 還沒結算：停下來等玩家決定要不要重擲
+    expect(b.state.pending).toMatchObject({ kind: 'rerollChar', player: 0, left: 1 })
+    expect(b.damageDealt()).toBe(0)
+    b.act({ type: 'reroll' }, { char: ['back'] })
+    // 原本的左橫躺會被ふわふわひこう免傷；重擲成仰躺後照常造成 20
+    expect(b.damageDealt()).toBe(20)
+    expect(b.state.active).toBe(1)
+  })
+
+  it('可以選擇不重擲（招式 #12）', () => {
+    const b = start('left')
+    b.whiff()
+    b.use('はたく', { energy: [x2('flying'), E('fire')], char: ['stand'] })
+    b.act({ type: 'keepRoll' })
+    expect(b.damageDealt()).toBe(20 + 40)
+  })
+
+  it('角色骰成功時改為可重擲 2 次，重擲一次後可以不再重擲（招式 #13）', () => {
+    const b = start('stand')
+    b.whiff()
+    b.use('はたく', { energy: [x2('flying'), E('fire')], char: ['left'] })
+    expect(b.state.pending.left).toBe(2)
+    b.act({ type: 'reroll' }, { char: ['front'] })
+    expect(b.state.pending).toMatchObject({ kind: 'rerollChar', left: 1 })
+    b.act({ type: 'keepRoll' })
+    expect(b.damageDealt()).toBe(20)
+    expect(b.state.pending).toBeNull()
+  })
+
+  it('方向被對手固定時不會詢問重擲（招式 #14）', () => {
+    const b = battle(['chansey', ['チャンスタックル', 'はたく']], ['gengar', ['まっさかさま']])
+    b.use('チャンスタックル', { energy: [x2('flying')], char: ['left'] })
+    b.use('まっさかさま', { energy: [x2('dark')], char: ['stand'] })
+    b.use('はたく', { energy: [x2('flying'), E('fire')] })
+    expect(b.state.pending).toBeNull()
+    expect(b.events.find((e) => e.type === 'charRoll').face).toBe('handstand')
+  })
+
+  it('重擲的權利只有下一個自己回合有效', () => {
+    const b = start('left')
+    b.whiff()
+    b.use('はたく', { energy: [E('fire')] }) // 這一回合能量檢定失敗，沒機會用到重擲
+    b.whiff()
+    b.use('チャンスタックル', { energy: [x2('flying'), E('fire')], char: ['left'] })
+    expect(b.state.pending).toBeNull()
+  })
+})
+
+describe('要對手重擲能量骰（ほりかえす、ジュエルフラッシュ）', () => {
+  it('由使用招式的一方指定，重擲後才做能量檢定', () => {
+    const b = battle(['sableye', ['ほりかえす']], ['pikachu', ['かじる']])
+    b.use('ほりかえす', { energy: [x2('dark')], char: ['stand'] })
+    b.use('かじる', { energy: [E('electric'), E('fire'), E('fire')] })
+    expect(b.state.pending).toMatchObject({ kind: 'rerollEnergy', player: 0, count: 1 })
+    expect(deciderOf(b.state)).toBe(0)
+    expect(b.events.find((e) => e.type === 'energyRoll').success).toBeNull()
+    // 選錯數量會被擋下
+    expect(() => b.act({ type: 'rerollEnergy', dice: [0, 1] })).toThrow(RuleError)
+    b.act({ type: 'rerollEnergy', dice: [0] }, { energy: [E('fire')] })
+    const roll = b.events.find((e) => e.type === 'energyRoll')
+    expect(roll).toMatchObject({ success: false, rerolled: [0] })
+    expect(b.hp[0]).toBe(120)
+    expect(b.state.active).toBe(0)
+  })
+
+  it('對手的招式就算本來就失敗，也一定要重擲（招式 #16）', () => {
+    const b = battle(['sableye', ['ほりかえす']], ['pikachu', ['かじる']])
+    b.use('ほりかえす', { energy: [x2('dark')], char: ['stand'] })
+    b.use('かじる', { energy: [E('fire'), E('fire'), E('fire')] })
+    expect(b.state.pending?.kind).toBe('rerollEnergy')
+    b.act({ type: 'rerollEnergy', dice: [2] }, { energy: [E('electric')], char: ['left'] })
+    expect(b.damageDealt()).toBe(10) // 重擲後反而成功
+  })
+
+  it('骰數不夠時，能擲幾顆就重擲幾顆（招式 #18）', () => {
+    const b = battle(['sableye', ['ジュエルフラッシュ']], ['pikachu', ['かじる']])
+    b.use('ジュエルフラッシュ', { energy: [x2('dark'), x2('dark')], char: ['stand'] })
+    b.state.players[1].current.energyDelta = -2
+    b.use('かじる', { energy: [E('electric')] })
+    expect(b.state.pending).toMatchObject({ kind: 'rerollEnergy', count: 1 })
+    b.act({ type: 'rerollEnergy', dice: [0] }, { energy: [E('electric')], char: ['left'] })
+    expect(b.damageDealt()).toBe(10)
+  })
+})
+
+describe('指定對手的招式（そそのかす）', () => {
+  it('下一個對手回合的招式由自己選，但不能選對手上一回合用過的（招式 #15）', () => {
+    const b = battle(['pikachu', ['かじる', 'でんきショック']], ['sableye', ['そそのかす']])
+    b.use('かじる', { energy: [E('electric')], char: ['left'] })
+    b.use('そそのかす', { energy: [x2('dark'), E('dark')], char: ['stand'] })
+    expect(b.state.active).toBe(0)
+    expect(b.state.pending).toMatchObject({ kind: 'pickOpponentMove', player: 1 })
+    // 皮卡丘自己不能選
+    expect(() => applyAction(db, b.state, { type: 'useMove', player: 0, moveId: moveId('pikachu', 'でんきショック') }, createRoller(() => 0))).toThrow(RuleError)
+    expect(() => b.act({ type: 'pickOpponentMove', moveId: moveId('pikachu', 'かじる') })).toThrow(RuleError)
+    b.act({ type: 'pickOpponentMove', moveId: moveId('pikachu', 'でんきショック') }, { energy: [x2('electric'), E('fire'), E('fire')], char: ['handstand'] })
+    expect(b.events.find((e) => e.type === 'moveChosen')).toMatchObject({ player: 0, chosenBy: 1 })
+    expect(b.damageDealt()).toBe(10)
+    expect(b.state.active).toBe(1)
+    b.whiff()
+    expect(b.state.pending).toBeNull() // 只影響一個回合
+  })
+})
+
+describe('更換晶片（へんげぎり）', () => {
+  const start = () => {
+    const b = battle(['greninja', ['へんげぎり']], ['pikachu'])
+    b.use('へんげぎり', { energy: [x2('water')], char: ['stand'] })
+    return b
+  }
+
+  it('可以換 1 顆能量骰的晶片，固定面不變（基本 #43）', () => {
+    const b = start()
+    expect(b.state.pending).toMatchObject({ kind: 'swapChips', player: 0, count: 1 })
+    b.act({ type: 'swapChips', changes: [{ die: 1, single: ['water', 'water'], double: [['water', 'water'], ['water', 'dark']] }] })
+    expect(b.state.players[0].dice[1]).toEqual({ fixed: DIE.fixed, single: ['water', 'water'], double: [['water', 'water'], ['water', 'dark']] })
+    expect(b.state.players[0].dice[0]).toEqual(DIE)
+    expect(b.state.active).toBe(1)
+  })
+
+  it('可以一片都不換（招式 #26），也不能超過指定的顆數或放進不存在的能量', () => {
+    const chip = { single: ['water', 'water'], double: [['water', 'water'], ['water', 'water']] }
+    const b = start()
+    expect(() => b.act({ type: 'swapChips', changes: [{ die: 0, ...chip }, { die: 1, ...chip }] })).toThrow(RuleError)
+    expect(() => b.act({ type: 'swapChips', changes: [{ die: 0, ...chip, single: ['dragon', 'water'] }] })).toThrow(RuleError)
+    b.act({ type: 'swapChips', changes: [] })
+    expect(b.state.players[0].dice).toEqual(DICE)
+    expect(b.state.active).toBe(1)
+  })
+})
+
 describe('對戰準備的檢查', () => {
   const ok = () => [loadout('pikachu'), loadout('eevee')]
 
@@ -522,7 +675,7 @@ describe('對戰準備的檢查', () => {
     expect(JSON.stringify(b.state)).toBe(before)
   })
 
-  it('第一批 11 隻寶可夢的 77 張招式全部已支援', () => {
+  it('第一批（啟程套組）11 隻寶可夢的 77 張招式全部已支援', () => {
     const first = cards.moves.filter((m) => m.firstBatch)
     expect(first).toHaveLength(77)
     expect(first.filter((m) => !isMoveSupported(m)).map((m) => m.nameJa)).toEqual([])

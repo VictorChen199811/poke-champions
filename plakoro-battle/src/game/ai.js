@@ -1,12 +1,12 @@
 // 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
-import { db, applyAction, legalMoves, createRoller } from '../engine/index.js'
-import cards from '../data/cards.json'
+import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf } from '../engine/index.js'
+import { energySuccessRate } from './probability.js'
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)]
 
 /** 試打 trials 次後，這個動作對 player 的平均價值：打掉對手的 HP − 自己損失的 HP，分出勝負另外加減分 */
-function evaluate(state, action, player, trials, rng) {
-  const roller = createRoller(rng)
+function evaluate(state, action, player, trials, rng, charWeights) {
+  const roller = createRoller(rng, charWeights)
   const before = state.players.map((p) => p.hp)
   let total = 0
   for (let i = 0; i < trials; i++) {
@@ -25,11 +25,46 @@ function evaluate(state, action, player, trials, rng) {
  * @param {'easy' | 'normal' | 'hard'} level easy 隨機出招；normal 與 hard 用試打挑招，hard 試打次數較多
  * @param {() => number} [rng]
  */
-export function chooseAiAction(state, level = 'normal', rng = Math.random) {
-  const player = state.active
+export function chooseAiAction(state, level = 'normal', rng = Math.random, charWeights) {
+  const player = deciderOf(state)
   const opp = state.players[1 - player]
+  const kind = state.pending?.kind
 
-  if (state.phase === 'chooseLock') {
+  if (kind === 'rerollChar') {
+    // 沒命中任何一組效果才重擲
+    const ctx = state.turnCtx
+    const face = ctx.stage.faces[ctx.stage.faces.length - 1]
+    const hit = db.moves.get(ctx.moveId).dice.some((g) => g.faces.includes(face) && !g.effects.some((e) => e.kind === 'fail'))
+    // 簡單難度有一半機率忘了重擲
+    const reroll = !hit && (level !== 'easy' || rng() < 0.5)
+    return { type: reroll ? 'reroll' : 'keepRoll', player }
+  }
+
+  if (kind === 'rerollEnergy') {
+    // 挑對對手這一招最有用的骰子叫他重擲
+    const ctx = state.turnCtx
+    const wanted = new Set(db.moves.get(ctx.moveId).cost.filter((c) => c !== 'normal'))
+    const ranked = ctx.stage.rolls
+      .map((r, i) => ({ i, s: r.energies.filter((e) => wanted.has(e)).length * 10 + r.energies.length + (level === 'easy' ? rng() * 30 : 0) }))
+      .sort((a, b) => b.s - a.s)
+    return { type: 'rerollEnergy', player, dice: ranked.slice(0, state.pending.count).map((r) => r.i) }
+  }
+
+  if (kind === 'pickOpponentMove') {
+    // 替對手選最不容易成功、成功了也不痛的招式
+    const target = state.players[state.active]
+    const options = legalMoves(state, state.active)
+    if (level === 'easy') return { type: 'pickOpponentMove', player, moveId: pick(options, rng) }
+    const worth = (id) => {
+      const m = db.moves.get(id)
+      return energySuccessRate(target.dice, m.cost) * ((m.damage ?? 0) + 20)
+    }
+    return { type: 'pickOpponentMove', player, moveId: options.reduce((a, b) => (worth(b) < worth(a) ? b : a)) }
+  }
+
+  if (kind === 'swapChips') return { type: 'swapChips', player, changes: [] }
+
+  if (kind === 'lockMove') {
     // 封住對手下一回合能用、而且傷害最高的招式
     const usable = opp.moves.filter((id) => id !== opp.lastTurn?.moveId)
     const best = level === 'easy'
@@ -45,7 +80,7 @@ export function chooseAiAction(state, level = 'normal', rng = Math.random) {
   let bestId = options[0]
   let bestScore = -Infinity
   for (const moveId of options) {
-    const score = evaluate(state, { type: 'useMove', player, moveId }, player, trials, rng)
+    const score = evaluate(state, { type: 'useMove', player, moveId }, player, trials, rng, charWeights)
     if (score > bestScore) {
       bestScore = score
       bestId = moveId
@@ -76,9 +111,9 @@ export function autoDice(moveIds) {
 
 /** 電腦對手的隨機配置 */
 export function randomSetup(rng = Math.random, excludePokemonId = null) {
-  const pool = cards.pokemon.filter((p) => p.firstBatch && p.id !== excludePokemonId)
+  const pool = playablePokemon().filter((p) => p.id !== excludePokemonId)
   const pokemon = pick(pool, rng)
-  const moves = cards.moves.filter((m) => m.firstBatch && m.pokemon === pokemon.id).map((m) => m.id)
+  const moves = pokemon.moves.map((m) => m.id)
   while (moves.length > 4) moves.splice(Math.floor(rng() * moves.length), 1)
   return { pokemonId: pokemon.id, moves, dice: autoDice(moves) }
 }

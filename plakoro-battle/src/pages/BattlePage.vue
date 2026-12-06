@@ -8,6 +8,7 @@ import PlakoroBoard from '../components/PlakoroBoard.vue'
 import { createLocalBattleSource } from '../game/battleSource.js'
 import { randomSetup, autoDice } from '../game/ai.js'
 import { playablePokemon, MOVES_PER_BATTLE } from '../engine/index.js'
+import { charWeights } from '../game/settings.js'
 
 const { t } = useI18n()
 // 從圖鑑按「用這隻對戰」過來時，網址會帶 ?pokemon=
@@ -34,6 +35,8 @@ function startBattle(config) {
     setup: { players: [config.player, opponentSetup(config)], firstPlayer },
     you: 0,
     level: config.level,
+    // 開戰當下的角色骰權重；對戰中途改設定不影響這一場
+    charWeights: { ...charWeights },
   })
   battleKey.value += 1
   stage.value = 'battle'
