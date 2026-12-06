@@ -41,6 +41,8 @@ describe('晶片構成資料', () => {
     expect(countType(dx, 'electric').total).toBe(parts.reduce((n, p) => n + countType(p, 'electric').total, 0))
     const all = structuredClone(data.products)
     all.stdx01.verified = true
+    // 不依賴資料檔目前的確認狀態：先把來源設成未確認
+    for (const x of ['st04', 'st05', 'st06']) all[x].verified = false
     expect(resolveChips('stdx01', all).verified).toBe(false)
     for (const x of ['st04', 'st05', 'st06']) all[x].verified = true
     expect(resolveChips('stdx01', all).verified).toBe(true)

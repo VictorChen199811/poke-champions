@@ -449,7 +449,12 @@
     "official": "Official product page",
     "hobby": "BANDAI HOBBY SITE",
     "upcoming": "Not yet released",
-    "random": "Random in box"
+    "random": "Random in box",
+    "energyTitle": "Energy make-up",
+    "energySingle": "Single-energy chips (round slot)",
+    "energyDouble": "Double-energy chips (square slot)",
+    "energyRandom": "One random Pokémon per box; below are the chips that come with each.",
+    "energyFinder": "Compare products in the chip finder"
   },
   "dice": {
     "title": "Dice Dex",

@@ -2,7 +2,7 @@
  "note": "各商品的晶片構成。官方沒有提供這份資料，是從官方商品照片人工抄錄的；verified 為 false 的尚未經人工確認。探險盒組是盒內隨機一隻寶可夢，randomPacks 記錄的是抽到每一隻時附的晶片（沒有能量骰，所以沒有固定面），資料來自玩家整理的 pla-koro.com（2026-12-07 匯入）；同一天也用該站的數量核對過啟程套組、進化套組與 DX 啟程套組，全部一致。",
  "products": {
   "st01": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st01.jpg",
    "fixed": {
     "convex": [
@@ -67,7 +67,7 @@
    ]
   },
   "st02": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st02.jpg",
    "fixed": {
     "convex": [
@@ -132,7 +132,7 @@
    ]
   },
   "st03": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st03.jpg",
    "fixed": {
     "convex": [
@@ -197,7 +197,7 @@
    ]
   },
   "st04": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st04.jpg",
    "fixed": {
     "convex": [
@@ -262,7 +262,7 @@
    ]
   },
   "st05": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st05.jpg",
    "fixed": {
     "convex": [
@@ -327,7 +327,7 @@
    ]
   },
   "st06": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st06.jpg",
    "fixed": {
     "convex": [
@@ -392,7 +392,7 @@
    ]
   },
   "st07": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st07.jpg",
    "fixed": {
     "convex": [
@@ -457,7 +457,7 @@
    ]
   },
   "st08": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st08.jpg",
    "fixed": {
     "convex": [
@@ -522,7 +522,7 @@
    ]
   },
   "st09": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st09.jpg",
    "fixed": {
     "convex": [
@@ -587,7 +587,7 @@
    ]
   },
   "st10": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st10.jpg",
    "fixed": {
     "convex": [
@@ -652,7 +652,7 @@
    ]
   },
   "st11": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/st11.jpg",
    "fixed": {
     "convex": [
@@ -717,7 +717,7 @@
    ]
   },
   "es01": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/es01.jpg",
    "fixed": {
     "convex": [
@@ -816,7 +816,7 @@
    ]
   },
   "es02": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/es02.jpg",
    "fixed": {
     "convex": [
@@ -915,7 +915,7 @@
    ]
   },
   "es03": {
-   "verified": false,
+   "verified": true,
    "photo": "parts/es03.jpg",
    "fixed": {
     "convex": [

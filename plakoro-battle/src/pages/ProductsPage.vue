@@ -10,6 +10,8 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { dexById } from '../game/dex.js'
 import { PRODUCTS, PRODUCT_CATEGORIES, productImage, isUpcoming, releaseKey } from '../game/products.js'
 import { useProductName } from '../game/useProductName.js'
+import EnergyFace from '../components/EnergyFace.vue'
+import { CHIP_ENTRIES } from '../game/chips.js'
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
@@ -82,6 +84,14 @@ const visible = computed(() => {
 const opened = computed(() => items.value.find((p) => p.id === route.query.id) ?? null)
 const open = (id) => router.push({ query: { ...route.query, id } })
 const close = () => router.replace({ query: { ...route.query, id: undefined } })
+/** 開啟中的商品的能量構成：一般商品一筆；探險盒組是每隻寶可夢各一筆；沒有資料就是空的 */
+const energy = computed(() => (opened.value ? CHIP_ENTRIES.filter((e) => e.productId === opened.value.id) : []))
+const energyRows = (chips) => [
+  { key: 'fixed', label: t('chips.fixed'), faces: [...chips.convex, ...chips.concave].map((x) => [x]) },
+  { key: 'single', label: t('products.energySingle'), faces: chips.single.map((x) => [x]) },
+  { key: 'double', label: t('products.energyDouble'), faces: chips.double },
+].filter((r) => r.faces.length)
+
 const contentLabel = (c) => {
   const base = terms.value.items[c.item] ?? c.nameJa
   if (!c.pokemon) return base
@@ -183,6 +193,25 @@ const contentLabel = (c) => {
             </ul>
           </section>
 
+          <section v-if="energy.length" class="pd__energy">
+            <h3 class="pd__h3">
+              {{ t('products.energyTitle') }}
+              <span v-if="!energy[0].chips.verified" class="prod__tag prod__tag--soon">{{ t('chips.unverified') }}</span>
+            </h3>
+            <p v-if="energy[0].chips.sameAs" class="pd__note">{{ t('chips.sameAs', { list: energy[0].chips.sameAs.map(productName).join(locale === 'en' ? ', ' : '、') }) }}</p>
+            <p v-if="energy[0].pokemon" class="pd__note">{{ t('products.energyRandom') }}</p>
+            <div v-for="e in energy" :key="e.id" class="pd__energy-block">
+              <p v-if="e.pokemon" class="pd__energy-mon">{{ text.pokemonLabel(e.pokemon) }}</p>
+              <dl class="pd__energy-rows">
+                <div v-for="r in energyRows(e.chips)" :key="r.key">
+                  <dt>{{ r.label }}<span class="pd__energy-n">× {{ r.faces.length }}</span></dt>
+                  <dd><EnergyFace v-for="(face, i) in r.faces" :key="i" :energies="face" size="lg" /></dd>
+                </div>
+              </dl>
+            </div>
+            <RouterLink :to="{ name: 'chips', params: { locale } }" class="pd__energy-link">{{ t('products.energyFinder') }} →</RouterLink>
+          </section>
+
           <p class="pd__links">
             <a :href="opened.officialUrl" target="_blank" rel="noopener">{{ t('products.official') }} ↗</a>
             <a v-if="opened.hobbyUrl" :href="opened.hobbyUrl" target="_blank" rel="noopener">{{ t('products.hobby') }} ↗</a>
@@ -261,6 +290,16 @@ const contentLabel = (c) => {
 .pd__contents li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 0.9rem; }
 .pd__contents li + li { border-top: 1px solid var(--border); }
 .pd__count { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pd__energy { padding: 12px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); }
+.pd__energy .pd__h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pd__energy-block + .pd__energy-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.pd__energy-mon { margin-bottom: 4px; font-weight: 800; }
+.pd__energy-rows { display: flex; flex-direction: column; gap: 10px; }
+.pd__energy-rows dt { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+.pd__energy-n { font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pd__energy-rows dd { display: flex; flex-wrap: wrap; gap: 5px; }
+.pd__energy-link { display: inline-block; margin-top: 10px; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.pd__energy-link:hover { text-decoration: underline; }
 .pd__links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; }
 .pd__actions { display: flex; justify-content: flex-end; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

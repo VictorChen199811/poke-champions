@@ -449,7 +449,12 @@
     "official": "公式の商品ページ",
     "hobby": "バンダイ ホビーサイト",
     "upcoming": "発売前",
-    "random": "ランダム封入"
+    "random": "ランダム封入",
+    "energyTitle": "エネルギー構成",
+    "energySingle": "単エネルギーチップ（丸スロット）",
+    "energyDouble": "ダブルエネルギーチップ（角スロット）",
+    "energyRandom": "1箱にランダムで1匹。下は各ポケモンに付くチップです。",
+    "energyFinder": "チップ検索で商品を比べる"
   },
   "dice": {
     "title": "キャラコロ図鑑",

@@ -102,11 +102,11 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
       <h2 id="chips-all-title" class="chips__h2">{{ t('chips.pickHint') }}</h2>
       <ul class="chips__list">
         <li v-for="e in entries" :key="e.id" class="chips__row">
-          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: e.product.id } }" class="chips__thumb" :aria-label="entryName(e)">
+          <span class="chips__thumb">
             <img :src="productImage(e.product)" alt="" loading="lazy" width="72" height="72">
-          </RouterLink>
+          </span>
           <div class="chips__body">
-            <p class="chips__name">{{ entryName(e) }}<span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__name"><RouterLink :to="{ name: 'products', params: { locale }, query: { id: e.product.id } }" class="chips__link">{{ entryName(e) }}</RouterLink><span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
             <p class="chips__meta">{{ metaLine(e.product) }}<template v-if="e.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p class="chips__tops">
               <span v-for="[type, n] in typeTotals(e.chips).slice(0, 4)" :key="type" class="chips__top"><EnergyPip :type="type" size="sm" />{{ n }}</span>
@@ -137,11 +137,11 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
       <ol class="chips__list">
         <li v-for="(r, i) in results" :key="r.id" class="chips__row">
           <span class="chips__rank" aria-hidden="true">{{ i + 1 }}</span>
-          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: r.product.id } }" class="chips__thumb" :aria-label="entryName(r)">
+          <span class="chips__thumb">
             <img :src="productImage(r.product)" alt="" loading="lazy" width="72" height="72">
-          </RouterLink>
+          </span>
           <div class="chips__body">
-            <p class="chips__name">{{ entryName(r) }}<span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__name"><RouterLink :to="{ name: 'products', params: { locale }, query: { id: r.product.id } }" class="chips__link">{{ entryName(r) }}</RouterLink><span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
             <p class="chips__meta">{{ metaLine(r.product) }}<template v-if="r.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p v-if="r.chips.sameAs" class="chips__meta">{{ t('chips.sameAs', { list: sameAsList(r.chips.sameAs) }) }}</p>
             <p class="chips__combo">
@@ -206,6 +206,14 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 .chips__sort select:focus-visible, .chips__clear:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .chips__list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+/* 整列都可以點：商品名稱的連結延伸蓋住整張卡，點進去看商品詳情與能量構成 */
+.chips__row { position: relative; transition: border-color 0.15s, background 0.15s; }
+.chips__row:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.chips__link { color: inherit; text-decoration: none; }
+.chips__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.chips__link:focus-visible { outline: none; }
+.chips__link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.chips__photo { position: relative; z-index: 1; }
 .chips__row { display: flex; gap: 12px; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
 .chips__rank { flex: none; width: 1.8rem; font-size: 1.1rem; font-weight: 800; color: var(--accent-text); text-align: center; font-variant-numeric: tabular-nums; }
 .chips__thumb { flex: none; width: 72px; height: 72px; overflow: hidden; background: #fff; border-radius: var(--radius-sm); }
