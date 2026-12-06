@@ -324,15 +324,15 @@
     },
     "updates": {
       "title": "最新の更新",
-      "added": "追加 {n}",
-      "changed": "更新 {n}",
-      "removed": "削除 {n}",
+      "added": "{n}件追加",
+      "changed": "{n}件更新",
+      "removed": "{n}件削除",
       "kinds": {
         "products": "商品",
         "pokemon": "ポケモン",
         "moves": "ワザカード",
-        "dice": "キャラクターダイス",
-        "faq": "ルールQ&A"
+        "dice": "キャラコロ",
+        "faq": "ルール Q&A"
       }
     }
   },
