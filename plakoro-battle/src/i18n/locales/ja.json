@@ -14,7 +14,8 @@
       "battle": "対戦",
       "label": "メインナビゲーション",
       "rules": "ルール Q&A",
-      "products": "商品一覧"
+      "products": "商品一覧",
+      "dice": "キャラコロ図鑑"
     }
   },
   "meta": {
@@ -41,6 +42,10 @@
     "products": {
       "title": "商品一覧｜プラコロ（非公式）",
       "description": "プラコロ全{n}商品。スタートセット、たんけんボックス、進化セット、周辺グッズの価格・発売日・内容をまとめています。"
+    },
+    "dice": {
+      "title": "キャラコロ図鑑｜プラコロ（非公式）",
+      "description": "プラコロのキャラコロ全{n}種の図鑑。入手先・タイプ・素材で絞り込み、どの商品に入っているかを確認できます。"
     }
   },
   "plakoro": {
@@ -381,5 +386,31 @@
     "hobby": "バンダイ ホビーサイト",
     "upcoming": "発売前",
     "random": "ランダム封入"
+  },
+  "dice": {
+    "title": "キャラコロ図鑑",
+    "desc": "公開されているキャラコロをすべて掲載。選ぶと大きな画像と収録商品が見られます。",
+    "all": "すべて",
+    "sourceLabel": "入手先で絞り込み",
+    "typeLabel": "タイプで絞り込み",
+    "finishLabel": "素材で絞り込み",
+    "allTypes": "すべてのタイプ",
+    "allFinishes": "すべての素材",
+    "finish": {
+      "standard": "通常",
+      "clear": "クリア",
+      "glitter": "クリアラメ"
+    },
+    "variant": "{v}タイプ",
+    "count": "{n}個",
+    "noResult": "該当するキャラコロがありません。",
+    "search": "ポケモンで検索…",
+    "searchLabel": "キャラコロを検索",
+    "source": "収録商品",
+    "random": "ランダム封入",
+    "viewProduct": "商品を見る",
+    "viewMoves": "ワザを見る",
+    "finishTitle": "素材",
+    "variantTitle": "ポーズ"
   }
 }

@@ -1,0 +1,956 @@
+{
+ "source": "https://bandai-hobby.net/site/pokemon/plakoro/plakorolist/?category=charakoro",
+ "fetchedAt": "2026-12-06",
+ "dice": [
+  {
+   "id": "st01-01",
+   "pokemon": "bulbasaur",
+   "product": "st01",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット フシギダネ 01",
+   "image": "st01-01.webp",
+   "thumb": "thumb/st01-01.webp"
+  },
+  {
+   "id": "es01-01",
+   "pokemon": "bulbasaur",
+   "product": "es01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット フシギバナ 01 フシギダネ(クリア)",
+   "image": "es01-01.webp",
+   "thumb": "thumb/es01-01.webp"
+  },
+  {
+   "id": "es01-02",
+   "pokemon": "ivysaur",
+   "product": "es01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット フシギバナ 01 フシギソウ(クリア)",
+   "image": "es01-02.webp",
+   "thumb": "thumb/es01-02.webp"
+  },
+  {
+   "id": "es01-03",
+   "pokemon": "venusaur",
+   "product": "es01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット フシギバナ 01 フシギバナ(クリア)",
+   "image": "es01-03.webp",
+   "thumb": "thumb/es01-03.webp"
+  },
+  {
+   "id": "st02-01",
+   "pokemon": "charmander",
+   "product": "st02",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ヒトカゲ 02",
+   "image": "st02-01.webp",
+   "thumb": "thumb/st02-01.webp"
+  },
+  {
+   "id": "es02-01",
+   "pokemon": "charmander",
+   "product": "es02",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット リザードン 02 ヒトカゲ(クリア)",
+   "image": "es02-01.webp",
+   "thumb": "thumb/es02-01.webp"
+  },
+  {
+   "id": "es02-02",
+   "pokemon": "charmeleon",
+   "product": "es02",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット リザードン 02 リザード(クリア)",
+   "image": "es02-02.webp",
+   "thumb": "thumb/es02-02.webp"
+  },
+  {
+   "id": "es02-03",
+   "pokemon": "charizard",
+   "product": "es02",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット リザードン 02 リザードン(クリア)",
+   "image": "es02-03.webp",
+   "thumb": "thumb/es02-03.webp"
+  },
+  {
+   "id": "st03-01",
+   "pokemon": "squirtle",
+   "product": "st03",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ゼニガメ 03",
+   "image": "st03-01.webp",
+   "thumb": "thumb/st03-01.webp"
+  },
+  {
+   "id": "es03-01",
+   "pokemon": "squirtle",
+   "product": "es03",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット カメックス 03 ゼニガメ(クリア)",
+   "image": "es03-01.webp",
+   "thumb": "thumb/es03-01.webp"
+  },
+  {
+   "id": "es03-02",
+   "pokemon": "wartortle",
+   "product": "es03",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット カメックス 03 カメール(クリア)",
+   "image": "es03-02.webp",
+   "thumb": "thumb/es03-02.webp"
+  },
+  {
+   "id": "es03-03",
+   "pokemon": "blastoise",
+   "product": "es03",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ進化セット カメックス 03 カメックス(クリア)",
+   "image": "es03-03.webp",
+   "thumb": "thumb/es03-03.webp"
+  },
+  {
+   "id": "st04-01",
+   "pokemon": "pikachu",
+   "product": "st04",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ピカチュウ 04",
+   "image": "st04-01.webp",
+   "thumb": "thumb/st04-01.webp"
+  },
+  {
+   "id": "stdx01-01",
+   "pokemon": "pikachu",
+   "product": "stdx01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ DXスタートセット 01 ～ピカチュウ・イーブイ・ミュウ～ ピカチュウ(クリア)",
+   "image": "stdx01-01.webp",
+   "thumb": "thumb/stdx01-01.webp"
+  },
+  {
+   "id": "eb01-01-01",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 ベトベター A",
+   "image": "eb01-01-01.webp",
+   "thumb": "thumb/eb01-01-01.webp"
+  },
+  {
+   "id": "eb01-01-02",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 ベトベター A(クリア)",
+   "image": "eb01-01-02.webp",
+   "thumb": "thumb/eb01-01-02.webp"
+  },
+  {
+   "id": "eb01-01-03",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 ベトベター A(クリアラメ)",
+   "image": "eb01-01-03.webp",
+   "thumb": "thumb/eb01-01-03.webp"
+  },
+  {
+   "id": "eb01-01-04",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 ベトベター B",
+   "image": "eb01-01-04.webp",
+   "thumb": "thumb/eb01-01-04.webp"
+  },
+  {
+   "id": "eb01-01-05",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 ベトベター B(クリア)",
+   "image": "eb01-01-05.webp",
+   "thumb": "thumb/eb01-01-05.webp"
+  },
+  {
+   "id": "eb01-01-06",
+   "pokemon": "grimer",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 ベトベター B(クリアラメ)",
+   "image": "eb01-01-06.webp",
+   "thumb": "thumb/eb01-01-06.webp"
+  },
+  {
+   "id": "st07-01",
+   "pokemon": "gengar",
+   "product": "st07",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ゲンガー 07",
+   "image": "st07-01.webp",
+   "thumb": "thumb/st07-01.webp"
+  },
+  {
+   "id": "eb01-02-01",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 イワーク A",
+   "image": "eb01-02-01.webp",
+   "thumb": "thumb/eb01-02-01.webp"
+  },
+  {
+   "id": "eb01-02-02",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 イワーク A(クリア)",
+   "image": "eb01-02-02.webp",
+   "thumb": "thumb/eb01-02-02.webp"
+  },
+  {
+   "id": "eb01-02-03",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 イワーク A(クリアラメ)",
+   "image": "eb01-02-03.webp",
+   "thumb": "thumb/eb01-02-03.webp"
+  },
+  {
+   "id": "eb01-02-04",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 イワーク B",
+   "image": "eb01-02-04.webp",
+   "thumb": "thumb/eb01-02-04.webp"
+  },
+  {
+   "id": "eb01-02-05",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 イワーク B(クリア)",
+   "image": "eb01-02-05.webp",
+   "thumb": "thumb/eb01-02-05.webp"
+  },
+  {
+   "id": "eb01-02-06",
+   "pokemon": "onix",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 イワーク B(クリアラメ)",
+   "image": "eb01-02-06.webp",
+   "thumb": "thumb/eb01-02-06.webp"
+  },
+  {
+   "id": "eb02-06-01",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ラッキー A",
+   "image": "eb02-06-01.webp",
+   "thumb": "thumb/eb02-06-01.webp"
+  },
+  {
+   "id": "eb02-06-02",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ラッキー A(クリア)",
+   "image": "eb02-06-02.webp",
+   "thumb": "thumb/eb02-06-02.webp"
+  },
+  {
+   "id": "eb02-06-03",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ラッキー A(クリアラメ)",
+   "image": "eb02-06-03.webp",
+   "thumb": "thumb/eb02-06-03.webp"
+  },
+  {
+   "id": "eb02-06-04",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ラッキー B",
+   "image": "eb02-06-04.webp",
+   "thumb": "thumb/eb02-06-04.webp"
+  },
+  {
+   "id": "eb02-06-05",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ラッキー B(クリア)",
+   "image": "eb02-06-05.webp",
+   "thumb": "thumb/eb02-06-05.webp"
+  },
+  {
+   "id": "eb02-06-06",
+   "pokemon": "chansey",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ラッキー B(クリアラメ)",
+   "image": "eb02-06-06.webp",
+   "thumb": "thumb/eb02-06-06.webp"
+  },
+  {
+   "id": "eb01-03-01",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 カイロス A",
+   "image": "eb01-03-01.webp",
+   "thumb": "thumb/eb01-03-01.webp"
+  },
+  {
+   "id": "eb01-03-02",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 カイロス A(クリア)",
+   "image": "eb01-03-02.webp",
+   "thumb": "thumb/eb01-03-02.webp"
+  },
+  {
+   "id": "eb01-03-03",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 カイロス A(クリアラメ)",
+   "image": "eb01-03-03.webp",
+   "thumb": "thumb/eb01-03-03.webp"
+  },
+  {
+   "id": "eb01-03-04",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 カイロス B",
+   "image": "eb01-03-04.webp",
+   "thumb": "thumb/eb01-03-04.webp"
+  },
+  {
+   "id": "eb01-03-05",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 カイロス B(クリア)",
+   "image": "eb01-03-05.webp",
+   "thumb": "thumb/eb01-03-05.webp"
+  },
+  {
+   "id": "eb01-03-06",
+   "pokemon": "pinsir",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 カイロス B(クリアラメ)",
+   "image": "eb01-03-06.webp",
+   "thumb": "thumb/eb01-03-06.webp"
+  },
+  {
+   "id": "st05-01",
+   "pokemon": "eevee",
+   "product": "st05",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット イーブイ 05",
+   "image": "st05-01.webp",
+   "thumb": "thumb/st05-01.webp"
+  },
+  {
+   "id": "stdx01-02",
+   "pokemon": "eevee",
+   "product": "stdx01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ DXスタートセット 01 ～ピカチュウ・イーブイ・ミュウ～ イーブイ(クリア)",
+   "image": "stdx01-02.webp",
+   "thumb": "thumb/stdx01-02.webp"
+  },
+  {
+   "id": "eb01-04-01",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 フリーザー A",
+   "image": "eb01-04-01.webp",
+   "thumb": "thumb/eb01-04-01.webp"
+  },
+  {
+   "id": "eb01-04-02",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 フリーザー A(クリア)",
+   "image": "eb01-04-02.webp",
+   "thumb": "thumb/eb01-04-02.webp"
+  },
+  {
+   "id": "eb01-04-03",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 フリーザー A(クリアラメ)",
+   "image": "eb01-04-03.webp",
+   "thumb": "thumb/eb01-04-03.webp"
+  },
+  {
+   "id": "eb01-04-04",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 フリーザー B",
+   "image": "eb01-04-04.webp",
+   "thumb": "thumb/eb01-04-04.webp"
+  },
+  {
+   "id": "eb01-04-05",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 フリーザー B(クリア)",
+   "image": "eb01-04-05.webp",
+   "thumb": "thumb/eb01-04-05.webp"
+  },
+  {
+   "id": "eb01-04-06",
+   "pokemon": "articuno",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 フリーザー B(クリアラメ)",
+   "image": "eb01-04-06.webp",
+   "thumb": "thumb/eb01-04-06.webp"
+  },
+  {
+   "id": "eb01-05-01",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 サンダー A",
+   "image": "eb01-05-01.webp",
+   "thumb": "thumb/eb01-05-01.webp"
+  },
+  {
+   "id": "eb01-05-02",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 サンダー A(クリア)",
+   "image": "eb01-05-02.webp",
+   "thumb": "thumb/eb01-05-02.webp"
+  },
+  {
+   "id": "eb01-05-03",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 サンダー A(クリアラメ)",
+   "image": "eb01-05-03.webp",
+   "thumb": "thumb/eb01-05-03.webp"
+  },
+  {
+   "id": "eb01-05-04",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 サンダー B",
+   "image": "eb01-05-04.webp",
+   "thumb": "thumb/eb01-05-04.webp"
+  },
+  {
+   "id": "eb01-05-05",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 サンダー B(クリア)",
+   "image": "eb01-05-05.webp",
+   "thumb": "thumb/eb01-05-05.webp"
+  },
+  {
+   "id": "eb01-05-06",
+   "pokemon": "zapdos",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 サンダー B(クリアラメ)",
+   "image": "eb01-05-06.webp",
+   "thumb": "thumb/eb01-05-06.webp"
+  },
+  {
+   "id": "eb01-06-01",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 ファイヤー A",
+   "image": "eb01-06-01.webp",
+   "thumb": "thumb/eb01-06-01.webp"
+  },
+  {
+   "id": "eb01-06-02",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 ファイヤー A(クリア)",
+   "image": "eb01-06-02.webp",
+   "thumb": "thumb/eb01-06-02.webp"
+  },
+  {
+   "id": "eb01-06-03",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 ファイヤー A(クリアラメ)",
+   "image": "eb01-06-03.webp",
+   "thumb": "thumb/eb01-06-03.webp"
+  },
+  {
+   "id": "eb01-06-04",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 01 ファイヤー B",
+   "image": "eb01-06-04.webp",
+   "thumb": "thumb/eb01-06-04.webp"
+  },
+  {
+   "id": "eb01-06-05",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 01 ファイヤー B(クリア)",
+   "image": "eb01-06-05.webp",
+   "thumb": "thumb/eb01-06-05.webp"
+  },
+  {
+   "id": "eb01-06-06",
+   "pokemon": "moltres",
+   "product": "eb01",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 01 ファイヤー B(クリアラメ)",
+   "image": "eb01-06-06.webp",
+   "thumb": "thumb/eb01-06-06.webp"
+  },
+  {
+   "id": "st11-01",
+   "pokemon": "dragonite",
+   "product": "st11",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット カイリュー 11",
+   "image": "st11-01.webp",
+   "thumb": "thumb/st11-01.webp"
+  },
+  {
+   "id": "st06-01",
+   "pokemon": "mew",
+   "product": "st06",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ミュウ 06",
+   "image": "st06-01.webp",
+   "thumb": "thumb/st06-01.webp"
+  },
+  {
+   "id": "stdx01-03",
+   "pokemon": "mew",
+   "product": "stdx01",
+   "variant": null,
+   "finish": "clear",
+   "captionJa": "プラコロ DXスタートセット 01 ～ピカチュウ・イーブイ・ミュウ～ ミュウ(クリア)",
+   "image": "stdx01-03.webp",
+   "thumb": "thumb/stdx01-03.webp"
+  },
+  {
+   "id": "eb02-03-01",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ヤミラミ A",
+   "image": "eb02-03-01.webp",
+   "thumb": "thumb/eb02-03-01.webp"
+  },
+  {
+   "id": "eb02-03-02",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ヤミラミ A(クリア)",
+   "image": "eb02-03-02.webp",
+   "thumb": "thumb/eb02-03-02.webp"
+  },
+  {
+   "id": "eb02-03-03",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ヤミラミ A(クリアラメ)",
+   "image": "eb02-03-03.webp",
+   "thumb": "thumb/eb02-03-03.webp"
+  },
+  {
+   "id": "eb02-03-04",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ヤミラミ B",
+   "image": "eb02-03-04.webp",
+   "thumb": "thumb/eb02-03-04.webp"
+  },
+  {
+   "id": "eb02-03-05",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ヤミラミ B(クリア)",
+   "image": "eb02-03-05.webp",
+   "thumb": "thumb/eb02-03-05.webp"
+  },
+  {
+   "id": "eb02-03-06",
+   "pokemon": "sableye",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ヤミラミ B(クリアラメ)",
+   "image": "eb02-03-06.webp",
+   "thumb": "thumb/eb02-03-06.webp"
+  },
+  {
+   "id": "eb02-04-01",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ボスゴドラ A",
+   "image": "eb02-04-01.webp",
+   "thumb": "thumb/eb02-04-01.webp"
+  },
+  {
+   "id": "eb02-04-02",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ボスゴドラ A(クリア)",
+   "image": "eb02-04-02.webp",
+   "thumb": "thumb/eb02-04-02.webp"
+  },
+  {
+   "id": "eb02-04-03",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ボスゴドラ A(クリアラメ)",
+   "image": "eb02-04-03.webp",
+   "thumb": "thumb/eb02-04-03.webp"
+  },
+  {
+   "id": "eb02-04-04",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ボスゴドラ B",
+   "image": "eb02-04-04.webp",
+   "thumb": "thumb/eb02-04-04.webp"
+  },
+  {
+   "id": "eb02-04-05",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ボスゴドラ B(クリア)",
+   "image": "eb02-04-05.webp",
+   "thumb": "thumb/eb02-04-05.webp"
+  },
+  {
+   "id": "eb02-04-06",
+   "pokemon": "aggron",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ボスゴドラ B(クリアラメ)",
+   "image": "eb02-04-06.webp",
+   "thumb": "thumb/eb02-04-06.webp"
+  },
+  {
+   "id": "st10-01",
+   "pokemon": "altaria",
+   "product": "st10",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット チルタリス 10",
+   "image": "st10-01.webp",
+   "thumb": "thumb/st10-01.webp"
+  },
+  {
+   "id": "st08-01",
+   "pokemon": "metagross",
+   "product": "st08",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット メタグロス 08",
+   "image": "st08-01.webp",
+   "thumb": "thumb/st08-01.webp"
+  },
+  {
+   "id": "eb02-05-01",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 レックウザ A",
+   "image": "eb02-05-01.webp",
+   "thumb": "thumb/eb02-05-01.webp"
+  },
+  {
+   "id": "eb02-05-02",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 レックウザ A(クリア)",
+   "image": "eb02-05-02.webp",
+   "thumb": "thumb/eb02-05-02.webp"
+  },
+  {
+   "id": "eb02-05-03",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 レックウザ A(クリアラメ)",
+   "image": "eb02-05-03.webp",
+   "thumb": "thumb/eb02-05-03.webp"
+  },
+  {
+   "id": "eb02-05-04",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 レックウザ B",
+   "image": "eb02-05-04.webp",
+   "thumb": "thumb/eb02-05-04.webp"
+  },
+  {
+   "id": "eb02-05-05",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 レックウザ B(クリア)",
+   "image": "eb02-05-05.webp",
+   "thumb": "thumb/eb02-05-05.webp"
+  },
+  {
+   "id": "eb02-05-06",
+   "pokemon": "rayquaza",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 レックウザ B(クリアラメ)",
+   "image": "eb02-05-06.webp",
+   "thumb": "thumb/eb02-05-06.webp"
+  },
+  {
+   "id": "st09-01",
+   "pokemon": "lucario",
+   "product": "st09",
+   "variant": null,
+   "finish": "standard",
+   "captionJa": "スタートセット ルカリオ 09",
+   "image": "st09-01.webp",
+   "thumb": "thumb/st09-01.webp"
+  },
+  {
+   "id": "eb02-01-01",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ゲッコウガ A",
+   "image": "eb02-01-01.webp",
+   "thumb": "thumb/eb02-01-01.webp"
+  },
+  {
+   "id": "eb02-01-02",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ゲッコウガ A(クリア)",
+   "image": "eb02-01-02.webp",
+   "thumb": "thumb/eb02-01-02.webp"
+  },
+  {
+   "id": "eb02-01-03",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ゲッコウガ A(クリアラメ)",
+   "image": "eb02-01-03.webp",
+   "thumb": "thumb/eb02-01-03.webp"
+  },
+  {
+   "id": "eb02-01-04",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 ゲッコウガ B",
+   "image": "eb02-01-04.webp",
+   "thumb": "thumb/eb02-01-04.webp"
+  },
+  {
+   "id": "eb02-01-05",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 ゲッコウガ B(クリア)",
+   "image": "eb02-01-05.webp",
+   "thumb": "thumb/eb02-01-05.webp"
+  },
+  {
+   "id": "eb02-01-06",
+   "pokemon": "greninja",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 ゲッコウガ B(クリアラメ)",
+   "image": "eb02-01-06.webp",
+   "thumb": "thumb/eb02-01-06.webp"
+  },
+  {
+   "id": "eb02-02-01",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 カヌチャン A",
+   "image": "eb02-02-01.webp",
+   "thumb": "thumb/eb02-02-01.webp"
+  },
+  {
+   "id": "eb02-02-02",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 カヌチャン A(クリア)",
+   "image": "eb02-02-02.webp",
+   "thumb": "thumb/eb02-02-02.webp"
+  },
+  {
+   "id": "eb02-02-03",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "A",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 カヌチャン A(クリアラメ)",
+   "image": "eb02-02-03.webp",
+   "thumb": "thumb/eb02-02-03.webp"
+  },
+  {
+   "id": "eb02-02-04",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "standard",
+   "captionJa": "たんけんボックス 02 カヌチャン B",
+   "image": "eb02-02-04.webp",
+   "thumb": "thumb/eb02-02-04.webp"
+  },
+  {
+   "id": "eb02-02-05",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "clear",
+   "captionJa": "たんけんボックス 02 カヌチャン B(クリア)",
+   "image": "eb02-02-05.webp",
+   "thumb": "thumb/eb02-02-05.webp"
+  },
+  {
+   "id": "eb02-02-06",
+   "pokemon": "tinkatink",
+   "product": "eb02",
+   "variant": "B",
+   "finish": "glitter",
+   "captionJa": "たんけんボックス 02 カヌチャン B(クリアラメ)",
+   "image": "eb02-02-06.webp",
+   "thumb": "thumb/eb02-02-06.webp"
+  }
+ ]
+}

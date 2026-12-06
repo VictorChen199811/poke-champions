@@ -14,7 +14,8 @@
       "battle": "對戰模擬",
       "label": "主要導覽",
       "rules": "規則 Q&A",
-      "products": "商品一覽"
+      "products": "商品一覽",
+      "dice": "骰子圖鑑"
     }
   },
   "meta": {
@@ -41,6 +42,10 @@
     "products": {
       "title": "商品一覽｜PLAKORO（非官方）",
       "description": "PLAKORO 全系列 {n} 項商品：啟程套組、探險盒組、進化套組與周邊的價格、發售日與內容物。"
+    },
+    "dice": {
+      "title": "骰子圖鑑｜PLAKORO（非官方）",
+      "description": "PLAKORO 全部 {n} 顆角色骰子的圖鑑，可依來源、屬性、材質篩選，並查看每顆骰子收錄在哪款商品。"
     }
   },
   "plakoro": {
@@ -381,5 +386,31 @@
     "hobby": "BANDAI HOBBY SITE",
     "upcoming": "尚未發售",
     "random": "盒內隨機"
+  },
+  "dice": {
+    "title": "骰子圖鑑",
+    "desc": "收錄所有已公開的角色骰子。點骰子可以看大圖與收錄的商品。",
+    "all": "全部",
+    "sourceLabel": "依來源篩選",
+    "typeLabel": "依屬性篩選",
+    "finishLabel": "依材質篩選",
+    "allTypes": "全部屬性",
+    "allFinishes": "全部材質",
+    "finish": {
+      "standard": "原色",
+      "clear": "透明",
+      "glitter": "亮粉"
+    },
+    "variant": "{v} 款",
+    "count": "{n} 顆",
+    "noResult": "沒有符合的骰子。",
+    "search": "搜尋寶可夢…",
+    "searchLabel": "搜尋骰子",
+    "source": "收錄商品",
+    "random": "盒內隨機",
+    "viewProduct": "查看商品",
+    "viewMoves": "查看招式",
+    "finishTitle": "材質",
+    "variantTitle": "造型"
   }
 }

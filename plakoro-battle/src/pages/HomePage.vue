@@ -11,7 +11,7 @@ const cards = computed(() => [
   { key: 'moves', route: 'moves' },
   { key: 'rules', route: 'rules' },
   { key: 'products', route: 'products' },
-  { key: 'dice' },
+  { key: 'dice', route: 'dice' },
   { key: 'chips' },
 ])
 const stats = [

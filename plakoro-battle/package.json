@@ -10,7 +10,8 @@
     "test": "vitest run",
     "import-cards": "node scripts/import-official.mjs",
     "import-faq": "node scripts/import-faq.mjs",
-    "import-products": "node scripts/import-products.mjs"
+    "import-products": "node scripts/import-products.mjs",
+    "import-dice": "node scripts/import-dice.mjs"
   },
   "dependencies": {
     "vue": "^3.4.35",

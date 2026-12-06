@@ -14,7 +14,8 @@
       "battle": "Battle",
       "label": "Main navigation",
       "rules": "Rules Q&A",
-      "products": "Products"
+      "products": "Products",
+      "dice": "Dice Dex"
     }
   },
   "meta": {
@@ -41,6 +42,10 @@
     "products": {
       "title": "Products – PLAKORO (Unofficial)",
       "description": "All {n} PLAKORO products: Start Sets, Exploration Boxes, Evolution Sets and accessories with prices, release dates and contents."
+    },
+    "dice": {
+      "title": "Dice Dex – PLAKORO (Unofficial)",
+      "description": "All {n} PLAKORO character dice, filterable by source, type and finish, with the product each die comes in."
     }
   },
   "plakoro": {
@@ -381,5 +386,31 @@
     "hobby": "BANDAI HOBBY SITE",
     "upcoming": "Not yet released",
     "random": "Random in box"
+  },
+  "dice": {
+    "title": "Dice Dex",
+    "desc": "Every character die revealed so far. Select a die for a larger picture and the product it comes in.",
+    "all": "All",
+    "sourceLabel": "Filter by source",
+    "typeLabel": "Filter by type",
+    "finishLabel": "Filter by finish",
+    "allTypes": "All types",
+    "allFinishes": "All finishes",
+    "finish": {
+      "standard": "Standard",
+      "clear": "Clear",
+      "glitter": "Glitter"
+    },
+    "variant": "Pose {v}",
+    "count": "{n} dice",
+    "noResult": "No matching dice.",
+    "search": "Search Pokémon…",
+    "searchLabel": "Search dice",
+    "source": "Comes in",
+    "random": "Random in box",
+    "viewProduct": "View product",
+    "viewMoves": "View moves",
+    "finishTitle": "Finish",
+    "variantTitle": "Pose"
   }
 }

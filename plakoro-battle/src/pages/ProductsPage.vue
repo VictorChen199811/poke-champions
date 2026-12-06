@@ -8,28 +8,15 @@ import PkButton from '../components/ui/PkButton.vue'
 import EnergyPip from '../components/EnergyPip.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { dexById } from '../game/dex.js'
-import { PRODUCTS, PRODUCT_CATEGORIES, productTerms, productImage, isUpcoming, releaseKey } from '../game/products.js'
+import { PRODUCTS, PRODUCT_CATEGORIES, productImage, isUpcoming, releaseKey } from '../game/products.js'
+import { useProductName } from '../game/useProductName.js'
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
 const route = useRoute()
 const router = useRouter()
 
-const terms = computed(() => productTerms(locale.value))
-const sep = computed(() => (locale.value === 'en' ? ', ' : '・'))
-const names = (ids) => ids.map(text.pokemonLabel).join(sep.value)
-
-/** 商品名稱：日文用官方原名，其他語言用結構組出來 */
-function productName(p) {
-  if (locale.value === 'ja') return p.nameJa.replace(/\s+/g, ' ')
-  if (p.category === 'goods') {
-    const detail = p.color ? terms.value.colors[p.color] : names(p.featured)
-    return `${terms.value.goods[p.goods] ?? p.nameJa}${detail ? (locale.value === 'en' ? ` (${detail})` : `（${detail}）`) : ''}`
-  }
-  if (p.category === 'explore') return t('product.explore', { no: p.no })
-  if (p.deluxe) return `${t('product.dxStart', { no: p.no })}${locale.value === 'en' ? ` (${names(p.featured)})` : `（${names(p.featured)}）`}`
-  return t(`product.${p.category}`, { no: p.no, name: text.pokemonLabel(p.featured[0]) })
-}
+const { productName, terms } = useProductName()
 
 const dateFormat = computed(() => ({
   day: new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }),
