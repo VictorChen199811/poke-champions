@@ -38,14 +38,14 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
     @click="selectable && !disabled && $emit('select', move.id)"
   >
     <span class="pk-move__head">
-      <EnergyPip :type="move.type" size="sm" />
+      <EnergyPip v-if="move.type" :type="move.type" size="sm" />
       <span class="pk-move__name">{{ moveLabel(move) }}</span>
       <span class="pk-move__damage" :aria-label="`${t('plakoro.damage')} ${move.damage ?? t('plakoro.noDamage')}`">
         {{ move.damage ?? t('plakoro.noDamage') }}
       </span>
     </span>
 
-    <span class="pk-move__cost">
+    <span v-if="move.cost.length" class="pk-move__cost">
       <span class="pk-move__label">{{ t('plakoro.cost') }}</span>
       <EnergyPip v-for="(c, i) in move.cost" :key="i" :type="c" size="sm" />
       <span v-if="energyRate !== null" class="pk-move__rate">{{ t('plakoro.energyRate', { p: percent(energyRate) }) }}</span>
@@ -60,7 +60,7 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
     </span>
 
     <span v-if="note" class="pk-move__note">{{ note }}</span>
-    <span class="sr-only">{{ typeLabel(move.type) }}</span>
+    <span v-if="move.type" class="sr-only">{{ typeLabel(move.type) }}</span>
   </component>
 </template>
 

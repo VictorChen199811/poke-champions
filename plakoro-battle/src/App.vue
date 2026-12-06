@@ -9,13 +9,22 @@ const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
-const LOCALE_LABELS = { 'zh-TW': '繁體中文', en: 'English', ja: '日本語' }
+// 手機頁首空間有限，語言選單用短代碼（和主站一致）
+const LOCALE_LABELS = { 'zh-TW': 'TW', en: 'EN', ja: 'JP' }
+const LOCALE_NAMES = { 'zh-TW': '繁體中文', en: 'English', ja: '日本語' }
 
 // 主站在同一個網域的根目錄；用一般連結整頁切換過去，語言跟著目前的設定
 const mainSiteUrl = computed(() => `/${locale.value}`)
 
+const nav = computed(() => [
+  { name: 'home', label: t('site.nav.home') },
+  { name: 'moves', label: t('site.nav.moves'), also: ['pokemon-moves'] },
+  { name: 'battle', label: t('site.nav.battle') },
+])
+const isCurrent = (item) => route.name === item.name || item.also?.includes(route.name)
+
 function changeLocale(e) {
-  router.push({ name: route.name ?? 'battle', params: { ...route.params, locale: e.target.value } })
+  router.push({ name: route.name ?? 'home', params: { ...route.params, locale: e.target.value }, query: route.query })
 }
 </script>
 
@@ -36,11 +45,23 @@ function changeLocale(e) {
         <label class="top__lang">
           <span class="sr-only">{{ t('site.language') }}</span>
           <select :value="locale" @change="changeLocale">
-            <option v-for="l in SUPPORTED_LOCALES" :key="l" :value="l">{{ LOCALE_LABELS[l] }}</option>
+            <option v-for="l in SUPPORTED_LOCALES" :key="l" :value="l" :aria-label="LOCALE_NAMES[l]">{{ LOCALE_LABELS[l] }}</option>
           </select>
         </label>
       </div>
     </div>
+    <nav class="container nav" :aria-label="t('site.nav.label')">
+      <RouterLink
+        v-for="item in nav"
+        :key="item.name"
+        :to="{ name: item.name, params: { locale } }"
+        class="nav__link"
+        :class="{ 'nav__link--on': isCurrent(item) }"
+        :aria-current="isCurrent(item) ? 'page' : undefined"
+      >
+        {{ item.label }}
+      </RouterLink>
+    </nav>
   </header>
 
   <main id="main" tabindex="-1" class="main">
@@ -63,6 +84,14 @@ function changeLocale(e) {
 .switcher__item {
   display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
   font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); text-decoration: none; border-radius: 999px;
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .switcher__item { padding: 0 8px; font-size: 0.76rem; }
+  .top__inner { gap: 6px; }
+  .top__tools { gap: 4px; }
+  .top__theme { width: 36px; height: 36px; }
+  .top__lang select { height: 36px; padding: 0 2px; }
 }
 a.switcher__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 a.switcher__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -79,6 +108,15 @@ a.switcher__item:focus-visible { outline: 2px solid var(--focus-ring); outline-o
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.nav { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 8px; }
+.nav__link {
+  flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
+  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-sm);
+}
+.nav__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
+.nav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.nav__link--on { color: var(--accent-text); background: var(--accent-soft); }
 
 .main { padding: 24px 0 48px; }
 .main:focus { outline: none; }

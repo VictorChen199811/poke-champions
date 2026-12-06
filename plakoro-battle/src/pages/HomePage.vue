@@ -1,0 +1,83 @@
+<script setup>
+import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { DEX_STATS } from '../game/dex.js'
+
+const { t, locale } = useI18n()
+
+// 還沒做好的功能先列出來並標示「製作中」，不給連結
+const cards = computed(() => [
+  { key: 'battle', route: 'battle' },
+  { key: 'moves', route: 'moves' },
+  { key: 'rules' },
+  { key: 'products' },
+  { key: 'dice' },
+  { key: 'chips' },
+])
+const stats = [
+  { key: 'pokemon', value: DEX_STATS.pokemon },
+  { key: 'moves', value: DEX_STATS.moves },
+  { key: 'playable', value: DEX_STATS.playable },
+]
+</script>
+
+<template>
+  <div class="container home">
+    <header class="home__hero">
+      <p class="home__eyebrow">{{ t('plakoro.eyebrow') }}</p>
+      <h1 class="home__title">{{ t('home.title') }}</h1>
+      <p class="home__lead">{{ t('home.lead') }}</p>
+    </header>
+
+    <ul class="home__grid">
+      <li v-for="c in cards" :key="c.key">
+        <RouterLink v-if="c.route" :to="{ name: c.route, params: { locale } }" class="home__card home__card--link">
+          <span class="home__card-title">{{ t(`home.cards.${c.key}.title`) }}</span>
+          <span class="home__card-desc">{{ t(`home.cards.${c.key}.desc`) }}</span>
+          <span class="home__card-go">{{ t('home.open') }} →</span>
+        </RouterLink>
+        <div v-else class="home__card home__card--soon">
+          <span class="home__card-title">{{ t(`home.cards.${c.key}.title`) }}<span class="home__soon">{{ t('home.soon') }}</span></span>
+          <span class="home__card-desc">{{ t(`home.cards.${c.key}.desc`) }}</span>
+        </div>
+      </li>
+    </ul>
+
+    <dl class="home__stats">
+      <div v-for="s in stats" :key="s.key" class="home__stat">
+        <dd class="home__stat-value">{{ s.value }}</dd>
+        <dt class="home__stat-label">{{ t(`home.stats.${s.key}`) }}</dt>
+      </div>
+    </dl>
+
+    <p class="home__disclaimer">{{ t('plakoro.disclaimer') }}</p>
+  </div>
+</template>
+
+<style scoped>
+.home { display: flex; flex-direction: column; gap: 24px; }
+.home__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.home__title { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+.home__lead { max-width: 46em; margin-top: 8px; color: var(--text-secondary); line-height: 1.7; }
+
+.home__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; list-style: none; }
+.home__card {
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px;
+  color: var(--text-primary); text-decoration: none;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.home__card--link { transition: border-color 0.15s, background 0.15s; }
+.home__card--link:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.home__card--link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.home__card--soon { color: var(--text-secondary); background: var(--bg-glass); border-style: dashed; }
+.home__card-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 800; }
+.home__card-desc { flex: 1; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
+.home__card-go { font-size: 0.85rem; font-weight: 700; color: var(--accent-text); }
+.home__soon { padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; }
+
+.home__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.home__stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+.home__stat-value { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.home__stat-label { font-size: 0.8rem; color: var(--text-secondary); text-align: center; }
+.home__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
+</style>

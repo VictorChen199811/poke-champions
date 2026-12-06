@@ -2,6 +2,7 @@
 // PLAKORO 對戰頁：準備 → 對戰。這裡負責建立「對戰來源」，目前只有本機對電腦的版本。
 import { onBeforeUnmount, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
 import PlakoroBoard from '../components/PlakoroBoard.vue'
 import { createLocalBattleSource } from '../game/battleSource.js'
@@ -9,6 +10,8 @@ import { randomSetup, autoDice } from '../game/ai.js'
 import { playablePokemon, MOVES_PER_BATTLE } from '../engine/index.js'
 
 const { t } = useI18n()
+// 從圖鑑按「用這隻對戰」過來時，網址會帶 ?pokemon=
+const preset = useRoute().query.pokemon
 
 const stage = ref('setup') // setup | battle
 const source = shallowRef(null)
@@ -54,7 +57,7 @@ onBeforeUnmount(() => source.value?.dispose())
       <p v-if="stage === 'setup'" class="plakoro-page__desc">{{ t('plakoro.desc') }}</p>
     </header>
 
-    <PlakoroSetup v-if="stage === 'setup'" @start="startBattle" />
+    <PlakoroSetup v-if="stage === 'setup'" :preset="typeof preset === 'string' ? preset : ''" @start="startBattle" />
     <PlakoroBoard
       v-else
       :key="battleKey"

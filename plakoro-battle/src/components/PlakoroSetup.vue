@@ -11,6 +11,10 @@ import { playablePokemon, dieFaces, ENERGY_TYPES, MOVES_PER_BATTLE } from '../en
 import { autoDice } from '../game/ai.js'
 import { energySuccessRate } from '../game/probability.js'
 
+const props = defineProps({
+  /** 指定一開始選好的寶可夢（從圖鑑帶過來） */
+  preset: { type: String, default: '' },
+})
 const emit = defineEmits(['start'])
 const { t } = useI18n()
 const { pokemonLabel, pokemonImage, typeLabel } = usePlakoroText()
@@ -119,6 +123,8 @@ const rates = computed(() => {
   for (const m of pokemon.value.moves) out[m.id] = energySuccessRate(form.dice, m.cost)
   return out
 })
+
+if (props.preset && byId.has(props.preset)) choosePokemon(props.preset)
 
 const missing = computed(() => MOVES_PER_BATTLE - form.moves.length)
 

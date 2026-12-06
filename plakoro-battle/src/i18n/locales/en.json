@@ -7,11 +7,31 @@
     "close": "Close",
     "switcher": "Switch site",
     "mainSite": "Poké Champions",
-    "theme": "Toggle dark / light"
+    "theme": "Toggle dark / light",
+    "nav": {
+      "home": "Home",
+      "moves": "Move Dex",
+      "battle": "Battle",
+      "label": "Main navigation"
+    }
   },
   "meta": {
-    "title": "PLAKORO Online Battle Simulator (Unofficial)",
-    "description": "Pick a Pokémon, build energy dice and move cards, and play a PLAKORO dice battle against the computer in your browser. Fan-made and unofficial; rules follow the official FAQ."
+    "home": {
+      "title": "PLAKORO Data & Battle (Unofficial)",
+      "description": "An unofficial reference for the PLAKORO Pokémon dice battle game: move dex and an online battle simulator following the official FAQ."
+    },
+    "moves": {
+      "title": "Move Dex | PLAKORO (Unofficial)",
+      "description": "Look up every Pokémon's PLAKORO move cards: energy cost, damage, character-die effects and where to get them, with side-by-side comparison."
+    },
+    "pokemon": {
+      "title": "{name} Move Cards | PLAKORO (Unofficial)",
+      "description": "All of {name}'s PLAKORO move cards: energy cost, damage, character-die effects and where to get them."
+    },
+    "battle": {
+      "title": "Battle Simulator | PLAKORO (Unofficial)",
+      "description": "Pick a Pokémon, build energy dice and move cards, and play a PLAKORO dice battle against the computer in your browser. Fan-made and unofficial."
+    }
   },
   "plakoro": {
     "title": "PLAKORO Battle",
@@ -113,7 +133,14 @@
       "fail": "The move fails",
       "repeatMove": "Use this move again until it fails",
       "lockOwnDiceFace": "Your next turn: character die is set to this roll's orientation",
-      "unsupported": "(effect not supported yet)"
+      "unsupported": "(effect not supported yet)",
+      "evolve": "Roll the evolution die with the character die; on success, evolve and gain +{n} HP",
+      "extraTurn": "Take another turn (even if the evolution die fails)",
+      "rerollDice": "Your next turn: may reroll the character die {n} time(s)",
+      "rerollDiceReplace": "May reroll {n} times instead",
+      "rerollOpponentEnergy": "Choose {n} of the opponent's rolled energy dice on their next move; they reroll them",
+      "chooseOpponentMove": "You choose the move the opponent uses next turn",
+      "swapChips": "Choose {n} of your energy dice and swap any of their chips"
     },
     "cond": {
       "selfHpAtMost": "If own HP is {n} or less: ",
@@ -174,5 +201,78 @@
       "moveLocked": "{who}'s \"{move}\" cannot be used next turn.",
       "win": "{who} wins."
     }
+  },
+  "home": {
+    "title": "PLAKORO Data & Battle",
+    "lead": "An unofficial reference for PLAKORO, the Pokémon dice battle toy. Look up moves, try builds and play a battle right in your browser.",
+    "open": "Open",
+    "soon": "In progress",
+    "stats": {
+      "pokemon": "Pokémon",
+      "moves": "Move cards",
+      "playable": "Playable Pokémon"
+    },
+    "cards": {
+      "battle": {
+        "title": "Battle Simulator",
+        "desc": "Pick a Pokémon, build three energy dice, choose four moves and battle the computer."
+      },
+      "moves": {
+        "title": "Move Dex",
+        "desc": "Every Pokémon's move cards, character-die effects and sources, with side-by-side comparison."
+      },
+      "rules": {
+        "title": "Rules Q&A",
+        "desc": "The official FAQ organised with move ruling examples."
+      },
+      "products": {
+        "title": "Products",
+        "desc": "Prices, release dates and contents for the whole line."
+      },
+      "dice": {
+        "title": "Dice Dex",
+        "desc": "Every character die, filtered by source, type and finish."
+      },
+      "chips": {
+        "title": "Chip Finder",
+        "desc": "Pick energy types and see which product gives the most chips."
+      }
+    }
+  },
+  "dex": {
+    "title": "Move Dex",
+    "desc": "Pick a Pokémon to see its move cards by source.",
+    "allTypes": "All types",
+    "filterLabel": "Filter by type",
+    "sets": "{n} sets",
+    "cards": "{n} cards",
+    "playable": "Playable",
+    "back": "Back to Pokémon list",
+    "summary": "{cards} move cards from {sets} sources",
+    "battleWith": "Battle with this Pokémon",
+    "compare": "Compare",
+    "compareTitle": "Move comparison",
+    "compareDesc": "Pick two Pokémon to compare all of their move cards side by side.",
+    "swap": "Swap sides",
+    "left": "Left Pokémon",
+    "right": "Right Pokémon",
+    "notFound": "Pokémon not found.",
+    "empty": "No Pokémon match.",
+    "detailHint": "Tap a move card for details",
+    "detail": {
+      "type": "Type",
+      "cost": "Energy cost",
+      "costCount": "({n})",
+      "damage": "Damage",
+      "usableBy": "Usable by",
+      "source": "Source",
+      "original": "Japanese name"
+    }
+  },
+  "product": {
+    "start": "Start Set {name} {no}",
+    "evolution": "Evolution Set {name} {no}",
+    "explore": "Exploration Box {no}",
+    "dxStart": "DX Start Set {no}"
   }
 }

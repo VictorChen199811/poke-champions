@@ -156,3 +156,21 @@ describe('顯示名稱', () => {
     expect(db.pokemon.size).toBeGreaterThan(0)
   })
 })
+
+describe('圖鑑資料', () => {
+  it('每隻寶可夢與每張招式都有中英文名稱與圖片', async () => {
+    const { DEX, DEX_STATS } = await import('../dex.js')
+    const { PRODUCTS } = await import('../names.js')
+    expect(DEX_STATS).toEqual({ pokemon: 29, moves: 235, playable: 11 })
+    for (const p of DEX) {
+      expect(POKEMON[p.id]?.['zh-TW'], p.id).toBeTruthy()
+      expect(POKEMON[p.id]?.en, p.id).toBeTruthy()
+      expect(POKEMON[p.id]?.image, p.id).toMatch(/^https:\/\//)
+      expect(p.groups.reduce((n, g) => n + g.moves.length, 0)).toBe(p.moves.length)
+      for (const m of p.moves) {
+        expect(MOVES[m.nameJa], m.nameJa).toHaveLength(2)
+        for (const id of m.products) expect(PRODUCTS[id], id).toBeTruthy()
+      }
+    }
+  })
+})

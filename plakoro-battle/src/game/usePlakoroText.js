@@ -1,7 +1,7 @@
 // 把資料與引擎事件轉成目前語言的文字。效果說明由結構化的效果產生，不直接顯示卡面原文。
 import { useI18n } from 'vue-i18n'
 import { db } from '../engine/index.js'
-import { pokemonName, moveName, POKEMON } from './names.js'
+import { pokemonName, moveName, POKEMON, PRODUCTS } from './names.js'
 
 // 能量圖示上的短標：中文與日文用單字，英文用兩個字母（Fire 與 Fighting 首字母相同）
 const SHORT_EN = {
@@ -26,6 +26,12 @@ export function usePlakoroText() {
   }
   const pokemonImage = (id) => {
     return POKEMON[id]?.image ?? ''
+  }
+
+  const productLabel = (id) => {
+    const p = PRODUCTS[id]
+    if (!p) return id
+    return t(`product.${p.category}`, { no: p.no, name: p.pokemon ? pokemonLabel(p.pokemon) : '' })
   }
 
   function conditionText(c) {
@@ -65,6 +71,11 @@ export function usePlakoroText() {
         return fx(key, { n: Math.abs(e.delta) })
       }
       case 'diceRolls': return fx('diceRolls', { n: e.count })
+      case 'evolve': return fx('evolve', { n: e.hpBonus })
+      case 'rerollDice': return fx(e.replacesBase ? 'rerollDiceReplace' : 'rerollDice', { n: e.count })
+      case 'rerollOpponentEnergy':
+      case 'swapChips':
+        return fx(e.kind, { n: e.count })
       case 'forceOpponentDiceFace': return fx(e.kind, { faces: faceLabel(e.face) })
       case 'opponentMoveFailsOnDice': return fx(e.kind, { faces: facesLabel(e.faces) })
       case 'copyOpponentLastMoveDamage':
@@ -76,6 +87,8 @@ export function usePlakoroText() {
       case 'fail':
       case 'repeatMove':
       case 'lockOwnDiceFace':
+      case 'extraTurn':
+      case 'chooseOpponentMove':
         return fx(e.kind)
       default: return fx('unsupported')
     }
@@ -87,6 +100,6 @@ export function usePlakoroText() {
 
   return {
     typeLabel, typeShort, faceLabel, facesLabel, energiesLabel,
-    pokemonLabel, moveLabel, pokemonImage, effectText, effectsText,
+    pokemonLabel, moveLabel, pokemonImage, productLabel, effectText, effectsText,
   }
 }
