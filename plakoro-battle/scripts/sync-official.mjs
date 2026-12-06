@@ -64,6 +64,16 @@ function section(label, parts) {
 const report = []
 const failures = []
 let changed = false
+// 寫進首頁「最新更新」的記錄（src/data/updates.json）
+const updates = []
+const record = (kind, d, ids) => {
+  const c = { kind, added: d.added.length, changed: d.changed.length, removed: d.removed.length }
+  if (c.added + c.changed + c.removed === 0) return
+  if (ids?.length) c.ids = ids
+  updates.push(c)
+}
+const addedIds = (before, after) => { const prev = new Set(before.map((x) => x.id)); return after.filter((x) => !prev.has(x.id)).map((x) => x.id) }
+const KIND = { 'src/data/products.json': 'products', 'src/data/dice.json': 'dice', 'src/data/faq.json': 'faq' }
 
 for (const { script, file, label } of IMPORTS) {
   const before = committedJson(file)
@@ -83,9 +93,14 @@ for (const { script, file, label } of IMPORTS) {
   changed = true
   if (!before) {
     report.push(`### ${label}`, '- 第一次匯入', '')
+    const all = (list) => ({ added: list, changed: [], removed: [] })
+    if (file === 'src/data/cards.json') { record('pokemon', all(after.pokemon)); record('moves', all(after.moves)) }
+    else record(KIND[file], all(DESCRIBE[file](after).list))
   } else if (file === 'src/data/cards.json') {
     const moves = diffById(before.moves, after.moves, (m) => `${m.id} ${m.nameJa}（${m.pokemon}）`)
     const pokemon = diffById(before.pokemon, after.pokemon, (p) => `${p.id} ${p.nameJa}`)
+    record('pokemon', pokemon, addedIds(before.pokemon, after.pokemon))
+    record('moves', moves)
     report.push(...section(label, [
       ['新增寶可夢', pokemon.added], ['移除寶可夢', pokemon.removed], ['寶可夢資料變動', pokemon.changed],
       ['新增招式卡', moves.added], ['移除招式卡', moves.removed], ['招式卡內容變動', moves.changed],
@@ -94,6 +109,7 @@ for (const { script, file, label } of IMPORTS) {
     const { list: a, name } = DESCRIBE[file](before)
     const { list: b } = DESCRIBE[file](after)
     const d = diffById(a, b, name)
+    record(KIND[file], d, file === 'src/data/products.json' ? addedIds(a, b) : undefined)
     report.push(...section(label, [['新增', d.added], ['移除', d.removed], ['內容變動', d.changed]]))
   }
 }
@@ -103,6 +119,15 @@ const images = git('status', '--porcelain', '--', 'public/images').stdout.trim()
 if (images.length) {
   changed = true
   report.push('### 圖片', `- 新增或更新 ${images.length} 個檔案`, '')
+}
+
+// 有資料變動就在更新記錄加一筆；同一天重跑時取代當天那筆
+if (updates.length) {
+  const path = resolve(ROOT, 'src/data/updates.json')
+  const log = JSON.parse(readFileSync(path, 'utf8'))
+  const date = new Date().toISOString().slice(0, 10)
+  log.entries = [{ date, changes: updates }, ...log.entries.filter((e) => e.date !== date)]
+  writeFileSync(path, JSON.stringify(log, null, 1) + '\n')
 }
 
 const body = [

@@ -321,6 +321,19 @@
     "upcoming": {
       "title": "Coming soon",
       "all": "All products"
+    },
+    "updates": {
+      "title": "Latest updates",
+      "added": "{n} added",
+      "changed": "{n} updated",
+      "removed": "{n} removed",
+      "kinds": {
+        "products": "Products",
+        "pokemon": "Pokémon",
+        "moves": "Move cards",
+        "dice": "Character dice",
+        "faq": "Rules Q&A"
+      }
     }
   },
   "dex": {

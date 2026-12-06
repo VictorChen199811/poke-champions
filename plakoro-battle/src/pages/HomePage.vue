@@ -2,11 +2,21 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DEX_STATS } from '../game/dex.js'
-import { PRODUCTS, isUpcoming, releaseKey, productImage } from '../game/products.js'
+import { PRODUCTS, isUpcoming, releaseKey, productImage, releaseDateText } from '../game/products.js'
+import { latestUpdates, UPDATE_ROUTES } from '../game/updates.js'
+import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 
 const { t, locale } = useI18n()
 const { productName } = useProductName()
+const text = usePlakoroText()
+
+// 最新更新：最近幾次資料變動
+const updates = latestUpdates(5)
+const dayFormat = computed(() => new Intl.DateTimeFormat(locale.value, { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' }))
+const counts = (c) => ['added', 'changed', 'removed'].filter((k) => c[k]).map((k) => t(`home.updates.${k}`, { n: c[k] })).join(locale.value === 'en' ? ', ' : '、')
+// 新增的商品與寶可夢列出名稱（最多 4 個）
+const names = (c) => (c.ids ?? []).slice(0, 4).map((id) => (c.kind === 'products' ? productName(id) : text.pokemonLabel(id)))
 // 尚未發售的商品，最快發售的排前面
 const upcoming = PRODUCTS.filter((p) => isUpcoming(p)).sort((a, b) => releaseKey(a).localeCompare(releaseKey(b)))
 
@@ -59,12 +69,28 @@ const stats = [
             <img v-if="productImage(p)" :src="productImage(p)" alt="" class="home__up-img" loading="lazy" />
             <span class="home__up-body">
               <span class="home__up-name">{{ productName(p) }}</span>
-              <span class="home__up-meta">{{ p.release.date ? t('products.planned', { date: p.release.date }) : t('products.noDate') }}</span>
+              <span class="home__up-meta">{{ releaseDateText(p, locale) ? t('products.planned', { date: releaseDateText(p, locale) }) : t('products.noDate') }}</span>
               <span class="home__up-meta">{{ p.priceTaxIncluded ? t('products.yen', { n: p.priceTaxIncluded.toLocaleString() }) : t('products.noPrice') }}</span>
             </span>
           </RouterLink>
         </li>
       </ul>
+    </section>
+
+    <section v-if="updates.length" class="home__section" aria-labelledby="home-updates">
+      <h2 id="home-updates" class="home__section-title">{{ t('home.updates.title') }}</h2>
+      <ol class="home__updates">
+        <li v-for="e in updates" :key="e.date" class="home__update">
+          <time :datetime="e.date" class="home__update-date">{{ dayFormat.format(new Date(e.date)) }}</time>
+          <ul class="home__update-list">
+            <li v-for="c in e.changes" :key="c.kind">
+              <RouterLink :to="{ name: UPDATE_ROUTES[c.kind], params: { locale } }" class="home__update-kind">{{ t(`home.updates.kinds.${c.kind}`) }}</RouterLink>
+              <span class="home__update-counts">{{ counts(c) }}</span>
+              <span v-if="names(c).length" class="home__update-names">{{ names(c).join(locale === 'en' ? ', ' : '、') }}{{ c.ids.length > 4 ? '…' : '' }}</span>
+            </li>
+          </ul>
+        </li>
+      </ol>
     </section>
 
     <dl class="home__stats">
@@ -111,6 +137,16 @@ const stats = [
 .home__up-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .home__up-name { font-weight: 800; line-height: 1.4; }
 .home__up-meta { font-size: 0.82rem; color: var(--text-secondary); }
+
+.home__updates { display: flex; flex-direction: column; gap: 10px; list-style: none; }
+.home__update { display: grid; grid-template-columns: 11em 1fr; gap: 4px 16px; padding: 12px 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.home__update-date { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.home__update-list { display: flex; flex-direction: column; gap: 4px; list-style: none; font-size: 0.9rem; }
+.home__update-list li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.home__update-kind { font-weight: 800; color: var(--accent-text); text-decoration: none; }
+.home__update-kind:hover { text-decoration: underline; }
+.home__update-names { flex-basis: 100%; font-size: 0.82rem; color: var(--text-secondary); }
+@media (max-width: 560px) { .home__update { grid-template-columns: 1fr; } }
 
 .home__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .home__stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }

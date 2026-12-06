@@ -321,6 +321,19 @@
     "upcoming": {
       "title": "即將發售",
       "all": "看全部商品"
+    },
+    "updates": {
+      "title": "最新更新",
+      "added": "新增 {n}",
+      "changed": "更新 {n}",
+      "removed": "移除 {n}",
+      "kinds": {
+        "products": "商品",
+        "pokemon": "寶可夢",
+        "moves": "招式卡",
+        "dice": "角色骰子",
+        "faq": "規則 Q&A"
+      }
     }
   },
   "dex": {

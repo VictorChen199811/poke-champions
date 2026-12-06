@@ -26,3 +26,11 @@ export function isUpcoming(p, today = new Date().toISOString().slice(0, 10)) {
 
 /** 排序用：只知道月份的排在該月最後 */
 export const releaseKey = (p) => (p.release.date ? (p.release.precision === 'month' ? `${p.release.date}-99` : p.release.date) : '9999')
+
+/** 發售日的顯示文字（依語言）；未定時回傳 null */
+export function releaseDateText(p, locale) {
+  const { date, precision } = p.release
+  if (!date) return null
+  const opts = precision === 'month' ? { year: 'numeric', month: 'long' } : { year: 'numeric', month: 'long', day: 'numeric', weekday: 'short' }
+  return new Intl.DateTimeFormat(locale, { ...opts, timeZone: 'UTC' }).format(new Date(precision === 'month' ? `${date}-01` : date))
+}

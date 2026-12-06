@@ -321,6 +321,19 @@
     "upcoming": {
       "title": "発売予定",
       "all": "すべての商品"
+    },
+    "updates": {
+      "title": "最新の更新",
+      "added": "追加 {n}",
+      "changed": "更新 {n}",
+      "removed": "削除 {n}",
+      "kinds": {
+        "products": "商品",
+        "pokemon": "ポケモン",
+        "moves": "ワザカード",
+        "dice": "キャラクターダイス",
+        "faq": "ルールQ&A"
+      }
     }
   },
   "dex": {
