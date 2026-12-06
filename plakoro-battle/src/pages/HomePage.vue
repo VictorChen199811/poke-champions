@@ -12,7 +12,7 @@ const cards = computed(() => [
   { key: 'rules', route: 'rules' },
   { key: 'products', route: 'products' },
   { key: 'dice', route: 'dice' },
-  { key: 'chips' },
+  { key: 'chips', route: 'chips' },
 ])
 const stats = [
   { key: 'pokemon', value: DEX_STATS.pokemon },

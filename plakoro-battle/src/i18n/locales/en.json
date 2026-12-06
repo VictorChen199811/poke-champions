@@ -15,7 +15,8 @@
       "label": "Main navigation",
       "rules": "Rules Q&A",
       "products": "Products",
-      "dice": "Dice Dex"
+      "dice": "Dice Dex",
+      "chips": "Chip Finder"
     }
   },
   "meta": {
@@ -46,6 +47,10 @@
     "dice": {
       "title": "Dice Dex – PLAKORO (Unofficial)",
       "description": "All {n} PLAKORO character dice, filterable by source, type and finish, with the product each die comes in."
+    },
+    "chips": {
+      "title": "Chip Finder – PLAKORO (Unofficial)",
+      "description": "Pick the energy types you want and see which PLAKORO product includes the most chips. Fixed faces, single chips and double chips are counted separately across {n} products."
     }
   },
   "plakoro": {
@@ -412,5 +417,34 @@
     "viewMoves": "View moves",
     "finishTitle": "Finish",
     "variantTitle": "Pose"
+  },
+  "chips": {
+    "title": "Chip Finder",
+    "desc": "Pick the energy types you want and see which product gives you the most. Fixed faces, single-energy chips and double-energy chips are counted separately.",
+    "structure": "An energy die is made of a convex and a concave half, each with one fixed face that cannot change, plus 2 round slots for single-energy chips and 2 square slots for double-energy chips.",
+    "pick": "Choose energy types (up to two)",
+    "pickHint": "Choose a type first. Below are the products on file and the energy each has most of.",
+    "clear": "Clear",
+    "found": "{n} products found",
+    "sortLabel": "Sort",
+    "sortCombo": "Double chips with this pair",
+    "sortTotal": "Total",
+    "sortFixed": "Fixed faces",
+    "sortSingle": "Single chips",
+    "total": "{n} total",
+    "fixed": "Fixed faces",
+    "single": "Single chips",
+    "doubleBoth": "Double chips, both halves",
+    "doubleHalf": "Double chips, one half",
+    "combo": "Double chips with this pair × {n}",
+    "unverified": "Not yet checked by hand",
+    "verified": "Checked",
+    "sameAs": "Same contents as these combined: {list}",
+    "photo": "View chip sheet photo",
+    "noDataTitle": "Products without chip data",
+    "random": "Random chips",
+    "unknown": "Chip contents not on file",
+    "source": "Chip contents are not published officially. They were transcribed by this site from official product photos, and entries marked \"not yet checked by hand\" may contain mistakes.",
+    "review": "Open review page (local development only)"
   }
 }

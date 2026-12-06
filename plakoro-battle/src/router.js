@@ -6,6 +6,7 @@ import HomePage from './pages/HomePage.vue'
 import faq from './data/faq.json'
 import productData from './data/products.json'
 import diceData from './data/dice.json'
+import chipData from './data/chips.json'
 
 const LOCALE_RE = SUPPORTED_LOCALES.join('|')
 
@@ -28,6 +29,9 @@ const router = createRouter({
         { path: 'rules', name: 'rules', component: () => import('./pages/RulesPage.vue'), meta: { key: 'rules' } },
         { path: 'products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { key: 'products' } },
         { path: 'dice', name: 'dice', component: () => import('./pages/DicePage.vue'), meta: { key: 'dice' } },
+        { path: 'chips', name: 'chips', component: () => import('./pages/ChipsPage.vue'), meta: { key: 'chips' } },
+        // 晶片資料的人工確認頁：只在本機開發環境註冊，正式站沒有這個網址
+        ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
       ],
     },
@@ -45,7 +49,7 @@ router.afterEach((to) => {
   const pokemon = db.pokemon.get(to.params.pokemon)
   // 找不到的寶可夢退回圖鑑的標題
   const base = key === 'pokemon' && !pokemon ? 'moves' : key
-  const counts = { rules: faq.items.length, products: productData.products.length, dice: diceData.dice.length }
+  const counts = { rules: faq.items.length, products: productData.products.length, dice: diceData.dice.length, chips: Object.keys(chipData.products).length }
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))

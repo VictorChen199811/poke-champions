@@ -15,7 +15,8 @@
       "label": "主要導覽",
       "rules": "規則 Q&A",
       "products": "商品一覽",
-      "dice": "骰子圖鑑"
+      "dice": "骰子圖鑑",
+      "chips": "晶片搜尋器"
     }
   },
   "meta": {
@@ -46,6 +47,10 @@
     "dice": {
       "title": "骰子圖鑑｜PLAKORO（非官方）",
       "description": "PLAKORO 全部 {n} 顆角色骰子的圖鑑，可依來源、屬性、材質篩選，並查看每顆骰子收錄在哪款商品。"
+    },
+    "chips": {
+      "title": "晶片搜尋器｜PLAKORO（非官方）",
+      "description": "選擇想要的能量類型，找出哪一款 PLAKORO 商品附的晶片最多。固定面、單能量晶片、雙能量晶片分開計算，收錄 {n} 款商品。"
     }
   },
   "plakoro": {
@@ -412,5 +417,34 @@
     "viewMoves": "查看招式",
     "finishTitle": "材質",
     "variantTitle": "造型"
+  },
+  "chips": {
+    "title": "晶片搜尋器",
+    "desc": "選想要的能量類型，立刻排出哪款商品拿得到最多。固定面、單能量晶片、雙能量晶片分開計算。",
+    "structure": "一顆能量骰由凸、凹兩個半顆組成，各帶一個不能換的固定面，另外有 2 個圓槽放單能量晶片、2 個方槽放雙能量晶片。",
+    "pick": "選擇能量類型（最多兩個）",
+    "pickHint": "先選一個類型。下面是已建檔的商品與各自最多的能量。",
+    "clear": "清除",
+    "found": "找到 {n} 款商品",
+    "sortLabel": "排序",
+    "sortCombo": "這個組合的雙能量晶片",
+    "sortTotal": "總數",
+    "sortFixed": "固定面",
+    "sortSingle": "單能量晶片",
+    "total": "共 {n}",
+    "fixed": "固定面",
+    "single": "單能量晶片",
+    "doubleBoth": "雙能量・兩格同類型",
+    "doubleHalf": "雙能量・佔一格",
+    "combo": "這個組合的雙能量晶片 × {n}",
+    "unverified": "尚未人工確認",
+    "verified": "已確認",
+    "sameAs": "內容與下列商品合計相同：{list}",
+    "photo": "看晶片板照片",
+    "noDataTitle": "沒有晶片資料的商品",
+    "random": "晶片隨機",
+    "unknown": "晶片構成未建檔",
+    "source": "晶片構成不是官方公布的資料，是本站從官方商品照片抄錄的，標示「尚未人工確認」的可能有誤。",
+    "review": "開啟確認頁（僅本機開發環境）"
   }
 }

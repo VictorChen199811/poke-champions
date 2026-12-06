@@ -1,0 +1,67 @@
+import { describe, it, expect } from 'vitest'
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import data from '../../data/chips.json'
+import products from '../../data/products.json'
+import { ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES } from '../../engine/engine.js'
+import { resolveChips, countType, comboCount, typeTotals, CHIP_PRODUCT_IDS } from '../chips.js'
+
+const byId = new Map(products.products.map((p) => [p.id, p]))
+const contentCount = (p, item) => p.contents.filter((c) => c.item === item).reduce((n, c) => n + c.count, 0)
+
+describe('晶片構成資料', () => {
+  it('每款的片數和官方「內容」寫的數量一致，類型也合法', () => {
+    expect(CHIP_PRODUCT_IDS.length).toBeGreaterThanOrEqual(15)
+    for (const id of CHIP_PRODUCT_IDS) {
+      const product = byId.get(id)
+      expect(product, `${id} 不在商品清單裡`).toBeTruthy()
+      const chips = resolveChips(id)
+      // 改裝晶片的總片數
+      expect(chips.double.length + chips.single.length, `${id} 晶片片數`).toBe(contentCount(product, 'chip'))
+      // 每顆能量骰有凸、凹各一個固定面
+      const dice = contentCount(product, 'energyDie')
+      expect(chips.convex.length, `${id} 凸面`).toBe(dice)
+      expect(chips.concave.length, `${id} 凹面`).toBe(dice)
+      // 晶片板上單能量與雙能量各佔一半
+      expect(chips.double.length, `${id} 單雙各半`).toBe(chips.single.length)
+      for (const t of chips.convex) expect(CONVEX_TYPES, `${id} 凸面 ${t}`).toContain(t)
+      for (const t of chips.concave) expect(CONCAVE_TYPES, `${id} 凹面 ${t}`).toContain(t)
+      for (const t of [...chips.single, ...chips.double.flat()]) expect(ENERGY_TYPES, `${id} ${t}`).toContain(t)
+      for (const c of chips.double) expect(c).toHaveLength(2)
+      if (chips.photo) expect(existsSync(resolve(process.cwd(), 'public/images/products', chips.photo)), `${chips.photo} 檔案不存在`).toBe(true)
+    }
+  })
+
+  it('合計的商品等於來源幾款相加，而且來源都確認過才算確認', () => {
+    const dx = resolveChips('stdx01')
+    const parts = ['st04', 'st05', 'st06'].map((x) => resolveChips(x))
+    expect(dx.single.length).toBe(parts.reduce((n, p) => n + p.single.length, 0))
+    expect(countType(dx, 'electric').total).toBe(parts.reduce((n, p) => n + countType(p, 'electric').total, 0))
+    const all = structuredClone(data.products)
+    all.stdx01.verified = true
+    expect(resolveChips('stdx01', all).verified).toBe(false)
+    for (const x of ['st04', 'st05', 'st06']) all[x].verified = true
+    expect(resolveChips('stdx01', all).verified).toBe(true)
+  })
+
+  it('數量算的是能量符號：雙能量兩半同類型算 2', () => {
+    const chips = { convex: ['grass'], concave: ['dark'], single: ['grass', 'water'], double: [['grass', 'grass'], ['grass', 'dark'], ['dark', 'dark']] }
+    expect(countType(chips, 'grass')).toEqual({ fixed: 1, single: 1, doubleBoth: 1, doubleHalf: 1, total: 5 })
+    expect(countType(chips, 'dark')).toEqual({ fixed: 1, single: 0, doubleBoth: 1, doubleHalf: 1, total: 4 })
+    expect(comboCount(chips, 'grass', 'dark')).toBe(1)
+    expect(comboCount(chips, 'dark', 'grass')).toBe(1)
+    expect(comboCount(chips, 'grass', 'grass')).toBe(1)
+    expect(typeTotals(chips)[0]).toEqual(['grass', 5])
+  })
+
+  it('抄錄結果的主要能量數量（抄錄時逐款核對過的數字，防止之後誤改）', () => {
+    const top = (id) => typeTotals(resolveChips(id)).slice(0, 2).map(([t, n]) => `${t}:${n}`).join(' ')
+    expect(top('st01')).toBe('grass:16 dark:6')
+    expect(top('st04')).toBe('electric:17 steel:4')
+    expect(top('st05')).toBe('flying:14 dark:6')
+    expect(top('st11')).toBe('water:12 electric:11')
+    expect(top('es01')).toBe('grass:29 dark:11')
+    expect(top('es02')).toBe('fire:30 electric:10')
+    expect(top('es03')).toBe('water:30 fighting:10')
+  })
+})
