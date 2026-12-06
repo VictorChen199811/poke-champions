@@ -147,22 +147,25 @@ function moveTypeName(mv) {
       </div>
     </div>
 
-    <!-- 弱點 / 抗性 -->
+    <!-- 弱點 / 抗性：左弱點、右抗性，同一列共用高度；免疫橫跨整列 -->
     <div class="mc-matchups">
-      <template v-for="grp in [
-        { key: 'weak', title: t('teamOverview.weaknesses'), rows: matchups.weak },
-        { key: 'resist', title: t('teamOverview.resistances'), rows: matchups.resist },
-        { key: 'immune', title: t('teamOverview.immunities'), rows: matchups.immune },
-      ]" :key="grp.key">
-        <div class="mc-mu-group">
-          <span class="mc-mu-title">{{ grp.title }}</span>
-          <div v-for="row in grp.rows" :key="row.mult" class="mc-mu-row">
-            <span class="mc-mu-mult" :class="'mc-mu-' + grp.key">{{ row.label }}</span>
-            <div class="mc-mu-badges">
-              <span v-for="tp in row.types" :key="tp" :class="typeBadgeClasses(tp)" class="mc-mu-badge">{{ t('pokemon.types.' + tp) }}</span>
-              <span v-if="!row.types.length" class="mc-mu-none">—</span>
-            </div>
+      <span class="mc-mu-title mc-mu-span2">{{ t('teamOverview.weaknesses') }}</span>
+      <span class="mc-mu-title mc-mu-span2">{{ t('teamOverview.resistances') }}</span>
+      <template v-for="(weakRow, i) in matchups.weak" :key="weakRow.mult">
+        <template v-for="cell in [{ key: 'weak', row: weakRow }, { key: 'resist', row: matchups.resist[i] }]" :key="cell.key">
+          <span class="mc-mu-mult" :class="'mc-mu-' + cell.key">{{ cell.row.label }}</span>
+          <div class="mc-mu-badges">
+            <span v-for="tp in cell.row.types" :key="tp" :class="typeBadgeClasses(tp)" class="mc-mu-badge">{{ t('pokemon.types.' + tp) }}</span>
+            <span v-if="!cell.row.types.length" class="mc-mu-none">—</span>
           </div>
+        </template>
+      </template>
+      <span class="mc-mu-title mc-mu-span4">{{ t('teamOverview.immunities') }}</span>
+      <template v-for="row in matchups.immune" :key="row.mult">
+        <span class="mc-mu-mult mc-mu-immune">{{ row.label }}</span>
+        <div class="mc-mu-badges mc-mu-span3">
+          <span v-for="tp in row.types" :key="tp" :class="typeBadgeClasses(tp)" class="mc-mu-badge">{{ t('pokemon.types.' + tp) }}</span>
+          <span v-if="!row.types.length" class="mc-mu-none">—</span>
         </div>
       </template>
     </div>
@@ -355,19 +358,19 @@ function moveTypeName(mv) {
 }
 
 /* 弱點 / 抗性 */
-.mc-matchups { display: flex; flex-direction: column; gap: 10px; }
-
-.mc-mu-group { display: flex; flex-direction: column; gap: 6px; }
-
-.mc-mu-title { font-size: var(--fs-sm); color: var(--text-secondary); }
-
-.mc-mu-row {
+.mc-matchups {
   display: grid;
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 28px 1fr 28px 1fr;
   align-items: start;
   gap: 8px;
-  min-height: 22px;
+  column-gap: 8px;
 }
+
+.mc-mu-span2 { grid-column: span 2; }
+.mc-mu-span3 { grid-column: span 3; }
+.mc-mu-span4 { grid-column: span 4; margin-top: 2px; }
+
+.mc-mu-title { font-size: var(--fs-sm); color: var(--text-secondary); }
 
 .mc-mu-badges {
   display: flex;
@@ -375,6 +378,7 @@ function moveTypeName(mv) {
   align-items: center;
   gap: 5px;
   min-height: 22px;
+  min-width: 0;
 }
 
 .mc-mu-none { font-size: var(--fs-sm); color: var(--text-muted); opacity: 0.5; line-height: 22px; }
