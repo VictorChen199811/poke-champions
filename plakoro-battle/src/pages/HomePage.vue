@@ -23,6 +23,7 @@ const upcoming = PRODUCTS.filter((p) => isUpcoming(p)).sort((a, b) => releaseKey
 // 還沒做好的功能先列出來並標示「製作中」，不給連結
 const cards = computed(() => [
   { key: 'battle', route: 'battle' },
+  { key: 'pvp', route: 'pvp' },
   { key: 'moves', route: 'moves' },
   { key: 'rules', route: 'rules' },
   { key: 'products', route: 'products' },

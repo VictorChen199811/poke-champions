@@ -18,6 +18,10 @@ const props = defineProps({
   source: { type: Object, required: true },
   /** 對手顯示的名稱（PVE 是「電腦」，PVP 會是對方的暱稱） */
   opponentLabel: { type: String, default: '' },
+  /** 好友對戰：結束後只有「再來一場」一個按鈕（要等對方也同意），文字由外面給 */
+  online: { type: Boolean, default: false },
+  againLabel: { type: String, default: '' },
+  againDisabled: { type: Boolean, default: false },
 })
 defineEmits(['again', 'edit'])
 
@@ -144,7 +148,8 @@ async function playEvent(e) {
       addLog(t('plakoro.log.moveLocked', { who: who(e.player), move: text.moveLabel(e.moveId) }))
       return wait(450)
     case 'battleEnded':
-      addLog(t('plakoro.log.win', { who: who(e.winner) }), 'head')
+      // 連線對戰可能因為超時或認輸而結束
+      addLog(t(e.reason === 'timeout' ? 'plakoro.log.winTimeout' : e.reason === 'forfeit' ? 'plakoro.log.winForfeit' : 'plakoro.log.win', { who: who(e.winner) }), 'head')
       return wait(300)
     default:
       return undefined
@@ -196,7 +201,7 @@ const banner = computed(() => {
   if (finished.value) return shown.value.winner === you ? t('plakoro.board.win') : t('plakoro.board.lose')
   if (busy.value) return t('plakoro.board.playing')
   if (decision.value) return t('plakoro.board.decide')
-  if (deciderOf(shown.value) !== you) return shown.value.active === you ? t('plakoro.board.waiting') : t('plakoro.board.cpuTurn')
+  if (deciderOf(shown.value) !== you) return shown.value.active === you ? t('plakoro.board.waiting') : props.online ? t('plakoro.board.foeTurn', { who: who(foe) }) : t('plakoro.board.cpuTurn')
   return t('plakoro.board.yourTurn')
 })
 const diceCount = computed(() => (shown.value.phase === 'chooseMove' ? energyDiceCount(shown.value) : null))
@@ -402,8 +407,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         </div>
 
         <div v-if="finished" class="pk-end">
-          <PkButton variant="primary" @click="$emit('again')">{{ t('plakoro.board.again') }}</PkButton>
-          <PkButton @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
+          <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
+          <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
         </div>
         <PkButton v-else-if="busy && !skip" size="sm" variant="ghost" @click="skip = true">{{ t('plakoro.board.skip') }}</PkButton>
       </div>

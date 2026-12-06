@@ -33,6 +33,8 @@ const router = createRouter({
         // 晶片資料的人工確認頁：只在本機開發環境註冊，正式站沒有這個網址
         ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
+        { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: () => `/${detectLocale()}` },

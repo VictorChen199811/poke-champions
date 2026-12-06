@@ -1,0 +1,350 @@
+<script setup>
+// 好友對戰：開房間 → 把代碼或連結給朋友 → 各自配置 → 對戰。
+// 配置與對戰畫面和「對戰模擬」共用同一套元件，這裡只負責房間與連線。
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
+import PlakoroSetup from '../components/PlakoroSetup.vue'
+import PlakoroBoard from '../components/PlakoroBoard.vue'
+import PkButton from '../components/ui/PkButton.vue'
+import { deciderOf } from '../engine/index.js'
+import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
+import { callRoom, watchRoom, serverClock, savedName, saveName } from '../game/online/roomClient.js'
+
+const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/
+const NAME_MAX = 16
+
+const { t, locale } = useI18n()
+const route = useRoute()
+const router = useRouter()
+
+const name = ref(savedName())
+const codeInput = ref('')
+const busy = ref(false)
+const error = ref('')
+
+const code = computed(() => (typeof route.params.code === 'string' ? route.params.code.toUpperCase() : ''))
+const seat = ref(-1) // 自己的座位；-1 表示還沒加入
+const pub = ref(null) // 房間的公開資料
+const needName = ref(false)
+const source = shallowRef(null)
+const battleKey = ref(0)
+const now = ref(Date.now())
+let clock = () => Date.now()
+let unwatch = null
+let ticker = null
+
+const errorText = (e) => {
+  if (e?.code === 'rule') return e.message
+  const key = `pvp.errors.${e?.code}`
+  const msg = t(key)
+  return msg === key ? t('pvp.errors.unknown') : msg
+}
+
+async function run(fn) {
+  if (busy.value) return
+  busy.value = true
+  error.value = ''
+  try {
+    await fn()
+  } catch (e) {
+    error.value = errorText(e)
+  } finally {
+    busy.value = false
+  }
+}
+
+// ── 大廳：開房間、輸入代碼加入 ──
+const cleanCode = computed(() => codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+const goRoom = (c) => router.push({ name: 'pvp-room', params: { locale: locale.value, code: c } })
+async function createRoom() {
+  let created = null
+  await run(async () => {
+    saveName(name.value.trim())
+    created = await callRoom('create', { name: name.value })
+  })
+  // 進房間要等上面的操作結束之後，否則「加入房間」會被當成重複操作擋掉
+  if (created) goRoom(created.code)
+}
+function joinByCode() {
+  error.value = ''
+  if (!CODE_RE.test(cleanCode.value)) {
+    error.value = t('pvp.errors.bad-code')
+    return
+  }
+  saveName(name.value.trim())
+  goRoom(cleanCode.value)
+}
+
+// ── 房間 ──
+function leaveRoom() {
+  unwatch?.()
+  unwatch = null
+  clearInterval(ticker)
+  source.value?.dispose()
+  source.value = null
+  pub.value = null
+  seat.value = -1
+  needName.value = false
+}
+
+function onRoom(next) {
+  pub.value = next
+  if (!next) {
+    error.value = t('pvp.errors.room-not-found')
+    return
+  }
+  const inBattle = next.status === 'playing' || next.status === 'finished'
+  if (!inBattle) {
+    // 回到配置階段（再來一場）：收掉上一場
+    source.value?.dispose()
+    source.value = null
+    return
+  }
+  if (!source.value) {
+    const roomCode = code.value
+    source.value = createOnlineBattleSource({
+      seat: seat.value,
+      pub: next,
+      // 把伺服器的錯誤代碼換成看得懂的說明，對戰畫面會直接顯示
+      send: (action) => callRoom('act', { code: roomCode, action }).catch((e) => { throw new Error(errorText(e)) }),
+    })
+    battleKey.value += 1
+    window.scrollTo({ top: 0 })
+  } else {
+    source.value.receive(next)
+  }
+}
+
+const enterRoom = () => run(async () => {
+  needName.value = false
+  saveName(name.value.trim())
+  const roomCode = code.value
+  const res = await callRoom('join', { code: roomCode, name: name.value })
+  if (roomCode !== code.value) return // 等待期間已經離開這個房間
+  seat.value = res.seat
+  clock = await serverClock()
+  unwatch = await watchRoom(roomCode, onRoom, () => { error.value = t('pvp.errors.offline') })
+  ticker = setInterval(() => { now.value = clock() }, 500)
+})
+
+watch(code, (c) => {
+  leaveRoom()
+  error.value = ''
+  if (!c) return
+  if (!CODE_RE.test(c)) {
+    error.value = t('pvp.errors.room-not-found')
+    return
+  }
+  // 從朋友給的連結第一次進來：先問暱稱再加入
+  if (name.value) enterRoom()
+  else needName.value = true
+}, { immediate: true })
+onBeforeUnmount(leaveRoom)
+
+const foe = computed(() => 1 - seat.value)
+const seatName = (i) => pub.value?.seats[i]?.name || t('pvp.guest')
+const foeName = computed(() => seatName(foe.value))
+const status = computed(() => (seat.value >= 0 && pub.value ? pub.value.status : null))
+const ready = computed(() => !!pub.value?.seats[seat.value]?.ready)
+const foeReady = computed(() => !!pub.value?.seats[foe.value]?.ready)
+
+const shareUrl = computed(() => `${location.origin}${router.resolve({ name: 'pvp-room', params: { locale: locale.value, code: code.value } }).href}`)
+const copied = ref('')
+async function copy(what, value) {
+  try {
+    await navigator.clipboard.writeText(value)
+    copied.value = what
+    setTimeout(() => { if (copied.value === what) copied.value = '' }, 1800)
+  } catch {
+    error.value = t('pvp.copyFailed')
+  }
+}
+
+const op = (name, payload = {}) => run(() => callRoom(name, { code: code.value, ...payload }))
+const submitSetup = (config) => op('submitSetup', { setup: config.player })
+
+// ── 對戰中：時限、認輸、再來一場 ──
+const decider = computed(() => (status.value === 'playing' ? deciderOf(pub.value.state) : null))
+const remaining = computed(() => (pub.value?.deadline ? Math.max(0, Math.ceil((pub.value.deadline - now.value) / 1000)) : null))
+const timeText = computed(() => `${Math.floor(remaining.value / 60)}:${String(remaining.value % 60).padStart(2, '0')}`)
+const canClaim = computed(() => status.value === 'playing' && decider.value === foe.value && remaining.value === 0)
+const confirmForfeit = ref(false)
+function forfeit() {
+  confirmForfeit.value = false
+  op('forfeit')
+}
+const voted = computed(() => !!pub.value?.rematch[seat.value])
+const foeVoted = computed(() => !!pub.value?.rematch[foe.value])
+const endNote = computed(() => {
+  if (status.value !== 'finished' || pub.value.endReason === 'ko') return ''
+  const won = pub.value.state.winner === seat.value
+  return t(`pvp.end.${pub.value.endReason}${won ? 'Win' : 'Lose'}`, { who: foeName.value })
+})
+</script>
+
+<template>
+  <div class="container pvp">
+    <header>
+      <p class="pvp__eyebrow">{{ t('plakoro.eyebrow') }}</p>
+      <h1 class="pvp__title">{{ t('pvp.title') }}</h1>
+      <p v-if="!code" class="pvp__desc">{{ t('pvp.desc') }}</p>
+    </header>
+
+    <p v-if="error" class="pvp__error" role="alert">{{ error }}</p>
+
+    <!-- 大廳 -->
+    <template v-if="!code">
+      <section class="pvp__panel">
+        <label class="pvp__field">
+          <span class="pvp__label">{{ t('pvp.name') }}</span>
+          <input v-model="name" class="pvp__input" type="text" :maxlength="NAME_MAX" :placeholder="t('pvp.namePlaceholder')" autocomplete="nickname" />
+        </label>
+      </section>
+      <div class="pvp__choices">
+        <section class="pvp__panel">
+          <h2 class="pvp__h2">{{ t('pvp.createTitle') }}</h2>
+          <p class="pvp__hint">{{ t('pvp.createDesc') }}</p>
+          <PkButton variant="primary" :disabled="busy" @click="createRoom">{{ t('pvp.create') }}</PkButton>
+        </section>
+        <section class="pvp__panel">
+          <h2 class="pvp__h2">{{ t('pvp.joinTitle') }}</h2>
+          <p class="pvp__hint">{{ t('pvp.joinDesc') }}</p>
+          <form class="pvp__join" @submit.prevent="joinByCode">
+            <input
+              :value="cleanCode" class="pvp__input pvp__input--code" type="text" inputmode="latin" autocapitalize="characters"
+              autocomplete="off" spellcheck="false" maxlength="6" placeholder="ABC234" :aria-label="t('pvp.code')"
+              @input="codeInput = $event.target.value"
+            />
+            <PkButton :disabled="busy || cleanCode.length !== 6" @click="joinByCode">{{ t('pvp.join') }}</PkButton>
+          </form>
+        </section>
+      </div>
+      <ul class="pvp__notes">
+        <li>{{ t('pvp.notes.dice') }}</li>
+        <li>{{ t('pvp.notes.timer') }}</li>
+        <li>{{ t('pvp.notes.guest') }}</li>
+      </ul>
+    </template>
+
+    <!-- 從連結進來，還沒取暱稱 -->
+    <section v-else-if="needName" class="pvp__panel">
+      <h2 class="pvp__h2">{{ t('pvp.joinRoom', { code }) }}</h2>
+      <form class="pvp__join" @submit.prevent="enterRoom">
+        <input v-model="name" class="pvp__input" type="text" :maxlength="NAME_MAX" :placeholder="t('pvp.namePlaceholder')" :aria-label="t('pvp.name')" autocomplete="nickname" />
+        <PkButton variant="primary" :disabled="busy" @click="enterRoom">{{ t('pvp.join') }}</PkButton>
+      </form>
+    </section>
+
+    <p v-else-if="!status && !error" class="pvp__hint" role="status">{{ t('pvp.connecting') }}</p>
+
+    <template v-else-if="status">
+      <!-- 房間列：代碼、雙方、離開 -->
+      <div class="pvp__bar">
+        <span class="pvp__code">{{ t('pvp.room') }} <strong>{{ code }}</strong></span>
+        <span class="pvp__seat">{{ seatName(seat) }}{{ locale === 'en' ? ` (${t('plakoro.board.you')})` : `（${t('plakoro.board.you')}）` }}</span>
+        <span class="pvp__vs">vs</span>
+        <span class="pvp__seat">{{ pub.seats[foe] ? foeName : t('pvp.empty') }}</span>
+        <RouterLink :to="{ name: 'pvp', params: { locale } }" class="pvp__leave">{{ t('pvp.leave') }}</RouterLink>
+      </div>
+
+      <!-- 等朋友加入 -->
+      <section v-if="status === 'waiting'" class="pvp__panel pvp__panel--center">
+        <h2 class="pvp__h2">{{ t('pvp.waitingTitle') }}</h2>
+        <p class="pvp__hint">{{ t('pvp.waitingDesc') }}</p>
+        <p class="pvp__bigcode" aria-live="off">{{ code }}</p>
+        <div class="pvp__row">
+          <PkButton variant="primary" @click="copy('link', shareUrl)">{{ copied === 'link' ? t('pvp.copied') : t('pvp.copyLink') }}</PkButton>
+          <PkButton @click="copy('code', code)">{{ copied === 'code' ? t('pvp.copied') : t('pvp.copyCode') }}</PkButton>
+        </div>
+        <p class="pvp__hint" role="status">{{ t('pvp.waitingFriend') }}</p>
+      </section>
+
+      <!-- 各自配置 -->
+      <template v-else-if="status === 'setup'">
+        <p class="pvp__status" role="status">
+          {{ foeReady ? t('pvp.foeReady', { who: foeName }) : t('pvp.foeChoosing', { who: foeName }) }}
+        </p>
+        <section v-if="ready" class="pvp__panel pvp__panel--center">
+          <h2 class="pvp__h2">{{ t('pvp.readyTitle') }}</h2>
+          <p class="pvp__hint">{{ t('pvp.readyDesc') }}</p>
+          <PkButton :disabled="busy" @click="op('cancelSetup')">{{ t('pvp.unready') }}</PkButton>
+        </section>
+        <template v-else>
+          <p class="pvp__hint">{{ t('pvp.setupDesc') }}</p>
+          <PlakoroSetup online :submit-label="t('pvp.ready')" @start="submitSetup" />
+        </template>
+      </template>
+
+      <!-- 對戰 -->
+      <template v-else-if="source">
+        <div v-if="status === 'playing'" class="pvp__timer" role="timer">
+          <span :class="{ 'pvp__time--low': remaining <= 15 }">
+            {{ decider === seat ? t('pvp.yourTime', { time: timeText }) : t('pvp.foeTime', { who: foeName, time: timeText }) }}
+          </span>
+          <PkButton v-if="canClaim" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('pvp.claim') }}</PkButton>
+          <span class="pvp__spacer" />
+          <template v-if="confirmForfeit">
+            <span>{{ t('pvp.forfeitAsk') }}</span>
+            <PkButton size="sm" :disabled="busy" @click="forfeit">{{ t('pvp.forfeitYes') }}</PkButton>
+            <PkButton size="sm" variant="ghost" @click="confirmForfeit = false">{{ t('pvp.forfeitNo') }}</PkButton>
+          </template>
+          <PkButton v-else size="sm" variant="ghost" @click="confirmForfeit = true">{{ t('pvp.forfeit') }}</PkButton>
+        </div>
+        <p v-if="endNote" class="pvp__status" role="status">{{ endNote }}</p>
+        <p v-if="status === 'finished' && foeVoted && !voted" class="pvp__status" role="status">{{ t('pvp.foeWantsRematch', { who: foeName }) }}</p>
+        <PlakoroBoard
+          :key="battleKey"
+          :source="source"
+          online
+          :opponent-label="foeName"
+          :again-label="voted ? t('pvp.rematchWaiting') : t('pvp.rematch')"
+          :again-disabled="voted || busy"
+          @again="op('rematch')"
+        />
+      </template>
+    </template>
+
+    <p class="pvp__disclaimer">{{ t('plakoro.disclaimer') }}</p>
+  </div>
+</template>
+
+<style scoped>
+.pvp { display: flex; flex-direction: column; gap: 16px; }
+.pvp__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.pvp__title { font-size: 1.7rem; }
+.pvp__desc { margin-top: 6px; color: var(--text-secondary); line-height: 1.7; }
+.pvp__h2 { font-size: 1.1rem; }
+.pvp__hint { font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
+.pvp__error { padding: 10px 14px; font-weight: 700; color: var(--warning); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.pvp__status { padding: 10px 14px; font-weight: 700; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+
+.pvp__panel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.pvp__panel--center { align-items: center; text-align: center; }
+.pvp__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.pvp__field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; }
+.pvp__label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+.pvp__input {
+  min-height: 44px; padding: 0 12px; width: 100%; max-width: 320px;
+  /* 16px 以上，iOS 才不會在點輸入框時放大畫面 */
+  font-size: 1rem; color: var(--text-primary);
+  background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
+.pvp__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pvp__input--code { max-width: 9em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
+.pvp__join { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.pvp__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pvp__notes { display: flex; flex-direction: column; gap: 4px; padding-left: 1.2em; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
+
+.pvp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; font-size: 0.9rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; }
+.pvp__seat { font-weight: 700; }
+.pvp__vs { color: var(--text-muted); }
+.pvp__leave { margin-left: auto; font-weight: 700; color: var(--accent-text); }
+.pvp__bigcode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; letter-spacing: 0.2em; }
+
+.pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__time--low { color: var(--warning); }
+.pvp__spacer { flex: 1; }
+.pvp__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
+</style>

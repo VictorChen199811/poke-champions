@@ -20,6 +20,7 @@ const nav = computed(() => [
   { name: 'home', label: t('site.nav.home') },
   { name: 'moves', label: t('site.nav.moves'), also: ['pokemon-moves'] },
   { name: 'battle', label: t('site.nav.battle') },
+  { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
   { name: 'rules', label: t('site.nav.rules') },
   { name: 'products', label: t('site.nav.products') },
   { name: 'dice', label: t('site.nav.dice') },

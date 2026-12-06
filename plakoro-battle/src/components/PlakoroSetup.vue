@@ -18,6 +18,9 @@ import { energySuccessRate, moveExpectation } from '../game/probability.js'
 const props = defineProps({
   /** 指定一開始選好的寶可夢（從圖鑑帶過來） */
   preset: { type: String, default: '' },
+  /** 好友對戰時不需要選電腦對手與模擬設定，按鈕文字也不同 */
+  online: { type: Boolean, default: false },
+  submitLabel: { type: String, default: '' },
 })
 const emit = defineEmits(['start'])
 const { t } = useI18n()
@@ -228,7 +231,7 @@ watch(form, () => {
 }, { deep: true })
 
 function start() {
-  if (missing.value > 0 || stageShort.value || total.value !== 100) return
+  if (missing.value > 0 || stageShort.value || (!props.online && total.value !== 100)) return
   emit('start', {
     player: {
       pokemonId: form.pokemonId,
@@ -373,7 +376,7 @@ function start() {
       </div>
     </section>
 
-    <section class="pk-step" aria-labelledby="pk-step-opponent">
+    <section v-if="!online" class="pk-step" aria-labelledby="pk-step-opponent">
       <h2 id="pk-step-opponent" class="pk-step__title"><span class="pk-step__no">4</span>{{ t('plakoro.stepOpponent') }}</h2>
       <div class="pk-options">
         <label class="pk-field">
@@ -395,7 +398,7 @@ function start() {
       </div>
     </section>
 
-    <details class="pk-step pk-settings">
+    <details v-if="!online" class="pk-step pk-settings">
       <summary class="pk-settings__summary">{{ t('plakoro.settings.title') }}</summary>
       <p class="pk-step__hint">{{ t('plakoro.settings.desc') }}</p>
       <div class="pk-weights">
@@ -438,8 +441,8 @@ function start() {
     <div class="pk-start">
       <p v-if="missing > 0" class="pk-start__warn" role="status">{{ t('plakoro.needMoves', { n: missing }) }}</p>
       <p v-else-if="stageShort" class="pk-start__warn" role="status">{{ t('plakoro.needStageMoves', { name: pokemonLabel(stageShort.pokemonId), n: stageShort.missing }) }}</p>
-      <p v-else-if="total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</p>
-      <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || total !== 100" @click="start">{{ t('plakoro.start') }}</PkButton>
+      <p v-else-if="!online && total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</p>
+      <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
     </div>
   </div>
 </template>

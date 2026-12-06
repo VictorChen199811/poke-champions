@@ -16,7 +16,8 @@
       "rules": "Rules Q&A",
       "products": "Products",
       "dice": "Dice Dex",
-      "chips": "Chip Finder"
+      "chips": "Chip Finder",
+      "pvp": "Friend Battle"
     }
   },
   "meta": {
@@ -51,6 +52,10 @@
     "chips": {
       "title": "Chip Finder – PLAKORO (Unofficial)",
       "description": "Pick the energy types you want and see which PLAKORO product includes the most chips. Fixed faces, single chips and double chips are counted separately across {n} products."
+    },
+    "pvp": {
+      "title": "Friend Battle – PLAKORO (Unofficial)",
+      "description": "Create a room, share the code with a friend and play a PLAKORO dice battle in your browser. No sign-in required. Rolls are handled by the server. Fan-made and unofficial."
     }
   },
   "plakoro": {
@@ -224,7 +229,8 @@
       "decide": "Your decision",
       "evoDie": "Evolution die",
       "evoOk": "Evolve",
-      "evoNg": "No evolution"
+      "evoNg": "No evolution",
+      "foeTurn": "Turn: {who}"
     },
     "log": {
       "start": "Battle start. {who} goes first.",
@@ -258,7 +264,9 @@
       "evolved": "{who} evolved into {name}! HP {hp}/{max}, now rolling {n} energy dice.",
       "evolutionFailed": "No evolution.",
       "extraTurn": "{who} takes another turn.",
-      "moveChosenEvo": "{who} used \"{move}\" and rolled the evolution die and the character die."
+      "moveChosenEvo": "{who} used \"{move}\" and rolled the evolution die and the character die.",
+      "winTimeout": "Opponent timed out. Winner: {who}.",
+      "winForfeit": "Opponent forfeited. Winner: {who}."
     },
     "settings": {
       "title": "Simulator settings",
@@ -316,6 +324,10 @@
       "chips": {
         "title": "Chip Finder",
         "desc": "Pick energy types and see which product gives the most chips."
+      },
+      "pvp": {
+        "title": "Friend Battle",
+        "desc": "Create a room, share the code with a friend and play together online. No sign-in required."
       }
     },
     "upcoming": {
@@ -476,5 +488,71 @@
     "unknown": "Chip contents not on file",
     "source": "Chip contents are not published officially. They were transcribed by this site from official product photos, and entries marked \"not yet checked by hand\" may contain mistakes.",
     "review": "Open review page (local development only)"
+  },
+  "pvp": {
+    "title": "Friend Battle",
+    "desc": "Create a room and share the code or link with a friend. Build your setups separately, then battle online.",
+    "name": "Nickname",
+    "namePlaceholder": "Help your opponent recognize you (optional)",
+    "guest": "Player",
+    "createTitle": "Create a room",
+    "createDesc": "Get a 6-character code to share with a friend.",
+    "create": "Create room",
+    "joinTitle": "Join a friend's room",
+    "joinDesc": "Enter the 6-character code your friend shared.",
+    "code": "Room code",
+    "join": "Join",
+    "joinRoom": "Join room {code}",
+    "notes": {
+      "dice": "The server rolls the dice, so neither player can control the results. All six character-die orientations are equally likely.",
+      "timer": "You have 90 seconds for each decision. If time runs out, your opponent can claim a win.",
+      "guest": "No sign-in required. After a refresh or disconnect, return to the room link in the same browser to continue."
+    },
+    "connecting": "Connecting…",
+    "room": "Room",
+    "empty": "Waiting for a player",
+    "leave": "Leave room",
+    "waitingTitle": "Share the code with a friend",
+    "waitingDesc": "Your friend can open the link or enter this code on the Friend Battle page to join.",
+    "waitingFriend": "Waiting for a friend to join…",
+    "copyLink": "Copy invite link",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Please select and copy the code manually.",
+    "setupDesc": "Choose your Pokémon, moves and energy dice, then select Ready. Setups are revealed and the battle begins when both players are ready. The server randomly chooses who goes first.",
+    "foeChoosing": "Still setting up: {who}.",
+    "foeReady": "Ready: {who}.",
+    "ready": "Ready",
+    "readyTitle": "Ready to battle",
+    "readyDesc": "The battle starts when your opponent is ready. They cannot see your setup yet.",
+    "unready": "Cancel ready and edit setup",
+    "yourTime": "Your turn · {time} left",
+    "foeTime": "Waiting for {who} · {time} left",
+    "claim": "Opponent timed out · Claim win",
+    "forfeit": "Forfeit",
+    "forfeitAsk": "Are you sure you want to forfeit?",
+    "forfeitYes": "Forfeit",
+    "forfeitNo": "Keep playing",
+    "rematch": "Rematch",
+    "rematchWaiting": "Waiting for opponent to agree…",
+    "foeWantsRematch": "Rematch requested by {who}.",
+    "end": {
+      "timeoutWin": "{who} ran out of time. You win.",
+      "timeoutLose": "You ran out of time. Winner: {who}.",
+      "forfeitWin": "{who} forfeited. You win.",
+      "forfeitLose": "You forfeited."
+    },
+    "errors": {
+      "room-not-found": "Room not found. The code may be wrong or the room may have expired.",
+      "room-full": "This room already has two players.",
+      "not-in-room": "You are not in this room.",
+      "wrong-phase": "That action is not available right now. The screen may not have updated yet.",
+      "bad-request": "The submitted data is invalid.",
+      "bad-code": "Room codes have 6 letters or numbers.",
+      "not-yet": "Your opponent's time has not run out yet.",
+      "your-turn": "It's your turn to decide.",
+      "offline": "Cannot connect to the server. Check your connection and try again.",
+      "unknown": "Something went wrong. Please try again."
+    }
   }
 }

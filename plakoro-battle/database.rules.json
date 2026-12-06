@@ -1,0 +1,14 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "plakoro": {
+      "rooms": {
+        ".indexOn": ["createdAt"],
+        "$code": {
+          "pub": { ".read": true }
+        }
+      }
+    }
+  }
+}

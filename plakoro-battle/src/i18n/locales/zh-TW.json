@@ -16,7 +16,8 @@
       "rules": "規則 Q&A",
       "products": "商品一覽",
       "dice": "骰子圖鑑",
-      "chips": "晶片搜尋器"
+      "chips": "晶片搜尋器",
+      "pvp": "好友對戰"
     }
   },
   "meta": {
@@ -51,6 +52,10 @@
     "chips": {
       "title": "晶片搜尋器｜PLAKORO（非官方）",
       "description": "選擇想要的能量類型，找出哪一款 PLAKORO 商品附的晶片最多。固定面、單能量晶片、雙能量晶片分開計算，收錄 {n} 款商品。"
+    },
+    "pvp": {
+      "title": "好友對戰｜PLAKORO（非官方）",
+      "description": "開一個房間，把代碼傳給朋友，在瀏覽器裡進行 PLAKORO 骰子對戰。不用登入，擲骰由伺服器進行。非官方玩家自製。"
     }
   },
   "plakoro": {
@@ -224,7 +229,8 @@
       "decide": "輪到你決定",
       "evoDie": "進化骰",
       "evoOk": "進化",
-      "evoNg": "沒有進化"
+      "evoNg": "沒有進化",
+      "foeTurn": "{who}的回合"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",
@@ -258,7 +264,9 @@
       "evolved": "{who}進化成{name}！HP {hp}／{max}，能量骰變成 {n} 顆。",
       "evolutionFailed": "沒有進化。",
       "extraTurn": "{who}再進行一次回合。",
-      "moveChosenEvo": "{who}使用「{move}」，擲進化骰與角色骰。"
+      "moveChosenEvo": "{who}使用「{move}」，擲進化骰與角色骰。",
+      "winTimeout": "對手超過時限，{who}獲勝。",
+      "winForfeit": "對手認輸，{who}獲勝。"
     },
     "settings": {
       "title": "模擬設定",
@@ -316,6 +324,10 @@
       "chips": {
         "title": "晶片搜尋器",
         "desc": "選能量類型，找出哪款商品能拿到最多晶片。"
+      },
+      "pvp": {
+        "title": "好友對戰",
+        "desc": "開房間、把代碼傳給朋友，兩個人連線打一場。不用登入。"
       }
     },
     "upcoming": {
@@ -476,5 +488,71 @@
     "unknown": "晶片構成未建檔",
     "source": "晶片構成不是官方公布的資料，是本站從官方商品照片抄錄的，標示「尚未人工確認」的可能有誤。",
     "review": "開啟確認頁（僅本機開發環境）"
+  },
+  "pvp": {
+    "title": "好友對戰",
+    "desc": "開一個房間，把代碼或連結傳給朋友，兩個人各自配置後連線對戰。",
+    "name": "暱稱",
+    "namePlaceholder": "讓對手認得你（可不填）",
+    "guest": "玩家",
+    "createTitle": "開新房間",
+    "createDesc": "建立房間後會拿到一組 6 碼代碼，傳給朋友就能加入。",
+    "create": "建立房間",
+    "joinTitle": "加入朋友的房間",
+    "joinDesc": "輸入朋友給你的 6 碼代碼。",
+    "code": "房間代碼",
+    "join": "加入",
+    "joinRoom": "加入房間 {code}",
+    "notes": {
+      "dice": "擲骰由伺服器進行，雙方都無法控制結果；角色骰六個方向機率相同。",
+      "timer": "每次做決定有 90 秒；超過時間，對手可以宣告勝利。",
+      "guest": "不用登入。重新整理或斷線後，用同一個瀏覽器回到房間網址就能接著打。"
+    },
+    "connecting": "連線中…",
+    "room": "房間",
+    "empty": "等待加入",
+    "leave": "離開房間",
+    "waitingTitle": "把代碼傳給朋友",
+    "waitingDesc": "朋友打開連結，或在好友對戰頁輸入這組代碼就能加入。",
+    "waitingFriend": "等待朋友加入…",
+    "copyLink": "複製邀請連結",
+    "copyCode": "複製代碼",
+    "copied": "已複製",
+    "copyFailed": "無法複製，請手動選取代碼。",
+    "setupDesc": "選好寶可夢、招式與能量骰後按「準備完成」。雙方都準備好才會公開配置並開始，先攻由伺服器隨機決定。",
+    "foeChoosing": "{who}還在配置。",
+    "foeReady": "{who}已經準備好了。",
+    "ready": "準備完成",
+    "readyTitle": "已準備完成",
+    "readyDesc": "等對手也準備好就會開始。對手現在看不到你的配置。",
+    "unready": "取消準備，回去修改",
+    "yourTime": "輪到你，剩 {time}",
+    "foeTime": "等待{who}，剩 {time}",
+    "claim": "對手超時，宣告勝利",
+    "forfeit": "認輸",
+    "forfeitAsk": "確定要認輸嗎？",
+    "forfeitYes": "認輸",
+    "forfeitNo": "繼續打",
+    "rematch": "再來一場",
+    "rematchWaiting": "等待對手同意…",
+    "foeWantsRematch": "{who}想再來一場。",
+    "end": {
+      "timeoutWin": "{who}超過時限，你獲勝。",
+      "timeoutLose": "你超過時限，{who}獲勝。",
+      "forfeitWin": "{who}認輸，你獲勝。",
+      "forfeitLose": "你認輸了。"
+    },
+    "errors": {
+      "room-not-found": "找不到這個房間，代碼可能打錯或房間已經過期。",
+      "room-full": "這個房間已經有兩位玩家了。",
+      "not-in-room": "你不在這個房間裡。",
+      "wrong-phase": "現在不能進行這個操作，畫面可能還沒更新。",
+      "bad-request": "送出的資料不正確。",
+      "bad-code": "房間代碼是 6 個英數字。",
+      "not-yet": "對手的時間還沒到。",
+      "your-turn": "現在輪到你做決定。",
+      "offline": "連不上伺服器，請確認網路後再試一次。",
+      "unknown": "發生錯誤，請再試一次。"
+    }
   }
 }
