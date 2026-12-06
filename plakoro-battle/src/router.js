@@ -3,6 +3,7 @@ import i18n, { SUPPORTED_LOCALES, detectLocale, setLocale } from './i18n/index.j
 import { db } from './engine/index.js'
 import { pokemonName } from './game/names.js'
 import HomePage from './pages/HomePage.vue'
+import faq from './data/faq.json'
 
 const LOCALE_RE = SUPPORTED_LOCALES.join('|')
 
@@ -22,6 +23,7 @@ const router = createRouter({
         { path: '', name: 'home', component: HomePage, meta: { key: 'home' } },
         { path: 'moves', name: 'moves', component: () => import('./pages/MovesPage.vue'), meta: { key: 'moves' } },
         { path: 'moves/:pokemon', name: 'pokemon-moves', component: () => import('./pages/PokemonMovesPage.vue'), meta: { key: 'pokemon' } },
+        { path: 'rules', name: 'rules', component: () => import('./pages/RulesPage.vue'), meta: { key: 'rules' } },
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
       ],
     },
@@ -39,7 +41,7 @@ router.afterEach((to) => {
   const pokemon = db.pokemon.get(to.params.pokemon)
   // 找不到的寶可夢退回圖鑑的標題
   const base = key === 'pokemon' && !pokemon ? 'moves' : key
-  const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : {}
+  const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: faq.items.length }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
 })

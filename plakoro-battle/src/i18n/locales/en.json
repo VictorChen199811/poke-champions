@@ -12,7 +12,8 @@
       "home": "Home",
       "moves": "Move Dex",
       "battle": "Battle",
-      "label": "Main navigation"
+      "label": "Main navigation",
+      "rules": "Rules Q&A"
     }
   },
   "meta": {
@@ -21,16 +22,20 @@
       "description": "An unofficial reference for the PLAKORO Pokémon dice battle game: move dex and an online battle simulator following the official FAQ."
     },
     "moves": {
-      "title": "Move Dex | PLAKORO (Unofficial)",
+      "title": "Move Dex – PLAKORO (Unofficial)",
       "description": "Look up every Pokémon's PLAKORO move cards: energy cost, damage, character-die effects and where to get them, with side-by-side comparison."
     },
     "pokemon": {
-      "title": "{name} Move Cards | PLAKORO (Unofficial)",
+      "title": "{name} Move Cards – PLAKORO (Unofficial)",
       "description": "All of {name}'s PLAKORO move cards: energy cost, damage, character-die effects and where to get them."
     },
     "battle": {
-      "title": "Battle Simulator | PLAKORO (Unofficial)",
+      "title": "Battle Simulator – PLAKORO (Unofficial)",
       "description": "Pick a Pokémon, build energy dice and move cards, and play a PLAKORO dice battle against the computer in your browser. Fan-made and unofficial."
+    },
+    "rules": {
+      "title": "Rules Q&A – PLAKORO (Unofficial)",
+      "description": "The official PLAKORO FAQ in English: {n} questions on basic rules and move rulings, searchable, with battle setup and turn flow."
     }
   },
   "plakoro": {
@@ -134,7 +139,7 @@
       "repeatMove": "Use this move again until it fails",
       "lockOwnDiceFace": "Your next turn: character die is set to this roll's orientation",
       "unsupported": "(effect not supported yet)",
-      "evolve": "Roll the evolution die with the character die; on success, evolve and gain +{n} HP",
+      "evolve": "Roll the evolution die with the character die; if the evolution die succeeds, evolve and gain {n} HP",
       "extraTurn": "Take another turn (even if the evolution die fails)",
       "rerollDice": "Your next turn: may reroll the character die {n} time(s)",
       "rerollDiceReplace": "May reroll {n} times instead",
@@ -274,5 +279,29 @@
     "evolution": "Evolution Set {name} {no}",
     "explore": "Exploration Box {no}",
     "dxStart": "DX Start Set {no}"
+  },
+  "rules": {
+    "title": "Rules Q&A",
+    "desc": "The official FAQ, covering basic rules and worked move ruling examples.",
+    "search": "Search questions or move names…",
+    "searchLabel": "Search rules Q&A",
+    "all": "All",
+    "basic": "Basic rules",
+    "moves": "Move rulings",
+    "filterLabel": "Filter by category",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "count": "{n} questions",
+    "noResult": "No matching questions.",
+    "related": "Related move cards",
+    "answer": "A",
+    "setupTitle": "Battle setup",
+    "turnTitle": "Turn flow",
+    "toSetup": "Battle setup and turn flow",
+    "toFaq": "Back to questions",
+    "source": "Compiled from the official FAQ and play guide. Official announcements take precedence.",
+    "officialFaq": "Official FAQ",
+    "officialGuide": "Official play guide",
+    "untranslated": "This question has not been translated yet. Showing the Japanese original."
   }
 }

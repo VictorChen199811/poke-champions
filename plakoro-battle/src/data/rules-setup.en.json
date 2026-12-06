@@ -1,0 +1,18 @@
+{
+ "steps": [
+  "Choose 1 character die and 3 energy dice, then reveal them at the same time as your opponent!",
+  "Place your character card face up in the character card area!",
+  "Choose 4 move cards and place them face down in the move card area!",
+  "Set the life counter to HP120 and place it in the life counter area!",
+  "Once both players are ready, turn all 4 move cards face up!",
+  "Decide who goes first with rock-paper-scissors or another method, then start the battle!"
+ ],
+ "turn": [
+  "Choose 1 move card from the move card area and place it in the used move card area. It must be a different move from the one you used on your previous turn.",
+  "Roll 1 character die and 3 energy dice together. On the first turn of the player going first, roll 1 fewer energy die.",
+  "Energy check: Your move succeeds if you roll at least the energy shown on the chosen move. Energy of any type counts as Colorless energy.",
+  "If the move succeeds, make a character-die check: If the die lands in the orientation shown on the card, its \"character-die effect\" also activates. If the move fails, skip this check and end your turn.",
+  "Your opponent takes a turn. After their turn, return the move card you used on your previous turn to the move card area.",
+  "After taking damage, the battle ends if either Pokémon reaches 0 HP. If your opponent used a move matching your weakness, add +20 damage."
+ ]
+}

@@ -9,7 +9,7 @@ const { t, locale } = useI18n()
 const cards = computed(() => [
   { key: 'battle', route: 'battle' },
   { key: 'moves', route: 'moves' },
-  { key: 'rules' },
+  { key: 'rules', route: 'rules' },
   { key: 'products' },
   { key: 'dice' },
   { key: 'chips' },

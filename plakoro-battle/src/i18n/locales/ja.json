@@ -12,7 +12,8 @@
       "home": "ホーム",
       "moves": "ワザ図鑑",
       "battle": "対戦",
-      "label": "メインナビゲーション"
+      "label": "メインナビゲーション",
+      "rules": "ルール Q&A"
     }
   },
   "meta": {
@@ -31,6 +32,10 @@
     "battle": {
       "title": "対戦シミュレーター｜プラコロ（非公式）",
       "description": "ポケモンを選び、エネコロとワザカードを用意して、ブラウザでコンピューターとプラコロ対戦。ファン制作の非公式シミュレーターです。"
+    },
+    "rules": {
+      "title": "ルール Q&A｜プラコロ（非公式）",
+      "description": "プラコロ公式FAQのまとめ。基本ルールとワザの判定例あわせて{n}問を検索できます。対戦の準備と流れも掲載。"
     }
   },
   "plakoro": {
@@ -274,5 +279,29 @@
     "evolution": "進化セット {name} {no}",
     "explore": "たんけんボックス {no}",
     "dxStart": "DXスタートセット {no}"
+  },
+  "rules": {
+    "title": "ルール Q&A",
+    "desc": "公式FAQのまとめ。基本ルールと実際のワザの判定例を掲載しています。",
+    "search": "質問の内容やワザ名で検索…",
+    "searchLabel": "ルールQ&Aを検索",
+    "all": "すべて",
+    "basic": "基本ルール",
+    "moves": "ワザカード",
+    "filterLabel": "カテゴリーで絞り込み",
+    "expandAll": "すべて開く",
+    "collapseAll": "すべて閉じる",
+    "count": "{n}問",
+    "noResult": "該当する質問がありません。",
+    "related": "関連カード",
+    "answer": "A",
+    "setupTitle": "バトルの準備",
+    "turnTitle": "対戦の流れ",
+    "toSetup": "バトルの準備と対戦の流れ",
+    "toFaq": "質問に戻る",
+    "source": "公式FAQと「あそびかた」をもとにまとめています。公式の発表を優先してください。",
+    "officialFaq": "公式FAQ",
+    "officialGuide": "公式あそびかた",
+    "untranslated": "この質問はまだ翻訳されていません。日本語の原文を表示しています。"
   }
 }

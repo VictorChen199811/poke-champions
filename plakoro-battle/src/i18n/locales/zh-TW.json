@@ -12,7 +12,8 @@
       "home": "首頁",
       "moves": "招式圖鑑",
       "battle": "對戰模擬",
-      "label": "主要導覽"
+      "label": "主要導覽",
+      "rules": "規則 Q&A"
     }
   },
   "meta": {
@@ -31,6 +32,10 @@
     "battle": {
       "title": "對戰模擬｜PLAKORO（非官方）",
       "description": "選寶可夢、配能量骰與招式卡，在瀏覽器裡和電腦進行 PLAKORO 骰子對戰。非官方玩家自製模擬，規則依官方 FAQ。"
+    },
+    "rules": {
+      "title": "規則 Q&A｜PLAKORO（非官方）",
+      "description": "PLAKORO 官方 FAQ 的中文整理：基本規則與招式判定實例共 {n} 題，可搜尋，附對戰準備與回合流程。"
     }
   },
   "plakoro": {
@@ -118,20 +123,20 @@
       "damageReduction": "對手下一回合，受到的傷害 -{n}",
       "damageReductionPerEnergy": "對手下一回合，每擲出 1 個{type}能量，受到的傷害 -{n}",
       "immunity": "對手下一回合，不受招式傷害",
-      "immunityThreshold": "對手下一回合，受到 {n} 以下的傷害時不受傷",
+      "immunityThreshold": "對手下一回合，若招式傷害為 {n} 以下，則不受該傷害",
       "immunityFaces": "對手下一回合，對手角色骰出現{faces}時不受招式傷害",
       "energySelfUp": "自己下一回合，能量骰 +{n}",
       "energySelfDown": "自己下一回合，能量骰 -{n}",
       "energyOppUp": "對手下一回合，能量骰 +{n}",
       "energyOppDown": "對手下一回合，能量骰 -{n}",
       "diceRolls": "角色骰共擲 {n} 次",
-      "rerollDiceUntilFail": "再擲一次角色骰，直到失敗",
+      "rerollDiceUntilFail": "反覆重擲角色骰，直到失敗為止",
       "lockMove": "選對手一個招式，對手下一回合不能使用",
       "blockOpponentDice": "對手下一回合不能擲角色骰",
       "forceOpponentDiceFace": "對手下一回合的角色骰固定為{faces}",
       "opponentMoveFailsOnDice": "對手下一回合角色骰出現{faces}時招式失敗",
       "fail": "招式失敗",
-      "repeatMove": "再使用一次本招式，直到失敗",
+      "repeatMove": "反覆使用本招式，直到失敗為止",
       "lockOwnDiceFace": "自己下一回合的角色骰固定為這次的方向",
       "unsupported": "（尚未支援的效果）",
       "evolve": "同時擲進化骰與角色骰，進化骰成功就進化，HP +{n}",
@@ -274,5 +279,29 @@
     "evolution": "進化套組 {name} {no}",
     "explore": "探險盒組 {no}",
     "dxStart": "DX 啟程套組 {no}"
+  },
+  "rules": {
+    "title": "規則 Q&A",
+    "desc": "官方 FAQ 的整理，包含基本規則與實際招式判定範例。",
+    "search": "搜尋問題內容或招式名稱…",
+    "searchLabel": "搜尋規則問答",
+    "all": "全部",
+    "basic": "基本規則",
+    "moves": "招式判定",
+    "filterLabel": "依分類篩選",
+    "expandAll": "全部展開",
+    "collapseAll": "全部收合",
+    "count": "{n} 題",
+    "noResult": "沒有符合的問題。",
+    "related": "相關招式卡",
+    "answer": "答",
+    "setupTitle": "對戰準備",
+    "turnTitle": "回合流程",
+    "toSetup": "對戰準備與回合流程",
+    "toFaq": "回到問答",
+    "source": "內容整理自官方 FAQ 與遊玩說明，以官方公告為準。",
+    "officialFaq": "官方 FAQ",
+    "officialGuide": "官方遊玩說明",
+    "untranslated": "這一題還沒有翻譯，先顯示日文原文。"
   }
 }

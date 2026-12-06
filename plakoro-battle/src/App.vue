@@ -20,6 +20,7 @@ const nav = computed(() => [
   { name: 'home', label: t('site.nav.home') },
   { name: 'moves', label: t('site.nav.moves'), also: ['pokemon-moves'] },
   { name: 'battle', label: t('site.nav.battle') },
+  { name: 'rules', label: t('site.nav.rules') },
 ])
 const isCurrent = (item) => route.name === item.name || item.also?.includes(route.name)
 

@@ -1,0 +1,458 @@
+{
+ "basic-4c583612": {
+  "question": "What is an energy die?",
+  "answer": "It shows the energy needed to use a move.\nRoll it across the play surface during a battle."
+ },
+ "basic-a2a1d0dc": {
+  "question": "Can I choose any combination of custom chips for my energy dice?",
+  "answer": "Yes."
+ },
+ "basic-18a23de3": {
+  "question": "Do the two parts of an energy die have to be the same color?",
+  "answer": "No. They do not have to match."
+ },
+ "basic-2f2d4bad": {
+  "question": "Can I change the custom chips on my energy dice during a battle?",
+  "answer": "No."
+ },
+ "basic-25d12662": {
+  "question": "What if a custom chip falls off an energy die during a battle?",
+  "answer": "If you can see the face it fell from, reattach it there.\nIf you cannot, reattach it after the energy check."
+ },
+ "basic-3a8327a8": {
+  "question": "How do I roll when a move effect lets me roll more energy dice?",
+  "answer": "Roll 3 energy dice. Then choose as many of those dice as the extra number allowed and roll them again.\nAll energy rolled during this process counts as energy rolled this turn.\nIf you own 4 or more energy dice, you may add dice of your choice and roll them together instead."
+ },
+ "basic-515ec2d6": {
+  "question": "How do I roll when a move effect makes me roll fewer energy dice?",
+  "answer": "Before rolling, choose which energy dice to remove.\nAll energy rolled on the remaining dice counts as energy rolled this turn."
+ },
+ "basic-1938d8cf": {
+  "question": "Do I reroll energy dice or the character die if they fall off the table?",
+  "answer": "If a die lands where either player cannot see it, reroll only the dice that fell there."
+ },
+ "basic-46bda9f1": {
+  "question": "Can I roll the energy dice and character die separately?",
+  "answer": "Normally, roll them together.\nIf you cannot hold them all at once, you may roll them separately."
+ },
+ "basic-3dedc570": {
+  "question": "What is a character card?",
+  "answer": "It shows your Pokémon, its HP, and its weakness.\nPlace it in the character card area during battle."
+ },
+ "basic-8e403924": {
+  "question": "Can I reroll a character die that lands tilted?",
+  "answer": "Yes."
+ },
+ "basic-3f709113": {
+  "question": "Can I use a character die for a different Pokémon than the one on my character card?",
+  "answer": "No.\nUse the character die for the Pokémon named on your character card."
+ },
+ "basic-56a3fd9a": {
+  "question": "What is a life counter?",
+  "answer": "It tracks your Pokémon's HP.\nSet it to the number on your character card at the start of battle."
+ },
+ "basic-5f88db12": {
+  "question": "What is a move card?",
+  "answer": "It lets a Pokémon use a move.\nA move succeeds if you roll at least the amount of energy shown for the chosen move."
+ },
+ "basic-1caaff52": {
+  "question": "Can I mix move cards from different Pokémon?",
+  "answer": "No.\nOnly Pokémon listed under \"Pokémon that can use this move\" on a move card can use it."
+ },
+ "basic-75d0ebf2": {
+  "question": "Can I include multiple copies of the same move card?",
+  "answer": "No."
+ },
+ "basic-89960cc2": {
+  "question": "Can I start a battle without showing my opponent my move cards?",
+  "answer": "No.\nOnce both players are ready, turn all move cards face up."
+ },
+ "basic-9520f9ad": {
+  "question": "Can I alternate between the same two moves every turn?",
+  "answer": "Yes."
+ },
+ "basic-41a7672d": {
+  "question": "Any tips for choosing moves?",
+  "answer": "Moves with lower energy costs are easier to use. If you are unsure, try a move with an energy cost of 1 or 2."
+ },
+ "basic-f900be25": {
+  "question": "If my move fails, can I still apply only the character-die effect?",
+  "answer": "No. If the move fails, skip the character-die check and end your turn."
+ },
+ "basic-46925fa9": {
+  "question": "Can I start a battle with fewer than 4 move cards, such as 3?",
+  "answer": "No."
+ },
+ "basic-3d9a1aed": {
+  "question": "Can I pass without using a move?",
+  "answer": "No.\nYou must choose 1 move to use each turn."
+ },
+ "basic-4e261643": {
+  "question": "Can the player going first deal damage on their first turn?",
+  "answer": "Yes.\nThe first player rolls only 2 energy dice on their first turn, but can deal damage if they roll the energy the move requires."
+ },
+ "basic-626b1fae": {
+  "question": "If I roll more energy than my move needs, can I switch to a different move?",
+  "answer": "No."
+ },
+ "basic-9d4ae586": {
+  "question": "Does \"weakness +20\" apply separately to move damage and character-die effect damage?",
+  "answer": "No.\nAdd the move damage and character-die effect damage first, then calculate weakness."
+ },
+ "basic-d84ef347": {
+  "question": "What is healing?",
+  "answer": "It restores HP that a Pokémon has lost to damage.\nAdjust the life counter by the amount stated in an effect such as \"Heal this Pokémon's HP by 〇〇.\""
+ },
+ "basic-ad25040a": {
+  "question": "Can I heal above the \"HP120\" shown on the character card?",
+  "answer": "No.\nHP cannot exceed the maximum shown on the character card."
+ },
+ "basic-681aaace": {
+  "question": "Who wins if both Pokémon reach 0 HP at the same time?",
+  "answer": "The player who used the move loses."
+ },
+ "basic-f42b0ec5": {
+  "question": "Are there status conditions such as poison or paralysis?",
+  "answer": "No."
+ },
+ "basic-e7ba9ee4": {
+  "question": "Can I check my opponent's life counter (remaining HP) and remaining move cards during battle?",
+  "answer": "Yes.\nIf you need a closer look, tell your opponent first."
+ },
+ "basic-f8bef6bc": {
+  "question": "How many energy types are on the energy dice?",
+  "answer": "9.\nThey are Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness, Metal, and Sky."
+ },
+ "basic-21bae8f4": {
+  "question": "How many Pokémon types are on character cards?",
+  "answer": "11.\nThey are Grass, Fire, Water, Lightning, Psychic, Fighting, Darkness, Metal, Sky, Dragon, and Colorless."
+ },
+ "basic-1de79222": {
+  "question": "What is Colorless energy on a move card?",
+  "answer": "Energy of any type can count as Colorless energy.\nFor example, if a move card requires 5 Colorless energy, the energy check succeeds when you roll 5 energy of any types."
+ },
+ "basic-4a1ec22d": {
+  "question": "Can I see my opponent's character die before choosing my character die and energy dice?",
+  "answer": "No.\nBoth players reveal their character dice and energy dice at the same time."
+ },
+ "basic-4dcd2088": {
+  "question": "Can I see my opponent's character die before customizing my energy dice?",
+  "answer": "No.\nBoth players reveal their character dice and energy dice at the same time."
+ },
+ "basic-3d60abfc": {
+  "question": "Can I change my character die during a battle?",
+  "answer": "No.\nYou cannot switch to a character die with a different pose, even for the same Pokémon."
+ },
+ "basic-b4ed8e5e": {
+  "question": "I may add energy dice during battle because of a move effect.\nDo I have to show the extra dice to my opponent during setup?",
+  "answer": "No. You do not have to show them during setup.\nShow the dice you want to add when the extra dice take effect."
+ },
+ "basic-f3a81cdf": {
+  "question": "I added energy dice during battle because of a move effect.\nCan I use those dice on a turn when the effect is inactive?",
+  "answer": "No.\nOn turns when the effect is inactive, roll the 3 energy dice you showed your opponent during setup."
+ },
+ "basic-1fb0f718": {
+  "question": "I added energy dice during battle because of a move effect.\nIf the effect applies again on another turn, must I use the same dice?",
+  "answer": "No. You do not have to use the same dice.\nShow your opponent the dice each time you add them."
+ },
+ "basic-e668805b": {
+  "question": "Can I see my opponent's move cards before choosing my character die and energy dice?",
+  "answer": "No.\nBoth players must reveal their character dice and energy dice together during setup.\nOnce setup is complete, turn all 4 move cards face up and start the battle."
+ },
+ "basic-af0bd465": {
+  "question": "What if a move effect reduces the number of energy dice I can roll to 0?",
+  "answer": "Even with 0 energy dice, choose a move for the turn and roll only the character die.\nOnce the result is determined, your turn ends."
+ },
+ "basic-21584df5": {
+  "question": "I may change custom chips during battle because of a character-die effect.\nDo I have to show my opponent the replacement chips during setup?",
+  "answer": "No. You do not have to show them during setup.\nShow your opponent the replacement custom chips when you change them."
+ },
+ "basic-986c6178": {
+  "question": "I may change custom chips during battle because of a character-die effect.\nCan I change a die face other than a custom chip?",
+  "answer": "No."
+ },
+ "basic-04c0e163": {
+  "question": "Can I mix Bulbasaur move cards from the Evolution Set and Start Set?",
+  "answer": "Yes.\nYou may mix move cards from different sets if the Pokémon name at the upper left matches your character card."
+ },
+ "basic-33b2d481": {
+  "question": "Can I use \"Evolution Chance!\" on the first turn?",
+  "answer": "Yes."
+ },
+ "basic-2134c267": {
+  "question": "After Bulbasaur succeeds at the evolution-die check for \"Evolution Chance!\", can Ivysaur use \"Evolution Chance!\" right away?",
+  "answer": "No.\nYou cannot use moves with the same name consecutively."
+ },
+ "basic-371d469d": {
+  "question": "If an effect reduces my energy dice, must I also roll fewer evolution dice?",
+  "answer": "No. You do not reduce the evolution dice."
+ },
+ "basic-fbcff877": {
+  "question": "Can I start a battle as Ivysaur?",
+  "answer": "No.\nYou cannot start with a Pokémon whose character card says \"Evolution.\""
+ },
+ "basic-e5cae118": {
+  "question": "Do I have to show my opponent the energy dice I will add through evolution during setup?",
+  "answer": "No. You do not have to show them during setup.\nShow your opponent the dice you want to add when you increase your energy dice.\nOnce added through evolution, those dice cannot be swapped for other energy dice during battle."
+ },
+ "moves-1f66cb02": {
+  "question": "While Charmeleon's \"Hot Smokescreen\" character-die effect is active, my opponent chooses Bulbasaur's \"Evolution Chance!\"\nThe evolution-die check succeeds, and the character-die check shows {{face:front}}.\nCan Bulbasaur evolve into Ivysaur with \"Evolution Chance!\"?",
+  "answer": "No."
+ },
+ "moves-99f351c2": {
+  "question": "While Squirtle's \"Shell Attack\" character-die effect is active, I choose Bulbasaur's \"Evolution Chance!\"\nThe evolution-die check fails, but the character-die check succeeds, so the character-die effect gives me another turn.\nCan I choose Bulbasaur's \"Hook\" to deal damage?",
+  "answer": "Yes."
+ },
+ "moves-10a57e9b": {
+  "question": "Venusaur's \"Poison Whip\" succeeds at both the energy check and character-die check.\nCan I make my opponent's Charmander choose \"Evolution Chance!\" so it cannot use another move?",
+  "answer": "Yes."
+ },
+ "moves-d129bb9e": {
+  "question": "While Ivysaur's \"Sleep Powder\" character-die effect is active, my opponent chooses Charmander's \"Evolution Chance!\"\nThe evolution-die check succeeds, and the character-die check shows {{face:front}}.\nCan Charmander evolve into Charmeleon with \"Evolution Chance!\"?",
+  "answer": "No."
+ },
+ "moves-2baed6c1": {
+  "question": "Charizard's \"Flame Accel\" succeeds at both the energy check and character-die check.\nHow do I \"roll 2 more energy dice on my next turn\"?\nWho chooses the extra dice?",
+  "answer": "First, roll 5 energy dice.\nThen choose any 2 of the dice you rolled and roll them again.\n(If you own 6 or more energy dice, you may add dice of your choice and roll them together.)\nAll energy rolled during this process counts as energy rolled this turn.\nThe player rolling chooses the extra dice."
+ },
+ "moves-c56039c3": {
+  "question": "I choose Dragonite's \"Dragon Blast\".\nThe energy check shows {{type:water}}{{type:electric}}, {{type:water}}{{type:electric}}, {{type:water}}{{type:electric}}, and the character-die check shows {{face:handstand}}.\nHow much damage do I deal?",
+  "answer": "60 damage."
+ },
+ "moves-abe0b35b": {
+  "question": "I choose Dragonite's \"Scale Press\".\nI roll {{type:water}}{{type:electric}}, {{type:electric}}{{type:electric}}, {{type:water}}, and the character-die check shows {{face:handstand}}.\nHow much damage do I deal?",
+  "answer": "30 damage."
+ },
+ "moves-24537f4e": {
+  "question": "While my opponent's Altaria has \"Fluffy Flight\" active, I choose Dragonite's \"Claw Slash\".\nThe energy check succeeds, and the character-die check shows {{face:left}}.\nHow much damage do I deal?",
+  "answer": "0 damage.\n\"Fluffy Flight\" prevents damage from a move if the opponent's character-die check shows {{face:left}} or {{face:right}}."
+ },
+ "moves-0205c7f8": {
+  "question": "While my opponent's Altaria has \"Fluffy Flight\" active, I choose Dragonite's \"Hurricane Tail\".\nThe energy check succeeds, and the character-die checks show {{face:stand}}{{face:stand}}{{face:left}}.\nHow much damage do I deal?",
+  "answer": "0 damage.\n\"Fluffy Flight\" prevents damage from a move if any of the opponent's character-die checks shows {{face:left}} or {{face:right}}."
+ },
+ "moves-c6765da4": {
+  "question": "While my opponent's Altaria has \"Fluffy Flight\" active, I choose Chansey's \"Pound\".\nThe energy check succeeds, and the character-die check shows {{face:left}}.\nI then use the character-die effect of Chansey's \"Chance Tackle\" from my previous turn to reroll the character die. If it shows {{face:back}}, can I deal damage?",
+  "answer": "Yes.\n\"Chance Tackle\" lets you discard the first character-die check result and reroll. Calculate damage using the new orientation."
+ },
+ "moves-a83af859": {
+  "question": "While Altaria's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} character-die effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 1 character die on my next turn."
+ },
+ "moves-afd6636a": {
+  "question": "Chansey's \"Chance Tackle\" character-die effect lets me reroll my character die next turn.\nCan I choose not to reroll it at all?",
+  "answer": "Yes."
+ },
+ "moves-abc1472d": {
+  "question": "Chansey's \"Chance Tackle\" character-die effect lets me reroll my character die twice next turn.\nAfter one reroll, can I skip the second?",
+  "answer": "Yes."
+ },
+ "moves-43172410": {
+  "question": "Chansey's \"Chance Tackle\" character-die effect lets me reroll my character die next turn.\nOn my opponent's next turn, I am affected by Gengar's \"Upside Down\" character-die effect.\nWhat orientation will my first roll and reroll show next turn?",
+  "answer": "Every character-die roll this turn becomes {{face:handstand}}, so rerolls also become {{face:handstand}}."
+ },
+ "moves-0fa36d69": {
+  "question": "Sableye's \"Instigate\" succeeds at both the energy check and character-die check.\nWhen I choose my opponent's move on their next turn, can I choose a move they used on their previous turn?",
+  "answer": "No."
+ },
+ "moves-aa58655f": {
+  "question": "Sableye's \"Jewel Flash\" succeeds at both the energy check and character-die check.\nIf my opponent's move fails on their next turn, must I still make them reroll 2 energy dice?",
+  "answer": "Yes. You must choose 2 dice for them to reroll."
+ },
+ "moves-9aacbca7": {
+  "question": "While Sableye's \"Jewel Flash\" effect is active, my opponent's Charmander uses \"Heat Up\" to roll 2 extra energy dice on their next turn.\nHow do I apply \"choose 2 of your opponent's energy dice to reroll on their next turn\"?",
+  "answer": "If they have only 3 energy dice, choose 2 of the first 3 rolled and make them reroll those.\nThen roll the extra energy dice granted by the character-die effect.\nAll energy from the 3 dice, including rerolls, and the 2 extra dice counts this turn.\nIf they add other dice and roll them together, choose any 2 of those dice to reroll."
+ },
+ "moves-62111d08": {
+  "question": "While Sableye's \"Jewel Flash\" effect is active, my opponent's Pikachu uses \"Thunderbolt\" to roll 2 fewer energy dice on their next turn.\nHow do I apply \"choose 2 of your opponent's energy dice to reroll on their next turn\"?",
+  "answer": "If they have only 1 energy die, choose it and make them reroll it.\n(It can be rerolled only once.)"
+ },
+ "moves-3d65e49f": {
+  "question": "While Aggron's \"Tyrant Shield\" effect is active, my opponent's Mew succeeds at both checks for \"Psyshot\", which would deal 50 damage to me.\nHow much damage do I take this turn?",
+  "answer": "50 damage.\nDamage of 40 or less from the opponent is prevented, but damage of 50 or more is taken in full."
+ },
+ "moves-e8b4dc93": {
+  "question": "While Aggron's \"Tyrant Shield\" effect is active, my opponent's Lucario uses \"Aura Thrust\", which would deal 30 damage to me.\nHow much damage do I take this turn?",
+  "answer": "50 damage.\nAggron's weakness is Fighting, so the damage becomes 30＋20＝50.\nSince this is at least 50 damage, I take the move's damage in full."
+ },
+ "moves-0ed3df21": {
+  "question": "After my opponent's move fails, Aggron's \"Powerful Steel\" succeeds at both checks on my next turn.\nHow much damage do I deal?",
+  "answer": "60 damage.\nThe move deals 20 damage, plus 40 because Aggron took no move damage on the opponent's previous turn."
+ },
+ "moves-5ec5a0d8": {
+  "question": "On the first turn of the player going first, Aggron's \"Powerful Steel\" succeeds at both checks.\nCan I add damage with its character-die effect?",
+  "answer": "No.\nThe opponent has not taken a turn yet, so you cannot add damage."
+ },
+ "moves-b2d92c43": {
+  "question": "I choose Rayquaza's \"Outrage Rampage\".\nThe energy check shows {{type:fire}}{{type:electric}}, {{type:fire}}{{type:electric}}, {{type:fire}}{{type:electric}}, and the character-die check shows {{face:handstand}}.\nHow much damage do I deal?",
+  "answer": "60 damage.\nThe energy check succeeds because the roll meets the move's energy cost of {{type:fire}}{{type:fire}}{{type:fire}}{{type:electric}}{{type:electric}}.\nThe character-die check fails, so I deal 60 damage and end my turn."
+ },
+ "moves-d11bedf2": {
+  "question": "I choose Rayquaza's \"Dragon Burst\".\nThe energy check shows {{type:fire}}{{type:electric}}, {{type:fire}}{{type:electric}}, {{type:fire}}{{type:electric}}, and the character-die check shows {{face:stand}}.\nHow much damage do I deal?",
+  "answer": "70 damage.\nThe energy check deals 10 damage. \"Dragon Burst\" adds \"the number of {{type:electric}} energy rolled ×20 damage,\" so I add 20×3=60 damage."
+ },
+ "moves-e12fda66": {
+  "question": "How should I prepare the custom chips I will swap if the character-die effect of \"Shifting Slash\" succeeds?",
+  "answer": "Prepare them during setup. (You do not have to show your opponent.)"
+ },
+ "moves-46291e67": {
+  "question": "Greninja's \"Shifting Slash\" character-die effect lets me swap custom chips on my energy dice.\nCan I choose not to swap any?",
+  "answer": "Yes.\nTell your opponent you will not swap any, then end your turn."
+ },
+ "moves-2fce3483": {
+  "question": "Greninja's \"Shifting Slash\" character-die effect lets me swap custom chips on my energy dice.\nCan I replace an entire energy die with another one I own instead?",
+  "answer": "No. You may swap only custom chips."
+ },
+ "moves-0f4e8085": {
+  "question": "Tinkatink's \"Hammer Strike\" character-die effect makes me roll 2 fewer energy dice next turn.\nOn my opponent's next turn, their Lucario's \"Force Palm\" effect makes me roll 1 fewer die next turn.\nHow many energy dice can I roll?",
+  "answer": "0.\nEven with 0 energy dice, choose a move and roll only the character die.\nOnce the result is determined, your turn ends."
+ },
+ "moves-d6100732": {
+  "question": "Gengar's \"Upside Down\" succeeds at both checks.\nHow do I \"set my opponent's character die to {{face:handstand}} on their next turn\"?",
+  "answer": "On their next turn, your opponent rolls the character die, then sets it to {{face:handstand}}.\nEven if they roll it multiple times, every result becomes {{face:handstand}}."
+ },
+ "moves-662e79e9": {
+  "question": "Gengar's \"Upside Down\" succeeds at both checks.\nOn my opponent's next turn, their Zapdos succeeds at both checks for \"Double Thunder\".\nWhat orientation will their character die show on the following turn?",
+  "answer": "Every character-die result on that turn becomes {{face:handstand}}.\nTherefore, every \"Double Thunder\" character-die check fails."
+ },
+ "moves-dd4e8d22": {
+  "question": "Metagross succeeds at the energy check for \"Four Arithmetic Operations\" and rolls {{face:stand}} on the character die.\nOn my opponent's next turn, their Gengar succeeds at both checks for \"Upside Down\".\nWhat orientation will their character die show on the following turn?",
+  "answer": "The \"Upside Down\" character-die effect makes it {{face:handstand}}."
+ },
+ "moves-d9dd60e6": {
+  "question": "Metagross succeeds at the energy check for \"Four Arithmetic Operations\" and rolls {{face:stand}} on the character die.\nOn my opponent's next turn, their Gengar succeeds at both checks for \"Shadow Bind\".\nWhat orientation will my character die show on the following turn?",
+  "answer": "The \"Shadow Bind\" character-die effect prevents me from rolling it."
+ },
+ "moves-f2adbb79": {
+  "question": "Metagross's \"Explosion\" also damages itself, bringing both Pokémon to 0 HP at the same time.\nWho wins?",
+  "answer": "I lose.\nIf both reach 0 HP at the same time, the player who used the move loses."
+ },
+ "moves-1c68f633": {
+  "question": "Lucario has 120 HP and succeeds at both checks for \"Aura Knuckle\".\nCan it add damage?",
+  "answer": "No.\n\"Aura Knuckle\" adds damage only when its HP is 80 or less."
+ },
+ "moves-8b11ebba": {
+  "question": "Grimer uses \"Poison Gas\".\nThe energy check succeeds, but the character-die check fails.\nIf Grimer succeeds at both checks for \"Toxic Bomber\" on my next turn, can I add damage?",
+  "answer": "Yes."
+ },
+ "moves-a84ff3a0": {
+  "question": "My opponent's Pikachu uses \"Electro Rush\".\nThe first energy and character-die checks succeed, but the second energy check fails.\nIf Grimer succeeds at both checks for \"Spiteful Venom\" on my next turn, can I add damage?",
+  "answer": "Yes."
+ },
+ "moves-0f01fd68": {
+  "question": "My opponent's Bulbasaur uses \"Evolution Chance!\"\nBoth the evolution-die check and character-die check fail.\nIf Grimer succeeds at both checks for \"Spiteful Venom\" on my next turn, can I add damage?",
+  "answer": "No."
+ },
+ "moves-e6a93e7e": {
+  "question": "Onix succeeds at both checks for \"Rock Wall\".\nOn my opponent's next turn, their Pikachu succeeds twice with \"Electro Rush\".\nHow much damage do I take?",
+  "answer": "0 damage.\nYou reduce the damage by 30 each time you take damage from a move."
+ },
+ "moves-8e617634": {
+  "question": "Onix succeeds at both checks for \"Rock Wall\".\nOn my opponent's next turn, their Zapdos succeeds twice at the character-die check for \"Volt Rush\".\nHow much damage do I take?",
+  "answer": "40 damage.\nSubtract 30 from the total damage of \"Volt Rush\"."
+ },
+ "moves-cd656a61": {
+  "question": "Pinsir succeeds at both checks for \"Charge Pincer\".\nHow do I \"roll 1 more energy die on my next turn\"?\nWho chooses the extra die?",
+  "answer": "Roll 3 energy dice, then choose 1 of those dice and reroll it.\nAll energy rolled during this process counts as energy rolled this turn.\nIf you own 4 or more energy dice, you may add a die of your choice and roll them together.\nThe player rolling chooses the extra die."
+ },
+ "moves-07f97ddd": {
+  "question": "Pinsir uses \"Guillotine\".\nThe energy check shows 4 Grass energy, and the character-die check shows {{face:stand}}.\nCan I deal damage?",
+  "answer": "No.\nThe energy check failed, so the move fails.\nSkip the character-die check and end your turn."
+ },
+ "moves-49a55772": {
+  "question": "Articuno's \"Ice Wing\" character-die effect makes my opponent roll 1 fewer energy die next turn.\nWho chooses which die to remove?",
+  "answer": "My opponent.\nThe player rolling chooses which energy die to remove."
+ },
+ "moves-823cbc22": {
+  "question": "Charmander's \"Heat Up\" effect lets me roll 2 extra energy dice next turn.\nBut my opponent's Articuno uses \"Cold Breath\" to reduce my energy dice by 2 that turn.\nHow many energy dice can I roll?",
+  "answer": "3."
+ },
+ "moves-de7e55ef": {
+  "question": "Zapdos succeeds at both checks for \"Thunder Chain\".\nHow do I \"roll the character die again (repeat until failure)\"?",
+  "answer": "Keep rolling until the character die shows something other than {{face:stand}}{{face:back}}{{face:front}}.\nAdd 30 damage for each time it shows {{face:stand}}{{face:back}}{{face:front}}, then deal damage to the opponent's Pokémon."
+ },
+ "moves-76f9aff2": {
+  "question": "While my opponent's Sableye has \"Trip\" active, I choose Zapdos's \"Thunder Chain\".\nHow do I apply \"{{face:stand}}{{face:back}}{{face:front}} add 30 damage; roll the character die again (repeat until failure)\"?",
+  "answer": "Every character-die result this turn becomes {{face:front}}, so keep rolling until the damage is enough to defeat the opponent's Pokémon."
+ },
+ "moves-e1284de0": {
+  "question": "Moltres's \"Flame Wing\" character-die effect also damages itself, bringing both Pokémon to 0 HP at the same time.\nWho wins?",
+  "answer": "I lose.\nIf both reach 0 HP at the same time, the player who used the move loses."
+ },
+ "moves-11f2c23a": {
+  "question": "While Moltres's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 1 character die on my next turn."
+ },
+ "moves-113ce626": {
+  "question": "Bulbasaur succeeds at both checks for \"Leech Seed\".\nHow do I \"roll 1 more energy die on my next turn\"?",
+  "answer": "First, roll 3 energy dice.\nThen choose 1 of the dice you rolled and roll it again.\nThe player rolling chooses the extra die.\nAll energy rolled during this process counts as energy rolled this turn.\nIf you own 4 or more energy dice, you may add a die of your choice and roll them together."
+ },
+ "moves-f912c90c": {
+  "question": "Bulbasaur has 120 HP and succeeds at both checks for \"Giga Drain\".\nCan its HP become 160?",
+  "answer": "No. Bulbasaur's maximum HP is 120."
+ },
+ "moves-2f06c12d": {
+  "question": "Bulbasaur's \"Charge\" character-die effect also damages itself, bringing both Pokémon to 0 HP at the same time.\nWho wins?",
+  "answer": "I lose.\nIf both reach 0 HP at the same time, the player who used the move loses."
+ },
+ "moves-e38d27ba": {
+  "question": "Charmander succeeds at both checks for \"Heat Up\".\nHow do I \"roll 2 more energy dice on my next turn\"?\nWho chooses the extra dice?",
+  "answer": "First, roll 3 energy dice.\nThen choose 2 of those dice and roll them again.\n(If you own 4 or more energy dice, you may add dice of your choice and roll them together.)\nAll energy rolled during this process counts as energy rolled this turn.\nThe player rolling chooses the extra dice."
+ },
+ "moves-9a917a38": {
+  "question": "Charmander succeeds at both checks for \"Flare Storm\".\nIt rolls 5 Fire energy.\nHow much damage does it deal?",
+  "answer": "70 damage."
+ },
+ "moves-1f6b8965": {
+  "question": "On my previous turn, Squirtle succeeded at both checks for \"Shell Attack\".\nOn my opponent's next turn, their Bulbasaur used \"Vine Whip\".\nThe energy check succeeded, but the character-die check failed.\nHow much damage do I take?",
+  "answer": "0 damage."
+ },
+ "moves-48e94a22": {
+  "question": "On my previous turn, Squirtle succeeded at both checks for \"Shell Attack\".\nOn my opponent's next turn, their Bulbasaur used \"Vine Whip\" and succeeded at both checks.\nHow much damage do I take?",
+  "answer": "10 damage."
+ },
+ "moves-e0ed7c4a": {
+  "question": "Pikachu succeeds at both checks for \"Electro Rush\".\nHow do I use \"Electro Rush\" 1 more time (repeat until failure)?",
+  "answer": "Roll the energy dice and character die again to try \"Electro Rush\".\nRepeat until either the energy check or character-die check fails."
+ },
+ "moves-e5c0e0fa": {
+  "question": "Pikachu succeeds at both checks for \"Thunderbolt\".\nHow do I \"roll 2 fewer energy dice on my next turn\"?\nWho chooses which dice to remove?",
+  "answer": "Choose 1 of the 3 energy dice and roll it.\nThe player rolling chooses which dice to remove."
+ },
+ "moves-0edd369a": {
+  "question": "Pikachu's \"Volt Tackle\" also damages itself, bringing both Pokémon to 0 HP at the same time.\nWho wins?",
+  "answer": "I lose.\nIf both reach 0 HP at the same time, the player who used the move loses."
+ },
+ "moves-4145fd2d": {
+  "question": "My opponent's Bulbasaur succeeds at both checks for \"Leech Seed\", making me roll 1 fewer energy die next turn.\nOn that turn, I roll 2 energy dice and Pikachu succeeds at both checks for \"Electro Rush\".\nHow many energy dice can I roll for the second \"Electro Rush\"?",
+  "answer": "2.\nEven if it keeps succeeding, I continue to roll 2 energy dice."
+ },
+ "moves-016b17a5": {
+  "question": "On the first turn of the player going first, I roll 2 energy dice and Pikachu succeeds at both checks for \"Electro Rush\".\nHow many energy dice can I roll for the second \"Electro Rush\"?",
+  "answer": "2.\nEven if it keeps succeeding, I continue to roll 2 energy dice."
+ },
+ "moves-61207a6f": {
+  "question": "Eevee uses \"Take Down\".\nThe energy check shows 3 Sky energy, and the character-die check shows {{face:left}}.\nHow much damage does it deal?",
+  "answer": "30 damage."
+ },
+ "moves-f9dab0f9": {
+  "question": "Eevee uses \"Full Dash\".\nHow many energy of which type does it need to succeed?",
+  "answer": "It succeeds with 5 energy of any type."
+ },
+ "moves-5c7a4932": {
+  "question": "Eevee's \"Take Down\" effect also damages itself, bringing both Pokémon to 0 HP at the same time.\nWho wins?",
+  "answer": "I lose.\nIf both reach 0 HP at the same time, the player who used the move loses."
+ },
+ "moves-2059b392": {
+  "question": "Mew succeeds at both checks for \"Psychic\".\nThe opponent rolls 1 Grass, 1 Fire, and 1 Water energy.\nHow much damage does Mew deal?",
+  "answer": "30 damage.\n\"The number of energy of the most common type\" is 1, so add 1×10＝10 damage."
+ },
+ "moves-eb17dd2b": {
+  "question": "My opponent's Pikachu succeeds at both checks for \"Gnaw\", dealing 40 damage to me.\nOn my next turn, Mew succeeds at both checks for \"Reflection\".\nHow much damage do I deal?",
+  "answer": "20 damage.\n\"The damage printed on the opponent's last chosen move\" is 10.\n\"Reflection\" deals twice that with its character-die effect, so 10×2=20 damage."
+ },
+ "moves-21e30528": {
+  "question": "My opponent's Pikachu succeeds at both checks for \"Iron Tail\", dealing 20 damage to me.\nOn my next turn, Mew succeeds at the energy check for \"Reflection\".\nHow much damage do I deal?",
+  "answer": "10 damage.\n\"The damage printed on the opponent's last chosen move\" is 20.\nBut \"Iron Tail\" reduces damage taken by 10 with its character-die effect, so 20-10=10 damage."
+ }
+}
