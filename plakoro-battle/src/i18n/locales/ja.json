@@ -305,7 +305,10 @@
     "extraDie": "進化で追加 · {n}個目",
     "needStageMoves": "{name}のワザをあと{n}枚選んでください",
     "readyToStart": "準備ができました。対戦を始められます。",
-    "evolutionIcon": "進化マーク"
+    "evolutionIcon": "進化マーク",
+    "next": "次へ",
+    "stepsLabel": "準備の手順",
+    "diceCount": "{n}個"
   },
   "home": {
     "title": "プラコロ データ＆対戦",

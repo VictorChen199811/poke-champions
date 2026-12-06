@@ -305,7 +305,10 @@
     "extraDie": "進化後追加 · 第 {n} 顆",
     "needStageMoves": "{name}還要再選 {n} 張招式",
     "readyToStart": "配置完成，可以開始",
-    "evolutionIcon": "進化圖案"
+    "evolutionIcon": "進化圖案",
+    "next": "下一步",
+    "stepsLabel": "準備步驟",
+    "diceCount": "{n} 顆"
   },
   "home": {
     "title": "PLAKORO 資料與對戰",

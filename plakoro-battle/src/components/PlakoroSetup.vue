@@ -1,6 +1,6 @@
 <script setup>
 // 對戰準備：選寶可夢 → 選 4 張招式 → 配 3 顆能量骰 → 對手設定。PVE 與之後的 PVP 共用。
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PkButton from './ui/PkButton.vue'
 import PkSegmented from './ui/PkSegmented.vue'
@@ -70,6 +70,19 @@ if (!form.dice) form.dice = autoDice(form.moves)
 
 const pokemon = computed(() => byId.get(form.pokemonId))
 
+// ── 分步驟：一次只顯示一個步驟，上方的步驟列可以隨時跳，不用一路往下捲 ──
+const step = ref(props.preset ? 'moves' : 'pokemon')
+const rootEl = ref(null)
+function goStep(key) {
+  step.value = key
+  slot.value = null
+  // 換步驟後回到這一區的開頭
+  nextTick(() => {
+    const top = rootEl.value?.getBoundingClientRect().top ?? 0
+    if (top < 0) rootEl.value.scrollIntoView({ block: 'start' })
+  })
+}
+
 // ── 進化 ──
 const hasEvolution = (moveIds) => moveIds.some((id) => isEvolutionMove(db.moves.get(id)))
 const stagePool = (pokemonId) => cards.moves.filter((m) => m.pokemon === pokemonId && isMoveSupported(m))
@@ -111,6 +124,12 @@ function toggleStageMove(pokemonId, id) {
 }
 /** 全部要配的能量骰：基本 3 顆，加上每進化一次追加的一顆 */
 const allDice = computed(() => [...form.dice, ...form.extraDice.slice(0, stages.value.length)])
+
+/** 在步驟 1 點選寶可夢：選好就直接進到選招式 */
+function pickPokemon(id) {
+  choosePokemon(id)
+  goStep('moves')
+}
 
 function choosePokemon(id) {
   if (id === form.pokemonId) return
@@ -219,6 +238,26 @@ const expectations = computed(() =>
     .map((m) => ({ move: m, ...moveExpectation(m, form.dice, charWeights) })))
 const pct = (rate) => `${Math.round(rate * 100)}%`
 
+/** 步驟列：每一步顯示目前選了什麼，還沒選完的標成提醒 */
+const steps = computed(() => [
+  { key: 'pokemon', label: t('plakoro.stepPokemon'), value: pokemonLabel(form.pokemonId) },
+  {
+    key: 'moves',
+    label: t('plakoro.stepMoves'),
+    value: `${form.moves.length}／${MOVES_PER_BATTLE}`,
+    warn: missing.value > 0 || !!stageShort.value,
+  },
+  { key: 'dice', label: t('plakoro.stepDice'), value: t('plakoro.diceCount', { n: allDice.value.length }) },
+  ...(props.online ? [] : [{
+    key: 'opponent',
+    label: t('plakoro.stepOpponent'),
+    value: form.opponentId === 'random' ? t('plakoro.opponentRandom') : pokemonLabel(form.opponentId),
+    warn: total.value !== 100,
+  }]),
+])
+const stepIndex = computed(() => steps.value.findIndex((x) => x.key === step.value))
+const nextStep = computed(() => steps.value[stepIndex.value + 1] ?? null)
+
 const levelOptions = computed(() => [
   { value: 'easy', label: t('plakoro.levelEasy') },
   { value: 'normal', label: t('plakoro.levelNormal') },
@@ -257,9 +296,27 @@ function start() {
 </script>
 
 <template>
-  <div class="pk-setup">
-    <section class="pk-step" aria-labelledby="pk-step-pokemon">
-      <h2 id="pk-step-pokemon" class="pk-step__title"><span class="pk-step__no">1</span>{{ t('plakoro.stepPokemon') }}</h2>
+  <div ref="rootEl" class="pk-setup">
+    <nav class="pk-steps" :aria-label="t('plakoro.stepsLabel')">
+      <button
+        v-for="(x, i) in steps"
+        :key="x.key"
+        type="button"
+        class="pk-steps__item"
+        :class="{ 'pk-steps__item--on': x.key === step, 'pk-steps__item--warn': x.warn }"
+        :aria-current="x.key === step ? 'step' : undefined"
+        @click="goStep(x.key)"
+      >
+        <span class="pk-steps__no">{{ i + 1 }}</span>
+        <span class="pk-steps__text">
+          <span class="pk-steps__label">{{ x.label }}</span>
+          <span class="pk-steps__value">{{ x.value }}</span>
+        </span>
+      </button>
+    </nav>
+
+    <section v-show="step === 'pokemon'" class="pk-step" aria-labelledby="pk-step-pokemon">
+      <h2 id="pk-step-pokemon" class="sr-only">{{ t('plakoro.stepPokemon') }}</h2>
       <div class="pk-roster" role="radiogroup" :aria-labelledby="'pk-step-pokemon'">
         <button
           v-for="p in roster"
@@ -269,24 +326,22 @@ function start() {
           class="pk-mon"
           :class="{ 'pk-mon--on': p.id === form.pokemonId }"
           :aria-checked="p.id === form.pokemonId"
-          @click="choosePokemon(p.id)"
+          @click="pickPokemon(p.id)"
         >
-          <img class="pk-mon__img" :src="pokemonImage(p.id)" alt="" width="64" height="64">
+          <img class="pk-mon__img" :src="pokemonImage(p.id)" alt="" width="52" height="52">
           <span class="pk-mon__name">{{ pokemonLabel(p.id) }}</span>
+          <!-- 可對戰的寶可夢 HP 都一樣，卡片上只留屬性與弱點 -->
           <span class="pk-mon__meta">
             <EnergyPip :type="p.type" size="sm" />
-            <span>{{ t('plakoro.hp', { n: p.hp }) }}</span>
-          </span>
-          <span class="pk-mon__meta">
-            <span>{{ t('plakoro.weakness') }}</span>
+            <span class="pk-mon__weak">{{ t('plakoro.weakness') }}</span>
             <EnergyPip :type="p.weakness" size="sm" />
           </span>
         </button>
       </div>
     </section>
 
-    <section class="pk-step" aria-labelledby="pk-step-moves">
-      <h2 id="pk-step-moves" class="pk-step__title"><span class="pk-step__no">2</span>{{ t('plakoro.stepMoves') }}</h2>
+    <section v-show="step === 'moves'" class="pk-step" aria-labelledby="pk-step-moves">
+      <h2 id="pk-step-moves" class="sr-only">{{ t('plakoro.stepMoves') }}</h2>
       <p class="pk-step__hint" aria-live="polite">
         {{ t('plakoro.movesHint', { n: form.moves.length }) }}
         <span v-if="missing === 0">　{{ t('plakoro.movesFull') }}</span>
@@ -325,8 +380,8 @@ function start() {
       </div>
     </section>
 
-    <section class="pk-step" aria-labelledby="pk-step-dice">
-      <h2 id="pk-step-dice" class="pk-step__title"><span class="pk-step__no">3</span>{{ t('plakoro.stepDice') }}</h2>
+    <section v-show="step === 'dice'" class="pk-step" aria-labelledby="pk-step-dice">
+      <h2 id="pk-step-dice" class="sr-only">{{ t('plakoro.stepDice') }}</h2>
       <p class="pk-step__hint">{{ t('plakoro.diceHint') }}</p>
       <div class="pk-dice">
         <div v-for="(die, d) in allDice" :key="d" class="pk-die">
@@ -360,26 +415,26 @@ function start() {
               <span class="pk-face__kind">{{ t('plakoro.double') }}</span>
             </div>
           </div>
-          <!-- 能量選擇緊跟在正在編輯的那顆骰子底下，手機上不用來回捲動 -->
-          <div v-if="slot?.die === d" class="pk-palette" role="group" :aria-label="t('plakoro.pickEnergy')">
-            <span class="pk-palette__label">{{ t('plakoro.selectedSlot', { slot: slotLabel }) }}</span>
-            <button
-              v-for="type in ENERGY_TYPES"
-              :key="type"
-              type="button"
-              class="pk-palette__btn"
-              :disabled="!allowedTypes.includes(type)"
-              :aria-label="typeLabel(type)"
-              :aria-pressed="slotType === type"
-              :class="{ 'pk-palette__btn--on': slotType === type }"
-              @click="setEnergy(type)"
-            >
-              <EnergyPip :type="type" size="lg" />
-            </button>
-          </div>
         </div>
       </div>
 
+      <!-- 能量選擇：這一步只有骰子，選了面之後整排出現在骰子正下方 -->
+      <div v-if="slot" class="pk-palette" role="group" :aria-label="t('plakoro.pickEnergy')">
+        <span class="pk-palette__label">{{ t('plakoro.selectedSlot', { slot: slotLabel }) }}</span>
+        <button
+          v-for="type in ENERGY_TYPES"
+          :key="type"
+          type="button"
+          class="pk-palette__btn"
+          :disabled="!allowedTypes.includes(type)"
+          :aria-label="typeLabel(type)"
+          :aria-pressed="slotType === type"
+          :class="{ 'pk-palette__btn--on': slotType === type }"
+          @click="setEnergy(type)"
+        >
+          <EnergyPip :type="type" size="lg" />
+        </button>
+      </div>
       <div class="pk-tally">
         <span class="pk-tally__label">{{ t('plakoro.energyTally') }}</span>
         <span v-for="[type, n] in tally" :key="type" class="pk-tally__item"><EnergyPip :type="type" size="sm" />{{ n }}</span>
@@ -387,8 +442,8 @@ function start() {
       </div>
     </section>
 
-    <section v-if="!online" class="pk-step" aria-labelledby="pk-step-opponent">
-      <h2 id="pk-step-opponent" class="pk-step__title"><span class="pk-step__no">4</span>{{ t('plakoro.stepOpponent') }}</h2>
+    <section v-if="!online" v-show="step === 'opponent'" class="pk-step" aria-labelledby="pk-step-opponent">
+      <h2 id="pk-step-opponent" class="sr-only">{{ t('plakoro.stepOpponent') }}</h2>
       <div class="pk-options">
         <label class="pk-field">
           <span class="pk-field__label">{{ t('plakoro.opponent') }}</span>
@@ -409,7 +464,7 @@ function start() {
       </div>
     </section>
 
-    <details v-if="!online" class="pk-step pk-settings">
+    <details v-if="!online" v-show="step === 'opponent'" class="pk-step pk-settings">
       <summary class="pk-settings__summary">{{ t('plakoro.settings.title') }}</summary>
       <p class="pk-step__hint">{{ t('plakoro.settings.desc') }}</p>
       <div class="pk-weights">
@@ -460,6 +515,7 @@ function start() {
           <span v-else-if="!online && total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</span>
           <span v-else class="pk-start__ok" role="status">{{ t('plakoro.readyToStart') }}</span>
         </p>
+        <PkButton v-if="nextStep" class="pk-start__next" @click="goStep(nextStep.key)">{{ t('plakoro.next') }}</PkButton>
         <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
       </div>
     </div>
@@ -467,8 +523,31 @@ function start() {
 </template>
 
 <style scoped>
-.pk-setup { display: flex; flex-direction: column; gap: 20px; }
-.pk-step { padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.pk-setup { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 60px; }
+
+.pk-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+.pk-steps__item {
+  display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 52px; padding: 6px 10px; text-align: left;
+  font: inherit; color: var(--text-secondary); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
+}
+.pk-steps__item:hover { background: var(--bg-card-hover); }
+.pk-steps__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-steps__item--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
+.pk-steps__no {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem;
+  font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 50%;
+}
+.pk-steps__item--on .pk-steps__no { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
+.pk-steps__item--warn .pk-steps__value { color: var(--warning); }
+.pk-steps__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.pk-steps__label { font-size: 0.85rem; font-weight: 800; white-space: nowrap; }
+.pk-steps__value { font-size: 0.72rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) {
+  .pk-steps__item { flex-direction: column; align-items: center; gap: 2px; padding: 6px 4px; text-align: center; }
+  .pk-steps__text { align-items: center; max-width: 100%; }
+  .pk-steps__label { font-size: 0.78rem; }
+}
+.pk-step { padding: 14px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-step__title { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; font-size: 1.05rem; }
 .pk-step__no {
   display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem;
@@ -476,41 +555,42 @@ function start() {
 }
 .pk-step__hint { margin-bottom: 12px; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
 
-.pk-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+.pk-roster { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
 .pk-mon {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px;
   font: inherit; color: var(--text-primary); background: var(--bg-glass);
   border: 1px solid var(--border); border-radius: var(--radius-sm); cursor: pointer;
 }
 .pk-mon:hover { background: var(--bg-card-hover); }
 .pk-mon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-mon--on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
-.pk-mon__img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; }
-.pk-mon__name { font-weight: 700; font-size: 0.9rem; }
+.pk-mon__img { width: 52px; height: 52px; object-fit: contain; background: #fff; border-radius: 12px; }
+.pk-mon__name { font-weight: 700; font-size: 0.85rem; line-height: 1.3; }
+.pk-mon__weak { margin-left: 4px; }
 .pk-mon__meta { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--text-secondary); }
 
-.pk-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+.pk-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 
 .pk-stage { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border-light); }
 .pk-stage__title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 1rem; }
 .pk-stage__title img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 8px; }
 
-.pk-dice { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
-.pk-die { padding: 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pk-dice { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.pk-die { min-width: 0; padding: 8px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pk-die__title { margin-bottom: 8px; font-size: 0.85rem; color: var(--text-secondary); }
-.pk-die__faces { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pk-die__faces { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
 .pk-face {
-  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 6px 2px;
   font: inherit; color: var(--text-muted); background: transparent;
   border: 1px solid var(--border); border-radius: var(--radius-xs);
 }
 button.pk-face { cursor: pointer; }
 button.pk-face:focus-visible, .pk-palette__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-face--on { border-color: var(--accent); background: var(--accent-soft); }
-.pk-face__kind { font-size: 0.68rem; font-weight: 600; }
+.pk-face__kind { font-size: 0.64rem; font-weight: 600; white-space: nowrap; }
 
 
-.pk-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-light); }
+.pk-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding: 10px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-sm); }
 .pk-palette__label { flex-basis: 100%; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
 .pk-palette__btn { padding: 4px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-xs); cursor: pointer; }
 .pk-palette__btn:disabled { opacity: 0.3; cursor: not-allowed; }
@@ -563,7 +643,11 @@ button.pk-face:focus-visible, .pk-palette__btn:focus-visible { outline: 2px soli
 .pk-start__name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-start__warn { font-size: 0.82rem; color: var(--warning); }
 .pk-start__ok { font-size: 0.82rem; color: var(--text-secondary); }
-.pk-start :deep(.pk-btn) { flex: none; min-height: 48px; padding: 0 24px; }
+.pk-start :deep(.pk-btn) { flex: none; min-height: 48px; padding: 0 20px; }
+@media (max-width: 420px) {
+  .pk-start__inner { gap: 8px; }
+  .pk-start :deep(.pk-btn) { padding: 0 14px; }
+}
 @media (min-width: 1132px) {
   .pk-start { margin: 0; border: 1px solid var(--border-light); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
 }

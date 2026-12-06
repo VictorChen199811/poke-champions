@@ -305,7 +305,10 @@
     "extraDie": "Added after evolving · Die {n}",
     "needStageMoves": "Choose {n} more move(s) for {name}",
     "readyToStart": "Setup complete. Ready to start.",
-    "evolutionIcon": "Evolution symbol"
+    "evolutionIcon": "Evolution symbol",
+    "next": "Next",
+    "stepsLabel": "Setup steps",
+    "diceCount": "{n} dice"
   },
   "home": {
     "title": "PLAKORO Data & Battle",
