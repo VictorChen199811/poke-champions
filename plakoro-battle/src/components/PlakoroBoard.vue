@@ -10,7 +10,7 @@ import EnergyFace from './EnergyFace.vue'
 import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES } from '../engine/index.js'
+import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
 
 const props = defineProps({
@@ -48,6 +48,56 @@ let alive = true
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const wait = (ms) => (skip.value || reducedMotion || !alive ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)))
 
+// ── 擲骰動畫：骰子先翻滾（快速換面），再一顆一顆停在實際擲出的結果 ──
+/** energy：還在滾的能量骰位置；char：最後一顆角色骰是否在滾；evo：進化骰是否在滾 */
+const rolling = reactive({ energy: [], char: false, evo: false })
+const animating = () => !skip.value && !reducedMotion && alive
+const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
+/** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；略過動畫時直接結束 */
+async function tumble(ms, tick) {
+  tick()
+  const timer = setInterval(tick, 85)
+  await wait(ms)
+  clearInterval(timer)
+}
+
+async function rollEnergy(e) {
+  const final = e.rolls.map((r) => r.energies)
+  // 重擲時只有被重擲的那幾顆會滾
+  const moving = e.rerolled?.length && lastRoll.energy.length === final.length ? e.rerolled.filter((i) => i < final.length) : final.map((_, i) => i)
+  if (!animating() || !moving.length) {
+    lastRoll.energy = final
+    return
+  }
+  const pool = shown.value.players[e.player].dice.flatMap(dieFaces)
+  const faces = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
+  lastRoll.energy = faces
+  rolling.energy = [...moving]
+  await tumble(800, () => {
+    for (const i of rolling.energy) lastRoll.energy[i] = pickRandom(pool)
+  })
+  for (const i of moving) {
+    lastRoll.energy[i] = final[i]
+    rolling.energy = rolling.energy.filter((x) => x !== i)
+    await wait(170)
+  }
+  lastRoll.energy = final
+  rolling.energy = []
+}
+
+async function rollChar(e, replaceLast) {
+  const entry = reactive({ face: e.face, hit: e.hit })
+  if (replaceLast) lastRoll.chars.splice(-1, 1, entry)
+  else lastRoll.chars.push(entry)
+  if (!animating()) return
+  rolling.char = true
+  await tumble(750, () => {
+    entry.face = pickRandom(FACES)
+  })
+  entry.face = e.face
+  rolling.char = false
+}
+
 const who = (player) => (player === you ? t('plakoro.board.you') : props.opponentLabel || t('plakoro.board.cpu'))
 
 function addLog(message, tone = '') {
@@ -72,7 +122,9 @@ async function playEvent(e) {
       if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
       return wait(550)
     case 'energyRoll': {
-      Object.assign(lastRoll, { player: e.player, energy: e.rolls.map((r) => r.energies), success: e.success, chars: [] })
+      Object.assign(lastRoll, { player: e.player, success: null, chars: [] })
+      await rollEnergy(e)
+      lastRoll.success = e.success
       const energies = text.energiesLabel(e.rolls.flatMap((r) => r.energies))
       if (e.success === null) {
         // 還要等對手指定重擲，先只顯示擲出的結果
@@ -85,11 +137,11 @@ async function playEvent(e) {
     }
     case 'charRoll':
       if (e.reroll) {
-        lastRoll.chars.splice(-1, 1, { face: e.face, hit: e.hit })
+        await rollChar(e, true)
         addLog(t(e.hit ? 'plakoro.log.charReroll' : 'plakoro.log.charRerollMiss', { face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
         return wait(650)
       }
-      lastRoll.chars.push({ face: e.face, hit: e.hit })
+      await rollChar(e, false)
       if (e.forced) addLog(t('plakoro.log.charForced', { face: text.faceLabel(e.face) }))
       addLog(t(e.hit ? 'plakoro.log.charHit' : 'plakoro.log.charMiss', { face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
       return wait(650)
@@ -98,6 +150,11 @@ async function playEvent(e) {
       return wait(450)
     case 'evolutionRoll':
       lastRoll.evolution = e.success
+      if (animating()) {
+        rolling.evo = true
+        await wait(750)
+        rolling.evo = false
+      }
       addLog(t(e.success ? 'plakoro.log.evoRollOk' : 'plakoro.log.evoRollNg'), e.success ? 'good' : '')
       return wait(750)
     case 'evolved':
@@ -168,6 +225,7 @@ async function drain() {
     }
     for (const e of batch.events) await playEvent(e)
     shown.value = batch.state
+    Object.assign(rolling, { energy: [], char: false, evo: false })
     evolvedTo[0] = evolvedTo[1] = null
     // 以引擎的狀態為準校正一次，避免播放過程累積誤差
     hp[0] = batch.state.players[0].hp
@@ -390,7 +448,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
         <span class="pk-roll__label">{{ who(lastRoll.player) }} · {{ t('plakoro.board.energyDie') }}</span>
         <span class="pk-roll__dice">
-          <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="{ 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false }">
+          <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
             <EnergyFace :energies="face" />
           </span>
           <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
@@ -398,13 +456,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <template v-if="lastRoll.evolution !== null">
           <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
           <span class="pk-roll__dice">
-            <span class="pk-roll__char" :class="{ 'pk-roll__char--hit': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+            <span class="pk-roll__char" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">{{ rolling.evo ? '？' : lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
           </span>
         </template>
         <template v-if="lastRoll.chars.length">
           <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
           <span class="pk-roll__dice">
-            <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="{ 'pk-roll__char--hit': c.hit }"><FaceIcon :face="c.face" /></span>
+            <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
           </span>
         </template>
       </div>
@@ -639,6 +697,21 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__none { color: var(--text-muted); }
 .pk-roll__char { padding: 3px 10px; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__char--hit { color: var(--success); border-color: currentColor; }
+/* 擲骰動畫：滾動時搖晃翻轉，停下來時彈一下 */
+.pk-roll__die--rolling, .pk-roll__char--rolling { border-style: dashed; animation: pk-tumble 0.34s linear infinite; }
+.pk-roll__die--landed, .pk-roll__die--ok, .pk-roll__die--ng, .pk-roll__char--landed { animation: pk-land 0.28s ease-out; }
+@keyframes pk-tumble {
+  0% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-7px) rotate(90deg); }
+  50% { transform: translateY(0) rotate(180deg); }
+  75% { transform: translateY(-4px) rotate(270deg); }
+  100% { transform: translateY(0) rotate(360deg); }
+}
+@keyframes pk-land {
+  0% { transform: scale(1.35); }
+  60% { transform: scale(0.94); }
+  100% { transform: scale(1); }
+}
 .pk-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
 .pk-my-moves__title { margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary); }
@@ -695,5 +768,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 @media (prefers-reduced-motion: reduce) {
   .pk-hp__bar, .pk-side__info { transition: none; }
+  .pk-roll__die, .pk-roll__char { animation: none; }
 }
 </style>
