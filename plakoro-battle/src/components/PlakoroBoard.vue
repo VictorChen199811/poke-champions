@@ -59,7 +59,7 @@ const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
 /** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；略過動畫時直接結束 */
 async function tumble(ms, tick) {
   tick()
-  const timer = setInterval(tick, 85)
+  const timer = setInterval(tick, 170)
   await wait(ms)
   clearInterval(timer)
 }
@@ -712,15 +712,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__blank { display: block; width: 28px; height: 28px; background: var(--bg-secondary); border-radius: 6px; }
 .pk-roll__evo-text { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
 .pk-roll__evo-text--ok { color: var(--success); }
-/* 擲骰動畫：滾動時搖晃翻轉，停下來時彈一下 */
-.pk-roll__die--rolling, .pk-roll__char--rolling { border-style: dashed; animation: pk-tumble 0.34s linear infinite; }
+/* 擲骰動畫：跑馬燈。骰子本身不動，骰面在格子裡由上往下一格一格捲過，停下來時彈一下 */
+.pk-roll__die--rolling, .pk-roll__char--rolling { overflow: hidden; border-style: dashed; }
+.pk-roll__die--rolling > *, .pk-roll__char--rolling > * { animation: pk-reel 0.17s linear infinite; }
 .pk-roll__die--landed, .pk-roll__die--ok, .pk-roll__die--ng, .pk-roll__char--landed { animation: pk-land 0.28s ease-out; }
-@keyframes pk-tumble {
-  0% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-7px) rotate(90deg); }
-  50% { transform: translateY(0) rotate(180deg); }
-  75% { transform: translateY(-4px) rotate(270deg); }
-  100% { transform: translateY(0) rotate(360deg); }
+@keyframes pk-reel {
+  0% { transform: translateY(-85%); opacity: 0.35; }
+  50% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(85%); opacity: 0.35; }
 }
 @keyframes pk-land {
   0% { transform: scale(1.35); }
@@ -783,6 +782,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 @media (prefers-reduced-motion: reduce) {
   .pk-hp__bar, .pk-side__info { transition: none; }
-  .pk-roll__die, .pk-roll__char { animation: none; }
+  .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > * { animation: none; }
 }
 </style>
