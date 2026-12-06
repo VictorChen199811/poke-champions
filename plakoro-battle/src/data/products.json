@@ -437,29 +437,7 @@
      "count": 1
     }
    ],
-   "moveIds": [
-    "stdx01-01-01",
-    "stdx01-01-02",
-    "stdx01-01-03",
-    "stdx01-01-04",
-    "stdx01-01-05",
-    "stdx01-01-06",
-    "stdx01-01-07",
-    "stdx01-02-01",
-    "stdx01-02-02",
-    "stdx01-02-03",
-    "stdx01-02-04",
-    "stdx01-02-05",
-    "stdx01-02-06",
-    "stdx01-02-07",
-    "stdx01-03-01",
-    "stdx01-03-02",
-    "stdx01-03-03",
-    "stdx01-03-04",
-    "stdx01-03-05",
-    "stdx01-03-06",
-    "stdx01-03-07"
-   ],
+   "moveIds": [],
    "diceImages": [
     "stdx01/01/img_carakoro.webp",
     "stdx01/02/img_carakoro.webp",

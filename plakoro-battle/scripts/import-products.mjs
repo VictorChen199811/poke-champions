@@ -183,7 +183,10 @@ const unknownItems = new Set()
 for (const product of products) {
   await sleep(300)
   Object.assign(product, await fetchDetail(product), parseName(product))
-  product.pokemon = [...new Set(product.moveIds.map((id) => moveOwner.get(id)).filter(Boolean))]
+  // DX 啟程套組的卡片和啟程套組 04／05／06 相同，官方商品頁用的是另一組圖檔路徑，
+  // 對不到卡片資料的代碼就不保留（該商品改用名稱裡的寶可夢）
+  product.moveIds = product.moveIds.filter((id) => moveOwner.has(id))
+  product.pokemon = [...new Set(product.moveIds.map((id) => moveOwner.get(id)))]
   product.image = await downloadImage(product)
   for (const c of product.contents) if (!c.item) unknownItems.add(c.nameJa)
 }
