@@ -1,0 +1,64 @@
+# main 上前端有變更時：測試 → 建置 → 部署到 Firebase Hosting（live）
+# GCP 認證走 Workload Identity Federation，repo 內不存任何金鑰。
+# 需要的 GitHub 設定（Settings → Secrets and variables → Actions）：
+#   variables: GCP_WIF_PROVIDER, GCP_DEPLOY_SA, VITE_API_BASE_URL, VITE_VGC_META_FORMAT, VITE_META_SOURCE
+#   secrets:   VITE_API_KEY
+name: Deploy frontend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - poke-champions-frontend/**
+      - "!poke-champions-frontend/.firebase/**"
+      - "!poke-champions-frontend/**/*.md"
+      - .github/workflows/deploy-frontend.yml
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    defaults:
+      run:
+        working-directory: poke-champions-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: poke-champions-frontend/package-lock.json
+
+      - run: npm ci
+      - run: npm test
+
+      - name: Build
+        run: npm run build
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
+          VITE_VGC_META_FORMAT: ${{ vars.VITE_VGC_META_FORMAT }}
+          VITE_META_SOURCE: ${{ vars.VITE_META_SOURCE }}
+
+      - name: Check build has production API URL
+        run: |
+          test -n "${{ vars.VITE_API_BASE_URL }}" || { echo "::error::VITE_API_BASE_URL 未設定"; exit 1; }
+          grep -rqF "${{ vars.VITE_API_BASE_URL }}" dist/assets || { echo "::error::建置結果找不到 API 網址"; exit 1; }
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOY_SA }}
+
+      - name: Deploy to Firebase Hosting
+        run: npx --yes firebase-tools@14 deploy --only hosting --project poke-champions --non-interactive -m "${{ github.sha }}"
