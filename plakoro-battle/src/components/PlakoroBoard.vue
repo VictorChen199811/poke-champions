@@ -12,6 +12,7 @@ import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
+import evolutionIcon from '../assets/evolution.png'
 
 const props = defineProps({
   /** createLocalBattleSource 或之後連線版回傳的物件 */
@@ -51,6 +52,8 @@ const wait = (ms) => (skip.value || reducedMotion || !alive ? Promise.resolve() 
 // ── 擲骰動畫：骰子先翻滾（快速換面），再一顆一顆停在實際擲出的結果 ──
 /** energy：還在滾的能量骰位置；char：最後一顆角色骰是否在滾；evo：進化骰是否在滾 */
 const rolling = reactive({ energy: [], char: false, evo: false })
+/** 進化骰滾動時輪流閃過的面：true 是進化圖案，false 是空白面 */
+const evoFace = ref(false)
 const animating = () => !skip.value && !reducedMotion && alive
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
 /** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；略過動畫時直接結束 */
@@ -152,7 +155,9 @@ async function playEvent(e) {
       lastRoll.evolution = e.success
       if (animating()) {
         rolling.evo = true
-        await wait(750)
+        await tumble(750, () => {
+          evoFace.value = !evoFace.value
+        })
         rolling.evo = false
       }
       addLog(t(e.success ? 'plakoro.log.evoRollOk' : 'plakoro.log.evoRollNg'), e.success ? 'good' : '')
@@ -456,7 +461,12 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <template v-if="lastRoll.evolution !== null">
           <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
           <span class="pk-roll__dice">
-            <span class="pk-roll__char" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">{{ rolling.evo ? '？' : lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+            <!-- 官方的進化圖案；沒擲出時是空白面 -->
+            <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
+              <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
+              <span v-else class="pk-roll__blank" />
+            </span>
+            <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
           </span>
         </template>
         <template v-if="lastRoll.chars.length">
@@ -697,6 +707,11 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__none { color: var(--text-muted); }
 .pk-roll__char { padding: 3px 10px; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__char--hit { color: var(--success); border-color: currentColor; }
+.pk-roll__evo { display: inline-flex; padding: 3px; }
+.pk-roll__evo img { display: block; width: 28px; height: 28px; }
+.pk-roll__blank { display: block; width: 28px; height: 28px; background: var(--bg-secondary); border-radius: 6px; }
+.pk-roll__evo-text { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+.pk-roll__evo-text--ok { color: var(--success); }
 /* 擲骰動畫：滾動時搖晃翻轉，停下來時彈一下 */
 .pk-roll__die--rolling, .pk-roll__char--rolling { border-style: dashed; animation: pk-tumble 0.34s linear infinite; }
 .pk-roll__die--landed, .pk-roll__die--ok, .pk-roll__die--ng, .pk-roll__char--landed { animation: pk-land 0.28s ease-out; }
