@@ -317,6 +317,10 @@
         "title": "Chip Finder",
         "desc": "Pick energy types and see which product gives the most chips."
       }
+    },
+    "upcoming": {
+      "title": "Coming soon",
+      "all": "All products"
     }
   },
   "dex": {

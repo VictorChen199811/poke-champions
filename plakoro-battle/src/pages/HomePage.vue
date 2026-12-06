@@ -2,8 +2,13 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { DEX_STATS } from '../game/dex.js'
+import { PRODUCTS, isUpcoming, releaseKey, productImage } from '../game/products.js'
+import { useProductName } from '../game/useProductName.js'
 
 const { t, locale } = useI18n()
+const { productName } = useProductName()
+// 尚未發售的商品，最快發售的排前面
+const upcoming = PRODUCTS.filter((p) => isUpcoming(p)).sort((a, b) => releaseKey(a).localeCompare(releaseKey(b)))
 
 // 還沒做好的功能先列出來並標示「製作中」，不給連結
 const cards = computed(() => [
@@ -43,6 +48,25 @@ const stats = [
       </li>
     </ul>
 
+    <section v-if="upcoming.length" class="home__section" aria-labelledby="home-upcoming">
+      <div class="home__section-head">
+        <h2 id="home-upcoming" class="home__section-title">{{ t('home.upcoming.title') }}</h2>
+        <RouterLink :to="{ name: 'products', params: { locale } }" class="home__section-more">{{ t('home.upcoming.all') }} →</RouterLink>
+      </div>
+      <ul class="home__upcoming">
+        <li v-for="p in upcoming" :key="p.id">
+          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: p.id } }" class="home__up">
+            <img v-if="productImage(p)" :src="productImage(p)" alt="" class="home__up-img" loading="lazy" />
+            <span class="home__up-body">
+              <span class="home__up-name">{{ productName(p) }}</span>
+              <span class="home__up-meta">{{ p.release.date ? t('products.planned', { date: p.release.date }) : t('products.noDate') }}</span>
+              <span class="home__up-meta">{{ p.priceTaxIncluded ? t('products.yen', { n: p.priceTaxIncluded.toLocaleString() }) : t('products.noPrice') }}</span>
+            </span>
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
+
     <dl class="home__stats">
       <div v-for="s in stats" :key="s.key" class="home__stat">
         <dd class="home__stat-value">{{ s.value }}</dd>
@@ -74,6 +98,19 @@ const stats = [
 .home__card-desc { flex: 1; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
 .home__card-go { font-size: 0.85rem; font-weight: 700; color: var(--accent-text); }
 .home__soon { padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; }
+
+.home__section { display: flex; flex-direction: column; gap: 10px; }
+.home__section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.home__section-title { font-size: 1.2rem; }
+.home__section-more { font-size: 0.85rem; font-weight: 700; color: var(--accent-text); text-decoration: none; }
+.home__upcoming { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; list-style: none; }
+.home__up { display: flex; align-items: center; gap: 12px; height: 100%; padding: 12px; color: var(--text-primary); text-decoration: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.home__up:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.home__up:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.home__up-img { width: 72px; height: 72px; flex: none; object-fit: contain; border-radius: 8px; background: #fff; }
+.home__up-body { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.home__up-name { font-weight: 800; line-height: 1.4; }
+.home__up-meta { font-size: 0.82rem; color: var(--text-secondary); }
 
 .home__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .home__stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
