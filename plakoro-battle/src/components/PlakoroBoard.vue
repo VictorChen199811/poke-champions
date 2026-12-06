@@ -9,6 +9,7 @@ import EnergyPip from './EnergyPip.vue'
 import EnergyFace from './EnergyFace.vue'
 import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
+import RichText from './RichText.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
@@ -40,6 +41,8 @@ const log = ref([])
 const logEl = ref(null)
 const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null })
 /** 這次擲骰是為了哪一張招式：名稱、屬性與需要的能量，顯示在擲骰結果上方 */
+/** 這一組追加效果有沒有被擲出的角色骰觸發（骰子還在滾時不算） */
+const groupHit = (g) => !rolling.char && lastRoll.chars.some((c) => c.hit && g.faces.includes(c.face))
 /** 不需要能量的招式（進化機會！）不顯示空的能量骰那一列 */
 const showEnergyRow = computed(() => !lastMove.value || lastMove.value.cost.length > 0 || lastRoll.energy.length > 0)
 const lastMove = computed(() => (lastRoll.moveId ? db.moves.get(lastRoll.moveId) ?? null : null))
@@ -455,40 +458,61 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
       <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
-        <!-- 先說是誰用了哪一招、需要哪些能量，下面的骰子才看得出有沒有湊齊 -->
+        <!-- 第一行：誰用了哪一招、基本傷害 -->
         <p v-if="lastMove" class="pk-roll__move">
           <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
           <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
           <strong>{{ text.moveLabel(lastMove) }}</strong>
-          <span v-if="lastMove.cost.length" class="pk-roll__need">
-            <span class="pk-roll__label">{{ t('plakoro.cost') }}</span>
-            <EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" size="sm" />
-          </span>
+          <span v-if="lastMove.damage != null" class="pk-roll__dmg">{{ t('plakoro.damage') }} {{ lastMove.damage }}</span>
         </p>
-        <span v-if="showEnergyRow" class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.energyDie') }}</span>
-        <span v-if="showEnergyRow" class="pk-roll__dice">
-          <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
-            <EnergyFace :energies="face" />
-          </span>
-          <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
-        </span>
-        <template v-if="lastRoll.evolution !== null">
-          <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
-          <span class="pk-roll__dice">
-            <!-- 官方的進化圖案；沒擲出時是空白面 -->
-            <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
-              <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
-              <span v-else class="pk-roll__blank" />
+        <!-- 左欄：能量的需求與擲出的結果；右欄：角色骰擲出的面，以及每一組面會觸發的追加效果 -->
+        <div class="pk-roll__cols">
+          <div class="pk-roll__col">
+            <p v-if="lastMove?.cost.length" class="pk-roll__row">
+              <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+              <span class="pk-roll__dice"><EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" /></span>
+            </p>
+            <p v-if="showEnergyRow" class="pk-roll__row">
+              <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
+              <span class="pk-roll__dice">
+                <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
+                  <EnergyFace :energies="face" />
+                </span>
+                <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
+              </span>
+            </p>
+            <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
+            <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
+            <span class="pk-roll__dice">
+              <!-- 官方的進化圖案；沒擲出時是空白面 -->
+              <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
+                <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
+                <span v-else class="pk-roll__blank" />
+              </span>
+              <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
             </span>
-            <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
-          </span>
-        </template>
-        <template v-if="lastRoll.chars.length">
-          <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
-          <span class="pk-roll__dice">
-            <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
-          </span>
-        </template>
+            </p>
+            <p v-if="lastMove?.baseEffects.length" class="pk-roll__fx">
+              <span class="pk-roll__label">{{ t('plakoro.baseEffect') }}</span>
+              <RichText :text="text.effectsText(lastMove.baseEffects)" />
+            </p>
+          </div>
+          <div v-if="lastMove?.dice.length || lastRoll.chars.length" class="pk-roll__col">
+            <p class="pk-roll__row">
+              <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
+              <span class="pk-roll__dice">
+                <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
+              </span>
+              <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
+            </p>
+            <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
+              <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g) }">
+                <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
+                <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
       <!-- 回合中途要自己決定的事 -->
       <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
@@ -711,12 +735,23 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-/* 能量骰、進化骰、角色骰的結果橫向排，排不下才換行，固定區塊不會一下長高一大截 */
-.pk-roll { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: 100%; }
-.pk-roll__move { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.92rem; }
-.pk-roll__need { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; }
+.pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
+.pk-roll__dmg { margin-left: 6px; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+/* 左右兩欄並排；窄螢幕排不下時上下疊 */
+.pk-roll__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 14px; width: 100%; }
+.pk-roll__col { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pk-roll__row { display: flex; align-items: center; gap: 8px; min-height: 2rem; }
+.pk-roll__row > .pk-roll__label { flex: none; min-width: 3.2em; }
+.pk-roll__fx { font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
+.pk-roll__fx .pk-roll__label { margin-right: 6px; }
+.pk-roll__groups { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.pk-roll__group { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-xs); }
+.pk-roll__group--hit { color: var(--text-primary); background: rgba(74, 222, 128, 0.12); border-color: var(--success); }
+.pk-roll__faces { flex: none; display: inline-flex; flex-wrap: wrap; max-width: 5.6em; row-gap: 2px; }
+.pk-roll__fxtext { min-width: 0; }
 .pk-roll__label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
-.pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; min-height: 2rem; align-items: center; margin-right: 8px; }
+.pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pk-roll__die { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__die--ok { border-color: var(--success); }
 .pk-roll__die--ng { border-color: var(--danger); }

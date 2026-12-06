@@ -243,7 +243,9 @@
       "diceSame": "All your dice have the same faces, so any choice works.",
       "diceManual": "Choose myself",
       "dieSkip": "No roll",
-      "dicePicked": "Selected {n}/{total}"
+      "dicePicked": "Selected {n}/{total}",
+      "need": "Needs",
+      "rolled": "Rolled"
     },
     "log": {
       "start": "Battle start. {who} goes first.",

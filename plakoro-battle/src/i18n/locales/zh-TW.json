@@ -243,7 +243,9 @@
       "diceSame": "每顆骰子配置相同，擲哪幾顆都一樣。",
       "diceManual": "自己選",
       "dieSkip": "不擲",
-      "dicePicked": "已選 {n}／{total}"
+      "dicePicked": "已選 {n}／{total}",
+      "need": "需要",
+      "rolled": "擲出"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",

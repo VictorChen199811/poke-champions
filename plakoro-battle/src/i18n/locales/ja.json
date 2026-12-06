@@ -243,7 +243,9 @@
       "diceSame": "どのエネコロも面が同じなので、どれを振っても同じです。",
       "diceManual": "自分で選ぶ",
       "dieSkip": "振らない",
-      "dicePicked": "選択 {n}/{total}"
+      "dicePicked": "選択 {n}/{total}",
+      "need": "必要",
+      "rolled": "出目"
     },
     "log": {
       "start": "対戦開始。{who}が先攻。",
