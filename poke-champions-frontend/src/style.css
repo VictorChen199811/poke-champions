@@ -201,6 +201,16 @@ select {
   font-size: inherit;
 }
 
+/* iOS Safari 會在聚焦字級小於 16px 的欄位時自動放大畫面（例如組隊挑選器的搜尋框），
+   觸控裝置上一律把可輸入欄位拉到 16px；用 !important 蓋過各元件 scoped 的較小字級 */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='button']):not([type='submit']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
 img {
   max-width: 100%;
   height: auto;

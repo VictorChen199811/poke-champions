@@ -1052,7 +1052,12 @@
     "defenseTable": "防御相性一覧",
     "weak": "弱",
     "resist": "耐",
-    "immune": "無"
+    "immune": "無",
+    "total": "合計",
+    "weaknesses": "弱点",
+    "resistances": "耐性",
+    "immunities": "無効",
+    "viewDetail": "図鑑を見る"
   },
   "about": {
     "title": "開発者について",
