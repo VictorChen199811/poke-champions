@@ -66,6 +66,39 @@ class OpggSsrFlightParserTest {
     }
 
     @Test
+    void parseLeaderboardCutoffs_readsCutoffsTopScoreAndTime() throws Exception {
+        String payload = """
+                "i18n":{"season":"賽季"},"seasonRankings":{"m-8":{"createdAt":"2026-12-02T07:07:00.000Z","currentPage":1,"pageSize":100,"totalCount":1000,"trainers":[
+                {"position":1,"rank":null,"score":2365008,"languageCode":"ENG","nickname":"Paul","wins":"$undefined","team":"$undefined"},
+                {"position":2,"rank":null,"score":2300000,"nickname":"B"}]}},
+                "cutoffScores":{"m-8":{"top300":2174117,"top1000":2013189}},"unavailableSeason":"m-9",
+                "query":{"format":"double","page":1,"trainerName":"$undefined"}
+                """;
+        OpggLeaderboardCutoffs c = parser.parseLeaderboardCutoffs(flightHtml(payload), OpggBattleMode.DOUBLE);
+        assertEquals(OpggBattleMode.DOUBLE, c.battleMode());
+        assertEquals("m-8", c.season());
+        assertEquals(2365008L, c.topScore());
+        assertEquals(2174117L, c.top300Score());
+        assertEquals(2013189L, c.top1000Score());
+        assertEquals(1000, c.rankedCount());
+        assertEquals(java.time.Instant.parse("2026-12-02T07:07:00Z"), c.sourceUpdatedAt());
+    }
+
+    @Test
+    void parseLeaderboardCutoffs_wrongModeOrMissingCutoffs_failsClosed() throws Exception {
+        String wrongMode = """
+                "cutoffScores":{"m-8":{"top300":1,"top1000":1}},"query":{"format":"single"}
+                """;
+        assertThrows(IllegalArgumentException.class,
+                () -> parser.parseLeaderboardCutoffs(flightHtml(wrongMode), OpggBattleMode.DOUBLE));
+        String noCutoffs = """
+                "seasonRankings":{"m-9":{"trainers":[]}},"query":{"format":"double"}
+                """;
+        assertThrows(IllegalArgumentException.class,
+                () -> parser.parseLeaderboardCutoffs(flightHtml(noCutoffs), OpggBattleMode.DOUBLE));
+    }
+
+    @Test
     void extractBalanced_handlesEscapedQuotes() {
         String json = "{\"name\":\"Aegislash (Shield Forme)\",\"note\":\"say \\\"hi\\\"\"}";
         String extracted = OpggSsrFlightParser.extractBalanced("xx" + json + "yy", 2);

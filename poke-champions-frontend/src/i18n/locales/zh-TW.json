@@ -686,6 +686,17 @@
         "start": "開始組隊",
         "empty": "還沒有隊伍，從第一隻寶可夢開始。"
       },
+      "cutoffs": {
+        "title": "排位分數線",
+        "single": "單打",
+        "double": "雙打",
+        "top1": "第 1 名",
+        "top300": "前 300 名",
+        "top1000": "前 1000 名",
+        "season": "賽季 {season}",
+        "updated": "{date} 更新",
+        "source": "資料來源"
+      },
       "meta": {
         "title": "熱門寶可夢前 {n} 名"
       },
