@@ -567,7 +567,8 @@
       "unknown": "Something went wrong. Please try again."
     },
     "share": "Share with a friend",
-    "shareText": "Let's play PLAKORO! Room code: {code}"
+    "shareText": "Let's play PLAKORO! Room code: {code}",
+    "countdownGo": "Go!"
   },
   "notFound": {
     "title": "Page not found",

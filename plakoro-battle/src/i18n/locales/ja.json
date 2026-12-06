@@ -567,7 +567,8 @@
       "unknown": "エラーが発生しました。もう一度お試しください。"
     },
     "share": "友だちに共有",
-    "shareText": "PLAKOROで対戦しよう！部屋のコード：{code}"
+    "shareText": "PLAKOROで対戦しよう！部屋のコード：{code}",
+    "countdownGo": "スタート！"
   },
   "notFound": {
     "title": "ページが見つかりません",

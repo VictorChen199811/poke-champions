@@ -567,7 +567,8 @@
       "unknown": "發生錯誤，請再試一次。"
     },
     "share": "分享給朋友",
-    "shareText": "來打一場 PLAKORO！房間代碼：{code}"
+    "shareText": "來打一場 PLAKORO！房間代碼：{code}",
+    "countdownGo": "開始！"
   },
   "notFound": {
     "title": "找不到這個頁面",

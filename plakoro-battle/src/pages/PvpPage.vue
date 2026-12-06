@@ -1,7 +1,7 @@
 <script setup>
 // 好友對戰：開房間 → 把代碼或連結給朋友 → 各自配置 → 對戰。
 // 配置與對戰畫面和「對戰模擬」共用同一套元件，這裡只負責房間與連線。
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
@@ -33,6 +33,35 @@ const now = ref(Date.now())
 let clock = () => Date.now()
 let unwatch = null
 let ticker = null
+
+// ── 開戰倒數：雙方都準備好的那一刻，整頁顯示 3、2、1、開始，再進對戰畫面 ──
+/** 3、2、1 是數字，0 是「開始！」，null 表示沒有在倒數 */
+const countdown = ref(null)
+let countdownTimer = null
+/** 倒數期間收到的房間更新先留著，對戰畫面出現後再照順序交給它播放 */
+let held = []
+function stopCountdown() {
+  clearTimeout(countdownTimer)
+  countdown.value = null
+  held = []
+}
+function startCountdown() {
+  countdown.value = 3
+  const step = () => {
+    if (countdown.value === null) return
+    if (countdown.value > 0) {
+      countdown.value -= 1
+      countdownTimer = setTimeout(step, countdown.value === 0 ? 650 : 750)
+      return
+    }
+    countdown.value = null
+    const queued = held
+    held = []
+    // 對戰畫面掛上去、開始接收之後才補送
+    nextTick(() => queued.forEach((next) => source.value?.receive(next)))
+  }
+  countdownTimer = setTimeout(step, 750)
+}
 
 const errorText = (e) => {
   if (e?.code === 'rule') return e.message
@@ -81,6 +110,7 @@ function leaveRoom() {
   unwatch?.()
   unwatch = null
   clearInterval(ticker)
+  stopCountdown()
   source.value?.dispose()
   source.value = null
   pub.value = null
@@ -89,6 +119,8 @@ function leaveRoom() {
 }
 
 function onRoom(next) {
+  // 親眼看到從「配置中」變成「對戰中」才倒數；重新整理或斷線回來時直接進對戰
+  const fromSetup = pub.value?.status === 'setup'
   pub.value = next
   if (!next) {
     error.value = t('pvp.errors.room-not-found')
@@ -97,6 +129,7 @@ function onRoom(next) {
   const inBattle = next.status === 'playing' || next.status === 'finished'
   if (!inBattle) {
     // 回到配置階段（再來一場）：收掉上一場
+    stopCountdown()
     source.value?.dispose()
     source.value = null
     return
@@ -111,6 +144,9 @@ function onRoom(next) {
     })
     battleKey.value += 1
     window.scrollTo({ top: 0 })
+    if (fromSetup && next.status === 'playing') startCountdown()
+  } else if (countdown.value !== null) {
+    held.push(next)
   } else {
     source.value.receive(next)
   }
@@ -286,6 +322,11 @@ const endNote = computed(() => {
       </template>
 
       <!-- 對戰 -->
+      <!-- 開戰倒數：蓋住整頁 -->
+      <div v-if="source && countdown !== null" class="pvp__count" role="status" aria-live="assertive">
+        <p class="pvp__count-vs">{{ seatName(seat) }} <span>vs</span> {{ foeName }}</p>
+        <p :key="countdown" class="pvp__count-n" :class="{ 'pvp__count-n--go': countdown === 0 }">{{ countdown === 0 ? t('pvp.countdownGo') : countdown }}</p>
+      </div>
       <template v-else-if="source">
         <div v-if="status === 'playing'" class="pvp__timer" role="timer">
           <span :class="{ 'pvp__time--low': remaining <= 15 }">
@@ -355,5 +396,19 @@ const endNote = computed(() => {
 .pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__time--low { color: var(--warning); }
 .pvp__spacer { flex: 1; }
+.pvp__count {
+  position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+  padding: 24px; text-align: center; background: var(--bg-primary);
+}
+.pvp__count-vs { font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+.pvp__count-vs span { margin: 0 8px; font-weight: 600; color: var(--text-muted); }
+.pvp__count-n { font-size: clamp(6rem, 34vw, 13rem); font-weight: 800; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; animation: pvp-count 0.75s ease-out both; }
+.pvp__count-n--go { font-size: clamp(3.4rem, 18vw, 7rem); color: var(--success); }
+@keyframes pvp-count {
+  0% { transform: scale(1.7); opacity: 0; }
+  30% { transform: scale(1); opacity: 1; }
+  100% { transform: scale(0.92); opacity: 0.85; }
+}
+@media (prefers-reduced-motion: reduce) { .pvp__count-n { animation: none; } }
 .pvp__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
 </style>
