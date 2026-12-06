@@ -55,7 +55,7 @@ onBeforeUnmount(() => source.value?.dispose())
 
 <template>
   <div class="container plakoro-page">
-    <header class="plakoro-page__head">
+    <header class="plakoro-page__head" :class="{ 'sr-only': stage === 'battle' }">
       <p class="plakoro-page__eyebrow">{{ t('plakoro.eyebrow') }}</p>
       <h1 class="plakoro-page__title">{{ t('plakoro.title') }}</h1>
       <p v-if="stage === 'setup'" class="plakoro-page__desc">{{ t('plakoro.desc') }}</p>

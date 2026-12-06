@@ -193,7 +193,7 @@ const endNote = computed(() => {
 
 <template>
   <div class="container pvp">
-    <header>
+    <header :class="{ 'sr-only': !!source }">
       <p class="pvp__eyebrow">{{ t('plakoro.eyebrow') }}</p>
       <h1 class="pvp__title">{{ t('pvp.title') }}</h1>
       <p v-if="!code" class="pvp__desc">{{ t('pvp.desc') }}</p>

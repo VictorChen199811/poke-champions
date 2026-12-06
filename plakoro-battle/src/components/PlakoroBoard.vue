@@ -327,7 +327,7 @@ let centerEl = null
 function showCenter() {
   if (!centerEl || !boardEl.value) return
   const { top, bottom } = centerEl.getBoundingClientRect()
-  if (top >= 56 && bottom <= window.innerHeight) return // 已經看得到就不動
+  if (top >= 52 && bottom <= window.innerHeight) return // 已經看得到就不動
   boardEl.value.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })
 }
 watch(finished, (done) => done && nextTick(showCenter))
@@ -346,163 +346,170 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 <template>
   <div ref="boardEl" class="pk-board">
-    <section v-for="s in [theirs, mine]" :key="s.player" class="pk-side" :class="{ 'pk-side--mine': s.player === you }">
-      <div class="pk-side__info" :class="flash[s.player] ? `pk-side__info--${flash[s.player]}` : ''">
-        <img class="pk-side__img" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="72" height="72">
-        <div class="pk-side__body">
-          <p class="pk-side__name">
-            <span class="pk-side__who">{{ who(s.player) }}</span>
-            {{ text.pokemonLabel(s.data.pokemonId) }}
-            <EnergyPip :type="s.data.type" size="sm" />
-          </p>
-          <div
-            class="pk-hp"
-            role="progressbar"
-            :aria-label="`${who(s.player)} HP`"
-            :aria-valuenow="s.hp"
-            aria-valuemin="0"
-            :aria-valuemax="s.data.maxHp"
-          >
-            <div class="pk-hp__bar" :class="{ 'pk-hp__bar--mid': s.percent <= 50 && s.percent > 25, 'pk-hp__bar--low': s.percent <= 25 }" :style="{ width: s.percent + '%' }" />
+    <!-- 記分板與擲骰結果固定在畫面上方：往下選招式時，雙方 HP 和剛擲出的結果都還看得到 -->
+    <div :ref="(el) => (centerEl = el)" class="pk-hud">
+      <div class="pk-score">
+        <div
+          v-for="s in [mine, theirs]"
+          :key="s.player"
+          class="pk-side__info"
+          :class="[{ 'pk-side__info--mine': s.player === you }, flash[s.player] ? `pk-side__info--${flash[s.player]}` : '']"
+        >
+          <img class="pk-side__img" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="44" height="44">
+          <div class="pk-side__body">
+            <p class="pk-side__name">
+              <span class="pk-side__who">{{ who(s.player) }}</span>
+              <span class="pk-side__mon">{{ text.pokemonLabel(s.data.pokemonId) }}</span>
+              <EnergyPip :type="s.data.type" size="sm" />
+            </p>
+            <div
+              class="pk-hp"
+              role="progressbar"
+              :aria-label="`${who(s.player)} HP`"
+              :aria-valuenow="s.hp"
+              aria-valuemin="0"
+              :aria-valuemax="s.data.maxHp"
+            >
+              <div class="pk-hp__bar" :class="{ 'pk-hp__bar--mid': s.percent <= 50 && s.percent > 25, 'pk-hp__bar--low': s.percent <= 25 }" :style="{ width: s.percent + '%' }" />
+            </div>
+            <p class="pk-side__stats">
+              <span class="pk-side__hp">{{ s.hp }}<span class="pk-side__max"> / {{ s.data.maxHp }}</span></span>
+              <span class="pk-side__weak">{{ t('plakoro.weakness') }} <EnergyPip :type="s.data.weakness" size="sm" /></span>
+              <span v-for="c in chips(s.player)" :key="c" class="pk-chip">{{ c }}</span>
+            </p>
           </div>
-          <p class="pk-side__stats">
-            <span class="pk-side__hp">{{ s.hp }} / {{ s.data.maxHp }}</span>
-            <span class="pk-side__weak">{{ t('plakoro.weakness') }} <EnergyPip :type="s.data.weakness" size="sm" /></span>
-            <span v-for="c in chips(s.player)" :key="c" class="pk-chip">{{ c }}</span>
-          </p>
         </div>
       </div>
 
-      <!-- 對手的招式：雙方的招式卡本來就是公開的 -->
-      <details v-if="s.player === foe" class="pk-foe-moves">
-        <summary>{{ t('plakoro.board.opponentMoves') }}</summary>
-        <div class="pk-foe-moves__grid">
-          <PlakoroMoveCard v-for="m in s.moves" :key="m.id" :move="m" compact />
-        </div>
-      </details>
-
-      <!-- 中間：回合狀態與最近一次擲骰 -->
-      <div v-if="s.player === foe" :ref="(el) => (centerEl = el)" class="pk-center">
-        <p class="pk-banner" :class="{ 'pk-banner--end': finished }" role="status" aria-live="polite">
-          <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
-          {{ banner }}
-          <span v-if="myTurn && diceCount !== null" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
-        </p>
-        <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
-          <span class="pk-roll__label">{{ who(lastRoll.player) }} · {{ t('plakoro.board.energyDie') }}</span>
-          <span class="pk-roll__dice">
-            <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="{ 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false }">
-              <EnergyFace :energies="face" />
-            </span>
-            <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
+      <div class="pk-center">
+      <p class="pk-banner" :class="{ 'pk-banner--end': finished }" role="status" aria-live="polite">
+        <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
+        {{ banner }}
+        <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
+      </p>
+      <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
+        <span class="pk-roll__label">{{ who(lastRoll.player) }} · {{ t('plakoro.board.energyDie') }}</span>
+        <span class="pk-roll__dice">
+          <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="{ 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false }">
+            <EnergyFace :energies="face" />
           </span>
-          <template v-if="lastRoll.evolution !== null">
-            <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
-            <span class="pk-roll__dice">
-              <span class="pk-roll__char" :class="{ 'pk-roll__char--hit': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
-            </span>
-          </template>
-          <template v-if="lastRoll.chars.length">
-            <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
-            <span class="pk-roll__dice">
-              <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="{ 'pk-roll__char--hit': c.hit }"><FaceIcon :face="c.face" /></span>
-            </span>
+          <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
+        </span>
+        <template v-if="lastRoll.evolution !== null">
+          <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
+          <span class="pk-roll__dice">
+            <span class="pk-roll__char" :class="{ 'pk-roll__char--hit': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+          </span>
+        </template>
+        <template v-if="lastRoll.chars.length">
+          <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
+          <span class="pk-roll__dice">
+            <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="{ 'pk-roll__char--hit': c.hit }"><FaceIcon :face="c.face" /></span>
+          </span>
+        </template>
+      </div>
+      <!-- 回合中途要自己決定的事 -->
+      <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
+        <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
+        <p class="pk-decide__desc">{{ t('plakoro.board.rerollDesc', { face: text.faceLabel(rerollFace), n: decision.left }) }}</p>
+        <div class="pk-decide__actions">
+          <PkButton variant="primary" @click="act({ type: 'reroll' })">{{ t('plakoro.board.rerollYes') }}</PkButton>
+          <PkButton @click="act({ type: 'keepRoll' })">{{ t('plakoro.board.rerollNo') }}</PkButton>
+        </div>
+      </div>
+      <div v-if="deciding('rerollEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollEnergyTitle')">
+        <p class="pk-decide__title">{{ t('plakoro.board.rerollEnergyTitle') }}</p>
+        <p class="pk-decide__desc">{{ t('plakoro.board.rerollEnergyDesc', { n: decision.count }) }}</p>
+        <div class="pk-decide__dice">
+          <button
+            v-for="(r, i) in stage.rolls"
+            :key="i"
+            type="button"
+            class="pk-pick"
+            :class="{ 'pk-pick--on': energyPicks.includes(i) }"
+            :aria-pressed="energyPicks.includes(i)"
+            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
+            @click="toggleEnergyPick(i)"
+          >
+            <EnergyFace :energies="r.energies" />
+          </button>
+        </div>
+        <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
+      </div>
+
+      <div v-if="finished" class="pk-end">
+        <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
+        <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
+      </div>
+      <PkButton v-else-if="busy && !skip" size="sm" variant="ghost" @click="skip = true">{{ t('plakoro.board.skip') }}</PkButton>
+      </div>
+    </div>
+
+    <!-- 自己的招式 -->
+    <div class="pk-my-moves">
+      <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
+      <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
+      <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
+        <!-- 平常只有一行：這回合擲幾顆、由誰挑。要自己選才展開三顆骰子 -->
+        <div class="pk-dice-choice__head">
+          <p class="pk-dice-choice__desc">
+            <strong>{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</strong>
+            <span v-if="diceIdentical">{{ t('plakoro.board.diceSame') }}</span>
+            <span v-else-if="!diceCounts">{{ t('plakoro.board.diceAutoNote') }}</span>
+            <span v-else>{{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}</span>
+          </p>
+          <template v-if="!diceIdentical">
+            <PkButton v-if="!diceCounts" size="sm" @click="startManualDice">{{ t('plakoro.board.diceManual') }}</PkButton>
+            <PkButton v-else size="sm" variant="ghost" @click="diceCounts = null">{{ t('plakoro.board.diceAuto') }}</PkButton>
           </template>
         </div>
-        <!-- 回合中途要自己決定的事 -->
-        <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
-          <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
-          <p class="pk-decide__desc">{{ t('plakoro.board.rerollDesc', { face: text.faceLabel(rerollFace), n: decision.left }) }}</p>
-          <div class="pk-decide__actions">
-            <PkButton variant="primary" @click="act({ type: 'reroll' })">{{ t('plakoro.board.rerollYes') }}</PkButton>
-            <PkButton @click="act({ type: 'keepRoll' })">{{ t('plakoro.board.rerollNo') }}</PkButton>
-          </div>
-        </div>
-        <div v-if="deciding('rerollEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollEnergyTitle')">
-          <p class="pk-decide__title">{{ t('plakoro.board.rerollEnergyTitle') }}</p>
-          <p class="pk-decide__desc">{{ t('plakoro.board.rerollEnergyDesc', { n: decision.count }) }}</p>
-          <div class="pk-decide__dice">
+        <template v-if="diceCounts && !diceIdentical">
+          <div class="pk-dice-choice__row">
             <button
-              v-for="(r, i) in stage.rolls"
+              v-for="(faces, i) in myDice"
               :key="i"
               type="button"
-              class="pk-pick"
-              :class="{ 'pk-pick--on': energyPicks.includes(i) }"
-              :aria-pressed="energyPicks.includes(i)"
-              :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
-              @click="toggleEnergyPick(i)"
+              class="pk-pick pk-pick--die"
+              :class="{ 'pk-pick--on': diceCounts[i] > 0, 'pk-pick--off': diceCounts[i] === 0 }"
+              :aria-pressed="diceCounts[i] > minPerDie"
+              :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip')}`"
+              @click="cycleDie(i)"
             >
-              <EnergyFace :energies="r.energies" />
+              <span class="pk-pick__label">
+                {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+                <span class="pk-pick__state">{{ diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip') }}</span>
+              </span>
+              <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
             </button>
           </div>
-          <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
-        </div>
-
-        <div v-if="finished" class="pk-end">
-          <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
-          <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
-        </div>
-        <PkButton v-else-if="busy && !skip" size="sm" variant="ghost" @click="skip = true">{{ t('plakoro.board.skip') }}</PkButton>
+          <p class="pk-dice-choice__state" role="status">
+            <span :class="{ 'pk-dice-choice__warn': diceMissing !== 0 }">{{ t('plakoro.board.dicePicked', { n: dicePicked, total: diceCount }) }}</span>
+            <span v-if="diceMissing > 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceNeed', { n: diceMissing }) }}</span>
+            <span v-else-if="diceMissing < 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceOver', { n: -diceMissing }) }}</span>
+          </p>
+        </template>
       </div>
-
-      <!-- 自己的招式 -->
-      <div v-if="s.player === you" class="pk-my-moves">
-        <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
-        <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
-        <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
-          <!-- 平常只有一行：這回合擲幾顆、由誰挑。要自己選才展開三顆骰子 -->
-          <div class="pk-dice-choice__head">
-            <p class="pk-dice-choice__desc">
-              <strong>{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</strong>
-              <span v-if="diceIdentical">{{ t('plakoro.board.diceSame') }}</span>
-              <span v-else-if="!diceCounts">{{ t('plakoro.board.diceAutoNote') }}</span>
-              <span v-else>{{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}</span>
-            </p>
-            <template v-if="!diceIdentical">
-              <PkButton v-if="!diceCounts" size="sm" @click="startManualDice">{{ t('plakoro.board.diceManual') }}</PkButton>
-              <PkButton v-else size="sm" variant="ghost" @click="diceCounts = null">{{ t('plakoro.board.diceAuto') }}</PkButton>
-            </template>
-          </div>
-          <template v-if="diceCounts && !diceIdentical">
-            <div class="pk-dice-choice__row">
-              <button
-                v-for="(faces, i) in myDice"
-                :key="i"
-                type="button"
-                class="pk-pick pk-pick--die"
-                :class="{ 'pk-pick--on': diceCounts[i] > 0, 'pk-pick--off': diceCounts[i] === 0 }"
-                :aria-pressed="diceCounts[i] > minPerDie"
-                :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip')}`"
-                @click="cycleDie(i)"
-              >
-                <span class="pk-pick__label">
-                  {{ t('plakoro.board.dieN', { n: i + 1 }) }}
-                  <span class="pk-pick__state">{{ diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip') }}</span>
-                </span>
-                <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
-              </button>
-            </div>
-            <p class="pk-dice-choice__state" role="status">
-              <span :class="{ 'pk-dice-choice__warn': diceMissing !== 0 }">{{ t('plakoro.board.dicePicked', { n: dicePicked, total: diceCount }) }}</span>
-              <span v-if="diceMissing > 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceNeed', { n: diceMissing }) }}</span>
-              <span v-else-if="diceMissing < 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceOver', { n: -diceMissing }) }}</span>
-            </p>
-          </template>
-        </div>
-        <div class="pk-my-moves__grid">
-          <PlakoroMoveCard
-            v-for="m in s.moves"
-            :key="m.id"
-            :move="m"
-            selectable
-            :disabled="!legal.has(m.id) || diceBlocked"
-            :note="moveNote(m.id)"
-            :energy-rate="rates[m.id] ?? null"
-            @select="useMove"
-          />
-        </div>
+      <div class="pk-my-moves__grid">
+        <PlakoroMoveCard
+          v-for="m in mine.moves"
+          :key="m.id"
+          :move="m"
+          selectable
+          :disabled="!legal.has(m.id) || diceBlocked"
+          :note="moveNote(m.id)"
+          :energy-rate="rates[m.id] ?? null"
+          @select="useMove"
+        />
       </div>
-    </section>
+    </div>
+
+    <!-- 對手的招式：雙方的招式卡本來就是公開的 -->
+    <details class="pk-foe-moves">
+      <summary>{{ t('plakoro.board.opponentMoves') }}</summary>
+      <div class="pk-foe-moves__grid">
+        <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
+      </div>
+    </details>
 
     <section class="pk-log" aria-labelledby="pk-log-title">
       <h2 id="pk-log-title" class="pk-log__title">{{ t('plakoro.board.log') }}</h2>
@@ -569,34 +576,46 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </template>
 
 <style scoped>
-.pk-board { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 64px; }
-/* 寬螢幕：對戰紀錄放在右側並跟著捲動，不用捲到頁尾才看得到剛才發生什麼 */
+.pk-board { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 60px; }
+/* 寬螢幕：對戰紀錄放在右側並跟著捲動 */
 @media (min-width: 960px) {
   .pk-board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
-  .pk-side { grid-column: 1; }
-  .pk-log { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 64px; }
+  .pk-board > * { grid-column: 1; }
+  .pk-log { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 64px; }
   .pk-log__list { max-height: calc(100vh - 150px); }
 }
-.pk-side { display: flex; flex-direction: column; gap: 12px; }
+
+.pk-hud { display: flex; flex-direction: column; gap: 8px; }
+/* 畫面夠高時固定在導覽列下方；太矮（橫放的手機）就照一般順序排，免得擋住招式 */
+@media (min-height: 600px) {
+  .pk-hud { position: sticky; top: 53px; z-index: 3; margin: 0 -8px; padding: 8px 8px 10px; background: var(--bg-primary); border-bottom: 1px solid var(--border); }
+}
+.pk-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 .pk-side__info {
-  display: flex; align-items: center; gap: 14px; padding: 12px 16px;
-  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  display: flex; align-items: center; gap: 10px; min-width: 0; padding: 8px 10px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm);
   transition: border-color 0.2s, background 0.2s;
 }
-.pk-side--mine .pk-side__info { border-color: var(--side-ally-solid); }
+.pk-side__info--mine { border-color: var(--side-ally-solid); }
 .pk-side__info--hit { border-color: var(--danger); background: rgba(255, 107, 107, 0.12); }
 .pk-side__info--heal { border-color: var(--success); background: rgba(74, 222, 128, 0.1); }
-.pk-side__img { width: 72px; height: 72px; object-fit: contain; flex: none; background: #fff; border-radius: 12px; }
-.pk-side__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.pk-side__name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 700; }
-.pk-side__who { padding: 1px 8px; font-size: 0.72rem; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
-.pk-side__stats { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; font-size: 0.82rem; color: var(--text-secondary); }
-.pk-side__hp { font-size: 1rem; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pk-side__img { width: 44px; height: 44px; object-fit: contain; flex: none; background: #fff; border-radius: 10px; }
+.pk-side__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.pk-side__name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; min-width: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.3; }
+.pk-side__mon { min-width: 0; overflow-wrap: anywhere; }
+.pk-side__who { flex: none; padding: 0 7px; font-size: 0.68rem; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pk-side__stats { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 0.75rem; color: var(--text-secondary); }
+.pk-side__hp { font-size: 0.95rem; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pk-side__max { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
 .pk-side__weak { display: inline-flex; align-items: center; gap: 4px; }
-.pk-chip { padding: 1px 8px; font-size: 0.72rem; font-weight: 700; color: var(--info); border: 1px solid currentColor; border-radius: 999px; }
+.pk-chip { padding: 0 7px; font-size: 0.68rem; font-weight: 700; color: var(--info); border: 1px solid currentColor; border-radius: 999px; }
+@media (max-width: 420px) {
+  .pk-side__img { width: 36px; height: 36px; }
+  .pk-side__info { gap: 8px; padding: 8px; }
+}
 
-.pk-hp { height: 12px; overflow: hidden; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pk-hp { height: 8px; overflow: hidden; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-hp__bar { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.4s ease; }
 .pk-hp__bar--mid { background: var(--warning); }
 .pk-hp__bar--low { background: var(--danger); }
@@ -605,14 +624,15 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-foe-moves > summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
 .pk-foe-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
 
-.pk-center { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
-.pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 1.1rem; font-weight: 800; text-align: center; }
+.pk-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+.pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-.pk-roll { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 8px 12px; width: 100%; max-width: 520px; }
+/* 能量骰、進化骰、角色骰的結果橫向排，排不下才換行，固定區塊不會一下長高一大截 */
+.pk-roll { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: 100%; }
 .pk-roll__label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
-.pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; min-height: 2rem; align-items: center; }
+.pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; min-height: 2rem; align-items: center; margin-right: 8px; }
 .pk-roll__die { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__die--ok { border-color: var(--success); }
 .pk-roll__die--ng { border-color: var(--danger); }
@@ -656,7 +676,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-swap__chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .pk-swap__chip { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
 .pk-swap__chip select { height: 40px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xs); }
-.pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+.pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
 
 .pk-log { padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
