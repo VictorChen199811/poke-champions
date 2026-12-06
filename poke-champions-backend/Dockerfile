@@ -9,8 +9,11 @@ FROM --platform=$BUILDPLATFORM maven:3.9.9-eclipse-temurin-21 AS build
 WORKDIR /app
 
 # 先只複製 pom.xml 下載相依套件：pom 沒變時這一層直接使用快取
+# .mvn/maven.config 設定 HTTP 重試；外層再重試整個下載，避免 Maven Central 偶發網路錯誤讓建置失敗
+COPY .mvn ./.mvn
 COPY pom.xml .
-RUN --mount=type=cache,target=/root/.m2 mvn -q -B dependency:go-offline
+RUN --mount=type=cache,target=/root/.m2 \
+    for i in 1 2 3; do mvn -q -B dependency:go-offline && exit 0; echo "Maven 下載失敗（第 $i 次），15 秒後重試" >&2; sleep 15; done; exit 1
 
 # 再複製原始碼編譯；~/.m2 使用 BuildKit 快取，跨建置保留已下載的套件與外掛。
 # 固定 jar 內檔案時間（outputTimestamp），相依套件層內容才會每次相同、推送時可直接沿用。

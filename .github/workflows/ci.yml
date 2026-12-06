@@ -52,6 +52,13 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      - name: Download Maven and dependencies (retry on network errors)
+        run: |
+          for i in 1 2 3; do
+            ./mvnw -B -q dependency:go-offline && exit 0
+            echo "::warning::Maven 下載失敗（第 $i 次），15 秒後重試"; sleep 15
+          done
+          exit 1
       - run: ./mvnw -B verify
         env:
           SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/poke-champions-db
