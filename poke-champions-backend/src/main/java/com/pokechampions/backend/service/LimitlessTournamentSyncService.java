@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -34,6 +35,7 @@ public class LimitlessTournamentSyncService {
     private final LimitlessTournamentRepository tournamentRepository;
     private final LimitlessStandingRepository standingRepository;
     private final DecklistCanonicalizationService decklistCanonicalization;
+    private final TournamentTeamImportService teamImportService;
     private final ObjectMapper objectMapper = new ObjectMapper();
 
     private final int requestDelayMs;
@@ -48,6 +50,7 @@ public class LimitlessTournamentSyncService {
             LimitlessTournamentRepository tournamentRepository,
             LimitlessStandingRepository standingRepository,
             DecklistCanonicalizationService decklistCanonicalization,
+            TournamentTeamImportService teamImportService,
             @Value("${limitless.request-delay-ms:400}") int requestDelayMs,
             @Value("${limitless.page-size:50}") int pageSize,
             @Value("${limitless.max-pages:30}") int maxPages,
@@ -58,6 +61,7 @@ public class LimitlessTournamentSyncService {
         this.tournamentRepository = tournamentRepository;
         this.standingRepository = standingRepository;
         this.decklistCanonicalization = decklistCanonicalization;
+        this.teamImportService = teamImportService;
         this.requestDelayMs = requestDelayMs;
         this.pageSize = pageSize;
         this.maxPages = maxPages;
@@ -100,9 +104,11 @@ public class LimitlessTournamentSyncService {
             }
         }
 
-        log.info("Limitless 同步完成: game={} format={} pages={} new={} skipped={} relabeled={} standingsRows={} errors={}",
-                game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.relabeled, c.standingsRows, c.errors);
-        return new SyncReport(game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.standingsRows, c.errors);
+        log.info("Limitless 同步完成: game={} format={} pages={} new={} skipped={} relabeled={} standingsRows={} teamsImported={} errors={}",
+                game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.relabeled, c.standingsRows,
+                c.teamsImported, c.errors);
+        return new SyncReport(game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.standingsRows,
+                c.teamsImported, c.errors);
     }
 
     /**
@@ -169,7 +175,7 @@ public class LimitlessTournamentSyncService {
                     }
                 }
                 try {
-                    int n = syncOneTournament(game, storeFormat, row, fallback);
+                    int n = syncOneTournament(game, storeFormat, row, fallback, c);
                     c.tournamentsTouched++;
                     c.standingsRows += n;
                 } catch (Exception e) {
@@ -190,12 +196,13 @@ public class LimitlessTournamentSyncService {
         int skipped;
         int relabeled;
         int standingsRows;
+        int teamsImported;
         int errors;
     }
 
     /** @param lockFormat true 時不讓 details 的 format 覆蓋（fallback 賽事在 Limitless 上標的是舊格式）。 */
-    private int syncOneTournament(String game, String format, Map<String, Object> listRow, boolean lockFormat)
-            throws JsonProcessingException {
+    private int syncOneTournament(String game, String format, Map<String, Object> listRow, boolean lockFormat,
+                                  Counters c) throws JsonProcessingException {
         String tid = stringVal(listRow.get("id"));
         LimitlessTournament t = tournamentRepository.findByTournamentId(tid)
                 .orElseGet(LimitlessTournament::new);
@@ -221,6 +228,7 @@ public class LimitlessTournamentSyncService {
         List<Map<String, Object>> standings = limitlessClient.getStandings(tid);
         int n = 0;
         Instant now = Instant.now();
+        List<TournamentTeamImportService.Entry> topEntries = new ArrayList<>();
         for (Map<String, Object> st : standings) {
             String player = stringVal(st.get("player"));
             if (player == null || player.isBlank()) {
@@ -240,11 +248,28 @@ public class LimitlessTournamentSyncService {
             row.setIngestedAt(now);
             standingRepository.save(row);
             n++;
+            if (teamImportService.qualifies(row.getTournamentPlacing())) {
+                topEntries.add(TournamentTeamImportService.Entry.of(row));
+            }
         }
 
         t.setSyncedStandingsAt(now);
         tournamentRepository.save(t);
+        importTopTeams(t, topEntries, c);
         return n;
+    }
+
+    /** 前幾名隊伍匯入「隊伍探索」；在獨立交易中執行，失敗只記錄，不影響賽事同步本身。 */
+    private void importTopTeams(LimitlessTournament t, List<TournamentTeamImportService.Entry> entries, Counters c) {
+        if (entries.isEmpty()) {
+            return;
+        }
+        try {
+            c.teamsImported += teamImportService.importTopTeams(
+                    TournamentTeamImportService.TournamentInfo.of(t), entries);
+        } catch (Exception e) {
+            log.warn("賽事 {} 前幾名隊伍匯入失敗: {}", t.getTournamentId(), e.getMessage());
+        }
     }
 
     private void applyListRow(LimitlessTournament t, Map<String, Object> row) {
@@ -413,6 +438,7 @@ public class LimitlessTournamentSyncService {
             int tournamentsTouched,
             int skipped,
             int standingsRows,
+            int teamsImported,
             int errors
     ) {}
 }

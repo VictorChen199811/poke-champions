@@ -37,7 +37,7 @@ class LimitlessTournamentSyncServiceTest {
         when(client.getTournamentDetails(anyString())).thenAnswer(inv -> Map.of("format", "M-C", "decklists", false));
         when(client.listTournaments(eq("VGC"), anyString(), anyInt(), anyInt())).thenReturn(List.of());
         return new LimitlessTournamentSyncService(client, tournaments, standings,
-                mock(DecklistCanonicalizationService.class), 0, 50, 5, "M-D", fallbackSources, "2026-12-02");
+                mock(DecklistCanonicalizationService.class), mock(TournamentTeamImportService.class), 0, 50, 5, "M-D", fallbackSources, "2026-12-02");
     }
 
     private static Map<String, Object> row(String id, String name, String date) {

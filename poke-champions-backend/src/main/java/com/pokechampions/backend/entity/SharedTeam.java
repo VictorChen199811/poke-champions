@@ -48,6 +48,13 @@ public class SharedTeam {
     @Column(name = "battle_format", nullable = false, length = 16)
     private String battleFormat = "singles";
 
+    /**
+     * 自動匯入的隊伍來源鍵（如 {@code limitless:<tournamentId>:<player>}），用來避免重複匯入；
+     * 使用者自行分享的隊伍為 null。
+     */
+    @Column(name = "source_key", unique = true, length = 200)
+    private String sourceKey;
+
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -55,8 +62,11 @@ public class SharedTeam {
 
     @PrePersist
     protected void onCreate() {
-        this.createdAt = LocalDateTime.now();
-        this.updatedAt = this.createdAt;
+        // 自動匯入的賽事隊伍會預先帶入賽事日期，讓「最新」排序依賽事時間而非匯入時間
+        if (this.createdAt == null) {
+            this.createdAt = LocalDateTime.now();
+        }
+        this.updatedAt = LocalDateTime.now();
     }
 
     @PreUpdate
@@ -104,6 +114,9 @@ public class SharedTeam {
 
     public String getBattleFormat() { return battleFormat; }
     public void setBattleFormat(String battleFormat) { this.battleFormat = battleFormat; }
+
+    public String getSourceKey() { return sourceKey; }
+    public void setSourceKey(String sourceKey) { this.sourceKey = sourceKey; }
 
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
