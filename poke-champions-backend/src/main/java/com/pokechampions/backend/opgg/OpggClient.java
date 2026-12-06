@@ -53,6 +53,19 @@ public class OpggClient {
                 .body(String.class);
     }
 
+    public String fetchLeaderboardHtml(OpggBattleMode mode) {
+        OpggBattleMode battleMode = mode == null ? OpggBattleMode.DOUBLE : mode;
+        log.info("抓取 OP.GG leaderboard SSR, mode={}", battleMode.apiValue());
+        return restClient.get()
+                .uri(uri -> uri.path("/pokemon-champions/leaderboards")
+                        .queryParam("format", battleMode.apiValue())
+                        .build())
+                .header("User-Agent", userAgent)
+                .header("Accept", "text/html,application/xhtml+xml")
+                .retrieve()
+                .body(String.class);
+    }
+
     public String fetchPokedexHtml(String sourceKey) {
         String slug = OpggSpeciesNormalizer.normalizeToken(sourceKey);
         if (slug.isBlank()) {

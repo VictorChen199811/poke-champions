@@ -12,8 +12,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * 解析 OP.GG Pokémon Champions 公開 SSR 的 Next.js Flight payload。
@@ -21,9 +19,8 @@ import java.util.regex.Pattern;
  */
 public final class OpggSsrFlightParser {
 
-    private static final Pattern FLIGHT_CHUNK = Pattern.compile(
-            "self\\.__next_f\\.push\\(\\[1,\"((?:\\\\.|[^\"\\\\])*)\"\\]\\)"
-    );
+    /** 以手動掃描取代 regex：大型頁面（例如 leaderboards）的長字串會讓 regex 交替迴圈 StackOverflow。 */
+    private static final String FLIGHT_PREFIX = "self.__next_f.push([1,\"";
     private static final DateTimeFormatter SOURCE_TIME =
             DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
     private static final ZoneOffset SOURCE_ZONE = ZoneOffset.UTC;
@@ -38,10 +35,33 @@ public final class OpggSsrFlightParser {
         if (html == null || html.isBlank()) {
             return "";
         }
-        Matcher matcher = FLIGHT_CHUNK.matcher(html);
         StringBuilder out = new StringBuilder();
-        while (matcher.find()) {
-            String raw = matcher.group(1);
+        int from = 0;
+        while (true) {
+            int start = html.indexOf(FLIGHT_PREFIX, from);
+            if (start < 0) {
+                break;
+            }
+            int i = start + FLIGHT_PREFIX.length();
+            int end = -1;
+            while (i < html.length()) {
+                char c = html.charAt(i);
+                if (c == '\\') {
+                    i += 2;
+                    continue;
+                }
+                if (c == '"') {
+                    end = i;
+                    break;
+                }
+                i++;
+            }
+            if (end < 0 || !html.startsWith("])", end + 1)) {
+                from = start + FLIGHT_PREFIX.length();
+                continue;
+            }
+            from = end + 3;
+            String raw = html.substring(start + FLIGHT_PREFIX.length(), end);
             try {
                 String decoded = objectMapper.readValue("\"" + raw + "\"", String.class);
                 out.append(decoded);
@@ -106,6 +126,82 @@ public final class OpggSsrFlightParser {
             throw new IllegalArgumentException("OP.GG tier rankings 解析為空");
         }
         return new OpggTierPage(mode, seasonId, comparison, updatedAt, List.copyOf(rankings));
+    }
+
+    /**
+     * 解析最強訓練家頁（/pokemon-champions/leaderboards?format=single|double）的分數線。
+     * 頁面帶有 cutoffScores（前300／前1000）與 seasonRankings（第一頁排名，取第1名分數與更新時間）。
+     */
+    public OpggLeaderboardCutoffs parseLeaderboardCutoffs(String html, OpggBattleMode requestedMode) {
+        String text = extractFlightText(html);
+        if (text.isBlank()) {
+            throw new IllegalArgumentException("OP.GG leaderboard SSR 缺少 Flight payload");
+        }
+        JsonNode query = readJsonValue(text, "query");
+        if (query != null && requestedMode != null) {
+            String format = textOrEmpty(query.path("format"));
+            if (!format.isBlank() && OpggBattleMode.from(format) != requestedMode) {
+                throw new IllegalArgumentException(
+                        "OP.GG leaderboard 模式不符：預期 " + requestedMode.apiValue() + " 實際 " + format);
+            }
+        }
+        JsonNode cutoffs = readJsonValue(text, "cutoffScores");
+        if (cutoffs == null || !cutoffs.isObject() || cutoffs.isEmpty()) {
+            throw new IllegalArgumentException("OP.GG leaderboard SSR 缺少 cutoffScores");
+        }
+        JsonNode seasonRankings = readJsonValue(text, "seasonRankings");
+        String season = null;
+        if (seasonRankings != null && seasonRankings.isObject()) {
+            var names = seasonRankings.fieldNames();
+            while (names.hasNext()) {
+                String name = names.next();
+                if (cutoffs.has(name)) {
+                    season = name;
+                    break;
+                }
+            }
+        }
+        if (season == null) {
+            season = cutoffs.fieldNames().next();
+        }
+        JsonNode cut = cutoffs.path(season);
+        Long top300 = positiveLong(cut.path("top300"));
+        Long top1000 = positiveLong(cut.path("top1000"));
+        if (top300 == null && top1000 == null) {
+            throw new IllegalArgumentException("OP.GG leaderboard cutoffScores 為空 season=" + season);
+        }
+        JsonNode ranking = seasonRankings == null ? null : seasonRankings.path(season);
+        Long topScore = null;
+        Integer rankedCount = null;
+        Instant updatedAt = null;
+        if (ranking != null && ranking.isObject()) {
+            JsonNode trainers = ranking.path("trainers");
+            if (trainers.isArray()) {
+                for (JsonNode t : trainers) {
+                    if (t.path("position").asInt(0) == 1) {
+                        topScore = positiveLong(t.path("score"));
+                        break;
+                    }
+                }
+            }
+            if (ranking.path("totalCount").isNumber()) {
+                rankedCount = ranking.path("totalCount").asInt();
+            }
+            String createdAt = textOrEmpty(ranking.path("createdAt"));
+            if (!createdAt.isBlank()) {
+                updatedAt = parseSourceTime(createdAt);
+            }
+        }
+        OpggBattleMode mode = requestedMode == null ? OpggBattleMode.DOUBLE : requestedMode;
+        return new OpggLeaderboardCutoffs(mode, season, topScore, top300, top1000, rankedCount, updatedAt);
+    }
+
+    private static Long positiveLong(JsonNode node) {
+        if (node == null || !node.isNumber()) {
+            return null;
+        }
+        long v = node.asLong();
+        return v > 0 ? v : null;
     }
 
     public OpggPokedexPage parsePokedex(String html, String fallbackKey) {

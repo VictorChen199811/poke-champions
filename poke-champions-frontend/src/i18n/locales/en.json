@@ -686,6 +686,17 @@
         "start": "Start a team",
         "empty": "No team yet. Start with your first Pokémon."
       },
+      "cutoffs": {
+        "title": "Ranked score cutoffs",
+        "single": "Singles",
+        "double": "Doubles",
+        "top1": "#1",
+        "top300": "Top 300",
+        "top1000": "Top 1000",
+        "season": "Season {season}",
+        "updated": "Updated {date}",
+        "source": "Source"
+      },
       "meta": {
         "title": "Top {n} Pokémon"
       },

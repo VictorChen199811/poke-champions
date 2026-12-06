@@ -1,7 +1,7 @@
 <script setup>
 /**
- * 首頁儀表板：我的隊伍、熱門寶可夢前 5 名、最新消息、近期賽事。
- * 四塊各自載入、各自失敗，不互相影響。
+ * 首頁儀表板：我的隊伍、排位分數線、熱門寶可夢前 5 名、最新消息、近期賽事。
+ * 各塊各自載入、各自失敗，不互相影響。分數線沒有資料時整塊不顯示。
  */
 import { computed, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -79,6 +79,45 @@ function changeLabel(change) {
   return t('vgcMetaPage.rankSame')
 }
 
+// ── 排位分數線（OP.GG 最強訓練家；分數為顯示值 ×1000） ──
+const CUTOFF_MODES = ['single', 'double']
+const cutoffData = ref(null)
+
+async function loadCutoffs() {
+  try {
+    const { data } = await vgcMetaApi.getRankedCutoffs()
+    cutoffData.value = data
+  } catch {
+    cutoffData.value = null
+  }
+}
+
+const cutoffModes = computed(() => {
+  void locale.value
+  const rows = Array.isArray(cutoffData.value?.modes) ? cutoffData.value.modes : []
+  const scale = Number(cutoffData.value?.scoreScale) || 1000
+  const fmt = (v) => (v == null ? '—' : (Number(v) / scale).toLocaleString(locale.value, {
+    minimumFractionDigits: 3,
+    maximumFractionDigits: 3,
+    useGrouping: false,
+  }))
+  return CUTOFF_MODES
+    .map((mode) => rows.find((r) => r.battleMode === mode))
+    .filter((r) => r && (r.top300Score != null || r.top1000Score != null))
+    .map((r) => ({
+      mode: r.battleMode,
+      season: String(r.season || '').toUpperCase(),
+      updated: formatDate(r.sourceUpdatedAt || r.fetchedAt),
+      lines: [
+        { key: 'top1', value: fmt(r.topScore) },
+        { key: 'top300', value: fmt(r.top300Score) },
+        { key: 'top1000', value: fmt(r.top1000Score) },
+      ],
+    }))
+})
+
+const cutoffSourceUrl = computed(() => cutoffData.value?.sourceUrl || 'https://op.gg/pokemon-champions/leaderboards')
+
 // ── 最新消息 ──
 const newsState = ref('loading')
 const newsItems = ref([])
@@ -130,6 +169,7 @@ function newsDate(item) {
 
 onMounted(() => {
   loadMeta()
+  loadCutoffs()
   loadNews()
   loadTournaments()
 })
@@ -160,6 +200,38 @@ watch(locale, loadNews)
         <BaseButton v-if="teamCount" icon="summarize" :to="localePath('/team-overview')">
           {{ t('teamBuilder.viewOverview') }}
         </BaseButton>
+      </div>
+    </article>
+
+    <!-- 排位分數線（沒有資料就不顯示） -->
+    <article v-if="cutoffModes.length" class="dash-card cutoff-card">
+      <header class="dash-head">
+        <h2 class="dash-title">
+          <span class="material-symbols-rounded" aria-hidden="true">military_tech</span>
+          {{ t('home.dashboard.cutoffs.title') }}
+        </h2>
+        <a :href="cutoffSourceUrl" target="_blank" rel="noopener noreferrer" class="dash-more">
+          {{ t('home.dashboard.cutoffs.source') }}: OP.GG
+          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+        </a>
+      </header>
+      <div class="cutoff-grid">
+        <section v-for="m in cutoffModes" :key="m.mode" class="cutoff-mode" :aria-label="t('home.dashboard.cutoffs.' + m.mode)">
+          <div class="cutoff-mode-head">
+            <span class="cutoff-mode-name">{{ t('home.dashboard.cutoffs.' + m.mode) }}</span>
+            <span class="row-meta">
+              <template v-if="m.season">{{ t('home.dashboard.cutoffs.season', { season: m.season }) }}</template>
+              <template v-if="m.season && m.updated"> · </template>
+              <template v-if="m.updated">{{ t('home.dashboard.cutoffs.updated', { date: m.updated }) }}</template>
+            </span>
+          </div>
+          <dl class="cutoff-lines">
+            <div v-for="line in m.lines" :key="line.key" class="cutoff-line">
+              <dt>{{ t('home.dashboard.cutoffs.' + line.key) }}</dt>
+              <dd>{{ line.value }}</dd>
+            </div>
+          </dl>
+        </section>
       </div>
     </article>
 
@@ -481,12 +553,67 @@ watch(locale, loadNews)
   gap: var(--space-2);
 }
 
+/* 排位分數線 */
+.cutoff-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.cutoff-mode {
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+}
+
+.cutoff-mode-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.cutoff-mode-name {
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.cutoff-lines {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.cutoff-line {
+  min-width: 0;
+}
+
+.cutoff-line dt {
+  color: var(--text-secondary);
+  font-size: var(--fs-xs);
+}
+
+.cutoff-line dd {
+  margin: 2px 0 0;
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 @media (max-width: 1024px) {
   .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 640px) {
   .dash-grid { grid-template-columns: minmax(0, 1fr); }
+  .cutoff-grid { grid-template-columns: minmax(0, 1fr); }
   .team-slot { width: 42px; height: 42px; }
   .team-slot img { width: 38px; height: 38px; }
   .team-slots { gap: 6px; }

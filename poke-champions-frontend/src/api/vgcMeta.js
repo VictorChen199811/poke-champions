@@ -85,4 +85,7 @@ export const vgcMetaApi = {
       battleMode: normalizeBattleMode(battleMode || format),
     })
   },
+
+  /** 單打／雙打最強訓練家分數線（來源 OP.GG；分數為顯示值 ×1000）。 */
+  getRankedCutoffs: () => metaClient.get('/ranked/cutoffs'),
 }

@@ -2,6 +2,7 @@ package com.pokechampions.backend.controller;
 
 import com.pokechampions.backend.entity.OpggRankedSnapshot;
 import com.pokechampions.backend.opgg.OpggBattleMode;
+import com.pokechampions.backend.service.OpggCutoffSyncService;
 import com.pokechampions.backend.service.OpggRankedQueryService;
 import com.pokechampions.backend.service.OpggRankedSyncService;
 import com.pokechampions.backend.service.OpggSyncJobService;
@@ -29,10 +30,28 @@ public class RankedMetaController {
 
     private final OpggRankedQueryService queryService;
     private final OpggSyncJobService jobService;
+    private final OpggCutoffSyncService cutoffService;
 
-    public RankedMetaController(OpggRankedQueryService queryService, OpggSyncJobService jobService) {
+    public RankedMetaController(OpggRankedQueryService queryService, OpggSyncJobService jobService,
+                                OpggCutoffSyncService cutoffService) {
         this.queryService = queryService;
         this.jobService = jobService;
+        this.cutoffService = cutoffService;
+    }
+
+    @GetMapping("/cutoffs")
+    @Operation(summary = "單打／雙打最強訓練家分數線", description = "來源 OP.GG 最強訓練家頁：第1名、前300名、前1000名分數。分數為來源原值（顯示值 ×1000）。尚未同步的模式不會出現在 modes 裡。")
+    public ResponseEntity<Map<String, Object>> getCutoffs() {
+        List<Map<String, Object>> modes = new java.util.ArrayList<>();
+        for (OpggBattleMode mode : OpggBattleMode.values()) {
+            cutoffService.latest(mode).ifPresent(c -> modes.add(OpggCutoffSyncService.toBody(c)));
+        }
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("source", "op.gg");
+        body.put("sourceUrl", "https://op.gg/pokemon-champions/leaderboards");
+        body.put("scoreScale", 1000);
+        body.put("modes", modes);
+        return ResponseEntity.ok(body);
     }
 
     @GetMapping
