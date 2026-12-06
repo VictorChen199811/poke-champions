@@ -55,6 +55,27 @@ router.afterEach((to) => {
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
+  setHeadLinks(to)
 })
+
+const SITE = 'https://victorpoke-champions.com'
+/** 告訴搜尋引擎這一頁的正式網址，以及其他語言的版本在哪裡（和 sitemap.xml 一致） */
+function setHeadLinks(to) {
+  document.head.querySelectorAll('link[data-plakoro-seo]').forEach((el) => el.remove())
+  if (!to.params.locale) return
+  const add = (attrs) => {
+    const link = document.createElement('link')
+    link.dataset.plakoroSeo = ''
+    for (const [k, v] of Object.entries(attrs)) link.setAttribute(k, v)
+    document.head.appendChild(link)
+  }
+  // 房間網址是私人的；查詢參數（篩選、搜尋）不算獨立的頁面
+  const path = to.name === 'pvp-room' ? router.resolve({ name: 'pvp', params: { locale: to.params.locale } }).path : to.path
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const href = (locale) => SITE + base + path.replace(`/${to.params.locale}`, `/${locale}`)
+  add({ rel: 'canonical', href: href(to.params.locale) })
+  for (const l of SUPPORTED_LOCALES) add({ rel: 'alternate', hreflang: l, href: href(l) })
+  add({ rel: 'alternate', hreflang: 'x-default', href: href('en') })
+}
 
 export default router

@@ -2,3 +2,4 @@ User-agent: *
 Allow: /
 
 Sitemap: https://victorpoke-champions.com/sitemap.xml
+Sitemap: https://victorpoke-champions.com/plakoro/sitemap.xml
