@@ -18,6 +18,10 @@
       "dice": "Dice Dex",
       "chips": "Chip Finder",
       "pvp": "Friend Battle"
+    },
+    "footer": {
+      "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
+      "official": "Official PLAKORO website"
     }
   },
   "meta": {
@@ -56,6 +60,10 @@
     "pvp": {
       "title": "Friend Battle – PLAKORO (Unofficial)",
       "description": "Create a room, share the code with a friend and play a PLAKORO dice battle in your browser. No sign-in required. Rolls are handled by the server. Fan-made and unofficial."
+    },
+    "notFound": {
+      "title": "Page not found – PLAKORO (Unofficial)",
+      "description": "This page could not be found."
     }
   },
   "plakoro": {
@@ -288,26 +296,17 @@
     "evolveStage": "After evolving: {name}",
     "evolveHint": "You included \"Evolution Chance!\", so choose the 4 move cards to use after evolving. Selected {n}/4",
     "extraDie": "Added after evolving · Die {n}",
-    "needStageMoves": "Choose {n} more move(s) for {name}"
+    "needStageMoves": "Choose {n} more move(s) for {name}",
+    "readyToStart": "Setup complete. Ready to start."
   },
   "home": {
     "title": "PLAKORO Data & Battle",
     "lead": "An unofficial reference for PLAKORO, the Pokémon dice battle toy. Look up moves, try builds and play a battle right in your browser.",
-    "open": "Open",
-    "soon": "In progress",
-    "stats": {
-      "pokemon": "Pokémon",
-      "moves": "Move cards",
-      "playable": "Playable Pokémon"
-    },
     "cards": {
-      "battle": {
-        "title": "Battle Simulator",
-        "desc": "Pick a Pokémon, build three energy dice, choose four moves and battle the computer."
-      },
       "moves": {
         "title": "Move Dex",
-        "desc": "Every Pokémon's move cards, character-die effects and sources, with side-by-side comparison."
+        "desc": "Every Pokémon's move cards, character-die effects and sources, with side-by-side comparison.",
+        "meta": "{pokemon} Pokémon · {moves} move cards"
       },
       "rules": {
         "title": "Rules Q&A",
@@ -323,11 +322,8 @@
       },
       "chips": {
         "title": "Chip Finder",
-        "desc": "Pick energy types and see which product gives the most chips."
-      },
-      "pvp": {
-        "title": "Friend Battle",
-        "desc": "Create a room, share the code with a friend and play together online. No sign-in required."
+        "desc": "Pick energy types and see which product gives the most chips.",
+        "meta": "{n} products"
       }
     },
     "upcoming": {
@@ -346,7 +342,13 @@
         "dice": "Character dice",
         "faq": "Rules Q&A"
       }
-    }
+    },
+    "cta": {
+      "battle": "Battle the computer",
+      "pvp": "Battle a friend",
+      "note": "No sign-in required. {n} Pokémon available now."
+    },
+    "dataTitle": "Explore the data"
   },
   "dex": {
     "title": "Move Dex",
@@ -376,7 +378,9 @@
       "usableBy": "Usable by",
       "source": "Source",
       "original": "Japanese name"
-    }
+    },
+    "evolution": "Evolution",
+    "viewDice": "View this Pokémon's character die"
   },
   "product": {
     "start": "Start Set {name} {no}",
@@ -553,6 +557,13 @@
       "your-turn": "It's your turn to decide.",
       "offline": "Cannot connect to the server. Check your connection and try again.",
       "unknown": "Something went wrong. Please try again."
-    }
+    },
+    "share": "Share with a friend",
+    "shareText": "Let's play PLAKORO! Room code: {code}"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "desc": "The address may be wrong, or the page may have moved.",
+    "home": "Back to home"
   }
 }
