@@ -8,7 +8,7 @@ import EnergyPip from './EnergyPip.vue'
 import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { playablePokemon, dieFaces, ENERGY_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
+import { playablePokemon, dieFaces, validateDie, ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
 import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/settings.js'
 import { autoDice } from '../game/ai.js'
 import { energySuccessRate, moveExpectation } from '../game/probability.js'
@@ -32,12 +32,9 @@ function loadSaved() {
     if (!p) return null
     const ids = new Set(p.moves.map((m) => m.id))
     if (!Array.isArray(saved.moves) || !saved.moves.every((id) => ids.has(id))) return null
-    const diceOk = Array.isArray(saved.dice) && saved.dice.length === 3 && saved.dice.every((d) =>
-      d && [d.fixed, d.single].every((a) => Array.isArray(a) && a.length === 2 && a.every((x) => ENERGY_TYPES.includes(x)))
-      && Array.isArray(d.double) && d.double.length === 2
-      && d.double.every((c) => Array.isArray(c) && c.length === 2 && c.every((x) => ENERGY_TYPES.includes(x)))
-      && d.fixed[0] !== d.fixed[1])
-    if (!diceOk) return null
+    // 規則改過之後，舊的存檔可能已經不合法；不合法就整份不用
+    if (!Array.isArray(saved.dice) || saved.dice.length !== 3) return null
+    saved.dice.forEach(validateDie)
     return saved
   } catch {
     return null
@@ -88,7 +85,15 @@ const pickSlot = (die, kind, index, half = 0) => {
 const slotLabel = computed(() => {
   if (!slot.value) return ''
   const s = slot.value
-  return `${t('plakoro.die', { n: s.die + 1 })} ${t(`plakoro.${s.kind}`)} ${s.index + 1}`
+  return `${t('plakoro.die', { n: s.die + 1 })} ${slotKindLabel(s.kind, s.index)}${s.kind === 'fixed' ? '' : ` ${s.index + 1}`}`
+})
+/** 固定面要標明是凸面還是凹面，因為兩者能選的類型不同 */
+const slotKindLabel = (kind, index) => (kind === 'fixed' ? t(index === 0 ? 'plakoro.fixedConvex' : 'plakoro.fixedConcave') : t(`plakoro.${kind}`))
+/** 目前選中的面可以放哪些類型 */
+const allowedTypes = computed(() => {
+  if (!slot.value) return []
+  if (slot.value.kind !== 'fixed') return ENERGY_TYPES
+  return slot.value.index === 0 ? CONVEX_TYPES : CONCAVE_TYPES
 })
 
 function setEnergy(type) {
@@ -98,9 +103,7 @@ function setEnergy(type) {
   if (s.kind === 'double') {
     die.double[s.index][s.half] = type
   } else if (s.kind === 'fixed') {
-    // 兩個固定面不能同類型：選到和另一面相同的類型時，直接對調
-    const other = 1 - s.index
-    if (die.fixed[other] === type) die.fixed[other] = die.fixed[s.index]
+    if (!allowedTypes.value.includes(type)) return
     die.fixed[s.index] = type
   } else {
     die.single[s.index] = type
@@ -233,11 +236,11 @@ function start() {
                 class="pk-face"
                 :class="{ 'pk-face--on': isSlot(d, kind, i) }"
                 :aria-pressed="isSlot(d, kind, i)"
-                :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t(`plakoro.${kind}`)} ${i + 1}：${typeLabel(die[kind][i])}`"
+                :aria-label="`${t('plakoro.die', { n: d + 1 })} ${slotKindLabel(kind, i)}${kind === 'fixed' ? '' : ` ${i + 1}`}：${typeLabel(die[kind][i])}`"
                 @click="pickSlot(d, kind, i)"
               >
                 <EnergyPip :type="die[kind][i]" size="lg" />
-                <span class="pk-face__kind">{{ t(`plakoro.${kind}`) }}</span>
+                <span class="pk-face__kind">{{ slotKindLabel(kind, i) }}</span>
               </button>
             </template>
             <div v-for="i in [0, 1]" :key="'double' + i" class="pk-face pk-face--double">
@@ -268,7 +271,7 @@ function start() {
           :key="type"
           type="button"
           class="pk-palette__btn"
-          :disabled="!slot"
+          :disabled="!slot || !allowedTypes.includes(type)"
           :aria-label="typeLabel(type)"
           @click="setEnergy(type)"
         >

@@ -1,5 +1,5 @@
 // 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
-import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf } from '../engine/index.js'
+import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
 import { energySuccessRate } from './probability.js'
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)]
@@ -99,13 +99,16 @@ export function energyPriority(moveIds) {
 }
 
 /**
- * 依選好的招式自動配三顆能量骰：以最常用的能量為主，第二常用的放在固定面與一片雙能量晶片上。
- * 合法構成下同一類型一顆骰最多 5 面（兩個固定面類型不能相同）。
+ * 依選好的招式自動配三顆能量骰：晶片以最常用的能量為主，第二常用的放一片雙能量晶片。
+ * 固定面受半顆限制（凸面：草火水雷鋼；凹面：惡鬥超空），各挑招式最用得到的那一種，
+ * 所以同一類型一顆骰最多 5 面。
  */
 export function autoDice(moveIds) {
-  const [main = 'fire', second] = energyPriority(moveIds)
-  const other = second ?? (main === 'fire' ? 'water' : 'fire')
-  const die = () => ({ fixed: [main, other], single: [main, main], double: [[main, main], second ? [main, second] : [main, main]] })
+  const priority = energyPriority(moveIds)
+  const [main = 'fire', second] = priority
+  const convex = priority.find((t) => CONVEX_TYPES.includes(t)) ?? CONVEX_TYPES[0]
+  const concave = priority.find((t) => CONCAVE_TYPES.includes(t)) ?? CONCAVE_TYPES[0]
+  const die = () => ({ fixed: [convex, concave], single: [main, main], double: [[main, main], second ? [main, second] : [main, main]] })
   return [die(), die(), die()]
 }
 

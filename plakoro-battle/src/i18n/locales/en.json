@@ -51,7 +51,7 @@
     "weakness": "Weakness",
     "movesHint": "Choose 4 different move cards. Selected {n}/4",
     "movesFull": "4 cards selected. Deselect one to swap.",
-    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. Tap a face, then tap an energy type below to change it. The two fixed faces must be different types.",
+    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. Tap a face, then tap an energy type below to change it. Fixed faces come from the two halves of the die: the convex half can only be Grass, Fire, Water, Lightning or Metal, and the concave half only Darkness, Fighting, Psychic or Sky.",
     "autoDice": "Auto-build from moves",
     "die": "Die {n}",
     "fixed": "Fixed",
@@ -250,7 +250,9 @@
       "evChar": "Die effect rate",
       "evDamage": "Expected damage",
       "evNote": "Expected damage counts only fixed damage numbers on the card. It leaves out conditional effects, effects that depend on the roll, and effects that apply next turn."
-    }
+    },
+    "fixedConvex": "Fixed (convex)",
+    "fixedConcave": "Fixed (concave)"
   },
   "home": {
     "title": "PLAKORO Data & Battle",

@@ -3,11 +3,11 @@ import { describe, it, expect } from 'vitest'
 import cards from '../../data/cards.json'
 import {
   buildDb, createBattle, applyAction, legalMoves, energyDiceCount, isMoveSupported,
-  checkCost, validateDie, createRoller, RuleError, deciderOf,
+  checkCost, validateDie, createRoller, RuleError, deciderOf, CONVEX_TYPES, CONCAVE_TYPES,
 } from '../engine.js'
 
 const db = buildDb(cards)
-const DIE = { fixed: ['grass', 'fire'], single: ['water', 'electric'], double: [['psychic', 'fighting'], ['dark', 'steel']] }
+const DIE = { fixed: ['grass', 'dark'], single: ['water', 'electric'], double: [['psychic', 'fighting'], ['dark', 'steel']] }
 const DICE = [DIE, DIE, DIE]
 
 const E = (...types) => types // 一顆骰擲出的能量
@@ -659,7 +659,11 @@ describe('對戰準備的檢查', () => {
 
   it('能量骰的構成必須合法', () => {
     expect(() => validateDie(DIE)).not.toThrow()
+    // 固定面：凸面只有草火水雷鋼，凹面只有惡鬥超空
     expect(() => validateDie({ ...DIE, fixed: ['fire', 'fire'] })).toThrow(RuleError)
+    expect(() => validateDie({ ...DIE, fixed: ['fire', 'water'] })).toThrow(RuleError)
+    expect(() => validateDie({ ...DIE, fixed: ['dark', 'fire'] })).toThrow(RuleError)
+    expect(() => validateDie({ ...DIE, fixed: ['steel', 'flying'] })).not.toThrow()
     expect(() => validateDie({ ...DIE, single: ['dragon', 'fire'] })).toThrow(RuleError)
     expect(() => validateDie({ ...DIE, double: [['fire'], ['fire', 'water']] })).toThrow(RuleError)
     const [a, b] = ok()
@@ -696,16 +700,12 @@ describe('隨機對戰', () => {
     const firstBatch = cards.pokemon.filter((p) => p.firstBatch)
     const randomDie = () => {
       const t = () => pick(['grass', 'fire', 'water', 'electric', 'psychic', 'fighting', 'dark', 'steel', 'flying'])
-      const a = t()
-      let b = t()
-      while (b === a) b = t()
-      return { fixed: [a, b], single: [t(), t()], double: [[t(), t()], [t(), t()]] }
+      return { fixed: [pick(CONVEX_TYPES), pick(CONCAVE_TYPES)], single: [t(), t()], double: [[t(), t()], [t(), t()]] }
     }
     // 配一顆大部分面都是主要能量的骰子，招式才打得出來
     const focusedDie = (type) => {
       const die = randomDie()
-      die.fixed[0] = type
-      if (die.fixed[1] === type) die.fixed[1] = type === 'fire' ? 'water' : 'fire'
+      die.fixed[CONVEX_TYPES.includes(type) ? 0 : 1] = type
       die.single = [type, type]
       die.double = [[type, type], [type, type]]
       return die

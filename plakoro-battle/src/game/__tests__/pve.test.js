@@ -37,7 +37,10 @@ describe('自動配骰與電腦配置', () => {
       const dice = autoDice(moves)
       expect(dice).toHaveLength(3)
       dice.forEach((die) => expect(() => validateDie(die)).not.toThrow())
-      expect(dice[0].fixed[0]).toBe(energyPriority(moves)[0])
+      // 晶片以最常用的能量為主；固定面受凸凹限制，主要能量會佔其中一面，合計 5 面
+      const main = energyPriority(moves)[0]
+      expect(dice[0].single).toEqual([main, main])
+      expect(dice[0].fixed).toContain(main)
     }
   })
 
@@ -218,10 +221,11 @@ describe('期望值與角色骰權重', () => {
       [pick('chansey', ['チャンスタックル', 'ラッキーパンチ']), pick('sableye', ['ほりかえす', 'そそのかす', 'ジュエルフラッシュ'])],
       [pick('greninja', ['へんげぎり']), pick('sableye', ['そそのかす', 'ほりかえす'])],
     ]
+    // 哪些決定會出現取決於擲骰，所以跨所有場次合計來看
+    const kinds = new Set()
     for (const [i, players] of pairs.entries()) {
       for (const level of ['easy', 'normal']) {
         const rng = seeded(100 + i)
-        const kinds = new Set()
         // you 設成不存在的玩家，兩邊都交給電腦
         let state = createBattle({ players, firstPlayer: i % 2 })
         const { applyAction, createRoller } = await import('../../engine/index.js')
@@ -233,8 +237,8 @@ describe('期望值與角色骰權重', () => {
           state = applyAction(state, action, roller).state
         }
         expect(state.phase, `${level} #${i}`).toBe('finished')
-        expect(kinds.size).toBeGreaterThan(0)
       }
     }
+    expect(kinds.size).toBeGreaterThanOrEqual(2)
   })
 })

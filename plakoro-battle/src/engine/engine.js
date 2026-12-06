@@ -5,6 +5,9 @@
 // 規則依據官方「あそびかた」與 FAQ；對應的 FAQ 案例見 __tests__/faq.test.js。
 
 export const ENERGY_TYPES = ['grass', 'fire', 'water', 'electric', 'psychic', 'fighting', 'dark', 'steel', 'flying']
+// 能量骰由凸、凹兩個半顆組成，各自帶一個固定面；兩種半顆能有的類型不同
+export const CONVEX_TYPES = ['grass', 'fire', 'water', 'electric', 'steel']
+export const CONCAVE_TYPES = ['dark', 'fighting', 'psychic', 'flying']
 export const FACES = ['stand', 'handstand', 'back', 'front', 'left', 'right']
 
 export const BASE_ENERGY_DICE = 3
@@ -44,7 +47,7 @@ export const isMoveSupported = (move) =>
 // ── 能量骰 ────────────────────────────────────────────────
 
 /**
- * 一顆能量骰：2 個固定面 + 2 個單能量晶片 + 2 個雙能量晶片。
+ * 一顆能量骰：2 個固定面（fixed[0] 凸面、fixed[1] 凹面）+ 2 個單能量晶片 + 2 個雙能量晶片。
  * @param {{ fixed: string[], single: string[], double: string[][] }} die
  * @returns {string[][]} 六個面，每面是 1～2 個能量
  */
@@ -64,8 +67,9 @@ export function validateDie(die) {
   for (const chip of die.double) {
     if (!Array.isArray(chip) || chip.length !== 2 || !chip.every(ok)) throw new RuleError('雙能量晶片必須是 2 個能量')
   }
-  // 兩個固定面來自公、母兩個半顆，類型不會相同
-  if (die.fixed[0] === die.fixed[1]) throw new RuleError('兩個固定面的類型不能相同')
+  // 固定面跟著半顆走：凸面只有草火水雷鋼，凹面只有惡鬥超空，所以同一類型一顆骰最多 5 面
+  if (!CONVEX_TYPES.includes(die.fixed[0])) throw new RuleError('凸面的固定面只能是草、火、水、雷、鋼')
+  if (!CONCAVE_TYPES.includes(die.fixed[1])) throw new RuleError('凹面的固定面只能是惡、鬥、超、空')
 }
 
 /** 能量檢定：指定類型各自要夠，無色（normal）可用任何類型補，所以總數也要夠 */
