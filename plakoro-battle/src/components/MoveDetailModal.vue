@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import PkModal from './ui/PkModal.vue'
 import PkButton from './ui/PkButton.vue'
 import EnergyPip from './EnergyPip.vue'
+import FaceIcon from './FaceIcon.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { faceGroupRate } from '../game/probability.js'
 import { charWeights } from '../game/settings.js'
@@ -59,7 +60,7 @@ const title = computed(() => (props.move ? text.moveLabel(props.move) : ''))
           <dt>{{ t('plakoro.diceEffect') }}</dt>
           <dd>
             <p v-for="(g, i) in move.dice" :key="i" class="md__group">
-              <span class="md__faces">{{ text.facesLabel(g.faces) }} <span class="md__pct">{{ percent(g.faces) }}%</span></span>
+              <span class="md__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" /><span class="md__pct">{{ percent(g.faces) }}%</span></span>
               {{ text.effectsText(g.effects) }}
             </p>
           </dd>
@@ -82,7 +83,7 @@ const title = computed(() => (props.move ? text.moveLabel(props.move) : ''))
 .md__damage { font-size: 1.3rem; font-weight: 800; color: var(--accent-text); }
 .md__source { display: block; width: 100%; }
 .md__group { margin-top: 6px; line-height: 1.55; color: var(--text-secondary); }
-.md__faces { display: block; font-weight: 700; color: var(--text-primary); }
+.md__faces { display: block; }
 .md__pct { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
 .md__actions { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

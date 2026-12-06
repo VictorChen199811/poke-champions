@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import PkButton from './ui/PkButton.vue'
 import PkModal from './ui/PkModal.vue'
 import EnergyPip from './EnergyPip.vue'
+import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, BASE_ENERGY_DICE, ENERGY_TYPES } from '../engine/index.js'
@@ -337,7 +338,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
           <template v-if="lastRoll.chars.length">
             <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
             <span class="pk-roll__dice">
-              <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="{ 'pk-roll__char--hit': c.hit }">{{ text.faceLabel(c.face) }}</span>
+              <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="{ 'pk-roll__char--hit': c.hit }"><FaceIcon :face="c.face" /></span>
             </span>
           </template>
         </div>
@@ -525,7 +526,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__die--ok { border-color: var(--success); }
 .pk-roll__die--ng { border-color: var(--danger); }
 .pk-roll__none { color: var(--text-muted); }
-.pk-roll__char { padding: 3px 10px; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 8px; }
+.pk-roll__char { padding: 3px 10px; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__char--hit { color: var(--success); border-color: currentColor; }
 .pk-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 

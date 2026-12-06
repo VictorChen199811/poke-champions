@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import PkButton from './ui/PkButton.vue'
 import PkSegmented from './ui/PkSegmented.vue'
 import EnergyPip from './EnergyPip.vue'
+import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { playablePokemon, dieFaces, ENERGY_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
@@ -309,7 +310,7 @@ function start() {
       <p class="pk-step__hint">{{ t('plakoro.settings.desc') }}</p>
       <div class="pk-weights">
         <div v-for="face in FACES" :key="face" class="pk-weight">
-          <span class="pk-weight__name">{{ faceLabel(face) }}</span>
+          <span class="pk-weight__name"><FaceIcon :face="face" size="sm" /> {{ faceLabel(face) }}</span>
           <button type="button" class="pk-weight__btn" :disabled="charWeights[face] <= 0" :aria-label="t('plakoro.settings.minus', { face: faceLabel(face) })" @click="adjustWeight(face, -1)">−</button>
           <span class="pk-weight__value">{{ charWeights[face] }}%</span>
           <button type="button" class="pk-weight__btn" :disabled="charWeights[face] >= 100" :aria-label="t('plakoro.settings.plus', { face: faceLabel(face) })" @click="adjustWeight(face, 1)">＋</button>

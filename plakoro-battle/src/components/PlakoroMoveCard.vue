@@ -3,6 +3,7 @@
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import EnergyPip from './EnergyPip.vue'
+import FaceIcon from './FaceIcon.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { faceGroupRate } from '../game/probability.js'
 import { charWeights } from '../game/settings.js'
@@ -21,7 +22,7 @@ const props = defineProps({
 defineEmits(['select'])
 
 const { t } = useI18n()
-const { moveLabel, typeLabel, facesLabel, effectsText } = usePlakoroText()
+const { moveLabel, typeLabel, effectsText } = usePlakoroText()
 
 const percent = (rate) => Math.round(rate * 100)
 // 「角色骰共擲 N 次」這類只影響流程的效果也要顯示，所以不過濾
@@ -56,7 +57,7 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
       <span class="pk-move__label">{{ t('plakoro.baseEffect') }}</span>{{ baseText }}
     </span>
     <span v-for="(g, i) in move.dice" :key="i" class="pk-move__line">
-      <span class="pk-move__faces">{{ facesLabel(g.faces) }}<span class="pk-move__pct">{{ percent(faceGroupRate(g.faces, charWeights)) }}%</span></span>
+      <span class="pk-move__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /><span class="pk-move__pct">{{ percent(faceGroupRate(g.faces, charWeights)) }}%</span></span>
       {{ effectsText(g.effects) }}
     </span>
 
@@ -93,7 +94,7 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
 .pk-move__label { margin-right: 4px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
 .pk-move__rate { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .pk-move__line { font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary); }
-.pk-move__faces { display: inline-block; margin-right: 6px; font-weight: 700; color: var(--text-primary); }
+.pk-move__faces { display: inline-block; margin-right: 6px; }
 .pk-move__pct { margin-left: 4px; font-weight: 600; font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .pk-move__note { align-self: flex-start; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
