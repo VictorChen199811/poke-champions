@@ -1,0 +1,50 @@
+{
+  "categories": {
+    "start": "スタートセット",
+    "explore": "たんけんボックス",
+    "evolution": "進化セット",
+    "tera": "テラスタルセット",
+    "goods": "周辺グッズ"
+  },
+  "goods": {
+    "case": "ケース",
+    "dxCase": "DXケース",
+    "diceTray": "ダイストレイ"
+  },
+  "colors": {
+    "green": "グリーン",
+    "blue": "ブルー",
+    "red": "レッド",
+    "yellow": "イエロー"
+  },
+  "tags": {
+    "特別商品": "特別商品"
+  },
+  "items": {
+    "charDie": "キャラコロ",
+    "energyDie": "エネコロ",
+    "chip": "カスタムチップ",
+    "charCard": "キャラカード",
+    "moveCard": "ワザカード",
+    "lifeCounter": "ライフカウンター",
+    "playSheetManual": "プレイシート＆取扱説明書",
+    "playSheet": "プレイシート",
+    "manual": "取扱説明書",
+    "evolutionDie": "進化サイコロ",
+    "cardSleeve": "4連カードスリーブ",
+    "case": "ケース",
+    "diceTray": "ダイストレイ",
+    "battleField": "バトルフィールド"
+  },
+  "finish": {
+    "clear": "クリアカラー"
+  },
+  "labels": {
+    "releaseDate": "発売日",
+    "releasePlanned": "発売予定",
+    "price": "メーカー希望小売価格",
+    "taxIncluded": "税込",
+    "contents": "内容",
+    "randomOne": "ランダムでいずれか1つが入っています"
+  }
+}

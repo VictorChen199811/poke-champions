@@ -13,7 +13,8 @@
       "moves": "Move Dex",
       "battle": "Battle",
       "label": "Main navigation",
-      "rules": "Rules Q&A"
+      "rules": "Rules Q&A",
+      "products": "Products"
     }
   },
   "meta": {
@@ -36,6 +37,10 @@
     "rules": {
       "title": "Rules Q&A – PLAKORO (Unofficial)",
       "description": "The official PLAKORO FAQ in English: {n} questions on basic rules and move rulings, searchable, with battle setup and turn flow."
+    },
+    "products": {
+      "title": "Products – PLAKORO (Unofficial)",
+      "description": "All {n} PLAKORO products: Start Sets, Exploration Boxes, Evolution Sets and accessories with prices, release dates and contents."
     }
   },
   "plakoro": {
@@ -350,5 +355,31 @@
     "officialFaq": "Official FAQ",
     "officialGuide": "Official play guide",
     "untranslated": "This question has not been translated yet. Showing the Japanese original."
+  },
+  "products": {
+    "title": "Products",
+    "desc": "The whole PLAKORO line. Select a product to see its price, release date and contents.",
+    "search": "Search products or Pokémon…",
+    "searchLabel": "Search products",
+    "all": "All",
+    "filterLabel": "Filter by category",
+    "sortLabel": "Sort",
+    "sortNew": "Release date: newest first",
+    "sortOld": "Release date: oldest first",
+    "sortPriceAsc": "Price: low to high",
+    "sortPriceDesc": "Price: high to low",
+    "count": "{n} products",
+    "noResult": "No matching products.",
+    "yen": "¥{n}",
+    "noPrice": "Price TBA",
+    "noDate": "Release date TBA",
+    "planned": "{date} (planned)",
+    "contentsTitle": "Contents ({n} kinds)",
+    "pokemonTitle": "Pokémon included",
+    "featuredTitle": "Featured Pokémon",
+    "official": "Official product page",
+    "hobby": "BANDAI HOBBY SITE",
+    "upcoming": "Not yet released",
+    "random": "Random in box"
   }
 }

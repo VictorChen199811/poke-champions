@@ -13,7 +13,8 @@
       "moves": "ワザ図鑑",
       "battle": "対戦",
       "label": "メインナビゲーション",
-      "rules": "ルール Q&A"
+      "rules": "ルール Q&A",
+      "products": "商品一覧"
     }
   },
   "meta": {
@@ -36,6 +37,10 @@
     "rules": {
       "title": "ルール Q&A｜プラコロ（非公式）",
       "description": "プラコロ公式FAQのまとめ。基本ルールとワザの判定例あわせて{n}問を検索できます。対戦の準備と流れも掲載。"
+    },
+    "products": {
+      "title": "商品一覧｜プラコロ（非公式）",
+      "description": "プラコロ全{n}商品。スタートセット、たんけんボックス、進化セット、周辺グッズの価格・発売日・内容をまとめています。"
     }
   },
   "plakoro": {
@@ -350,5 +355,31 @@
     "officialFaq": "公式FAQ",
     "officialGuide": "公式あそびかた",
     "untranslated": "この質問はまだ翻訳されていません。日本語の原文を表示しています。"
+  },
+  "products": {
+    "title": "商品一覧",
+    "desc": "プラコロの全商品。商品を選ぶと価格・発売日・内容が見られます。",
+    "search": "商品名やポケモンで検索…",
+    "searchLabel": "商品を検索",
+    "all": "すべて",
+    "filterLabel": "カテゴリーで絞り込み",
+    "sortLabel": "並び替え",
+    "sortNew": "発売日：新しい順",
+    "sortOld": "発売日：古い順",
+    "sortPriceAsc": "価格：安い順",
+    "sortPriceDesc": "価格：高い順",
+    "count": "{n}商品",
+    "noResult": "該当する商品がありません。",
+    "yen": "{n}円",
+    "noPrice": "価格未定",
+    "noDate": "発売日未定",
+    "planned": "{date}（予定）",
+    "contentsTitle": "内容（{n}種）",
+    "pokemonTitle": "登場ポケモン",
+    "featuredTitle": "メインのポケモン",
+    "official": "公式の商品ページ",
+    "hobby": "バンダイ ホビーサイト",
+    "upcoming": "発売前",
+    "random": "ランダム封入"
   }
 }

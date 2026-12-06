@@ -13,7 +13,8 @@
       "moves": "招式圖鑑",
       "battle": "對戰模擬",
       "label": "主要導覽",
-      "rules": "規則 Q&A"
+      "rules": "規則 Q&A",
+      "products": "商品一覽"
     }
   },
   "meta": {
@@ -36,6 +37,10 @@
     "rules": {
       "title": "規則 Q&A｜PLAKORO（非官方）",
       "description": "PLAKORO 官方 FAQ 的中文整理：基本規則與招式判定實例共 {n} 題，可搜尋，附對戰準備與回合流程。"
+    },
+    "products": {
+      "title": "商品一覽｜PLAKORO（非官方）",
+      "description": "PLAKORO 全系列 {n} 項商品：啟程套組、探險盒組、進化套組與周邊的價格、發售日與內容物。"
     }
   },
   "plakoro": {
@@ -350,5 +355,31 @@
     "officialFaq": "官方 FAQ",
     "officialGuide": "官方遊玩說明",
     "untranslated": "這一題還沒有翻譯，先顯示日文原文。"
+  },
+  "products": {
+    "title": "商品一覽",
+    "desc": "PLAKORO 全系列商品。點商品卡可以看價格、發售日與內容物。",
+    "search": "搜尋商品名或寶可夢…",
+    "searchLabel": "搜尋商品",
+    "all": "全部",
+    "filterLabel": "依分類篩選",
+    "sortLabel": "排序",
+    "sortNew": "發售日：新到舊",
+    "sortOld": "發售日：舊到新",
+    "sortPriceAsc": "價格：低到高",
+    "sortPriceDesc": "價格：高到低",
+    "count": "{n} 項",
+    "noResult": "沒有符合的商品。",
+    "yen": "{n} 日圓",
+    "noPrice": "價格未定",
+    "noDate": "發售日未定",
+    "planned": "{date}（預定）",
+    "contentsTitle": "內容物（{n} 種）",
+    "pokemonTitle": "登場寶可夢",
+    "featuredTitle": "主打寶可夢",
+    "official": "官方商品頁",
+    "hobby": "BANDAI HOBBY SITE",
+    "upcoming": "尚未發售",
+    "random": "盒內隨機"
   }
 }

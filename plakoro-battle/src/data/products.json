@@ -1,0 +1,1764 @@
+{
+ "source": "https://bandai-hobby.net/site/pokemon/plakoro/products/",
+ "fetchedAt": "2026-12-06",
+ "products": [
+  {
+   "id": "goods09",
+   "nameJa": "プラコロ DXケース(レッド)",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2027年1月発売予定",
+    "date": "2027-01",
+    "precision": "month"
+   },
+   "priceTaxIncluded": 2970,
+   "image": "goods09.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods09/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7403/",
+   "goods": "dxCase",
+   "color": "red",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "goods08",
+   "nameJa": "プラコロ DXケース(グリーン)",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2027年1月発売予定",
+    "date": "2027-01",
+    "precision": "month"
+   },
+   "priceTaxIncluded": 2970,
+   "image": "goods08.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods08/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7406/",
+   "goods": "dxCase",
+   "color": "green",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "goods07",
+   "nameJa": "プラコロ DXケース(イエロー)",
+   "category": "goods",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年12月05日 (土)",
+    "date": "2026-12-05",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2970,
+   "image": "goods07.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods07/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7286/",
+   "goods": "dxCase",
+   "color": "yellow",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "es03",
+   "nameJa": "プラコロ進化セット カメックス 03",
+   "category": "evolution",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年12月05日 (土)",
+    "date": "2026-12-05",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2530,
+   "image": "es03.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 3
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 5
+    },
+    {
+     "item": "evolutionDie",
+     "nameJa": "進化サイコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 30
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 3
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 13
+    },
+    {
+     "item": "cardSleeve",
+     "nameJa": "4連カードスリーブ",
+     "count": 3
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "es03-01-01",
+    "es03-01-02",
+    "es03-01-03",
+    "es03-01-04",
+    "es03-02-01",
+    "es03-02-02",
+    "es03-02-03",
+    "es03-02-04",
+    "es03-03-01",
+    "es03-03-02",
+    "es03-03-03",
+    "es03-03-04",
+    "es03-03-05"
+   ],
+   "diceImages": [
+    "es03/01/img_carakoro.webp",
+    "es03/02/img_carakoro.webp",
+    "es03/03/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/es03/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7187/",
+   "no": "03",
+   "deluxe": false,
+   "featured": [
+    "blastoise"
+   ],
+   "pokemon": [
+    "squirtle",
+    "wartortle",
+    "blastoise"
+   ]
+  },
+  {
+   "id": "es02",
+   "nameJa": "プラコロ進化セット リザードン 02",
+   "category": "evolution",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年12月05日 (土)",
+    "date": "2026-12-05",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2530,
+   "image": "es02.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 3
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 5
+    },
+    {
+     "item": "evolutionDie",
+     "nameJa": "進化サイコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 30
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 3
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 13
+    },
+    {
+     "item": "cardSleeve",
+     "nameJa": "4連カードスリーブ",
+     "count": 3
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "es02-01-01",
+    "es02-01-02",
+    "es02-01-03",
+    "es02-01-04",
+    "es02-02-01",
+    "es02-02-02",
+    "es02-02-03",
+    "es02-02-04",
+    "es02-03-01",
+    "es02-03-02",
+    "es02-03-03",
+    "es02-03-04",
+    "es02-03-05"
+   ],
+   "diceImages": [
+    "es02/01/img_carakoro.webp",
+    "es02/02/img_carakoro.webp",
+    "es02/03/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/es02/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7186/",
+   "no": "02",
+   "deluxe": false,
+   "featured": [
+    "charizard",
+    "charmeleon"
+   ],
+   "pokemon": [
+    "charmander",
+    "charmeleon",
+    "charizard"
+   ]
+  },
+  {
+   "id": "es01",
+   "nameJa": "プラコロ進化セット フシギバナ 01",
+   "category": "evolution",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年12月05日 (土)",
+    "date": "2026-12-05",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2530,
+   "image": "es01.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 3
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 5
+    },
+    {
+     "item": "evolutionDie",
+     "nameJa": "進化サイコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 30
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 3
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 13
+    },
+    {
+     "item": "cardSleeve",
+     "nameJa": "4連カードスリーブ",
+     "count": 3
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "es01-01-01",
+    "es01-01-02",
+    "es01-01-03",
+    "es01-01-04",
+    "es01-02-01",
+    "es01-02-02",
+    "es01-02-03",
+    "es01-02-04",
+    "es01-03-01",
+    "es01-03-02",
+    "es01-03-03",
+    "es01-03-04",
+    "es01-03-05"
+   ],
+   "diceImages": [
+    "es01/01/img_carakoro.webp",
+    "es01/02/img_carakoro.webp",
+    "es01/03/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/es01/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7185/",
+   "no": "01",
+   "deluxe": false,
+   "featured": [
+    "venusaur"
+   ],
+   "pokemon": [
+    "bulbasaur",
+    "ivysaur",
+    "venusaur"
+   ]
+  },
+  {
+   "id": "stdx01",
+   "nameJa": "プラコロ DXスタートセット 01 ～ピカチュウ・イーブイ・ミュウ～",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年12月05日 (土)",
+    "date": "2026-12-05",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 4400,
+   "image": "stdx01.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ ピカチュウ (クリアカラー)",
+     "count": 1,
+     "pokemon": "pikachu",
+     "finish": "clear"
+    },
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ イーブイ (クリアカラー)",
+     "count": 1,
+     "pokemon": "eevee",
+     "finish": "clear"
+    },
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ ミュウ (クリアカラー)",
+     "count": 1,
+     "pokemon": "mew",
+     "finish": "clear"
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 9
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 54
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 3
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 21
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 3
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 3
+    },
+    {
+     "item": "battleField",
+     "nameJa": "バトルフィールド",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "stdx01-01-01",
+    "stdx01-01-02",
+    "stdx01-01-03",
+    "stdx01-01-04",
+    "stdx01-01-05",
+    "stdx01-01-06",
+    "stdx01-01-07",
+    "stdx01-02-01",
+    "stdx01-02-02",
+    "stdx01-02-03",
+    "stdx01-02-04",
+    "stdx01-02-05",
+    "stdx01-02-06",
+    "stdx01-02-07",
+    "stdx01-03-01",
+    "stdx01-03-02",
+    "stdx01-03-03",
+    "stdx01-03-04",
+    "stdx01-03-05",
+    "stdx01-03-06",
+    "stdx01-03-07"
+   ],
+   "diceImages": [
+    "stdx01/01/img_carakoro.webp",
+    "stdx01/02/img_carakoro.webp",
+    "stdx01/03/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/stdx01/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7285/",
+   "no": "01",
+   "deluxe": true,
+   "featured": [
+    "pikachu",
+    "eevee",
+    "mew"
+   ],
+   "pokemon": []
+  },
+  {
+   "id": "goods03",
+   "nameJa": "プラコロ ダイストレイ（フシギダネ・ヒトカゲ・ゼニガメ）",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2026年10月24日 (土)",
+    "date": "2026-10-24",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2640,
+   "image": "goods03.webp",
+   "contents": [
+    {
+     "item": "diceTray",
+     "nameJa": "ダイストレイ",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods03/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7402/",
+   "goods": "diceTray",
+   "color": null,
+   "featured": [
+    "bulbasaur",
+    "charmander",
+    "squirtle"
+   ],
+   "pokemon": []
+  },
+  {
+   "id": "goods04",
+   "nameJa": "プラコロ ケース（ブルー）",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2026年10月24日 (土)",
+    "date": "2026-10-24",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 1320,
+   "image": "goods04.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods04/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7401/",
+   "goods": "case",
+   "color": "blue",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "goods05",
+   "nameJa": "プラコロ ダイストレイ（ピカチュウ・イーブイ・ミュウ）",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2026年10月24日 (土)",
+    "date": "2026-10-24",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2640,
+   "image": "goods05.webp",
+   "contents": [
+    {
+     "item": "diceTray",
+     "nameJa": "ダイストレイ",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods05/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7405/",
+   "goods": "diceTray",
+   "color": null,
+   "featured": [
+    "pikachu",
+    "eevee",
+    "mew"
+   ],
+   "pokemon": []
+  },
+  {
+   "id": "goods06",
+   "nameJa": "プラコロ ケース（レッド）",
+   "category": "goods",
+   "tagsJa": [
+    "特別商品"
+   ],
+   "release": {
+    "raw": "2026年10月24日 (土)",
+    "date": "2026-10-24",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 1320,
+   "image": "goods06.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods06/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7404/",
+   "goods": "case",
+   "color": "red",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "st11",
+   "nameJa": "プラコロ スタートセット カイリュー 11",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年11月21日 (土)",
+    "date": "2026-11-21",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st11.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st11-01-01",
+    "st11-01-02",
+    "st11-01-03",
+    "st11-01-04",
+    "st11-01-05",
+    "st11-01-06",
+    "st11-01-07"
+   ],
+   "diceImages": [
+    "st11/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st11/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7184/",
+   "no": "11",
+   "deluxe": false,
+   "featured": [
+    "dragonite"
+   ],
+   "pokemon": [
+    "dragonite"
+   ]
+  },
+  {
+   "id": "st10",
+   "nameJa": "プラコロ スタートセット チルタリス 10",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年11月21日 (土)",
+    "date": "2026-11-21",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st10.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st10-01-01",
+    "st10-01-02",
+    "st10-01-03",
+    "st10-01-04",
+    "st10-01-05",
+    "st10-01-06",
+    "st10-01-07"
+   ],
+   "diceImages": [
+    "st10/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st10/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7183/",
+   "no": "10",
+   "deluxe": false,
+   "featured": [
+    "altaria"
+   ],
+   "pokemon": [
+    "altaria"
+   ]
+  },
+  {
+   "id": "eb02",
+   "nameJa": "プラコロ たんけんボックス 02",
+   "category": "explore",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年11月07日 (土)",
+    "date": "2026-11-07",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 385,
+   "image": "eb02.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 4
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 5
+    },
+    {
+     "item": "manual",
+     "nameJa": "取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "eb02-05-01",
+    "eb02-05-02",
+    "eb02-05-03",
+    "eb02-05-04",
+    "eb02-05-05",
+    "eb02-05-06",
+    "eb02-05-07",
+    "eb02-05-08",
+    "eb02-05-09",
+    "eb02-05-10",
+    "eb02-01-01",
+    "eb02-01-02",
+    "eb02-01-03",
+    "eb02-01-04",
+    "eb02-01-05",
+    "eb02-01-06",
+    "eb02-01-07",
+    "eb02-01-08",
+    "eb02-01-09",
+    "eb02-01-10",
+    "eb02-02-01",
+    "eb02-02-02",
+    "eb02-02-03",
+    "eb02-02-04",
+    "eb02-02-05",
+    "eb02-02-06",
+    "eb02-02-07",
+    "eb02-02-08",
+    "eb02-02-09",
+    "eb02-02-10",
+    "eb02-06-01",
+    "eb02-06-02",
+    "eb02-06-03",
+    "eb02-06-04",
+    "eb02-06-05",
+    "eb02-06-06",
+    "eb02-06-07",
+    "eb02-06-08",
+    "eb02-06-09",
+    "eb02-06-10",
+    "eb02-03-01",
+    "eb02-03-02",
+    "eb02-03-03",
+    "eb02-03-04",
+    "eb02-03-05",
+    "eb02-03-06",
+    "eb02-03-07",
+    "eb02-03-08",
+    "eb02-03-09",
+    "eb02-03-10",
+    "eb02-04-01",
+    "eb02-04-02",
+    "eb02-04-03",
+    "eb02-04-04",
+    "eb02-04-05",
+    "eb02-04-06",
+    "eb02-04-07",
+    "eb02-04-08",
+    "eb02-04-09",
+    "eb02-04-10"
+   ],
+   "diceImages": [
+    "eb02/05/img_carakoro_01.webp",
+    "eb02/05/img_carakoro_02.webp",
+    "eb02/05/img_carakoro_03.webp",
+    "eb02/05/img_carakoro_04.webp",
+    "eb02/05/img_carakoro_05.webp",
+    "eb02/05/img_carakoro_06.webp",
+    "eb02/01/img_carakoro_01.webp",
+    "eb02/01/img_carakoro_02.webp",
+    "eb02/01/img_carakoro_03.webp",
+    "eb02/01/img_carakoro_04.webp",
+    "eb02/01/img_carakoro_05.webp",
+    "eb02/01/img_carakoro_06.webp",
+    "eb02/02/img_carakoro_01.webp",
+    "eb02/02/img_carakoro_02.webp",
+    "eb02/02/img_carakoro_03.webp",
+    "eb02/02/img_carakoro_04.webp",
+    "eb02/02/img_carakoro_05.webp",
+    "eb02/02/img_carakoro_06.webp",
+    "eb02/06/img_carakoro_01.webp",
+    "eb02/06/img_carakoro_02.webp",
+    "eb02/06/img_carakoro_03.webp",
+    "eb02/06/img_carakoro_04.webp",
+    "eb02/06/img_carakoro_05.webp",
+    "eb02/06/img_carakoro_06.webp",
+    "eb02/03/img_carakoro_01.webp",
+    "eb02/03/img_carakoro_02.webp",
+    "eb02/03/img_carakoro_03.webp",
+    "eb02/03/img_carakoro_04.webp",
+    "eb02/03/img_carakoro_05.webp",
+    "eb02/03/img_carakoro_06.webp",
+    "eb02/04/img_carakoro_01.webp",
+    "eb02/04/img_carakoro_02.webp",
+    "eb02/04/img_carakoro_03.webp",
+    "eb02/04/img_carakoro_04.webp",
+    "eb02/04/img_carakoro_05.webp",
+    "eb02/04/img_carakoro_06.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/eb02/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7182/",
+   "no": "02",
+   "deluxe": false,
+   "featured": [],
+   "pokemon": [
+    "rayquaza",
+    "greninja",
+    "tinkatink",
+    "chansey",
+    "sableye",
+    "aggron"
+   ]
+  },
+  {
+   "id": "st09",
+   "nameJa": "プラコロ スタートセット ルカリオ 09",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年09月12日 (土)",
+    "date": "2026-09-12",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st09.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st09-01-01",
+    "st09-01-02",
+    "st09-01-03",
+    "st09-01-04",
+    "st09-01-05",
+    "st09-01-06",
+    "st09-01-07"
+   ],
+   "diceImages": [
+    "st09/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st09/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7181/",
+   "no": "09",
+   "deluxe": false,
+   "featured": [
+    "lucario"
+   ],
+   "pokemon": [
+    "lucario"
+   ]
+  },
+  {
+   "id": "st08",
+   "nameJa": "プラコロ スタートセット メタグロス 08",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年09月12日 (土)",
+    "date": "2026-09-12",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st08.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st08-01-01",
+    "st08-01-02",
+    "st08-01-03",
+    "st08-01-04",
+    "st08-01-05",
+    "st08-01-06",
+    "st08-01-07"
+   ],
+   "diceImages": [
+    "st08/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st08/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7180/",
+   "no": "08",
+   "deluxe": false,
+   "featured": [
+    "metagross"
+   ],
+   "pokemon": [
+    "metagross"
+   ]
+  },
+  {
+   "id": "st07",
+   "nameJa": "プラコロ スタートセット ゲンガー 07",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年09月12日 (土)",
+    "date": "2026-09-12",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st07.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st07-01-01",
+    "st07-01-02",
+    "st07-01-03",
+    "st07-01-04",
+    "st07-01-05",
+    "st07-01-06",
+    "st07-01-07"
+   ],
+   "diceImages": [
+    "st07/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st07/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7179/",
+   "no": "07",
+   "deluxe": false,
+   "featured": [
+    "gengar"
+   ],
+   "pokemon": [
+    "gengar"
+   ]
+  },
+  {
+   "id": "goods01",
+   "nameJa": "プラコロ ケース(グリーン)",
+   "category": "goods",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年09月12日 (土)",
+    "date": "2026-09-12",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 1320,
+   "image": "goods01.webp",
+   "contents": [
+    {
+     "item": "case",
+     "nameJa": "ケース",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods01/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7247/",
+   "goods": "case",
+   "color": "green",
+   "featured": [],
+   "pokemon": []
+  },
+  {
+   "id": "goods02",
+   "nameJa": "プラコロ ダイストレイ\n(ピカチュウ・イーブイ)",
+   "category": "goods",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年09月12日 (土)",
+    "date": "2026-09-12",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 2640,
+   "image": "goods02.webp",
+   "contents": [
+    {
+     "item": "diceTray",
+     "nameJa": "ダイストレイ",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/goods02/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7248/",
+   "goods": "diceTray",
+   "color": null,
+   "featured": [
+    "pikachu",
+    "eevee"
+   ],
+   "pokemon": []
+  },
+  {
+   "id": "eb01",
+   "nameJa": "プラコロ たんけんボックス 01",
+   "category": "explore",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 385,
+   "image": "eb01.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 4
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 5
+    },
+    {
+     "item": "manual",
+     "nameJa": "取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "eb01-04-01",
+    "eb01-04-02",
+    "eb01-04-03",
+    "eb01-04-04",
+    "eb01-04-05",
+    "eb01-04-06",
+    "eb01-04-07",
+    "eb01-04-08",
+    "eb01-04-09",
+    "eb01-04-10",
+    "eb01-05-01",
+    "eb01-05-02",
+    "eb01-05-03",
+    "eb01-05-04",
+    "eb01-05-05",
+    "eb01-05-06",
+    "eb01-05-07",
+    "eb01-05-08",
+    "eb01-05-09",
+    "eb01-05-10",
+    "eb01-06-01",
+    "eb01-06-02",
+    "eb01-06-03",
+    "eb01-06-04",
+    "eb01-06-05",
+    "eb01-06-06",
+    "eb01-06-07",
+    "eb01-06-08",
+    "eb01-06-09",
+    "eb01-06-10",
+    "eb01-01-01",
+    "eb01-01-02",
+    "eb01-01-03",
+    "eb01-01-04",
+    "eb01-01-05",
+    "eb01-01-07",
+    "eb01-01-08",
+    "eb01-01-09",
+    "eb01-01-10",
+    "eb01-02-01",
+    "eb01-02-02",
+    "eb01-02-03",
+    "eb01-02-04",
+    "eb01-02-05",
+    "eb01-02-06",
+    "eb01-02-07",
+    "eb01-02-08",
+    "eb01-02-09",
+    "eb01-02-10",
+    "eb01-03-01",
+    "eb01-03-02",
+    "eb01-03-03",
+    "eb01-03-04",
+    "eb01-03-05",
+    "eb01-03-06",
+    "eb01-03-07",
+    "eb01-03-08",
+    "eb01-03-09",
+    "eb01-03-10"
+   ],
+   "diceImages": [
+    "eb01/04/img_carakoro_01.webp",
+    "eb01/04/img_carakoro_02.webp",
+    "eb01/04/img_carakoro_03.webp",
+    "eb01/04/img_carakoro_04.webp",
+    "eb01/04/img_carakoro_05.webp",
+    "eb01/04/img_carakoro_06.webp",
+    "eb01/05/img_carakoro_01.webp",
+    "eb01/05/img_carakoro_02.webp",
+    "eb01/05/img_carakoro_03.webp",
+    "eb01/05/img_carakoro_04.webp",
+    "eb01/05/img_carakoro_05.webp",
+    "eb01/05/img_carakoro_06.webp",
+    "eb01/06/img_carakoro_01.webp",
+    "eb01/06/img_carakoro_02.webp",
+    "eb01/06/img_carakoro_03.webp",
+    "eb01/06/img_carakoro_04.webp",
+    "eb01/06/img_carakoro_05.webp",
+    "eb01/06/img_carakoro_06.webp",
+    "eb01/01/img_carakoro_01.webp",
+    "eb01/01/img_carakoro_02.webp",
+    "eb01/01/img_carakoro_03.webp",
+    "eb01/01/img_carakoro_04.webp",
+    "eb01/01/img_carakoro_05.webp",
+    "eb01/01/img_carakoro_06.webp",
+    "eb01/02/img_carakoro_01.webp",
+    "eb01/02/img_carakoro_02.webp",
+    "eb01/02/img_carakoro_03.webp",
+    "eb01/02/img_carakoro_04.webp",
+    "eb01/02/img_carakoro_05.webp",
+    "eb01/02/img_carakoro_06.webp",
+    "eb01/03/img_carakoro_01.webp",
+    "eb01/03/img_carakoro_02.webp",
+    "eb01/03/img_carakoro_03.webp",
+    "eb01/03/img_carakoro_04.webp",
+    "eb01/03/img_carakoro_05.webp",
+    "eb01/03/img_carakoro_06.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/eb01/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7172/",
+   "no": "01",
+   "deluxe": false,
+   "featured": [],
+   "pokemon": [
+    "articuno",
+    "zapdos",
+    "moltres",
+    "grimer",
+    "onix",
+    "pinsir"
+   ]
+  },
+  {
+   "id": "st06",
+   "nameJa": "プラコロ スタートセット ミュウ 06",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st06.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st06-01-01",
+    "st06-01-02",
+    "st06-01-03",
+    "st06-01-04",
+    "st06-01-05",
+    "st06-01-06",
+    "st06-01-07"
+   ],
+   "diceImages": [
+    "st06/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st06/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7178/",
+   "no": "06",
+   "deluxe": false,
+   "featured": [
+    "mew"
+   ],
+   "pokemon": [
+    "mew"
+   ]
+  },
+  {
+   "id": "st05",
+   "nameJa": "プラコロ スタートセット イーブイ 05",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st05.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st05-01-01",
+    "st05-01-02",
+    "st05-01-03",
+    "st05-01-04",
+    "st05-01-05",
+    "st05-01-06",
+    "st05-01-07"
+   ],
+   "diceImages": [
+    "st05/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st05/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7177/",
+   "no": "05",
+   "deluxe": false,
+   "featured": [
+    "eevee"
+   ],
+   "pokemon": [
+    "eevee"
+   ]
+  },
+  {
+   "id": "st04",
+   "nameJa": "プラコロ スタートセット ピカチュウ 04",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st04.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st04-01-01",
+    "st04-01-02",
+    "st04-01-03",
+    "st04-01-04",
+    "st04-01-05",
+    "st04-01-06",
+    "st04-01-07"
+   ],
+   "diceImages": [
+    "st04/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st04/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7176/",
+   "no": "04",
+   "deluxe": false,
+   "featured": [
+    "pikachu"
+   ],
+   "pokemon": [
+    "pikachu"
+   ]
+  },
+  {
+   "id": "st03",
+   "nameJa": "プラコロ スタートセット ゼニガメ 03",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st03.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st03-01-01",
+    "st03-01-02",
+    "st03-01-03",
+    "st03-01-04",
+    "st03-01-05",
+    "st03-01-06",
+    "st03-01-07"
+   ],
+   "diceImages": [
+    "st03/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st03/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7175/",
+   "no": "03",
+   "deluxe": false,
+   "featured": [
+    "squirtle"
+   ],
+   "pokemon": [
+    "squirtle"
+   ]
+  },
+  {
+   "id": "st02",
+   "nameJa": "プラコロ スタートセット ヒトカゲ 02",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st02.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st02-01-01",
+    "st02-01-02",
+    "st02-01-03",
+    "st02-01-04",
+    "st02-01-05",
+    "st02-01-06",
+    "st02-01-07"
+   ],
+   "diceImages": [
+    "st02/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st02/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7174/",
+   "no": "02",
+   "deluxe": false,
+   "featured": [
+    "charmander"
+   ],
+   "pokemon": [
+    "charmander"
+   ]
+  },
+  {
+   "id": "st01",
+   "nameJa": "プラコロ スタートセット フシギダネ 01",
+   "category": "start",
+   "tagsJa": [],
+   "release": {
+    "raw": "2026年07月18日 (土)",
+    "date": "2026-07-18",
+    "precision": "day"
+   },
+   "priceTaxIncluded": 990,
+   "image": "st01.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "energyDie",
+     "nameJa": "エネコロ",
+     "count": 3
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 18
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 7
+    },
+    {
+     "item": "lifeCounter",
+     "nameJa": "ライフカウンター",
+     "count": 1
+    },
+    {
+     "item": "playSheetManual",
+     "nameJa": "プレイシート＆取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [
+    "st01-01-01",
+    "st01-01-02",
+    "st01-01-03",
+    "st01-01-04",
+    "st01-01-05",
+    "st01-01-06",
+    "st01-01-07"
+   ],
+   "diceImages": [
+    "st01/01/img_carakoro.webp"
+   ],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/st01/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7173/",
+   "no": "01",
+   "deluxe": false,
+   "featured": [
+    "bulbasaur"
+   ],
+   "pokemon": [
+    "bulbasaur"
+   ]
+  }
+ ]
+}

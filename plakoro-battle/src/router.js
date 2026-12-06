@@ -4,6 +4,7 @@ import { db } from './engine/index.js'
 import { pokemonName } from './game/names.js'
 import HomePage from './pages/HomePage.vue'
 import faq from './data/faq.json'
+import productData from './data/products.json'
 
 const LOCALE_RE = SUPPORTED_LOCALES.join('|')
 
@@ -24,6 +25,7 @@ const router = createRouter({
         { path: 'moves', name: 'moves', component: () => import('./pages/MovesPage.vue'), meta: { key: 'moves' } },
         { path: 'moves/:pokemon', name: 'pokemon-moves', component: () => import('./pages/PokemonMovesPage.vue'), meta: { key: 'pokemon' } },
         { path: 'rules', name: 'rules', component: () => import('./pages/RulesPage.vue'), meta: { key: 'rules' } },
+        { path: 'products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { key: 'products' } },
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
       ],
     },
@@ -41,7 +43,8 @@ router.afterEach((to) => {
   const pokemon = db.pokemon.get(to.params.pokemon)
   // 找不到的寶可夢退回圖鑑的標題
   const base = key === 'pokemon' && !pokemon ? 'moves' : key
-  const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: faq.items.length }
+  const counts = { rules: faq.items.length, products: productData.products.length }
+  const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
 })
