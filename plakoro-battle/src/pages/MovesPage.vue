@@ -71,7 +71,7 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
     </template>
 
     <template v-else>
-      <div class="dex__filters" role="group" :aria-label="t('dex.filterLabel')">
+      <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('dex.filterLabel')">
         <button type="button" class="dex__filter" :class="{ 'dex__filter--on': !typeFilter }" :aria-pressed="!typeFilter" @click="setQuery({ type: undefined })">
           {{ t('dex.allTypes') }} <span class="dex__filter-n">{{ DEX.length }}</span>
         </button>
@@ -86,7 +86,7 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
         >
           <EnergyPip :type="type" size="sm" /> {{ text.typeLabel(type) }} <span class="dex__filter-n">{{ typeCount(type) }}</span>
         </button>
-      </div>
+      </div></div>
 
       <ul class="dex__grid">
         <li v-for="p in list" :key="p.id">
@@ -109,7 +109,6 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 .dex__title { font-size: 1.7rem; }
 .dex__desc { margin-top: 4px; color: var(--text-secondary); }
 
-.dex__filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .dex__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
   font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);

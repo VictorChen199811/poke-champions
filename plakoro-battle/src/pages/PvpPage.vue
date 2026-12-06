@@ -151,6 +151,14 @@ const foeReady = computed(() => !!pub.value?.seats[foe.value]?.ready)
 
 const shareUrl = computed(() => `${location.origin}${router.resolve({ name: 'pvp-room', params: { locale: locale.value, code: code.value } }).href}`)
 const copied = ref('')
+const canShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
+async function share() {
+  try {
+    await navigator.share({ title: t('pvp.title'), text: t('pvp.shareText', { code: code.value }), url: shareUrl.value })
+  } catch {
+    // 使用者關掉分享面板不算錯誤
+  }
+}
 async function copy(what, value) {
   try {
     await navigator.clipboard.writeText(value)
@@ -254,7 +262,8 @@ const endNote = computed(() => {
         <p class="pvp__hint">{{ t('pvp.waitingDesc') }}</p>
         <p class="pvp__bigcode" aria-live="off">{{ code }}</p>
         <div class="pvp__row">
-          <PkButton variant="primary" @click="copy('link', shareUrl)">{{ copied === 'link' ? t('pvp.copied') : t('pvp.copyLink') }}</PkButton>
+          <PkButton v-if="canShare" variant="primary" @click="share">{{ t('pvp.share') }}</PkButton>
+          <PkButton :variant="canShare ? 'secondary' : 'primary'" @click="copy('link', shareUrl)">{{ copied === 'link' ? t('pvp.copied') : t('pvp.copyLink') }}</PkButton>
           <PkButton @click="copy('code', code)">{{ copied === 'code' ? t('pvp.copied') : t('pvp.copyCode') }}</PkButton>
         </div>
         <p class="pvp__hint" role="status">{{ t('pvp.waitingFriend') }}</p>

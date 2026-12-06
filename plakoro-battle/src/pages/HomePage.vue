@@ -1,7 +1,10 @@
 <script setup>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { DEX_STATS } from '../game/dex.js'
+import { DEX, DEX_STATS } from '../game/dex.js'
+import { DICE } from '../game/dice.js'
+import { CHIP_PRODUCT_IDS } from '../game/chips.js'
+import faq from '../data/faq.json'
 import { PRODUCTS, isUpcoming, releaseKey, productImage, releaseDateText } from '../game/products.js'
 import { latestUpdates, UPDATE_ROUTES } from '../game/updates.js'
 import { usePlakoroText } from '../game/usePlakoroText.js'
@@ -20,44 +23,48 @@ const names = (c) => (c.ids ?? []).slice(0, 4).map((id) => (c.kind === 'products
 // 尚未發售的商品，最快發售的排前面
 const upcoming = PRODUCTS.filter((p) => isUpcoming(p)).sort((a, b) => releaseKey(a).localeCompare(releaseKey(b)))
 
-// 還沒做好的功能先列出來並標示「製作中」，不給連結
+// 查資料的入口，每張卡帶上目前收錄的數量
 const cards = computed(() => [
-  { key: 'battle', route: 'battle' },
-  { key: 'pvp', route: 'pvp' },
-  { key: 'moves', route: 'moves' },
-  { key: 'rules', route: 'rules' },
-  { key: 'products', route: 'products' },
-  { key: 'dice', route: 'dice' },
-  { key: 'chips', route: 'chips' },
+  { key: 'moves', meta: t('home.cards.moves.meta', { pokemon: DEX_STATS.pokemon, moves: DEX_STATS.moves }) },
+  { key: 'dice', meta: t('dice.count', { n: DICE.length }) },
+  { key: 'chips', meta: t('home.cards.chips.meta', { n: CHIP_PRODUCT_IDS.length }) },
+  { key: 'products', meta: t('products.count', { n: PRODUCTS.length }) },
+  { key: 'rules', meta: t('rules.count', { n: faq.items.length }) },
 ])
-const stats = [
-  { key: 'pokemon', value: DEX_STATS.pokemon },
-  { key: 'moves', value: DEX_STATS.moves },
-  { key: 'playable', value: DEX_STATS.playable },
-]
+// 首頁主視覺：幾顆可以對戰的角色骰
+const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
 </script>
 
 <template>
   <div class="container home">
     <header class="home__hero">
-      <p class="home__eyebrow">{{ t('plakoro.eyebrow') }}</p>
-      <h1 class="home__title">{{ t('home.title') }}</h1>
-      <p class="home__lead">{{ t('home.lead') }}</p>
+      <div class="home__hero-text">
+        <p class="home__eyebrow">{{ t('site.tag') }}</p>
+        <h1 class="home__title">{{ t('home.title') }}</h1>
+        <p class="home__lead">{{ t('home.lead') }}</p>
+        <div class="home__cta">
+          <RouterLink :to="{ name: 'battle', params: { locale } }" class="home__btn home__btn--primary">{{ t('home.cta.battle') }}</RouterLink>
+          <RouterLink :to="{ name: 'pvp', params: { locale } }" class="home__btn">{{ t('home.cta.pvp') }}</RouterLink>
+        </div>
+        <p class="home__cta-note">{{ t('home.cta.note', { n: DEX_STATS.playable }) }}</p>
+      </div>
+      <div class="home__hero-dice" aria-hidden="true">
+        <img v-for="p in heroDice" :key="p.id" :src="text.pokemonImage(p.id)" alt="" width="96" height="96">
+      </div>
     </header>
 
-    <ul class="home__grid">
-      <li v-for="c in cards" :key="c.key">
-        <RouterLink v-if="c.route" :to="{ name: c.route, params: { locale } }" class="home__card home__card--link">
-          <span class="home__card-title">{{ t(`home.cards.${c.key}.title`) }}</span>
-          <span class="home__card-desc">{{ t(`home.cards.${c.key}.desc`) }}</span>
-          <span class="home__card-go">{{ t('home.open') }} →</span>
-        </RouterLink>
-        <div v-else class="home__card home__card--soon">
-          <span class="home__card-title">{{ t(`home.cards.${c.key}.title`) }}<span class="home__soon">{{ t('home.soon') }}</span></span>
-          <span class="home__card-desc">{{ t(`home.cards.${c.key}.desc`) }}</span>
-        </div>
-      </li>
-    </ul>
+    <section class="home__section" aria-labelledby="home-data">
+      <h2 id="home-data" class="home__section-title">{{ t('home.dataTitle') }}</h2>
+      <ul class="home__grid">
+        <li v-for="c in cards" :key="c.key">
+          <RouterLink :to="{ name: c.key, params: { locale } }" class="home__card">
+            <span class="home__card-title">{{ t(`home.cards.${c.key}.title`) }}<span class="home__card-arrow" aria-hidden="true">→</span></span>
+            <span class="home__card-desc">{{ t(`home.cards.${c.key}.desc`) }}</span>
+            <span class="home__card-meta">{{ c.meta }}</span>
+          </RouterLink>
+        </li>
+      </ul>
+    </section>
 
     <section v-if="upcoming.length" class="home__section" aria-labelledby="home-upcoming">
       <div class="home__section-head">
@@ -93,38 +100,54 @@ const stats = [
         </li>
       </ol>
     </section>
-
-    <dl class="home__stats">
-      <div v-for="s in stats" :key="s.key" class="home__stat">
-        <dd class="home__stat-value">{{ s.value }}</dd>
-        <dt class="home__stat-label">{{ t(`home.stats.${s.key}`) }}</dt>
-      </div>
-    </dl>
-
-    <p class="home__disclaimer">{{ t('plakoro.disclaimer') }}</p>
   </div>
 </template>
 
 <style scoped>
-.home { display: flex; flex-direction: column; gap: 24px; }
-.home__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
-.home__title { font-size: clamp(1.8rem, 5vw, 2.6rem); }
-.home__lead { max-width: 46em; margin-top: 8px; color: var(--text-secondary); line-height: 1.7; }
+.home { display: flex; flex-direction: column; gap: 28px; }
 
-.home__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; list-style: none; }
+.home__hero {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 28px;
+  background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--bg-card);
+  border: 1px solid var(--border); border-radius: var(--radius);
+}
+.home__hero-text { min-width: 0; }
+.home__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.home__title { font-size: clamp(1.7rem, 5vw, 2.4rem); }
+.home__lead { max-width: 34em; margin-top: 8px; color: var(--text-secondary); line-height: 1.7; }
+.home__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.home__btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
+  font-weight: 800; color: var(--text-primary); text-decoration: none;
+  background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
+.home__btn:hover { background: var(--bg-card-hover); }
+.home__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.home__btn--primary { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
+.home__btn--primary:hover { background: var(--accent-strong); filter: brightness(1.12); }
+.home__cta-note { margin-top: 10px; font-size: 0.8rem; color: var(--text-muted); }
+.home__hero-dice { flex: none; display: grid; grid-template-columns: repeat(2, 96px); gap: 10px; }
+.home__hero-dice img { width: 96px; height: 96px; object-fit: contain; background: #fff; border-radius: 16px; }
+.home__hero-dice img:nth-child(odd) { transform: translateY(10px); }
+@media (max-width: 720px) {
+  .home__hero { padding: 20px 18px; }
+  .home__hero-dice { display: none; }
+  .home__btn { flex: 1 1 140px; }
+}
+
+.home__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; list-style: none; }
 .home__card {
-  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px;
+  display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 18px;
   color: var(--text-primary); text-decoration: none;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+  transition: border-color 0.15s, background 0.15s;
 }
-.home__card--link { transition: border-color 0.15s, background 0.15s; }
-.home__card--link:hover { background: var(--bg-card-hover); border-color: var(--accent); }
-.home__card--link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.home__card--soon { color: var(--text-secondary); background: var(--bg-glass); border-style: dashed; }
-.home__card-title { display: flex; align-items: center; gap: 8px; font-size: 1.1rem; font-weight: 800; }
-.home__card-desc { flex: 1; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
-.home__card-go { font-size: 0.85rem; font-weight: 700; color: var(--accent-text); }
-.home__soon { padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; }
+.home__card:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+.home__card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.home__card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 1.05rem; font-weight: 800; }
+.home__card-arrow { color: var(--accent-text); }
+.home__card-desc { flex: 1; font-size: 0.86rem; line-height: 1.6; color: var(--text-secondary); }
+.home__card-meta { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .home__section { display: flex; flex-direction: column; gap: 10px; }
 .home__section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
@@ -149,9 +172,4 @@ const stats = [
 .home__update-names { flex-basis: 100%; font-size: 0.82rem; color: var(--text-secondary); }
 @media (max-width: 560px) { .home__update { grid-template-columns: 1fr; } }
 
-.home__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-.home__stat { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 14px 8px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
-.home__stat-value { font-size: 1.8rem; font-weight: 800; font-variant-numeric: tabular-nums; }
-.home__stat-label { font-size: 0.8rem; color: var(--text-secondary); text-align: center; }
-.home__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
 </style>

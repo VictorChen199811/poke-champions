@@ -18,6 +18,10 @@
       "dice": "骰子圖鑑",
       "chips": "晶片搜尋器",
       "pvp": "好友對戰"
+    },
+    "footer": {
+      "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
+      "official": "PLAKORO 官方網站"
     }
   },
   "meta": {
@@ -56,6 +60,10 @@
     "pvp": {
       "title": "好友對戰｜PLAKORO（非官方）",
       "description": "開一個房間，把代碼傳給朋友，在瀏覽器裡進行 PLAKORO 骰子對戰。不用登入，擲骰由伺服器進行。非官方玩家自製。"
+    },
+    "notFound": {
+      "title": "找不到頁面｜PLAKORO（非官方）",
+      "description": "找不到這個頁面。"
     }
   },
   "plakoro": {
@@ -288,26 +296,17 @@
     "evolveStage": "進化後：{name}",
     "evolveHint": "帶了「進化機會！」，要先選好進化後要用的 4 張招式卡。已選 {n}／4",
     "extraDie": "進化後追加 · 第 {n} 顆",
-    "needStageMoves": "{name}還要再選 {n} 張招式"
+    "needStageMoves": "{name}還要再選 {n} 張招式",
+    "readyToStart": "配置完成，可以開始"
   },
   "home": {
     "title": "PLAKORO 資料與對戰",
     "lead": "寶可夢骰子對戰玩具 PLAKORO 的非官方資料站。查招式、試配置，直接在瀏覽器裡打一場。",
-    "open": "前往",
-    "soon": "製作中",
-    "stats": {
-      "pokemon": "登場寶可夢",
-      "moves": "招式卡",
-      "playable": "可對戰寶可夢"
-    },
     "cards": {
-      "battle": {
-        "title": "對戰模擬",
-        "desc": "選寶可夢、配三顆能量骰、挑四張招式，和電腦對戰。"
-      },
       "moves": {
         "title": "招式圖鑑",
-        "desc": "每隻寶可夢的招式卡、角色骰效果與取得途徑，可並排比較。"
+        "desc": "每隻寶可夢的招式卡、角色骰效果與取得途徑，可並排比較。",
+        "meta": "{pokemon} 隻寶可夢・{moves} 張招式卡"
       },
       "rules": {
         "title": "規則 Q&A",
@@ -323,11 +322,8 @@
       },
       "chips": {
         "title": "晶片搜尋器",
-        "desc": "選能量類型，找出哪款商品能拿到最多晶片。"
-      },
-      "pvp": {
-        "title": "好友對戰",
-        "desc": "開房間、把代碼傳給朋友，兩個人連線打一場。不用登入。"
+        "desc": "選能量類型，找出哪款商品能拿到最多晶片。",
+        "meta": "{n} 款商品"
       }
     },
     "upcoming": {
@@ -346,7 +342,13 @@
         "dice": "角色骰子",
         "faq": "規則 Q&A"
       }
-    }
+    },
+    "cta": {
+      "battle": "和電腦對戰",
+      "pvp": "和朋友對戰",
+      "note": "不用登入，目前開放 {n} 隻寶可夢。"
+    },
+    "dataTitle": "查資料"
   },
   "dex": {
     "title": "招式圖鑑",
@@ -376,7 +378,9 @@
       "usableBy": "可使用的寶可夢",
       "source": "取得途徑",
       "original": "日文原名"
-    }
+    },
+    "evolution": "進化",
+    "viewDice": "看這隻的角色骰"
   },
   "product": {
     "start": "啟程套組 {name} {no}",
@@ -553,6 +557,13 @@
       "your-turn": "現在輪到你做決定。",
       "offline": "連不上伺服器，請確認網路後再試一次。",
       "unknown": "發生錯誤，請再試一次。"
-    }
+    },
+    "share": "分享給朋友",
+    "shareText": "來打一場 PLAKORO！房間代碼：{code}"
+  },
+  "notFound": {
+    "title": "找不到這個頁面",
+    "desc": "網址可能打錯了，或是這個頁面已經移走。",
+    "home": "回首頁"
   }
 }

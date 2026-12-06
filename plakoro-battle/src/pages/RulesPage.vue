@@ -83,7 +83,7 @@ function toggleAll() {
         <PkButton size="sm" :disabled="!visible.length" @click="toggleAll">{{ allOpen ? t('rules.collapseAll') : t('rules.expandAll') }}</PkButton>
       </div>
 
-      <div class="rules__filters" role="group" :aria-label="t('rules.filterLabel')">
+      <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('rules.filterLabel')">
         <button type="button" class="rules__filter" :class="{ 'rules__filter--on': !category }" :aria-pressed="!category" @click="setCategory('')">
           {{ t('rules.all') }} <span class="rules__n">{{ countOf('') }}</span>
         </button>
@@ -98,7 +98,8 @@ function toggleAll() {
         >
           {{ t(`rules.${c}`) }} <span class="rules__n">{{ countOf(c) }}</span>
         </button>
-        <span class="rules__count" role="status" aria-live="polite">{{ t('rules.count', { n: visible.length }) }}</span>
+        </div>
+        <span class="pk-filterbar__count" role="status" aria-live="polite">{{ t('rules.count', { n: visible.length }) }}</span>
       </div>
 
       <p v-if="!visible.length" class="rules__empty">{{ t('rules.noResult') }}</p>
@@ -170,7 +171,6 @@ function toggleAll() {
 .rules__search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .rules__bar :deep(.pk-btn) { min-height: 44px; flex: none; }
 
-.rules__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .rules__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
   font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
@@ -180,7 +180,6 @@ function toggleAll() {
 .rules__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .rules__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
 .rules__n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.rules__count { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); }
 .rules__empty { color: var(--text-secondary); }
 
 .rules__list { display: flex; flex-direction: column; gap: 8px; list-style: none; }

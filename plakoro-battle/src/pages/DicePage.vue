@@ -77,7 +77,7 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
       <input v-model="keyword" type="search" :placeholder="t('dice.search')" autocomplete="off">
     </label>
 
-    <div class="dice__filters" role="group" :aria-label="t('dice.sourceLabel')">
+    <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('dice.sourceLabel')">
       <button type="button" class="dice__filter" :class="{ 'dice__filter--on': !source }" :aria-pressed="!source" @click="setQuery({ src: undefined })">
         {{ t('dice.all') }} <span class="dice__n">{{ countFor('source') }}</span>
       </button>
@@ -92,9 +92,9 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
       >
         {{ sourceLabel(g) }} <span class="dice__n">{{ countFor('source', 'group', g) }}</span>
       </button>
-    </div>
+    </div></div>
 
-    <div class="dice__filters" role="group" :aria-label="t('dice.typeLabel')">
+    <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('dice.typeLabel')">
       <button type="button" class="dice__filter" :class="{ 'dice__filter--on': !type }" :aria-pressed="!type" @click="setQuery({ type: undefined })">
         {{ t('dice.allTypes') }} <span class="dice__n">{{ countFor('type') }}</span>
       </button>
@@ -110,9 +110,9 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
       >
         <EnergyPip :type="ty" size="sm" /> <span class="dice__n">{{ countFor('type', 'type', ty) }}</span>
       </button>
-    </div>
+    </div></div>
 
-    <div class="dice__filters" role="group" :aria-label="t('dice.finishLabel')">
+    <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('dice.finishLabel')">
       <button type="button" class="dice__filter" :class="{ 'dice__filter--on': !finish }" :aria-pressed="!finish" @click="setQuery({ finish: undefined })">
         {{ t('dice.allFinishes') }} <span class="dice__n">{{ countFor('finish') }}</span>
       </button>
@@ -127,7 +127,8 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
       >
         {{ t(`dice.finish.${f}`) }} <span class="dice__n">{{ countFor('finish', 'finish', f) }}</span>
       </button>
-      <span class="dice__count" role="status" aria-live="polite">{{ t('dice.count', { n: visible.length }) }}</span>
+      </div>
+      <span class="pk-filterbar__count" role="status" aria-live="polite">{{ t('dice.count', { n: visible.length }) }}</span>
     </div>
 
     <p v-if="!visible.length" class="dice__desc">{{ t('dice.noResult') }}</p>
@@ -178,7 +179,6 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
 }
 .dice__search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.dice__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .dice__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
   font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
@@ -188,7 +188,6 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
 .dice__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .dice__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
 .dice__n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.dice__count { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); }
 
 .dice__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 4px; list-style: none; }
 .dice__card {

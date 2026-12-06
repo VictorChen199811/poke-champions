@@ -155,6 +155,15 @@ const allowedTypes = computed(() => {
   return slot.value.index === 0 ? CONVEX_TYPES : CONCAVE_TYPES
 })
 
+/** 選中的面目前是什麼能量（在調色盤上標出來） */
+const slotType = computed(() => {
+  const s = slot.value
+  if (!s) return null
+  const die = allDice.value[s.die]
+  if (!die) return null
+  return s.kind === 'double' ? die.double[s.index][s.half] : die[s.kind][s.index]
+})
+
 function setEnergy(type) {
   const s = slot.value
   if (!s) return
@@ -351,22 +360,24 @@ function start() {
               <span class="pk-face__kind">{{ t('plakoro.double') }}</span>
             </div>
           </div>
+          <!-- 能量選擇緊跟在正在編輯的那顆骰子底下，手機上不用來回捲動 -->
+          <div v-if="slot?.die === d" class="pk-palette" role="group" :aria-label="t('plakoro.pickEnergy')">
+            <span class="pk-palette__label">{{ t('plakoro.selectedSlot', { slot: slotLabel }) }}</span>
+            <button
+              v-for="type in ENERGY_TYPES"
+              :key="type"
+              type="button"
+              class="pk-palette__btn"
+              :disabled="!allowedTypes.includes(type)"
+              :aria-label="typeLabel(type)"
+              :aria-pressed="slotType === type"
+              :class="{ 'pk-palette__btn--on': slotType === type }"
+              @click="setEnergy(type)"
+            >
+              <EnergyPip :type="type" size="lg" />
+            </button>
+          </div>
         </div>
-      </div>
-
-      <div class="pk-palette" role="group" :aria-label="t('plakoro.pickEnergy')">
-        <span class="pk-palette__label">{{ slot ? t('plakoro.selectedSlot', { slot: slotLabel }) : t('plakoro.pickEnergy') }}</span>
-        <button
-          v-for="type in ENERGY_TYPES"
-          :key="type"
-          type="button"
-          class="pk-palette__btn"
-          :disabled="!slot || !allowedTypes.includes(type)"
-          :aria-label="typeLabel(type)"
-          @click="setEnergy(type)"
-        >
-          <EnergyPip :type="type" size="lg" />
-        </button>
       </div>
 
       <div class="pk-tally">
@@ -438,11 +449,19 @@ function start() {
       <p class="pk-step__hint pk-settings__note">{{ t('plakoro.settings.evNote') }}</p>
     </details>
 
+    <!-- 固定在畫面底部：預設配置已經可以開打，不必捲到頁尾才找得到開始鈕 -->
     <div class="pk-start">
-      <p v-if="missing > 0" class="pk-start__warn" role="status">{{ t('plakoro.needMoves', { n: missing }) }}</p>
-      <p v-else-if="stageShort" class="pk-start__warn" role="status">{{ t('plakoro.needStageMoves', { name: pokemonLabel(stageShort.pokemonId), n: stageShort.missing }) }}</p>
-      <p v-else-if="!online && total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</p>
-      <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
+      <div class="pk-start__inner">
+        <img class="pk-start__img" :src="pokemonImage(pokemon.id)" alt="" width="44" height="44">
+        <p class="pk-start__summary">
+          <span class="pk-start__name">{{ pokemonLabel(pokemon.id) }}</span>
+          <span v-if="missing > 0" class="pk-start__warn" role="status">{{ t('plakoro.needMoves', { n: missing }) }}</span>
+          <span v-else-if="stageShort" class="pk-start__warn" role="status">{{ t('plakoro.needStageMoves', { name: pokemonLabel(stageShort.pokemonId), n: stageShort.missing }) }}</span>
+          <span v-else-if="!online && total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</span>
+          <span v-else class="pk-start__ok" role="status">{{ t('plakoro.readyToStart') }}</span>
+        </p>
+        <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
+      </div>
     </div>
   </div>
 </template>
@@ -491,10 +510,11 @@ button.pk-face:focus-visible, .pk-palette__btn:focus-visible { outline: 2px soli
 .pk-face__kind { font-size: 0.68rem; font-weight: 600; }
 
 
-.pk-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.pk-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-light); }
 .pk-palette__label { flex-basis: 100%; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
 .pk-palette__btn { padding: 4px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-xs); cursor: pointer; }
-.pk-palette__btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.pk-palette__btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.pk-palette__btn--on { border-color: var(--accent); background: var(--accent-soft); }
 .pk-palette__btn:hover:not(:disabled) { border-color: var(--border-light); background: var(--bg-card-hover); }
 
 .pk-tally { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; font-size: 0.85rem; }
@@ -533,6 +553,18 @@ button.pk-face:focus-visible, .pk-palette__btn:focus-visible { outline: 2px soli
 .pk-ev th:first-child { text-align: left; white-space: normal; }
 .pk-ev thead th { font-size: 0.75rem; color: var(--text-muted); }
 
-.pk-start { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
-.pk-start__warn { font-size: 0.85rem; color: var(--warning); }
+.pk-start {
+  position: sticky; bottom: 0; z-index: 4; margin: 0 -16px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bg-secondary); border-top: 1px solid var(--border-light);
+}
+.pk-start__inner { display: flex; align-items: center; gap: 12px; }
+.pk-start__img { flex: none; width: 44px; height: 44px; object-fit: contain; background: #fff; border-radius: 10px; }
+.pk-start__summary { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.35; }
+.pk-start__name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-start__warn { font-size: 0.82rem; color: var(--warning); }
+.pk-start__ok { font-size: 0.82rem; color: var(--text-secondary); }
+.pk-start :deep(.pk-btn) { flex: none; min-height: 48px; padding: 0 24px; }
+@media (min-width: 1132px) {
+  .pk-start { margin: 0; border: 1px solid var(--border-light); border-bottom: 0; border-radius: var(--radius) var(--radius) 0 0; }
+}
 </style>

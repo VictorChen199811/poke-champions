@@ -35,6 +35,8 @@ const router = createRouter({
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        // 網址打錯時留在原地說明找不到，而不是默默跳回首頁
+        { path: ':pathMatch(.*)+', name: 'not-found', component: () => import('./pages/NotFoundPage.vue'), meta: { key: 'notFound' } },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: () => `/${detectLocale()}` },
@@ -55,14 +57,27 @@ router.afterEach((to) => {
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
+  setRobots(to.name === 'not-found')
   setHeadLinks(to)
 })
+
+/** 找不到的頁面不要被搜尋引擎收錄 */
+function setRobots(noindex) {
+  let el = document.head.querySelector('meta[name="robots"]')
+  if (!noindex) return el?.remove()
+  if (!el) {
+    el = document.createElement('meta')
+    el.name = 'robots'
+    document.head.appendChild(el)
+  }
+  el.content = 'noindex'
+}
 
 const SITE = 'https://victorpoke-champions.com'
 /** 告訴搜尋引擎這一頁的正式網址，以及其他語言的版本在哪裡（和 sitemap.xml 一致） */
 function setHeadLinks(to) {
   document.head.querySelectorAll('link[data-plakoro-seo]').forEach((el) => el.remove())
-  if (!to.params.locale) return
+  if (!to.params.locale || to.name === 'not-found') return
   const add = (attrs) => {
     const link = document.createElement('link')
     link.dataset.plakoroSeo = ''

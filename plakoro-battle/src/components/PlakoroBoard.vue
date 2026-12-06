@@ -302,9 +302,23 @@ async function act(action) {
     error.value = e.message
   }
 }
-const useMove = (moveId) =>
-  myTurn.value && !diceBlocked.value && legal.value.has(moveId)
-  && act({ type: 'useMove', moveId, ...(manualSelection.value ? { dice: manualSelection.value } : {}) })
+// 擲骰結果顯示在中間那一區；手機上招式卡在它下面，出招後把它捲回畫面裡才看得到結果
+// 捲到對戰畫面的最上方，對手的 HP、擲骰結果、自己的 HP 會一起進到畫面裡
+const boardEl = ref(null)
+let centerEl = null
+function showCenter() {
+  if (!centerEl || !boardEl.value) return
+  const { top, bottom } = centerEl.getBoundingClientRect()
+  if (top >= 56 && bottom <= window.innerHeight) return // 已經看得到就不動
+  boardEl.value.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })
+}
+watch(finished, (done) => done && nextTick(showCenter))
+
+function useMove(moveId) {
+  if (!myTurn.value || diceBlocked.value || !legal.value.has(moveId)) return
+  showCenter()
+  act({ type: 'useMove', moveId, ...(manualSelection.value ? { dice: manualSelection.value } : {}) })
+}
 const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveId })
 const pickOpponentMove = (moveId) => deciding('pickOpponentMove') && act({ type: 'pickOpponentMove', moveId })
 const confirmEnergyPicks = () => energyPicks.value.length === decision.value?.count && act({ type: 'rerollEnergy', dice: energyPicks.value })
@@ -313,7 +327,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </script>
 
 <template>
-  <div class="pk-board">
+  <div ref="boardEl" class="pk-board">
     <section v-for="s in [theirs, mine]" :key="s.player" class="pk-side" :class="{ 'pk-side--mine': s.player === you }">
       <div class="pk-side__info" :class="flash[s.player] ? `pk-side__info--${flash[s.player]}` : ''">
         <img class="pk-side__img" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="72" height="72">
@@ -331,7 +345,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             aria-valuemin="0"
             :aria-valuemax="s.data.maxHp"
           >
-            <div class="pk-hp__bar" :class="{ 'pk-hp__bar--low': s.percent <= 34 }" :style="{ width: s.percent + '%' }" />
+            <div class="pk-hp__bar" :class="{ 'pk-hp__bar--mid': s.percent <= 50 && s.percent > 25, 'pk-hp__bar--low': s.percent <= 25 }" :style="{ width: s.percent + '%' }" />
           </div>
           <p class="pk-side__stats">
             <span class="pk-side__hp">{{ s.hp }} / {{ s.data.maxHp }}</span>
@@ -350,7 +364,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </details>
 
       <!-- 中間：回合狀態與最近一次擲骰 -->
-      <div v-if="s.player === foe" class="pk-center">
+      <div v-if="s.player === foe" :ref="(el) => (centerEl = el)" class="pk-center">
         <p class="pk-banner" :class="{ 'pk-banner--end': finished }" role="status" aria-live="polite">
           <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
           {{ banner }}
@@ -521,7 +535,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </template>
 
 <style scoped>
-.pk-board { display: flex; flex-direction: column; gap: 14px; }
+.pk-board { display: flex; flex-direction: column; gap: 14px; scroll-margin-top: 64px; }
+/* 寬螢幕：對戰紀錄放在右側並跟著捲動，不用捲到頁尾才看得到剛才發生什麼 */
+@media (min-width: 960px) {
+  .pk-board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
+  .pk-side { grid-column: 1; }
+  .pk-log { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 64px; }
+  .pk-log__list { max-height: calc(100vh - 150px); }
+}
 .pk-side { display: flex; flex-direction: column; gap: 12px; }
 
 .pk-side__info {
@@ -543,6 +564,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 .pk-hp { height: 12px; overflow: hidden; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-hp__bar { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.4s ease; }
+.pk-hp__bar--mid { background: var(--warning); }
 .pk-hp__bar--low { background: var(--danger); }
 
 .pk-foe-moves { padding: 8px 14px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }

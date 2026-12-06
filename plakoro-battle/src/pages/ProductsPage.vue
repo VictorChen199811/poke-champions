@@ -113,7 +113,7 @@ const contentLabel = (c) => {
       </label>
     </div>
 
-    <div class="prod__filters" role="group" :aria-label="t('products.filterLabel')">
+    <div class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('products.filterLabel')">
       <button type="button" class="prod__filter" :class="{ 'prod__filter--on': !category }" :aria-pressed="!category" @click="setQuery({ c: undefined })">
         {{ t('products.all') }} <span class="prod__n">{{ countOf('') }}</span>
       </button>
@@ -128,7 +128,8 @@ const contentLabel = (c) => {
       >
         {{ terms.categories[c] }} <span class="prod__n">{{ countOf(c) }}</span>
       </button>
-      <span class="prod__count" role="status" aria-live="polite">{{ t('products.count', { n: visible.length }) }}</span>
+      </div>
+      <span class="pk-filterbar__count" role="status" aria-live="polite">{{ t('products.count', { n: visible.length }) }}</span>
     </div>
 
     <p v-if="!visible.length" class="prod__desc">{{ t('products.noResult') }}</p>
@@ -207,7 +208,6 @@ const contentLabel = (c) => {
 .prod__sort { flex: 0 1 220px; }
 .prod__search input:focus-visible, .prod__sort select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.prod__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .prod__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
   font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
@@ -217,9 +217,15 @@ const contentLabel = (c) => {
 .prod__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .prod__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
 .prod__n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.prod__count { margin-left: auto; font-size: 0.8rem; color: var(--text-muted); }
 
 .prod__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; list-style: none; }
+/* 手機排兩欄，一屏能看到四項商品而不是一項 */
+@media (max-width: 480px) {
+  .prod__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .prod__card { padding: 8px; }
+  .prod__name { font-size: 0.88rem; }
+  .prod__price { font-size: 0.85rem; }
+}
 .prod__card {
   display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; padding: 10px; text-align: left;
   font: inherit; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
