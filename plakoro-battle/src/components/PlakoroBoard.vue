@@ -228,6 +228,24 @@ const manualSelection = computed(() =>
     : null)
 const diceBlocked = computed(() => canChooseDice.value && !!diceCounts.value && diceMissing.value !== 0)
 const myDice = computed(() => shown.value.players[you].dice.map(dieFaces))
+/** 每顆骰子的配置都一樣時，擲哪幾顆沒有差別，不必讓玩家選 */
+const diceIdentical = computed(() => {
+  const keys = myDice.value.map((faces) => faces.map((f) => [...f].sort().join('+')).sort().join('|'))
+  return keys.every((k) => k === keys[0])
+})
+const dicePicked = computed(() => (diceCounts.value ? diceCounts.value.reduce((a, b) => a + b, 0) : 0))
+/** 開始自己選：先帶入一組合法的選法，再讓玩家調整，不會一打開就是「還缺 2 顆」 */
+function startManualDice() {
+  const counts = Array(baseDice.value).fill(minPerDie.value)
+  let left = diceCount.value - counts.reduce((a, b) => a + b, 0)
+  for (let i = 0; left > 0; i = (i + 1) % counts.length) {
+    if (counts[i] < maxPerDie.value) {
+      counts[i] += 1
+      left -= 1
+    }
+  }
+  diceCounts.value = counts
+}
 
 // ── 回合中途的決定 ──
 const stage = computed(() => shown.value.turnCtx?.stage ?? null)
@@ -432,28 +450,44 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
         <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
         <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
-          <p class="pk-dice-choice__desc">
-            {{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}
-          </p>
-          <div class="pk-dice-choice__row">
-            <button
-              v-for="(faces, i) in myDice"
-              :key="i"
-              type="button"
-              class="pk-pick pk-pick--die"
-              :class="{ 'pk-pick--on': diceCounts && diceCounts[i] > minPerDie }"
-              :aria-pressed="!!diceCounts && diceCounts[i] > minPerDie"
-              @click="cycleDie(i)"
-            >
-              <span class="pk-pick__label">{{ t('plakoro.board.dieN', { n: i + 1 }) }}<template v-if="diceCounts"> · {{ t('plakoro.board.dieTimes', { n: diceCounts[i] }) }}</template></span>
-              <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
-            </button>
+          <!-- 平常只有一行：這回合擲幾顆、由誰挑。要自己選才展開三顆骰子 -->
+          <div class="pk-dice-choice__head">
+            <p class="pk-dice-choice__desc">
+              <strong>{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</strong>
+              <span v-if="diceIdentical">{{ t('plakoro.board.diceSame') }}</span>
+              <span v-else-if="!diceCounts">{{ t('plakoro.board.diceAutoNote') }}</span>
+              <span v-else>{{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}</span>
+            </p>
+            <template v-if="!diceIdentical">
+              <PkButton v-if="!diceCounts" size="sm" @click="startManualDice">{{ t('plakoro.board.diceManual') }}</PkButton>
+              <PkButton v-else size="sm" variant="ghost" @click="diceCounts = null">{{ t('plakoro.board.diceAuto') }}</PkButton>
+            </template>
           </div>
-          <p v-if="diceCounts" class="pk-dice-choice__state" role="status">
-            <span v-if="diceMissing > 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceNeed', { n: diceMissing }) }}</span>
-            <span v-else-if="diceMissing < 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceOver', { n: -diceMissing }) }}</span>
-            <PkButton size="sm" variant="ghost" @click="diceCounts = null">{{ t('plakoro.board.diceAuto') }}</PkButton>
-          </p>
+          <template v-if="diceCounts && !diceIdentical">
+            <div class="pk-dice-choice__row">
+              <button
+                v-for="(faces, i) in myDice"
+                :key="i"
+                type="button"
+                class="pk-pick pk-pick--die"
+                :class="{ 'pk-pick--on': diceCounts[i] > 0, 'pk-pick--off': diceCounts[i] === 0 }"
+                :aria-pressed="diceCounts[i] > minPerDie"
+                :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip')}`"
+                @click="cycleDie(i)"
+              >
+                <span class="pk-pick__label">
+                  {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+                  <span class="pk-pick__state">{{ diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip') }}</span>
+                </span>
+                <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
+              </button>
+            </div>
+            <p class="pk-dice-choice__state" role="status">
+              <span :class="{ 'pk-dice-choice__warn': diceMissing !== 0 }">{{ t('plakoro.board.dicePicked', { n: dicePicked, total: diceCount }) }}</span>
+              <span v-if="diceMissing > 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceNeed', { n: diceMissing }) }}</span>
+              <span v-else-if="diceMissing < 0" class="pk-dice-choice__warn">{{ t('plakoro.board.diceOver', { n: -diceMissing }) }}</span>
+            </p>
+          </template>
         </div>
         <div class="pk-my-moves__grid">
           <PlakoroMoveCard
@@ -600,15 +634,22 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-pick:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-pick--on { border-color: var(--accent); background: var(--accent-soft); }
-.pk-pick--die { flex-direction: column; align-items: flex-start; gap: 4px; }
-.pk-pick__label { font-size: 0.75rem; color: var(--text-secondary); }
-.pk-pick__faces { display: flex; flex-wrap: wrap; gap: 2px; }
+.pk-pick--die { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 8px; text-align: left; }
+.pk-pick--off { opacity: 0.55; border-style: dashed; }
+.pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+.pk-pick__state { padding: 1px 8px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
+.pk-pick--on .pk-pick__state { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
+/* 六個面固定排成 3×2，三顆骰子等寬並排，手機上也不會掉到第二行 */
+.pk-pick__faces { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: 3px; }
 
-.pk-dice-choice { margin-bottom: 10px; padding: 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.pk-dice-choice__desc { margin-bottom: 8px; font-size: 0.88rem; color: var(--text-secondary); }
-.pk-dice-choice__row { display: flex; flex-wrap: wrap; gap: 8px; }
-.pk-dice-choice__state { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; font-size: 0.85rem; }
-.pk-dice-choice__warn { font-weight: 700; color: var(--warning); }
+.pk-dice-choice { margin-bottom: 10px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pk-dice-choice__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pk-dice-choice__desc { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
+.pk-dice-choice__desc strong { color: var(--text-primary); }
+.pk-dice-choice__head :deep(.pk-btn) { flex: none; }
+.pk-dice-choice__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
+.pk-dice-choice__state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.pk-dice-choice__warn { color: var(--warning); }
 
 .pk-swap { display: flex; flex-direction: column; gap: 12px; }
 .pk-swap__dice { display: flex; gap: 8px; }
