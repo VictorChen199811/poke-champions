@@ -19,6 +19,8 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
 
     boolean existsByShareCode(String shareCode);
 
+    boolean existsBySourceKey(String sourceKey);
+
     List<SharedTeam> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
     Page<SharedTeam> findByIsPublicTrueAndExpiredFalseAndOwnerIsNotNull(Pageable pageable);

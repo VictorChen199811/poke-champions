@@ -3,6 +3,7 @@ package com.pokechampions.backend.controller;
 import com.pokechampions.backend.entity.*;
 import com.pokechampions.backend.repository.*;
 import com.pokechampions.backend.service.*;
+import com.pokechampions.backend.util.RosterDtoMapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -543,27 +544,7 @@ public class RosterSyncController {
         return pokemonRepository.findByApiName(apiName)
                 .map(pokemon -> {
                     List<Map<String, Object>> moves = pokemonMoveRepository.findByPokemon(pokemon).stream()
-                            .map(pm -> {
-                                Map<String, Object> m = new LinkedHashMap<>();
-                                Move move = pm.getMove();
-                                m.put("name", move.getName());
-                                m.put("displayName", move.getDisplayName());
-                                m.put("chineseName", move.getChineseName());
-                                m.put("japaneseName", move.getJapaneseName());
-                                m.put("type", move.getType().getName());
-                                m.put("typeChinese", move.getType().getChineseName());
-                                m.put("typeJapanese", move.getType().getJapaneseName());
-                                m.put("category", move.getCategory().name());
-                                m.put("power", move.getPower());
-                                m.put("accuracy", move.getAccuracy());
-                                m.put("pp", move.getPp());
-                                m.put("description", move.getDescription());
-                                m.put("chineseDescription", move.getChineseDescription());
-                                m.put("japaneseDescription", move.getJapaneseDescription());
-                                m.put("source", pm.getSource().name());
-                                m.put("verified", pm.isVerified());
-                                return m;
-                            })
+                            .map(RosterDtoMapper::learnableMove)
                             .collect(Collectors.toList());
                     return ResponseEntity.ok(moves);
                 })
@@ -801,20 +782,7 @@ public class RosterSyncController {
                 .map(pokemon -> {
                     List<Map<String, Object>> abilities = pokemonAbilityRepository
                             .findByPokemonOrderBySlot(pokemon).stream()
-                            .map(pa -> {
-                                Map<String, Object> m = new LinkedHashMap<>();
-                                Ability a = pa.getAbility();
-                                m.put("name", a.getName());
-                                m.put("displayName", a.getDisplayName());
-                                m.put("chineseName", a.getChineseName());
-                                m.put("japaneseName", a.getJapaneseName());
-                                m.put("description", a.getDescription());
-                                m.put("chineseDescription", a.getChineseDescription());
-                                m.put("japaneseDescription", a.getJapaneseDescription());
-                                m.put("slot", pa.getSlot());
-                                m.put("hidden", pa.isHidden());
-                                return m;
-                            })
+                            .map(RosterDtoMapper::pokemonAbility)
                             .collect(Collectors.toList());
                     return ResponseEntity.ok(abilities);
                 })

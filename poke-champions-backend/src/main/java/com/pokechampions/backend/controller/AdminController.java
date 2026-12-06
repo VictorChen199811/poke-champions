@@ -9,6 +9,7 @@ import com.pokechampions.backend.service.LimitlessSyncJobService;
 import com.pokechampions.backend.service.OpggRankedSyncService;
 import com.pokechampions.backend.service.OpggSyncJobService;
 import com.pokechampions.backend.service.ScheduleRunHistoryService;
+import com.pokechampions.backend.service.TournamentTeamImportService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -34,6 +35,8 @@ public class AdminController {
     private final OpggSyncJobService opggSyncJobService;
     private final BattleDataSyncJobService battleDataSyncJobService;
     private final ScheduleRunHistoryService scheduleRunHistoryService;
+    private final TournamentTeamImportService tournamentTeamImportService;
+    private final String activeVgcFormat;
     private final String adminUsername;
     private final String adminPassword;
     private final AdminTokenService adminTokenService;
@@ -43,6 +46,8 @@ public class AdminController {
                            OpggSyncJobService opggSyncJobService,
                            BattleDataSyncJobService battleDataSyncJobService,
                            ScheduleRunHistoryService scheduleRunHistoryService,
+                           TournamentTeamImportService tournamentTeamImportService,
+                           @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat,
                            @Value("${admin.username:}") String adminUsername,
                            @Value("${admin.password:}") String adminPassword,
                            AdminTokenService adminTokenService) {
@@ -51,6 +56,8 @@ public class AdminController {
         this.opggSyncJobService = opggSyncJobService;
         this.battleDataSyncJobService = battleDataSyncJobService;
         this.scheduleRunHistoryService = scheduleRunHistoryService;
+        this.tournamentTeamImportService = tournamentTeamImportService;
+        this.activeVgcFormat = activeVgcFormat;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
         this.adminTokenService = adminTokenService;
@@ -143,6 +150,20 @@ public class AdminController {
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Run failed"));
         }
+    }
+
+    @PostMapping("/tournament-teams/backfill")
+    @Operation(summary = "補匯入已同步賽事的前四名隊伍至隊伍探索（已匯入者略過）")
+    public ResponseEntity<?> backfillTournamentTeams(
+            @RequestHeader("Authorization") String auth,
+            @RequestParam(required = false) String format,
+            @RequestParam(defaultValue = "200") int maxTournaments) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        String f = format == null || format.isBlank() ? activeVgcFormat : format.trim();
+        return ResponseEntity.ok(tournamentTeamImportService.backfill(f, Math.min(Math.max(maxTournaments, 1), 1000)));
     }
 
     @PostMapping("/schedule/opgg/run")

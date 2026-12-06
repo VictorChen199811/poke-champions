@@ -100,6 +100,7 @@ public class LimitlessSyncJobService {
                 "tournamentsTouched", r.tournamentsTouched(),
                 "skipped", r.skipped(),
                 "standingsRows", r.standingsRows(),
+                "teamsImported", r.teamsImported(),
                 "errors", r.errors()
         ));
         VgcMetaSnapshot s = result.snapshot();
