@@ -7,7 +7,7 @@ import PlakoroSetup from '../components/PlakoroSetup.vue'
 import PlakoroBoard from '../components/PlakoroBoard.vue'
 import { createLocalBattleSource } from '../game/battleSource.js'
 import { randomSetup, autoDice } from '../game/ai.js'
-import { playablePokemon, MOVES_PER_BATTLE } from '../engine/index.js'
+import { playablePokemon, isEvolutionMove, MOVES_PER_BATTLE } from '../engine/index.js'
 import { charWeights } from '../game/settings.js'
 
 const { t } = useI18n()
@@ -22,7 +22,8 @@ let lastConfig = null
 function opponentSetup(config) {
   if (!config.opponentId) return randomSetup(Math.random, config.player.pokemonId)
   const pokemon = playablePokemon().find((p) => p.id === config.opponentId)
-  const moves = pokemon.moves.map((m) => m.id)
+  // 電腦對手不走進化路線
+  const moves = pokemon.moves.filter((m) => !isEvolutionMove(m)).map((m) => m.id)
   while (moves.length > MOVES_PER_BATTLE) moves.splice(Math.floor(Math.random() * moves.length), 1)
   return { pokemonId: pokemon.id, moves, dice: autoDice(moves) }
 }

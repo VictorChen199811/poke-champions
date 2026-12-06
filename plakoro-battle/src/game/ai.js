@@ -1,5 +1,5 @@
 // 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
-import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
+import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, isEvolutionMove, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
 import { energySuccessRate } from './probability.js'
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)]
@@ -116,7 +116,8 @@ export function autoDice(moveIds) {
 export function randomSetup(rng = Math.random, excludePokemonId = null) {
   const pool = playablePokemon().filter((p) => p.id !== excludePokemonId)
   const pokemon = pick(pool, rng)
-  const moves = pokemon.moves.map((m) => m.id)
+  // 電腦對手不走進化路線：不帶「進化機會！」，就不用另外準備進化後的招式與能量骰
+  const moves = pokemon.moves.filter((m) => !isEvolutionMove(m)).map((m) => m.id)
   while (moves.length > 4) moves.splice(Math.floor(rng() * moves.length), 1)
   return { pokemonId: pokemon.id, moves, dice: autoDice(moves) }
 }

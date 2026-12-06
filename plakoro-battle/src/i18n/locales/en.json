@@ -200,7 +200,7 @@
       "immune": "Immune",
       "diceChoice": "Choose which energy dice to roll",
       "diceFewer": "You can roll only {n} this turn. Choose which ones.",
-      "diceMore": "You can roll {n} this turn: all three, plus {extra} extra of your choice.",
+      "diceMore": "You can roll {n} this turn: all of your dice, plus {extra} extra of your choice.",
       "diceAuto": "Back to auto",
       "diceNeed": "Choose {n} more",
       "diceOver": "{n} too many",
@@ -221,7 +221,10 @@
       "swapApply": "Swap on this die",
       "swapPick": "Choose a die",
       "waiting": "Opponent is deciding…",
-      "decide": "Your decision"
+      "decide": "Your decision",
+      "evoDie": "Evolution die",
+      "evoOk": "Evolve",
+      "evoNg": "No evolution"
     },
     "log": {
       "start": "Battle start. {who} goes first.",
@@ -249,7 +252,13 @@
       "energyRolled": "Rolled: {energies}",
       "energyRerolled": "{n} of them had to be rerolled.",
       "chipsSwapped": "{who} swapped chips on die {n}.",
-      "moveChosenBy": "{who}'s move was chosen by the opponent."
+      "moveChosenBy": "{who}'s move was chosen by the opponent.",
+      "evoRollOk": "Evolution die: evolution symbol.",
+      "evoRollNg": "Evolution die: no evolution symbol.",
+      "evolved": "{who} evolved into {name}! HP {hp}/{max}, now rolling {n} energy dice.",
+      "evolutionFailed": "No evolution.",
+      "extraTurn": "{who} takes another turn.",
+      "moveChosenEvo": "{who} used \"{move}\" and rolled the evolution die and the character die."
     },
     "settings": {
       "title": "Simulator settings",
@@ -267,7 +276,11 @@
       "evNote": "Expected damage counts only fixed damage numbers on the card. It leaves out conditional effects, effects that depend on the roll, and effects that apply next turn."
     },
     "fixedConvex": "Fixed (convex)",
-    "fixedConcave": "Fixed (concave)"
+    "fixedConcave": "Fixed (concave)",
+    "evolveStage": "After evolving: {name}",
+    "evolveHint": "You included \"Evolution Chance!\", so choose the 4 move cards to use after evolving. Selected {n}/4",
+    "extraDie": "Added after evolving · Die {n}",
+    "needStageMoves": "Choose {n} more move(s) for {name}"
   },
   "home": {
     "title": "PLAKORO Data & Battle",

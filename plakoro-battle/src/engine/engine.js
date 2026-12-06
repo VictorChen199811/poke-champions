@@ -13,8 +13,16 @@ export const FACES = ['stand', 'handstand', 'back', 'front', 'left', 'right']
 export const BASE_ENERGY_DICE = 3
 export const MOVES_PER_BATTLE = 4
 export const WEAKNESS_BONUS = 20
+// 進化骰 6 面中有 4 面是進化圖案
+export const EVOLUTION_SUCCESS_RATE = 4 / 6
+/** 進化的下一個階段 */
+export const EVOLVES_TO = {
+  bulbasaur: 'ivysaur', ivysaur: 'venusaur',
+  charmander: 'charmeleon', charmeleon: 'charizard',
+  squirtle: 'wartortle', wartortle: 'blastoise',
+}
 
-/** 引擎目前能結算的效果。進化相關（evolve、extraTurn）官方細則只有圖示說明，尚未支援。 */
+/** 引擎能結算的效果 */
 export const SUPPORTED_EFFECTS = new Set([
   'damage', 'damageFixed', 'damagePerSuccess', 'damagePerEnergy', 'damageMultiplier',
   'damagePerOpponentDice', 'damageByOpponentEnergy', 'copyOpponentLastMoveDamage',
@@ -23,7 +31,7 @@ export const SUPPORTED_EFFECTS = new Set([
   'damageReduction', 'damageReductionPerEnergy', 'immunity',
   'energyDice', 'diceRolls', 'rerollDiceUntilFail', 'rerollDice', 'rerollOpponentEnergy',
   'lockMove', 'chooseOpponentMove', 'blockOpponentDice', 'forceOpponentDiceFace', 'opponentMoveFailsOnDice',
-  'fail', 'repeatMove', 'lockOwnDiceFace', 'swapChips',
+  'fail', 'repeatMove', 'lockOwnDiceFace', 'swapChips', 'evolve', 'extraTurn',
 ])
 
 // 「失敗為止」類效果在角色骰方向被固定時不會自然結束，擲到足以擊倒對手就停（FAQ：サンダーチェイン × ころばす）
@@ -33,7 +41,11 @@ export class RuleError extends Error {}
 
 // ── 資料索引 ──────────────────────────────────────────────
 
+// 招式 id → 日文名稱；legalMoves 不拿 db，所以在 buildDb 時順便建好
+const MOVE_NAMES = new Map()
+
 export function buildDb(cards) {
+  for (const m of cards.moves) MOVE_NAMES.set(m.id, m.nameJa)
   const pokemon = new Map(cards.pokemon.map((p) => [p.id, p]))
   const moves = new Map(cards.moves.map((m) => [m.id, m]))
   return { pokemon, moves }
@@ -41,8 +53,10 @@ export function buildDb(cards) {
 
 export const moveEffects = (move) => [...move.baseEffects, ...move.dice.flatMap((g) => g.effects)]
 
+/** 「進化機會！」這類招式：不擲能量骰，改擲進化骰 */
+export const isEvolutionMove = (move) => move.baseEffects.some((e) => e.kind === 'evolve')
 export const isMoveSupported = (move) =>
-  move.cost.length > 0 && moveEffects(move).every((e) => SUPPORTED_EFFECTS.has(e.kind))
+  (move.cost.length > 0 || isEvolutionMove(move)) && moveEffects(move).every((e) => SUPPORTED_EFFECTS.has(e.kind))
 
 // ── 能量骰 ────────────────────────────────────────────────
 
@@ -93,6 +107,8 @@ export function createRoller(rng = Math.random, charWeights) {
   if (!(total > 0)) throw new RuleError('角色骰權重總和必須大於 0')
   return {
     energy: (die) => dieFaces(die)[Math.floor(rng() * 6)],
+    /** 進化骰：true 表示擲出進化圖案 */
+    evolution: () => rng() < EVOLUTION_SUCCESS_RATE,
     char: () => {
       let r = rng() * total
       for (let i = 0; i < FACES.length; i++) {
@@ -127,26 +143,52 @@ const freshShield = () => ({ reduction: 0, immunity: [] })
 
 /**
  * @param {ReturnType<typeof buildDb>} db
- * @param {{ players: { pokemonId: string, moves: string[], dice: object[] }[], firstPlayer?: 0 | 1 }} setup
+ * @param {{ players: { pokemonId: string, moves: string[], dice: object[], stages?: { pokemonId: string, moves: string[] }[], extraDice?: object[] }[], firstPlayer?: 0 | 1 }} setup
+ *   stages：進化後各階段要用的招式卡（依進化順序）；extraDice：每進化一次追加的一顆能量骰。
+ *   帶了「進化機會！」就必須準備好下一個階段。
  */
 export function createBattle(db, setup) {
   if (!setup || !Array.isArray(setup.players) || setup.players.length !== 2) throw new RuleError('需要兩位玩家')
   const firstPlayer = setup.firstPlayer === 1 ? 1 : 0
 
-  const players = setup.players.map((p) => {
-    const pokemon = db.pokemon.get(p.pokemonId)
-    if (!pokemon) throw new RuleError(`找不到寶可夢：${p.pokemonId}`)
-    if (!Array.isArray(p.moves) || p.moves.length !== MOVES_PER_BATTLE || new Set(p.moves).size !== MOVES_PER_BATTLE) {
+  /** 檢查一個階段的招式卡：4 張、不重複、屬於這隻寶可夢（FAQ），而且引擎能結算 */
+  const checkMoves = (pokemon, moves) => {
+    if (!Array.isArray(moves) || moves.length !== MOVES_PER_BATTLE || new Set(moves).size !== MOVES_PER_BATTLE) {
       throw new RuleError(`必須選 ${MOVES_PER_BATTLE} 張不重複的招式卡`)
     }
-    for (const id of p.moves) {
+    for (const id of moves) {
       const move = db.moves.get(id)
       if (!move) throw new RuleError(`找不到招式：${id}`)
       if (move.pokemon !== pokemon.id) throw new RuleError(`${move.nameJa} 不是 ${pokemon.nameJa} 的招式`)
       if (!isMoveSupported(move)) throw new RuleError(`尚未支援的招式：${move.nameJa}`)
     }
+    return moves.some((id) => isEvolutionMove(db.moves.get(id)))
+  }
+
+  const players = setup.players.map((p) => {
+    const pokemon = db.pokemon.get(p.pokemonId)
+    if (!pokemon) throw new RuleError(`找不到寶可夢：${p.pokemonId}`)
+    // 進化後的寶可夢不能直接上場（FAQ）
+    if (Object.values(EVOLVES_TO).includes(pokemon.id)) throw new RuleError(`${pokemon.nameJa} 是進化後的寶可夢，不能用來開始對戰`)
+    let canEvolve = checkMoves(pokemon, p.moves)
     if (!Array.isArray(p.dice) || p.dice.length !== BASE_ENERGY_DICE) throw new RuleError(`必須準備 ${BASE_ENERGY_DICE} 顆能量骰`)
     p.dice.forEach(validateDie)
+
+    // 帶了「進化機會！」就要把下一個階段的招式卡與追加的能量骰準備好
+    const stages = []
+    let current = pokemon
+    for (const stage of p.stages ?? []) {
+      const next = db.pokemon.get(EVOLVES_TO[current.id])
+      if (!next || stage.pokemonId !== next.id) throw new RuleError(`${current.nameJa} 的下一個進化階段不正確`)
+      if (!canEvolve) throw new RuleError(`${current.nameJa} 沒有帶「進化チャンス！」，不需要準備進化後的招式`)
+      canEvolve = checkMoves(next, stage.moves)
+      stages.push({ pokemonId: next.id, moves: [...stage.moves] })
+      current = next
+    }
+    if (canEvolve) throw new RuleError(`帶了「進化チャンス！」，必須準備 ${current.nameJa} 進化後的招式卡`)
+    const extraDice = p.extraDice ?? []
+    if (!Array.isArray(extraDice) || extraDice.length !== stages.length) throw new RuleError(`每進化一次要追加 1 顆能量骰，需要準備 ${stages.length} 顆`)
+    extraDice.forEach(validateDie)
 
     return {
       pokemonId: pokemon.id,
@@ -156,6 +198,9 @@ export function createBattle(db, setup) {
       maxHp: pokemon.hp,
       moves: [...p.moves],
       dice: structuredClone(p.dice),
+      // 還沒用到的進化階段與追加能量骰；進化時各取出第一個
+      stages,
+      extraDice: structuredClone(extraDice),
       current: freshTurnMods(),
       next: freshTurnMods(),
       shield: freshShield(),
@@ -169,13 +214,19 @@ export function createBattle(db, setup) {
   return state
 }
 
-function beginTurn(state) {
+function beginTurn(state, { extra = false } = {}) {
   const me = state.players[state.active]
   const opp = state.players[1 - state.active]
   me.current = me.next
   me.next = freshTurnMods()
-  me.shield = freshShield() // 上一回合設下的防禦只保護到對手的回合結束
-  opp.moveDamageTakenLastOpponentTurn = 0
+  if (extra) {
+    // 「再進行一次自己的回合」：對手的防禦只保護一個回合，已經用掉了（FAQ：シェルアタック × 進化チャンス！）；
+    // 自己先前設下的防禦還沒輪到對手，要留著
+    opp.shield = freshShield()
+  } else {
+    me.shield = freshShield() // 上一回合設下的防禦只保護到對手的回合結束
+    opp.moveDamageTakenLastOpponentTurn = 0
+  }
   state.phase = 'chooseMove'
   state.pending = null
   state.turnCtx = null
@@ -191,22 +242,26 @@ export function deciderOf(state) {
   return state.pending?.player ?? state.active
 }
 
-function endTurn(state) {
-  state.active = 1 - state.active
+function endTurn(state, { extra = false } = {}) {
+  if (!extra) state.active = 1 - state.active
   state.turn += 1
-  beginTurn(state)
+  beginTurn(state, { extra })
 }
 
 /** 這個回合可擲的能量骰數量。先攻的第一回合少 1 顆，最少 0 顆。 */
 export function energyDiceCount(state, player = state.active) {
-  const delta = state.players[player].current.energyDelta
-  return Math.max(0, BASE_ENERGY_DICE + delta - (state.turn === 1 ? 1 : 0))
+  const p = state.players[player]
+  // 基本顆數就是手上的能量骰：一般 3 顆，進化後 4 顆、5 顆
+  return Math.max(0, p.dice.length + p.current.energyDelta - (state.turn === 1 ? 1 : 0))
 }
 
-/** 可選的招式：不能和自己上一回合用的相同，也不能是被對手封住的那張 */
+/**
+ * 可選的招式：不能和自己上一回合用的同名，也不能是被對手封住的那張。
+ * 比的是招式名稱：進化後換了一組卡，但上一回合用過「進化チャンス！」就不能接著再用（FAQ）。
+ */
 export function legalMoves(state, player = state.active) {
   const p = state.players[player]
-  return p.moves.filter((id) => id !== p.lastTurn?.moveId && id !== p.current.lockedMoveId)
+  return p.moves.filter((id) => id !== p.current.lockedMoveId && MOVE_NAMES.get(id) !== p.lastTurn?.moveName)
 }
 
 /**
@@ -223,23 +278,25 @@ export function defaultDiceSelection(db, state, moveId, player = state.active) {
     .map((die, i) => ({ i, s: score(die) }))
     .sort((a, b) => b.s - a.s || a.i - b.i)
     .map((x) => x.i)
-  if (n <= BASE_ENERGY_DICE) return ranked.slice(0, n).sort((a, b) => a - b)
-  const picks = [0, 1, 2]
-  for (let k = 0; k < n - BASE_ENERGY_DICE; k++) picks.push(ranked[k % BASE_ENERGY_DICE])
+  const base = ranked.length
+  if (n <= base) return ranked.slice(0, n).sort((a, b) => a - b)
+  const picks = ranked.map((_, i) => i)
+  for (let k = 0; k < n - base; k++) picks.push(ranked[k % base])
   return picks
 }
 
-function validateDiceSelection(selection, n) {
+/** @param {number} base 手上的能量骰顆數 */
+function validateDiceSelection(selection, n, base) {
   if (!Array.isArray(selection) || selection.length !== n) throw new RuleError(`這個回合要擲 ${n} 顆能量骰`)
-  if (!selection.every((i) => Number.isInteger(i) && i >= 0 && i < BASE_ENERGY_DICE)) throw new RuleError('能量骰編號錯誤')
-  const counts = [0, 0, 0]
+  if (!selection.every((i) => Number.isInteger(i) && i >= 0 && i < base)) throw new RuleError('能量骰編號錯誤')
+  const counts = Array(base).fill(0)
   for (const i of selection) counts[i]++
-  if (n <= BASE_ENERGY_DICE) {
+  if (n <= base) {
     if (counts.some((c) => c > 1)) throw new RuleError('同一顆能量骰不能重複擲')
   } else {
-    // 多擲的部分是「擲完 3 顆後，從中選幾顆再擲一次」
-    const maxRepeat = 1 + Math.ceil((n - BASE_ENERGY_DICE) / BASE_ENERGY_DICE)
-    if (counts.some((c) => c < 1 || c > maxRepeat)) throw new RuleError('多擲時必須先擲完 3 顆，再從中選擇追加')
+    // 多擲的部分是「擲完手上的骰子後，從中選幾顆再擲一次」
+    const maxRepeat = 1 + Math.ceil((n - base) / base)
+    if (counts.some((c) => c < 1 || c > maxRepeat)) throw new RuleError('多擲時必須先擲完手上的能量骰，再從中選擇追加')
   }
 }
 
@@ -355,9 +412,11 @@ export function applyAction(db, state, action, roller) {
 function startMove(db, state, moveId, dice, roller, events, chosenBy) {
   if (!legalMoves(state).includes(moveId)) throw new RuleError('這個回合不能使用這個招式')
   const me = state.players[state.active]
-  const n = energyDiceCount(state)
-  const selection = dice ?? defaultDiceSelection(db, state, moveId)
-  validateDiceSelection(selection, n)
+  // 「進化チャンス！」不擲能量骰
+  const evolution = isEvolutionMove(db.moves.get(moveId))
+  const n = evolution ? 0 : energyDiceCount(state)
+  const selection = evolution ? [] : dice ?? defaultDiceSelection(db, state, moveId)
+  validateDiceSelection(selection, n, me.dice.length)
 
   state.phase = 'resolving'
   state.turnCtx = {
@@ -371,8 +430,9 @@ function startMove(db, state, moveId, dice, roller, events, chosenBy) {
     wantsSwap: 0,
     rerollsLeft: me.current.rerolls,
     energyRerollsLeft: me.current.rerollEnergy,
+    extraTurn: false,
   }
-  events.push({ type: 'moveChosen', player: state.active, moveId, diceCount: n, chosenBy })
+  events.push({ type: 'moveChosen', player: state.active, moveId, diceCount: n, chosenBy, evolution })
   advance(db, state, roller, events)
 }
 
@@ -391,8 +451,10 @@ function advance(db, state, roller, events) {
   }
   state.phase = 'resolving'
 
+  if (isEvolutionMove(move)) resolveEvolution(db, state, move, roller, events)
+
   // 「再使用一次」會重跑整個流程，骰數維持不變（FAQ：エレキラッシュ）
-  for (;;) {
+  for (; !isEvolutionMove(move);) {
     if (!ctx.stage) {
       const rolls = ctx.selection.map((i) => ({ die: i, energies: roller.energy(me.dice[i]) }))
       ctx.stage = { step: 'energy', rolls, rerolled: null }
@@ -436,8 +498,8 @@ function advance(db, state, roller, events) {
     }
   }
 
-  me.lastTurn = { moveId: ctx.moveId, energySucceeded: ctx.energySucceeded, lastEnergyCheckSucceeded: ctx.lastEnergyCheckSucceeded }
-  const { wantsLock, wantsSwap } = ctx
+  me.lastTurn = { moveId: ctx.moveId, moveName: move.nameJa, energySucceeded: ctx.energySucceeded, lastEnergyCheckSucceeded: ctx.lastEnergyCheckSucceeded }
+  const { wantsLock, wantsSwap, extraTurn } = ctx
   state.turnCtx = null
   if (state.phase === 'finished') return
   if (wantsLock) {
@@ -447,7 +509,54 @@ function advance(db, state, roller, events) {
     state.phase = 'decide'
     state.pending = { kind: 'swapChips', player: state.active, count: wantsSwap }
   } else {
-    endTurn(state)
+    endTurn(state, { extra: !!extraTurn })
+  }
+}
+
+/**
+ * 「進化チャンス！」：不擲能量骰，進化骰與角色骰同時擲。
+ * 進化骰擲出進化圖案就進化並 HP +30；角色骰命中時再進行一次自己的回合，進化失敗也算（卡面原文）。
+ */
+function resolveEvolution(db, state, move, roller, events) {
+  const ctx = state.turnCtx
+  const me = state.players[state.active]
+  const mods = me.current
+  // 進化失敗不算能量檢定失敗（FAQ：いやがらせベノム）
+  ctx.lastEnergyCheckSucceeded = true
+
+  const rolled = roller.evolution()
+  events.push({ type: 'evolutionRoll', player: state.active, success: rolled })
+  const faces = rollCharDice(state, move, roller, events)
+
+  // 對手的效果讓這個招式失敗時，進化骰成功也不能進化（FAQ：あついえんまく、ねむりごな）
+  if (mods.failOnFaces.some((f) => faces.includes(f))) {
+    events.push({ type: 'moveFailed', player: state.active, moveId: move.id, reason: 'charDice' })
+    return
+  }
+
+  const next = me.stages[0]
+  if (rolled && next) {
+    const from = me.pokemonId
+    const to = db.pokemon.get(next.pokemonId)
+    const bonus = move.baseEffects.find((e) => e.kind === 'evolve').hpBonus
+    me.stages.shift()
+    me.pokemonId = to.id
+    me.type = to.type
+    me.weakness = to.weakness
+    me.maxHp = to.hp
+    me.hp = Math.min(me.maxHp, me.hp + bonus)
+    me.moves = [...next.moves]
+    // 追加的能量骰加進來之後不能再換（FAQ）
+    me.dice.push(me.extraDice.shift())
+    events.push({ type: 'evolved', player: state.active, from, to: to.id, hp: me.hp, maxHp: me.maxHp, dice: me.dice.length })
+  } else {
+    events.push({ type: 'evolutionFailed', player: state.active })
+  }
+
+  const hit = faces.flatMap((face) => move.dice.find((g) => g.faces.includes(face))?.effects ?? [])
+  if (hit.some((e) => e.kind === 'extraTurn')) {
+    ctx.extraTurn = true
+    events.push({ type: 'extraTurn', player: state.active })
   }
 }
 

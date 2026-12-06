@@ -200,7 +200,7 @@
       "immune": "免傷",
       "diceChoice": "選擇要擲的能量骰",
       "diceFewer": "這個回合只能擲 {n} 顆，選要擲哪幾顆。",
-      "diceMore": "這個回合可以擲 {n} 顆：三顆都擲，再選 {extra} 顆追加。",
+      "diceMore": "這個回合可以擲 {n} 顆：手上的都擲，再從中選 {extra} 顆追加。",
       "diceAuto": "改回自動",
       "diceNeed": "還要再選 {n} 顆",
       "diceOver": "多選了 {n} 顆",
@@ -221,7 +221,10 @@
       "swapApply": "更換這一顆",
       "swapPick": "選能量骰",
       "waiting": "對手決定中…",
-      "decide": "輪到你決定"
+      "decide": "輪到你決定",
+      "evoDie": "進化骰",
+      "evoOk": "進化",
+      "evoNg": "沒有進化"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",
@@ -249,7 +252,13 @@
       "energyRolled": "擲出：{energies}",
       "energyRerolled": "其中 {n} 顆被指定重擲。",
       "chipsSwapped": "{who}更換了第 {n} 顆能量骰的晶片。",
-      "moveChosenBy": "{who}的招式由對手指定。"
+      "moveChosenBy": "{who}的招式由對手指定。",
+      "evoRollOk": "進化骰：擲出進化圖案。",
+      "evoRollNg": "進化骰：沒有擲出進化圖案。",
+      "evolved": "{who}進化成{name}！HP {hp}／{max}，能量骰變成 {n} 顆。",
+      "evolutionFailed": "沒有進化。",
+      "extraTurn": "{who}再進行一次回合。",
+      "moveChosenEvo": "{who}使用「{move}」，擲進化骰與角色骰。"
     },
     "settings": {
       "title": "模擬設定",
@@ -267,7 +276,11 @@
       "evNote": "期望傷害只計算卡面上固定的傷害數字，不含條件式、依擲骰結果變動，以及下一回合才生效的效果。"
     },
     "fixedConvex": "凸面固定",
-    "fixedConcave": "凹面固定"
+    "fixedConcave": "凹面固定",
+    "evolveStage": "進化後：{name}",
+    "evolveHint": "帶了「進化機會！」，要先選好進化後要用的 4 張招式卡。已選 {n}／4",
+    "extraDie": "進化後追加 · 第 {n} 顆",
+    "needStageMoves": "{name}還要再選 {n} 張招式"
   },
   "home": {
     "title": "PLAKORO 資料與對戰",

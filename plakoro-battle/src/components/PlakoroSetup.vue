@@ -9,7 +9,8 @@ import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import EnergyFace from './EnergyFace.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { playablePokemon, dieFaces, validateDie, ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
+import { playablePokemon, dieFaces, validateDie, db, isEvolutionMove, isMoveSupported, EVOLVES_TO, ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
+import cards from '../data/cards.json'
 import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/settings.js'
 import { autoDice } from '../game/ai.js'
 import { energySuccessRate, moveExpectation } from '../game/probability.js'
@@ -51,11 +52,62 @@ const form = reactive({
   level: ['easy', 'normal', 'hard'].includes(saved?.level) ? saved.level : 'normal',
   opponentId: byId.has(saved?.opponentId) ? saved.opponentId : 'random',
   first: ['you', 'cpu', 'random'].includes(saved?.first) ? saved.first : 'random',
+  /** 進化後各階段選的招式卡：{ 寶可夢 id: [招式 id] } */
+  stageMoves: saved?.stageMoves && typeof saved.stageMoves === 'object' ? saved.stageMoves : {},
+  /** 每進化一次追加的一顆能量骰 */
+  extraDice: Array.isArray(saved?.extraDice) ? saved.extraDice : [],
 })
+try {
+  form.extraDice.forEach(validateDie)
+} catch {
+  form.extraDice = []
+}
 if (!form.moves.length) form.moves = byId.get(form.pokemonId).moves.slice(0, MOVES_PER_BATTLE).map((m) => m.id)
 if (!form.dice) form.dice = autoDice(form.moves)
 
 const pokemon = computed(() => byId.get(form.pokemonId))
+
+// ── 進化 ──
+const hasEvolution = (moveIds) => moveIds.some((id) => isEvolutionMove(db.moves.get(id)))
+const stagePool = (pokemonId) => cards.moves.filter((m) => m.pokemon === pokemonId && isMoveSupported(m))
+/**
+ * 帶了「進化機會！」時需要準備的進化階段。
+ * 每個階段有自己的招式卡（招式卡只有卡上寫的那隻寶可夢能用），進化後的型態若也帶了「進化機會！」，就還要再準備下一階段。
+ */
+const stages = computed(() => {
+  const out = []
+  let current = form.pokemonId
+  let moves = form.moves
+  while (hasEvolution(moves) && EVOLVES_TO[current]) {
+    const next = EVOLVES_TO[current]
+    const pool = stagePool(next)
+    const chosen = (form.stageMoves[next] ?? []).filter((id) => pool.some((m) => m.id === id))
+    out.push({ pokemonId: next, pool, moves: chosen, missing: MOVES_PER_BATTLE - chosen.length })
+    current = next
+    moves = chosen
+  }
+  return out
+})
+/** 新出現的進化階段先幫忙選好前 4 張，並補上追加的能量骰 */
+function ensureStages() {
+  for (let guard = 0; guard < 3; guard++) {
+    const todo = stages.value.find((s) => !form.stageMoves[s.pokemonId])
+    if (!todo) break
+    form.stageMoves[todo.pokemonId] = todo.pool.slice(0, MOVES_PER_BATTLE).map((m) => m.id)
+  }
+  stages.value.forEach((s, i) => {
+    if (!form.extraDice[i]) form.extraDice[i] = autoDice(s.moves.length ? s.moves : form.moves)[0]
+  })
+}
+function toggleStageMove(pokemonId, id) {
+  const list = form.stageMoves[pokemonId] ?? (form.stageMoves[pokemonId] = [])
+  const i = list.indexOf(id)
+  if (i >= 0) list.splice(i, 1)
+  else if (list.length < MOVES_PER_BATTLE) list.push(id)
+  ensureStages()
+}
+/** 全部要配的能量骰：基本 3 顆，加上每進化一次追加的一顆 */
+const allDice = computed(() => [...form.dice, ...form.extraDice.slice(0, stages.value.length)])
 
 function choosePokemon(id) {
   if (id === form.pokemonId) return
@@ -63,7 +115,9 @@ function choosePokemon(id) {
   form.moves = byId.get(id).moves.slice(0, MOVES_PER_BATTLE).map((m) => m.id)
   form.diceManual = false
   form.dice = autoDice(form.moves)
+  form.extraDice = []
   slot.value = null
+  ensureStages()
 }
 
 function toggleMove(id) {
@@ -73,6 +127,7 @@ function toggleMove(id) {
   else return
   // 還沒手動改過骰子時，跟著招式重新自動配置
   if (!form.diceManual && form.moves.length) form.dice = autoDice(form.moves)
+  ensureStages()
 }
 
 // ── 能量骰編輯 ──
@@ -100,7 +155,7 @@ const allowedTypes = computed(() => {
 function setEnergy(type) {
   const s = slot.value
   if (!s) return
-  const die = form.dice[s.die]
+  const die = allDice.value[s.die]
   if (s.kind === 'double') {
     die.double[s.index][s.half] = type
   } else if (s.kind === 'fixed') {
@@ -114,25 +169,35 @@ function setEnergy(type) {
 
 function resetDice() {
   form.dice = autoDice(form.moves)
+  form.extraDice = []
   form.diceManual = false
   slot.value = null
+  ensureStages()
 }
 
 const tally = computed(() => {
   const counts = {}
-  for (const die of form.dice) for (const face of dieFaces(die)) for (const e of face) counts[e] = (counts[e] || 0) + 1
+  for (const die of allDice.value) for (const face of dieFaces(die)) for (const e of face) counts[e] = (counts[e] || 0) + 1
   return Object.entries(counts).sort((a, b) => b[1] - a[1])
 })
 
 const rates = computed(() => {
   const out = {}
   for (const m of pokemon.value.moves) out[m.id] = energySuccessRate(form.dice, m.cost)
+  // 進化後多了追加的能量骰，成功率用那個階段實際的顆數算
+  stages.value.forEach((s, i) => {
+    const dice = allDice.value.slice(0, form.dice.length + i + 1)
+    for (const m of s.pool) out[m.id] = energySuccessRate(dice, m.cost)
+  })
   return out
 })
 
 if (props.preset && byId.has(props.preset)) choosePokemon(props.preset)
+ensureStages()
 
 const missing = computed(() => MOVES_PER_BATTLE - form.moves.length)
+/** 進化階段裡還沒選滿招式的那一個 */
+const stageShort = computed(() => stages.value.find((s) => s.missing > 0) ?? null)
 
 // ── 模擬設定：角色骰權重與期望值 ──
 const total = computed(() => weightTotal())
@@ -163,9 +228,15 @@ watch(form, () => {
 }, { deep: true })
 
 function start() {
-  if (missing.value > 0 || total.value !== 100) return
+  if (missing.value > 0 || stageShort.value || total.value !== 100) return
   emit('start', {
-    player: { pokemonId: form.pokemonId, moves: [...form.moves], dice: JSON.parse(JSON.stringify(form.dice)) },
+    player: {
+      pokemonId: form.pokemonId,
+      moves: [...form.moves],
+      dice: JSON.parse(JSON.stringify(form.dice)),
+      stages: stages.value.map((s) => ({ pokemonId: s.pokemonId, moves: [...s.moves] })),
+      extraDice: JSON.parse(JSON.stringify(form.extraDice.slice(0, stages.value.length))),
+    },
     opponentId: form.opponentId === 'random' ? null : form.opponentId,
     level: form.level,
     first: form.first,
@@ -220,14 +291,34 @@ function start() {
           @select="toggleMove"
         />
       </div>
+
+      <div v-for="s in stages" :key="s.pokemonId" class="pk-stage">
+        <h3 class="pk-stage__title">
+          <img :src="pokemonImage(s.pokemonId)" alt="" width="40" height="40">
+          {{ t('plakoro.evolveStage', { name: pokemonLabel(s.pokemonId) }) }}
+        </h3>
+        <p class="pk-step__hint" aria-live="polite">{{ t('plakoro.evolveHint', { n: s.moves.length }) }}</p>
+        <div class="pk-moves">
+          <PlakoroMoveCard
+            v-for="m in s.pool"
+            :key="m.id"
+            :move="m"
+            selectable
+            :selected="s.moves.includes(m.id)"
+            :disabled="!s.moves.includes(m.id) && s.missing === 0"
+            :energy-rate="rates[m.id]"
+            @select="(id) => toggleStageMove(s.pokemonId, id)"
+          />
+        </div>
+      </div>
     </section>
 
     <section class="pk-step" aria-labelledby="pk-step-dice">
       <h2 id="pk-step-dice" class="pk-step__title"><span class="pk-step__no">3</span>{{ t('plakoro.stepDice') }}</h2>
       <p class="pk-step__hint">{{ t('plakoro.diceHint') }}</p>
       <div class="pk-dice">
-        <div v-for="(die, d) in form.dice" :key="d" class="pk-die">
-          <h3 class="pk-die__title">{{ t('plakoro.die', { n: d + 1 }) }}</h3>
+        <div v-for="(die, d) in allDice" :key="d" class="pk-die">
+          <h3 class="pk-die__title">{{ d < form.dice.length ? t('plakoro.die', { n: d + 1 }) : t('plakoro.extraDie', { n: d + 1 }) }}</h3>
           <div class="pk-die__faces">
             <template v-for="kind in ['fixed', 'single']" :key="kind">
               <button
@@ -346,8 +437,9 @@ function start() {
 
     <div class="pk-start">
       <p v-if="missing > 0" class="pk-start__warn" role="status">{{ t('plakoro.needMoves', { n: missing }) }}</p>
+      <p v-else-if="stageShort" class="pk-start__warn" role="status">{{ t('plakoro.needStageMoves', { name: pokemonLabel(stageShort.pokemonId), n: stageShort.missing }) }}</p>
       <p v-else-if="total !== 100" class="pk-start__warn" role="status">{{ t('plakoro.settings.needTotal', { n: total }) }}</p>
-      <PkButton variant="primary" :disabled="missing > 0 || total !== 100" @click="start">{{ t('plakoro.start') }}</PkButton>
+      <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || total !== 100" @click="start">{{ t('plakoro.start') }}</PkButton>
     </div>
   </div>
 </template>
@@ -376,6 +468,10 @@ function start() {
 .pk-mon__meta { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--text-secondary); }
 
 .pk-moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+
+.pk-stage { margin-top: 18px; padding-top: 14px; border-top: 1px dashed var(--border-light); }
+.pk-stage__title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 1rem; }
+.pk-stage__title img { width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 8px; }
 
 .pk-dice { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
 .pk-die { padding: 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }

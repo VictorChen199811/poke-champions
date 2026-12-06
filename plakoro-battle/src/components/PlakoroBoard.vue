@@ -10,7 +10,7 @@ import EnergyFace from './EnergyFace.vue'
 import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, BASE_ENERGY_DICE, ENERGY_TYPES } from '../engine/index.js'
+import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
 
 const props = defineProps({
@@ -33,8 +33,10 @@ const busy = ref(false)
 const skip = ref(false)
 const log = ref([])
 const logEl = ref(null)
-const lastRoll = reactive({ player: null, energy: [], success: null, chars: [] })
+const lastRoll = reactive({ player: null, energy: [], success: null, chars: [], evolution: null })
 const flash = reactive([null, null]) // 'hit' | 'heal'
+// 播放途中發生的進化：畫面先換成新型態，等這批事件播完、狀態更新後就清掉
+const evolvedTo = reactive([null, null])
 const queue = []
 let logId = 0
 let alive = true
@@ -61,8 +63,8 @@ function pulse(player, kind) {
 async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
-      Object.assign(lastRoll, { player: e.player, energy: [], success: null, chars: [] })
-      addLog(t('plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
+      Object.assign(lastRoll, { player: e.player, energy: [], success: null, chars: [], evolution: null })
+      addLog(t(e.evolution ? 'plakoro.log.moveChosenEvo' : 'plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
       if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
       return wait(550)
     case 'energyRoll': {
@@ -90,6 +92,23 @@ async function playEvent(e) {
     case 'chipsSwapped':
       addLog(t('plakoro.log.chipsSwapped', { who: who(e.player), n: e.die + 1 }))
       return wait(450)
+    case 'evolutionRoll':
+      lastRoll.evolution = e.success
+      addLog(t(e.success ? 'plakoro.log.evoRollOk' : 'plakoro.log.evoRollNg'), e.success ? 'good' : '')
+      return wait(750)
+    case 'evolved':
+      // 進化當下就換成新的型態與 HP，不等整批事件播完
+      evolvedTo[e.player] = { pokemonId: e.to, maxHp: e.maxHp }
+      hp[e.player] = e.hp
+      pulse(e.player, 'heal')
+      addLog(t('plakoro.log.evolved', { who: who(e.player), name: text.pokemonLabel(e.to), hp: e.hp, max: e.maxHp, n: e.dice }), 'good')
+      return wait(900)
+    case 'evolutionFailed':
+      addLog(t('plakoro.log.evolutionFailed'))
+      return wait(400)
+    case 'extraTurn':
+      addLog(t('plakoro.log.extraTurn', { who: who(e.player) }), 'head')
+      return wait(500)
     case 'charRollBlocked':
       addLog(t('plakoro.log.charBlocked'))
       return wait(450)
@@ -144,6 +163,7 @@ async function drain() {
     }
     for (const e of batch.events) await playEvent(e)
     shown.value = batch.state
+    evolvedTo[0] = evolvedTo[1] = null
     // 以引擎的狀態為準校正一次，避免播放過程累積誤差
     hp[0] = batch.state.players[0].hp
     hp[1] = batch.state.players[1].hp
@@ -185,19 +205,21 @@ const diceCount = computed(() => (shown.value.phase === 'chooseMove' ? energyDic
 /** 每顆骰要擲幾次；null 表示交給系統依招式自動挑 */
 const diceCounts = ref(null)
 watch(() => shown.value.turn, () => (diceCounts.value = null))
-const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value !== BASE_ENERGY_DICE)
+// 手上的能量骰顆數：一般 3 顆，進化後 4 顆、5 顆
+const baseDice = computed(() => shown.value.players[you].dice.length)
+const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value !== baseDice.value)
 const maxPerDie = computed(() =>
-  diceCount.value <= BASE_ENERGY_DICE ? 1 : 1 + Math.ceil((diceCount.value - BASE_ENERGY_DICE) / BASE_ENERGY_DICE))
-const minPerDie = computed(() => (diceCount.value > BASE_ENERGY_DICE ? 1 : 0))
+  diceCount.value <= baseDice.value ? 1 : 1 + Math.ceil((diceCount.value - baseDice.value) / baseDice.value))
+const minPerDie = computed(() => (diceCount.value > baseDice.value ? 1 : 0))
 function cycleDie(i) {
-  const counts = diceCounts.value ? [...diceCounts.value] : Array(BASE_ENERGY_DICE).fill(minPerDie.value)
+  const counts = diceCounts.value ? [...diceCounts.value] : Array(baseDice.value).fill(minPerDie.value)
   counts[i] = counts[i] >= maxPerDie.value ? minPerDie.value : counts[i] + 1
   diceCounts.value = counts
 }
 const diceMissing = computed(() => (diceCounts.value ? diceCount.value - diceCounts.value.reduce((a, b) => a + b, 0) : 0))
 const manualSelection = computed(() =>
   canChooseDice.value && diceCounts.value && diceMissing.value === 0
-    ? [0, 1, 2].filter((i) => diceCounts.value[i] > 0).concat(diceCounts.value.flatMap((c, i) => Array(Math.max(0, c - 1)).fill(i)))
+    ? diceCounts.value.map((_, i) => i).filter((i) => diceCounts.value[i] > 0).concat(diceCounts.value.flatMap((c, i) => Array(Math.max(0, c - 1)).fill(i)))
     : null)
 const diceBlocked = computed(() => canChooseDice.value && !!diceCounts.value && diceMissing.value !== 0)
 const myDice = computed(() => shown.value.players[you].dice.map(dieFaces))
@@ -223,7 +245,7 @@ loadSwapDie(0) // 彈窗的內容在關閉時也會渲染，草稿一開始就�
 watch(() => deciding('swapChips'), (on) => on && loadSwapDie(0))
 
 const side = (player) => {
-  const p = shown.value.players[player]
+  const p = { ...shown.value.players[player], ...(evolvedTo[player] ?? {}) }
   return {
     player,
     data: p,
@@ -250,7 +272,8 @@ function chips(player) {
 const legal = computed(() => (myTurn.value ? new Set(legalMoves(shown.value, you)) : new Set()))
 function moveNote(id) {
   const p = shown.value.players[you]
-  if (p.lastTurn?.moveId === id) return t('plakoro.board.usedLastTurn')
+  // 比招式名稱：進化後換了一組卡，上一回合用過「進化機會！」的話，新的那張也不能用
+  if (p.lastTurn && db.moves.get(id).nameJa === p.lastTurn.moveName) return t('plakoro.board.usedLastTurn')
   if (shown.value.active === you && p.current.lockedMoveId === id) return t('plakoro.board.lockedByOpponent')
   return ''
 }
@@ -336,6 +359,12 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             </span>
             <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
           </span>
+          <template v-if="lastRoll.evolution !== null">
+            <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
+            <span class="pk-roll__dice">
+              <span class="pk-roll__char" :class="{ 'pk-roll__char--hit': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+            </span>
+          </template>
           <template v-if="lastRoll.chars.length">
             <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
             <span class="pk-roll__dice">
@@ -385,7 +414,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
         <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
           <p class="pk-dice-choice__desc">
-            {{ diceCount < BASE_ENERGY_DICE ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - BASE_ENERGY_DICE }) }}
+            {{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}
           </p>
           <div class="pk-dice-choice__row">
             <button
@@ -442,7 +471,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       <div class="pk-swap">
         <div class="pk-swap__dice" role="radiogroup" :aria-label="t('plakoro.board.swapPick')">
           <button
-            v-for="i in [0, 1, 2]"
+            v-for="(_, i) in shown.players[you].dice"
             :key="i"
             type="button"
             role="radio"

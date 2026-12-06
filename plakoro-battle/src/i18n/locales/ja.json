@@ -200,7 +200,7 @@
       "immune": "ダメージ無効",
       "diceChoice": "振るエネコロを選ぶ",
       "diceFewer": "この番は{n}個しか振れません。どれを振るか選んでください。",
-      "diceMore": "この番は{n}個振れます。3個すべて振り、さらに{extra}個を選んで追加します。",
+      "diceMore": "この番は{n}個振れます。手持ちをすべて振り、さらに{extra}個を選んで追加します。",
       "diceAuto": "自動に戻す",
       "diceNeed": "あと{n}個選んでください",
       "diceOver": "{n}個多く選んでいます",
@@ -221,7 +221,10 @@
       "swapApply": "このエネコロをつけ替える",
       "swapPick": "エネコロを選ぶ",
       "waiting": "相手が選択中…",
-      "decide": "自分が決める番"
+      "decide": "自分が決める番",
+      "evoDie": "進化サイコロ",
+      "evoOk": "進化",
+      "evoNg": "進化しない"
     },
     "log": {
       "start": "対戦開始。{who}が先攻。",
@@ -249,7 +252,13 @@
       "energyRolled": "出目：{energies}",
       "energyRerolled": "そのうち{n}個を振りなおした。",
       "chipsSwapped": "{who}は{n}個目のエネコロのチップをつけ替えた。",
-      "moveChosenBy": "{who}のワザは相手が選んだ。"
+      "moveChosenBy": "{who}のワザは相手が選んだ。",
+      "evoRollOk": "進化サイコロ：進化マークが出た。",
+      "evoRollNg": "進化サイコロ：進化マークは出なかった。",
+      "evolved": "{who}は{name}に進化した！HP {hp}／{max}、エネコロは{n}個になった。",
+      "evolutionFailed": "進化しなかった。",
+      "extraTurn": "{who}はもう1回自分の番を行う。",
+      "moveChosenEvo": "{who}は「{move}」を使い、進化サイコロとキャラコロを振った。"
     },
     "settings": {
       "title": "シミュレーター設定",
@@ -267,7 +276,11 @@
       "evNote": "期待ダメージはカードに書かれた固定のダメージだけを計算しています。条件付きの効果、出目で変わる効果、次の番に発生する効果は含みません。"
     },
     "fixedConvex": "固定面（凸）",
-    "fixedConcave": "固定面（凹）"
+    "fixedConcave": "固定面（凹）",
+    "evolveStage": "進化後：{name}",
+    "evolveHint": "「進化チャンス！」を入れたので、進化後に使うワザカードを4枚選んでください。選択中 {n}／4",
+    "extraDie": "進化で追加 · {n}個目",
+    "needStageMoves": "{name}のワザをあと{n}枚選んでください"
   },
   "home": {
     "title": "プラコロ データ＆対戦",

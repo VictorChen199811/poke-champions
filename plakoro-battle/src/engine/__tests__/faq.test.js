@@ -33,31 +33,39 @@ function loadout(pokemon, names = []) {
 function battle(first, second) {
   const energyQueue = []
   const charQueue = []
+  const evoQueue = []
   const roller = {
     energy: () => energyQueue.shift() ?? [],
+    evolution: () => {
+      if (!evoQueue.length) throw new Error('劇本沒有準備進化骰結果')
+      return evoQueue.shift()
+    },
     char: () => {
       if (!charQueue.length) throw new Error('劇本沒有準備角色骰結果')
       return charQueue.shift()
     },
   }
   const b = {
-    state: createBattle(db, { players: [loadout(...first), loadout(...second)] }),
+    state: createBattle(db, { players: [first, second].map((x) => (Array.isArray(x) ? loadout(...x) : x)) }),
     events: [],
     get hp() {
       return b.state.players.map((p) => p.hp)
     },
     /** 現在輪到的玩家使用招式 */
-    use(nameJa, { energy = [], char = [] } = {}) {
+    use(nameJa, { energy = [], char = [], evo = [] } = {}) {
       const player = b.state.active
       energyQueue.length = 0
       charQueue.length = 0
+      evoQueue.length = 0
       energyQueue.push(...energy)
       charQueue.push(...char)
+      evoQueue.push(...evo)
       const id = moveId(b.state.players[player].pokemonId, nameJa)
       const r = applyAction(db, b.state, { type: 'useMove', player, moveId: id }, roller)
       b.state = r.state
       b.events = r.events
       expect(charQueue, `${nameJa}：角色骰劇本沒用完`).toEqual([])
+      expect(evoQueue, `${nameJa}：進化骰劇本沒用完`).toEqual([])
       return r.events
     },
     /** 現在輪到的玩家能量檢定失敗，什麼都沒發生 */
@@ -639,6 +647,145 @@ describe('更換晶片（へんげぎり）', () => {
   })
 })
 
+describe('進化', () => {
+  const EVO = '進化チャンス！'
+  const EXTRA = { fixed: ['grass', 'dark'], single: ['grass', 'grass'], double: [['grass', 'grass'], ['grass', 'grass']] }
+  /** 妙蛙種子一路可以進化到妙蛙花的配置 */
+  const bulbasaurLine = (upTo = 'venusaur') => {
+    const stages = [{ pokemonId: 'ivysaur', moves: cards.moves.filter((m) => m.pokemon === 'ivysaur').map((m) => m.id) }]
+    if (upTo === 'venusaur') stages.push({ pokemonId: 'venusaur', moves: cards.moves.filter((m) => m.pokemon === 'venusaur').slice(0, 4).map((m) => m.id) })
+    // 只到妙蛙草時不能帶妙蛙草的「進化チャンス！」；牠只有 4 張卡，所以這個情況只用在檢查會被擋下
+    return { ...loadout('bulbasaur', [EVO, 'ひっかける', 'つるのムチ']), stages, extraDice: stages.map(() => EXTRA) }
+  }
+
+  it('帶了「進化チャンス！」就要準備好下一個階段；進化後的寶可夢不能直接上場（基本 #48）', () => {
+    const other = loadout('pikachu')
+    const line = bulbasaurLine()
+    expect(() => createBattle(db, { players: [line, other] })).not.toThrow()
+    expect(() => createBattle(db, { players: [{ ...line, stages: [], extraDice: [] }, other] })).toThrow(/必須準備/)
+    // 妙蛙草自己也有「進化チャンス！」，所以只準備到妙蛙草不夠
+    expect(() => createBattle(db, { players: [bulbasaurLine('ivysaur'), other] })).toThrow(/必須準備/)
+    expect(() => createBattle(db, { players: [{ ...line, extraDice: [EXTRA] }, other] })).toThrow(/追加/)
+    expect(() => createBattle(db, { players: [{ ...line, stages: [line.stages[1], line.stages[0]] }, other] })).toThrow(RuleError)
+    expect(() => createBattle(db, { players: [{ pokemonId: 'ivysaur', moves: line.stages[0].moves, dice: DICE }, other] })).toThrow(/進化後/)
+    // 沒帶「進化チャンス！」卻準備了進化階段也不行
+    expect(() => createBattle(db, { players: [{ ...loadout('bulbasaur'), stages: line.stages, extraDice: line.extraDice }, other] })).toThrow(RuleError)
+  })
+
+  it('第一回合就能進化；進化後 HP +30、能量骰變 4 顆、換成下一階段的招式卡（基本 #45）', () => {
+    const b = battle(bulbasaurLine(), ['pikachu'])
+    const events = b.use(EVO, { evo: [true], char: ['left'] })
+    // 不擲能量骰
+    expect(events.some((e) => e.type === 'energyRoll')).toBe(false)
+    expect(events.find((e) => e.type === 'moveChosen')).toMatchObject({ evolution: true, diceCount: 0 })
+    expect(events.find((e) => e.type === 'evolved')).toMatchObject({ from: 'bulbasaur', to: 'ivysaur', hp: 150, maxHp: 150, dice: 4 })
+    const me = b.state.players[0]
+    expect(me).toMatchObject({ pokemonId: 'ivysaur', hp: 150, maxHp: 150 })
+    expect(me.dice).toHaveLength(4)
+    expect(me.moves.map((id) => db.moves.get(id).pokemon)).toEqual(Array(4).fill('ivysaur'))
+    expect(b.state.active).toBe(1)
+    b.whiff()
+    expect(energyDiceCount(b.state)).toBe(4)
+    // 進化成功後的下一個自己回合不能接著用妙蛙草的「進化チャンス！」（基本 #46）
+    expect(legalMoves(b.state).map((id) => db.moves.get(id).nameJa)).not.toContain(EVO)
+  })
+
+  it('受過傷再進化：目前 HP 加 30，不超過新的上限', () => {
+    const b = battle(bulbasaurLine(), ['pikachu'])
+    b.state.players[0].hp = 50
+    b.use(EVO, { evo: [true], char: ['left'] })
+    expect(b.state.players[0]).toMatchObject({ hp: 80, maxHp: 150 })
+  })
+
+  it('進化骰失敗就維持原樣；角色骰站立時再進行一次自己的回合，而且不能再選同一招', () => {
+    const b = battle(bulbasaurLine(), ['pikachu'])
+    const events = b.use(EVO, { evo: [false], char: ['stand'] })
+    expect(events.some((e) => e.type === 'evolutionFailed')).toBe(true)
+    expect(events.some((e) => e.type === 'extraTurn')).toBe(true)
+    expect(b.state.players[0].pokemonId).toBe('bulbasaur')
+    expect(b.state.active).toBe(0)
+    expect(b.state.turn).toBe(2)
+    expect(legalMoves(b.state)).not.toContain(moveId('bulbasaur', EVO))
+    // 額外的回合已經不是第一回合，擲 3 顆
+    expect(energyDiceCount(b.state)).toBe(3)
+  })
+
+  it('進化成功又站立：以進化後的型態再行動一次，但不能接著用下一階段的「進化チャンス！」（基本 #46）', () => {
+    const b = battle(bulbasaurLine(), ['pikachu'])
+    b.use(EVO, { evo: [true], char: ['stand'] })
+    expect(b.state.active).toBe(0)
+    expect(b.state.players[0].pokemonId).toBe('ivysaur')
+    const names = legalMoves(b.state).map((id) => db.moves.get(id).nameJa)
+    expect(names).not.toContain(EVO)
+    expect(names).toHaveLength(3)
+    expect(() => b.use(EVO, { evo: [true], char: ['left'] })).toThrow(RuleError)
+  })
+
+  it('額外回合時，對手上一回合設下的減傷已經失效（招式 #2 シェルアタック）', () => {
+    const b = battle(['squirtle', ['シェルアタック']], bulbasaurLine())
+    b.use('シェルアタック', { energy: [x2('water'), E('water')], char: ['stand'] })
+    b.use(EVO, { evo: [false], char: ['stand'] })
+    expect(b.state.active).toBe(1)
+    b.use('ひっかける', { energy: [E('grass')], char: ['handstand'] })
+    expect(b.damageDealt()).toBe(10)
+  })
+
+  it('對手的效果讓招式失敗時，進化骰成功也不能進化（招式 #1、#4）', () => {
+    const b = battle(['pikachu'], bulbasaurLine())
+    b.whiff()
+    b.state.players[1].current.failOnFaces = ['handstand', 'front']
+    const events = b.use(EVO, { evo: [true], char: ['front'] })
+    expect(events.some((e) => e.type === 'evolved')).toBe(false)
+    expect(events.find((e) => e.type === 'moveFailed')).toMatchObject({ reason: 'charDice' })
+    expect(b.state.players[1].pokemonId).toBe('bulbasaur')
+    expect(b.state.active).toBe(0)
+  })
+
+  it('進化失敗不算能量檢定失敗（招式 #37 いやがらせベノム）', () => {
+    const b = battle(bulbasaurLine(), ['grimer', ['いやがらせベノム']])
+    b.use(EVO, { evo: [false], char: ['left'] })
+    b.use('いやがらせベノム', { energy: [x2('dark'), x2('dark')], char: ['stand'] })
+    expect(b.damageDealt()).toBe(20)
+  })
+
+  it('可以封鎖對手的「進化チャンス！」（招式 #3）', () => {
+    const b = battle(['mew', ['メモリースキップ']], bulbasaurLine())
+    b.use('メモリースキップ', { energy: [x2('psychic')], char: ['stand'] })
+    b.lock(EVO)
+    expect(legalMoves(b.state)).not.toContain(moveId('bulbasaur', EVO))
+  })
+
+  it('進化兩次到最終型態：HP 上限 180、能量骰 5 顆，多擲時從 5 顆裡追加（招式 #5）', () => {
+    const b = battle(bulbasaurLine(), ['pikachu'])
+    b.use(EVO, { evo: [true], char: ['left'] })
+    b.whiff()
+    b.whiff() // 上一回合用過「進化チャンス！」，這回合先用別的
+    b.whiff()
+    b.use(EVO, { evo: [true], char: ['left'] })
+    const me = b.state.players[0]
+    expect(me).toMatchObject({ pokemonId: 'venusaur', hp: 180, maxHp: 180 })
+    expect(me.dice).toHaveLength(5)
+    expect(me.stages).toEqual([])
+    expect(me.extraDice).toEqual([])
+    b.whiff()
+    expect(energyDiceCount(b.state)).toBe(5)
+    // 再多 2 顆：先擲完 5 顆，再從中選 2 顆追加
+    b.state.players[0].current.energyDelta = 2
+    const id = legalMoves(b.state)[0]
+    const events = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id }, { energy: () => [], char: () => 'left', evolution: () => false }).events
+    expect(events.find((e) => e.type === 'energyRoll').rolls).toHaveLength(7)
+    expect(() => applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id, dice: [0, 0, 0, 1, 2, 3, 4] }, createRoller(() => 0))).toThrow(RuleError)
+  })
+
+  it('進化骰 6 面中有 4 面成功', () => {
+    const at = (x) => createRoller(() => x).evolution()
+    expect(at(0)).toBe(true)
+    expect(at(0.66)).toBe(true)
+    expect(at(0.67)).toBe(false)
+    expect(at(0.99)).toBe(false)
+  })
+})
+
 describe('對戰準備的檢查', () => {
   const ok = () => [loadout('pikachu'), loadout('eevee')]
 
@@ -649,12 +796,8 @@ describe('對戰準備的檢查', () => {
     expect(() => createBattle(db, { players: [{ ...a, moves: [...a.moves.slice(0, 3), b.moves[0]] }, b] })).toThrow(RuleError)
   })
 
-  it('尚未支援的招式不能帶進對戰', () => {
-    const [a, b] = ok()
-    const evo = moveId('bulbasaur', '進化チャンス！')
-    const bulba = loadout('bulbasaur')
-    expect(() => createBattle(db, { players: [{ ...bulba, moves: [evo, ...bulba.moves.slice(0, 3)] }, b] })).toThrow(/尚未支援/)
-    expect(a.moves).toHaveLength(4)
+  it('全部 235 張招式卡引擎都能結算', () => {
+    expect(cards.moves.filter((m) => !isMoveSupported(m)).map((m) => m.nameJa)).toEqual([])
   })
 
   it('能量骰的構成必須合法', () => {
