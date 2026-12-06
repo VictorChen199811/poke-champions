@@ -1,0 +1,84 @@
+// 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
+import { db, applyAction, legalMoves, createRoller } from '../engine/index.js'
+import cards from '../data/cards.json'
+
+const pick = (list, rng) => list[Math.floor(rng() * list.length)]
+
+/** 試打 trials 次後，這個動作對 player 的平均價值：打掉對手的 HP − 自己損失的 HP，分出勝負另外加減分 */
+function evaluate(state, action, player, trials, rng) {
+  const roller = createRoller(rng)
+  const before = state.players.map((p) => p.hp)
+  let total = 0
+  for (let i = 0; i < trials; i++) {
+    const { state: s } = applyAction(state, action, roller)
+    let score = before[1 - player] - s.players[1 - player].hp - (before[player] - s.players[player].hp)
+    if (s.phase === 'finished') score += s.winner === player ? 500 : -500
+    // 下一回合的骰數優勢也值一點分
+    score += (s.players[player].next.energyDelta - s.players[1 - player].next.energyDelta) * 8
+    total += score
+  }
+  return total / trials
+}
+
+/**
+ * @param {object} state
+ * @param {'easy' | 'normal' | 'hard'} level easy 隨機出招；normal 與 hard 用試打挑招，hard 試打次數較多
+ * @param {() => number} [rng]
+ */
+export function chooseAiAction(state, level = 'normal', rng = Math.random) {
+  const player = state.active
+  const opp = state.players[1 - player]
+
+  if (state.phase === 'chooseLock') {
+    // 封住對手下一回合能用、而且傷害最高的招式
+    const usable = opp.moves.filter((id) => id !== opp.lastTurn?.moveId)
+    const best = level === 'easy'
+      ? pick(usable, rng)
+      : usable.reduce((a, b) => ((db.moves.get(b).damage ?? 0) > (db.moves.get(a).damage ?? 0) ? b : a))
+    return { type: 'lockMove', player, moveId: best }
+  }
+
+  const options = legalMoves(state, player)
+  if (level === 'easy') return { type: 'useMove', player, moveId: pick(options, rng) }
+
+  const trials = level === 'hard' ? 240 : 60
+  let bestId = options[0]
+  let bestScore = -Infinity
+  for (const moveId of options) {
+    const score = evaluate(state, { type: 'useMove', player, moveId }, player, trials, rng)
+    if (score > bestScore) {
+      bestScore = score
+      bestId = moveId
+    }
+  }
+  return { type: 'useMove', player, moveId: bestId }
+}
+
+/** 招式消耗裡出現最多的能量類型，由多到少 */
+export function energyPriority(moveIds) {
+  const tally = {}
+  for (const id of moveIds) {
+    for (const c of db.moves.get(id).cost) if (c !== 'normal') tally[c] = (tally[c] || 0) + 1
+  }
+  return Object.entries(tally).sort((a, b) => b[1] - a[1]).map(([t]) => t)
+}
+
+/**
+ * 依選好的招式自動配三顆能量骰：以最常用的能量為主，第二常用的放在固定面與一片雙能量晶片上。
+ * 合法構成下同一類型一顆骰最多 5 面（兩個固定面類型不能相同）。
+ */
+export function autoDice(moveIds) {
+  const [main = 'fire', second] = energyPriority(moveIds)
+  const other = second ?? (main === 'fire' ? 'water' : 'fire')
+  const die = () => ({ fixed: [main, other], single: [main, main], double: [[main, main], second ? [main, second] : [main, main]] })
+  return [die(), die(), die()]
+}
+
+/** 電腦對手的隨機配置 */
+export function randomSetup(rng = Math.random, excludePokemonId = null) {
+  const pool = cards.pokemon.filter((p) => p.firstBatch && p.id !== excludePokemonId)
+  const pokemon = pick(pool, rng)
+  const moves = cards.moves.filter((m) => m.firstBatch && m.pokemon === pokemon.id).map((m) => m.id)
+  while (moves.length > 4) moves.splice(Math.floor(rng() * moves.length), 1)
+  return { pokemonId: pokemon.id, moves, dice: autoDice(moves) }
+}

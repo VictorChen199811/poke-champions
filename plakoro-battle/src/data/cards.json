@@ -1,0 +1,9126 @@
+{
+ "source": "https://bandai-hobby.net/site/pokemon/plakoro/plakorolist/",
+ "fetchedAt": "2026-12-06",
+ "directions": [
+  "stand",
+  "handstand",
+  "back",
+  "front",
+  "left",
+  "right"
+ ],
+ "pokemon": [
+  {
+   "id": "bulbasaur",
+   "nameJa": "フシギダネ",
+   "type": "grass",
+   "hp": 120,
+   "weakness": "fire",
+   "products": [
+    "st01",
+    "es01"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "ivysaur",
+   "nameJa": "フシギソウ",
+   "type": "grass",
+   "hp": 150,
+   "weakness": "fire",
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "venusaur",
+   "nameJa": "フシギバナ",
+   "type": "grass",
+   "hp": 180,
+   "weakness": "fire",
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "charmander",
+   "nameJa": "ヒトカゲ",
+   "type": "fire",
+   "hp": 120,
+   "weakness": "water",
+   "products": [
+    "st02",
+    "es02"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "charmeleon",
+   "nameJa": "リザード",
+   "type": "fire",
+   "hp": 150,
+   "weakness": "water",
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "charizard",
+   "nameJa": "リザードン",
+   "type": "fire",
+   "hp": 180,
+   "weakness": "water",
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "squirtle",
+   "nameJa": "ゼニガメ",
+   "type": "water",
+   "hp": 120,
+   "weakness": "electric",
+   "products": [
+    "st03",
+    "es03"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "wartortle",
+   "nameJa": "カメール",
+   "type": "water",
+   "hp": 150,
+   "weakness": "electric",
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "blastoise",
+   "nameJa": "カメックス",
+   "type": "water",
+   "hp": 180,
+   "weakness": "electric",
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "pikachu",
+   "nameJa": "ピカチュウ",
+   "type": "electric",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "grimer",
+   "nameJa": "ベトベター",
+   "type": "dark",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "gengar",
+   "nameJa": "ゲンガー",
+   "type": "dark",
+   "hp": 120,
+   "weakness": "psychic",
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "onix",
+   "nameJa": "イワーク",
+   "type": "fighting",
+   "hp": 120,
+   "weakness": "grass",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "chansey",
+   "nameJa": "ラッキー",
+   "type": "normal",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "pinsir",
+   "nameJa": "カイロス",
+   "type": "grass",
+   "hp": 120,
+   "weakness": "flying",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "eevee",
+   "nameJa": "イーブイ",
+   "type": "normal",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "articuno",
+   "nameJa": "フリーザー",
+   "type": "water",
+   "hp": 120,
+   "weakness": "steel",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "zapdos",
+   "nameJa": "サンダー",
+   "type": "electric",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "moltres",
+   "nameJa": "ファイヤー",
+   "type": "fire",
+   "hp": 120,
+   "weakness": "water",
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "dragonite",
+   "nameJa": "カイリュー",
+   "type": "dragon",
+   "hp": 120,
+   "weakness": "dragon",
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "mew",
+   "nameJa": "ミュウ",
+   "type": "psychic",
+   "hp": 120,
+   "weakness": "dark",
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "sableye",
+   "nameJa": "ヤミラミ",
+   "type": "dark",
+   "hp": 120,
+   "weakness": "psychic",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "aggron",
+   "nameJa": "ボスゴドラ",
+   "type": "steel",
+   "hp": 120,
+   "weakness": "fighting",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "altaria",
+   "nameJa": "チルタリス",
+   "type": "flying",
+   "hp": 120,
+   "weakness": "water",
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "metagross",
+   "nameJa": "メタグロス",
+   "type": "steel",
+   "hp": 120,
+   "weakness": "fire",
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "rayquaza",
+   "nameJa": "レックウザ",
+   "type": "dragon",
+   "hp": 120,
+   "weakness": "dragon",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "lucario",
+   "nameJa": "ルカリオ",
+   "type": "fighting",
+   "hp": 120,
+   "weakness": "fire",
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true
+  },
+  {
+   "id": "greninja",
+   "nameJa": "ゲッコウガ",
+   "type": "water",
+   "hp": 120,
+   "weakness": "grass",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  },
+  {
+   "id": "tinkatink",
+   "nameJa": "カヌチャン",
+   "type": "psychic",
+   "hp": 120,
+   "weakness": "fire",
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false
+  }
+ ],
+ "moves": [
+  {
+   "id": "st01-01-01",
+   "nameJa": "つるのムチ",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st01-01-02",
+   "nameJa": "はっぱカッター",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st01-01-03",
+   "nameJa": "やどりぎのタネ",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のエネコロを1個少なくする。次の自分の番、自分のエネコロを1個多くする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      },
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": 1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st01-01-04",
+   "nameJa": "くさむすび",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "effects": [
+      {
+       "kind": "lockMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st01-01-05",
+   "nameJa": "とつげき",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも30ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st01-01-06",
+   "nameJa": "ギガドレイン",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このポケモンのHPを40回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st01-01-07",
+   "nameJa": "アシッドボム",
+   "pokemon": "bulbasaur",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "normal",
+    "normal"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st01/01/img_wazacard07.webp"
+  },
+  {
+   "id": "es01-01-01",
+   "nameJa": "ひっかける",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/01/img_wazacard01.webp"
+  },
+  {
+   "id": "es01-01-02",
+   "nameJa": "プチドレイン",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "このポケモンのHPを20回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/01/img_wazacard02.webp"
+  },
+  {
+   "id": "es01-01-03",
+   "nameJa": "タネばくだん",
+   "pokemon": "bulbasaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/01/img_wazacard03.webp"
+  },
+  {
+   "id": "es01-01-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "bulbasaur",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/01/img_wazacard04.webp"
+  },
+  {
+   "id": "es01-02-01",
+   "nameJa": "リーフタックル",
+   "pokemon": "ivysaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/02/img_wazacard01.webp"
+  },
+  {
+   "id": "es01-02-02",
+   "nameJa": "ねむりごな",
+   "pokemon": "ivysaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手が使うワザのキャラコロで[down][landscape01][landscape02]が出たなら、そのワザは失敗する。",
+     "effects": [
+      {
+       "kind": "opponentMoveFailsOnDice",
+       "faces": [
+        "front",
+        "left",
+        "right"
+       ]
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/02/img_wazacard02.webp"
+  },
+  {
+   "id": "es01-02-03",
+   "nameJa": "メガドレイン",
+   "pokemon": "ivysaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "このポケモンのHPを50回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/02/img_wazacard03.webp"
+  },
+  {
+   "id": "es01-02-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "ivysaur",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/02/img_wazacard04.webp"
+  },
+  {
+   "id": "es01-03-01",
+   "nameJa": "パワードレイン",
+   "pokemon": "venusaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手の振るエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/03/img_wazacard01.webp"
+  },
+  {
+   "id": "es01-03-02",
+   "nameJa": "こうごうせい",
+   "pokemon": "venusaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": null,
+   "baseText": "このポケモンのHPを20回復する。",
+   "baseEffects": [
+    {
+     "kind": "heal",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front"
+     ],
+     "text": "さらに40回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/03/img_wazacard02.webp"
+  },
+  {
+   "id": "es01-03-03",
+   "nameJa": "リーフストーム",
+   "pokemon": "venusaur",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 50,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/03/img_wazacard03.webp"
+  },
+  {
+   "id": "es01-03-04",
+   "nameJa": "ブロッサムトルネード",
+   "pokemon": "venusaur",
+   "type": "grass",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "エネコロで出た[grass]エネルギーの数1個につき、このポケモンのHPを10回復する。",
+     "effects": [
+      {
+       "kind": "healPerEnergy",
+       "amount": 10,
+       "energy": "grass"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/03/img_wazacard04.webp"
+  },
+  {
+   "id": "es01-03-05",
+   "nameJa": "ポイズンウィップ",
+   "pokemon": "venusaur",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "effects": [
+      {
+       "kind": "lockMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es01"
+   ],
+   "firstBatch": false,
+   "officialImage": "es01/03/img_wazacard05.webp"
+  },
+  {
+   "id": "st02-01-01",
+   "nameJa": "ひのこ",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st02-01-02",
+   "nameJa": "ヒートアップ",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": 2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st02-01-03",
+   "nameJa": "かえんほうしゃ",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st02-01-04",
+   "nameJa": "ほのおのキバ",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st02-01-05",
+   "nameJa": "フレアストーム",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "エネコロで出た炎エネルギーの数×10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerEnergy",
+       "amount": 10,
+       "energy": "fire"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st02-01-06",
+   "nameJa": "かみなりパンチ",
+   "pokemon": "charmander",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "normal",
+    "normal"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st02-01-07",
+   "nameJa": "メタルクロー",
+   "pokemon": "charmander",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st02"
+   ],
+   "firstBatch": true,
+   "officialImage": "st02/01/img_wazacard07.webp"
+  },
+  {
+   "id": "es02-01-01",
+   "nameJa": "もやす",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/01/img_wazacard01.webp"
+  },
+  {
+   "id": "es02-01-02",
+   "nameJa": "ほのおのツメ",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/01/img_wazacard02.webp"
+  },
+  {
+   "id": "es02-01-03",
+   "nameJa": "ヒートタックル",
+   "pokemon": "charmander",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/01/img_wazacard03.webp"
+  },
+  {
+   "id": "es02-01-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "charmander",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/01/img_wazacard04.webp"
+  },
+  {
+   "id": "es02-02-01",
+   "nameJa": "ひをはく",
+   "pokemon": "charmeleon",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/02/img_wazacard01.webp"
+  },
+  {
+   "id": "es02-02-02",
+   "nameJa": "あついえんまく",
+   "pokemon": "charmeleon",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手が使うワザのキャラコロで[handstand][down]が出たなら、そのワザは失敗する。",
+     "effects": [
+      {
+       "kind": "opponentMoveFailsOnDice",
+       "faces": [
+        "handstand",
+        "front"
+       ]
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/02/img_wazacard02.webp"
+  },
+  {
+   "id": "es02-02-03",
+   "nameJa": "フレアテール",
+   "pokemon": "charmeleon",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 50,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/02/img_wazacard03.webp"
+  },
+  {
+   "id": "es02-02-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "charmeleon",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/02/img_wazacard04.webp"
+  },
+  {
+   "id": "es02-03-01",
+   "nameJa": "フレイムアクセル",
+   "pokemon": "charizard",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": 2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/03/img_wazacard01.webp"
+  },
+  {
+   "id": "es02-03-02",
+   "nameJa": "ほのおのつばさ",
+   "pokemon": "charizard",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand"
+     ],
+     "text": "このポケモンにも30ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/03/img_wazacard02.webp"
+  },
+  {
+   "id": "es02-03-03",
+   "nameJa": "フレアストーム",
+   "pokemon": "charizard",
+   "type": "fire",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "エネコロで出た[fire]エネルギーの数×10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerEnergy",
+       "amount": 10,
+       "energy": "fire"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/03/img_wazacard03.webp"
+  },
+  {
+   "id": "es02-03-04",
+   "nameJa": "ブラストバーン",
+   "pokemon": "charizard",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 100,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "100ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 100
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/03/img_wazacard04.webp"
+  },
+  {
+   "id": "es02-03-05",
+   "nameJa": "かみなりパンチ",
+   "pokemon": "charizard",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es02"
+   ],
+   "firstBatch": false,
+   "officialImage": "es02/03/img_wazacard05.webp"
+  },
+  {
+   "id": "st03-01-01",
+   "nameJa": "みずでっぽう",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st03-01-02",
+   "nameJa": "からにこもる",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": null,
+   "baseText": "次の相手の番、このポケモンが受けるダメージを-20する。",
+   "baseEffects": [
+    {
+     "kind": "damageReduction",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "front"
+     ],
+     "text": "このポケモンのHPを30回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st03-01-03",
+   "nameJa": "みずのはどう",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st03-01-04",
+   "nameJa": "シェルアタック",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-20する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st03-01-05",
+   "nameJa": "バブルこうせん",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st03-01-06",
+   "nameJa": "ハイドロアンガー",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンの残りHPが40以下なら、60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60,
+       "condition": {
+        "kind": "selfHpAtMost",
+        "hp": 40
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st03-01-07",
+   "nameJa": "マッドショット",
+   "pokemon": "squirtle",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st03"
+   ],
+   "firstBatch": true,
+   "officialImage": "st03/01/img_wazacard07.webp"
+  },
+  {
+   "id": "es03-01-01",
+   "nameJa": "みずかけ",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/01/img_wazacard01.webp"
+  },
+  {
+   "id": "es03-01-02",
+   "nameJa": "こうらタックル",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "handstand",
+      "front"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/01/img_wazacard02.webp"
+  },
+  {
+   "id": "es03-01-03",
+   "nameJa": "かいてんアタック",
+   "pokemon": "squirtle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/01/img_wazacard03.webp"
+  },
+  {
+   "id": "es03-01-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "squirtle",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/01/img_wazacard04.webp"
+  },
+  {
+   "id": "es03-02-01",
+   "nameJa": "スプラッシュ",
+   "pokemon": "wartortle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/02/img_wazacard01.webp"
+  },
+  {
+   "id": "es03-02-02",
+   "nameJa": "こうらプレス",
+   "pokemon": "wartortle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-30する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/02/img_wazacard02.webp"
+  },
+  {
+   "id": "es03-02-03",
+   "nameJa": "アクアテール",
+   "pokemon": "wartortle",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/02/img_wazacard03.webp"
+  },
+  {
+   "id": "es03-02-04",
+   "nameJa": "進化チャンス！",
+   "pokemon": "wartortle",
+   "type": null,
+   "cost": [],
+   "damage": null,
+   "baseText": "このワザは進化サイコロとキャラコロを同時に振り、[evolution]が出たら進化！さらにHPを＋30！",
+   "baseEffects": [
+    {
+     "kind": "evolve",
+     "hpBonus": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "もう1回自分の番を行う。（進化サイコロが失敗でも行う。）",
+     "effects": [
+      {
+       "kind": "extraTurn",
+       "evenIfEvolutionFails": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/02/img_wazacard04.webp"
+  },
+  {
+   "id": "es03-03-01",
+   "nameJa": "こうらストライク",
+   "pokemon": "blastoise",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-30する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/03/img_wazacard01.webp"
+  },
+  {
+   "id": "es03-03-02",
+   "nameJa": "ダブルランチャー",
+   "pokemon": "blastoise",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": null,
+   "baseText": "このワザはキャラコロを合計2回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 2
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このワザでキャラコロが成功するたび、50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/03/img_wazacard02.webp"
+  },
+  {
+   "id": "es03-03-03",
+   "nameJa": "ハイドロアンガー",
+   "pokemon": "blastoise",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンの残りHPが50以下なら、80ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 80,
+       "condition": {
+        "kind": "selfHpAtMost",
+        "hp": 50
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/03/img_wazacard03.webp"
+  },
+  {
+   "id": "es03-03-04",
+   "nameJa": "げきりゅうシェルター",
+   "pokemon": "blastoise",
+   "type": "water",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを、このワザのエネコロで出た[water]エネルギーの数1個につき、-10する。",
+     "effects": [
+      {
+       "kind": "damageReductionPerEnergy",
+       "amount": 10,
+       "energy": "water"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/03/img_wazacard04.webp"
+  },
+  {
+   "id": "es03-03-05",
+   "nameJa": "きあいだま",
+   "pokemon": "blastoise",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 80,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "es03"
+   ],
+   "firstBatch": false,
+   "officialImage": "es03/03/img_wazacard05.webp"
+  },
+  {
+   "id": "st04-01-01",
+   "nameJa": "かじる",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st04-01-02",
+   "nameJa": "でんきショック",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st04-01-03",
+   "nameJa": "エレキラッシュ",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "このワザは弱点を計算しない。",
+   "baseEffects": [
+    {
+     "kind": "noWeakness"
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "もう1回「エレキラッシュ」を使う)。（失敗するまでくり返せる。）",
+     "effects": [
+      {
+       "kind": "repeatMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st04-01-04",
+   "nameJa": "10まんボルト",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st04-01-05",
+   "nameJa": "かみなり",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st04-01-06",
+   "nameJa": "ボルテッカー",
+   "pokemon": "pikachu",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 40,
+   "baseText": "このポケモンにも30ダメージ。",
+   "baseEffects": [
+    {
+     "kind": "selfDamage",
+     "amount": 30
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st04-01-07",
+   "nameJa": "アイアンテール",
+   "pokemon": "pikachu",
+   "type": "steel",
+   "cost": [
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st04",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st04/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-01-01",
+   "nameJa": "どくガス",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-01-02",
+   "nameJa": "ベトベトなげ",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-01-03",
+   "nameJa": "どくどくヒール",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、このポケモンのHPを30回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 30,
+       "condition": {
+        "kind": "prevOwnMoveEnergySucceeded",
+        "moveNameJa": "どくガス"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-01-04",
+   "nameJa": "ヘドロでかこむ",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "effects": [
+      {
+       "kind": "lockMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-01-05",
+   "nameJa": "ベノムパンチ",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-01-07",
+   "nameJa": "ベノムスリップ",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "相手もキャラコロを振って、[down][handstand][landscape01][landscape02]が出たなら、20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20,
+       "condition": {
+        "kind": "opponentDice",
+        "faces": [
+         "front",
+         "handstand",
+         "left",
+         "right"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-01-08",
+   "nameJa": "どくどくボンバー",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "前の自分の番、「どくガス」のエネコロが成功していたなら、30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30,
+       "condition": {
+        "kind": "prevOwnMoveEnergySucceeded",
+        "moveNameJa": "どくガス"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-01-09",
+   "nameJa": "ヘドロタックル",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-01-10",
+   "nameJa": "いやがらせベノム",
+   "pokemon": "grimer",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "前の相手の番、相手のワザのエネコロが失敗していたなら、50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50,
+       "condition": {
+        "kind": "prevOpponentEnergyFailed"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/01/img_wazacard10.webp"
+  },
+  {
+   "id": "st07-01-01",
+   "nameJa": "ガスでつつむ",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st07-01-02",
+   "nameJa": "ホロウショット",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st07-01-03",
+   "nameJa": "まっさかさま",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のキャラコロの向きを[handstand]にする。",
+     "effects": [
+      {
+       "kind": "forceOpponentDiceFace",
+       "face": "handstand"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st07-01-04",
+   "nameJa": "かげしばり",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "effects": [
+      {
+       "kind": "blockOpponentDice"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st07-01-05",
+   "nameJa": "ヘドロばくだん",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st07-01-06",
+   "nameJa": "ファントムトリック",
+   "pokemon": "gengar",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "相手はキャラコロを3回振って、[handstand][down]が出るたび40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerOpponentDice",
+       "rolls": 3,
+       "faces": [
+        "handstand",
+        "front"
+       ],
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st07-01-07",
+   "nameJa": "サイコウェーブ",
+   "pokemon": "gengar",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st07"
+   ],
+   "firstBatch": true,
+   "officialImage": "st07/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-02-01",
+   "nameJa": "がんせきタックル",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting"
+   ],
+   "damage": 10,
+   "baseText": "次の相手の番、このポケモンが受けるダメージを-10する。",
+   "baseEffects": [
+    {
+     "kind": "damageReduction",
+     "amount": 10
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "受けるダメージをさらに-20する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-02-02",
+   "nameJa": "いわおとし",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-02-03",
+   "nameJa": "ロックウォール",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-30する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-02-04",
+   "nameJa": "ハードインパクト",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand"
+     ],
+     "text": "次の自分の番、自分のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-02-05",
+   "nameJa": "ジャイロボール",
+   "pokemon": "onix",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "相手もキャラコロを振って、[handstand][down]が出たなら、60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60,
+       "condition": {
+        "kind": "opponentDice",
+        "faces": [
+         "handstand",
+         "front"
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-02-06",
+   "nameJa": "ぶつかる",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard06.webp"
+  },
+  {
+   "id": "eb01-02-07",
+   "nameJa": "いわなだれ",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-02-08",
+   "nameJa": "ワイルドタックル",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-02-09",
+   "nameJa": "がんせきバリア",
+   "pokemon": "onix",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-02-10",
+   "nameJa": "アイアンテール",
+   "pokemon": "onix",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-10する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/02/img_wazacard10.webp"
+  },
+  {
+   "id": "eb02-06-01",
+   "nameJa": "はたく",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-06-02",
+   "nameJa": "チャンスタックル",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "次の自分の番、キャラコロを1回振りなおせる。",
+   "baseEffects": [
+    {
+     "kind": "rerollDice",
+     "count": 1
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "1回ではなく2回振りなおせる。",
+     "effects": [
+      {
+       "kind": "rerollDice",
+       "count": 2,
+       "replacesBase": true
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-06-03",
+   "nameJa": "まるまるアタック",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-06-04",
+   "nameJa": "ドレインビンタ",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "このポケモンのHPを50回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-06-05",
+   "nameJa": "シャドーボール",
+   "pokemon": "chansey",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-06-06",
+   "nameJa": "ひらてうち",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-06-07",
+   "nameJa": "タマゴうみ",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": null,
+   "baseText": "このポケモンのHPを20回復する。",
+   "baseEffects": [
+    {
+     "kind": "heal",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "このポケモンのHPをすべて回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": "full"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-06-08",
+   "nameJa": "ラッキーパンチ",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "次の自分の番、キャラコロを1回振りなおせる。",
+     "effects": [
+      {
+       "kind": "rerollDice",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-06-09",
+   "nameJa": "ぶちかます",
+   "pokemon": "chansey",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-06-10",
+   "nameJa": "かえんほうしゃ",
+   "pokemon": "chansey",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand"
+     ],
+     "text": "次の自分の番、自分の振るエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/06/img_wazacard10.webp"
+  },
+  {
+   "id": "eb01-03-01",
+   "nameJa": "しゅうちゅう",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass"
+   ],
+   "damage": null,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個多くする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": 2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-03-02",
+   "nameJa": "たえる",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass"
+   ],
+   "damage": null,
+   "baseText": "次の相手の番、このポケモンが受けるダメージを-20する。",
+   "baseEffects": [
+    {
+     "kind": "damageReduction",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "受けるダメージをさらに-20する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-03-03",
+   "nameJa": "つのでたたく",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-03-04",
+   "nameJa": "ハサミギロチン",
+   "pokemon": "pinsir",
+   "type": "normal",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": null,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "150ダメージ与える。",
+     "effects": [
+      {
+       "kind": "damageFixed",
+       "amount": 150
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-03-05",
+   "nameJa": "かわらわり",
+   "pokemon": "pinsir",
+   "type": "fighting",
+   "cost": [
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-03-06",
+   "nameJa": "チャージばさみ",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の自分の番、自分のエネコロを1個多くする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": 1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard06.webp"
+  },
+  {
+   "id": "eb01-03-07",
+   "nameJa": "ぎゃくじょうスイング",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "前の自分の番、自分のワザのエネコロが失敗していたなら、40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40,
+       "condition": {
+        "kind": "prevOwnEnergyFailed"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-03-08",
+   "nameJa": "とつげき",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-03-09",
+   "nameJa": "ひっさつばさみ",
+   "pokemon": "pinsir",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "grass",
+    "grass",
+    "grass"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "80ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 80
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-03-10",
+   "nameJa": "じごくぐるま",
+   "pokemon": "pinsir",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "このポケモンにも20ダメージ。",
+   "baseEffects": [
+    {
+     "kind": "selfDamage",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/03/img_wazacard10.webp"
+  },
+  {
+   "id": "st05-01-01",
+   "nameJa": "しっぽではたく",
+   "pokemon": "eevee",
+   "type": "normal",
+   "cost": [
+    "flying"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st05-01-02",
+   "nameJa": "たいあたり",
+   "pokemon": "eevee",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st05-01-03",
+   "nameJa": "とっしん",
+   "pokemon": "eevee",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st05-01-04",
+   "nameJa": "はねまわる",
+   "pokemon": "eevee",
+   "type": "normal",
+   "cost": [
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": null,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "70ダメージ与える。",
+     "effects": [
+      {
+       "kind": "damageFixed",
+       "amount": 70
+      }
+     ]
+    },
+    {
+     "faces": [
+      "back",
+      "front"
+     ],
+     "text": "40ダメージ与える。",
+     "effects": [
+      {
+       "kind": "damageFixed",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ与える。",
+     "effects": [
+      {
+       "kind": "damageFixed",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st05-01-05",
+   "nameJa": "ぜんりょくダッシュ",
+   "pokemon": "eevee",
+   "type": "normal",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st05-01-06",
+   "nameJa": "あまえる",
+   "pokemon": "eevee",
+   "type": "psychic",
+   "cost": [
+    "psychic"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st05-01-07",
+   "nameJa": "かみつく",
+   "pokemon": "eevee",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "normal",
+    "normal"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st05",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st05/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-04-01",
+   "nameJa": "アイスウイング",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-04-02",
+   "nameJa": "いてつくやいば",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手はキャラコロを振れない。",
+     "effects": [
+      {
+       "kind": "blockOpponentDice"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-04-03",
+   "nameJa": "ブリザードストーム",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-04-04",
+   "nameJa": "エアカッター",
+   "pokemon": "articuno",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-04-05",
+   "nameJa": "はねやすめ",
+   "pokemon": "articuno",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": null,
+   "baseText": "このポケモンのHPを20回復する。",
+   "baseEffects": [
+    {
+     "kind": "heal",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "さらに20回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-04-06",
+   "nameJa": "フリーズダイブ",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard06.webp"
+  },
+  {
+   "id": "eb01-04-07",
+   "nameJa": "アイスショット",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-04-08",
+   "nameJa": "コールドブレス",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-04-09",
+   "nameJa": "ぜったいれいど",
+   "pokemon": "articuno",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の相手の番、相手のエネコロを2個少なくする。さらにキャラコロを振れない。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -2
+      },
+      {
+       "kind": "blockOpponentDice"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-04-10",
+   "nameJa": "そらをとぶ",
+   "pokemon": "articuno",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "effects": [
+      {
+       "kind": "immunity"
+      }
+     ]
+    },
+    {
+     "faces": [
+      "back",
+      "front",
+      "handstand"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/04/img_wazacard10.webp"
+  },
+  {
+   "id": "eb01-05-01",
+   "nameJa": "でんじフラッシュ",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-05-02",
+   "nameJa": "でんきショック",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-05-03",
+   "nameJa": "ボルトラッシュ",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 10,
+   "baseText": "このワザはキャラコロを合計3回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 3
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このワザでキャラコロが成功するたび、30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-05-04",
+   "nameJa": "つばめがえし",
+   "pokemon": "zapdos",
+   "type": "flying",
+   "cost": [
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-05-05",
+   "nameJa": "バリバリウイング",
+   "pokemon": "zapdos",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-05-06",
+   "nameJa": "ダブルサンダー",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric"
+   ],
+   "damage": null,
+   "baseText": "このワザはキャラコロを合計2回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 2
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このワザでキャラコロが成功するたび、20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard06.webp"
+  },
+  {
+   "id": "eb01-05-07",
+   "nameJa": "エレキアロー",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-05-08",
+   "nameJa": "ほうでん",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-05-09",
+   "nameJa": "サンダーチェイン",
+   "pokemon": "zapdos",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "30ダメージ追加。もう1回キャラコロを振る)。（失敗するまで繰り返せる。）",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      },
+      {
+       "kind": "rerollDiceUntilFail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-05-10",
+   "nameJa": "そらをとぶ",
+   "pokemon": "zapdos",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "effects": [
+      {
+       "kind": "immunity"
+      }
+     ]
+    },
+    {
+     "faces": [
+      "back",
+      "front",
+      "handstand"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/05/img_wazacard10.webp"
+  },
+  {
+   "id": "eb01-06-01",
+   "nameJa": "ほのおのつばさ",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "left",
+      "right"
+     ],
+     "text": "このポケモンにも20ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard01.webp"
+  },
+  {
+   "id": "eb01-06-02",
+   "nameJa": "ねっぷう",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard02.webp"
+  },
+  {
+   "id": "eb01-06-03",
+   "nameJa": "かえんほうしゃ",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard03.webp"
+  },
+  {
+   "id": "eb01-06-04",
+   "nameJa": "フレアドライブ",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 50,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "left",
+      "right",
+      "handstand"
+     ],
+     "text": "このポケモンにも40ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard04.webp"
+  },
+  {
+   "id": "eb01-06-05",
+   "nameJa": "ぼうふう",
+   "pokemon": "moltres",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard05.webp"
+  },
+  {
+   "id": "eb01-06-06",
+   "nameJa": "ほのおのうず",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "front",
+      "handstand",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard06.webp"
+  },
+  {
+   "id": "eb01-06-07",
+   "nameJa": "ヒートブレス",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも30ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard07.webp"
+  },
+  {
+   "id": "eb01-06-08",
+   "nameJa": "もえつきる",
+   "pokemon": "moltres",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "fire"
+   ],
+   "damage": 80,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "back",
+      "front",
+      "handstand"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard08.webp"
+  },
+  {
+   "id": "eb01-06-09",
+   "nameJa": "ウイングラッシュ",
+   "pokemon": "moltres",
+   "type": "flying",
+   "cost": [
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard09.webp"
+  },
+  {
+   "id": "eb01-06-10",
+   "nameJa": "そらをとぶ",
+   "pokemon": "moltres",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。",
+     "effects": [
+      {
+       "kind": "immunity"
+      }
+     ]
+    },
+    {
+     "faces": [
+      "back",
+      "front",
+      "handstand"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb01"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb01/06/img_wazacard10.webp"
+  },
+  {
+   "id": "st11-01-01",
+   "nameJa": "りゅうのはどう",
+   "pokemon": "dragonite",
+   "type": "dragon",
+   "cost": [
+    "water",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "次の自分の番、自分の振るエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st11-01-02",
+   "nameJa": "ツメできりさく",
+   "pokemon": "dragonite",
+   "type": "dragon",
+   "cost": [
+    "electric",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st11-01-03",
+   "nameJa": "たたきつぶす",
+   "pokemon": "dragonite",
+   "type": "dragon",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st11-01-04",
+   "nameJa": "ドラゴンブラスト",
+   "pokemon": "dragonite",
+   "type": "dragon",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "electric",
+    "electric"
+   ],
+   "damage": 60,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st11-01-05",
+   "nameJa": "スケイルプレス",
+   "pokemon": "dragonite",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージを-50する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 50
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st11-01-06",
+   "nameJa": "ハリケーンテール",
+   "pokemon": "dragonite",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "このワザはキャラコロを合計3回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 3
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このワザでキャラコロが成功するたび、20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st11-01-07",
+   "nameJa": "しんそく",
+   "pokemon": "dragonite",
+   "type": "normal",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st11"
+   ],
+   "firstBatch": true,
+   "officialImage": "st11/01/img_wazacard07.webp"
+  },
+  {
+   "id": "st06-01-01",
+   "nameJa": "ねんりき",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st06-01-02",
+   "nameJa": "サイケこうせん",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "handstand"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st06-01-03",
+   "nameJa": "バリアー",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": null,
+   "baseText": "次の相手の番、このポケモンが受けるダメージを-20する。",
+   "baseEffects": [
+    {
+     "kind": "damageReduction",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "受けるダメージをさらに-30する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st06-01-04",
+   "nameJa": "メモリースキップ",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "相手のワザを1つ選ぶ。次の相手の番、そのワザは使えない。",
+     "effects": [
+      {
+       "kind": "lockMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st06-01-05",
+   "nameJa": "サイコショット",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st06-01-06",
+   "nameJa": "サイコキネシス",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "相手はエネコロを3個振る。一番多く出たタイプのエネルギーの数×10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damageByOpponentEnergy",
+       "dice": 3,
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st06-01-07",
+   "nameJa": "リフレクション",
+   "pokemon": "mew",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": null,
+   "baseText": "相手が最後に選んだワザに書かれているダメージを相手に与える。（選んだワザのキャラコロの効果は無視する。）",
+   "baseEffects": [
+    {
+     "kind": "copyOpponentLastMoveDamage"
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このワザで与えるダメージは2倍になる。",
+     "effects": [
+      {
+       "kind": "damageMultiplier",
+       "factor": 2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st06",
+    "stdx01"
+   ],
+   "firstBatch": true,
+   "officialImage": "st06/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-03-01",
+   "nameJa": "ツメでひっかく",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-03-02",
+   "nameJa": "だましうち",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-03-03",
+   "nameJa": "ほりかえす",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手のワザで振ったエネコロを1個選び、振りなおさせる。（振りなおすエネコロは自分が選ぶ。）",
+     "effects": [
+      {
+       "kind": "rerollOpponentEnergy",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-03-04",
+   "nameJa": "そそのかす",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手が使うワザは自分が選ぶ。",
+     "effects": [
+      {
+       "kind": "chooseOpponentMove"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-03-05",
+   "nameJa": "こごえるかぜ",
+   "pokemon": "sableye",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-03-06",
+   "nameJa": "ダーククロー",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-03-07",
+   "nameJa": "ころばす",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、相手のキャラコロの向きを[down]にする。",
+     "effects": [
+      {
+       "kind": "forceOpponentDiceFace",
+       "face": "front"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-03-08",
+   "nameJa": "あくのはどう",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-03-09",
+   "nameJa": "ジュエルフラッシュ",
+   "pokemon": "sableye",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "dark",
+    "dark",
+    "dark"
+   ],
+   "damage": 50,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手のワザで振ったエネコロを2個選び、振りなおさせる。（振りなおすエネコロは自分が選ぶ。）",
+     "effects": [
+      {
+       "kind": "rerollOpponentEnergy",
+       "count": 2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-03-10",
+   "nameJa": "サイケこうせん",
+   "pokemon": "sableye",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/03/img_wazacard10.webp"
+  },
+  {
+   "id": "eb02-04-01",
+   "nameJa": "メタルクロー",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-04-02",
+   "nameJa": "はがねのずつき",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-04-03",
+   "nameJa": "タイラントシールド",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージが40以下なら、そのダメージを受けない。",
+     "effects": [
+      {
+       "kind": "immunity",
+       "threshold": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-04-04",
+   "nameJa": "とつげき",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "このポケモンにも40ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-04-05",
+   "nameJa": "がんせきふうじ",
+   "pokemon": "aggron",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "次の相手の番、相手の振るエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-04-06",
+   "nameJa": "ぶつかる",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-04-07",
+   "nameJa": "こうてつボディ",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンが受けるダメージが30以下なら、そのダメージを受けない。",
+     "effects": [
+      {
+       "kind": "immunity",
+       "threshold": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-04-08",
+   "nameJa": "パワフルスチール",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "前の相手の番、このポケモンがワザのダメージを受けていないなら、40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40,
+       "condition": {
+        "kind": "tookNoDamageLastOpponentTurn"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-04-09",
+   "nameJa": "アイアンヘッド",
+   "pokemon": "aggron",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-04-10",
+   "nameJa": "れいとうパンチ",
+   "pokemon": "aggron",
+   "type": "water",
+   "cost": [
+    "water",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/04/img_wazacard10.webp"
+  },
+  {
+   "id": "st10-01-01",
+   "nameJa": "つつく",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st10-01-02",
+   "nameJa": "ふわふわひこう",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手が使うワザのキャラコロで[landscape01][landscape02]が出たなら、そのワザのダメージを受けない。（ダメージ以外の効果は受ける。）",
+     "effects": [
+      {
+       "kind": "immunity",
+       "whenOpponentDice": [
+        "left",
+        "right"
+       ]
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st10-01-03",
+   "nameJa": "はねやすめ",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying"
+   ],
+   "damage": null,
+   "baseText": "このポケモンのHPを20回復する。",
+   "baseEffects": [
+    {
+     "kind": "heal",
+     "amount": 20
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "さらに20回復する。",
+     "effects": [
+      {
+       "kind": "heal",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st10-01-04",
+   "nameJa": "つばめがえし",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st10-01-05",
+   "nameJa": "そらをとぶ",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、このポケモンはワザのダメージを受けない。（ダメージ以外の効果は受ける。）",
+     "effects": [
+      {
+       "kind": "immunity"
+      }
+     ]
+    },
+    {
+     "faces": [
+      "back",
+      "front",
+      "handstand"
+     ],
+     "text": "このワザは失敗する。",
+     "effects": [
+      {
+       "kind": "fail"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st10-01-06",
+   "nameJa": "ゴッドバード",
+   "pokemon": "altaria",
+   "type": "flying",
+   "cost": [
+    "flying",
+    "flying",
+    "flying",
+    "flying"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "次の自分の番、自分の振るエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st10-01-07",
+   "nameJa": "ムーンフォース",
+   "pokemon": "altaria",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "相手が[dragon]タイプなら、40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40,
+       "condition": {
+        "kind": "opponentType",
+        "type": "dragon"
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st10"
+   ],
+   "firstBatch": true,
+   "officialImage": "st10/01/img_wazacard07.webp"
+  },
+  {
+   "id": "st08-01-01",
+   "nameJa": "ビーム",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st08-01-02",
+   "nameJa": "しそくえんざん",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分が振るキャラコロの向きを、このワザで出たキャラコロの向きにする。",
+     "effects": [
+      {
+       "kind": "lockOwnDiceFace"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st08-01-03",
+   "nameJa": "ワイドプレス",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st08-01-04",
+   "nameJa": "ストレートスタンプ",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st08-01-05",
+   "nameJa": "コメットパンチ",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st08-01-06",
+   "nameJa": "ヘビーボンバー",
+   "pokemon": "metagross",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "steel",
+    "steel",
+    "steel"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "次の自分の番、自分のエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st08-01-07",
+   "nameJa": "だいばくはつ",
+   "pokemon": "metagross",
+   "type": "normal",
+   "cost": [
+    "normal",
+    "normal",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 100,
+   "baseText": "このポケモンにも120ダメージ。",
+   "baseEffects": [
+    {
+     "kind": "selfDamage",
+     "amount": 120
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "このワザの自分へのダメージをなくす。",
+     "effects": [
+      {
+       "kind": "cancelSelfDamage"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st08"
+   ],
+   "firstBatch": true,
+   "officialImage": "st08/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-05-01",
+   "nameJa": "ひきさく",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-05-02",
+   "nameJa": "りゅうのはどう",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "fire"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "front"
+     ],
+     "text": "次の自分の番、自分の振るエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-05-03",
+   "nameJa": "ワイドブレイカー",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "fire",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "left",
+      "right"
+     ],
+     "text": "次の相手の番、相手の振るエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-05-04",
+   "nameJa": "げきりんランページ",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "fire",
+    "fire",
+    "electric",
+    "electric"
+   ],
+   "damage": 60,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-05-05",
+   "nameJa": "ドラゴンフレイム",
+   "pokemon": "rayquaza",
+   "type": "fire",
+   "cost": [
+    "fire",
+    "fire",
+    "normal",
+    "normal"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンにも30ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-05-06",
+   "nameJa": "たつまき",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "electric"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-05-07",
+   "nameJa": "ドラゴンクロー",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "electric"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-05-08",
+   "nameJa": "ドラゴンテール",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "electric",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-05-09",
+   "nameJa": "ドラゴンバースト",
+   "pokemon": "rayquaza",
+   "type": "dragon",
+   "cost": [
+    "fire",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "エネコロで出た[electric]エネルギーの数×20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerEnergy",
+       "amount": 20,
+       "energy": "electric"
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-05-10",
+   "nameJa": "かみなり",
+   "pokemon": "rayquaza",
+   "type": "electric",
+   "cost": [
+    "electric",
+    "electric",
+    "electric"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/05/img_wazacard10.webp"
+  },
+  {
+   "id": "st09-01-01",
+   "nameJa": "キック",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard01.webp"
+  },
+  {
+   "id": "st09-01-02",
+   "nameJa": "はっけい",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "次の相手の番、相手のエネコロを1個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "opponent",
+       "delta": -1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard02.webp"
+  },
+  {
+   "id": "st09-01-03",
+   "nameJa": "はどうナックル",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンの残りHPが80以下なら、30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30,
+       "condition": {
+        "kind": "selfHpAtMost",
+        "hp": 80
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard03.webp"
+  },
+  {
+   "id": "st09-01-04",
+   "nameJa": "まわしげり",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard04.webp"
+  },
+  {
+   "id": "st09-01-05",
+   "nameJa": "オーラづき",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "このポケモンの残りHPが80以下なら、次の相手の番、このポケモンが受けるダメージを-20する。",
+     "effects": [
+      {
+       "kind": "damageReduction",
+       "amount": 20,
+       "condition": {
+        "kind": "selfHpAtMost",
+        "hp": 80
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard05.webp"
+  },
+  {
+   "id": "st09-01-06",
+   "nameJa": "はどうだん",
+   "pokemon": "lucario",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "fighting",
+    "fighting",
+    "fighting"
+   ],
+   "damage": 40,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンの残りHPが40以下なら、50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50,
+       "condition": {
+        "kind": "selfHpAtMost",
+        "hp": 40
+       }
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard06.webp"
+  },
+  {
+   "id": "st09-01-07",
+   "nameJa": "メタルクロー",
+   "pokemon": "lucario",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "st09"
+   ],
+   "firstBatch": true,
+   "officialImage": "st09/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-01-01",
+   "nameJa": "たきのぼり",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-01-02",
+   "nameJa": "へんげぎり",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "自分のエネコロを1個選び、カスタムチップを好きなだけつけ替える。（自分の持っているカスタムチップを使う。）",
+     "effects": [
+      {
+       "kind": "swapChips",
+       "count": 1
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-01-03",
+   "nameJa": "みずしゅりけん",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": null,
+   "baseText": "このワザはキャラコロを合計3回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 3
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このワザでキャラコロが成功するたび、20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-01-04",
+   "nameJa": "かげうち",
+   "pokemon": "greninja",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-01-05",
+   "nameJa": "つじぎり",
+   "pokemon": "greninja",
+   "type": "dark",
+   "cost": [
+    "dark",
+    "normal",
+    "normal",
+    "normal"
+   ],
+   "damage": 30,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-01-06",
+   "nameJa": "みずでっぽう",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-01-07",
+   "nameJa": "かすみぎり",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water",
+    "water"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-01-08",
+   "nameJa": "ぶんしんのじゅつ",
+   "pokemon": "greninja",
+   "type": "water",
+   "cost": [
+    "water",
+    "water",
+    "water",
+    "water"
+   ],
+   "damage": null,
+   "baseText": "このワザはキャラコロを合計2回振る。",
+   "baseEffects": [
+    {
+     "kind": "diceRolls",
+     "count": 2
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "このワザでキャラコロが成功するたび、40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damagePerSuccess",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-01-09",
+   "nameJa": "くさわけ",
+   "pokemon": "greninja",
+   "type": "grass",
+   "cost": [
+    "grass",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-01-10",
+   "nameJa": "けたぐり",
+   "pokemon": "greninja",
+   "type": "fighting",
+   "cost": [
+    "fighting",
+    "normal",
+    "normal"
+   ],
+   "damage": 20,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/01/img_wazacard10.webp"
+  },
+  {
+   "id": "eb02-02-01",
+   "nameJa": "たたく",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "20ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 20
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard01.webp"
+  },
+  {
+   "id": "eb02-02-02",
+   "nameJa": "ようせいのかぜ",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard02.webp"
+  },
+  {
+   "id": "eb02-02-03",
+   "nameJa": "ハンマーストライク",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "left",
+      "right"
+     ],
+     "text": "次の自分の番、自分の振るエネコロを2個少なくする。",
+     "effects": [
+      {
+       "kind": "energyDice",
+       "target": "self",
+       "delta": -2
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard03.webp"
+  },
+  {
+   "id": "eb02-02-04",
+   "nameJa": "じゃれつく",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "次の相手の番、相手の振るエネコロを1個少なくする。",
+   "baseEffects": [
+    {
+     "kind": "energyDice",
+     "target": "opponent",
+     "delta": -1
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard04.webp"
+  },
+  {
+   "id": "eb02-02-05",
+   "nameJa": "メタルクロー",
+   "pokemon": "tinkatink",
+   "type": "steel",
+   "cost": [
+    "steel",
+    "normal"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand"
+     ],
+     "text": "40ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 40
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard05.webp"
+  },
+  {
+   "id": "eb02-02-06",
+   "nameJa": "どつく",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "10ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 10
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard06.webp"
+  },
+  {
+   "id": "eb02-02-07",
+   "nameJa": "ドレインキッス",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "このポケモンのHPを10回復する。",
+   "baseEffects": [
+    {
+     "kind": "heal",
+     "amount": 10
+    }
+   ],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard07.webp"
+  },
+  {
+   "id": "eb02-02-08",
+   "nameJa": "なきわめく",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "left",
+      "right"
+     ],
+     "text": "30ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard08.webp"
+  },
+  {
+   "id": "eb02-02-09",
+   "nameJa": "ワイルドスタンプ",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "left",
+      "right"
+     ],
+     "text": "50ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 50
+      }
+     ]
+    },
+    {
+     "faces": [
+      "handstand",
+      "back",
+      "front"
+     ],
+     "text": "このポケモンにも30ダメージ。",
+     "effects": [
+      {
+       "kind": "selfDamage",
+       "amount": 30
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard09.webp"
+  },
+  {
+   "id": "eb02-02-10",
+   "nameJa": "ワンダーインパクト",
+   "pokemon": "tinkatink",
+   "type": "psychic",
+   "cost": [
+    "psychic",
+    "psychic",
+    "psychic",
+    "psychic"
+   ],
+   "damage": 10,
+   "baseText": "",
+   "baseEffects": [],
+   "dice": [
+    {
+     "faces": [
+      "stand",
+      "back",
+      "front"
+     ],
+     "text": "60ダメージ追加。",
+     "effects": [
+      {
+       "kind": "damage",
+       "amount": 60
+      }
+     ]
+    }
+   ],
+   "products": [
+    "eb02"
+   ],
+   "firstBatch": false,
+   "officialImage": "eb02/02/img_wazacard10.webp"
+  }
+ ]
+}
