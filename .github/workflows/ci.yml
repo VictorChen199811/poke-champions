@@ -1,0 +1,55 @@
+# PR 的測試／建置檢查（不部署；main 上的測試由 deploy-* 工作流程執行）
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poke-champions-frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: poke-champions-frontend/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: poke-champions-backend
+    # contextLoads 測試需要 Postgres；帳密與 application.properties 的本機預設一致
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: poke-champions-db
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: 1qaz@WSX
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: ./mvnw -B verify
