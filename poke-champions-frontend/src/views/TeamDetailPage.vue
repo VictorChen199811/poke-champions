@@ -13,14 +13,13 @@ import { pokemonRosterApi } from '../api/pokemonRoster'
 import { moveRosterApi } from '../api/moveRoster'
 import { itemRosterApi } from '../api/itemRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
-import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName } from '../utils/localizedName'
-import { NATURE_DEFS } from '../constants/pokemonNatures'
-import { STAT_KEYS, STAT_COLORS, calcStat, useTeamStore } from '../composables/useTeamStore'
+import { useTeamStore } from '../composables/useTeamStore'
 import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { copyText } from '../utils/clipboard'
 import PokemonMemberEditor from '../components/PokemonMemberEditor.vue'
-import ItemIcon from '../components/ItemIcon.vue'
+import TeamMemberCard from '../components/TeamMemberCard.vue'
+import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
 
 const route = useRoute()
 const router = useRouter()
@@ -63,13 +62,15 @@ const reported = ref(false)
 
 const isOwner = computed(() => team.value?.isOwner === true)
 
-const filledMembers = computed(() => {
-  if (!team.value?.teamSnapshot) return []
-  const snapshot = team.value.teamSnapshot
-  return (Array.isArray(snapshot) ? snapshot : [])
+const snapshotMembers = () => (Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : [])
+const { effectiveTypesOf } = useMegaEffectiveTypes(snapshotMembers)
+
+const filledMembers = computed(() =>
+  snapshotMembers()
     .map((m, idx) => ({ ...m, slotIdx: idx }))
     .filter(m => m.pokemon)
-})
+    .map(m => ({ ...m, types: effectiveTypesOf(m) })),
+)
 
 async function copyCode() {
   const text = team.value?.rentalCode || team.value?.shareCode
@@ -300,43 +301,12 @@ function onMemberUpdate(idx, updatedMember) {
   team.value = { ...team.value, teamSnapshot: snap }
 }
 
-function natureLabelAndEffect(id) {
-  const label = t('pokemon.natures.' + id)
-  const def = NATURE_DEFS[id]
-  if (!def?.mult || Object.keys(def.mult).length === 0) return label
-  const parts = []
-  for (const [k, v] of Object.entries(def.mult)) {
-    if (v > 1) parts.push(`${t('pokemon.stats.' + k)}↑`)
-    else if (v < 1) parts.push(`${t('pokemon.stats.' + k)}↓`)
-  }
-  return `${label} (${parts.join(' ')})`
-}
 
-function memberStats(m) {
-  if (!m.pokemon) return []
-  return STAT_KEYS.map(key => {
-    const actual = calcStat(m.pokemon, key, m.statPoints, m.nature)
-    return {
-      key,
-      label: t('pokemon.stats.' + key),
-      actual,
-      barPct: Math.min((actual / 260) * 100, 100),
-      color: STAT_COLORS[key],
-      evPts: m.statPoints[key] || 0,
-    }
-  })
-}
 
 function pokemonName(p) {
   return localizedName(p) || p.apiName
 }
 
-function moveTypeName(mv) {
-  if (!mv) return ''
-  const t = mv.type || mv.typeName
-  if (typeof t === 'object' && t !== null) return t.name || ''
-  return t || ''
-}
 
 onMounted(() => {
   reported.value = hasReported(shareCode.value)
@@ -457,56 +427,14 @@ onMounted(() => {
 
       <!-- Members -->
       <section class="members-grid">
-        <article
+        <TeamMemberCard
           v-for="m in filledMembers"
           :key="m.slotIdx"
-          class="member-card"
+          :member="m"
+          :link-name="!isEditing"
           :class="{ 'card-clickable': isEditing }"
           @click="isEditing ? editingMemberIdx = m.slotIdx : null"
-        >
-          <div class="mc-header">
-            <img :src="getPokemonImageUrl(m.pokemon)" class="mc-avatar" />
-            <div class="mc-info">
-              <h3 class="mc-name">{{ pokemonName(m.pokemon) }}</h3>
-              <div class="mc-types">
-                <span v-for="tp in m.types" :key="tp" :class="typeBadgeClasses(tp)">{{ t('pokemon.types.' + tp) }}</span>
-              </div>
-              <div class="mc-nature">{{ natureLabelAndEffect(m.nature) }}</div>
-              <div v-if="m.ability" class="mc-ability">
-                <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
-                {{ localizedName(m.ability) }}
-              </div>
-            </div>
-            <div class="mc-right">
-              <div v-if="m.heldItem" class="mc-held">
-                <ItemIcon :item="m.heldItem" :size="22" />
-                <span class="mc-held-name">{{ localizedName(m.heldItem) }}</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="mc-stats">
-            <div v-for="s in memberStats(m)" :key="s.key" class="mc-stat-row">
-              <span class="mc-stat-label" :style="{ color: s.color }">{{ s.label }}</span>
-              <div class="mc-stat-bar-track">
-                <div class="mc-stat-bar-fill" :style="{ width: s.barPct + '%', background: s.color }"></div>
-              </div>
-              <span class="mc-stat-val">{{ s.actual }}</span>
-              <span v-if="s.evPts" class="mc-stat-ev">+{{ s.evPts }}</span>
-            </div>
-          </div>
-
-          <div class="mc-moves">
-            <div v-for="(mv, mi) in m.moves" :key="mi" class="mc-move-chip" :class="{ empty: !mv }">
-              <template v-if="mv">
-                <span :class="typeBadgeClasses(moveTypeName(mv))">{{ t('pokemon.types.' + moveTypeName(mv)) }}</span>
-                <span class="mc-move-name">{{ localizedName(mv) }}</span>
-                <span class="mc-move-cat">{{ mv.category ? t('pokemon.categories.' + mv.category) : '' }}</span>
-              </template>
-              <template v-else><span class="mc-move-empty">—</span></template>
-            </div>
-          </div>
-        </article>
+        />
       </section>
 
       <!-- Member editor modal -->
@@ -620,8 +548,7 @@ onMounted(() => {
 .save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: var(--fs-sm); margin-bottom: 20px; }
 .team-description { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); }
 
-.members-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; overflow: hidden; }
-.member-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; overflow: hidden; }
+.members-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 
 .editor-modal-overlay { z-index: 1100; }
 .editor-modal { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); width: 94%; max-width: 560px; max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4); }
@@ -635,36 +562,12 @@ onMounted(() => {
 .btn-close-editor:hover { color: var(--text-primary); background: var(--bg-glass); }
 .btn-close-editor .material-symbols-rounded { font-size: 18px; }
 
-.mc-header { display: flex; align-items: center; gap: 12px; }
-.mc-avatar { width: 56px; height: 56px; object-fit: contain; image-rendering: pixelated; background: var(--bg-glass); border-radius: var(--radius-sm); padding: 4px; flex-shrink: 0; }
-.mc-info { flex: 1; min-width: 0; }
-.mc-name { font-size: var(--fs-md); font-weight: 700; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-types { display: flex; gap: 4px; margin-bottom: 4px; }
-.mc-nature { font-size: var(--fs-xs); color: var(--text-muted); }
-.mc-ability { display: flex; align-items: center; gap: 4px; margin-top: 3px; font-size: var(--fs-xs); color: var(--text-secondary); }
-.mc-ability .material-symbols-rounded { font-size: 14px; color: var(--accent-text); }
 
-.mc-right { display: flex; flex-direction: column; align-items: center; gap: 8px; flex-shrink: 0; max-width: 110px; overflow: hidden; }
-.mc-held { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 10px; background: var(--bg-glass); border-radius: var(--radius-sm); max-width: 110px; }
-.mc-held-name { font-size: var(--fs-2xs); font-weight: 700; text-align: center; word-break: break-word; line-height: 1.2; }
 
 .member-card.card-clickable { cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; }
 .member-card.card-clickable:hover { border-color: var(--accent-glow); box-shadow: 0 0 0 1px var(--accent-glow); }
 
-.mc-stats { display: flex; flex-direction: column; gap: 4px; }
-.mc-stat-row { display: grid; grid-template-columns: max-content 1fr 30px 24px; align-items: center; gap: 6px; }
-.mc-stat-label { font-size: var(--fs-2xs); font-weight: 600; white-space: nowrap; }
-.mc-stat-bar-track { height: 6px; background: rgba(255,255,255,0.04); border-radius: 3px; overflow: hidden; }
-.mc-stat-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s ease; }
-.mc-stat-val { font-size: var(--fs-xs); font-weight: 700; text-align: right; }
-.mc-stat-ev { font-size: var(--fs-2xs); color: var(--points); font-weight: 600; }
 
-.mc-moves { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; min-width: 0; }
-.mc-move-chip { display: flex; align-items: center; gap: 6px; padding: 6px 10px; background: var(--bg-glass); border-radius: var(--radius-xs); font-size: var(--fs-xs); min-width: 0; overflow: hidden; }
-.mc-move-chip.empty { justify-content: center; color: var(--text-muted); }
-.mc-move-chip :deep(.type-badge) { padding: 1px 6px; border-radius: var(--radius-xs); font-size: var(--fs-2xs); font-weight: 600; line-height: 1.4; letter-spacing: 0.3px; flex-shrink: 0; }
-.mc-move-name { flex: 1; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); flex-shrink: 0; }
 
 .modal-overlay { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); }
 .modal-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); padding: 28px; width: 90%; max-width: 400px; }
@@ -679,10 +582,9 @@ onMounted(() => {
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
 
-@media (max-width: 1024px) { .members-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 1024px) { .members-grid { grid-template-columns: 1fr; } }
 @media (max-width: 768px) {
   .members-grid { grid-template-columns: 1fr; }
-  .mc-moves { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; }
   .header-actions { width: 100%; }
   .editor-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }

@@ -1051,7 +1051,12 @@
     "defenseTable": "Defensive Matchup Chart",
     "weak": "Wk",
     "resist": "Rs",
-    "immune": "Im"
+    "immune": "Im",
+    "total": "Total",
+    "weaknesses": "Weaknesses",
+    "resistances": "Resistances",
+    "immunities": "Immunities",
+    "viewDetail": "View Pokédex entry"
   },
   "about": {
     "title": "About the Creator",

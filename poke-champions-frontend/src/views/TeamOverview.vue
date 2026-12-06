@@ -2,84 +2,25 @@
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
-import { computed, ref, nextTick, onMounted, watch } from 'vue'
+import { computed, ref, nextTick } from 'vue'
 import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
-import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
-import { localizedName, localizedTypeName, localizedEffect } from '../utils/localizedName'
-import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { teamToShowdownPaste } from '../utils/showdownTeamExport'
-import {
-  useTeamStore, ALL_TYPES, TYPE_ZH,
-  STAT_KEYS, STAT_LABELS, STAT_COLORS, CATEGORY_LABELS,
-  calcStat,
-} from '../composables/useTeamStore'
+import { useTeamStore, ALL_TYPES } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
-import ItemIcon from '../components/ItemIcon.vue'
+import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
-import { pokemonRosterApi } from '../api/pokemonRoster'
-import {
-  buildMegaCandidatesByDex, resolveEffectivePokemon, isMegaPokemon,
-  resolveTypesFromPayload, defenseMultipliers, isKnownStatusMove,
-} from '../utils/battleRules'
+import { defenseMultipliers, isKnownStatusMove } from '../utils/battleRules'
+import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
-const { teamMembers, pokemonDisplayName } = useTeamStore()
+const { teamMembers } = useTeamStore()
 const { resolvedTheme } = useTheme()
 
-// 和組隊建構器一致：持有 Mega 石的成員，以 Mega 後的屬性計算
-const megaByDex = ref(new Map())
-const effectiveTypesCache = ref(new Map())
-
-onMounted(async () => {
-  try {
-    const res = await pokemonRosterApi.getPokemonList()
-    megaByDex.value = buildMegaCandidatesByDex(res.data || [])
-  } catch (e) {
-    console.error('隊伍總覽：載入名冊失敗，Mega 屬性改用原型', e)
-  }
-})
-
-function effectiveOf(member) {
-  return resolveEffectivePokemon(member, megaByDex.value) || member.pokemon
-}
-
-async function ensureEffectiveTypes(apiName) {
-  const key = String(apiName || '').toLowerCase()
-  if (!key || effectiveTypesCache.value.has(key)) return
-  effectiveTypesCache.value.set(key, [])
-  try {
-    const res = await pokemonRosterApi.getPokemonTypes(apiName)
-    const next = new Map(effectiveTypesCache.value)
-    next.set(key, resolveTypesFromPayload(res?.data))
-    effectiveTypesCache.value = next
-  } catch (e) {
-    console.error('隊伍總覽：載入 Mega 屬性失敗', e)
-  }
-}
-
-function effectiveTypesOf(member) {
-  const eff = effectiveOf(member)
-  if (!eff || eff === member.pokemon || !isMegaPokemon(eff)) return member.types || []
-  const cached = effectiveTypesCache.value.get(String(eff.apiName || '').toLowerCase())
-  if (cached?.length) return cached
-  const fromPayload = resolveTypesFromPayload(eff)
-  return fromPayload.length ? fromPayload : (member.types || [])
-}
-
-watch(
-  () => teamMembers.map((m) => (m.pokemon ? effectiveOf(m)?.apiName : null)),
-  (names) => {
-    teamMembers.forEach((m, idx) => {
-      const eff = m.pokemon ? effectiveOf(m) : null
-      if (eff && isMegaPokemon(eff) && !isMegaPokemon(m.pokemon)) void ensureEffectiveTypes(names[idx])
-    })
-  },
-  { immediate: true },
-)
+const { effectiveTypesOf } = useMegaEffectiveTypes(() => teamMembers)
 
 const filledMembers = computed(() =>
   teamMembers
@@ -89,46 +30,6 @@ const filledMembers = computed(() =>
 )
 
 const teamCount = computed(() => filledMembers.value.length)
-
-function natureLabelZh(id) {
-  return t('pokemon.natures.' + id)
-}
-
-function natureEffect(id) {
-  const def = NATURE_DEFS[id]
-  if (!def?.mult || Object.keys(def.mult).length === 0) return t('teamOverview.noNatureEffect')
-  const parts = []
-  for (const [k, v] of Object.entries(def.mult)) {
-    if (v > 1) parts.push(`${t('pokemon.stats.' + k)}↑`)
-    else if (v < 1) parts.push(`${t('pokemon.stats.' + k)}↓`)
-  }
-  return parts.join(' ')
-}
-
-function natureTrendForStat(natureId, statKey) {
-  if (statKey === 'hp') return 'neutral'
-  const mult = NATURE_DEFS[natureId]?.mult?.[statKey]
-  if (mult == null) return 'neutral'
-  if (mult > 1) return 'up'
-  if (mult < 1) return 'down'
-  return 'neutral'
-}
-
-function memberStats(m) {
-  if (!m.pokemon) return []
-  return STAT_KEYS.map(key => {
-    const base = Number(m.pokemon[key] ?? 0)
-    const actual = calcStat(m.pokemon, key, m.statPoints, m.nature)
-    const maxStat = 260
-    return {
-      key, label: t('pokemon.stats.' + key), base, actual,
-      barPct: Math.min((actual / maxStat) * 100, 100),
-      color: STAT_COLORS[key],
-      evPts: m.statPoints[key] || 0,
-      natureTrend: natureTrendForStat(m.nature, key),
-    }
-  })
-}
 
 // ═══════════════════════════════════════════════════
 //  隊伍整體分析
@@ -358,70 +259,7 @@ function downloadShowdownTxt() {
     <template v-else>
       <!-- ═══ 成員卡片 ═══ -->
       <section class="members-grid">
-        <article v-for="m in filledMembers" :key="m.slotIdx" class="member-card">
-          <!-- 頭部 -->
-          <div class="mc-header">
-            <div class="mc-avatar-wrap">
-              <img :src="getPokemonImageUrl(m.pokemon)" :data-dex="m.pokemon.nationalDexNumber" :data-apiname="m.pokemon.apiName" class="mc-avatar" />
-            </div>
-            <div class="mc-info">
-              <h3 class="mc-name">{{ pokemonDisplayName(m.pokemon) }}</h3>
-              <div class="mc-types">
-                <span v-for="tp in m.types" :key="tp" :class="typeBadgeClasses(tp)">{{ t('pokemon.types.' + tp) }}</span>
-              </div>
-              <div class="mc-nature">
-                <span class="mc-nature-name">{{ natureLabelZh(m.nature) }}</span>
-                <span class="mc-nature-fx">{{ natureEffect(m.nature) }}</span>
-              </div>
-              <div v-if="m.ability" class="mc-ability">
-                <span class="material-symbols-rounded mc-ability-icon" aria-hidden="true">auto_awesome</span>
-                <span class="mc-ability-name">{{ localizedName(m.ability) }}</span>
-              </div>
-            </div>
-            <div v-if="m.heldItem" class="mc-held-slot">
-              <ItemIcon :item="m.heldItem" :size="24" class="mc-held-icon" />
-              <span class="mc-held-name">{{ localizedName(m.heldItem) }}</span>
-            </div>
-            <div v-else class="mc-held-slot mc-held-empty">
-              <span class="material-symbols-rounded mc-held-icon" aria-hidden="true">block</span>
-              <span class="mc-held-empty-text">{{ t('teamOverview.noItem') }}</span>
-            </div>
-          </div>
-
-          <!-- 能力值迷你條 -->
-          <div class="mc-stats">
-            <div v-for="s in memberStats(m)" :key="s.key" class="mc-stat-row">
-              <span class="mc-stat-label-wrap">
-                <span class="mc-stat-label" :style="{ color: s.color }">{{ s.label }}</span>
-                <span v-if="s.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                  <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
-                </span>
-                <span v-else-if="s.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                  <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
-                </span>
-              </span>
-              <div class="mc-stat-bar-track">
-                <div class="mc-stat-bar-fill" :style="{ width: s.barPct + '%', background: s.color }"></div>
-              </div>
-              <span class="mc-stat-val">{{ s.actual }}</span>
-              <span v-if="s.evPts" class="mc-stat-ev">+{{ s.evPts }}</span>
-            </div>
-          </div>
-
-          <!-- 招式 -->
-          <div class="mc-moves">
-            <div v-for="(mv, mi) in m.moves" :key="mi" class="mc-move-chip" :class="{ empty: !mv }">
-              <template v-if="mv">
-                <span :class="typeBadgeClasses(mv.type || mv.typeName)" class="mc-move-dot"></span>
-                <span class="mc-move-name">{{ localizedName(mv) }}</span>
-                <span class="mc-move-cat">{{ mv.category ? t('pokemon.categories.' + mv.category) : '' }}</span>
-              </template>
-              <template v-else>
-                <span class="mc-move-empty">—</span>
-              </template>
-            </div>
-          </div>
-        </article>
+        <TeamMemberCard v-for="m in filledMembers" :key="m.slotIdx" :member="m" />
       </section>
 
       <!-- ═══ 隊伍分析區 ═══ -->
@@ -648,228 +486,10 @@ function downloadShowdownTxt() {
 /* ═══ 成員卡片 ═══ */
 .members-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
   margin-bottom: 40px;
 }
-
-.member-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  transition: border-color 0.2s;
-}
-
-.member-card:hover {
-  border-color: var(--border-light);
-}
-
-/* 卡片頭部 */
-.mc-header {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-.mc-avatar-wrap {
-  flex-shrink: 0;
-}
-
-.mc-avatar {
-  display: block;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  image-rendering: pixelated;
-  background: var(--bg-glass);
-  border-radius: var(--radius-sm);
-  padding: 4px;
-}
-
-.mc-info { flex: 1; min-width: 0; }
-
-.mc-name {
-  font-size: var(--fs-lg);
-  font-weight: 700;
-  margin-bottom: 4px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mc-types { display: flex; gap: 5px; margin-bottom: 4px; }
-
-.mc-nature {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-xs);
-}
-
-.mc-nature-name {
-  color: var(--accent-text);
-  font-weight: 600;
-}
-
-.mc-nature-fx { color: var(--text-muted); }
-
-.mc-ability {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 4px;
-}
-
-.mc-ability-icon {
-  font-size: 14px;
-  color: var(--accent-text);
-}
-
-.mc-ability-name {
-  font-size: var(--fs-xs);
-  font-weight: 500;
-  color: var(--text-secondary);
-}
-
-/* 頭部右側：持有物（原總計位置） */
-.mc-held-slot {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 8px 12px;
-  background: var(--bg-glass);
-  border-radius: var(--radius-sm);
-  flex-shrink: 0;
-  max-width: 130px;
-  min-width: 72px;
-}
-
-.mc-held-icon {
-  font-size: 18px;
-  color: var(--text-muted);
-  line-height: 1;
-}
-
-.mc-held-name {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.25;
-  text-align: center;
-  word-break: break-word;
-}
-
-.mc-held-empty .mc-held-empty-text {
-  font-size: var(--fs-2xs);
-  color: var(--text-muted);
-  text-align: center;
-  line-height: 1.2;
-}
-
-/* 迷你能力值條 */
-.mc-stats { display: flex; flex-direction: column; gap: 4px; }
-
-.mc-stat-row {
-  display: grid;
-  grid-template-columns: minmax(48px, auto) 1fr 32px 28px;
-  align-items: center;
-  gap: 6px;
-}
-
-.mc-stat-label-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-}
-
-.mc-stat-label { font-size: var(--fs-2xs); font-weight: 600; }
-
-.nature-trend {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.nature-trend .material-symbols-rounded {
-  font-size: 14px;
-  font-variation-settings: 'FILL' 1;
-}
-
-.nature-trend-up { color: var(--success); }
-
-.nature-trend-down { color: var(--danger); }
-
-.mc-stat-bar-track {
-  height: 6px;
-  background: rgba(255,255,255,0.04);
-  border-radius: 3px;
-  overflow: hidden;
-}
-
-.mc-stat-bar-fill {
-  height: 100%;
-  border-radius: 3px;
-  transition: width 0.3s ease;
-}
-
-.mc-stat-val { font-size: var(--fs-xs); font-weight: 700; color: var(--text-primary); text-align: right; }
-
-.mc-stat-ev {
-  font-size: var(--fs-2xs);
-  color: var(--points);
-  font-weight: 600;
-}
-
-/* 招式 */
-.mc-moves {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.mc-move-chip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  background: var(--bg-glass);
-  border-radius: var(--radius-xs);
-  font-size: var(--fs-xs);
-}
-
-.mc-move-chip.empty {
-  justify-content: center;
-  color: var(--text-muted);
-}
-
-.mc-move-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  padding: 0 !important;
-  font-size: 0 !important;
-}
-
-.mc-move-name {
-  flex: 1;
-  font-weight: 500;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); }
-.mc-move-empty { color: var(--text-muted); }
 
 /* ═══ 分析區 ═══ */
 .analysis-section { margin-bottom: 24px; }
@@ -1054,7 +674,7 @@ function downloadShowdownTxt() {
   }
 
   .members-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 
@@ -1073,8 +693,5 @@ function downloadShowdownTxt() {
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .mc-moves {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

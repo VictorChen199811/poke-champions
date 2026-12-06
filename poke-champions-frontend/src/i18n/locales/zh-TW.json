@@ -1051,7 +1051,12 @@
     "defenseTable": "防禦相性總表",
     "weak": "弱",
     "resist": "抗",
-    "immune": "免"
+    "immune": "免",
+    "total": "總和",
+    "weaknesses": "弱點",
+    "resistances": "抗性",
+    "immunities": "免疫",
+    "viewDetail": "查看圖鑑"
   },
   "about": {
     "title": "關於製作者",
