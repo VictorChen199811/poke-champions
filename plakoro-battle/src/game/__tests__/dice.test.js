@@ -48,3 +48,13 @@ describe('骰子圖鑑資料', () => {
     expect(DICE_TYPES.length).toBeGreaterThan(5)
   })
 })
+
+describe('寶可夢的代表圖', () => {
+  it('每隻寶可夢都用自己的角色骰照片，優先原色、A 款', async () => {
+    const { pokemonDiceImage } = await import('../dice.js')
+    for (const p of cards.pokemon) expect(pokemonDiceImage(p.id), p.id).toMatch(/images\/dice\/thumb\/.+\.webp$/)
+    expect(pokemonDiceImage('pikachu')).toContain('thumb/st04-01.webp') // 啟程套組的原色骰，不是 DX 的透明骰
+    expect(pokemonDiceImage('pinsir')).toContain('thumb/eb01-03-01.webp') // 探險盒組：A 款原色
+    expect(pokemonDiceImage('no-such')).toBe('')
+  })
+})

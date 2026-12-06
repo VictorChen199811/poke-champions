@@ -498,7 +498,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-side--mine .pk-side__info { border-color: var(--side-ally-solid); }
 .pk-side__info--hit { border-color: var(--danger); background: rgba(255, 107, 107, 0.12); }
 .pk-side__info--heal { border-color: var(--success); background: rgba(74, 222, 128, 0.1); }
-.pk-side__img { width: 72px; height: 72px; object-fit: contain; flex: none; }
+.pk-side__img { width: 72px; height: 72px; object-fit: contain; flex: none; background: #fff; border-radius: 12px; }
 .pk-side__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .pk-side__name { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-weight: 700; }
 .pk-side__who { padding: 1px 8px; font-size: 0.72rem; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }

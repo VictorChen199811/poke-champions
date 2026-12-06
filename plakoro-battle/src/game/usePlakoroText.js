@@ -1,7 +1,8 @@
 // 把資料與引擎事件轉成目前語言的文字。效果說明由結構化的效果產生，不直接顯示卡面原文。
 import { useI18n } from 'vue-i18n'
 import { db } from '../engine/index.js'
-import { pokemonName, moveName, POKEMON, PRODUCTS } from './names.js'
+import { pokemonName, moveName, PRODUCTS } from './names.js'
+import { pokemonDiceImage } from './dice.js'
 
 // 能量圖示上的短標：中文與日文用單字，英文用兩個字母（Fire 與 Fighting 首字母相同）
 const SHORT_EN = {
@@ -24,9 +25,8 @@ export function usePlakoroText() {
     const move = typeof moveOrId === 'string' ? db.moves.get(moveOrId) : moveOrId
     return move ? moveName(move.nameJa, locale.value) : ''
   }
-  const pokemonImage = (id) => {
-    return POKEMON[id]?.image ?? ''
-  }
+  // 寶可夢一律用牠的角色骰照片來表示（這個站談的是骰子，不是寶可夢本身）
+  const pokemonImage = pokemonDiceImage
 
   const productLabel = (id) => {
     const p = PRODUCTS[id]

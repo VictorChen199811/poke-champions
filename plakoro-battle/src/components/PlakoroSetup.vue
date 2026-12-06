@@ -371,7 +371,7 @@ function start() {
 .pk-mon:hover { background: var(--bg-card-hover); }
 .pk-mon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-mon--on { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent) inset; }
-.pk-mon__img { width: 64px; height: 64px; object-fit: contain; }
+.pk-mon__img { width: 64px; height: 64px; object-fit: contain; background: #fff; border-radius: 12px; }
 .pk-mon__name { font-weight: 700; font-size: 0.9rem; }
 .pk-mon__meta { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; color: var(--text-secondary); }
 

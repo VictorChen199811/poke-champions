@@ -52,7 +52,7 @@ const pokemon = computed(() => dexById.get(route.params.pokemon) ?? null)
 .pm__back:hover { text-decoration: underline; }
 .pm__missing { color: var(--danger); }
 .pm__head { display: flex; align-items: center; gap: 18px; padding: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
-.pm__img { width: 112px; height: 112px; object-fit: contain; flex: none; }
+.pm__img { width: 112px; height: 112px; object-fit: contain; flex: none; background: #fff; border-radius: 12px; }
 .pm__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 .pm__name { display: flex; align-items: center; gap: 8px; font-size: 1.6rem; }
 .pm__summary { font-size: 0.88rem; color: var(--text-secondary); }

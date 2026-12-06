@@ -128,7 +128,7 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 }
 .dex__mon:hover { background: var(--bg-card-hover); border-color: var(--accent); }
 .dex__mon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.dex__img { width: 80px; height: 80px; object-fit: contain; }
+.dex__img { width: 80px; height: 80px; object-fit: contain; background: #fff; border-radius: 12px; }
 .dex__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
 .dex__meta { font-size: 0.75rem; color: var(--text-secondary); }
 .dex__tag { position: absolute; top: 8px; right: 8px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700; color: var(--success); border: 1px solid currentColor; border-radius: 999px; }
@@ -143,7 +143,7 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 .cmp__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .cmp__col { min-width: 0; padding: 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .cmp__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 1.1rem; }
-.cmp__name img { width: 48px; height: 48px; object-fit: contain; }
+.cmp__name img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 10px; }
 .cmp__meta { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
