@@ -1,4 +1,5 @@
 // 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
+import { findDoubleChip } from './chips.js'
 import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, isEvolutionMove, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
 import { energySuccessRate } from './probability.js'
 
@@ -105,10 +106,12 @@ export function energyPriority(moveIds) {
  */
 export function autoDice(moveIds) {
   const priority = energyPriority(moveIds)
-  const [main = 'fire', second] = priority
+  const [main = 'fire'] = priority
   const convex = priority.find((t) => CONVEX_TYPES.includes(t)) ?? CONVEX_TYPES[0]
   const concave = priority.find((t) => CONCAVE_TYPES.includes(t)) ?? CONCAVE_TYPES[0]
-  const die = () => ({ fixed: [convex, concave], single: [main, main], double: [[main, main], second ? [main, second] : [main, main]] })
+  // 雙能量晶片只用實際出過的組合：第二常用的能量若和主要能量沒有出過同一片，就退到下一個，都沒有就放兩半相同的
+  const mixed = priority.slice(1).map((t) => findDoubleChip(main, t)).find(Boolean)
+  const die = () => ({ fixed: [convex, concave], single: [main, main], double: [[main, main], mixed ? [...mixed] : [main, main]] })
   return [die(), die(), die()]
 }
 

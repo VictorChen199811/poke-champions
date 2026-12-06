@@ -13,6 +13,7 @@ import RichText from './RichText.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
+import { DOUBLE_CHIPS, doubleChipKey } from '../game/chips.js'
 import evolutionIcon from '../assets/evolution.png'
 
 const props = defineProps({
@@ -334,6 +335,9 @@ function loadSwapDie(i) {
   const die = shown.value.players[you].dice[i]
   Object.assign(swap, { die: i, single: [...die.single], double: die.double.map((c) => [...c]) })
 }
+/** 換晶片的選單：出過的雙能量晶片；手上那片若不在清單裡（舊房間的配置）也列出來，才看得到目前是什麼 */
+const swapDoubleOptions = (current) =>
+  DOUBLE_CHIPS.some((c) => c.key === doubleChipKey(current)) ? DOUBLE_CHIPS : [{ key: doubleChipKey(current), pair: current }, ...DOUBLE_CHIPS]
 loadSwapDie(0) // 彈窗的內容在關閉時也會渲染，草稿一開始就要有完整的結構
 watch(() => deciding('swapChips'), (on) => on && loadSwapDie(0))
 
@@ -656,14 +660,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               <option v-for="type in ENERGY_TYPES" :key="type" :value="type">{{ text.typeLabel(type) }}</option>
             </select>
           </label>
-          <template v-for="i in [0, 1]" :key="'d' + i">
-            <label v-for="h in [0, 1]" :key="'d' + i + h" class="pk-swap__chip">
-              <span>{{ t('plakoro.double') }} {{ i + 1 }}-{{ h + 1 }}</span>
-              <select v-model="swap.double[i][h]">
-                <option v-for="type in ENERGY_TYPES" :key="type" :value="type">{{ text.typeLabel(type) }}</option>
-              </select>
-            </label>
-          </template>
+          <!-- 雙能量晶片整片換，而且只能是實際出過的組合 -->
+          <label v-for="i in [0, 1]" :key="'d' + i" class="pk-swap__chip">
+            <span>{{ t('plakoro.double') }} {{ i + 1 }}</span>
+            <select :value="doubleChipKey(swap.double[i])" @change="swap.double[i] = [...DOUBLE_CHIPS.find((c) => c.key === $event.target.value).pair]">
+              <option v-for="chip in swapDoubleOptions(swap.double[i])" :key="chip.key" :value="chip.key">{{ chip.pair.map(text.typeLabel).join(' + ') }}</option>
+            </select>
+          </label>
         </div>
         <div class="pk-decide__actions">
           <PkButton variant="primary" @click="applySwap">{{ t('plakoro.board.swapApply') }}</PkButton>

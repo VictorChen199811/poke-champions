@@ -4,7 +4,9 @@ import { resolve } from 'node:path'
 import data from '../../data/chips.json'
 import products from '../../data/products.json'
 import { ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES } from '../../engine/engine.js'
-import { resolveChips, countType, comboCount, typeTotals, CHIP_PRODUCT_IDS } from '../chips.js'
+import { resolveChips, countType, comboCount, typeTotals, CHIP_PRODUCT_IDS, CHIP_ENTRIES, DOUBLE_CHIPS, isRealDoubleChip, findDoubleChip } from '../chips.js'
+import { autoDice } from '../ai.js'
+import { playablePokemon, MOVES_PER_BATTLE } from '../../engine/index.js'
 
 const byId = new Map(products.products.map((p) => [p.id, p]))
 const contentCount = (p, item) => p.contents.filter((c) => c.item === item).reduce((n, c) => n + c.count, 0)
@@ -63,5 +65,36 @@ describe('晶片構成資料', () => {
     expect(top('es01')).toBe('grass:29 dark:11')
     expect(top('es02')).toBe('fire:30 electric:10')
     expect(top('es03')).toBe('water:30 fighting:10')
+  })
+})
+
+describe('探險盒組的逐隻晶片', () => {
+  it('每一隻都是盒裡會出的寶可夢，晶片單雙各半、類型合法', () => {
+    for (const [id, pack] of Object.entries(data.randomPacks)) {
+      const product = byId.get(id)
+      expect(product?.category, `${id} 應該是探險盒組`).toBe('explore')
+      expect(Object.keys(pack.contents).sort()).toEqual([...product.pokemon].sort())
+      for (const c of Object.values(pack.contents)) {
+        expect(c.double.length).toBe(c.single.length)
+        for (const t of [...c.single, ...c.double.flat()]) expect(ENERGY_TYPES).toContain(t)
+      }
+    }
+    expect(CHIP_ENTRIES.filter((e) => e.pokemon).length).toBeGreaterThanOrEqual(6)
+  })
+})
+
+describe('實際出過的雙能量晶片', () => {
+  it('每種組合只列一次，兩半相同的九種都有', () => {
+    expect(new Set(DOUBLE_CHIPS.map((c) => c.key)).size).toBe(DOUBLE_CHIPS.length)
+    for (const t of ['grass', 'fire', 'water', 'electric', 'steel', 'dark', 'fighting', 'psychic', 'flying']) expect(isRealDoubleChip([t, t]), t).toBe(true)
+    expect(findDoubleChip('dark', 'grass')).toEqual(findDoubleChip('grass', 'dark'))
+  })
+  it('自動配置的能量骰只會用到出過的雙能量晶片', () => {
+    for (const p of playablePokemon()) {
+      for (let i = 0; i + MOVES_PER_BATTLE <= p.moves.length; i++) {
+        const dice = autoDice(p.moves.slice(i, i + MOVES_PER_BATTLE).map((m) => m.id))
+        for (const die of dice) for (const chip of die.double) expect(isRealDoubleChip(chip), `${p.id} ${chip}`).toBe(true)
+      }
+    }
   })
 })

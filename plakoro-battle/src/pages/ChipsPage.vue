@@ -9,7 +9,7 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 import { ENERGY_TYPES } from '../engine/index.js'
 import { PRODUCTS, productImage } from '../game/products.js'
-import { resolveChips, countType, comboCount, typeTotals, CHIP_PRODUCT_IDS } from '../game/chips.js'
+import { countType, comboCount, typeTotals, CHIP_PRODUCT_IDS, CHIP_ENTRIES, RANDOM_PACK_IDS } from '../game/chips.js'
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
@@ -19,9 +19,12 @@ const router = useRouter()
 const isDev = import.meta.env.DEV
 
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]))
-const entries = CHIP_PRODUCT_IDS.filter((id) => byId.has(id)).map((id) => ({ product: byId.get(id), chips: resolveChips(id) }))
+// 探險盒組是盒內隨機一隻，每一隻各列一筆（pokemon 有值）
+const entries = CHIP_ENTRIES.filter((e) => byId.has(e.productId)).map((e) => ({ ...e, product: byId.get(e.productId) }))
+/** 列表上的名稱：探險盒組後面接上是哪一隻 */
+const entryName = (e) => (e.pokemon ? `${productName(e.product)}・${text.pokemonLabel(e.pokemon)}` : productName(e.product))
 // 不是周邊、又沒有晶片資料的商品：探險盒組的晶片是隨機的，其餘是還沒建檔
-const withoutData = PRODUCTS.filter((p) => p.category !== 'goods' && !CHIP_PRODUCT_IDS.includes(p.id))
+const withoutData = PRODUCTS.filter((p) => p.category !== 'goods' && !CHIP_PRODUCT_IDS.includes(p.id) && !RANDOM_PACK_IDS.includes(p.id))
 
 // ── 選擇（寫在網址上，例如 ?t=electric,steel）──
 const selected = computed(() => {
@@ -98,13 +101,13 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
     <section v-if="!selected.length" aria-labelledby="chips-all-title">
       <h2 id="chips-all-title" class="chips__h2">{{ t('chips.pickHint') }}</h2>
       <ul class="chips__list">
-        <li v-for="e in entries" :key="e.product.id" class="chips__row">
-          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: e.product.id } }" class="chips__thumb" :aria-label="productName(e.product)">
+        <li v-for="e in entries" :key="e.id" class="chips__row">
+          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: e.product.id } }" class="chips__thumb" :aria-label="entryName(e)">
             <img :src="productImage(e.product)" alt="" loading="lazy" width="72" height="72">
           </RouterLink>
           <div class="chips__body">
-            <p class="chips__name">{{ productName(e.product) }}<span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
-            <p class="chips__meta">{{ metaLine(e.product) }}</p>
+            <p class="chips__name">{{ entryName(e) }}<span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__meta">{{ metaLine(e.product) }}<template v-if="e.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p class="chips__tops">
               <span v-for="[type, n] in typeTotals(e.chips).slice(0, 4)" :key="type" class="chips__top"><EnergyPip :type="type" size="sm" />{{ n }}</span>
             </p>
@@ -132,14 +135,14 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
       </div>
 
       <ol class="chips__list">
-        <li v-for="(r, i) in results" :key="r.product.id" class="chips__row">
+        <li v-for="(r, i) in results" :key="r.id" class="chips__row">
           <span class="chips__rank" aria-hidden="true">{{ i + 1 }}</span>
-          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: r.product.id } }" class="chips__thumb" :aria-label="productName(r.product)">
+          <RouterLink :to="{ name: 'products', params: { locale }, query: { id: r.product.id } }" class="chips__thumb" :aria-label="entryName(r)">
             <img :src="productImage(r.product)" alt="" loading="lazy" width="72" height="72">
           </RouterLink>
           <div class="chips__body">
-            <p class="chips__name">{{ productName(r.product) }}<span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
-            <p class="chips__meta">{{ metaLine(r.product) }}</p>
+            <p class="chips__name">{{ entryName(r) }}<span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
+            <p class="chips__meta">{{ metaLine(r.product) }}<template v-if="r.pokemon"> · {{ t('chips.packRandom') }}</template></p>
             <p v-if="r.chips.sameAs" class="chips__meta">{{ t('chips.sameAs', { list: sameAsList(r.chips.sameAs) }) }}</p>
             <p class="chips__combo">
               <EnergyFace :energies="selected.length === 2 ? selected : [selected[0], selected[0]]" size="sm" />

@@ -79,7 +79,7 @@
     "weakness": "Weakness",
     "movesHint": "Choose 4 different move cards. Selected {n}/4",
     "movesFull": "4 cards selected. Deselect one to swap.",
-    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. Tap a face, then tap an energy type below to change it. Fixed faces come from the two halves of the die: the convex half can only be Grass, Fire, Water, Lightning or Metal, and the concave half only Darkness, Fighting, Psychic or Sky.",
+    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. Fixed faces are part of the die and cannot be changed; tap a chip to swap it. A double-energy chip is swapped as a whole, and only combinations that really exist can be chosen.",
     "autoDice": "Auto-build from moves",
     "die": "Die {n}",
     "fixed": "Fixed",
@@ -308,7 +308,9 @@
     "evolutionIcon": "Evolution symbol",
     "next": "Next",
     "stepsLabel": "Setup steps",
-    "diceCount": "{n} dice"
+    "diceCount": "{n} dice",
+    "fixedLocked": "cannot be changed",
+    "doubleRealOnly": "Only the {n} double-energy chips that really exist are listed"
   },
   "home": {
     "title": "PLAKORO Data & Battle",
@@ -502,7 +504,8 @@
     "random": "Random chips",
     "unknown": "Chip contents not on file",
     "source": "Chip contents are not published officially. They were transcribed by this site from official product photos, and entries marked \"not yet checked by hand\" may contain mistakes.",
-    "review": "Open review page (local development only)"
+    "review": "Open review page (local development only)",
+    "packRandom": "Random box: chips you get with this Pokémon"
   },
   "pvp": {
     "title": "Friend Battle",

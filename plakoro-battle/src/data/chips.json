@@ -1,5 +1,5 @@
 {
- "note": "各商品的晶片構成。官方沒有提供這份資料，是從官方商品照片人工抄錄的；verified 為 false 的尚未經人工確認。",
+ "note": "各商品的晶片構成。官方沒有提供這份資料，是從官方商品照片人工抄錄的；verified 為 false 的尚未經人工確認。探險盒組是盒內隨機一隻寶可夢，randomPacks 記錄的是抽到每一隻時附的晶片（沒有能量骰，所以沒有固定面），資料來自玩家整理的 pla-koro.com（2026-12-07 匯入）；同一天也用該站的數量核對過啟程套組、進化套組與 DX 啟程套組，全部一致。",
  "products": {
   "st01": {
    "verified": false,
@@ -1021,6 +1021,109 @@
     "st05",
     "st06"
    ]
+  }
+ },
+ "randomPacks": {
+  "eb01": {
+   "verified": false,
+   "contents": {
+    "pinsir": {
+     "single": [
+      "grass",
+      "grass"
+     ],
+     "double": [
+      [
+       "grass",
+       "grass"
+      ],
+      [
+       "fighting",
+       "fighting"
+      ]
+     ]
+    },
+    "moltres": {
+     "single": [
+      "fire",
+      "flying"
+     ],
+     "double": [
+      [
+       "fire",
+       "fire"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "articuno": {
+     "single": [
+      "water",
+      "flying"
+     ],
+     "double": [
+      [
+       "water",
+       "water"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "zapdos": {
+     "single": [
+      "electric",
+      "flying"
+     ],
+     "double": [
+      [
+       "electric",
+       "electric"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "onix": {
+     "single": [
+      "fighting",
+      "fighting"
+     ],
+     "double": [
+      [
+       "fighting",
+       "fighting"
+      ],
+      [
+       "fighting",
+       "fighting"
+      ]
+     ]
+    },
+    "grimer": {
+     "single": [
+      "dark",
+      "dark"
+     ],
+     "double": [
+      [
+       "dark",
+       "dark"
+      ],
+      [
+       "dark",
+       "dark"
+      ]
+     ]
+    }
+   }
   }
  }
 }
