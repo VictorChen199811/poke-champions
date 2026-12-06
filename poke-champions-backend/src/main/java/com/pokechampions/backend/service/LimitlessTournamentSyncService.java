@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pokechampions.backend.entity.LimitlessStanding;
 import com.pokechampions.backend.entity.LimitlessTournament;
 import com.pokechampions.backend.limitless.LimitlessClient;
+import com.pokechampions.backend.limitless.RegulationNameMatcher;
 import com.pokechampions.backend.repository.LimitlessStandingRepository;
 import com.pokechampions.backend.repository.LimitlessTournamentRepository;
 import org.slf4j.Logger;
@@ -14,6 +15,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -36,6 +40,8 @@ public class LimitlessTournamentSyncService {
     private final int pageSize;
     private final int maxPages;
     private final String activeVgcFormat;
+    private final List<String> fallbackSourceFormats;
+    private final Instant fallbackSince;
 
     public LimitlessTournamentSyncService(
             LimitlessClient limitlessClient,
@@ -45,7 +51,9 @@ public class LimitlessTournamentSyncService {
             @Value("${limitless.request-delay-ms:400}") int requestDelayMs,
             @Value("${limitless.page-size:50}") int pageSize,
             @Value("${limitless.max-pages:30}") int maxPages,
-            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat) {
+            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat,
+            @Value("${limitless.fallback-source-formats:}") String fallbackSourceFormats,
+            @Value("${limitless.fallback-since:}") String fallbackSince) {
         this.limitlessClient = limitlessClient;
         this.tournamentRepository = tournamentRepository;
         this.standingRepository = standingRepository;
@@ -54,6 +62,13 @@ public class LimitlessTournamentSyncService {
         this.pageSize = pageSize;
         this.maxPages = maxPages;
         this.activeVgcFormat = activeVgcFormat;
+        this.fallbackSourceFormats = Arrays.stream(fallbackSourceFormats.split(","))
+                .map(String::trim)
+                .filter(f -> !f.isEmpty())
+                .toList();
+        this.fallbackSince = fallbackSince == null || fallbackSince.isBlank()
+                ? null
+                : LocalDate.parse(fallbackSince.trim()).atStartOfDay(ZoneOffset.UTC).toInstant();
     }
 
     /** 增量同步（預設）：已同步過 standings 的賽事跳過，只處理新賽事。 */
@@ -71,64 +86,116 @@ public class LimitlessTournamentSyncService {
     @Transactional
     public SyncReport syncFormat(String game, String format, boolean forceResync) {
         decklistCanonicalization.reloadAliasMaps();
-        int pagesFetched = 0;
-        int tournamentsTouched = 0;
-        int standingsRows = 0;
-        int skipped = 0;
-        int errors = 0;
+        Counters c = new Counters();
 
         log.info("Limitless 開始同步: game={} format={} forceResync={}", game, format, forceResync);
 
+        syncListing(game, format, format, false, forceResync, c);
+
+        if (usesFallback(format)) {
+            for (String source : fallbackSourceFormats) {
+                if (!source.equalsIgnoreCase(format)) {
+                    syncListing(game, source, format, true, forceResync, c);
+                }
+            }
+        }
+
+        log.info("Limitless 同步完成: game={} format={} pages={} new={} skipped={} relabeled={} standingsRows={} errors={}",
+                game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.relabeled, c.standingsRows, c.errors);
+        return new SyncReport(game, format, c.pagesFetched, c.tournamentsTouched, c.skipped, c.standingsRows, c.errors);
+    }
+
+    /**
+     * Limitless 尚未提供 {@code format} 這個格式時，是否要從其他格式（舊格式 / CUSTOM）補抓。
+     * 只對目前的 active format 生效，避免手動同步舊格式時誤收新賽事。
+     */
+    private boolean usesFallback(String format) {
+        return format != null && format.equalsIgnoreCase(activeVgcFormat)
+                && !fallbackSourceFormats.isEmpty() && fallbackSince != null;
+    }
+
+    /**
+     * 分頁抓 {@code listFormat} 的賽事列表並同步，存成 {@code storeFormat}。
+     * {@code fallback} 為 true 時以 {@link RegulationNameMatcher} 過濾，並在列表早於 fallbackSince 時停止分頁。
+     */
+    private void syncListing(String game, String listFormat, String storeFormat, boolean fallback,
+                             boolean forceResync, Counters c) {
         for (int page = 1; page <= maxPages; page++) {
             sleep();
             List<Map<String, Object>> batch;
             try {
-                batch = limitlessClient.listTournaments(game, format, pageSize, page);
+                batch = limitlessClient.listTournaments(game, listFormat, pageSize, page);
             } catch (Exception e) {
-                log.warn("Limitless 列表 page {} 失敗: {}", page, e.getMessage());
-                errors++;
+                log.warn("Limitless 列表 {} page {} 失敗: {}", listFormat, page, e.getMessage());
+                c.errors++;
                 break;
             }
-            pagesFetched++;
+            c.pagesFetched++;
             if (batch.isEmpty()) {
-                log.info("Limitless 列表 page {} 無資料，結束分頁", page);
+                log.info("Limitless 列表 {} page {} 無資料，結束分頁", listFormat, page);
                 break;
             }
 
+            boolean reachedOlderThanSince = false;
             for (Map<String, Object> row : batch) {
                 String tid = stringVal(row.get("id"));
                 if (tid == null || tid.isBlank()) {
                     continue;
                 }
+                if (fallback) {
+                    Instant date = parseInstant(row.get("date"));
+                    if (date != null && date.isBefore(fallbackSince)) {
+                        reachedOlderThanSince = true;
+                    }
+                    if (!RegulationNameMatcher.belongsToTarget(
+                            storeFormat, listFormat, stringVal(row.get("name")), date, fallbackSince)) {
+                        continue;
+                    }
+                }
                 // 增量同步：已有 syncedStandingsAt 的舊賽事跳過（除非強制重算）
                 if (!forceResync) {
                     Optional<LimitlessTournament> existing = tournamentRepository.findByTournamentId(tid);
                     if (existing.isPresent() && existing.get().getSyncedStandingsAt() != null) {
-                        skipped++;
+                        LimitlessTournament t = existing.get();
+                        if (fallback && !storeFormat.equals(t.getFormat())) {
+                            // 之前以舊格式標籤同步過，改歸到目標格式
+                            t.setFormat(storeFormat);
+                            t.setUpdatedAt(Instant.now());
+                            tournamentRepository.save(t);
+                            c.relabeled++;
+                        }
+                        c.skipped++;
                         continue;
                     }
                 }
                 try {
-                    int n = syncOneTournament(game, format, row);
-                    tournamentsTouched++;
-                    standingsRows += n;
+                    int n = syncOneTournament(game, storeFormat, row, fallback);
+                    c.tournamentsTouched++;
+                    c.standingsRows += n;
                 } catch (Exception e) {
                     log.warn("同步賽事 {} 失敗: {}", tid, e.getMessage());
-                    errors++;
+                    c.errors++;
                 }
             }
 
-            if (batch.size() < pageSize) {
+            if (batch.size() < pageSize || reachedOlderThanSince) {
                 break;
             }
         }
-
-        log.info("Limitless 同步完成: game={} format={} pages={} new={} skipped={} standingsRows={} errors={}",
-                game, format, pagesFetched, tournamentsTouched, skipped, standingsRows, errors);
-        return new SyncReport(game, format, pagesFetched, tournamentsTouched, skipped, standingsRows, errors);
     }
 
-    private int syncOneTournament(String game, String format, Map<String, Object> listRow) throws JsonProcessingException {
+    private static final class Counters {
+        int pagesFetched;
+        int tournamentsTouched;
+        int skipped;
+        int relabeled;
+        int standingsRows;
+        int errors;
+    }
+
+    /** @param lockFormat true 時不讓 details 的 format 覆蓋（fallback 賽事在 Limitless 上標的是舊格式）。 */
+    private int syncOneTournament(String game, String format, Map<String, Object> listRow, boolean lockFormat)
+            throws JsonProcessingException {
         String tid = stringVal(listRow.get("id"));
         LimitlessTournament t = tournamentRepository.findByTournamentId(tid)
                 .orElseGet(LimitlessTournament::new);
@@ -141,7 +208,7 @@ public class LimitlessTournamentSyncService {
         sleep();
         Map<String, Object> details = limitlessClient.getTournamentDetails(tid);
         if (!details.isEmpty()) {
-            applyDetails(t, details);
+            applyDetails(t, details, lockFormat);
         }
 
         tournamentRepository.save(t);
@@ -187,7 +254,7 @@ public class LimitlessTournamentSyncService {
         t.setTournamentDate(parseInstant(row.get("date")));
     }
 
-    private void applyDetails(LimitlessTournament t, Map<String, Object> details) {
+    private void applyDetails(LimitlessTournament t, Map<String, Object> details, boolean lockFormat) {
         if (details.containsKey("name")) {
             String n = stringVal(details.get("name"));
             if (n != null && !n.isBlank()) {
@@ -214,7 +281,7 @@ public class LimitlessTournamentSyncService {
                 t.setOrganizerId(num.intValue());
             }
         }
-        if (details.containsKey("format")) {
+        if (!lockFormat && details.containsKey("format")) {
             String f = stringVal(details.get("format"));
             if (f != null && !f.isBlank()) {
                 t.setFormat(f);
