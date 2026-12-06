@@ -53,3 +53,7 @@ jobs:
           java-version: 21
           cache: maven
       - run: ./mvnw -B verify
+        env:
+          SPRING_DATASOURCE_URL: jdbc:postgresql://localhost:5432/poke-champions-db
+          SPRING_DATASOURCE_USERNAME: postgres
+          SPRING_DATASOURCE_PASSWORD: 1qaz@WSX
