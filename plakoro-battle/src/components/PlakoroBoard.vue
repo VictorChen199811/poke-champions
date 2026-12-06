@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import PkButton from './ui/PkButton.vue'
 import PkModal from './ui/PkModal.vue'
 import EnergyPip from './EnergyPip.vue'
+import DoubleChip from './DoubleChip.vue'
 import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
@@ -331,7 +332,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
           <span class="pk-roll__label">{{ who(lastRoll.player) }} · {{ t('plakoro.board.energyDie') }}</span>
           <span class="pk-roll__dice">
             <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="{ 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false }">
-              <EnergyPip v-for="(e, j) in face" :key="j" :type="e" />
+              <DoubleChip v-if="face.length === 2" :types="face" size="sm" />
+              <EnergyPip v-else v-for="(e, j) in face" :key="j" :type="e" />
             </span>
             <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
           </span>
@@ -365,7 +367,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
               @click="toggleEnergyPick(i)"
             >
-              <EnergyPip v-for="(e, j) in r.energies" :key="j" :type="e" />
+              <DoubleChip v-if="r.energies.length === 2" :types="r.energies" size="sm" />
+              <EnergyPip v-else v-for="(e, j) in r.energies" :key="j" :type="e" />
             </button>
           </div>
           <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
@@ -397,7 +400,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               @click="cycleDie(i)"
             >
               <span class="pk-pick__label">{{ t('plakoro.board.dieN', { n: i + 1 }) }}<template v-if="diceCounts"> · {{ t('plakoro.board.dieTimes', { n: diceCounts[i] }) }}</template></span>
-              <span class="pk-pick__faces"><template v-for="(face, f) in faces" :key="f"><EnergyPip v-for="(e, j) in face" :key="j" :type="e" size="sm" /></template></span>
+              <span class="pk-pick__faces"><template v-for="(face, f) in faces" :key="f"><DoubleChip v-if="face.length === 2" :types="face" size="sm" /><EnergyPip v-else :type="face[0]" size="sm" /></template></span>
             </button>
           </div>
           <p v-if="diceCounts" class="pk-dice-choice__state" role="status">

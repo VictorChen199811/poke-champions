@@ -12,6 +12,7 @@ import { playablePokemon, dieFaces, validateDie, ENERGY_TYPES, CONVEX_TYPES, CON
 import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/settings.js'
 import { autoDice } from '../game/ai.js'
 import { energySuccessRate, moveExpectation } from '../game/probability.js'
+import { chipBackground, energyGlyph } from '../game/energyArt.js'
 
 const props = defineProps({
   /** 指定一開始選好的寶可夢（從圖鑑帶過來） */
@@ -244,18 +245,19 @@ function start() {
               </button>
             </template>
             <div v-for="i in [0, 1]" :key="'double' + i" class="pk-face pk-face--double">
-              <span class="pk-face__pair">
+              <!-- 一片晶片斜切成兩半，左上與右下各自可以點選更換 -->
+              <span class="pk-face__pair" :style="{ background: chipBackground(die.double[i][0], die.double[i][1]) }">
                 <button
                   v-for="h in [0, 1]"
                   :key="h"
                   type="button"
                   class="pk-face__half"
-                  :class="{ 'pk-face--on': isSlot(d, 'double', i, h) }"
+                  :class="[`pk-face__half--${h}`, { 'pk-face--on': isSlot(d, 'double', i, h) }]"
                   :aria-pressed="isSlot(d, 'double', i, h)"
                   :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t('plakoro.double')} ${i + 1}-${h + 1}：${typeLabel(die.double[i][h])}`"
                   @click="pickSlot(d, 'double', i, h)"
                 >
-                  <EnergyPip :type="die.double[i][h]" />
+                  <img :src="energyGlyph(die.double[i][h])" alt="">
                 </button>
               </span>
               <span class="pk-face__kind">{{ t('plakoro.double') }}</span>
@@ -394,9 +396,12 @@ button.pk-face, .pk-face__half { cursor: pointer; }
 button.pk-face:focus-visible, .pk-face__half:focus-visible, .pk-palette__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-face--on { border-color: var(--accent); background: var(--accent-soft); }
 .pk-face__kind { font-size: 0.68rem; font-weight: 600; }
-.pk-face__pair { display: flex; gap: 4px; }
-.pk-face__half { padding: 3px; background: transparent; border: 1px solid transparent; border-radius: var(--radius-xs); }
-.pk-face__half.pk-face--on { border-color: var(--accent); }
+.pk-face__pair { position: relative; width: 48px; height: 48px; overflow: hidden; border-radius: 10px; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18); }
+.pk-face__half { position: absolute; width: 50%; height: 50%; padding: 0; background: transparent; border: 2px solid transparent; border-radius: 6px; }
+.pk-face__half img { display: block; width: 100%; height: 100%; }
+.pk-face__half--0 { top: 1px; left: 1px; }
+.pk-face__half--1 { right: 1px; bottom: 1px; }
+.pk-face__half.pk-face--on { border-color: #fff; background: rgba(0, 0, 0, 0.25); }
 
 .pk-palette { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
 .pk-palette__label { flex-basis: 100%; font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }

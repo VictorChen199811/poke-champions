@@ -2,6 +2,7 @@
 // 一個能量的小方塊圖示。有圖檔的類型顯示圖示，沒有的（無色）用文字方塊。
 import { computed } from 'vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
+import { energyTile } from '../game/energyArt.js'
 
 const props = defineProps({
   type: { type: String, required: true },
@@ -9,8 +10,7 @@ const props = defineProps({
 })
 const { typeLabel, typeShort } = usePlakoroText()
 
-const images = import.meta.glob('../assets/energy/*.png', { eager: true, import: 'default' })
-const src = computed(() => images[`../assets/energy/${props.type}.png`] ?? null)
+const src = computed(() => energyTile(props.type))
 const px = computed(() => ({ sm: 20, md: 26, lg: 34 })[props.size] ?? 26)
 </script>
 
