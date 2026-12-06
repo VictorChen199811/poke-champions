@@ -38,7 +38,11 @@ const busy = ref(false)
 const skip = ref(false)
 const log = ref([])
 const logEl = ref(null)
-const lastRoll = reactive({ player: null, energy: [], success: null, chars: [], evolution: null })
+const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null })
+/** 這次擲骰是為了哪一張招式：名稱、屬性與需要的能量，顯示在擲骰結果上方 */
+/** 不需要能量的招式（進化機會！）不顯示空的能量骰那一列 */
+const showEnergyRow = computed(() => !lastMove.value || lastMove.value.cost.length > 0 || lastRoll.energy.length > 0)
+const lastMove = computed(() => (lastRoll.moveId ? db.moves.get(lastRoll.moveId) ?? null : null))
 const flash = reactive([null, null]) // 'hit' | 'heal'
 // 播放途中發生的進化：畫面先換成新型態，等這批事件播完、狀態更新後就清掉
 const evolvedTo = reactive([null, null])
@@ -120,7 +124,7 @@ function pulse(player, kind) {
 async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
-      Object.assign(lastRoll, { player: e.player, energy: [], success: null, chars: [], evolution: null })
+      Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], evolution: null })
       addLog(t(e.evolution ? 'plakoro.log.moveChosenEvo' : 'plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
       if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
       return wait(550)
@@ -451,8 +455,18 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
       <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
-        <span class="pk-roll__label">{{ who(lastRoll.player) }} · {{ t('plakoro.board.energyDie') }}</span>
-        <span class="pk-roll__dice">
+        <!-- 先說是誰用了哪一招、需要哪些能量，下面的骰子才看得出有沒有湊齊 -->
+        <p v-if="lastMove" class="pk-roll__move">
+          <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
+          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+          <strong>{{ text.moveLabel(lastMove) }}</strong>
+          <span v-if="lastMove.cost.length" class="pk-roll__need">
+            <span class="pk-roll__label">{{ t('plakoro.cost') }}</span>
+            <EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" size="sm" />
+          </span>
+        </p>
+        <span v-if="showEnergyRow" class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.energyDie') }}</span>
+        <span v-if="showEnergyRow" class="pk-roll__dice">
           <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
             <EnergyFace :energies="face" />
           </span>
@@ -699,6 +713,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
 /* 能量骰、進化骰、角色骰的結果橫向排，排不下才換行，固定區塊不會一下長高一大截 */
 .pk-roll { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 10px; width: 100%; }
+.pk-roll__move { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.92rem; }
+.pk-roll__need { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; }
 .pk-roll__label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
 .pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; min-height: 2rem; align-items: center; margin-right: 8px; }
 .pk-roll__die { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-light); border-radius: 8px; }
