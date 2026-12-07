@@ -5,6 +5,8 @@ import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import PkButton from '../components/ui/PkButton.vue'
+import PkSegmented from '../components/ui/PkSegmented.vue'
+import { FORMATS, savedFormat, saveFormat } from '../game/online/roomClient.js'
 import { account, signIn } from '../game/account/auth.js'
 import {
   friends, liveInvites, FRIEND_CODE_RE, cleanFriendCode, friendErrorText,
@@ -108,9 +110,13 @@ async function remove(f) {
   removing.value = ''
 }
 const goRoom = (code) => router.push({ name: 'pvp-room', params: { locale: locale.value, code } })
+// 邀請對戰用的賽制：和大廳開房間共用同一個記憶
+const format = ref(savedFormat())
+const formatOptions = computed(() => FORMATS.map((value) => ({ value, label: t(`pvp.format.${value}`) })))
 async function challenge(f) {
   let code = null
-  await run(async () => { code = await inviteFriend(f.uid) })
+  saveFormat(format.value)
+  await run(async () => { code = await inviteFriend(f.uid, undefined, format.value) })
   if (code) goRoom(code)
 }
 const joinInvite = (invite) => goRoom(takeInvite(invite))
@@ -144,7 +150,7 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
         <h2 id="fr-invites" class="fr__h2">{{ t('friends.invitesTitle') }}</h2>
         <ul class="fr__list">
           <li v-for="i in liveInvites" :key="i.uid" class="fr__item">
-            <span class="fr__name">{{ t('friends.inviteFrom', { who: who(i.name) }) }}</span>
+            <span class="fr__name">{{ t('friends.inviteFrom', { who: who(i.name) }) }}<span v-if="i.format === 'bo3'" class="fr__state">{{ t('pvp.format.bo3') }}</span></span>
             <span class="fr__actions">
               <PkButton size="sm" variant="primary" @click="joinInvite(i)">{{ t('friends.join') }}</PkButton>
               <PkButton size="sm" variant="ghost" @click="dismissInvite(i.uid)">{{ t('friends.decline') }}</PkButton>
@@ -170,6 +176,10 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
         <h2 id="fr-list" class="fr__h2">{{ t('friends.listTitle') }} <span class="fr__count">{{ friends.friends.length }}</span></h2>
         <p v-if="!friends.friends.length" class="fr__hint">{{ t('friends.empty') }}</p>
         <template v-else>
+          <div class="fr__format">
+            <span class="fr__hint">{{ t('pvp.format.label') }}</span>
+            <PkSegmented v-model="format" :options="formatOptions" :aria-label="t('pvp.format.label')" />
+          </div>
           <ul class="fr__list">
             <li v-for="f in friends.friends" :key="f.uid" class="fr__item">
               <span class="fr__dot" :class="{ 'fr__dot--on': friends.online[f.uid] }" aria-hidden="true" />
@@ -261,6 +271,7 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
 .fr__panel--hot .fr__item { background: var(--bg-card); }
 .fr__name { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; font-weight: 800; overflow-wrap: anywhere; }
 .fr__state { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+.fr__format { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .fr__dot { flex: none; width: 10px; height: 10px; background: transparent; border: 2px solid var(--text-muted); border-radius: 50%; }
 .fr__dot--on { background: var(--success); border-color: var(--success); }
 .fr__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px; margin-left: auto; }

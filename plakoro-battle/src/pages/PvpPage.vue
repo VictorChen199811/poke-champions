@@ -14,15 +14,12 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { inBattle } from '../game/battleMode.js'
 import { deciderOf } from '../engine/index.js'
 import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
-import { callRoom, watchRoom, serverClock, savedName, saveName } from '../game/online/roomClient.js'
+import { callRoom, watchRoom, serverClock, savedName, saveName, FORMATS, savedFormat, saveFormat } from '../game/online/roomClient.js'
 import { account } from '../game/account/auth.js'
 import { friends, inviteFriend, invitedTo, withdrawInvites, settleInvites } from '../game/account/friends.js'
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/
 const NAME_MAX = 16
-/** 開房間時可以選的賽制（和 server/room.js 的 FORMATS 對應） */
-const FORMATS = ['single', 'bo3']
-const FORMAT_KEY = 'plakoro-pvp-format'
 /** 三戰兩勝開場要交出的隊伍數（和 server/room.js 的 TEAM_COUNT 對應） */
 const TEAM_COUNT = 3
 /** 自己在三戰兩勝交出的三隊記在瀏覽器裡：伺服器不公開還沒用到的隊伍，選隊畫面要靠這份來顯示內容 */
@@ -40,14 +37,6 @@ function storeTeams(roomCode, list) {
     localStorage.setItem(TEAMS_KEY, JSON.stringify({ code: roomCode, teams: list }))
   } catch {
     // 記不住時，選隊畫面只顯示「第幾隊」
-  }
-}
-function savedFormat() {
-  try {
-    const saved = localStorage.getItem(FORMAT_KEY)
-    return FORMATS.includes(saved) ? saved : FORMATS[0]
-  } catch {
-    return FORMATS[0]
   }
 }
 
@@ -144,11 +133,7 @@ async function createRoom() {
   let created = null
   await run(async () => {
     saveName(name.value.trim())
-    try {
-      localStorage.setItem(FORMAT_KEY, format.value)
-    } catch {
-      // 不記住也沒關係
-    }
+    saveFormat(format.value)
     created = await callRoom('create', { name: name.value, format: format.value })
   })
   // 進房間要等上面的操作結束之後，否則「加入房間」會被當成重複操作擋掉

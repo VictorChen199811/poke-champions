@@ -119,13 +119,13 @@ export const removeFriend = (uid) => callRoom('friends.remove', { target: uid })
 /** 自己寄出、對方還沒回應的對戰邀請：{ uid, code }。離開還在等人的房間時要收回 */
 const outgoing = ref([])
 /**
- * 邀請好友對戰。沒帶房間代碼就開一個新房間。
+ * 邀請好友對戰。沒帶房間代碼就開一個新房間，賽制用 format（沒給就是一局決勝）。
  * @returns {Promise<string>} 房間代碼
  */
-export async function inviteFriend(uid, code) {
+export async function inviteFriend(uid, code, format) {
   // 進房間要有暱稱，否則會先被問一次
   if (!savedName() && friends.name) saveName(friends.name)
-  const res = await callRoom('friends.invite', { target: uid, name: savedName(), ...(code ? { code } : {}) })
+  const res = await callRoom('friends.invite', { target: uid, name: savedName(), ...(code ? { code } : format ? { format } : {}) })
   outgoing.value = [...outgoing.value.filter((o) => o.uid !== uid), { uid, code: res.code }]
   return res.code
 }

@@ -25,7 +25,7 @@ function join() {
 <template>
   <Transition name="toast">
     <div v-if="invite" :key="invite.uid + invite.room" class="toast" role="alertdialog" aria-labelledby="invite-toast-title">
-      <p id="invite-toast-title" class="toast__title">{{ t('friends.inviteFrom', { who: invite.name || t('friends.unnamed') }) }}</p>
+      <p id="invite-toast-title" class="toast__title">{{ t('friends.inviteFrom', { who: invite.name || t('friends.unnamed') }) }}<span v-if="invite.format === 'bo3'" class="toast__format">{{ t('pvp.format.bo3') }}</span></p>
       <div class="toast__actions">
         <PkButton size="sm" variant="primary" @click="join">{{ t('friends.join') }}</PkButton>
         <PkButton size="sm" variant="ghost" @click="dismissInvite(invite.uid)">{{ t('friends.decline') }}</PkButton>
@@ -41,6 +41,7 @@ function join() {
   background: var(--bg-elevated); border: 1px solid var(--accent); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 .toast__title { font-weight: 800; overflow-wrap: anywhere; }
+.toast__format { margin-left: 8px; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
 .toast__actions { display: flex; gap: 8px; }
 .toast-enter-active, .toast-leave-active { transition: transform 0.2s ease, opacity 0.2s ease; }
 .toast-enter-from, .toast-leave-to { transform: translateY(12px); opacity: 0; }

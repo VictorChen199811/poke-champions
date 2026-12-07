@@ -41,11 +41,11 @@ function world() {
     create: async (input) => {
       const code = `ROOM${String(++seq).padStart(2, '2')}`
       created.push({ code, ...input })
-      return { code, expiresAt: now + 600_000 }
+      return { code, expiresAt: now + 600_000, ...(input.format === 'bo3' ? { format: 'bo3' } : {}) }
     },
     check: async (code, token) => {
       if (token !== 'host-token') throw Object.assign(new Error('not-in-room'), { code: 'not-in-room' })
-      return { expiresAt: now + 300_000 }
+      return { expiresAt: now + 300_000, ...(code === 'BBB333' ? { format: 'bo3' } : {}) }
     },
   }
   const op = (name, uid, input = {}) => FRIEND_OPS[`friends.${name}`](store, { ...input, uid, authName: `auth-${uid}`, now }, { rng: Math.random, rooms })
@@ -173,6 +173,23 @@ describe('好友：對戰邀請', () => {
     expect(res).toEqual({ code: 'ROOM21', seat: 0 })
     expect(w.created[0]).toMatchObject({ token: 'tok', name: 'Ann' })
     expect(await w.get('social/bob/invites/ann')).toEqual({ name: 'Ann', room: 'ROOM21', at: 1_000_000, expiresAt: 1_600_000 })
+  })
+
+  it('邀請時可以選三戰兩勝：房間用這個賽制開，邀請也標出來', async () => {
+    const { w } = await friends()
+    await w.op('invite', 'ann', { target: 'bob', token: 'tok', format: 'bo3' })
+    expect(w.created[0]).toMatchObject({ token: 'tok', format: 'bo3' })
+    expect(await w.get('social/bob/invites/ann')).toMatchObject({ room: 'ROOM21', format: 'bo3' })
+    // 沒選賽制就不帶，房間照預設開
+    await w.op('invite', 'bob', { target: 'ann', token: 'tok2' })
+    expect(w.created[1]).not.toHaveProperty('format')
+    expect(await w.get('social/ann/invites/bob')).not.toHaveProperty('format')
+  })
+
+  it('邀請進現有的三戰兩勝房間，邀請也會標出賽制', async () => {
+    const { w } = await friends()
+    await w.op('invite', 'ann', { target: 'bob', token: 'host-token', code: 'BBB333' })
+    expect(await w.get('social/bob/invites/ann')).toMatchObject({ room: 'BBB333', format: 'bo3' })
   })
 
   it('也可以邀請進自己已經開好的房間；不在那個房間裡就不行', async () => {
