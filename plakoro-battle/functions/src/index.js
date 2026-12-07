@@ -2,7 +2,8 @@
 //
 // 只有一支可呼叫的函式 plakoroRoom，用 op 區分操作，這樣只需要維持一個執行個體。
 // 資料庫裡每個房間長這樣（路徑 plakoro/rooms/<房間代碼>）：
-//   createdAt  建立時間，清理舊房間用
+//   createdAt  建立時間
+//   updatedAt  最後活動時間（和 pub 裡的 updatedAt 同步），清理舊房間用
 //   pub        公開部分的 JSON 字串：拿到房間代碼的人可以讀
 //   priv       伺服器專用部分的 JSON 字串：誰都讀不到
 // 存成 JSON 字串是因為 Realtime Database 會丟掉空陣列與 null，對戰狀態直接存進去再讀出來會變形。
@@ -36,7 +37,7 @@ const rng = () => randomInt(0, 2 ** 32) / 2 ** 32
 const ctx = { db: buildDb(cards), rng, roller: createRoller(rng) }
 
 const roomRef = (code) => getDatabase().ref(`plakoro/rooms/${code}`)
-const encode = (room) => ({ createdAt: room.createdAt, pub: JSON.stringify(room.pub), priv: JSON.stringify(room.priv) })
+const encode = (room) => ({ createdAt: room.createdAt, updatedAt: room.pub.updatedAt, pub: JSON.stringify(room.pub), priv: JSON.stringify(room.priv) })
 const decode = (raw) => ({ createdAt: raw.createdAt, pub: JSON.parse(raw.pub), priv: JSON.parse(raw.priv) })
 
 const reject = (e) => new HttpsError('failed-precondition', e.message, { code: e.code })
@@ -69,11 +70,18 @@ async function mutate(code, change) {
   return result
 }
 
-/** 順手清掉放太久的房間，不另外開排程 */
+/**
+ * 順手清掉太久沒有動靜的房間，不另外開排程。
+ * 改版前建立的房間沒有 updatedAt，排序時會排在最前面；這種房間改看建立時間，等它下次有動作就會補上 updatedAt。
+ */
 async function sweep(now) {
-  const old = await getDatabase().ref('plakoro/rooms').orderByChild('createdAt').endAt(now - ROOM_TTL_MS).limitToFirst(20).get()
+  const cutoff = now - ROOM_TTL_MS
+  const old = await getDatabase().ref('plakoro/rooms').orderByChild('updatedAt').endAt(cutoff).limitToFirst(20).get()
   const removals = []
-  old.forEach((child) => { removals.push(child.ref.remove()) })
+  old.forEach((child) => {
+    const { updatedAt, createdAt } = child.val()
+    if ((updatedAt ?? createdAt ?? 0) <= cutoff) removals.push(child.ref.remove())
+  })
   await Promise.all(removals)
 }
 
