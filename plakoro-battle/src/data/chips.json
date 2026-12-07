@@ -1027,7 +1027,7 @@
   "eb01": {
    "contents": {
     "pinsir": {
-     "verified": false,
+     "verified": true,
      "single": [
       "grass",
       "grass"
@@ -1044,7 +1044,7 @@
      ]
     },
     "moltres": {
-     "verified": false,
+     "verified": true,
      "single": [
       "fire",
       "flying"
@@ -1061,7 +1061,7 @@
      ]
     },
     "articuno": {
-     "verified": false,
+     "verified": true,
      "single": [
       "water",
       "flying"
@@ -1078,7 +1078,7 @@
      ]
     },
     "zapdos": {
-     "verified": false,
+     "verified": true,
      "single": [
       "electric",
       "flying"
@@ -1095,7 +1095,7 @@
      ]
     },
     "onix": {
-     "verified": false,
+     "verified": true,
      "single": [
       "fighting",
       "fighting"
@@ -1112,7 +1112,7 @@
      ]
     },
     "grimer": {
-     "verified": false,
+     "verified": true,
      "single": [
       "dark",
       "dark"
