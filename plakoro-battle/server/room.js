@@ -25,8 +25,8 @@ export const RPS_MS = 30_000
 export const HANDS = ['rock', 'paper', 'scissors']
 /** a 贏 b 回傳 1，輸回傳 -1，平手 0 */
 export const compareHands = (a, b) => (a === b ? 0 : (HANDS.indexOf(a) - HANDS.indexOf(b) + 3) % 3 === 1 ? 1 : -1)
-/** 房間保留多久（毫秒），超過就可以清掉 */
-export const ROOM_TTL_MS = 24 * 60 * 60 * 1000
+/** 房間沒有任何動靜之後還保留多久（毫秒），超過就可以清掉 */
+export const ROOM_TTL_MS = 10 * 60 * 1000
 const NAME_MAX = 16
 // 房間代碼不用容易看錯的字（0/O、1/I）
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
@@ -70,6 +70,8 @@ function requireSeat(room, token) {
 
 const touch = (room, now) => {
   room.pub.updatedAt = now
+  // 給畫面看的：到這個時間還沒有新的動靜，房間就過期了
+  room.pub.expiresAt = now + ROOM_TTL_MS
   room.pub.seq += 1
   return room
 }
@@ -93,14 +95,22 @@ export function createRoom({ token, name, now }) {
       rematch: [false, false],
       seq: 0,
       updatedAt: now,
+      expiresAt: now + ROOM_TTL_MS,
     },
     priv: { tokens: [hashToken(token), null], setups: [null, null], hands: [null, null] },
   }
 }
 
-/** 加入房間。已經在房間裡的人再呼叫一次（重新整理、斷線重連）會回到原本的座位。 */
+/** 房間是不是已經過期（太久沒有動靜），過期的房間隨時會被清掉 */
+export const isExpired = (room, now) => now - room.pub.updatedAt >= ROOM_TTL_MS
+
+/**
+ * 加入房間。已經在房間裡的人再呼叫一次（重新整理、斷線重連）會回到原本的座位。
+ * 過期的房間不管是新加入還是回來的人都當作不存在。
+ */
 export function joinRoom(room, { token, name, now }) {
   if (!validToken(token)) throw new RoomError('bad-request')
+  if (isExpired(room, now)) throw new RoomError('room-not-found')
   const existing = seatOf(room, token)
   if (existing >= 0) return { room, seat: existing }
   if (room.priv.tokens[1]) throw new RoomError('room-full')
@@ -299,8 +309,14 @@ export function rename(room, { token, name, now }) {
   return touch(room, now)
 }
 
+/** 過期的房間當作不存在，任何操作都不接受（也就不會讓它重新起算） */
+const live = (handler) => (room, input, ctx) => {
+  if (isExpired(room, input.now)) throw new RoomError('room-not-found')
+  return handler(room, input, ctx)
+}
+
 /** 操作名稱 → 處理函式；Cloud Functions 與測試共用這張表 */
-export const OPS = {
+export const OPS = Object.fromEntries(Object.entries({
   submitSetup: (room, input, ctx) => submitSetup(room, input, ctx.db),
   pickHand: (room, input) => pickHand(room, input),
   chooseOrder: (room, input, ctx) => chooseOrder(room, input, ctx.db),
@@ -310,4 +326,4 @@ export const OPS = {
   forfeit: (room, input) => forfeit(room, input),
   rematch: (room, input) => rematch(room, input),
   rename: (room, input) => rename(room, input),
-}
+}).map(([name, handler]) => [name, live(handler)]))

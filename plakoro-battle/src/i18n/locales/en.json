@@ -629,6 +629,7 @@
     },
     "errors": {
       "room-not-found": "Room not found. The code may be wrong or the room may have expired.",
+      "room-expired": "The room was closed after being inactive for too long.",
       "room-full": "This room already has two players.",
       "not-in-room": "You are not in this room.",
       "wrong-phase": "That action is not available right now. The screen may not have updated yet.",

@@ -143,7 +143,8 @@ function onRoom(next) {
   if (next?.status !== 'rps' || next.rps.round !== pub.value?.rps?.round) myHand.value = null
   pub.value = next
   if (!next) {
-    error.value = t('pvp.errors.room-not-found')
+    // 房間被清掉了
+    backToLobby()
     return
   }
   const inBattle = next.status === 'playing' || next.status === 'finished'
@@ -184,9 +185,21 @@ const enterRoom = () => run(async () => {
   ticker = setInterval(() => { now.value = clock() }, 500)
 })
 
+// ── 房間過期：太久沒有動靜（或已經被清掉）就回大廳，並說明原因 ──
+let expiredNotice = false
+function backToLobby() {
+  expiredNotice = true
+  router.replace({ name: 'pvp', params: { locale: locale.value } })
+}
+// 舊版伺服器建立的房間沒有 expiresAt，就不自動離開
+watch(() => seat.value >= 0 && pub.value?.expiresAt != null && now.value >= pub.value.expiresAt, (expired) => {
+  if (expired) backToLobby()
+})
+
 watch(code, (c) => {
   leaveRoom()
-  error.value = ''
+  error.value = expiredNotice ? t('pvp.errors.room-expired') : ''
+  expiredNotice = false
   if (!c) return
   if (!CODE_RE.test(c)) {
     error.value = t('pvp.errors.room-not-found')

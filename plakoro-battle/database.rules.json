@@ -4,7 +4,7 @@
     ".write": false,
     "plakoro": {
       "rooms": {
-        ".indexOn": ["createdAt"],
+        ".indexOn": ["updatedAt"],
         "$code": {
           "pub": { ".read": true }
         }
