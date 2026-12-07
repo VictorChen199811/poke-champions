@@ -1,0 +1,1134 @@
+{
+ "note": "各商品的晶片構成。官方沒有提供這份資料，是從官方商品照片人工抄錄的；verified 為 false 的尚未經人工確認。探險盒組是盒內隨機一隻寶可夢，randomPacks 記錄的是抽到每一隻時附的晶片（沒有能量骰，所以沒有固定面），資料來自玩家整理的 pla-koro.com（2026-12-07 匯入）；同一天也用該站的數量核對過啟程套組、進化套組與 DX 啟程套組，全部一致。",
+ "products": {
+  "st01": {
+   "verified": true,
+   "photo": "parts/st01.jpg",
+   "fixed": {
+    "convex": [
+     "grass",
+     "fire",
+     "electric"
+    ],
+    "concave": [
+     "dark",
+     "fighting",
+     "psychic"
+    ]
+   },
+   "double": [
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "dark"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "grass",
+     "dark"
+    ]
+   ],
+   "single": [
+    "grass",
+    "grass",
+    "grass",
+    "flying",
+    "water",
+    "fire",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st02": {
+   "verified": true,
+   "photo": "parts/st02.jpg",
+   "fixed": {
+    "convex": [
+     "fire",
+     "electric",
+     "steel"
+    ],
+    "concave": [
+     "fighting",
+     "flying",
+     "psychic"
+    ]
+   },
+   "double": [
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "electric",
+     "steel"
+    ],
+    [
+     "fire",
+     "steel"
+    ]
+   ],
+   "single": [
+    "fire",
+    "fire",
+    "fire",
+    "electric",
+    "water",
+    "grass",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st03": {
+   "verified": true,
+   "photo": "parts/st03.jpg",
+   "fixed": {
+    "convex": [
+     "grass",
+     "water",
+     "electric"
+    ],
+    "concave": [
+     "fighting",
+     "flying",
+     "dark"
+    ]
+   },
+   "double": [
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "fighting"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "grass",
+     "dark"
+    ],
+    [
+     "water",
+     "fighting"
+    ]
+   ],
+   "single": [
+    "water",
+    "water",
+    "water",
+    "psychic",
+    "fire",
+    "grass",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st04": {
+   "verified": true,
+   "photo": "parts/st04.jpg",
+   "fixed": {
+    "convex": [
+     "steel",
+     "water",
+     "electric"
+    ],
+    "concave": [
+     "fighting",
+     "flying",
+     "dark"
+    ]
+   },
+   "double": [
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "electric",
+     "steel"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "electric",
+     "steel"
+    ]
+   ],
+   "single": [
+    "electric",
+    "electric",
+    "electric",
+    "psychic",
+    "fire",
+    "grass",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st05": {
+   "verified": true,
+   "photo": "parts/st05.jpg",
+   "fixed": {
+    "convex": [
+     "fire",
+     "grass",
+     "water"
+    ],
+    "concave": [
+     "flying",
+     "psychic",
+     "dark"
+    ]
+   },
+   "double": [
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "psychic",
+     "flying"
+    ],
+    [
+     "dark",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "psychic",
+     "dark"
+    ]
+   ],
+   "single": [
+    "flying",
+    "flying",
+    "flying",
+    "psychic",
+    "electric",
+    "water",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st06": {
+   "verified": true,
+   "photo": "parts/st06.jpg",
+   "fixed": {
+    "convex": [
+     "fire",
+     "water",
+     "grass"
+    ],
+    "concave": [
+     "psychic",
+     "fighting",
+     "dark"
+    ]
+   },
+   "double": [
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "psychic",
+     "dark"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "water",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "dark",
+     "dark"
+    ]
+   ],
+   "single": [
+    "psychic",
+    "psychic",
+    "psychic",
+    "flying",
+    "psychic",
+    "electric",
+    "steel",
+    "dark",
+    "fighting"
+   ]
+  },
+  "st07": {
+   "verified": true,
+   "photo": "parts/st07.jpg",
+   "fixed": {
+    "convex": [
+     "grass",
+     "steel",
+     "fire"
+    ],
+    "concave": [
+     "dark",
+     "psychic",
+     "flying"
+    ]
+   },
+   "double": [
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "psychic",
+     "dark"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "dark",
+     "dark"
+    ],
+    [
+     "fire",
+     "flying"
+    ],
+    [
+     "electric",
+     "flying"
+    ],
+    [
+     "psychic",
+     "dark"
+    ]
+   ],
+   "single": [
+    "dark",
+    "dark",
+    "dark",
+    "electric",
+    "psychic",
+    "psychic",
+    "flying",
+    "fighting",
+    "water"
+   ]
+  },
+  "st08": {
+   "verified": true,
+   "photo": "parts/st08.jpg",
+   "fixed": {
+    "convex": [
+     "fire",
+     "steel",
+     "electric"
+    ],
+    "concave": [
+     "psychic",
+     "dark",
+     "flying"
+    ]
+   },
+   "double": [
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "fighting",
+     "steel"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "water",
+     "flying"
+    ],
+    [
+     "grass",
+     "fighting"
+    ]
+   ],
+   "single": [
+    "steel",
+    "steel",
+    "steel",
+    "electric",
+    "fighting",
+    "dark",
+    "water",
+    "fire",
+    "grass"
+   ]
+  },
+  "st09": {
+   "verified": true,
+   "photo": "parts/st09.jpg",
+   "fixed": {
+    "convex": [
+     "steel",
+     "water",
+     "electric"
+    ],
+    "concave": [
+     "fighting",
+     "flying",
+     "psychic"
+    ]
+   },
+   "double": [
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "steel"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "fighting",
+     "steel"
+    ]
+   ],
+   "single": [
+    "fighting",
+    "fighting",
+    "fighting",
+    "dark",
+    "steel",
+    "steel",
+    "fire",
+    "psychic",
+    "electric"
+   ]
+  },
+  "st10": {
+   "verified": true,
+   "photo": "parts/st10.jpg",
+   "fixed": {
+    "convex": [
+     "grass",
+     "electric",
+     "steel"
+    ],
+    "concave": [
+     "flying",
+     "dark",
+     "fighting"
+    ]
+   },
+   "double": [
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "psychic",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ],
+    [
+     "psychic",
+     "flying"
+    ]
+   ],
+   "single": [
+    "flying",
+    "flying",
+    "flying",
+    "water",
+    "psychic",
+    "psychic",
+    "electric",
+    "fire",
+    "grass"
+   ]
+  },
+  "st11": {
+   "verified": true,
+   "photo": "parts/st11.jpg",
+   "fixed": {
+    "convex": [
+     "water",
+     "electric",
+     "fire"
+    ],
+    "concave": [
+     "flying",
+     "psychic",
+     "fighting"
+    ]
+   },
+   "double": [
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "water",
+     "steel"
+    ],
+    [
+     "electric",
+     "electric"
+    ]
+   ],
+   "single": [
+    "water",
+    "water",
+    "water",
+    "psychic",
+    "electric",
+    "electric",
+    "flying",
+    "fire",
+    "grass"
+   ]
+  },
+  "es01": {
+   "verified": true,
+   "photo": "parts/es01.jpg",
+   "fixed": {
+    "convex": [
+     "grass",
+     "grass",
+     "water",
+     "electric",
+     "steel"
+    ],
+    "concave": [
+     "psychic",
+     "fighting",
+     "dark",
+     "dark",
+     "flying"
+    ]
+   },
+   "double": [
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "grass"
+    ],
+    [
+     "grass",
+     "dark"
+    ],
+    [
+     "grass",
+     "dark"
+    ],
+    [
+     "grass",
+     "dark"
+    ],
+    [
+     "grass",
+     "fighting"
+    ],
+    [
+     "fighting",
+     "dark"
+    ],
+    [
+     "grass",
+     "fire"
+    ],
+    [
+     "flying",
+     "flying"
+    ],
+    [
+     "dark",
+     "dark"
+    ]
+   ],
+   "single": [
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "grass",
+    "dark",
+    "dark",
+    "dark",
+    "flying",
+    "flying",
+    "fire",
+    "water"
+   ]
+  },
+  "es02": {
+   "verified": true,
+   "photo": "parts/es02.jpg",
+   "fixed": {
+    "convex": [
+     "fire",
+     "fire",
+     "grass",
+     "electric",
+     "electric"
+    ],
+    "concave": [
+     "psychic",
+     "psychic",
+     "fighting",
+     "dark",
+     "flying"
+    ]
+   },
+   "double": [
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "fire"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "fire",
+     "electric"
+    ],
+    [
+     "fire",
+     "flying"
+    ],
+    [
+     "fire",
+     "water"
+    ],
+    [
+     "fire",
+     "psychic"
+    ],
+    [
+     "electric",
+     "electric"
+    ],
+    [
+     "psychic",
+     "psychic"
+    ]
+   ],
+   "single": [
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "fire",
+    "electric",
+    "electric",
+    "electric",
+    "psychic",
+    "psychic",
+    "grass",
+    "water"
+   ]
+  },
+  "es03": {
+   "verified": true,
+   "photo": "parts/es03.jpg",
+   "fixed": {
+    "convex": [
+     "water",
+     "water",
+     "fire",
+     "steel",
+     "steel"
+    ],
+    "concave": [
+     "psychic",
+     "fighting",
+     "fighting",
+     "dark",
+     "flying"
+    ]
+   },
+   "double": [
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "water"
+    ],
+    [
+     "water",
+     "fighting"
+    ],
+    [
+     "water",
+     "fighting"
+    ],
+    [
+     "water",
+     "fighting"
+    ],
+    [
+     "water",
+     "electric"
+    ],
+    [
+     "water",
+     "dark"
+    ],
+    [
+     "grass",
+     "water"
+    ],
+    [
+     "steel",
+     "steel"
+    ],
+    [
+     "fighting",
+     "fighting"
+    ]
+   ],
+   "single": [
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "water",
+    "fighting",
+    "fighting",
+    "fighting",
+    "steel",
+    "steel",
+    "grass",
+    "fire"
+   ]
+  },
+  "stdx01": {
+   "verified": true,
+   "photo": null,
+   "sameAs": [
+    "st04",
+    "st05",
+    "st06"
+   ]
+  }
+ },
+ "randomPacks": {
+  "eb01": {
+   "contents": {
+    "pinsir": {
+     "verified": true,
+     "single": [
+      "grass",
+      "grass"
+     ],
+     "double": [
+      [
+       "grass",
+       "grass"
+      ],
+      [
+       "fighting",
+       "fighting"
+      ]
+     ]
+    },
+    "moltres": {
+     "verified": true,
+     "single": [
+      "fire",
+      "flying"
+     ],
+     "double": [
+      [
+       "fire",
+       "fire"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "articuno": {
+     "verified": true,
+     "single": [
+      "water",
+      "flying"
+     ],
+     "double": [
+      [
+       "water",
+       "water"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "zapdos": {
+     "verified": true,
+     "single": [
+      "electric",
+      "flying"
+     ],
+     "double": [
+      [
+       "electric",
+       "electric"
+      ],
+      [
+       "flying",
+       "flying"
+      ]
+     ]
+    },
+    "onix": {
+     "verified": true,
+     "single": [
+      "fighting",
+      "fighting"
+     ],
+     "double": [
+      [
+       "fighting",
+       "fighting"
+      ],
+      [
+       "fighting",
+       "fighting"
+      ]
+     ]
+    },
+    "grimer": {
+     "verified": true,
+     "single": [
+      "dark",
+      "dark"
+     ],
+     "double": [
+      [
+       "dark",
+       "dark"
+      ],
+      [
+       "dark",
+       "dark"
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

@@ -249,6 +249,8 @@ onUnmounted(() => {
           </div>
           <span class="logo-text">Poké Champions</span>
         </router-link>
+        <!-- 同網域的另一個站（獨立建置，掛在 /plakoro/）；用一般連結整頁切換 -->
+        <a class="site-switch" :href="`/plakoro/${locale}`">PLAKORO</a>
 
         <nav id="primary-nav" class="nav-links">
           <router-link
@@ -429,6 +431,10 @@ onUnmounted(() => {
       <template #extra="{ tab }">
         <!-- 主題與語言放在「更多」分頁 -->
         <div v-if="tab.id === 'more'" class="nav-prefs">
+          <a class="nav-pref-btn nav-pref-link" :href="`/plakoro/${locale}`">
+            <span class="material-symbols-rounded nav-icon" aria-hidden="true">casino</span>
+            <span>PLAKORO</span>
+          </a>
           <button type="button" class="nav-pref-btn" @click="cycleTheme">
             <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
             <span>{{ themeLabel }}</span>
@@ -477,6 +483,49 @@ onUnmounted(() => {
   font-size: var(--fs-lg);
   color: var(--text-primary);
   letter-spacing: -0.02em;
+}
+
+.site-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--text-secondary);
+  text-decoration: none;
+  border: 1px solid var(--border-light);
+  border-radius: 999px;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+.site-switch:hover {
+  color: var(--text-primary);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+/* 手機版頁首放不下，站台切換改放在底部「更多」選單裡 */
+@media (max-width: 768px) {
+  .site-switch {
+    display: none;
+  }
+}
+.nav-pref-link {
+  text-decoration: none;
+}
+
+/* 中等寬度的桌面版放不下「站名 + 站台切換 + 完整導覽」，這個區間只留寶貝球圖示 */
+@media (min-width: 769px) and (max-width: 1120px) {
+  .logo-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+  }
 }
 
 .logo-text {

@@ -1,0 +1,96 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import i18n, { SUPPORTED_LOCALES, detectLocale, setLocale } from './i18n/index.js'
+import { db } from './engine/index.js'
+import { pokemonName } from './game/names.js'
+import HomePage from './pages/HomePage.vue'
+import faq from './data/faq.json'
+import productData from './data/products.json'
+import diceData from './data/dice.json'
+import chipData from './data/chips.json'
+
+const LOCALE_RE = SUPPORTED_LOCALES.join('|')
+
+const router = createRouter({
+  history: createWebHistory(import.meta.env.BASE_URL),
+  scrollBehavior(to, from, saved) {
+    if (saved) return saved
+    // 只改查詢參數（篩選、比較對象）時不要跳回頂部
+    if (to.path === from.path) return false
+    return { top: 0 }
+  },
+  routes: [
+    { path: '/', redirect: () => `/${detectLocale()}` },
+    {
+      path: `/:locale(${LOCALE_RE})`,
+      children: [
+        { path: '', name: 'home', component: HomePage, meta: { key: 'home' } },
+        { path: 'moves', name: 'moves', component: () => import('./pages/MovesPage.vue'), meta: { key: 'moves' } },
+        { path: 'moves/:pokemon', name: 'pokemon-moves', component: () => import('./pages/PokemonMovesPage.vue'), meta: { key: 'pokemon' } },
+        { path: 'rules', name: 'rules', component: () => import('./pages/RulesPage.vue'), meta: { key: 'rules' } },
+        { path: 'products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { key: 'products' } },
+        { path: 'dice', name: 'dice', component: () => import('./pages/DicePage.vue'), meta: { key: 'dice' } },
+        { path: 'chips', name: 'chips', component: () => import('./pages/ChipsPage.vue'), meta: { key: 'chips' } },
+        // 晶片資料的人工確認頁：只在本機開發環境註冊，正式站沒有這個網址
+        ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
+        { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
+        { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        // 網址打錯時留在原地說明找不到，而不是默默跳回首頁
+        { path: ':pathMatch(.*)+', name: 'not-found', component: () => import('./pages/NotFoundPage.vue'), meta: { key: 'notFound' } },
+      ],
+    },
+    { path: '/:pathMatch(.*)*', redirect: () => `/${detectLocale()}` },
+  ],
+})
+
+router.beforeEach((to) => {
+  if (to.params.locale) setLocale(to.params.locale)
+})
+
+router.afterEach((to) => {
+  const { t, locale } = i18n.global
+  const key = to.meta.key ?? 'home'
+  const pokemon = db.pokemon.get(to.params.pokemon)
+  // 找不到的寶可夢退回圖鑑的標題
+  const base = key === 'pokemon' && !pokemon ? 'moves' : key
+  const counts = { rules: faq.items.length, products: productData.products.length, dice: diceData.dice.length, chips: Object.keys(chipData.products).length }
+  const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
+  document.title = t(`meta.${base}.title`, params)
+  document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
+  setRobots(to.name === 'not-found')
+  setHeadLinks(to)
+})
+
+/** 找不到的頁面不要被搜尋引擎收錄 */
+function setRobots(noindex) {
+  let el = document.head.querySelector('meta[name="robots"]')
+  if (!noindex) return el?.remove()
+  if (!el) {
+    el = document.createElement('meta')
+    el.name = 'robots'
+    document.head.appendChild(el)
+  }
+  el.content = 'noindex'
+}
+
+const SITE = 'https://victorpoke-champions.com'
+/** 告訴搜尋引擎這一頁的正式網址，以及其他語言的版本在哪裡（和 sitemap.xml 一致） */
+function setHeadLinks(to) {
+  document.head.querySelectorAll('link[data-plakoro-seo]').forEach((el) => el.remove())
+  if (!to.params.locale || to.name === 'not-found') return
+  const add = (attrs) => {
+    const link = document.createElement('link')
+    link.dataset.plakoroSeo = ''
+    for (const [k, v] of Object.entries(attrs)) link.setAttribute(k, v)
+    document.head.appendChild(link)
+  }
+  // 房間網址是私人的；查詢參數（篩選、搜尋）不算獨立的頁面
+  const path = to.name === 'pvp-room' ? router.resolve({ name: 'pvp', params: { locale: to.params.locale } }).path : to.path
+  const base = import.meta.env.BASE_URL.replace(/\/$/, '')
+  const href = (locale) => SITE + base + path.replace(`/${to.params.locale}`, `/${locale}`)
+  add({ rel: 'canonical', href: href(to.params.locale) })
+  for (const l of SUPPORTED_LOCALES) add({ rel: 'alternate', hreflang: l, href: href(l) })
+  add({ rel: 'alternate', hreflang: 'x-default', href: href('en') })
+}
+
+export default router

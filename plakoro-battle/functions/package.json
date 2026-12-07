@@ -1,0 +1,19 @@
+{
+  "name": "plakoro-functions",
+  "private": true,
+  "description": "PLAKORO 好友對戰的伺服器端（Firebase Cloud Functions）",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

@@ -28,6 +28,27 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  plakoro:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plakoro-battle
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: plakoro-battle/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      # 好友對戰的 Cloud Functions：確認打包得起來（不部署）
+      - run: npm ci
+        working-directory: plakoro-battle/functions
+      - run: npm run build
+        working-directory: plakoro-battle/functions
+
   backend:
     runs-on: ubuntu-latest
     defaults:

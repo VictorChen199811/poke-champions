@@ -1,0 +1,50 @@
+{
+  "categories": {
+    "start": "Start Set",
+    "explore": "Exploration Box",
+    "evolution": "Evolution Set",
+    "tera": "Tera Set",
+    "goods": "Accessories"
+  },
+  "goods": {
+    "case": "Case",
+    "dxCase": "DX Case",
+    "diceTray": "Dice tray"
+  },
+  "colors": {
+    "green": "Green",
+    "blue": "Blue",
+    "red": "Red",
+    "yellow": "Yellow"
+  },
+  "tags": {
+    "特別商品": "Special item"
+  },
+  "items": {
+    "charDie": "Character die",
+    "energyDie": "Energy die",
+    "chip": "Custom chip",
+    "charCard": "Character card",
+    "moveCard": "Move card",
+    "lifeCounter": "Life counter",
+    "playSheetManual": "Play sheet and instruction manual",
+    "playSheet": "Play sheet",
+    "manual": "Instruction manual",
+    "evolutionDie": "Evolution die",
+    "cardSleeve": "4-pocket card sleeve",
+    "case": "Case",
+    "diceTray": "Dice tray",
+    "battleField": "Battlefield"
+  },
+  "finish": {
+    "clear": "Clear"
+  },
+  "labels": {
+    "releaseDate": "Release date",
+    "releasePlanned": "Planned release",
+    "price": "Manufacturer's suggested retail price",
+    "taxIncluded": "Tax included",
+    "contents": "Contents",
+    "randomOne": "Contains one item selected at random"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "plakoro-battle",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "import-cards": "node scripts/import-official.mjs",
+    "import-faq": "node scripts/import-faq.mjs",
+    "import-products": "node scripts/import-products.mjs",
+    "import-dice": "node scripts/import-dice.mjs",
+    "sync": "node scripts/sync-official.mjs",
+    "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-plakoro --only functions,database"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0",
+    "vue": "^3.4.35",
+    "vue-i18n": "^11.3.2",
+    "vue-router": "^4.6.4"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.1",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

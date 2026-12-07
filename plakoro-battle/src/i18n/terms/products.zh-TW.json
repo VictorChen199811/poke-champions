@@ -1,0 +1,50 @@
+{
+  "categories": {
+    "start": "啟程套組",
+    "explore": "探險盒組",
+    "evolution": "進化套組",
+    "tera": "太晶套組",
+    "goods": "週邊商品"
+  },
+  "goods": {
+    "case": "收納盒",
+    "dxCase": "DX 收納盒",
+    "diceTray": "擲骰盤"
+  },
+  "colors": {
+    "green": "綠色",
+    "blue": "藍色",
+    "red": "紅色",
+    "yellow": "黃色"
+  },
+  "tags": {
+    "特別商品": "特別商品"
+  },
+  "items": {
+    "charDie": "角色骰",
+    "energyDie": "能量骰",
+    "chip": "改裝晶片",
+    "charCard": "角色卡",
+    "moveCard": "招式卡",
+    "lifeCounter": "HP 計數器",
+    "playSheetManual": "對戰圖紙與使用說明書",
+    "playSheet": "對戰圖紙",
+    "manual": "使用說明書",
+    "evolutionDie": "進化骰",
+    "cardSleeve": "四連卡套",
+    "case": "收納盒",
+    "diceTray": "擲骰盤",
+    "battleField": "對戰場地"
+  },
+  "finish": {
+    "clear": "透明色"
+  },
+  "labels": {
+    "releaseDate": "發售日",
+    "releasePlanned": "預計發售",
+    "price": "建議零售價",
+    "taxIncluded": "含稅",
+    "contents": "內容物",
+    "randomOne": "隨機附入其中 1 款"
+  }
+}

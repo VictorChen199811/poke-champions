@@ -6,6 +6,12 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["--prefix", "poke-champions-frontend", "run", "dev", "--", "--port", "5173", "--strictPort"],
       "port": 5173
+    },
+    {
+      "name": "plakoro-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "plakoro-battle", "run", "dev"],
+      "port": 5180
     }
   ]
 }

@@ -12,6 +12,7 @@ on:
       - poke-champions-frontend/**
       - "!poke-champions-frontend/.firebase/**"
       - "!poke-champions-frontend/**/*.md"
+      - plakoro-battle/**
       - .github/workflows/deploy-frontend.yml
   workflow_dispatch:
 
@@ -54,6 +55,15 @@ jobs:
         run: |
           test -n "${{ vars.VITE_API_BASE_URL }}" || { echo "::error::VITE_API_BASE_URL 未設定"; exit 1; }
           grep -rqF "${{ vars.VITE_API_BASE_URL }}" dist/assets || { echo "::error::建置結果找不到 API 網址"; exit 1; }
+
+      # PLAKORO 對戰站：獨立專案，建置結果輸出到 dist/plakoro，和主站一起部署到同一個網域
+      - name: Build PLAKORO site
+        working-directory: plakoro-battle
+        run: |
+          npm ci
+          npm test
+          npm run build
+          test -f ../poke-champions-frontend/dist/plakoro/index.html
 
       - uses: google-github-actions/auth@v2
         with:

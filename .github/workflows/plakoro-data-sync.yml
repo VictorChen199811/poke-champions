@@ -1,0 +1,99 @@
+# 每天檢查 PLAKORO 官方網站有沒有新的商品、角色骰、招式卡或 FAQ。
+# 有變動時開（或更新）一個 PR，內容是重新匯入後的資料與下載的圖片；沒有變動就不做任何事。
+# 不會直接改 main：新商品通常還需要人工補名稱翻譯與晶片資料，所以一律走 PR。
+#
+# 注意：GitHub 的排程只對預設分支上的工作流程檔生效，這個檔案合併進 main 之後才會開始每天執行。
+name: PLAKORO data sync
+
+on:
+  schedule:
+    # 每天 19:23 UTC（台灣時間凌晨 3:23）
+    - cron: "23 19 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: plakoro-data-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  SYNC_BRANCH: chore/plakoro-data-sync
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plakoro-battle
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: plakoro-battle/package-lock.json
+
+      # 角色骰的縮圖用 ImageMagick 產生
+      - name: Install ImageMagick
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick
+
+      - run: npm ci
+
+      - name: Import official data
+        id: sync
+        # 匯入失敗（多半是官方頁面改版）時先繼續，把成功的部分送出 PR，最後再讓整個工作以失敗結束
+        continue-on-error: true
+        env:
+          SYNC_REPORT_FILE: ${{ runner.temp }}/sync-report.md
+        run: npm run sync
+
+      - name: Run tests on the new data
+        id: tests
+        if: steps.sync.outputs.changed == 'true'
+        continue-on-error: true
+        run: npm test
+
+      - name: Open or update the pull request
+        if: steps.sync.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPORT: ${{ runner.temp }}/sync-report.md
+          TESTS: ${{ steps.tests.outcome }}
+        run: |
+          {
+            echo
+            echo "### 自動檢查"
+            if [ "$TESTS" = "success" ]; then
+              echo "- 測試通過。"
+            else
+              echo "- ⚠️ 測試沒有通過，多半是新資料缺少對應的名稱或用詞，請看這次執行的記錄。"
+            fi
+            echo "- 這個 PR 由排程自動建立，GitHub 不會對它自動執行 CI；合併前請手動重跑檢查或在本機測試。"
+            echo
+            echo "🤖 由 \`.github/workflows/plakoro-data-sync.yml\` 自動產生"
+          } >> "$REPORT"
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C "$SYNC_BRANCH"
+          git add src/data public/images
+          git commit -m "chore(plakoro): sync official data ($(date -u +%F))"
+          # 同一個分支重複使用：前一次的 PR 還沒處理時，直接用最新的結果取代
+          git push --force origin "$SYNC_BRANCH"
+
+          if [ -n "$(gh pr list --head "$SYNC_BRANCH" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$SYNC_BRANCH" --body-file "$REPORT"
+          else
+            gh pr create --head "$SYNC_BRANCH" --base "${{ github.event.repository.default_branch }}" \
+              --title "chore(plakoro): sync official data" --body-file "$REPORT"
+          fi
+
+      - name: Fail if an import failed
+        if: steps.sync.outcome == 'failure'
+        run: |
+          echo "::error::有官方資料匯入失敗，詳見上方的同步報告"
+          exit 1
