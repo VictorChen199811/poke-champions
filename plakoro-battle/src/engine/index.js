@@ -9,6 +9,7 @@ export const db = engine.buildDb(cards)
 export const createBattle = (setup) => engine.createBattle(db, setup)
 export const applyAction = (state, action, roller) => engine.applyAction(db, state, action, roller)
 export const defaultDiceSelection = (state, moveId, player) => engine.defaultDiceSelection(db, state, moveId, player)
+export const defaultExtraSelection = (state) => engine.defaultExtraSelection(db, state)
 
 /**
  * 可以拿來對戰的寶可夢與招式：

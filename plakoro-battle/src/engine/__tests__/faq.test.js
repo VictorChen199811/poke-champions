@@ -45,6 +45,19 @@ function battle(first, second) {
       return charQueue.shift()
     },
   }
+  /** 多擲要選骰子時，劇本沒有另外指定就照編號從頭選，接著用劇本剩下的能量擲完 */
+  const finishExtra = (r) => {
+    let { state } = r
+    const events = [...r.events]
+    while (state.pending?.kind === 'extraEnergy') {
+      const base = state.players[state.active].dice.length
+      const dice = Array.from({ length: state.pending.count }, (_, k) => k % base)
+      const next = applyAction(db, state, { type: 'extraEnergy', player: state.active, dice }, roller)
+      state = next.state
+      events.push(...next.events)
+    }
+    return { state, events }
+  }
   const b = {
     state: createBattle(db, { players: [first, second].map((x) => (Array.isArray(x) ? loadout(...x) : x)) }),
     events: [],
@@ -61,7 +74,7 @@ function battle(first, second) {
       charQueue.push(...char)
       evoQueue.push(...evo)
       const id = moveId(b.state.players[player].pokemonId, nameJa)
-      const r = applyAction(db, b.state, { type: 'useMove', player, moveId: id }, roller)
+      const r = finishExtra(applyAction(db, b.state, { type: 'useMove', player, moveId: id }, roller))
       b.state = r.state
       b.events = r.events
       expect(charQueue, `${nameJa}：角色骰劇本沒用完`).toEqual([])
@@ -72,7 +85,7 @@ function battle(first, second) {
     whiff() {
       const player = b.state.active
       energyQueue.length = 0
-      const r = applyAction(db, b.state, { type: 'useMove', player, moveId: legalMoves(b.state)[0] }, roller)
+      const r = finishExtra(applyAction(db, b.state, { type: 'useMove', player, moveId: legalMoves(b.state)[0] }, roller))
       b.state = r.state
       b.events = r.events
     },
@@ -198,10 +211,68 @@ describe('能量骰增減', () => {
     b.whiff()
     expect(energyDiceCount(b.state)).toBe(5)
     const events = b.use('フレアストーム', { energy: [E('fire'), E('fire'), E('fire'), E('fire'), E('fire')], char: ['stand'] })
-    expect(events.find((e) => e.type === 'energyRoll').rolls).toHaveLength(5)
+    const rolls = events.filter((e) => e.type === 'energyRoll')
+    // 先擲 3 顆、還沒檢定；選好之後再多 2 顆，這時才檢定
+    expect(rolls[0]).toMatchObject({ success: null })
+    expect(rolls[0].rolls).toHaveLength(3)
+    expect(rolls[1]).toMatchObject({ success: true, added: [3, 4] })
+    expect(rolls[1].rolls).toHaveLength(5)
     // 招式 #52：擲出 5 個火 → 20 + 5×10（前一回合ヒートアップ本身也造成 10）
     expect(b.damageDealt()).toBe(70)
     expect(b.hp[1]).toBe(120 - 10 - 70)
+  })
+
+  it('多擲是看過第一次的結果才選：要等選完才檢定，選的顆數與對象都要合法（招式 #51）', () => {
+    const b = battle(['charmander', ['ヒートアップ', 'フレアストーム']], ['eevee'])
+    b.use('ヒートアップ', { energy: [x2('fire')], char: ['back'] })
+    b.whiff()
+    const id = moveId('charmander', 'フレアストーム')
+    const fire = { energy: () => E('fire'), char: () => 'stand', evolution: () => false }
+    const first = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id }, fire)
+    expect(first.state.pending).toEqual({ kind: 'extraEnergy', player: 0, count: 2 })
+    expect(deciderOf(first.state)).toBe(0)
+    expect(first.events.some((e) => e.type === 'damage')).toBe(false)
+    // 這時不能做別的事，也不能少選、多選、選不存在的骰子、同一顆選兩次
+    expect(() => applyAction(db, first.state, { type: 'useMove', player: 0, moveId: id }, fire)).toThrow(RuleError)
+    for (const dice of [[0], [0, 1, 2], [0, 3], [1, 1], undefined]) {
+      expect(() => applyAction(db, first.state, { type: 'extraEnergy', player: 0, dice }, fire), JSON.stringify(dice)).toThrow(RuleError)
+    }
+    expect(() => applyAction(db, first.state, { type: 'extraEnergy', player: 1, dice: [0, 1] }, fire)).toThrow(RuleError)
+    const done = applyAction(db, first.state, { type: 'extraEnergy', player: 0, dice: [2, 0] }, fire)
+    expect(done.events.find((e) => e.type === 'energyRoll').rolls.map((r) => r.die)).toEqual([0, 1, 2, 2, 0])
+    expect(done.events.some((e) => e.type === 'damage')).toBe(true)
+    expect(done.state.active).toBe(1)
+  })
+
+  it('第一次擲出的能量已經夠了就不再多擲；但招式有「每擲出 1 個能量…」的效果時還是要選', () => {
+    // ヒートアップ（消耗：火）沒有看能量數量的效果
+    const b = battle(['charmander', ['ヒートアップ', 'フレアストーム']], ['eevee'])
+    b.whiff()
+    b.whiff()
+    b.state.players[0].lastTurn = null // 上一回合用過哪一招不是這裡要測的
+    b.state.players[0].current.energyDelta = 2
+    const heat = moveId('charmander', 'ヒートアップ')
+    const fire = { energy: () => E('fire'), char: () => 'stand', evolution: () => false }
+    const r = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: heat }, fire)
+    const roll = r.events.find((e) => e.type === 'energyRoll')
+    expect(roll).toMatchObject({ success: true, extraSkipped: 2 })
+    expect(roll.rolls).toHaveLength(3)
+    expect(r.state.pending?.kind).not.toBe('extraEnergy')
+    // 第一次不夠時照常要選
+    const none = { energy: () => E('water'), char: () => 'stand', evolution: () => false }
+    expect(applyAction(db, b.state, { type: 'useMove', player: 0, moveId: heat }, none).state.pending).toMatchObject({ kind: 'extraEnergy', count: 2 })
+    // フレアストーム每擲出 1 個火追加傷害：能量夠了還是要讓玩家多擲
+    const storm = moveId('charmander', 'フレアストーム')
+    expect(applyAction(db, b.state, { type: 'useMove', player: 0, moveId: storm }, fire).state.pending).toMatchObject({ kind: 'extraEnergy', count: 2 })
+  })
+
+  it('出招時指定的骰子只在少擲時有用；多擲時第一次一定是手上的每一顆各擲一次', () => {
+    const b = battle(['charmander', ['ヒートアップ', 'フレアストーム']], ['eevee'])
+    b.use('ヒートアップ', { energy: [x2('fire')], char: ['back'] })
+    b.whiff()
+    const id = moveId('charmander', 'フレアストーム')
+    const r = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id, dice: [0, 0, 0, 1, 2] }, { energy: () => [], char: () => 'stand', evolution: () => false })
+    expect(r.events.find((e) => e.type === 'energyRoll').rolls.map((x) => x.die)).toEqual([0, 1, 2])
   })
 
   it('減少後剩 1 顆（招式 #56 10まんボルト）', () => {
@@ -772,9 +843,16 @@ describe('進化', () => {
     // 再多 2 顆：先擲完 5 顆，再從中選 2 顆追加
     b.state.players[0].current.energyDelta = 2
     const id = legalMoves(b.state)[0]
-    const events = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id }, { energy: () => [], char: () => 'left', evolution: () => false }).events
-    expect(events.find((e) => e.type === 'energyRoll').rolls).toHaveLength(7)
-    expect(() => applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id, dice: [0, 0, 0, 1, 2, 3, 4] }, createRoller(() => 0))).toThrow(RuleError)
+    const empty = { energy: () => [], char: () => 'left', evolution: () => false }
+    const first = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: id }, empty)
+    expect(first.events.find((e) => e.type === 'energyRoll').rolls).toHaveLength(5)
+    expect(first.state.pending).toEqual({ kind: 'extraEnergy', player: 0, count: 2 })
+    // 同一顆不能選兩次
+    expect(() => applyAction(db, first.state, { type: 'extraEnergy', player: 0, dice: [4, 4] }, empty)).toThrow(RuleError)
+    const second = applyAction(db, first.state, { type: 'extraEnergy', player: 0, dice: [4, 1] }, empty)
+    const roll = second.events.find((e) => e.type === 'energyRoll')
+    expect(roll.rolls).toHaveLength(7)
+    expect(roll.rolls.slice(5).map((r) => r.die)).toEqual([4, 1])
   })
 
   it('進化骰 6 面中有 4 面成功', () => {
@@ -877,8 +955,10 @@ describe('隨機對戰', () => {
           const player = state.active
           const action = state.phase === 'chooseLock'
             ? { type: 'lockMove', player, moveId: pick(state.players[1 - player].moves) }
-            : { type: 'useMove', player, moveId: pick(legalMoves(state)) }
-          expect(legalMoves(state).length, '一定有招式可選').toBeGreaterThanOrEqual(2)
+            : state.pending?.kind === 'extraEnergy'
+              ? { type: 'extraEnergy', player, dice: Array.from({ length: state.pending.count }, (_, k) => k % 3) }
+              : { type: 'useMove', player, moveId: pick(legalMoves(state)) }
+          if (action.type === 'useMove') expect(legalMoves(state).length, '一定有招式可選').toBeGreaterThanOrEqual(2)
           state = applyAction(db, state, action, roller).state
           for (const p of state.players) expect(p.hp).toBeLessThanOrEqual(p.maxHp)
         }

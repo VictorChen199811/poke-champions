@@ -11,8 +11,8 @@ import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import RichText from './RichText.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
-import { energySuccessRate } from '../game/probability.js'
+import { db, legalMoves, energyDiceCount, extraDiceCount, defaultDiceSelection, defaultExtraSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
+import { energySuccessRate, energySuccessRateWithExtra } from '../game/probability.js'
 import { DOUBLE_CHIPS, doubleChipKey } from '../game/chips.js'
 import evolutionIcon from '../assets/evolution.png'
 import { soundOn, play } from '../game/sfx.js'
@@ -40,7 +40,7 @@ const hp = reactive([shown.value.players[0].hp, shown.value.players[1].hp])
 const busy = ref(false)
 const log = ref([])
 const logEl = ref(null)
-const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null })
+const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], foeChars: [], evolution: null, extraSkipped: 0 })
 /** 這次擲骰是為了哪一張招式：名稱、屬性與需要的能量，顯示在擲骰結果上方 */
 /** 這一組追加效果有沒有被擲出的角色骰觸發（骰子還在滾時不算） */
 const groupHit = (g) => !rolling.char && lastRoll.chars.some((c) => c.hit && g.faces.includes(c.face))
@@ -95,15 +95,19 @@ async function tumble(ms, tick) {
 
 async function rollEnergy(e) {
   const final = e.rolls.map((r) => r.energies)
-  // 重擲時只有被重擲的那幾顆會滾
-  const moving = e.rerolled?.length && lastRoll.energy.length === final.length ? e.rerolled.filter((i) => i < final.length) : final.map((_, i) => i)
+  // 重擲時只有被重擲的那幾顆會滾；多擲時只有新加進來的那幾顆會滾，前面擲好的留在原地
+  const kept = lastRoll.energy.length
+  const moving = e.added?.length && kept === final.length - e.added.length
+    ? e.added
+    : !e.rerolled?.length && kept === final.length && kept > 0 && final.every((face, i) => face.join() === lastRoll.energy[i].join())
+      ? [] // 同一批結果再送一次（接著要對手指定重擲）：不用重播
+      : e.rerolled?.length && kept === final.length ? e.rerolled.filter((i) => i < final.length) : final.map((_, i) => i)
   if (!animating() || !moving.length) {
     lastRoll.energy = final
     return
   }
   const pool = shown.value.players[e.player].dice.flatMap(dieFaces)
-  const faces = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
-  lastRoll.energy = faces
+  lastRoll.energy = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
   rolling.energy = [...moving]
   await tumble(550, () => {
     for (const i of rolling.energy) lastRoll.energy[i] = pickRandom(pool)
@@ -150,6 +154,12 @@ function float(player, text, kind) {
     if (floats[player]?.id === id) floats[player] = null
   }, 1100)
 }
+/** 對手被要求擲的角色骰裡命中了幾次，以及因此追加的傷害（這一招的效果寫的是「每出現…追加 N」時才算得出來） */
+const foeCharBonus = computed(() => {
+  const hits = lastRoll.foeChars.filter((c) => c.hit && !c.rolling).length
+  const fx = lastMove.value?.dice.flatMap((g) => g.effects).find((e) => e.kind === 'damagePerOpponentDice')
+  return fx && hits ? hits * fx.amount : 0
+})
 /** 角色骰還在轉時，目前閃過的那一面屬於這一組效果 */
 const groupLive = (g) => rolling.char && g.faces.includes(lastRoll.chars[lastRoll.chars.length - 1]?.face)
 
@@ -178,7 +188,7 @@ function pulse(player, kind) {
 async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
-      Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], evolution: null })
+      Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], foeChars: [], evolution: null, extraSkipped: 0 })
       staging.value = true
       cardKey.value += 1
       play('card')
@@ -195,6 +205,7 @@ async function playEvent(e) {
       Object.assign(lastRoll, { player: e.player, success: null, chars: [] })
       await rollEnergy(e)
       lastRoll.success = e.success
+      lastRoll.extraSkipped = e.extraSkipped ?? 0
       if (e.success !== null) play(e.success ? 'ok' : 'fail')
       const energies = text.energiesLabel(e.rolls.flatMap((r) => r.energies))
       if (e.success === null) {
@@ -204,6 +215,7 @@ async function playEvent(e) {
       }
       if (e.rerolled?.length) addLog(t('plakoro.log.energyRerolled', { n: e.rerolled.length }))
       addLog(t(e.success ? 'plakoro.log.energyOk' : 'plakoro.log.energyFail', { energies }), e.success ? 'good' : 'bad')
+      if (e.extraSkipped) addLog(t('plakoro.board.extraSkipped', { n: e.extraSkipped }))
       return wait(700)
     }
     case 'charRoll':
@@ -246,9 +258,25 @@ async function playEvent(e) {
     case 'charRollBlocked':
       addLog(t('plakoro.log.charBlocked'))
       return wait(450)
-    case 'opponentCharRoll':
+    case 'opponentCharRoll': {
+      // 招式要對手擲角色骰（可能連擲好幾次）：每一次都在舞台上擲給玩家看，命中的標出來
+      const entry = reactive({ face: e.face, hit: e.hit, rolling: animating() })
+      lastRoll.foeChars.push(entry)
+      if (entry.rolling) {
+        let prev = null
+        for (const ms of [70, 80, 95, 115, 145, 190]) {
+          prev = entry.face = pickRandom(FACES.filter((f) => f !== prev))
+          play('tick')
+          await wait(ms)
+          if (!alive) break
+        }
+        entry.face = e.face
+        entry.rolling = false
+      }
+      play(e.hit ? 'trigger' : 'land')
       addLog(t('plakoro.log.opponentChar', { who: who(e.player), face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
-      return wait(500)
+      return wait(450)
+    }
     case 'opponentEnergyRoll':
       addLog(t('plakoro.log.opponentEnergy', { who: who(e.player), energies: text.energiesLabel(e.rolls.flatMap((r) => r.energies)) }))
       return wait(500)
@@ -366,10 +394,12 @@ const diceCounts = ref(null)
 watch(() => shown.value.turn, () => (diceCounts.value = null))
 // 手上的能量骰顆數：一般 3 顆，進化後 4 顆、5 顆
 const baseDice = computed(() => shown.value.players[you].dice.length)
-const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value !== baseDice.value)
-const maxPerDie = computed(() =>
-  diceCount.value <= baseDice.value ? 1 : 1 + Math.ceil((diceCount.value - baseDice.value) / baseDice.value))
-const minPerDie = computed(() => (diceCount.value > baseDice.value ? 1 : 0))
+// 出招前能選的只有「少擲時要擲哪幾顆」；多擲是擲完第一次、看過結果之後才選（見下面的 extraEnergy）
+const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value < baseDice.value)
+const maxPerDie = computed(() => 1)
+const minPerDie = computed(() => 0)
+/** 這個回合多擲幾顆（輪到自己選招式時才有值） */
+const extraCount = computed(() => (myTurn.value ? extraDiceCount(shown.value, you) : 0))
 function cycleDie(i) {
   const counts = diceCounts.value ? [...diceCounts.value] : Array(baseDice.value).fill(minPerDie.value)
   counts[i] = counts[i] >= maxPerDie.value ? minPerDie.value : counts[i] + 1
@@ -403,6 +433,8 @@ function startManualDice() {
 
 // ── 回合中途的決定 ──
 const stage = computed(() => shown.value.turnCtx?.stage ?? null)
+/** 這個面有沒有命中目前這一招的任何一組效果 */
+const groupHitFace = (face) => !!lastMove.value?.dice.some((g) => g.faces.includes(face))
 const rerollFace = computed(() => stage.value?.faces?.[stage.value.faces.length - 1] ?? null)
 const energyPicks = ref([])
 watch(() => decision.value?.kind, () => (energyPicks.value = []))
@@ -411,6 +443,20 @@ function toggleEnergyPick(i) {
   if (picks.includes(i)) energyPicks.value = picks.filter((x) => x !== i)
   else if (picks.length < decision.value.count) energyPicks.value = [...picks, i]
 }
+// ── 多擲：第一次擲完、能量格填到一半時，選哪幾顆能量骰再擲一次 ──
+const extraPicks = ref([])
+watch(() => (decision.value?.kind === 'extraEnergy' ? `${shown.value.turn}-${stage.value?.rolls.length}` : ''), (on) => {
+  // 先帶入建議的選法（最容易補上還缺的能量），玩家可以改
+  extraPicks.value = on ? defaultExtraSelection(shown.value) : []
+})
+function toggleExtraPick(i) {
+  const picks = extraPicks.value
+  if (picks.includes(i)) extraPicks.value = picks.filter((x) => x !== i)
+  else if (picks.length < decision.value.count) extraPicks.value = [...picks, i]
+}
+/** 每顆骰第一次擲出了什麼，顯示在選擇的按鈕上 */
+const firstRollOf = (die) => stage.value?.rolls.find((r) => r.die === die)?.energies ?? null
+const confirmExtraPicks = () => extraPicks.value.length === decision.value?.count && act({ type: 'extraEnergy', dice: extraPicks.value })
 const foeLegalMoves = computed(() => (deciding('pickOpponentMove') ? legalMoves(shown.value, foe).map((id) => db.moves.get(id)) : []))
 
 const swap = reactive({ die: 0, single: [], double: [] })
@@ -463,7 +509,7 @@ const rates = computed(() => {
   const p = shown.value.players[you]
   for (const id of p.moves) {
     const dice = (manualSelection.value ?? defaultDiceSelection(shown.value, id, you)).map((i) => p.dice[i])
-    out[id] = energySuccessRate(dice, db.moves.get(id).cost)
+    out[id] = extraCount.value ? energySuccessRateWithExtra(dice, db.moves.get(id).cost, extraCount.value) : energySuccessRate(dice, db.moves.get(id).cost)
   }
   return out
 })
@@ -565,40 +611,11 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </div>
 
       <div class="pk-center">
-      <p class="pk-banner" :class="{ 'pk-banner--end': finished }" role="status" aria-live="polite">
+      <p class="pk-banner" :class="{ 'pk-banner--end': finished, 'pk-banner--win': finished && shown.winner === you, 'pk-banner--lose': finished && shown.winner !== you }" role="status" aria-live="polite">
         <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
         {{ banner }}
-        <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
+        <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ extraCount ? t('plakoro.board.diceExtraNote', { base: baseDice, extra: extraCount }) : t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
-      <!-- 回合中途要自己決定的事 -->
-      <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
-        <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
-        <p class="pk-decide__desc">{{ t('plakoro.board.rerollDesc', { face: text.faceLabel(rerollFace), n: decision.left }) }}</p>
-        <div class="pk-decide__actions">
-          <PkButton variant="primary" @click="act({ type: 'reroll' })">{{ t('plakoro.board.rerollYes') }}</PkButton>
-          <PkButton @click="act({ type: 'keepRoll' })">{{ t('plakoro.board.rerollNo') }}</PkButton>
-        </div>
-      </div>
-      <div v-if="deciding('rerollEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollEnergyTitle')">
-        <p class="pk-decide__title">{{ t('plakoro.board.rerollEnergyTitle') }}</p>
-        <p class="pk-decide__desc">{{ t('plakoro.board.rerollEnergyDesc', { n: decision.count }) }}</p>
-        <div class="pk-decide__dice">
-          <button
-            v-for="(r, i) in stage.rolls"
-            :key="i"
-            type="button"
-            class="pk-pick"
-            :class="{ 'pk-pick--on': energyPicks.includes(i) }"
-            :aria-pressed="energyPicks.includes(i)"
-            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
-            @click="toggleEnergyPick(i)"
-          >
-            <EnergyFace :energies="r.energies" />
-          </button>
-        </div>
-        <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
-      </div>
-
       <div v-if="finished" class="pk-end">
         <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
         <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
@@ -643,6 +660,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
             </span>
           </p>
+          <!-- 能量已經夠了，原本可以多擲的骰子就不擲 -->
+          <p v-if="lastRoll.extraSkipped && !rolling.energy.length" class="pk-roll__skip">{{ t('plakoro.board.extraSkipped', { n: lastRoll.extraSkipped }) }}</p>
           <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
           <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
           <span class="pk-roll__dice">
@@ -667,6 +686,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             </span>
             <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
           </p>
+          <!-- 這一招要對手擲的角色骰：擲幾次就顯示幾顆，命中的標出來，旁邊是因此追加的傷害 -->
+          <p v-if="lastRoll.foeChars.length" class="pk-roll__row pk-roll__row--foe">
+            <span class="pk-roll__label">{{ t('plakoro.board.foeCharDie', { who: who(1 - lastRoll.player) }) }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(c, i) in lastRoll.foeChars" :key="i" class="pk-roll__char" :class="c.rolling ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
+            </span>
+            <strong v-if="foeCharBonus" class="pk-roll__bonus">{{ t('plakoro.fx.damage', { n: foeCharBonus }) }}</strong>
+          </p>
           <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
             <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g), 'pk-roll__group--live': groupLive(g) }">
               <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
@@ -688,7 +715,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             <strong>{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</strong>
             <span v-if="diceIdentical">{{ t('plakoro.board.diceSame') }}</span>
             <span v-else-if="!diceCounts">{{ t('plakoro.board.diceAutoNote') }}</span>
-            <span v-else>{{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}</span>
+            <span v-else>{{ t('plakoro.board.diceFewer', { n: diceCount }) }}</span>
           </p>
           <template v-if="!diceIdentical">
             <PkButton v-if="!diceCounts" size="sm" @click="startManualDice">{{ t('plakoro.board.diceManual') }}</PkButton>
@@ -765,6 +792,95 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       <div class="pk-lock__grid">
         <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
       </div>
+    </PkModal>
+
+    <!-- 回合中途要自己決定的事都用懸浮視窗問（一定要回答，不能關掉） -->
+    <PkModal :open="deciding('rerollChar')" :title="t('plakoro.board.rerollTitle')" persistent>
+      <div v-if="deciding('rerollChar')" class="pk-extra">
+        <p v-if="lastMove" class="pk-extra__need">
+          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+          <strong>{{ text.moveLabel(lastMove) }}</strong>
+          <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
+          <span class="pk-roll__char" :class="{ 'pk-roll__char--hit': groupHitFace(rerollFace) }"><FaceIcon :face="rerollFace" /></span>
+        </p>
+        <p class="pk-decide__desc">{{ t('plakoro.board.rerollDesc', { face: text.faceLabel(rerollFace), n: decision.left }) }}</p>
+        <!-- 這一招每一組面會觸發什麼，決定要不要重擲時用得到 -->
+        <ul v-if="lastMove?.dice.length" class="pk-roll__groups pk-extra__groups">
+          <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': g.faces.includes(rerollFace) }">
+            <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
+            <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
+          </li>
+        </ul>
+        <div class="pk-decide__actions">
+          <PkButton variant="primary" @click="act({ type: 'reroll' })">{{ t('plakoro.board.rerollYes') }}</PkButton>
+          <PkButton @click="act({ type: 'keepRoll' })">{{ t('plakoro.board.rerollNo') }}</PkButton>
+        </div>
+      </div>
+    </PkModal>
+
+    <PkModal :open="deciding('rerollEnergy')" :title="t('plakoro.board.rerollEnergyTitle')" persistent>
+      <div v-if="deciding('rerollEnergy')" class="pk-extra">
+        <p v-if="lastMove" class="pk-extra__need">
+          <span class="pk-side__who">{{ who(foe) }}</span>
+          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+          <strong>{{ text.moveLabel(lastMove) }}</strong>
+          <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+          <span class="pk-roll__dice"><EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" size="sm" /></span>
+        </p>
+        <p class="pk-decide__desc">{{ t('plakoro.board.rerollEnergyDesc', { n: decision.count }) }}</p>
+        <div class="pk-decide__dice">
+          <button
+            v-for="(r, i) in stage.rolls"
+            :key="i"
+            type="button"
+            class="pk-pick"
+            :class="{ 'pk-pick--on': energyPicks.includes(i) }"
+            :aria-pressed="energyPicks.includes(i)"
+            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
+            @click="toggleEnergyPick(i)"
+          >
+            <EnergyFace :energies="r.energies" />
+          </button>
+        </div>
+        <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
+      </div>
+    </PkModal>
+
+    <!-- 多擲：第一次擲完後，用懸浮視窗選要重擲的能量骰（一定要選，不能關掉） -->
+    <PkModal :open="deciding('extraEnergy')" :title="decision?.kind === 'extraEnergy' ? t('plakoro.board.extraTitle', { n: decision.count }) : ''" persistent>
+      <template v-if="deciding('extraEnergy')">
+        <div class="pk-extra">
+          <!-- 這一招需要的能量，以及第一次擲完填到哪裡 -->
+          <p v-if="lastMove" class="pk-extra__need">
+            <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+            <strong>{{ text.moveLabel(lastMove) }}</strong>
+            <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+            <span class="pk-slots">
+              <span v-for="(slot, i) in slots" :key="i" class="pk-slot" :class="{ 'pk-slot--filled': slot.filled }"><EnergyPip :type="slot.filled || slot.type" size="sm" /></span>
+            </span>
+          </p>
+      <p class="pk-decide__desc">{{ t('plakoro.board.extraDesc') }}</p>
+      <div class="pk-decide__dice">
+        <button
+          v-for="(faces, i) in myDice"
+          :key="i"
+          type="button"
+          class="pk-pick pk-pick--die"
+          :class="{ 'pk-pick--on': extraPicks.includes(i) }"
+          :aria-pressed="extraPicks.includes(i)"
+          :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `：${text.energiesLabel(firstRollOf(i))}` : ''}`"
+          @click="toggleExtraPick(i)"
+        >
+          <span class="pk-pick__label">
+            {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+            <span v-if="firstRollOf(i)" class="pk-pick__rolled"><EnergyFace :energies="firstRollOf(i)" size="sm" /></span>
+          </span>
+          <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
+        </button>
+      </div>
+      <PkButton variant="primary" :disabled="extraPicks.length !== decision.count" @click="confirmExtraPicks">{{ t('plakoro.board.extraConfirm', { n: extraPicks.length, total: decision.count }) }}</PkButton>
+        </div>
+      </template>
     </PkModal>
 
     <PkModal :open="deciding('pickOpponentMove')" :title="t('plakoro.board.pickTitle')" persistent>
@@ -986,6 +1102,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
+/* 贏是綠色，輸是紅色，一眼分得出來 */
+.pk-banner--win { color: var(--success); }
+.pk-banner--lose { color: var(--danger); }
+.pk-banner--end .pk-banner__turn { color: var(--text-secondary); }
+.pk-roll__row--foe { flex-wrap: wrap; }
+.pk-roll__bonus { font-size: 0.85rem; color: var(--success); font-variant-numeric: tabular-nums; }
+.pk-roll__skip { font-size: 0.8rem; font-weight: 700; line-height: 1.4; color: var(--danger); }
+.pk-roll--stage .pk-roll__skip { text-align: center; font-size: 0.9rem; }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
 .pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
@@ -1107,6 +1231,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-pick--die { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 8px; text-align: left; }
 .pk-pick--off { opacity: 0.55; border-style: dashed; }
 .pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+.pk-extra { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pk-extra__need { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
+.pk-extra .pk-slot { animation: none; }
+.pk-extra__groups { width: 100%; text-align: left; }
+.pk-extra .pk-roll__group { animation: none; }
+.pk-extra .pk-decide__dice { width: 100%; }
+.pk-pick__rolled { display: inline-flex; padding: 1px; border: 1px solid var(--success); border-radius: 6px; }
 .pk-pick__state { padding: 1px 8px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
 .pk-pick--on .pk-pick__state { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
 /* 六個面固定排成 3×2，三顆骰子等寬並排，手機上也不會掉到第二行 */
