@@ -310,6 +310,9 @@ export function defaultExtraSelection(db, state) {
   return Array.from({ length: state.pending.count }, (_, k) => ranked[k % ranked.length])
 }
 
+/** 這一招有沒有依「擲出的能量數量」計算的效果（追加傷害、回復、減傷）；有的話多擲的骰子就算能量夠了也有用 */
+const countsRolledEnergy = (move) => /"kind":"\w*PerEnergy"/.test(JSON.stringify(move))
+
 /** @param {number} base 手上的能量骰顆數 */
 function validateDiceSelection(selection, n, base) {
   if (!Array.isArray(selection) || selection.length !== n) throw new RuleError(`這個回合要擲 ${n} 顆能量骰`)
@@ -502,19 +505,27 @@ function advance(db, state, roller, events) {
     if (!ctx.stage) {
       const rolls = ctx.selection.map((i) => ({ die: i, energies: roller.energy(me.dice[i]) }))
       // extraLeft：還沒選的多擲顆數；added：剛多擲出來的是 rolls 裡的哪幾筆（下一個事件帶出去後清掉）
-      ctx.stage = { step: 'energy', rolls, rerolled: null, extraLeft: ctx.extra ?? 0, added: null, rerollAsked: false }
+      ctx.stage = { step: 'energy', rolls, rerolled: null, extraLeft: ctx.extra ?? 0, extraSkipped: 0, added: null, rerollAsked: false }
     }
     /** 把目前擲出的能量骰送給畫面；success 為 null 表示還沒檢定 */
     const emitRoll = (success) => {
       const stage = ctx.stage
-      events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(stage.rolls), success, rerolled: stage.rerolled, added: stage.added })
+      events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(stage.rolls), success, rerolled: stage.rerolled, added: stage.added, extraSkipped: stage.extraSkipped })
       stage.added = null
     }
 
     if (ctx.stage.step === 'energy' && ctx.stage.extraLeft > 0) {
-      // 多擲：先讓擲骰者看過第一次的結果，再選哪幾顆重擲（FAQ：ヒートアップ、かえんチャージ）
-      emitRoll(null)
-      return pause({ kind: 'extraEnergy', player: state.active, count: ctx.stage.extraLeft })
+      // 第一次擲出的能量已經夠了，而且這一招沒有「每擲出 1 個能量…」這種看能量數量的效果：
+      // 再擲也不會改變結果，就不擲了，省一次選擇
+      const enough = checkCost(move.cost, ctx.stage.rolls.flatMap((r) => r.energies))
+      if (enough && !countsRolledEnergy(move)) {
+        ctx.stage.extraSkipped = ctx.stage.extraLeft
+        ctx.stage.extraLeft = 0
+      } else {
+        // 多擲：先讓擲骰者看過第一次的結果，再選哪幾顆重擲（FAQ：ヒートアップ、かえんチャージ）
+        emitRoll(null)
+        return pause({ kind: 'extraEnergy', player: state.active, count: ctx.stage.extraLeft })
+      }
     }
 
     if (ctx.stage.step === 'energy' && !ctx.stage.rerollAsked) {

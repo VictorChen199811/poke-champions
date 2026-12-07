@@ -244,6 +244,28 @@ describe('能量骰增減', () => {
     expect(done.state.active).toBe(1)
   })
 
+  it('第一次擲出的能量已經夠了就不再多擲；但招式有「每擲出 1 個能量…」的效果時還是要選', () => {
+    // ヒートアップ（消耗：火）沒有看能量數量的效果
+    const b = battle(['charmander', ['ヒートアップ', 'フレアストーム']], ['eevee'])
+    b.whiff()
+    b.whiff()
+    b.state.players[0].lastTurn = null // 上一回合用過哪一招不是這裡要測的
+    b.state.players[0].current.energyDelta = 2
+    const heat = moveId('charmander', 'ヒートアップ')
+    const fire = { energy: () => E('fire'), char: () => 'stand', evolution: () => false }
+    const r = applyAction(db, b.state, { type: 'useMove', player: 0, moveId: heat }, fire)
+    const roll = r.events.find((e) => e.type === 'energyRoll')
+    expect(roll).toMatchObject({ success: true, extraSkipped: 2 })
+    expect(roll.rolls).toHaveLength(3)
+    expect(r.state.pending?.kind).not.toBe('extraEnergy')
+    // 第一次不夠時照常要選
+    const none = { energy: () => E('water'), char: () => 'stand', evolution: () => false }
+    expect(applyAction(db, b.state, { type: 'useMove', player: 0, moveId: heat }, none).state.pending).toMatchObject({ kind: 'extraEnergy', count: 2 })
+    // フレアストーム每擲出 1 個火追加傷害：能量夠了還是要讓玩家多擲
+    const storm = moveId('charmander', 'フレアストーム')
+    expect(applyAction(db, b.state, { type: 'useMove', player: 0, moveId: storm }, fire).state.pending).toMatchObject({ kind: 'extraEnergy', count: 2 })
+  })
+
   it('出招時指定的骰子只在少擲時有用；多擲時第一次一定是手上的每一顆各擲一次', () => {
     const b = battle(['charmander', ['ヒートアップ', 'フレアストーム']], ['eevee'])
     b.use('ヒートアップ', { energy: [x2('fire')], char: ['back'] })

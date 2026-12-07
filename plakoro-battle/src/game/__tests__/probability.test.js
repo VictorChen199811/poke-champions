@@ -40,7 +40,8 @@ describe('電腦對手遇到多擲', () => {
       let state = createBattle({ players: [side, side], firstPlayer: 0 })
       state.turn = 2
       state.players[0].current.energyDelta = 2
-      const roller = createRoller(rng)
+      // 第一次什麼都沒擲出來，一定要選多擲的骰子
+      const roller = { ...createRoller(rng), energy: () => [] }
       state = applyAction(state, chooseAiAction(state, level, rng), roller).state
       expect(state.pending, level).toMatchObject({ kind: 'extraEnergy', player: 0, count: 2 })
       state = applyAction(state, chooseAiAction(state, level, rng), roller).state

@@ -258,7 +258,8 @@
       "extraTitle": "Roll {n} more: choose dice to roll again",
       "extraDesc": "You have rolled all your energy dice. The dice you choose are rolled once more, and energy from both rolls counts. The small box shows what that die just rolled.",
       "extraConfirm": "Roll these {n}/{total} again",
-      "diceExtraNote": "Roll {base} dice, then choose {extra} to roll again"
+      "diceExtraNote": "Roll {base} dice, then choose {extra} to roll again",
+      "extraSkipped": "Enough energy already, so the {n} extra dice are not rolled."
     },
     "log": {
       "start": "Battle start. {who} goes first.",
