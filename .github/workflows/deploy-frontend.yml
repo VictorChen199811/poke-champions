@@ -1,4 +1,5 @@
 # main 上前端有變更時：測試 → 建置 → 部署到 Firebase Hosting（live）
+# PLAKORO 好友對戰的函式或資料庫規則有變更時，網頁上線後接著部署它們。
 # GCP 認證走 Workload Identity Federation，repo 內不存任何金鑰。
 # 需要的 GitHub 設定（Settings → Secrets and variables → Actions）：
 #   variables: GCP_WIF_PROVIDER, GCP_DEPLOY_SA, VITE_API_BASE_URL, VITE_VGC_META_FORMAT, VITE_META_SOURCE
@@ -72,3 +73,29 @@ jobs:
 
       - name: Deploy to Firebase Hosting
         run: npx --yes firebase-tools@14 deploy --only hosting --project poke-champions --non-interactive -m "${{ github.sha }}"
+
+      # PLAKORO 好友對戰的函式與資料庫規則。排在網頁上線之後：新網頁寫成相容舊函式，反過來不一定。
+      # 函式會把 server/、src/engine/、src/data/ 打包進去，所以這些路徑有變更也要重新部署。
+      - name: Check whether PLAKORO server files changed
+        id: plakoro_server
+        working-directory: .
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          changed=true
+          # 手動執行，或拿不到上一個版本時，一律部署
+          if [ "${{ github.event_name }}" = "push" ] && git fetch --quiet --depth=1 origin "$BEFORE"; then
+            if git diff --quiet "$BEFORE" HEAD -- \
+              plakoro-battle/functions plakoro-battle/server plakoro-battle/src/engine plakoro-battle/src/data \
+              plakoro-battle/database.rules.json plakoro-battle/firebase.json; then
+              changed=false
+            fi
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+
+      - name: Deploy PLAKORO function and database rules
+        if: steps.plakoro_server.outputs.changed == 'true'
+        working-directory: plakoro-battle
+        run: |
+          npm --prefix functions ci
+          npx --yes firebase-tools@14 deploy --only functions:plakoro,database --project poke-champions --non-interactive
