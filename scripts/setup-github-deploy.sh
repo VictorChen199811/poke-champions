@@ -17,7 +17,8 @@ SA="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 RUNTIME_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"  # Cloud Run 服務的執行身分
 
-gcloud services enable iamcredentials.googleapis.com sts.googleapis.com --project "$PROJECT_ID"
+# cloudbilling：firebase deploy 部署 Functions 前會查專案的帳單狀態
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com cloudbilling.googleapis.com --project "$PROJECT_ID"
 
 # 1. 部署用服務帳號
 gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>&1 ||
@@ -27,14 +28,18 @@ gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>
 retry() { for i in 1 2 3 4 5 6 7 8; do "$@" && return 0; echo "重試中（$i）…" >&2; sleep 10; done; return 1; }
 
 # 2. 權限：Cloud Run 部署、推映像、Firebase Hosting；PLAKORO 好友對戰的 Cloud Functions 與 Realtime Database 規則
+#    （firebaseextensions.viewer：firebase deploy 部署 Functions 前會先列出專案裝了哪些 Extensions）
 for role in roles/run.developer roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer \
-  roles/cloudfunctions.developer roles/firebasedatabase.admin; do
+  roles/cloudfunctions.developer roles/firebasedatabase.admin roles/firebaseextensions.viewer; do
   retry gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" --role "$role" --condition None --quiet >/dev/null
 done
 gcloud artifacts repositories add-iam-policy-binding "$AR_REPO" --project "$PROJECT_ID" --location "$REGION" \
   --member "serviceAccount:$SA" --role roles/artifactregistry.writer --quiet >/dev/null
 # 部署時要以 Cloud Run 執行身分運行新版本
 gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" --project "$PROJECT_ID" \
+  --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser --quiet >/dev/null
+# firebase deploy 部署 Functions 前會檢查能不能以 App Engine 預設服務帳號運行（即使函式實際用的是上面那個）
+gcloud iam service-accounts add-iam-policy-binding "${PROJECT_ID}@appspot.gserviceaccount.com" --project "$PROJECT_ID" \
   --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser --quiet >/dev/null
 
 # 3. Workload Identity Pool / Provider：只接受本 repo 的 main 分支
@@ -67,5 +72,10 @@ if [[ -f "$ENV_FILE" ]]; then
 else
   echo "找不到 $ENV_FILE：請手動設定 VITE_* variables 與 VITE_API_KEY secret" >&2
 fi
+
+# 5. Functions 建置映像檔的自動清理規則（超過 1 天自動刪除）。
+#    部署帳號沒有權限設定它；沒設的話 firebase deploy 部署完函式後會以錯誤結束。
+npx --yes firebase-tools@14 functions:artifacts:setpolicy --location asia-southeast1 \
+  --project "$PROJECT_ID" --non-interactive --force
 
 echo "完成。GCP_WIF_PROVIDER=${POOL_ID}/providers/${PROVIDER}  GCP_DEPLOY_SA=${SA}"
