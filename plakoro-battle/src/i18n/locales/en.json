@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "Poke PLAKORO Dex",
+    "name": "Poké PLAKORO Dex",
     "tag": "Unofficial",
     "language": "Language",
     "skipToContent": "Skip to main content",
@@ -17,7 +17,9 @@
       "products": "Products",
       "dice": "Dice Dex",
       "chips": "Chip Finder",
-      "pvp": "Friend Battle"
+      "pvp": "Friend Battle",
+      "groupPlay": "Play",
+      "groupData": "Data"
     },
     "footer": {
       "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
@@ -26,47 +28,47 @@
   },
   "meta": {
     "home": {
-      "title": "Poke PLAKORO Dex",
+      "title": "Poké PLAKORO Dex",
       "description": "An unofficial reference for the PLAKORO Pokémon dice battle game: move dex and an online battle simulator following the official FAQ."
     },
     "moves": {
-      "title": "Move Dex – Poke PLAKORO Dex",
+      "title": "Move Dex – Poké PLAKORO Dex",
       "description": "Look up every Pokémon's PLAKORO move cards: energy cost, damage, character-die effects and where to get them, with side-by-side comparison."
     },
     "pokemon": {
-      "title": "{name} Move Cards – Poke PLAKORO Dex",
+      "title": "{name} Move Cards – Poké PLAKORO Dex",
       "description": "All of {name}'s PLAKORO move cards: energy cost, damage, character-die effects and where to get them."
     },
     "battle": {
-      "title": "Battle Simulator – Poke PLAKORO Dex",
+      "title": "Battle Simulator – Poké PLAKORO Dex",
       "description": "Pick a Pokémon, build energy dice and move cards, and play a PLAKORO dice battle against the computer in your browser. Fan-made and unofficial."
     },
     "rules": {
-      "title": "Rules Q&A – Poke PLAKORO Dex",
+      "title": "Rules Q&A – Poké PLAKORO Dex",
       "description": "The official PLAKORO FAQ in English: {n} questions on basic rules and move rulings, searchable, with battle setup and turn flow."
     },
     "products": {
-      "title": "Products – Poke PLAKORO Dex",
+      "title": "Products – Poké PLAKORO Dex",
       "description": "All {n} PLAKORO products: Start Sets, Exploration Boxes, Evolution Sets and accessories with prices, release dates and contents."
     },
     "dice": {
-      "title": "Dice Dex – Poke PLAKORO Dex",
+      "title": "Dice Dex – Poké PLAKORO Dex",
       "description": "All {n} PLAKORO character dice, filterable by source, type and finish, with the product each die comes in."
     },
     "chips": {
-      "title": "Chip Finder – Poke PLAKORO Dex",
+      "title": "Chip Finder – Poké PLAKORO Dex",
       "description": "Pick the energy types you want and see which PLAKORO product includes the most chips. Fixed faces, single chips and double chips are counted separately across {n} products."
     },
     "pvp": {
-      "title": "Friend Battle – Poke PLAKORO Dex",
+      "title": "Friend Battle – Poké PLAKORO Dex",
       "description": "Create a room, share the code with a friend and play a PLAKORO dice battle in your browser. No sign-in required. Rolls are handled by the server. Fan-made and unofficial."
     },
     "notFound": {
-      "title": "Page not found – Poke PLAKORO Dex",
+      "title": "Page not found – Poké PLAKORO Dex",
       "description": "This page could not be found."
     },
     "me": {
-      "title": "My PLAKORO – Poke PLAKORO Dex",
+      "title": "My PLAKORO – Poké PLAKORO Dex",
       "description": "Sign in to track your character dice collection and save your own builds to use in battle."
     }
   },

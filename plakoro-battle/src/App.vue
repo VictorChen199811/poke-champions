@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { SUPPORTED_LOCALES } from './i18n/index.js'
@@ -18,28 +18,38 @@ const LOCALE_NAMES = { 'zh-TW': '繁體中文', en: 'English', ja: '日本語' }
 // 主站在同一個網域的根目錄；用一般連結整頁切換過去，語言跟著目前的設定
 const mainSiteUrl = computed(() => `/${locale.value}`)
 
+// 導覽列依類別分組：首頁、對戰（玩的）、資料（查的）、規則。有子項目的是下拉選單。
 const nav = computed(() => [
-  // 順序：先是玩的（對戰），再是查的（資料），最後是規則
   { name: 'home', label: t('site.nav.home') },
-  { name: 'battle', label: t('site.nav.battle') },
-  { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
-  { name: 'moves', label: t('site.nav.moves'), also: ['pokemon-moves'] },
-  { name: 'dice', label: t('site.nav.dice') },
-  { name: 'chips', label: t('site.nav.chips') },
-  { name: 'products', label: t('site.nav.products') },
+  {
+    group: 'play',
+    label: t('site.nav.groupPlay'),
+    items: [
+      { name: 'battle', label: t('site.nav.battle') },
+      { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
+    ],
+  },
+  {
+    group: 'data',
+    label: t('site.nav.groupData'),
+    items: [
+      { name: 'moves', label: t('site.nav.moves'), also: ['pokemon-moves'] },
+      { name: 'dice', label: t('site.nav.dice') },
+      { name: 'chips', label: t('site.nav.chips') },
+      { name: 'products', label: t('site.nav.products') },
+    ],
+  },
   { name: 'rules', label: t('site.nav.rules') },
 ])
 const isCurrent = (item) => route.name === item.name || item.also?.includes(route.name)
+/** 目前這一頁在哪個分組裡的哪一項（分組按鈕上會顯示出來，知道自己在哪） */
+const currentIn = (entry) => entry.items.find(isCurrent) ?? null
 
-// 導覽列在窄螢幕是橫向捲動的；換頁後把目前的項目捲到看得見的位置
+/** 打開的導覽分組；一次只開一個 */
+const openGroup = ref('')
 const navEl = ref(null)
-watch(() => [route.name, locale.value], async () => {
-  await nextTick()
-  const nav = navEl.value
-  const on = nav?.querySelector('.nav__link--on')
-  if (!on || nav.scrollWidth <= nav.clientWidth) return
-  nav.scrollTo({ left: on.offsetLeft - (nav.clientWidth - on.offsetWidth) / 2 })
-}, { immediate: true, flush: 'post' })
+const toggleGroup = (group) => { openGroup.value = openGroup.value === group ? '' : group }
+const closeGroup = () => { openGroup.value = '' }
 
 const OFFICIAL_SITE = 'https://pla-koro.com'
 
@@ -49,11 +59,21 @@ const siteMenuEl = ref(null)
 const closeSiteMenu = () => { siteMenuOpen.value = false }
 function onDocPointerDown(e) {
   if (siteMenuOpen.value && !siteMenuEl.value?.contains(e.target)) closeSiteMenu()
+  if (openGroup.value && !navEl.value?.contains(e.target)) closeGroup()
 }
 function onDocKeydown(e) {
-  if (e.key === 'Escape') closeSiteMenu()
+  if (e.key !== 'Escape') return
+  closeSiteMenu()
+  if (openGroup.value) {
+    // 關掉選單後焦點回到它的按鈕
+    navEl.value?.querySelector('.nav__link--open')?.focus()
+    closeGroup()
+  }
 }
-watch(() => route.fullPath, closeSiteMenu)
+watch(() => route.fullPath, () => {
+  closeSiteMenu()
+  closeGroup()
+})
 onMounted(() => {
   document.addEventListener('pointerdown', onDocPointerDown)
   document.addEventListener('keydown', onDocKeydown)
@@ -128,16 +148,44 @@ function changeLocale(e) {
   <!-- 只有導覽列固定在頂端；站台切換那一列會跟著捲走，手機上少佔一半高度 -->
   <div class="navbar">
     <nav ref="navEl" class="container nav" :aria-label="t('site.nav.label')">
-      <RouterLink
-        v-for="item in nav"
-        :key="item.name"
-        :to="{ name: item.name, params: { locale } }"
-        class="nav__link"
-        :class="{ 'nav__link--on': isCurrent(item) }"
-        :aria-current="isCurrent(item) ? 'page' : undefined"
-      >
-        {{ item.label }}
-      </RouterLink>
+      <template v-for="entry in nav" :key="entry.name ?? entry.group">
+        <RouterLink
+          v-if="entry.name"
+          :to="{ name: entry.name, params: { locale } }"
+          class="nav__link"
+          :class="{ 'nav__link--on': isCurrent(entry) }"
+          :aria-current="isCurrent(entry) ? 'page' : undefined"
+        >
+          {{ entry.label }}
+        </RouterLink>
+        <div v-else class="nav__group">
+          <button
+            type="button"
+            class="nav__link nav__link--menu"
+            :class="{ 'nav__link--on': !!currentIn(entry), 'nav__link--open': openGroup === entry.group }"
+            :aria-expanded="openGroup === entry.group"
+            aria-haspopup="true"
+            @click="toggleGroup(entry.group)"
+          >
+            {{ entry.label }}
+            <span v-if="currentIn(entry)" class="nav__sub">{{ currentIn(entry).label }}</span>
+            <span class="nav__chevron" aria-hidden="true">▾</span>
+          </button>
+          <div v-show="openGroup === entry.group" class="nav__menu" role="group" :aria-label="entry.label">
+            <RouterLink
+              v-for="item in entry.items"
+              :key="item.name"
+              :to="{ name: item.name, params: { locale } }"
+              class="nav__item"
+              :class="{ 'nav__item--on': isCurrent(item) }"
+              :aria-current="isCurrent(item) ? 'page' : undefined"
+              @click="closeGroup"
+            >
+              {{ item.label }}
+            </RouterLink>
+          </div>
+        </div>
+      </template>
     </nav>
   </div>
 
@@ -229,19 +277,38 @@ function changeLocale(e) {
   height: 40px; padding: 0 8px; font-size: 16px; color: var(--text-primary);
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
-.nav { position: relative; display: flex; gap: 4px; overflow-x: auto; padding-top: 6px; padding-bottom: 6px; scrollbar-width: none; }
-.nav::-webkit-scrollbar { display: none; }
-/* 項目排不下時右緣淡出，提示還可以往右滑 */
-@media (max-width: 860px) {
-  .nav { padding-right: 32px; mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
-}
+.nav { display: flex; gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 .nav__link {
-  flex: none; display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px;
-  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-sm);
+  flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
+  font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap;
+  background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer;
 }
 .nav__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .nav__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .nav__link--on { color: var(--accent-text); background: var(--accent-soft); }
+.nav__link--open { color: var(--text-primary); background: var(--bg-card-hover); }
+/* 分組：按鈕打開下拉選單；目前所在的子頁名稱接在分組名稱後面 */
+.nav__group { position: relative; flex: none; }
+.nav__sub { padding-left: 6px; font-weight: 600; border-left: 1px solid currentColor; }
+.nav__chevron { font-size: 0.75rem; transition: transform 0.2s ease; }
+.nav__link--open .nav__chevron { transform: rotate(180deg); }
+.nav__menu {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: 6px;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.nav__item {
+  display: flex; align-items: center; min-height: 44px; padding: 0 14px;
+  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap; border-radius: var(--radius-xs);
+}
+.nav__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
+.nav__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.nav__item--on { color: var(--accent-text); background: var(--accent-soft); }
+/* 手機：四個項目平均分配寬度，子頁名稱省略，選單不超出畫面 */
+@media (max-width: 520px) {
+  .nav { gap: 2px; }
+  .nav__link { padding: 0 10px; font-size: 0.85rem; }
+  .nav__sub { display: none; }
+}
 
 .main { min-height: 60vh; padding: 24px 0 48px; }
 .main:focus { outline: none; }
