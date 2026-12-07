@@ -628,9 +628,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               <span v-for="(slot, i) in slots" :key="`${i}-${slot.filled ? 1 : 0}`" class="pk-slot" :class="{ 'pk-slot--filled': slot.filled, 'pk-slot--missing': !slot.filled && lastRoll.success === false }">
                 <EnergyPip :type="slot.filled || slot.type" :size="staging ? 'lg' : undefined" />
               </span>
-            </span>
-            <span v-if="lastRoll.success !== null && !rolling.energy.length" class="pk-stamp" :class="lastRoll.success ? 'pk-stamp--ok' : 'pk-stamp--ng'">
-              {{ lastRoll.success ? t('plakoro.board.energyOk') : slotsMissing ? t('plakoro.board.energyShort', { n: slotsMissing }) : t('plakoro.board.energyNg') }}
+              <!-- 結果的章直接蓋在能量格上面 -->
+              <span v-if="lastRoll.success !== null && !rolling.energy.length" class="pk-stamp" :class="lastRoll.success ? 'pk-stamp--ok' : 'pk-stamp--ng'">
+                {{ lastRoll.success ? t('plakoro.board.energyOk') : slotsMissing ? t('plakoro.board.energyShort', { n: slotsMissing }) : t('plakoro.board.energyNg') }}
+              </span>
             </span>
           </div>
           <p v-if="showEnergyRow && !cardBack" class="pk-roll__row pk-roll__row--rolled">
@@ -991,18 +992,23 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
 .pk-roll__row--slots { flex-wrap: wrap; }
 /* 能量格：還沒填的是虛線框裡淡淡的圖示，填上之後變實線並彈一下 */
-.pk-slots { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pk-slots { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; }
 .pk-slot { display: inline-flex; padding: 2px; border: 1.5px dashed var(--border-light); border-radius: 8px; }
 .pk-slot > * { opacity: 0.3; filter: grayscale(1); }
 .pk-slot--filled { border-style: solid; border-color: var(--success); background: rgba(74, 222, 128, 0.12); animation: pk-land 0.28s ease-out; }
 .pk-slot--filled > * { opacity: 1; filter: none; }
 .pk-slot--missing { border-color: var(--danger); }
-.pk-stamp { padding: 1px 8px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-4deg); animation: pk-stamp 0.3s ease-out; }
+/* 章蓋在能量格正中央，斜斜的、底色半透明，底下填了哪幾格還看得到 */
+.pk-stamp {
+  position: absolute; left: 50%; top: 50%; z-index: 1; padding: 1px 8px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; pointer-events: none;
+  background: color-mix(in srgb, var(--bg-card) 78%, transparent); border: 2px solid currentColor; border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(-8deg); animation: pk-stamp 0.3s ease-out;
+}
 .pk-stamp--ok { color: var(--success); }
 .pk-stamp--ng { color: var(--danger); }
 @keyframes pk-stamp {
-  0% { transform: rotate(-4deg) scale(2.2); opacity: 0; }
-  100% { transform: rotate(-4deg) scale(1); opacity: 1; }
+  0% { transform: translate(-50%, -50%) rotate(-8deg) scale(2.2); opacity: 0; }
+  100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; }
 }
 
 /* ── 判定舞台：出招後放大、佔掉招式區的位置，中間打一道光 ── */
