@@ -1,0 +1,7 @@
+# Dependencies
+node_modules/
+
+# Build output
+poke-champions-frontend/dist/
+poke-champions-backend/target/
+plakoro-battle/functions/lib/
