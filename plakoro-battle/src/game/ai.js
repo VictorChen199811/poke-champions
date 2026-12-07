@@ -1,6 +1,6 @@
 // 電腦對手。不另外寫一套估算公式，而是直接拿引擎把每個選項試打很多次，挑平均結果最好的。
 import { findDoubleChip } from './chips.js'
-import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, isEvolutionMove, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
+import { db, applyAction, legalMoves, createRoller, playablePokemon, deciderOf, isEvolutionMove, defaultExtraSelection, CONVEX_TYPES, CONCAVE_TYPES } from '../engine/index.js'
 import { energySuccessRate } from './probability.js'
 
 const pick = (list, rng) => list[Math.floor(rng() * list.length)]
@@ -11,7 +11,11 @@ function evaluate(state, action, player, trials, rng, charWeights) {
   const before = state.players.map((p) => p.hp)
   let total = 0
   for (let i = 0; i < trials; i++) {
-    const { state: s } = applyAction(state, action, roller)
+    let { state: s } = applyAction(state, action, roller)
+    // 試打到「多擲要選哪幾顆」時照預設的選法接著打完，才比得出這一招真正的價值
+    while (s.pending?.kind === 'extraEnergy' && s.pending.player === player) {
+      s = applyAction(s, { type: 'extraEnergy', player, dice: defaultExtraSelection(s) }, roller).state
+    }
     let score = before[1 - player] - s.players[1 - player].hp - (before[player] - s.players[player].hp)
     if (s.phase === 'finished') score += s.winner === player ? 500 : -500
     // 下一回合的骰數優勢也值一點分
@@ -39,6 +43,15 @@ export function chooseAiAction(state, level = 'normal', rng = Math.random, charW
     // 簡單難度有一半機率忘了重擲
     const reroll = !hit && (level !== 'easy' || rng() < 0.5)
     return { type: reroll ? 'reroll' : 'keepRoll', player }
+  }
+
+  if (kind === 'extraEnergy') {
+    // 多擲：看還缺什麼能量，挑最容易補上的骰子；簡單難度隨便選
+    const count = state.pending.count
+    const base = state.players[player].dice.length
+    const start = Math.floor(rng() * base)
+    const dice = level === 'easy' ? Array.from({ length: count }, (_, k) => (start + k) % base) : defaultExtraSelection(state)
+    return { type: 'extraEnergy', player, dice }
   }
 
   if (kind === 'rerollEnergy') {

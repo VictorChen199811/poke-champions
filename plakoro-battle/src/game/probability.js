@@ -24,6 +24,57 @@ export function energySuccessRate(dice, cost) {
 }
 
 /**
+ * 多擲時的能量檢定成功率：先把 dice 全部擲一次，看過結果後再選 extra 顆重擲，
+ * 每一種第一次的結果都假設玩家會選成功率最高的那幾顆。
+ * 組合太多（進化後骰子變多又多擲很多顆）時改用估計：當成一開始就決定好多擲對這招最有利的骰子。
+ */
+export function energySuccessRateWithExtra(dice, cost, extra) {
+  if (extra <= 0 || !dice.length) return energySuccessRate(dice, cost)
+  const faces = dice.map(dieFaces)
+  // 要多擲的骰子組合：不超過手上的顆數時每顆最多選一次
+  const combos = []
+  const build = (start, picked) => {
+    if (picked.length === Math.min(extra, dice.length)) return combos.push(picked)
+    for (let i = start; i < dice.length; i++) build(i + 1, [...picked, i])
+  }
+  build(0, [])
+  if (extra > dice.length || 6 ** dice.length * combos.length * 6 ** extra > 400000) {
+    const wanted = new Set(cost.filter((c) => c !== 'normal'))
+    const score = (die) => dieFaces(die).reduce((s, f) => s + f.filter((e) => wanted.has(e)).length * 10 + f.length, 0)
+    const ranked = [...dice].sort((a, b) => score(b) - score(a))
+    return energySuccessRate([...dice, ...Array.from({ length: extra }, (_, k) => ranked[k % ranked.length])], cost)
+  }
+  /** 已經有 energies 時，再擲 picked 這幾顆的成功率 */
+  const after = (energies, picked) => {
+    let success = 0
+    let total = 0
+    const walk = (k, all) => {
+      if (k === picked.length) {
+        total++
+        if (checkCost(cost, all)) success++
+        return
+      }
+      for (const face of faces[picked[k]]) walk(k + 1, all.concat(face))
+    }
+    walk(0, energies)
+    return success / total
+  }
+  let sum = 0
+  let count = 0
+  const first = (i, energies) => {
+    if (i === faces.length) {
+      count++
+      // 已經成功就不用再算；否則挑最好的那一組
+      sum += checkCost(cost, energies) ? 1 : Math.max(...combos.map((c) => after(energies, c)))
+      return
+    }
+    for (const face of faces[i]) first(i + 1, energies.concat(face))
+  }
+  first(0, [])
+  return sum / count
+}
+
+/**
  * 角色骰落在某一組效果的機率。
  * @param {string[]} faces
  * @param {Record<string, number>} [weights] 各方向的權重；不給就當六面平均

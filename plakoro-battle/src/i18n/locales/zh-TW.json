@@ -217,7 +217,6 @@
       "immune": "免傷",
       "diceChoice": "選擇要擲的能量骰",
       "diceFewer": "點骰子決定擲哪 {n} 顆。",
-      "diceMore": "每顆至少擲一次，點骰子決定多擲的 {extra} 次給誰。",
       "diceAuto": "改回自動",
       "diceNeed": "還差 {n}",
       "diceOver": "多了 {n}",
@@ -255,7 +254,11 @@
       "energyNg": "能量不足",
       "energyShort": "差 {n} 個",
       "sound": "音效與震動",
-      "weakHit": "弱點！"
+      "weakHit": "弱點！",
+      "extraTitle": "再擲 {n} 顆：選要重擲的能量骰",
+      "extraDesc": "你已經擲完手上的能量骰。選好的骰子會再擲一次，兩次擲出的能量都算。小框是那顆骰剛才擲出的結果。",
+      "extraConfirm": "重擲這 {n}／{total} 顆",
+      "diceExtraNote": "先擲 {base} 顆，看過結果再選 {extra} 顆重擲"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",

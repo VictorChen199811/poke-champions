@@ -11,8 +11,8 @@ import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import RichText from './RichText.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
-import { energySuccessRate } from '../game/probability.js'
+import { db, legalMoves, energyDiceCount, extraDiceCount, defaultDiceSelection, defaultExtraSelection, deciderOf, dieFaces, ENERGY_TYPES, FACES } from '../engine/index.js'
+import { energySuccessRate, energySuccessRateWithExtra } from '../game/probability.js'
 import { DOUBLE_CHIPS, doubleChipKey } from '../game/chips.js'
 import evolutionIcon from '../assets/evolution.png'
 import { soundOn, play } from '../game/sfx.js'
@@ -95,15 +95,19 @@ async function tumble(ms, tick) {
 
 async function rollEnergy(e) {
   const final = e.rolls.map((r) => r.energies)
-  // 重擲時只有被重擲的那幾顆會滾
-  const moving = e.rerolled?.length && lastRoll.energy.length === final.length ? e.rerolled.filter((i) => i < final.length) : final.map((_, i) => i)
+  // 重擲時只有被重擲的那幾顆會滾；多擲時只有新加進來的那幾顆會滾，前面擲好的留在原地
+  const kept = lastRoll.energy.length
+  const moving = e.added?.length && kept === final.length - e.added.length
+    ? e.added
+    : !e.rerolled?.length && kept === final.length && kept > 0 && final.every((face, i) => face.join() === lastRoll.energy[i].join())
+      ? [] // 同一批結果再送一次（接著要對手指定重擲）：不用重播
+      : e.rerolled?.length && kept === final.length ? e.rerolled.filter((i) => i < final.length) : final.map((_, i) => i)
   if (!animating() || !moving.length) {
     lastRoll.energy = final
     return
   }
   const pool = shown.value.players[e.player].dice.flatMap(dieFaces)
-  const faces = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
-  lastRoll.energy = faces
+  lastRoll.energy = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
   rolling.energy = [...moving]
   await tumble(550, () => {
     for (const i of rolling.energy) lastRoll.energy[i] = pickRandom(pool)
@@ -366,10 +370,12 @@ const diceCounts = ref(null)
 watch(() => shown.value.turn, () => (diceCounts.value = null))
 // 手上的能量骰顆數：一般 3 顆，進化後 4 顆、5 顆
 const baseDice = computed(() => shown.value.players[you].dice.length)
-const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value !== baseDice.value)
-const maxPerDie = computed(() =>
-  diceCount.value <= baseDice.value ? 1 : 1 + Math.ceil((diceCount.value - baseDice.value) / baseDice.value))
-const minPerDie = computed(() => (diceCount.value > baseDice.value ? 1 : 0))
+// 出招前能選的只有「少擲時要擲哪幾顆」；多擲是擲完第一次、看過結果之後才選（見下面的 extraEnergy）
+const canChooseDice = computed(() => myTurn.value && diceCount.value > 0 && diceCount.value < baseDice.value)
+const maxPerDie = computed(() => 1)
+const minPerDie = computed(() => 0)
+/** 這個回合多擲幾顆（輪到自己選招式時才有值） */
+const extraCount = computed(() => (myTurn.value ? extraDiceCount(shown.value, you) : 0))
 function cycleDie(i) {
   const counts = diceCounts.value ? [...diceCounts.value] : Array(baseDice.value).fill(minPerDie.value)
   counts[i] = counts[i] >= maxPerDie.value ? minPerDie.value : counts[i] + 1
@@ -411,6 +417,20 @@ function toggleEnergyPick(i) {
   if (picks.includes(i)) energyPicks.value = picks.filter((x) => x !== i)
   else if (picks.length < decision.value.count) energyPicks.value = [...picks, i]
 }
+// ── 多擲：第一次擲完、能量格填到一半時，選哪幾顆能量骰再擲一次 ──
+const extraPicks = ref([])
+watch(() => (decision.value?.kind === 'extraEnergy' ? `${shown.value.turn}-${stage.value?.rolls.length}` : ''), (on) => {
+  // 先帶入建議的選法（最容易補上還缺的能量），玩家可以改
+  extraPicks.value = on ? defaultExtraSelection(shown.value) : []
+})
+function toggleExtraPick(i) {
+  const picks = extraPicks.value
+  if (picks.includes(i)) extraPicks.value = picks.filter((x) => x !== i)
+  else if (picks.length < decision.value.count) extraPicks.value = [...picks, i]
+}
+/** 每顆骰第一次擲出了什麼，顯示在選擇的按鈕上 */
+const firstRollOf = (die) => stage.value?.rolls.find((r) => r.die === die)?.energies ?? null
+const confirmExtraPicks = () => extraPicks.value.length === decision.value?.count && act({ type: 'extraEnergy', dice: extraPicks.value })
 const foeLegalMoves = computed(() => (deciding('pickOpponentMove') ? legalMoves(shown.value, foe).map((id) => db.moves.get(id)) : []))
 
 const swap = reactive({ die: 0, single: [], double: [] })
@@ -463,7 +483,7 @@ const rates = computed(() => {
   const p = shown.value.players[you]
   for (const id of p.moves) {
     const dice = (manualSelection.value ?? defaultDiceSelection(shown.value, id, you)).map((i) => p.dice[i])
-    out[id] = energySuccessRate(dice, db.moves.get(id).cost)
+    out[id] = extraCount.value ? energySuccessRateWithExtra(dice, db.moves.get(id).cost, extraCount.value) : energySuccessRate(dice, db.moves.get(id).cost)
   }
   return out
 })
@@ -568,7 +588,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       <p class="pk-banner" :class="{ 'pk-banner--end': finished }" role="status" aria-live="polite">
         <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
         {{ banner }}
-        <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
+        <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ extraCount ? t('plakoro.board.diceExtraNote', { base: baseDice, extra: extraCount }) : t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
       <!-- 回合中途要自己決定的事 -->
       <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
@@ -597,6 +617,30 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
           </button>
         </div>
         <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
+      </div>
+
+      <div v-if="deciding('extraEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.extraTitle', { n: decision.count })">
+        <p class="pk-decide__title">{{ t('plakoro.board.extraTitle', { n: decision.count }) }}</p>
+        <p class="pk-decide__desc">{{ t('plakoro.board.extraDesc') }}</p>
+        <div class="pk-decide__dice">
+          <button
+            v-for="(faces, i) in myDice"
+            :key="i"
+            type="button"
+            class="pk-pick pk-pick--die"
+            :class="{ 'pk-pick--on': extraPicks.includes(i) }"
+            :aria-pressed="extraPicks.includes(i)"
+            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `：${text.energiesLabel(firstRollOf(i))}` : ''}`"
+            @click="toggleExtraPick(i)"
+          >
+            <span class="pk-pick__label">
+              {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+              <span v-if="firstRollOf(i)" class="pk-pick__rolled"><EnergyFace :energies="firstRollOf(i)" size="sm" /></span>
+            </span>
+            <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
+          </button>
+        </div>
+        <PkButton variant="primary" :disabled="extraPicks.length !== decision.count" @click="confirmExtraPicks">{{ t('plakoro.board.extraConfirm', { n: extraPicks.length, total: decision.count }) }}</PkButton>
       </div>
 
       <div v-if="finished" class="pk-end">
@@ -688,7 +732,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             <strong>{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</strong>
             <span v-if="diceIdentical">{{ t('plakoro.board.diceSame') }}</span>
             <span v-else-if="!diceCounts">{{ t('plakoro.board.diceAutoNote') }}</span>
-            <span v-else>{{ diceCount < baseDice ? t('plakoro.board.diceFewer', { n: diceCount }) : t('plakoro.board.diceMore', { n: diceCount, extra: diceCount - baseDice }) }}</span>
+            <span v-else>{{ t('plakoro.board.diceFewer', { n: diceCount }) }}</span>
           </p>
           <template v-if="!diceIdentical">
             <PkButton v-if="!diceCounts" size="sm" @click="startManualDice">{{ t('plakoro.board.diceManual') }}</PkButton>
@@ -1107,6 +1151,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-pick--die { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 8px; text-align: left; }
 .pk-pick--off { opacity: 0.55; border-style: dashed; }
 .pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+.pk-pick__rolled { display: inline-flex; padding: 1px; border: 1px solid var(--success); border-radius: 6px; }
 .pk-pick__state { padding: 1px 8px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
 .pk-pick--on .pk-pick__state { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
 /* 六個面固定排成 3×2，三顆骰子等寬並排，手機上也不會掉到第二行 */

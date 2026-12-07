@@ -217,7 +217,6 @@
       "immune": "ダメージ無効",
       "diceChoice": "振るエネコロを選ぶ",
       "diceFewer": "振る{n}個をタップして選ぶ。",
-      "diceMore": "全エネコロを1回ずつ振る。追加の{extra}回を振るエネコロをタップで選ぶ。",
       "diceAuto": "自動に戻す",
       "diceNeed": "あと{n}個",
       "diceOver": "{n}個多い",
@@ -255,7 +254,11 @@
       "energyNg": "エネルギー不足",
       "energyShort": "あと{n}個",
       "sound": "効果音とバイブ",
-      "weakHit": "弱点！"
+      "weakHit": "弱点！",
+      "extraTitle": "あと{n}個：もう一度振るエネコロを選ぶ",
+      "extraDesc": "手持ちのエネコロはすべて振りました。選んだエネコロをもう一度振り、2回分のエネルギーがすべて数えられます。小さい枠はそのエネコロがさっき出した結果です。",
+      "extraConfirm": "この{n}／{total}個を振り直す",
+      "diceExtraNote": "まず{base}個振り、結果を見てから{extra}個を選んで振り直す"
     },
     "log": {
       "start": "対戦開始。{who}が先攻。",

@@ -265,46 +265,75 @@ export function legalMoves(state, player = state.active) {
 }
 
 /**
- * 預設的擲骰選擇：骰數少於 3 時留下對這個招式最有利的骰子，多於 3 時把最有利的再擲一次。
+ * 多擲的顆數：這個回合可擲的骰數超過手上的能量骰時，多出來的部分。
+ * 做法是先把手上的骰子全部擲一次，看過結果後再由擲骰者從中選這麼多顆重擲，擲出的能量全部都算（FAQ）。
+ */
+export function extraDiceCount(state, player = state.active) {
+  return Math.max(0, energyDiceCount(state, player) - state.players[player].dice.length)
+}
+
+/** 骰子對這個招式的用處：帶有還缺的指定能量的面越多越好，其次是能量總數（無色用得到） */
+function rankDice(dice, wanted) {
+  const score = (die) =>
+    dieFaces(die).reduce((s, face) => s + face.filter((e) => wanted.has(e)).length * 10 + face.length, 0)
+  return dice.map((die, i) => ({ i, s: score(die) })).sort((a, b) => b.s - a.s || a.i - b.i).map((x) => x.i)
+}
+
+/**
+ * 預設的擲骰選擇（第一次擲的那幾顆）：骰數比手上的少時留下對這個招式最有利的骰子；
+ * 一樣多或更多時就是手上的每一顆各擲一次，多出來的顆數等擲完再選（見 defaultExtraSelection）。
  * 要擲哪幾顆由擲骰的人決定（FAQ），這裡只是沒指定時的合理預設。
  */
 export function defaultDiceSelection(db, state, moveId, player = state.active) {
-  const n = energyDiceCount(state, player)
-  const move = db.moves.get(moveId)
-  const wanted = new Set(move.cost.filter((c) => c !== 'normal'))
-  const score = (die) =>
-    dieFaces(die).reduce((s, face) => s + face.filter((e) => wanted.has(e)).length * 10 + face.length, 0)
-  const ranked = state.players[player].dice
-    .map((die, i) => ({ i, s: score(die) }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)
-    .map((x) => x.i)
-  const base = ranked.length
-  if (n <= base) return ranked.slice(0, n).sort((a, b) => a - b)
-  const picks = ranked.map((_, i) => i)
-  for (let k = 0; k < n - base; k++) picks.push(ranked[k % base])
-  return picks
+  const dice = state.players[player].dice
+  const n = Math.min(energyDiceCount(state, player), dice.length)
+  const wanted = new Set(db.moves.get(moveId).cost.filter((c) => c !== 'normal'))
+  return rankDice(dice, wanted).slice(0, n).sort((a, b) => a - b)
+}
+
+/**
+ * 多擲時預設要重擲哪幾顆：看已經擲出的能量還缺哪些指定類型，挑最容易補上的骰子。
+ * 電腦對手用它；玩家沒有特別想法時也可以直接照這個選。
+ */
+export function defaultExtraSelection(db, state) {
+  const ctx = state.turnCtx
+  const dice = state.players[state.active].dice
+  const have = ctx.stage.rolls.flatMap((r) => r.energies)
+  const missing = new Set()
+  for (const c of db.moves.get(ctx.moveId).cost) {
+    if (c === 'normal') continue
+    const i = have.indexOf(c)
+    if (i >= 0) have.splice(i, 1)
+    else missing.add(c)
+  }
+  const ranked = rankDice(dice, missing)
+  return Array.from({ length: state.pending.count }, (_, k) => ranked[k % ranked.length])
 }
 
 /** @param {number} base 手上的能量骰顆數 */
 function validateDiceSelection(selection, n, base) {
   if (!Array.isArray(selection) || selection.length !== n) throw new RuleError(`這個回合要擲 ${n} 顆能量骰`)
   if (!selection.every((i) => Number.isInteger(i) && i >= 0 && i < base)) throw new RuleError('能量骰編號錯誤')
-  const counts = Array(base).fill(0)
-  for (const i of selection) counts[i]++
-  if (n <= base) {
-    if (counts.some((c) => c > 1)) throw new RuleError('同一顆能量骰不能重複擲')
-  } else {
-    // 多擲的部分是「擲完手上的骰子後，從中選幾顆再擲一次」
-    const maxRepeat = 1 + Math.ceil((n - base) / base)
-    if (counts.some((c) => c < 1 || c > maxRepeat)) throw new RuleError('多擲時必須先擲完手上的能量骰，再從中選擇追加')
+  if (new Set(selection).size !== selection.length) throw new RuleError('同一顆能量骰不能重複擲')
+}
+
+/** 多擲時選的骰子：顆數要對；多擲的顆數不超過手上的骰數時，同一顆只能選一次 */
+function validateExtraSelection(picks, count, base) {
+  if (!Array.isArray(picks) || picks.length !== count || !picks.every((i) => Number.isInteger(i) && i >= 0 && i < base)) {
+    throw new RuleError(`必須選 ${count} 顆要多擲的能量骰`)
   }
+  const maxRepeat = Math.ceil(count / base)
+  const counts = Array(base).fill(0)
+  for (const i of picks) counts[i]++
+  if (counts.some((c) => c > maxRepeat)) throw new RuleError('多擲時同一顆能量骰不能重複選')
 }
 
 // ── 動作 ──────────────────────────────────────────────────
 
 /**
  * 動作一覽（player 必須是 deciderOf(state)）：
- *   useMove          { moveId, dice? }        選招式並擲骰
+ *   useMove          { moveId, dice? }        選招式並擲骰（dice：骰數比手上少時要擲哪幾顆）
+ *   extraEnergy      { dice: number[] }       多擲：看過第一次的結果後，選哪幾顆能量骰再擲一次（骰子的編號）
  *   pickOpponentMove { moveId }               替對手選這個回合的招式
  *   rerollEnergy     { dice: number[] }       指定對手擲出的哪幾顆能量骰要重擲（依擲出的順序編號）
  *   reroll / keepRoll                         重擲角色骰／保留目前結果
@@ -337,6 +366,18 @@ export function applyAction(db, state, action, roller) {
       next.pending = null
       startMove(db, next, action.moveId, undefined, roller, events, action.player)
       break
+
+    case 'extraEnergy': {
+      if (kind !== 'extraEnergy') throw new RuleError('現在不能選多擲的能量骰')
+      const stage = next.turnCtx.stage
+      validateExtraSelection(action.dice, next.pending.count, me.dice.length)
+      stage.added = action.dice.map((_, k) => stage.rolls.length + k)
+      for (const i of action.dice) stage.rolls.push({ die: i, energies: roller.energy(me.dice[i]) })
+      stage.extraLeft = 0
+      next.pending = null
+      advance(db, next, roller, events)
+      break
+    }
 
     case 'rerollEnergy': {
       if (kind !== 'rerollEnergy') throw new RuleError('現在不能指定重擲能量骰')
@@ -415,13 +456,16 @@ function startMove(db, state, moveId, dice, roller, events, chosenBy) {
   // 「進化チャンス！」不擲能量骰
   const evolution = isEvolutionMove(db.moves.get(moveId))
   const n = evolution ? 0 : energyDiceCount(state)
-  const selection = evolution ? [] : dice ?? defaultDiceSelection(db, state, moveId)
-  validateDiceSelection(selection, n, me.dice.length)
+  // 第一次擲的顆數最多就是手上的骰數；多出來的等擲完再選（extraEnergy）
+  const first = Math.min(n, me.dice.length)
+  const selection = evolution ? [] : (n < me.dice.length ? dice : null) ?? defaultDiceSelection(db, state, moveId)
+  validateDiceSelection(selection, first, me.dice.length)
 
   state.phase = 'resolving'
   state.turnCtx = {
     moveId,
     selection,
+    extra: evolution ? 0 : n - first,
     attempt: 0,
     stage: null,
     energySucceeded: false,
@@ -457,12 +501,29 @@ function advance(db, state, roller, events) {
   for (; !isEvolutionMove(move);) {
     if (!ctx.stage) {
       const rolls = ctx.selection.map((i) => ({ die: i, energies: roller.energy(me.dice[i]) }))
-      ctx.stage = { step: 'energy', rolls, rerolled: null }
+      // extraLeft：還沒選的多擲顆數；added：剛多擲出來的是 rolls 裡的哪幾筆（下一個事件帶出去後清掉）
+      ctx.stage = { step: 'energy', rolls, rerolled: null, extraLeft: ctx.extra ?? 0, added: null, rerollAsked: false }
+    }
+    /** 把目前擲出的能量骰送給畫面；success 為 null 表示還沒檢定 */
+    const emitRoll = (success) => {
+      const stage = ctx.stage
+      events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(stage.rolls), success, rerolled: stage.rerolled, added: stage.added })
+      stage.added = null
+    }
+
+    if (ctx.stage.step === 'energy' && ctx.stage.extraLeft > 0) {
+      // 多擲：先讓擲骰者看過第一次的結果，再選哪幾顆重擲（FAQ：ヒートアップ、かえんチャージ）
+      emitRoll(null)
+      return pause({ kind: 'extraEnergy', player: state.active, count: ctx.stage.extraLeft })
+    }
+
+    if (ctx.stage.step === 'energy' && !ctx.stage.rerollAsked) {
+      ctx.stage.rerollAsked = true
       // 對手可以指定重擲的能量骰：不論這招成不成功都要重擲（FAQ：ジュエルフラッシュ），骰數不夠就能擲幾顆算幾顆
-      const count = Math.min(ctx.energyRerollsLeft, rolls.length)
+      const count = Math.min(ctx.energyRerollsLeft, ctx.stage.rolls.length)
       if (count > 0) {
         ctx.energyRerollsLeft = 0
-        events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(rolls), success: null })
+        emitRoll(null)
         return pause({ kind: 'rerollEnergy', player: 1 - state.active, count })
       }
     }
@@ -472,7 +533,7 @@ function advance(db, state, roller, events) {
       const ok = checkCost(move.cost, energies)
       ctx.lastEnergyCheckSucceeded = ok
       if (ok) ctx.energySucceeded = true
-      events.push({ type: 'energyRoll', player: state.active, rolls: structuredClone(ctx.stage.rolls), success: ok, rerolled: ctx.stage.rerolled })
+      emitRoll(ok)
       if (!ok) {
         // 失敗時不做角色骰檢定，回合直接結束（FAQ）
         events.push({ type: 'moveFailed', player: state.active, moveId: move.id, reason: 'energy' })
