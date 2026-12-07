@@ -454,7 +454,11 @@
     "energySingle": "Single-energy chips (round slot)",
     "energyDouble": "Double-energy chips (square slot)",
     "energyRandom": "One random Pokémon per box; below are the chips that come with each.",
-    "energyFinder": "Compare products in the chip finder"
+    "energyFinder": "Compare products in the chip finder",
+    "imagesLabel": "Product photos",
+    "imageN": "Photo {n} of {total}",
+    "imageAlt": "{name} (photo {n} of {total})",
+    "imageOpen": "Open full size"
   },
   "dice": {
     "title": "Dice Dex",

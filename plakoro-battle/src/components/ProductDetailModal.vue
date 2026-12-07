@@ -1,6 +1,6 @@
 <script setup>
 // 商品詳情彈窗：價格、發售日、登場寶可夢、內容物、能量構成。商品一覽與晶片搜尋器共用，在原本的頁面上直接打開。
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PkModal from './ui/PkModal.vue'
 import PkButton from './ui/PkButton.vue'
@@ -10,7 +10,7 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 import { useProductFormat } from '../game/useProductFormat.js'
 import { dexById } from '../game/dex.js'
-import { PRODUCTS, productImage, isUpcoming } from '../game/products.js'
+import { PRODUCTS, productImages, isUpcoming } from '../game/products.js'
 import { CHIP_ENTRIES } from '../game/chips.js'
 
 const props = defineProps({
@@ -30,6 +30,11 @@ const opened = computed(() => {
   const p = PRODUCTS.find((x) => x.id === props.productId)
   return p ? { ...p, name: productName(p), allPokemon: [...new Set([...p.featured, ...p.pokemon])], upcoming: isUpcoming(p) } : null
 })
+
+// 商品照片：有多張時下面排一列縮圖，點縮圖換上面那張大圖
+const images = computed(() => (opened.value ? productImages(opened.value) : []))
+const shown = ref(0)
+watch(() => props.productId, () => (shown.value = 0))
 
 /** 開啟中的商品的能量構成：一般商品一筆；探險盒組是每隻寶可夢各一筆；沒有資料就是空的 */
 const energy = computed(() => (opened.value ? CHIP_ENTRIES.filter((e) => e.productId === opened.value.id) : []))
@@ -51,7 +56,25 @@ const contentLabel = (c) => {
   <PkModal :open="!!opened" :title="opened?.name ?? ''" @close="emit('close')">
     <template v-if="opened">
       <div class="pd">
-        <img v-if="productImage(opened)" class="pd__img" :src="productImage(opened)" :alt="opened.name" width="480" height="480">
+        <div v-if="images.length" class="pd__gallery">
+        <a class="pd__img" :href="images[shown]" target="_blank" rel="noopener" :title="t('products.imageOpen')">
+          <img :src="images[shown]" :alt="t('products.imageAlt', { name: opened.name, n: shown + 1, total: images.length })" width="480" height="480">
+        </a>
+        <div v-if="images.length > 1" class="pd__thumbs" role="group" :aria-label="t('products.imagesLabel')">
+          <button
+            v-for="(src, i) in images"
+            :key="src"
+            type="button"
+            class="pd__thumb"
+            :class="{ 'pd__thumb--on': i === shown }"
+            :aria-pressed="i === shown"
+            :aria-label="t('products.imageN', { n: i + 1, total: images.length })"
+            @click="shown = i"
+          >
+            <img :src="src" alt="" loading="lazy" width="72" height="72">
+          </button>
+        </div>
+      </div>
         <p class="prod__tags">
           <span class="prod__tag" :class="`prod__tag--${opened.category}`">{{ terms.categories[opened.category] }}</span>
           <span v-for="tag in opened.tagsJa" :key="tag" class="prod__tag">{{ terms.tags[tag] ?? tag }}</span>
@@ -122,7 +145,15 @@ const contentLabel = (c) => {
 .prod__tag--soon { color: var(--warning); border-color: currentColor; }
 
 .pd { display: flex; flex-direction: column; gap: 12px; }
-.pd__img { width: 100%; max-height: 300px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); }
+.pd__gallery { display: flex; flex-direction: column; gap: 8px; }
+.pd__img { display: block; background: #fff; border-radius: var(--radius-sm); }
+.pd__img img { display: block; width: 100%; height: auto; max-height: 340px; object-fit: contain; }
+.pd__img:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pd__thumbs { display: flex; flex-wrap: wrap; gap: 6px; }
+.pd__thumb { width: 64px; height: 64px; padding: 0; overflow: hidden; background: #fff; border: 2px solid var(--border-light); border-radius: var(--radius-xs); cursor: pointer; }
+.pd__thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.pd__thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pd__thumb--on { border-color: var(--accent); }
 .pd__ja { font-size: 0.8rem; color: var(--text-muted); }
 .pd__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
 .pd__meta > div { padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }

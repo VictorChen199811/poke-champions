@@ -16,6 +16,9 @@ export function productTerms(locale) {
 }
 
 export const productImage = (p) => (p.image ? `${import.meta.env.BASE_URL}images/products/${p.image}` : null)
+/** 商品詳情要顯示的全部圖片：有另外下載的商品照片（gallery）就用那一組，沒有就只有主圖 */
+export const productImages = (p) =>
+  (p.gallery?.length ? p.gallery : p.image ? [p.image] : []).map((file) => `${import.meta.env.BASE_URL}images/products/${file}`)
 
 /** 今天之後才發售（只知道月份的，以該月最後一天計） */
 export function isUpcoming(p, today = new Date().toISOString().slice(0, 10)) {

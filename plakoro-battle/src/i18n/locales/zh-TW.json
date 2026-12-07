@@ -454,7 +454,11 @@
     "energySingle": "單能量晶片（圓槽）",
     "energyDouble": "雙能量晶片（方槽）",
     "energyRandom": "盒內隨機一隻，下面是抽到每一隻時附的晶片。",
-    "energyFinder": "用晶片搜尋器比較各商品"
+    "energyFinder": "用晶片搜尋器比較各商品",
+    "imagesLabel": "商品照片",
+    "imageN": "第 {n} 張，共 {total} 張",
+    "imageAlt": "{name}（第 {n} 張，共 {total} 張）",
+    "imageOpen": "開啟原尺寸"
   },
   "dice": {
     "title": "骰子圖鑑",

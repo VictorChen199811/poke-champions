@@ -63,3 +63,14 @@ describe('商品資料', () => {
     })
   }
 })
+
+describe('商品照片', () => {
+  it('列在資料裡的每一張都有對應的檔案', async () => {
+    const data = (await import('../../data/products.json')).default
+    const withGallery = data.products.filter((p) => p.gallery?.length)
+    expect(withGallery.length).toBeGreaterThanOrEqual(12)
+    for (const p of withGallery) {
+      for (const file of p.gallery) expect(existsSync(resolve(process.cwd(), 'public/images/products', file)), `${file} 檔案不存在`).toBe(true)
+    }
+  })
+})

@@ -452,7 +452,14 @@
     "eevee",
     "mew"
    ],
-   "pokemon": []
+   "pokemon": [],
+   "gallery": [
+    "gallery/stdx01-1.webp",
+    "gallery/stdx01-2.webp",
+    "gallery/stdx01-3.webp",
+    "gallery/stdx01-4.webp",
+    "gallery/stdx01-5.webp"
+   ]
   },
   {
    "id": "goods03",
@@ -652,6 +659,11 @@
    ],
    "pokemon": [
     "dragonite"
+   ],
+   "gallery": [
+    "gallery/st11-1.webp",
+    "gallery/st11-2.webp",
+    "gallery/st11-3.webp"
    ]
   },
   {
@@ -724,6 +736,11 @@
    ],
    "pokemon": [
     "altaria"
+   ],
+   "gallery": [
+    "gallery/st10-1.webp",
+    "gallery/st10-2.webp",
+    "gallery/st10-3.webp"
    ]
   },
   {
@@ -949,6 +966,11 @@
    ],
    "pokemon": [
     "lucario"
+   ],
+   "gallery": [
+    "gallery/st09-1.webp",
+    "gallery/st09-2.webp",
+    "gallery/st09-3.webp"
    ]
   },
   {
@@ -1021,6 +1043,11 @@
    ],
    "pokemon": [
     "metagross"
+   ],
+   "gallery": [
+    "gallery/st08-1.webp",
+    "gallery/st08-2.webp",
+    "gallery/st08-3.webp"
    ]
   },
   {
@@ -1093,6 +1120,11 @@
    ],
    "pokemon": [
     "gengar"
+   ],
+   "gallery": [
+    "gallery/st07-1.webp",
+    "gallery/st07-2.webp",
+    "gallery/st07-3.webp"
    ]
   },
   {
@@ -1376,6 +1408,11 @@
    ],
    "pokemon": [
     "mew"
+   ],
+   "gallery": [
+    "gallery/st06-1.webp",
+    "gallery/st06-2.webp",
+    "gallery/st06-3.webp"
    ]
   },
   {
@@ -1448,6 +1485,11 @@
    ],
    "pokemon": [
     "eevee"
+   ],
+   "gallery": [
+    "gallery/st05-1.webp",
+    "gallery/st05-2.webp",
+    "gallery/st05-3.webp"
    ]
   },
   {
@@ -1520,6 +1562,11 @@
    ],
    "pokemon": [
     "pikachu"
+   ],
+   "gallery": [
+    "gallery/st04-1.webp",
+    "gallery/st04-2.webp",
+    "gallery/st04-3.webp"
    ]
   },
   {
@@ -1592,6 +1639,11 @@
    ],
    "pokemon": [
     "squirtle"
+   ],
+   "gallery": [
+    "gallery/st03-1.webp",
+    "gallery/st03-2.webp",
+    "gallery/st03-3.webp"
    ]
   },
   {
@@ -1664,6 +1716,11 @@
    ],
    "pokemon": [
     "charmander"
+   ],
+   "gallery": [
+    "gallery/st02-1.webp",
+    "gallery/st02-2.webp",
+    "gallery/st02-3.webp"
    ]
   },
   {
@@ -1736,6 +1793,11 @@
    ],
    "pokemon": [
     "bulbasaur"
+   ],
+   "gallery": [
+    "gallery/st01-1.webp",
+    "gallery/st01-2.webp",
+    "gallery/st01-3.webp"
    ]
   }
  ]

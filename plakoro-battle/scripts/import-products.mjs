@@ -2,8 +2,11 @@
 // 從 PLAKORO 官方「商品情報」抓取商品清單與各商品的內容，並把商品主圖下載到 public/images/products/。
 // 用法：npm run import-products          （只抓資料，已存在的圖片不重抓）
 //       npm run import-products -- --refresh-images   （圖片全部重新下載）
+//       npm run import-products -- --gallery-only     （不重抓商品資料，只補商品照片）
 
-import { writeFile, mkdir, access, readFile } from 'node:fs/promises'
+import { writeFile, mkdir, access, readFile, readdir, unlink } from 'node:fs/promises'
+import { execFile } from 'node:child_process'
+import { promisify } from 'node:util'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -17,6 +20,12 @@ const HEADERS = {
   'Accept-Language': 'ja,en;q=0.8',
 }
 const REFRESH_IMAGES = process.argv.includes('--refresh-images')
+const GALLERY_ONLY = process.argv.includes('--gallery-only')
+const GALLERY_DIR = resolve(IMAGE_DIR, 'gallery')
+// 要另外下載商品照片（內容物、骰子與卡片的實拍）的分類；之後要擴大範圍在這裡加
+const GALLERY_CATEGORIES = ['start']
+const GALLERY_SIZE = 1200
+const run = promisify(execFile)
 
 // 官方分類名稱 → 站內代碼
 const CATEGORIES = {
@@ -168,7 +177,56 @@ async function downloadImage(product) {
   return file
 }
 
+/**
+ * 商品照片：官方 HOBBY SITE 商品頁上的幾張實拍（內容物一覽、骰子與卡片等）。
+ * 那裡的圖片網址帶有時效簽章，不能直接連，所以下載後縮成 WebP 存在自己這邊。
+ * 回傳相對於 images/products/ 的路徑清單；已經下載過就直接沿用。
+ */
+async function downloadGallery(product) {
+  if (!product.hobbyUrl || !GALLERY_CATEGORIES.includes(product.category)) return product.gallery ?? []
+  const existing = (await readdir(GALLERY_DIR)).filter((f) => f.startsWith(`${product.id}-`)).sort()
+  if (existing.length && !REFRESH_IMAGES) return existing.map((f) => `gallery/${f}`)
+  const res = await fetch(product.hobbyUrl, { headers: HEADERS })
+  if (!res.ok) throw new Error(`${product.hobbyUrl}: HTTP ${res.status}`)
+  const html = await res.text()
+  // 同一張圖可能出現不只一次，用路徑去重
+  const urls = new Map()
+  // 只取商品照片輪播裡「放大」用的連結（<a href>）；頁面下方「相關商品」的縮圖是 <img>，不算
+  for (const m of html.matchAll(/<a[^>]*href="(https:\/\/[^"]+\/hobby\/jp\/product\/[^"?]+\.(?:jpe?g|png|webp)\?[^"]*)"/g)) {
+    const url = m[1].replaceAll('&amp;', '&')
+    const key = url.split('?')[0]
+    if (!urls.has(key)) urls.set(key, url)
+  }
+  const files = []
+  for (const [i, url] of [...urls.values()].entries()) {
+    const img = await fetch(url, { headers: HEADERS })
+    if (!img.ok || !(img.headers.get('content-type') || '').startsWith('image/')) throw new Error(`${product.id} 的第 ${i + 1} 張商品照片下載失敗`)
+    const raw = resolve(GALLERY_DIR, `${product.id}-${i + 1}.src`)
+    const file = `${product.id}-${i + 1}.webp`
+    await writeFile(raw, Buffer.from(await img.arrayBuffer()))
+    const args = [raw, '-resize', `${GALLERY_SIZE}x${GALLERY_SIZE}>`, '-quality', '80', resolve(GALLERY_DIR, file)]
+    // ImageMagick 7 的指令是 magick，6（多數 Linux 套件庫）是 convert
+    await run('magick', args).catch(() => run('convert', args))
+    await unlink(raw)
+    files.push(`gallery/${file}`)
+    await sleep(200)
+  }
+  return files
+}
+
 await mkdir(IMAGE_DIR, { recursive: true })
+await mkdir(GALLERY_DIR, { recursive: true })
+
+if (GALLERY_ONLY) {
+  const data = JSON.parse(await readFile(OUT, 'utf8'))
+  for (const product of data.products) {
+    product.gallery = await downloadGallery(product)
+    if (product.gallery.length) console.log(`${product.id}: ${product.gallery.length} 張`)
+    else delete product.gallery
+  }
+  await writeFile(OUT, JSON.stringify(data, null, 1) + '\n')
+  process.exit(0)
+}
 
 
 const first = await (await get('products/?page=1')).text()
@@ -188,6 +246,8 @@ for (const product of products) {
   product.moveIds = product.moveIds.filter((id) => moveOwner.has(id))
   product.pokemon = [...new Set(product.moveIds.map((id) => moveOwner.get(id)))]
   product.image = await downloadImage(product)
+  const gallery = await downloadGallery(product)
+  if (gallery.length) product.gallery = gallery
   for (const c of product.contents) if (!c.item) unknownItems.add(c.nameJa)
 }
 
