@@ -5,7 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { SUPPORTED_LOCALES } from './i18n/index.js'
 import { theme, toggleTheme } from './theme.js'
 import { inBattle } from './game/battleMode.js'
-import { account } from './game/account/auth.js'
+import { account, signIn, signOut } from './game/account/auth.js'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -57,13 +57,31 @@ const OFFICIAL_SITE = 'https://pla-koro.com'
 const siteMenuOpen = ref(false)
 const siteMenuEl = ref(null)
 const closeSiteMenu = () => { siteMenuOpen.value = false }
+// 帳號：登入按鈕與頭像選單，做法和主站一樣（按鈕直接開 Google 登入）
+const userMenuOpen = ref(false)
+const userMenuEl = ref(null)
+async function login() {
+  try {
+    await signIn()
+  } catch {
+    // 登入失敗時帶到帳號頁，那裡可以再試一次
+    router.push({ name: 'me', params: { locale: locale.value } })
+  }
+}
+async function logout() {
+  userMenuOpen.value = false
+  await signOut().catch(() => {})
+}
+
 function onDocPointerDown(e) {
   if (siteMenuOpen.value && !siteMenuEl.value?.contains(e.target)) closeSiteMenu()
+  if (userMenuOpen.value && !userMenuEl.value?.contains(e.target)) userMenuOpen.value = false
   if (openGroup.value && !navEl.value?.contains(e.target)) closeGroup()
 }
 function onDocKeydown(e) {
   if (e.key !== 'Escape') return
   closeSiteMenu()
+  userMenuOpen.value = false
   if (openGroup.value) {
     // 關掉選單後焦點回到它的按鈕
     navEl.value?.querySelector('.nav__link--open')?.focus()
@@ -71,6 +89,7 @@ function onDocKeydown(e) {
   }
 }
 watch(() => route.fullPath, () => {
+  userMenuOpen.value = false
   closeSiteMenu()
   closeGroup()
 })
@@ -116,22 +135,6 @@ function changeLocale(e) {
       </div>
 
       <div class="top__tools">
-        <!-- 帳號：沒登入顯示「登入」，登入後顯示頭像，都連到帳號頁 -->
-        <RouterLink
-          v-if="account.ready"
-          :to="{ name: 'me', params: { locale } }"
-          class="top__me"
-          :class="{ 'top__me--user': !!account.user }"
-          :aria-label="account.user ? t('account.title') : undefined"
-          :aria-current="route.name === 'me' ? 'page' : undefined"
-        >
-          <template v-if="!account.user">
-            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7" /></svg>
-            <span class="top__me-text">{{ t('account.signIn') }}</span>
-          </template>
-          <img v-else-if="account.user.photo" :src="account.user.photo" alt="" width="32" height="32" referrerpolicy="no-referrer">
-          <span v-else aria-hidden="true">{{ (account.user.name || '?').slice(0, 1) }}</span>
-        </RouterLink>
         <button type="button" class="top__theme" :aria-label="t('site.theme')" :aria-pressed="theme === 'light'" @click="toggleTheme">
           <span aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
         </button>
@@ -141,6 +144,27 @@ function changeLocale(e) {
             <option v-for="l in SUPPORTED_LOCALES" :key="l" :value="l" :aria-label="LOCALE_NAMES[l]">{{ LOCALE_LABELS[l] }}</option>
           </select>
         </label>
+        <!-- 帳號：和主站同一套樣式。沒登入是「登入」按鈕，登入後是頭像，點開有帳號頁與登出 -->
+        <template v-if="account.ready">
+          <button v-if="!account.user" type="button" class="login-btn" :aria-label="t('account.signIn')" @click="login">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
+            <span class="login-btn__text">{{ t('account.signIn') }}</span>
+          </button>
+          <div v-else ref="userMenuEl" class="user">
+            <button type="button" class="user__btn" :aria-expanded="userMenuOpen" aria-haspopup="true" :aria-label="t('account.title')" @click="userMenuOpen = !userMenuOpen">
+              <img v-if="account.user.photo" class="user__avatar" :src="account.user.photo" alt="" referrerpolicy="no-referrer">
+              <span v-else class="user__initial" aria-hidden="true">{{ (account.user.name || '?').slice(0, 1) }}</span>
+            </button>
+            <div v-show="userMenuOpen" class="user__panel">
+              <div class="user__info">
+                <span class="user__name">{{ account.user.name || t('account.player') }}</span>
+                <span v-if="account.user.email" class="user__email">{{ account.user.email }}</span>
+              </div>
+              <RouterLink :to="{ name: 'me', params: { locale } }" class="user__link" :class="{ 'user__link--on': route.name === 'me' }" @click="userMenuOpen = false">{{ t('account.title') }}</RouterLink>
+              <button type="button" class="user__link user__link--logout" @click="logout">{{ t('account.signOut') }}</button>
+            </div>
+          </div>
+        </template>
       </div>
     </div>
   </header>
@@ -257,22 +281,45 @@ function changeLocale(e) {
   width: 40px; height: 40px; font-size: 1.1rem; color: var(--text-primary);
   background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
 }
-.top__me {
-  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 12px;
-  font-size: 0.85rem; font-weight: 800; color: var(--text-primary); text-decoration: none; white-space: nowrap;
-  border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+/* 登入按鈕與頭像選單：尺寸、顏色和主站一致 */
+.login-btn {
+  display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; margin-left: 6px;
+  font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--on-accent); white-space: nowrap;
+  background: var(--accent-strong); border: none; border-radius: var(--radius-sm); cursor: pointer; transition: opacity 0.2s;
 }
-.top__me { gap: 6px; }
-.top__me:hover { background: var(--bg-card-hover); }
-.top__me--user { padding: 0; border-radius: 50%; overflow: hidden; background: var(--accent-soft); }
-.top__me img { width: 100%; height: 100%; object-fit: cover; }
-/* 手機頁首放不下文字：沒登入時只留圖示（文字仍會被螢幕閱讀器讀出） */
+.login-btn:hover { opacity: 0.85; }
+.user { position: relative; margin-left: 6px; }
+.user__btn {
+  display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; overflow: hidden;
+  background: transparent; border: 2px solid var(--border); border-radius: 50%; cursor: pointer; transition: border-color 0.2s;
+}
+.user__btn:hover { border-color: var(--accent); }
+.user__avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.user__initial { font-size: 0.95rem; font-weight: 800; color: var(--text-secondary); }
+.user__panel {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 220px; padding: 6px;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.user__info { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
+.user__name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.user__email { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.user__link {
+  display: flex; align-items: center; width: 100%; padding: 10px 14px; text-align: left;
+  font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); text-decoration: none;
+  background: transparent; border: none; border-radius: var(--radius-xs); cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.user__link:hover { color: var(--text-primary); background: var(--bg-glass); }
+.user__link--on { color: var(--accent-text); background: var(--accent-soft); }
+.user__link--logout:hover { color: var(--danger, var(--warning)); }
+.user__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+/* 手機：登入按鈕只留圖示（和主站一樣）；頁首放不下深淺色切換，移到頁尾 */
 @media (max-width: 420px) {
-  .top__me { width: 36px; min-width: 36px; height: 36px; padding: 0; }
-  .top__me-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .login-btn { padding: 0 10px; margin-left: 2px; }
+  .login-btn__text { display: none; }
+  .user { margin-left: 2px; }
   .top__theme { display: none; }
 }
-.top__me:focus-visible, .top__theme:focus-visible, .top__lang select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.login-btn:focus-visible, .user__btn:focus-visible, .top__theme:focus-visible, .top__lang select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .top__lang select {
   height: 40px; padding: 0 8px; font-size: 16px; color: var(--text-primary);
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
