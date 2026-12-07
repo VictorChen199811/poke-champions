@@ -40,7 +40,7 @@ const hp = reactive([shown.value.players[0].hp, shown.value.players[1].hp])
 const busy = ref(false)
 const log = ref([])
 const logEl = ref(null)
-const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null, extraSkipped: 0 })
+const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], foeChars: [], evolution: null, extraSkipped: 0 })
 /** 這次擲骰是為了哪一張招式：名稱、屬性與需要的能量，顯示在擲骰結果上方 */
 /** 這一組追加效果有沒有被擲出的角色骰觸發（骰子還在滾時不算） */
 const groupHit = (g) => !rolling.char && lastRoll.chars.some((c) => c.hit && g.faces.includes(c.face))
@@ -154,6 +154,12 @@ function float(player, text, kind) {
     if (floats[player]?.id === id) floats[player] = null
   }, 1100)
 }
+/** 對手被要求擲的角色骰裡命中了幾次，以及因此追加的傷害（這一招的效果寫的是「每出現…追加 N」時才算得出來） */
+const foeCharBonus = computed(() => {
+  const hits = lastRoll.foeChars.filter((c) => c.hit && !c.rolling).length
+  const fx = lastMove.value?.dice.flatMap((g) => g.effects).find((e) => e.kind === 'damagePerOpponentDice')
+  return fx && hits ? hits * fx.amount : 0
+})
 /** 角色骰還在轉時，目前閃過的那一面屬於這一組效果 */
 const groupLive = (g) => rolling.char && g.faces.includes(lastRoll.chars[lastRoll.chars.length - 1]?.face)
 
@@ -182,7 +188,7 @@ function pulse(player, kind) {
 async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
-      Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], evolution: null, extraSkipped: 0 })
+      Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], foeChars: [], evolution: null, extraSkipped: 0 })
       staging.value = true
       cardKey.value += 1
       play('card')
@@ -252,9 +258,25 @@ async function playEvent(e) {
     case 'charRollBlocked':
       addLog(t('plakoro.log.charBlocked'))
       return wait(450)
-    case 'opponentCharRoll':
+    case 'opponentCharRoll': {
+      // 招式要對手擲角色骰（可能連擲好幾次）：每一次都在舞台上擲給玩家看，命中的標出來
+      const entry = reactive({ face: e.face, hit: e.hit, rolling: animating() })
+      lastRoll.foeChars.push(entry)
+      if (entry.rolling) {
+        let prev = null
+        for (const ms of [70, 80, 95, 115, 145, 190]) {
+          prev = entry.face = pickRandom(FACES.filter((f) => f !== prev))
+          play('tick')
+          await wait(ms)
+          if (!alive) break
+        }
+        entry.face = e.face
+        entry.rolling = false
+      }
+      play(e.hit ? 'trigger' : 'land')
       addLog(t('plakoro.log.opponentChar', { who: who(e.player), face: text.faceLabel(e.face) }), e.hit ? 'good' : '')
-      return wait(500)
+      return wait(450)
+    }
     case 'opponentEnergyRoll':
       addLog(t('plakoro.log.opponentEnergy', { who: who(e.player), energies: text.energiesLabel(e.rolls.flatMap((r) => r.energies)) }))
       return wait(500)
@@ -663,6 +685,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
             </span>
             <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
+          </p>
+          <!-- 這一招要對手擲的角色骰：擲幾次就顯示幾顆，命中的標出來，旁邊是因此追加的傷害 -->
+          <p v-if="lastRoll.foeChars.length" class="pk-roll__row pk-roll__row--foe">
+            <span class="pk-roll__label">{{ t('plakoro.board.foeCharDie', { who: who(1 - lastRoll.player) }) }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(c, i) in lastRoll.foeChars" :key="i" class="pk-roll__char" :class="c.rolling ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
+            </span>
+            <strong v-if="foeCharBonus" class="pk-roll__bonus">{{ t('plakoro.fx.damage', { n: foeCharBonus }) }}</strong>
           </p>
           <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
             <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g), 'pk-roll__group--live': groupLive(g) }">
@@ -1076,6 +1106,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-banner--win { color: var(--success); }
 .pk-banner--lose { color: var(--danger); }
 .pk-banner--end .pk-banner__turn { color: var(--text-secondary); }
+.pk-roll__row--foe { flex-wrap: wrap; }
+.pk-roll__bonus { font-size: 0.85rem; color: var(--success); font-variant-numeric: tabular-nums; }
 .pk-roll__skip { font-size: 0.8rem; font-weight: 700; line-height: 1.4; color: var(--danger); }
 .pk-roll--stage .pk-roll__skip { text-align: center; font-size: 0.9rem; }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }

@@ -259,7 +259,8 @@
       "extraDesc": "你已經擲完手上的能量骰。選好的骰子會再擲一次，兩次擲出的能量都算。小框是那顆骰剛才擲出的結果。",
       "extraConfirm": "重擲這 {n}／{total} 顆",
       "diceExtraNote": "先擲 {base} 顆，看過結果再選 {extra} 顆重擲",
-      "extraSkipped": "能量已足夠，不再多擲 {n} 顆。"
+      "extraSkipped": "能量已足夠，不再多擲 {n} 顆。",
+      "foeCharDie": "{who}的角色骰"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",
