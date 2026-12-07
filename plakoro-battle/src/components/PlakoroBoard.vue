@@ -46,6 +46,27 @@ const groupHit = (g) => !rolling.char && lastRoll.chars.some((c) => c.hit && g.f
 /** 不需要能量的招式（進化機會！）不顯示空的能量骰那一列 */
 const showEnergyRow = computed(() => !lastMove.value || lastMove.value.cost.length > 0 || lastRoll.energy.length > 0)
 const lastMove = computed(() => (lastRoll.moveId ? db.moves.get(lastRoll.moveId) ?? null : null))
+// ── 判定舞台 ──
+/** 出招到判定結束（含回合中途要做決定的時候）：判定區放大蓋掉招式區 */
+const staging = ref(false)
+/** 對手的招式卡還蓋著 */
+const cardBack = ref(false)
+/** 每出一招加一，招式卡的進場動畫才會重播 */
+const cardKey = ref(0)
+/** 已經停下來的能量骰擲出的能量 */
+const landedEnergies = computed(() => lastRoll.energy.filter((_, i) => !rolling.energy.includes(i)).flat())
+/** 招式需要的每一格能量，以及目前被哪個擲出的能量填上（指定類型先配，無色用剩下的任何能量補） */
+const slots = computed(() => {
+  const pool = [...landedEnergies.value]
+  const out = (lastMove.value?.cost ?? []).map((type) => ({ type, filled: null }))
+  for (const slot of out) {
+    const i = slot.type === 'normal' ? -1 : pool.indexOf(slot.type)
+    if (i >= 0) slot.filled = pool.splice(i, 1)[0]
+  }
+  for (const slot of out) if (slot.type === 'normal' && pool.length) slot.filled = pool.shift()
+  return out
+})
+const slotsMissing = computed(() => slots.value.filter((slot) => !slot.filled).length)
 const flash = reactive([null, null]) // 'hit' | 'heal'
 // 播放途中發生的進化：畫面先換成新型態，等這批事件播完、狀態更新後就清掉
 const evolvedTo = reactive([null, null])
@@ -83,13 +104,14 @@ async function rollEnergy(e) {
   const faces = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
   lastRoll.energy = faces
   rolling.energy = [...moving]
-  await tumble(800, () => {
+  await tumble(550, () => {
     for (const i of rolling.energy) lastRoll.energy[i] = pickRandom(pool)
   })
+  // 一顆一顆停：每停一顆，上面的能量格就填一次，看得出離成功還差多少
   for (const i of moving) {
     lastRoll.energy[i] = final[i]
     rolling.energy = rolling.energy.filter((x) => x !== i)
-    await wait(170)
+    await wait(280)
   }
   lastRoll.energy = final
   rolling.energy = []
@@ -134,9 +156,17 @@ async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
       Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], evolution: null })
+      staging.value = true
+      cardKey.value += 1
+      // 對手的招式卡先蓋著，停一下再翻開
+      if (e.player === foe && animating()) {
+        cardBack.value = true
+        await wait(450)
+        cardBack.value = false
+      }
       addLog(t(e.evolution ? 'plakoro.log.moveChosenEvo' : 'plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
       if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
-      return wait(550)
+      return wait(600)
     case 'energyRoll': {
       Object.assign(lastRoll, { player: e.player, success: null, chars: [] })
       await rollEnergy(e)
@@ -149,7 +179,7 @@ async function playEvent(e) {
       }
       if (e.rerolled?.length) addLog(t('plakoro.log.energyRerolled', { n: e.rerolled.length }))
       addLog(t(e.success ? 'plakoro.log.energyOk' : 'plakoro.log.energyFail', { energies }), e.success ? 'good' : 'bad')
-      return wait(750)
+      return wait(700)
     }
     case 'charRoll':
       if (e.reroll) {
@@ -250,6 +280,9 @@ async function drain() {
     hp[1] = batch.state.players[1].hp
   }
   busy.value = false
+  cardBack.value = false
+  // 回合中途還有決定要做（重擲、替對手選招式…）時舞台留著；整個回合結束才收起來
+  staging.value = !!shown.value.pending && shown.value.phase !== 'finished'
 }
 
 let unsubscribe = null
@@ -497,63 +530,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         {{ banner }}
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
-      <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
-        <!-- 第一行：誰用了哪一招、基本傷害 -->
-        <p v-if="lastMove" class="pk-roll__move">
-          <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
-          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
-          <strong>{{ text.moveLabel(lastMove) }}</strong>
-          <span v-if="lastMove.damage != null" class="pk-roll__dmg">{{ t('plakoro.damage') }} {{ lastMove.damage }}</span>
-        </p>
-        <!-- 左欄：能量的需求與擲出的結果；右欄：角色骰擲出的面，以及每一組面會觸發的追加效果 -->
-        <div class="pk-roll__cols">
-          <div class="pk-roll__col">
-            <p v-if="lastMove?.cost.length" class="pk-roll__row">
-              <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
-              <span class="pk-roll__dice"><EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" /></span>
-            </p>
-            <p v-if="showEnergyRow" class="pk-roll__row">
-              <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
-              <span class="pk-roll__dice">
-                <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
-                  <EnergyFace :energies="face" />
-                </span>
-                <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
-              </span>
-            </p>
-            <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
-            <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
-            <span class="pk-roll__dice">
-              <!-- 官方的進化圖案；沒擲出時是空白面 -->
-              <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
-                <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
-                <span v-else class="pk-roll__blank" />
-              </span>
-              <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
-            </span>
-            </p>
-            <p v-if="lastMove?.baseEffects.length" class="pk-roll__fx">
-              <span class="pk-roll__label">{{ t('plakoro.baseEffect') }}</span>
-              <RichText :text="text.effectsText(lastMove.baseEffects)" />
-            </p>
-          </div>
-          <div v-if="lastMove?.dice.length || lastRoll.chars.length" class="pk-roll__col">
-            <p class="pk-roll__row">
-              <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
-              <span class="pk-roll__dice">
-                <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
-              </span>
-              <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
-            </p>
-            <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
-              <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g) }">
-                <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
-                <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
       <!-- 回合中途要自己決定的事 -->
       <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
         <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
@@ -590,8 +566,78 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </div>
     </div>
 
-    <!-- 自己的招式 -->
-    <div class="pk-my-moves">
+    <!-- 判定：出招後這一區放大成「舞台」，蓋掉招式區，一步一步演出；判定結束後縮回成上一招的摘要 -->
+    <div v-if="lastRoll.player !== null" class="pk-roll" :class="{ 'pk-roll--stage': staging }" aria-hidden="true">
+      <!-- 出的那張招式卡：自己的從下方升起；對手的先蓋著再翻開 -->
+      <p v-if="lastMove" :key="`${cardKey}-${cardBack}`" class="pk-roll__move" :class="[lastRoll.player === you ? 'pk-roll__move--mine' : 'pk-roll__move--foe', { 'pk-roll__move--back': cardBack }]">
+        <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
+        <strong v-if="cardBack" class="pk-roll__hidden">？</strong>
+        <template v-else>
+          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+          <strong>{{ text.moveLabel(lastMove) }}</strong>
+          <span v-if="lastMove.damage != null" class="pk-roll__dmg">{{ t('plakoro.damage') }} {{ lastMove.damage }}</span>
+        </template>
+      </p>
+      <!-- 左欄：能量的需求與擲出的結果；右欄：角色骰擲出的面，以及每一組面會觸發的追加效果 -->
+      <div class="pk-roll__cols">
+        <div class="pk-roll__col">
+          <!-- 能量檢定：招式需要的能量是一排空格，骰子一顆一顆停下來，擲出的能量就填進去 -->
+          <div v-if="lastMove?.cost.length && !cardBack" class="pk-roll__row pk-roll__row--slots">
+            <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+            <span class="pk-slots">
+              <span v-for="(slot, i) in slots" :key="`${i}-${slot.filled ? 1 : 0}`" class="pk-slot" :class="{ 'pk-slot--filled': slot.filled, 'pk-slot--missing': !slot.filled && lastRoll.success === false }">
+                <EnergyPip :type="slot.filled || slot.type" :size="staging ? 'lg' : undefined" />
+              </span>
+            </span>
+            <span v-if="lastRoll.success !== null && !rolling.energy.length" class="pk-stamp" :class="lastRoll.success ? 'pk-stamp--ok' : 'pk-stamp--ng'">
+              {{ lastRoll.success ? t('plakoro.board.energyOk') : slotsMissing ? t('plakoro.board.energyShort', { n: slotsMissing }) : t('plakoro.board.energyNg') }}
+            </span>
+          </div>
+          <p v-if="showEnergyRow && !cardBack" class="pk-roll__row">
+            <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
+                <EnergyFace :energies="face" :size="staging ? 'lg' : undefined" />
+              </span>
+              <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
+            </span>
+          </p>
+          <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
+          <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
+          <span class="pk-roll__dice">
+            <!-- 官方的進化圖案；沒擲出時是空白面 -->
+            <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
+              <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
+              <span v-else class="pk-roll__blank" />
+            </span>
+            <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+          </span>
+          </p>
+          <p v-if="lastMove?.baseEffects.length" class="pk-roll__fx">
+            <span class="pk-roll__label">{{ t('plakoro.baseEffect') }}</span>
+            <RichText :text="text.effectsText(lastMove.baseEffects)" />
+          </p>
+        </div>
+        <div v-if="lastMove?.dice.length || lastRoll.chars.length" class="pk-roll__col">
+          <p class="pk-roll__row">
+            <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
+            </span>
+            <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
+          </p>
+          <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
+            <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g) }">
+              <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
+              <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自己的招式：判定演出中先收起來，把位置讓給上面的舞台 -->
+    <div v-show="!staging" class="pk-my-moves">
       <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
       <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
       <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
@@ -743,7 +789,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-center { gap: 4px; padding: 6px 8px; }
   .pk-board--fixed .pk-banner { font-size: 0.9rem; }
   .pk-board--fixed .pk-banner__dice { font-size: 0.78rem; }
-  .pk-board--fixed .pk-roll { gap: 4px; }
+  .pk-board--fixed .pk-roll { gap: 4px; padding: 6px 8px; }
+  .pk-board--fixed .pk-roll--stage { gap: 10px; padding: 12px 8px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: 1.05rem; padding: 10px 14px; }
+  /* 舞台上有整個招式區的空間：能量和角色骰上下排，能量格才排得成一列 */
+  .pk-board--fixed .pk-roll--stage .pk-roll__cols { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__col { gap: 8px; padding: 10px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__group, .pk-board--fixed .pk-roll--stage .pk-roll__fx { font-size: 0.8rem; }
   .pk-board--fixed .pk-roll__move { font-size: 0.85rem; }
   .pk-board--fixed .pk-roll__cols { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .pk-board--fixed .pk-roll__col { gap: 4px; padding: 6px; }
@@ -829,8 +881,58 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-.pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
+.pk-roll__row--slots { flex-wrap: wrap; }
+/* 能量格：還沒填的是虛線框裡淡淡的圖示，填上之後變實線並彈一下 */
+.pk-slots { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pk-slot { display: inline-flex; padding: 2px; border: 1.5px dashed var(--border-light); border-radius: 8px; }
+.pk-slot > * { opacity: 0.3; filter: grayscale(1); }
+.pk-slot--filled { border-style: solid; border-color: var(--success); background: rgba(74, 222, 128, 0.12); animation: pk-land 0.28s ease-out; }
+.pk-slot--filled > * { opacity: 1; filter: none; }
+.pk-slot--missing { border-color: var(--danger); }
+.pk-stamp { padding: 1px 8px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; border: 2px solid currentColor; border-radius: 6px; transform: rotate(-4deg); animation: pk-stamp 0.3s ease-out; }
+.pk-stamp--ok { color: var(--success); }
+.pk-stamp--ng { color: var(--danger); }
+@keyframes pk-stamp {
+  0% { transform: rotate(-4deg) scale(2.2); opacity: 0; }
+  100% { transform: rotate(-4deg) scale(1); opacity: 1; }
+}
+
+/* ── 判定舞台：出招後放大、佔掉招式區的位置，中間打一道光 ── */
+.pk-roll--stage {
+  flex: 1; min-height: 260px; overflow-y: auto; overscroll-behavior: contain; align-items: center; justify-content: center; gap: 14px; padding: 16px 12px;
+  background: radial-gradient(ellipse at 50% 25%, color-mix(in srgb, var(--accent-strong) 26%, transparent), transparent 70%), var(--bg-secondary);
+  border-color: var(--accent);
+}
+.pk-board--fixed .pk-roll--stage { min-height: 0; }
+.pk-roll--stage .pk-roll__move {
+  gap: 6px 10px; padding: 12px 20px; font-size: 1.2rem; background: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.pk-roll--stage .pk-roll__dmg { font-size: 1.3rem; }
+.pk-roll--stage .pk-roll__move--mine { animation: pk-card-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.pk-roll--stage .pk-roll__move--foe { animation: pk-card-flip 0.35s ease-out; }
+.pk-roll--stage .pk-roll__move--back { min-width: 9em; color: var(--text-muted); border-style: dashed; animation: pk-card-drop 0.25s ease-out; }
+.pk-roll__hidden { font-size: 1.4rem; }
+.pk-roll--stage .pk-roll__cols { max-width: 560px; }
+.pk-roll--stage .pk-roll__row--slots { justify-content: center; gap: 8px 10px; }
+.pk-roll--stage .pk-slots { gap: 8px; }
+.pk-roll--stage .pk-slot { padding: 5px; border-width: 2px; border-radius: 12px; }
+.pk-roll--stage .pk-stamp { padding: 3px 12px; font-size: 1rem; }
+.pk-roll--stage .pk-roll__row { justify-content: center; }
+@keyframes pk-card-rise {
+  0% { transform: translateY(60px) scale(0.8); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pk-card-drop {
+  0% { transform: translateY(-40px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pk-card-flip {
+  0% { transform: rotateY(90deg) scale(1.08); }
+  100% { transform: none; }
+}
 .pk-roll__dmg { margin-left: 6px; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 /* 左右兩欄並排；窄螢幕排不下時上下疊 */
 .pk-roll__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 14px; width: 100%; }
@@ -925,6 +1027,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 @media (prefers-reduced-motion: reduce) {
   .pk-hp__bar, .pk-side__info { transition: none; }
-  .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > * { animation: none; }
+  .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > *, .pk-roll__move, .pk-slot, .pk-stamp { animation: none !important; }
 }
 </style>

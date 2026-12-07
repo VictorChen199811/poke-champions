@@ -250,7 +250,10 @@
       "dicePicked": "選択 {n}/{total}",
       "need": "必要",
       "rolled": "出目",
-      "yourTurnToast": "あなたの番です"
+      "yourTurnToast": "あなたの番です",
+      "energyOk": "エネルギーOK！",
+      "energyNg": "エネルギー不足",
+      "energyShort": "あと{n}個"
     },
     "log": {
       "start": "対戦開始。{who}が先攻。",

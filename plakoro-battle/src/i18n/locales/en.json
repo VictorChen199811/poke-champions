@@ -250,7 +250,10 @@
       "dicePicked": "Selected {n}/{total}",
       "need": "Needs",
       "rolled": "Rolled",
-      "yourTurnToast": "Your turn!"
+      "yourTurnToast": "Your turn!",
+      "energyOk": "Enough energy!",
+      "energyNg": "Not enough energy",
+      "energyShort": "{n} short"
     },
     "log": {
       "start": "Battle start. {who} goes first.",

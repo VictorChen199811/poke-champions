@@ -250,7 +250,10 @@
       "dicePicked": "已選 {n}／{total}",
       "need": "需要",
       "rolled": "擲出",
-      "yourTurnToast": "輪到你了"
+      "yourTurnToast": "輪到你了",
+      "energyOk": "能量足夠！",
+      "energyNg": "能量不足",
+      "energyShort": "差 {n} 個"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",
