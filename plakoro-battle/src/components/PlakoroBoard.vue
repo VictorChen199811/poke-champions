@@ -15,6 +15,7 @@ import { db, legalMoves, energyDiceCount, defaultDiceSelection, deciderOf, dieFa
 import { energySuccessRate } from '../game/probability.js'
 import { DOUBLE_CHIPS, doubleChipKey } from '../game/chips.js'
 import evolutionIcon from '../assets/evolution.png'
+import { soundOn, play } from '../game/sfx.js'
 
 const props = defineProps({
   /** createLocalBattleSource 或之後連線版回傳的物件 */
@@ -37,7 +38,6 @@ const foe = 1 - you
 const shown = ref(props.source.getState()) // 已經播完的狀態；按鈕是否可按都看它
 const hp = reactive([shown.value.players[0].hp, shown.value.players[1].hp])
 const busy = ref(false)
-const skip = ref(false)
 const log = ref([])
 const logEl = ref(null)
 const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null })
@@ -47,6 +47,27 @@ const groupHit = (g) => !rolling.char && lastRoll.chars.some((c) => c.hit && g.f
 /** 不需要能量的招式（進化機會！）不顯示空的能量骰那一列 */
 const showEnergyRow = computed(() => !lastMove.value || lastMove.value.cost.length > 0 || lastRoll.energy.length > 0)
 const lastMove = computed(() => (lastRoll.moveId ? db.moves.get(lastRoll.moveId) ?? null : null))
+// ── 判定舞台 ──
+/** 出招到判定結束（含回合中途要做決定的時候）：判定區放大蓋掉招式區 */
+const staging = ref(false)
+/** 對手的招式卡還蓋著 */
+const cardBack = ref(false)
+/** 每出一招加一，招式卡的進場動畫才會重播 */
+const cardKey = ref(0)
+/** 已經停下來的能量骰擲出的能量 */
+const landedEnergies = computed(() => lastRoll.energy.filter((_, i) => !rolling.energy.includes(i)).flat())
+/** 招式需要的每一格能量，以及目前被哪個擲出的能量填上（指定類型先配，無色用剩下的任何能量補） */
+const slots = computed(() => {
+  const pool = [...landedEnergies.value]
+  const out = (lastMove.value?.cost ?? []).map((type) => ({ type, filled: null }))
+  for (const slot of out) {
+    const i = slot.type === 'normal' ? -1 : pool.indexOf(slot.type)
+    if (i >= 0) slot.filled = pool.splice(i, 1)[0]
+  }
+  for (const slot of out) if (slot.type === 'normal' && pool.length) slot.filled = pool.shift()
+  return out
+})
+const slotsMissing = computed(() => slots.value.filter((slot) => !slot.filled).length)
 const flash = reactive([null, null]) // 'hit' | 'heal'
 // 播放途中發生的進化：畫面先換成新型態，等這批事件播完、狀態更新後就清掉
 const evolvedTo = reactive([null, null])
@@ -55,16 +76,16 @@ let logId = 0
 let alive = true
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const wait = (ms) => (skip.value || reducedMotion || !alive ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)))
+const wait = (ms) => (reducedMotion || !alive ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)))
 
 // ── 擲骰動畫：骰子先翻滾（快速換面），再一顆一顆停在實際擲出的結果 ──
 /** energy：還在滾的能量骰位置；char：最後一顆角色骰是否在滾；evo：進化骰是否在滾 */
 const rolling = reactive({ energy: [], char: false, evo: false })
 /** 進化骰滾動時輪流閃過的面：true 是進化圖案，false 是空白面 */
 const evoFace = ref(false)
-const animating = () => !skip.value && !reducedMotion && alive
+const animating = () => !reducedMotion && alive
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
-/** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；略過動畫時直接結束 */
+/** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；減少動態效果的設定下直接結束 */
 async function tumble(ms, tick) {
   tick()
   const timer = setInterval(tick, 170)
@@ -84,13 +105,16 @@ async function rollEnergy(e) {
   const faces = final.map((face, i) => (moving.includes(i) ? pickRandom(pool) : face))
   lastRoll.energy = faces
   rolling.energy = [...moving]
-  await tumble(800, () => {
+  await tumble(550, () => {
     for (const i of rolling.energy) lastRoll.energy[i] = pickRandom(pool)
   })
+  // 一顆一顆停：每停一顆，上面的能量格就填一次，看得出離成功還差多少
   for (const i of moving) {
+    const before = slotsMissing.value
     lastRoll.energy[i] = final[i]
     rolling.energy = rolling.energy.filter((x) => x !== i)
-    await wait(170)
+    play(slotsMissing.value < before ? 'fill' : 'land')
+    await wait(280)
   }
   lastRoll.energy = final
   rolling.energy = []
@@ -102,20 +126,46 @@ async function rollChar(e, replaceLast) {
   else lastRoll.chars.push(entry)
   if (!animating()) return
   rolling.char = true
-  await tumble(750, () => {
-    entry.face = pickRandom(FACES)
-  })
+  // 越轉越慢再停下：每換一面，卡上列著那一面的效果會跟著亮一下，像輪盤
+  let prev = null
+  for (const ms of [70, 75, 85, 95, 110, 130, 155, 190, 235, 290]) {
+    const others = FACES.filter((f) => f !== prev)
+    prev = entry.face = pickRandom(others)
+    play('tick')
+    await wait(ms)
+    if (!alive) break
+  }
   entry.face = e.face
   rolling.char = false
+  play(e.hit ? 'trigger' : 'land')
 }
+
+/** 飄在記分板上的數字：每位玩家一個（傷害、回復、弱點） */
+const floats = reactive([null, null])
+let floatId = 0
+function float(player, text, kind) {
+  const id = ++floatId
+  floats[player] = { id, text, kind }
+  setTimeout(() => {
+    if (floats[player]?.id === id) floats[player] = null
+  }, 1100)
+}
+/** 角色骰還在轉時，目前閃過的那一面屬於這一組效果 */
+const groupLive = (g) => rolling.char && g.faces.includes(lastRoll.chars[lastRoll.chars.length - 1]?.face)
 
 const who = (player) => (player === you ? t('plakoro.board.you') : props.opponentLabel || t('plakoro.board.cpu'))
 
+/** 完整的對戰紀錄在彈窗裡；畫面上只留最近一筆 */
+const logOpen = ref(false)
+const foeMovesOpen = ref(false)
+const latestLog = computed(() => log.value[log.value.length - 1] ?? null)
+const scrollLogToEnd = () => nextTick(() => {
+  if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
+})
+watch(logOpen, (open) => open && scrollLogToEnd())
 function addLog(message, tone = '') {
   log.value.push({ id: ++logId, message, tone })
-  nextTick(() => {
-    if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
-  })
+  if (logOpen.value) scrollLogToEnd()
 }
 
 function pulse(player, kind) {
@@ -129,13 +179,23 @@ async function playEvent(e) {
   switch (e.type) {
     case 'moveChosen':
       Object.assign(lastRoll, { player: e.player, moveId: e.moveId, energy: [], success: null, chars: [], evolution: null })
+      staging.value = true
+      cardKey.value += 1
+      play('card')
+      // 對手的招式卡先蓋著，停一下再翻開
+      if (e.player === foe && animating()) {
+        cardBack.value = true
+        await wait(450)
+        cardBack.value = false
+      }
       addLog(t(e.evolution ? 'plakoro.log.moveChosenEvo' : 'plakoro.log.moveChosen', { who: who(e.player), move: text.moveLabel(e.moveId), n: e.diceCount }), 'head')
       if (e.chosenBy != null) addLog(t('plakoro.log.moveChosenBy', { who: who(e.player) }))
-      return wait(550)
+      return wait(600)
     case 'energyRoll': {
       Object.assign(lastRoll, { player: e.player, success: null, chars: [] })
       await rollEnergy(e)
       lastRoll.success = e.success
+      if (e.success !== null) play(e.success ? 'ok' : 'fail')
       const energies = text.energiesLabel(e.rolls.flatMap((r) => r.energies))
       if (e.success === null) {
         // 還要等對手指定重擲，先只顯示擲出的結果
@@ -144,7 +204,7 @@ async function playEvent(e) {
       }
       if (e.rerolled?.length) addLog(t('plakoro.log.energyRerolled', { n: e.rerolled.length }))
       addLog(t(e.success ? 'plakoro.log.energyOk' : 'plakoro.log.energyFail', { energies }), e.success ? 'good' : 'bad')
-      return wait(750)
+      return wait(700)
     }
     case 'charRoll':
       if (e.reroll) {
@@ -197,21 +257,29 @@ async function playEvent(e) {
       return wait(350)
     case 'damage': {
       hp[e.target] -= e.amount
-      if (e.amount > 0) pulse(e.target, 'hit')
+      if (e.amount > 0) {
+        pulse(e.target, 'hit')
+        float(e.target, `-${e.amount}`, e.weakness ? 'weak' : 'hit')
+        play(hp[e.target] <= 0 ? 'ko' : 'hit')
+      }
       const key = e.amount === 0 ? 'damageNone' : e.weakness ? 'damageWeak' : 'damage'
       let message = t(`plakoro.log.${key}`, { who: who(e.target), n: e.amount })
       if (e.blocked > 0) message += t('plakoro.log.blocked', { n: e.blocked })
       addLog(message, e.amount > 0 ? 'damage' : '')
-      return wait(650)
+      return wait(e.amount > 0 ? 850 : 500)
     }
     case 'heal':
       hp[e.target] += e.amount
       pulse(e.target, 'heal')
+      float(e.target, `+${e.amount}`, 'heal')
+      play('heal')
       addLog(t('plakoro.log.heal', { who: who(e.target), n: e.amount }), 'good')
       return wait(500)
     case 'selfDamage':
       hp[e.target] -= e.amount
       pulse(e.target, 'hit')
+      float(e.target, `-${e.amount}`, 'hit')
+      play(hp[e.target] <= 0 ? 'ko' : 'hit')
       addLog(t('plakoro.log.selfDamage', { who: who(e.target), n: e.amount }), 'damage')
       return wait(550)
     case 'moveLocked':
@@ -219,6 +287,7 @@ async function playEvent(e) {
       return wait(450)
     case 'battleEnded':
       // 連線對戰可能因為超時或認輸而結束
+      if (e.winner === you) play('win')
       addLog(t(e.reason === 'timeout' ? 'plakoro.log.winTimeout' : e.reason === 'forfeit' ? 'plakoro.log.winForfeit' : 'plakoro.log.win', { who: who(e.winner) }), 'head')
       return wait(300)
     default:
@@ -245,7 +314,9 @@ async function drain() {
     hp[1] = batch.state.players[1].hp
   }
   busy.value = false
-  skip.value = false
+  cardBack.value = false
+  // 回合中途還有決定要做（重擲、替對手選招式…）時舞台留著；整個回合結束才收起來
+  staging.value = !!shown.value.pending && shown.value.phase !== 'finished'
 }
 
 let unsubscribe = null
@@ -406,21 +477,37 @@ async function act(action) {
     error.value = e.message
   }
 }
-// 擲骰結果顯示在中間那一區；手機上招式卡在它下面，出招後把它捲回畫面裡才看得到結果
-// 捲到對戰畫面的最上方，對手的 HP、擲骰結果、自己的 HP 會一起進到畫面裡
+// ── 對戰中畫面固定在一個螢幕裡，整頁不捲動 ──
+// 對戰區的高度 = 視窗高度扣掉它上面的東西（導覽列，好友對戰還有房間列與計時）。
+// 放不下時只有招式那一區自己捲；視窗太矮（橫放的手機）就不固定，照一般頁面往下排。
 const boardEl = ref(null)
-let centerEl = null
-function showCenter() {
-  if (!centerEl || !boardEl.value) return
-  const { top, bottom } = centerEl.getBoundingClientRect()
-  if (top >= 52 && bottom <= window.innerHeight) return // 已經看得到就不動
-  boardEl.value.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })
+const fixed = ref(false)
+const boardTop = ref(0)
+const MIN_FIXED_HEIGHT = 520
+function measure() {
+  if (!boardEl.value) return
+  fixed.value = window.innerHeight >= MIN_FIXED_HEIGHT
+  document.documentElement.style.overflow = fixed.value ? 'hidden' : ''
+  if (!fixed.value) return
+  if (window.scrollY) window.scrollTo(0, 0)
+  boardTop.value = Math.max(0, Math.round(boardEl.value.getBoundingClientRect().top))
 }
-watch(finished, (done) => done && nextTick(showCenter))
+let layoutObserver = null
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', measure)
+  // 上面的區塊高度變了（計時列出現、提示訊息換行）要重新量
+  layoutObserver = new ResizeObserver(measure)
+  if (boardEl.value?.parentElement) layoutObserver.observe(boardEl.value.parentElement)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measure)
+  layoutObserver?.disconnect()
+  document.documentElement.style.overflow = ''
+})
 
 function useMove(moveId) {
   if (!myTurn.value || diceBlocked.value || !legal.value.has(moveId)) return
-  showCenter()
   act({ type: 'useMove', moveId, ...(manualSelection.value ? { dice: manualSelection.value } : {}) })
 }
 const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveId })
@@ -431,13 +518,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </script>
 
 <template>
-  <div ref="boardEl" class="pk-board">
+  <div ref="boardEl" class="pk-board" :class="{ 'pk-board--fixed': fixed }" :style="fixed ? { height: `calc(100dvh - ${boardTop}px - 8px)` } : null">
     <!-- 換回合提示：只給輪到的玩家看，不擋操作；文字同時由上方的狀態列唸給讀屏軟體 -->
     <Transition name="pk-turn">
       <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
     </Transition>
-    <!-- 記分板與擲骰結果固定在畫面上方：往下選招式時，雙方 HP 和剛擲出的結果都還看得到 -->
-    <div :ref="(el) => (centerEl = el)" class="pk-hud">
+    <!-- 記分板與擲骰結果在上方，招式在中間，最下面一列是最近一筆紀錄與對手的招式 -->
+    <div class="pk-hud">
       <div class="pk-score">
         <div
           v-for="s in [mine, theirs]"
@@ -445,7 +532,11 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
           class="pk-side__info"
           :class="[{ 'pk-side__info--mine': s.player === you }, flash[s.player] ? `pk-side__info--${flash[s.player]}` : '']"
         >
-          <img class="pk-side__img" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="44" height="44">
+          <img class="pk-side__img" :class="{ 'pk-side__img--shake': flash[s.player] === 'hit', 'pk-side__img--ko': s.hp <= 0 }" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="44" height="44">
+          <!-- 受到傷害、回復時飄出來的數字；打到弱點會多一個標記 -->
+          <span v-if="floats[s.player]" :key="floats[s.player].id" class="pk-float" :class="`pk-float--${floats[s.player].kind}`" aria-hidden="true">
+            {{ floats[s.player].text }}<small v-if="floats[s.player].kind === 'weak'">{{ t('plakoro.board.weakHit') }}</small>
+          </span>
           <div class="pk-side__body">
             <p class="pk-side__name">
               <span class="pk-side__who">{{ who(s.player) }}</span>
@@ -460,6 +551,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               aria-valuemin="0"
               :aria-valuemax="s.data.maxHp"
             >
+              <!-- 殘影：HP 條先扣，殘影晚一點才跟上，看得出這一下扣了多少 -->
+              <div class="pk-hp__ghost" :style="{ width: s.percent + '%' }" />
               <div class="pk-hp__bar" :class="{ 'pk-hp__bar--mid': s.percent <= 50 && s.percent > 25, 'pk-hp__bar--low': s.percent <= 25 }" :style="{ width: s.percent + '%' }" />
             </div>
             <p class="pk-side__stats">
@@ -477,63 +570,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         {{ banner }}
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
-      <div v-if="lastRoll.player !== null" class="pk-roll" aria-hidden="true">
-        <!-- 第一行：誰用了哪一招、基本傷害 -->
-        <p v-if="lastMove" class="pk-roll__move">
-          <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
-          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
-          <strong>{{ text.moveLabel(lastMove) }}</strong>
-          <span v-if="lastMove.damage != null" class="pk-roll__dmg">{{ t('plakoro.damage') }} {{ lastMove.damage }}</span>
-        </p>
-        <!-- 左欄：能量的需求與擲出的結果；右欄：角色骰擲出的面，以及每一組面會觸發的追加效果 -->
-        <div class="pk-roll__cols">
-          <div class="pk-roll__col">
-            <p v-if="lastMove?.cost.length" class="pk-roll__row">
-              <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
-              <span class="pk-roll__dice"><EnergyPip v-for="(c, i) in lastMove.cost" :key="i" :type="c" /></span>
-            </p>
-            <p v-if="showEnergyRow" class="pk-roll__row">
-              <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
-              <span class="pk-roll__dice">
-                <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
-                  <EnergyFace :energies="face" />
-                </span>
-                <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
-              </span>
-            </p>
-            <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
-            <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
-            <span class="pk-roll__dice">
-              <!-- 官方的進化圖案；沒擲出時是空白面 -->
-              <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
-                <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
-                <span v-else class="pk-roll__blank" />
-              </span>
-              <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
-            </span>
-            </p>
-            <p v-if="lastMove?.baseEffects.length" class="pk-roll__fx">
-              <span class="pk-roll__label">{{ t('plakoro.baseEffect') }}</span>
-              <RichText :text="text.effectsText(lastMove.baseEffects)" />
-            </p>
-          </div>
-          <div v-if="lastMove?.dice.length || lastRoll.chars.length" class="pk-roll__col">
-            <p class="pk-roll__row">
-              <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
-              <span class="pk-roll__dice">
-                <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
-              </span>
-              <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
-            </p>
-            <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
-              <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g) }">
-                <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
-                <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </div>
       <!-- 回合中途要自己決定的事 -->
       <div v-if="deciding('rerollChar')" class="pk-decide" role="group" :aria-label="t('plakoro.board.rerollTitle')">
         <p class="pk-decide__title">{{ t('plakoro.board.rerollTitle') }}</p>
@@ -567,12 +603,82 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
         <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
       </div>
-      <PkButton v-else-if="busy && !skip" size="sm" variant="ghost" @click="skip = true">{{ t('plakoro.board.skip') }}</PkButton>
       </div>
     </div>
 
-    <!-- 自己的招式 -->
-    <div class="pk-my-moves">
+    <!-- 判定：出招後這一區放大成「舞台」，蓋掉招式區，一步一步演出；判定結束後縮回成上一招的摘要 -->
+    <div v-if="lastRoll.player !== null" class="pk-roll" :class="{ 'pk-roll--stage': staging }" aria-hidden="true">
+      <!-- 出的那張招式卡：自己的從下方升起；對手的先蓋著再翻開 -->
+      <p v-if="lastMove" :key="`${cardKey}-${cardBack}`" class="pk-roll__move" :class="[lastRoll.player === you ? 'pk-roll__move--mine' : 'pk-roll__move--foe', { 'pk-roll__move--back': cardBack }]">
+        <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
+        <strong v-if="cardBack" class="pk-roll__hidden">？</strong>
+        <template v-else>
+          <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+          <strong>{{ text.moveLabel(lastMove) }}</strong>
+          <span v-if="lastMove.damage != null" class="pk-roll__dmg">{{ t('plakoro.damage') }} {{ lastMove.damage }}</span>
+        </template>
+      </p>
+      <!-- 左欄：能量的需求與擲出的結果；右欄：角色骰擲出的面，以及每一組面會觸發的追加效果 -->
+      <div class="pk-roll__cols">
+        <div class="pk-roll__col">
+          <!-- 能量檢定：招式需要的能量是一排空格，骰子一顆一顆停下來，擲出的能量就填進去 -->
+          <div v-if="lastMove?.cost.length && !cardBack" class="pk-roll__row pk-roll__row--slots">
+            <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+            <span class="pk-slots">
+              <span v-for="(slot, i) in slots" :key="`${i}-${slot.filled ? 1 : 0}`" class="pk-slot" :class="{ 'pk-slot--filled': slot.filled, 'pk-slot--missing': !slot.filled && lastRoll.success === false }">
+                <EnergyPip :type="slot.filled || slot.type" :size="staging ? 'lg' : undefined" />
+              </span>
+              <!-- 結果的章直接蓋在能量格上面 -->
+              <span v-if="lastRoll.success !== null && !rolling.energy.length" class="pk-stamp" :class="lastRoll.success ? 'pk-stamp--ok' : 'pk-stamp--ng'">
+                {{ lastRoll.success ? t('plakoro.board.energyOk') : slotsMissing ? t('plakoro.board.energyShort', { n: slotsMissing }) : t('plakoro.board.energyNg') }}
+              </span>
+            </span>
+          </div>
+          <p v-if="showEnergyRow && !cardBack" class="pk-roll__row pk-roll__row--rolled">
+            <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
+                <EnergyFace :energies="face" :size="staging ? 'lg' : undefined" />
+              </span>
+              <span v-if="!lastRoll.energy.length" class="pk-roll__none">—</span>
+            </span>
+          </p>
+          <p v-if="lastRoll.evolution !== null" class="pk-roll__row">
+          <span class="pk-roll__label">{{ t('plakoro.board.evoDie') }}</span>
+          <span class="pk-roll__dice">
+            <!-- 官方的進化圖案；沒擲出時是空白面 -->
+            <span class="pk-roll__char pk-roll__evo" :class="rolling.evo ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': lastRoll.evolution, 'pk-roll__char--landed': true }">
+              <img v-if="rolling.evo ? evoFace : lastRoll.evolution" :src="evolutionIcon" alt="" width="28" height="28">
+              <span v-else class="pk-roll__blank" />
+            </span>
+            <span v-if="!rolling.evo" class="pk-roll__evo-text" :class="{ 'pk-roll__evo-text--ok': lastRoll.evolution }">{{ lastRoll.evolution ? t('plakoro.board.evoOk') : t('plakoro.board.evoNg') }}</span>
+          </span>
+          </p>
+          <p v-if="lastMove?.baseEffects.length" class="pk-roll__fx">
+            <span class="pk-roll__label">{{ t('plakoro.baseEffect') }}</span>
+            <RichText :text="text.effectsText(lastMove.baseEffects)" />
+          </p>
+        </div>
+        <div v-if="lastMove?.dice.length || lastRoll.chars.length" class="pk-roll__col">
+          <p class="pk-roll__row">
+            <span class="pk-roll__label">{{ t('plakoro.board.charDie') }}</span>
+            <span class="pk-roll__dice">
+              <span v-for="(c, i) in lastRoll.chars" :key="i" class="pk-roll__char" :class="rolling.char && i === lastRoll.chars.length - 1 ? 'pk-roll__char--rolling' : { 'pk-roll__char--hit': c.hit, 'pk-roll__char--landed': true }"><FaceIcon :face="c.face" /></span>
+            </span>
+            <span v-if="!lastRoll.chars.length" class="pk-roll__none">—</span>
+          </p>
+          <ul v-if="lastMove?.dice.length" class="pk-roll__groups">
+            <li v-for="(g, i) in lastMove.dice" :key="i" class="pk-roll__group" :class="{ 'pk-roll__group--hit': groupHit(g), 'pk-roll__group--live': groupLive(g) }">
+              <span class="pk-roll__faces"><FaceIcon v-for="(face, j) in g.faces" :key="j" :face="face" size="sm" /></span>
+              <span class="pk-roll__fxtext"><RichText :text="text.effectsText(g.effects)" /></span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 自己的招式：判定演出中先收起來，把位置讓給上面的舞台 -->
+    <div v-show="!staging" class="pk-my-moves">
       <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
       <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
       <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
@@ -629,21 +735,37 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </div>
     </div>
 
-    <!-- 對手的招式：雙方的招式卡本來就是公開的 -->
-    <details class="pk-foe-moves">
-      <summary>{{ t('plakoro.board.opponentMoves') }}</summary>
-      <div class="pk-foe-moves__grid">
-        <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
-      </div>
-    </details>
+    <!-- 最下面一列：最近一筆對戰紀錄（點開看全部）、對手的招式（點開看） -->
+    <div class="pk-foot">
+      <button type="button" class="pk-foot__log" aria-haspopup="dialog" @click="logOpen = true">
+        <span class="pk-foot__label">{{ t('plakoro.board.log') }}</span>
+        <span class="pk-foot__latest" :class="latestLog?.tone ? `pk-log__item--${latestLog.tone}` : ''">{{ latestLog ? latestLog.message : t('plakoro.board.logEmpty') }}</span>
+        <span class="pk-foot__more" aria-hidden="true">▸</span>
+      </button>
+      <!-- 雙方的招式卡本來就是公開的 -->
+      <PkButton class="pk-foot__foe" aria-haspopup="dialog" @click="foeMovesOpen = true">{{ t('plakoro.board.opponentMoves') }}</PkButton>
+      <!-- 音效與震動：預設關閉 -->
+      <button type="button" class="pk-foot__sound" :aria-pressed="soundOn" :aria-label="t('plakoro.board.sound')" :title="t('plakoro.board.sound')" @click="soundOn = !soundOn">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 5 6 9H3v6h3l5 4z" />
+          <template v-if="soundOn"><path d="M15.5 8.500a5 5 0 0 1 0 7" /><path d="M18.500 5.500a9 9 0 0 1 0 13" /></template>
+          <template v-else><path d="m16 9 5 6" /><path d="m21 9-5 6" /></template>
+        </svg>
+      </button>
+    </div>
 
-    <section class="pk-log" aria-labelledby="pk-log-title">
-      <h2 id="pk-log-title" class="pk-log__title">{{ t('plakoro.board.log') }}</h2>
+    <PkModal :open="logOpen" :title="t('plakoro.board.log')" @close="logOpen = false">
       <ol ref="logEl" class="pk-log__list" tabindex="0">
         <li v-if="!log.length" class="pk-log__empty">{{ t('plakoro.board.logEmpty') }}</li>
         <li v-for="l in log" :key="l.id" class="pk-log__item" :class="l.tone ? `pk-log__item--${l.tone}` : ''">{{ l.message }}</li>
       </ol>
-    </section>
+    </PkModal>
+
+    <PkModal :open="foeMovesOpen" :title="`${t('plakoro.board.opponentMoves')}：${text.pokemonLabel(theirs.data.pokemonId)}`" @close="foeMovesOpen = false">
+      <div class="pk-lock__grid">
+        <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
+      </div>
+    </PkModal>
 
     <PkModal :open="deciding('pickOpponentMove')" :title="t('plakoro.board.pickTitle')" persistent>
       <p class="pk-lock__desc">{{ t('plakoro.board.pickDesc') }}</p>
@@ -701,19 +823,84 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </template>
 
 <style scoped>
-.pk-board { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 60px; }
-/* 寬螢幕：對戰紀錄放在右側並跟著捲動 */
-@media (min-width: 960px) {
-  .pk-board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
-  .pk-board > * { grid-column: 1; }
-  .pk-log { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 64px; }
-  .pk-log__list { max-height: calc(100vh - 150px); }
+.pk-board { display: flex; flex-direction: column; gap: 10px; }
+/* 固定在一個螢幕裡：上方記分板與擲骰結果、下方那一列都不動，放不下時只有招式區自己捲 */
+.pk-board--fixed { min-height: 0; overflow: hidden; }
+.pk-board--fixed .pk-hud { flex: none; max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-foot { flex: none; }
+/* 上一招的摘要不能被壓扁蓋到招式卡上：固定高度上限，太長就自己捲 */
+.pk-board--fixed .pk-roll { flex: none; max-height: 36%; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-roll--stage { flex: 1; max-height: none; }
+/* 手機：一個螢幕要同時放得下記分板、擲骰結果和四張招式卡，所以全部排緊一點——
+   擲骰結果的兩欄並排、招式卡兩張一排、字級與留白縮小 */
+@media (max-width: 520px) {
+  .pk-board--fixed { gap: 6px; }
+  .pk-board--fixed .pk-hud { gap: 6px; max-height: 56%; }
+  .pk-board--fixed .pk-side__info { padding: 6px 8px; }
+  .pk-board--fixed .pk-center { gap: 4px; padding: 6px 8px; }
+  .pk-board--fixed .pk-banner { font-size: 0.9rem; }
+  .pk-board--fixed .pk-banner__dice { font-size: 0.78rem; }
+  .pk-board--fixed .pk-roll { gap: 4px; padding: 6px 8px; }
+  /* 判定結束後留在畫面上的摘要只留結果（招式、能量格、擲出的骰子、角色骰的面）；
+     每一面的效果說明在舞台上演過了，要回頭看可以開對戰記錄或招式卡 */
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) { max-height: 30%; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__groups,
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__fx,
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__row--rolled:not(:first-child) { display: none; }
+  /* 摘要排成兩行：招式一行，能量格與角色骰一行，不再各自一個框 */
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__cols { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__col { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0; background: none; border: 0; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-slot { padding: 1px; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-stamp { font-size: 0.7rem; }
+  /* 記分板也排緊：圖片小一點，HP 數字與弱點同一行 */
+  .pk-board--fixed .pk-side__img { width: 30px; height: 30px; }
+  .pk-board--fixed .pk-side__info { gap: 6px; }
+  .pk-board--fixed .pk-side__body { gap: 2px; }
+  .pk-board--fixed .pk-side__name { font-size: 0.82rem; }
+  .pk-board--fixed .pk-side__stats { gap: 2px 6px; font-size: 0.68rem; }
+  .pk-board--fixed .pk-side__hp { font-size: 0.88rem; }
+  .pk-board--fixed .pk-side__max { font-size: 0.68rem; }
+  .pk-board--fixed .pk-roll--stage { gap: 10px; padding: 12px 8px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: 1.05rem; padding: 10px 14px; }
+  /* 舞台上有整個招式區的空間：能量和角色骰上下排，能量格才排得成一列 */
+  .pk-board--fixed .pk-roll--stage .pk-roll__cols { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__col { gap: 8px; padding: 10px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__group, .pk-board--fixed .pk-roll--stage .pk-roll__fx { font-size: 0.8rem; }
+  .pk-board--fixed .pk-roll__move { font-size: 0.85rem; }
+  .pk-board--fixed .pk-roll__cols { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .pk-board--fixed .pk-roll__col { gap: 4px; padding: 6px; }
+  .pk-board--fixed .pk-roll__row { flex-wrap: wrap; gap: 2px 4px; min-height: 0; }
+  .pk-board--fixed .pk-roll__row > .pk-roll__label { min-width: 0; }
+  .pk-board--fixed .pk-roll__dice { gap: 3px; }
+  .pk-board--fixed .pk-roll__die { padding: 2px; }
+  .pk-board--fixed .pk-roll__char { padding: 2px 6px; }
+  .pk-board--fixed .pk-roll__group { gap: 4px; padding: 2px 4px; font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-roll__fx { font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-my-moves__title { margin-bottom: 4px; font-size: 0.82rem; }
+  .pk-board--fixed .pk-dice-choice { margin-bottom: 6px; padding: 6px 8px; }
+  .pk-board--fixed .pk-my-moves__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: 3px; padding: 8px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__head) { gap: 4px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__name) { font-size: 0.88rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__damage) { font-size: 1rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__label) { margin-right: 2px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__rate) { flex-basis: 100%; margin-left: 0; font-size: 0.7rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__line) { font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-foot__log { padding: 4px 10px; }
+  /* 底部一列有三個按鈕，「對戰記錄」的小標收起來，把寬度留給最近一筆的內容 */
+  .pk-board--fixed .pk-foot { gap: 6px; }
+  .pk-board--fixed .pk-foot__label { display: none; }
+  .pk-board--fixed .pk-foot :deep(.pk-btn) { padding: 0 12px; font-size: 0.85rem; }
 }
 
 .pk-turn {
   position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);
-  padding: 14px 34px; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; white-space: nowrap;
-  color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
+  padding: 22px 40px; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; white-space: nowrap;
+  /* 半透明：底下的畫面隱約看得到；加一點模糊，字才不會被後面的內容干擾 */
+  color: var(--on-accent); background: color-mix(in srgb, var(--accent-strong) 55%, transparent); border-radius: var(--radius-sm);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); pointer-events: none;
 }
 .pk-turn-enter-active { transition: opacity 0.2s ease-out, transform 0.25s ease-out; }
@@ -722,10 +909,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-turn-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pk-turn-enter-active, .pk-turn-leave-active { transition: none; } }
 .pk-hud { display: flex; flex-direction: column; gap: 8px; }
-/* 畫面夠高時固定在導覽列下方；太矮（橫放的手機）就照一般順序排，免得擋住招式 */
-@media (min-height: 600px) {
-  .pk-hud { position: sticky; top: 53px; z-index: 3; margin: 0 -8px; padding: 8px 8px 10px; background: var(--bg-primary); border-bottom: 1px solid var(--border); }
-}
 .pk-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 .pk-side__info {
@@ -751,22 +934,117 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-side__info { gap: 8px; padding: 8px; }
 }
 
-.pk-hp { height: 8px; overflow: hidden; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
-.pk-hp__bar { height: 100%; background: var(--success); border-radius: 999px; transition: width 0.4s ease; }
+.pk-side__info { position: relative; }
+.pk-side__img--shake { animation: pk-shake 0.4s ease-in-out; }
+/* 擊倒：倒下、褪色 */
+.pk-side__img--ko { filter: grayscale(1); opacity: 0.55; transform: rotate(80deg) translateX(6px); transition: transform 0.5s ease-in, filter 0.5s, opacity 0.5s; }
+@keyframes pk-shake {
+  0%, 100% { transform: none; }
+  20% { transform: translateX(-6px) rotate(-8deg); }
+  45% { transform: translateX(6px) rotate(8deg); }
+  70% { transform: translateX(-4px) rotate(-4deg); }
+}
+.pk-float {
+  position: absolute; right: 10px; top: 2px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;
+  font-size: 1.7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--danger);
+  text-shadow: 0 0 6px var(--bg-card), 0 0 2px var(--bg-card); animation: pk-float 1.1s ease-out both;
+}
+.pk-float small { margin-top: 2px; padding: 1px 6px; font-size: 0.7rem; color: var(--on-accent); background: var(--danger); border-radius: 999px; text-shadow: none; }
+.pk-float--weak { font-size: 2.1rem; }
+.pk-float--heal { color: var(--success); }
+@keyframes pk-float {
+  0% { transform: translateY(14px) scale(1.7); opacity: 0; }
+  18% { transform: translateY(0) scale(1); opacity: 1; }
+  75% { transform: translateY(-4px); opacity: 1; }
+  100% { transform: translateY(-16px); opacity: 0; }
+}
+
+.pk-hp { position: relative; height: 8px; overflow: hidden; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pk-hp__bar { position: relative; height: 100%; background: var(--success); border-radius: 999px; transition: width 0.25s ease; }
+.pk-hp__ghost { position: absolute; inset: 0 auto 0 0; background: var(--danger); opacity: 0.55; border-radius: 999px; transition: width 0.5s ease 0.45s; }
 .pk-hp__bar--mid { background: var(--warning); }
 .pk-hp__bar--low { background: var(--danger); }
 
-.pk-foe-moves { padding: 8px 14px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.pk-foe-moves > summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
-.pk-foe-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+.pk-foot { display: flex; gap: 8px; }
+.pk-foot__log {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; text-align: left;
+  font: inherit; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
+}
+.pk-foot__log:hover { background: var(--bg-card-hover); }
+.pk-foot__log:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-foot__label { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.pk-foot__latest { flex: 1; min-width: 0; padding-left: 0; font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-foot__more { flex: none; color: var(--text-muted); }
+.pk-foot__foe { flex: none; }
+.pk-foot__sound {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; min-height: 44px; padding: 0;
+  color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
+}
+.pk-foot__sound[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
+.pk-foot__sound:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .pk-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
 .pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
-.pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
+.pk-roll__row--slots { flex-wrap: wrap; }
+/* 能量格：還沒填的是虛線框裡淡淡的圖示，填上之後變實線並彈一下 */
+.pk-slots { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.pk-slot { display: inline-flex; padding: 2px; border: 1.5px dashed var(--border-light); border-radius: 8px; }
+.pk-slot > * { opacity: 0.3; filter: grayscale(1); }
+.pk-slot--filled { border-style: solid; border-color: var(--success); background: rgba(74, 222, 128, 0.12); animation: pk-land 0.28s ease-out; }
+.pk-slot--filled > * { opacity: 1; filter: none; }
+.pk-slot--missing { border-color: var(--danger); }
+/* 章蓋在能量格正中央，斜斜的、底色半透明，底下填了哪幾格還看得到 */
+.pk-stamp {
+  position: absolute; left: 50%; top: 50%; z-index: 1; padding: 1px 8px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; pointer-events: none;
+  background: color-mix(in srgb, var(--bg-card) 78%, transparent); border: 2px solid currentColor; border-radius: 6px;
+  transform: translate(-50%, -50%) rotate(-8deg); animation: pk-stamp 0.3s ease-out;
+}
+.pk-stamp--ok { color: var(--success); }
+.pk-stamp--ng { color: var(--danger); }
+@keyframes pk-stamp {
+  0% { transform: translate(-50%, -50%) rotate(-8deg) scale(2.2); opacity: 0; }
+  100% { transform: translate(-50%, -50%) rotate(-8deg) scale(1); opacity: 1; }
+}
+
+/* ── 判定舞台：出招後放大、佔掉招式區的位置，中間打一道光 ── */
+.pk-roll--stage {
+  flex: 1; min-height: 260px; overflow-y: auto; overscroll-behavior: contain; align-items: center; justify-content: center; gap: 14px; padding: 16px 12px;
+  background: radial-gradient(ellipse at 50% 25%, color-mix(in srgb, var(--accent-strong) 26%, transparent), transparent 70%), var(--bg-secondary);
+  border-color: var(--accent);
+}
+.pk-board--fixed .pk-roll--stage { min-height: 0; }
+.pk-roll--stage .pk-roll__move {
+  gap: 6px 10px; padding: 12px 20px; font-size: 1.2rem; background: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.pk-roll--stage .pk-roll__dmg { font-size: 1.3rem; }
+.pk-roll--stage .pk-roll__move--mine { animation: pk-card-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
+.pk-roll--stage .pk-roll__move--foe { animation: pk-card-flip 0.35s ease-out; }
+.pk-roll--stage .pk-roll__move--back { min-width: 9em; color: var(--text-muted); border-style: dashed; animation: pk-card-drop 0.25s ease-out; }
+.pk-roll__hidden { font-size: 1.4rem; }
+.pk-roll--stage .pk-roll__cols { max-width: 560px; }
+.pk-roll--stage .pk-roll__row--slots { justify-content: center; gap: 8px 10px; }
+.pk-roll--stage .pk-slots { gap: 8px; }
+.pk-roll--stage .pk-slot { padding: 5px; border-width: 2px; border-radius: 12px; }
+.pk-roll--stage .pk-stamp { padding: 3px 12px; font-size: 1rem; }
+.pk-roll--stage .pk-roll__row { justify-content: center; }
+@keyframes pk-card-rise {
+  0% { transform: translateY(60px) scale(0.8); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pk-card-drop {
+  0% { transform: translateY(-40px); opacity: 0; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes pk-card-flip {
+  0% { transform: rotateY(90deg) scale(1.08); }
+  100% { transform: none; }
+}
 .pk-roll__dmg { margin-left: 6px; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 /* 左右兩欄並排；窄螢幕排不下時上下疊 */
 .pk-roll__cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px 14px; width: 100%; }
@@ -777,7 +1055,11 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__fx .pk-roll__label { margin-right: 6px; }
 .pk-roll__groups { display: flex; flex-direction: column; gap: 4px; list-style: none; }
 .pk-roll__group { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-xs); }
-.pk-roll__group--hit { color: var(--text-primary); background: rgba(74, 222, 128, 0.12); border-color: var(--success); }
+.pk-roll__group--hit { color: var(--text-primary); background: rgba(74, 222, 128, 0.12); border-color: var(--success); animation: pk-land 0.3s ease-out; }
+/* 角色骰轉到這一組的面時亮一下 */
+.pk-roll__group--live { color: var(--text-primary); background: var(--accent-soft); border-color: var(--accent); }
+.pk-roll--stage .pk-roll__char { padding: 6px 14px; }
+.pk-roll--stage .pk-roll__char :deep(svg), .pk-roll--stage .pk-roll__char :deep(img) { width: 34px; height: 34px; }
 .pk-roll__faces { flex: none; display: inline-flex; flex-wrap: wrap; max-width: 5.6em; row-gap: 2px; }
 .pk-roll__fxtext { min-width: 0; }
 .pk-roll__label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
@@ -847,9 +1129,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
 
-.pk-log { padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
-.pk-log__title { margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary); }
-.pk-log__list { max-height: 260px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.85rem; line-height: 1.5; }
+.pk-log__list { max-height: min(60vh, 520px); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; line-height: 1.6; }
 .pk-log__list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-log__empty { color: var(--text-muted); }
 .pk-log__item { color: var(--text-secondary); padding-left: 12px; }
@@ -862,7 +1142,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-lock__grid { display: grid; gap: 8px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pk-hp__bar, .pk-side__info { transition: none; }
-  .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > * { animation: none; }
+  .pk-hp__bar, .pk-hp__ghost, .pk-side__info, .pk-side__img--ko { transition: none; }
+  .pk-side__img--shake, .pk-float, .pk-roll__group--hit { animation: none; }
+  .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > *, .pk-roll__move, .pk-slot, .pk-stamp { animation: none !important; }
 }
 </style>

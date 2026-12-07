@@ -1,6 +1,6 @@
 {
   "site": {
-    "name": "PLAKORO 對戰",
+    "name": "Poké PLAKORO Dex",
     "tag": "非官方",
     "language": "語言",
     "skipToContent": "跳到主要內容",
@@ -17,7 +17,9 @@
       "products": "商品一覽",
       "dice": "骰子圖鑑",
       "chips": "晶片搜尋器",
-      "pvp": "好友對戰"
+      "pvp": "好友對戰",
+      "groupPlay": "對戰",
+      "groupData": "資料"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
@@ -26,47 +28,47 @@
   },
   "meta": {
     "home": {
-      "title": "PLAKORO 資料與對戰（非官方）",
+      "title": "Poké PLAKORO Dex",
       "description": "PLAKORO 寶可夢骰子對戰的非官方資料站：招式圖鑑、線上對戰模擬，規則依官方 FAQ。"
     },
     "moves": {
-      "title": "招式圖鑑｜PLAKORO（非官方）",
+      "title": "招式圖鑑｜Poké PLAKORO Dex",
       "description": "查詢每隻寶可夢的 PLAKORO 招式卡：能量消耗、傷害、角色骰效果與取得途徑，可兩隻並排比較。"
     },
     "pokemon": {
-      "title": "{name}的招式卡｜PLAKORO（非官方）",
+      "title": "{name}的招式卡｜Poké PLAKORO Dex",
       "description": "{name}在 PLAKORO 的全部招式卡：能量消耗、傷害、角色骰效果與取得途徑。"
     },
     "battle": {
-      "title": "對戰模擬｜PLAKORO（非官方）",
+      "title": "對戰模擬｜Poké PLAKORO Dex",
       "description": "選寶可夢、配能量骰與招式卡，在瀏覽器裡和電腦進行 PLAKORO 骰子對戰。非官方玩家自製模擬，規則依官方 FAQ。"
     },
     "rules": {
-      "title": "規則 Q&A｜PLAKORO（非官方）",
+      "title": "規則 Q&A｜Poké PLAKORO Dex",
       "description": "PLAKORO 官方 FAQ 的中文整理：基本規則與招式判定實例共 {n} 題，可搜尋，附對戰準備與回合流程。"
     },
     "products": {
-      "title": "商品一覽｜PLAKORO（非官方）",
+      "title": "商品一覽｜Poké PLAKORO Dex",
       "description": "PLAKORO 全系列 {n} 項商品：啟程套組、探險盒組、進化套組與周邊的價格、發售日與內容物。"
     },
     "dice": {
-      "title": "骰子圖鑑｜PLAKORO（非官方）",
+      "title": "骰子圖鑑｜Poké PLAKORO Dex",
       "description": "PLAKORO 全部 {n} 顆角色骰子的圖鑑，可依來源、屬性、材質篩選，並查看每顆骰子收錄在哪款商品。"
     },
     "chips": {
-      "title": "晶片搜尋器｜PLAKORO（非官方）",
+      "title": "晶片搜尋器｜Poké PLAKORO Dex",
       "description": "選擇想要的能量類型，找出哪一款 PLAKORO 商品附的晶片最多。固定面、單能量晶片、雙能量晶片分開計算，收錄 {n} 款商品。"
     },
     "pvp": {
-      "title": "好友對戰｜PLAKORO（非官方）",
+      "title": "好友對戰｜Poké PLAKORO Dex",
       "description": "開一個房間，把代碼傳給朋友，在瀏覽器裡進行 PLAKORO 骰子對戰。不用登入，擲骰由伺服器進行。非官方玩家自製。"
     },
     "notFound": {
-      "title": "找不到頁面｜PLAKORO（非官方）",
+      "title": "找不到頁面｜Poké PLAKORO Dex",
       "description": "找不到這個頁面。"
     },
     "me": {
-      "title": "我的 PLAKORO｜PLAKORO（非官方）",
+      "title": "我的 PLAKORO｜Poké PLAKORO Dex",
       "description": "登入後記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。"
     }
   },
@@ -210,7 +212,6 @@
       "lastRoll": "最近一次擲骰",
       "energyDie": "能量骰",
       "charDie": "角色骰",
-      "skip": "略過動畫",
       "nextEnergy": "下一回合能量骰 {n}",
       "shield": "減傷 {n}",
       "immune": "免傷",
@@ -249,7 +250,12 @@
       "dicePicked": "已選 {n}／{total}",
       "need": "需要",
       "rolled": "擲出",
-      "yourTurnToast": "輪到你了"
+      "yourTurnToast": "輪到你了",
+      "energyOk": "能量足夠！",
+      "energyNg": "能量不足",
+      "energyShort": "差 {n} 個",
+      "sound": "音效與震動",
+      "weakHit": "弱點！"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",

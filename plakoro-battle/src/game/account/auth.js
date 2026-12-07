@@ -4,7 +4,7 @@ import { reactive } from 'vue'
 import { firebaseApp } from '../online/firebase.js'
 import { USE_EMULATOR, EMULATOR } from '../online/config.js'
 
-/** ready：已經知道有沒有登入；user：{ uid, name, photo } 或 null */
+/** ready：已經知道有沒有登入；user：{ uid, name, email, photo } 或 null */
 export const account = reactive({ ready: false, user: null })
 
 let loading = null
@@ -15,7 +15,7 @@ function connect() {
       const auth = mod.getAuth(app)
       if (USE_EMULATOR) mod.connectAuthEmulator(auth, `http://${EMULATOR.host}:${EMULATOR.authPort}`, { disableWarnings: true })
       mod.onAuthStateChanged(auth, (u) => {
-        account.user = u ? { uid: u.uid, name: u.displayName || '', photo: u.photoURL || '' } : null
+        account.user = u ? { uid: u.uid, name: u.displayName || '', email: u.email || '', photo: u.photoURL || '' } : null
         account.ready = true
       })
       return { auth, mod }
