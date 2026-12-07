@@ -38,7 +38,7 @@ function server(seed = 1) {
     get now() { return now },
     advance(ms) { now += ms },
     watch(fn) { watchers.add(fn) },
-    create(token, name) { save(room.createRoom({ token, name, now })) },
+    create(token, name, format) { save(room.createRoom({ token, name, format, now })) },
     join(token, name) {
       const r = room.joinRoom(load(), { token, name, now })
       save(r.room)
@@ -308,6 +308,186 @@ describe('房間：對戰', () => {
     expect(s.pub.rps).toBeNull()
     expect(s.pub.deadline).toBe(s.now + room.SETUP_MS)
     expect(s.pub.seats.map((x) => x.ready)).toEqual([false, false])
+  })
+})
+
+describe('房間：三戰兩勝', () => {
+  // 每人三隊，彼此都不一樣
+  const teamsA = () => [1, 2, 3].map((n) => randomSetup(seeded(100 + n)))
+  const teamsB = () => [4, 5, 6].map((n) => randomSetup(seeded(100 + n)))
+  /** 猜拳：A 猜贏、選先攻 */
+  function rps(s) {
+    s.op('pickHand', A, { hand: 'rock' })
+    s.op('pickHand', B, { hand: 'scissors' })
+    s.op('chooseOrder', A, { first: true })
+  }
+  /** 開一個三戰兩勝的房間，雙方交出三隊，停在第一局選隊 */
+  function lobby() {
+    const s = server(1)
+    s.create(A, 'Ann', 'bo3')
+    s.join(B, 'Bob')
+    s.op('submitSetup', A, { setups: teamsA() })
+    s.op('submitSetup', B, { setups: teamsB() })
+    return s
+  }
+  /** 雙方選隊後打到開戰 */
+  function play(s, a, b) {
+    s.op('pickTeam', A, { index: a })
+    s.op('pickTeam', B, { index: b })
+    rps(s)
+  }
+  /** 雙方都按下一局 */
+  function next(s) {
+    s.op('rematch', A)
+    s.op('rematch', B)
+  }
+
+  it('沒指定賽制就是一局決勝，打完一局比賽就結束；不認得的賽制開不了房間', () => {
+    const s = started(5)
+    expect(s.pub.format).toBe('single')
+    expect(s.pub.match).toMatchObject({ bestOf: 1, wins: [0, 0], game: 1, winner: null })
+    s.op('forfeit', A)
+    expect(s.pub.match).toMatchObject({ bestOf: 1, wins: [0, 1], game: 1, winner: 1 })
+    expect(s.pub.deadline).toBeNull()
+    expect(codeOf(() => room.createRoom({ token: A, name: '', format: 'bo5', now: 0 }))).toBe('bad-request')
+    expect(codeOf(() => room.createRoom({ token: A, name: '', format: 'constructor', now: 0 }))).toBe('bad-request')
+  })
+
+  it('開場要一次交出三隊，而且不能有兩隊一樣；配置時間是三倍', () => {
+    const s = server(1)
+    s.create(A, 'Ann', 'bo3')
+    s.join(B, 'Bob')
+    expect(s.pub.deadline).toBe(s.now + room.SETUP_MS * room.TEAM_COUNT)
+    const [t1, t2, t3] = teamsA()
+    expect(codeOf(() => s.op('submitSetup', A, { setup: t1 }))).toBe('bad-request')
+    expect(codeOf(() => s.op('submitSetup', A, { setups: [t1, t2] }))).toBe('bad-request')
+    expect(codeOf(() => s.op('submitSetup', A, { setups: [t1, t2, t1] }))).toBe('duplicate-team')
+    expect(codeOf(() => s.op('submitSetup', A, { setups: [t1, t2, { ...t3, moves: [] }] }))).toBe('rule')
+    s.op('submitSetup', A, { setups: [t1, t2, t3] })
+    expect(s.pub.status).toBe('setup')
+    expect(s.pub.seats.map((x) => x.ready)).toEqual([true, false])
+    // 取消準備可以回去重配
+    s.op('cancelSetup', A)
+    expect(s.priv.teams[0]).toBeNull()
+    s.op('submitSetup', A, { setups: [t1, t2, t3] })
+    s.op('submitSetup', B, { setups: teamsB() })
+    expect(s.pub.status).toBe('pick')
+    expect(s.pub.deadline).toBe(s.now + room.PICK_MS)
+    expect(s.pub.seats.map((x) => x.ready)).toEqual([false, false])
+    // 三隊的內容不會出現在公開資料裡
+    expect(JSON.stringify(s.pub)).not.toContain(t1.moves[0])
+  })
+
+  it('每一局各自選一隊：對手看不到選了哪一隊，選了不能改，開戰用的就是選的那一隊', () => {
+    const s = lobby()
+    expect(codeOf(() => s.op('pickTeam', A, { index: 3 }))).toBe('bad-request')
+    expect(codeOf(() => s.op('pickTeam', A, { index: '1' }))).toBe('bad-request')
+    s.op('pickTeam', A, { index: 1 })
+    expect(s.pub.status).toBe('pick')
+    expect(s.pub.seats.map((x) => x.ready)).toEqual([true, false])
+    expect(s.pub.match.used).toEqual([[], []])
+    expect(codeOf(() => s.op('pickTeam', A, { index: 0 }))).toBe('already-picked')
+    s.op('pickTeam', B, { index: 2 })
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.match.used).toEqual([[1], [2]])
+    rps(s)
+    expect(s.pub.state.players[0].pokemonId).toBe(teamsA()[1].pokemonId)
+    expect(s.pub.state.players[0].moves).toEqual(teamsA()[1].moves)
+    expect(s.pub.state.players[1].pokemonId).toBe(teamsB()[2].pokemonId)
+  })
+
+  it('用過的隊伍不能再選；第二局打完一比一，第三局只剩一隊，直接進猜拳', () => {
+    const s = lobby()
+    play(s, 1, 2)
+    s.op('forfeit', B)
+    expect(s.pub.match).toMatchObject({ wins: [1, 0], game: 1, winner: null })
+    expect(s.pub.deadline).toBe(s.now + room.NEXT_GAME_MS)
+    s.op('rematch', A)
+    expect(s.pub.status).toBe('finished')
+    s.op('rematch', B)
+    expect(s.pub.status).toBe('pick')
+    expect(s.pub.match.game).toBe(2)
+    expect(s.pub.state).toBeNull()
+    expect(codeOf(() => s.op('pickTeam', A, { index: 1 }))).toBe('team-used')
+    expect(codeOf(() => s.op('pickTeam', B, { index: 2 }))).toBe('team-used')
+    play(s, 0, 0)
+    s.op('forfeit', A)
+    expect(s.pub.match).toMatchObject({ wins: [1, 1], game: 2, winner: null, used: [[1, 0], [2, 0]] })
+    next(s)
+    // 各自只剩一隊：不用選
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.match).toMatchObject({ game: 3, used: [[1, 0, 2], [2, 0, 1]] })
+    rps(s)
+    expect(s.pub.state.players[0].pokemonId).toBe(teamsA()[2].pokemonId)
+    expect(s.pub.state.players[1].pokemonId).toBe(teamsB()[1].pokemonId)
+    s.op('forfeit', A)
+    expect(s.pub.match).toMatchObject({ wins: [1, 2], game: 3, winner: 1 })
+    expect(s.pub.deadline).toBeNull()
+  })
+
+  it('連贏兩局就結束，不打第三局；再來一場要雙方同意，比數歸零、三隊重交', () => {
+    const s = lobby()
+    play(s, 0, 0)
+    s.op('forfeit', B)
+    next(s)
+    play(s, 2, 1)
+    s.op('forfeit', B)
+    expect(s.pub.match).toMatchObject({ wins: [2, 0], game: 2, winner: 0 })
+    // 比賽已經結束：時限過了也要雙方都同意才重新開始
+    s.advance(room.NEXT_GAME_MS)
+    s.op('rematch', A)
+    expect(s.pub.status).toBe('finished')
+    s.op('rematch', B)
+    expect(s.pub.status).toBe('setup')
+    expect(s.pub.match).toEqual({ bestOf: 3, wins: [0, 0], game: 1, winner: null, used: [[], []] })
+    expect(s.priv.teams).toEqual([null, null])
+    expect(s.pub.deadline).toBe(s.now + room.SETUP_MS * room.TEAM_COUNT)
+  })
+
+  it('兩局之間時限到了，只要一方按下一局就開始，不用等對手', () => {
+    const s = lobby()
+    play(s, 0, 0)
+    s.op('forfeit', B)
+    s.op('rematch', A)
+    expect(s.pub.status).toBe('finished')
+    s.advance(room.NEXT_GAME_MS)
+    s.op('rematch', A)
+    expect(s.pub.status).toBe('pick')
+    expect(s.pub.match.game).toBe(2)
+  })
+
+  it('對手超時沒選隊：已經選好的一方可以請伺服器替他選第一支還沒用過的隊伍', () => {
+    const s = lobby()
+    play(s, 0, 0)
+    s.op('forfeit', B)
+    next(s)
+    expect(codeOf(() => s.op('claimTimeout', A))).toBe('your-turn')
+    s.op('pickTeam', A, { index: 2 })
+    expect(codeOf(() => s.op('claimTimeout', A))).toBe('not-yet')
+    s.advance(room.PICK_MS)
+    s.op('claimTimeout', A)
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.match.used).toEqual([[0, 2], [0, 1]])
+  })
+
+  it('打到 HP 歸零或對手超時，也都只算一局', () => {
+    const s = lobby()
+    play(s, 0, 0)
+    s.advance(room.TURN_MS)
+    s.op('claimTimeout', B)
+    expect(s.pub.endReason).toBe('timeout')
+    expect(s.pub.match).toMatchObject({ wins: [0, 1], game: 1, winner: null })
+    next(s)
+    play(s, 1, 1)
+    const rng = seeded(7)
+    for (let i = 0; i < 400 && s.pub.status === 'playing'; i++) {
+      const state = s.pub.state
+      s.op('act', deciderOf(state) === 0 ? A : B, { action: chooseAiAction(state, 'normal', rng) })
+    }
+    expect(s.pub.endReason).toBe('ko')
+    const { wins, winner } = s.pub.match
+    expect(wins[0] + wins[1]).toBe(2)
+    expect(winner).toBe(wins[1] === 2 ? 1 : null)
   })
 })
 

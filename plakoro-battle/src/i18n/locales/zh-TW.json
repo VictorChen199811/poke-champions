@@ -645,13 +645,50 @@
       "your-turn": "現在輪到你做決定。",
       "offline": "連不上伺服器，請確認網路後再試一次。",
       "unknown": "發生錯誤，請再試一次。",
-      "already-picked": "這一輪你已經出拳了。"
+      "already-picked": "這一輪你已經出拳了。",
+      "duplicate-team": "三隊不能有兩隊完全一樣，請改一下再送出。",
+      "team-used": "這一隊已經用過了。"
     },
     "share": "分享給朋友",
     "shareText": "來打一場 PLAKORO！房間代碼：{code}",
     "countdownGo": "開始！",
     "setupTime": "配置時間剩 {time}",
-    "setupTimeUp": "時間到，自動送出配置"
+    "setupTimeUp": "時間到，自動送出配置",
+    "format": {
+      "label": "賽制",
+      "single": "一局決勝",
+      "singleDesc": "打一局分勝負。",
+      "bo3": "三戰兩勝",
+      "bo3Desc": "先拿下兩局的人獲勝。開場先配好三隊，每一局從還沒用過的隊伍裡選一隊，用過的不能再選。"
+    },
+    "match": {
+      "game": "第 {n} 局",
+      "gameWin": "第 {n} 局你贏了，目前比數 {you}：{foe}。",
+      "gameLose": "第 {n} 局由{who}拿下，目前比數 {you}：{foe}。",
+      "matchWin": "你以 {you}：{foe} 贏得這場三戰兩勝。",
+      "matchLose": "{who}以 {foe}：{you} 贏得這場三戰兩勝。",
+      "next": "下一局",
+      "foeWantsNext": "{who}已經準備好打下一局。",
+      "nextIn": "{time} 後自動進入下一局",
+      "forfeitAsk": "確定要認輸這一局嗎？"
+    },
+    "teams": {
+      "setupDesc": "三戰兩勝要先配好三隊（不能有兩隊完全一樣）。每一局從還沒用過的隊伍裡選一隊，用過的不能再選。配置限時 4 分 30 秒，時間到還沒配的隊伍會隨機配置。對手要到開戰才看得到你那一局用的隊伍。",
+      "building": "正在配置第 {n}／{total} 隊",
+      "team": "第 {n} 隊",
+      "confirm": "確定第 {n} 隊",
+      "reset": "全部重配",
+      "readyDesc": "等對手也交出三隊，就開始選第一局的隊伍。對手現在看不到你的隊伍。",
+      "pickTitle": "第 {n} 局：選擇出戰隊伍",
+      "pickDesc": "從還沒用過的隊伍裡選一隊，選了就不能改。",
+      "pickedDesc": "已選好，等{who}選隊。",
+      "used": "已使用",
+      "chosen": "本局出戰",
+      "pickTime": "選隊時間剩 {time}",
+      "claim": "對手超時，替他選隊",
+      "foePicking": "{who}還在選隊。",
+      "foePicked": "{who}已經選好了。"
+    }
   },
   "notFound": {
     "title": "找不到這個頁面",

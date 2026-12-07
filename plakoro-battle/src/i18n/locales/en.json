@@ -645,13 +645,50 @@
       "your-turn": "It's your turn to decide.",
       "offline": "Cannot connect to the server. Check your connection and try again.",
       "unknown": "Something went wrong. Please try again.",
-      "already-picked": "You have already thrown this round."
+      "already-picked": "You have already thrown this round.",
+      "duplicate-team": "No two of your three teams can be identical. Change something and submit again.",
+      "team-used": "That team has already been used."
     },
     "share": "Share with a friend",
     "shareText": "Let's play PLAKORO! Room code: {code}",
     "countdownGo": "Go!",
     "setupTime": "Setup time left: {time}",
-    "setupTimeUp": "Time is up — submitting your setup"
+    "setupTimeUp": "Time is up — submitting your setup",
+    "format": {
+      "label": "Format",
+      "single": "Single game",
+      "singleDesc": "One game decides the winner.",
+      "bo3": "Best of 3",
+      "bo3Desc": "First to win two games takes the match. Build three teams up front; each game you pick one you have not used yet, and a used team cannot be picked again."
+    },
+    "match": {
+      "game": "Game {n}",
+      "gameWin": "You won game {n}. Score: {you}–{foe}.",
+      "gameLose": "{who} won game {n}. Score: {you}–{foe}.",
+      "matchWin": "You won the best-of-3 match {you}–{foe}.",
+      "matchLose": "{who} won the best-of-3 match {foe}–{you}.",
+      "next": "Next game",
+      "foeWantsNext": "{who} is ready for the next game.",
+      "nextIn": "Next game starts in {time}",
+      "forfeitAsk": "Forfeit this game?"
+    },
+    "teams": {
+      "setupDesc": "Best of 3 starts with three teams (no two identical). Each game you pick one you have not used yet; a used team cannot be picked again. You have 4 min 30 s, and any team not built by then is filled in at random. Your opponent only sees a team when the game it is used in begins.",
+      "building": "Building team {n} of {total}",
+      "team": "Team {n}",
+      "confirm": "Confirm team {n}",
+      "reset": "Start over",
+      "readyDesc": "Once your opponent has submitted three teams too, you will each pick a team for game 1. Your opponent cannot see your teams yet.",
+      "pickTitle": "Game {n}: pick your team",
+      "pickDesc": "Pick a team you have not used yet. You cannot change it afterwards.",
+      "pickedDesc": "Picked. Waiting for {who} to pick.",
+      "used": "Used",
+      "chosen": "This game",
+      "pickTime": "{time} left to pick",
+      "claim": "Opponent timed out — pick for them",
+      "foePicking": "{who} is still picking.",
+      "foePicked": "{who} has picked."
+    }
   },
   "notFound": {
     "title": "Page not found",
