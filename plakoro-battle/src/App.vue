@@ -45,7 +45,8 @@ const nav = computed(() => [
       { name: 'dice-stats', label: t('site.nav.diceStats') },
     ],
   },
-  { name: 'rules', label: t('site.nav.rules') },
+  // 手機導覽列放五項比較擠，規則用短一點的名稱
+  { name: 'rules', label: t('site.nav.rules'), short: t('site.nav.rulesShort') },
 ])
 const isCurrent = (item) => route.name === item.name || item.also?.includes(route.name)
 /** 目前這一頁在哪個分組裡的哪一項（分組按鈕上會顯示出來，知道自己在哪） */
@@ -191,7 +192,8 @@ function changeLocale(e) {
           :class="{ 'nav__link--on': isCurrent(entry) }"
           :aria-current="isCurrent(entry) ? 'page' : undefined"
         >
-          {{ entry.label }}
+          <template v-if="entry.short"><span class="nav__full">{{ entry.label }}</span><span class="nav__short" aria-hidden="true">{{ entry.short }}</span></template>
+          <template v-else>{{ entry.label }}</template>
           <span v-if="entry.badge" class="nav__badge" :aria-label="t('friends.pending', { n: entry.badge })">{{ entry.badge }}</span>
         </RouterLink>
         <div v-else class="nav__group">
@@ -289,7 +291,6 @@ function changeLocale(e) {
   .top__inner { gap: 6px; }
   .top__tools { gap: 4px; }
   .top__theme { width: 36px; height: 36px; }
-  .top__lang select { height: 36px; padding: 0 2px; }
 }
 
 .top__tools { display: flex; align-items: center; gap: 8px; }
@@ -335,11 +336,17 @@ function changeLocale(e) {
   .login-btn__text { display: none; }
   .user { margin-left: 2px; }
   .top__theme { display: none; }
+  /* 和旁邊的登入按鈕、頭像一樣高 */
+  .top__tools .top__lang select { height: 36px; padding: 0 26px 0 10px; }
 }
 .login-btn:focus-visible, .user__btn:focus-visible, .top__theme:focus-visible, .top__lang select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.top__lang { display: flex; }
+/* 不用瀏覽器內建的外觀（各家的箭頭位置、內距都不一樣，手機上會歪掉），箭頭自己畫 */
 .top__lang select {
-  height: 40px; padding: 0 8px; font-size: 16px; color: var(--text-primary);
-  background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+  appearance: none; -webkit-appearance: none;
+  height: 40px; padding: 0 28px 0 12px; font: inherit; font-size: 16px; font-weight: 700; line-height: 1; color: var(--text-primary);
+  background: var(--bg-card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%238a90a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 4.5 6 8l3.500-3.500'/%3E%3C/svg%3E") no-repeat right 10px center / 12px 12px;
+  border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
 }
 .nav { display: flex; gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 .nav__link {
@@ -373,28 +380,29 @@ function changeLocale(e) {
   font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
 }
 .nav__link .nav__badge { margin-left: 0; }
-/* 很窄的手機（320px）：站名、導覽列再縮一點，第二個分組的選單改靠右才不會超出畫面 */
+/* 很窄的手機（320px）：站名再縮一點 */
 @media (max-width: 350px) {
   .brand__btn { gap: 6px; padding-right: 4px; font-size: 0.92rem; }
   .brand__ball { width: 22px; height: 22px; }
-  .top__lang select { padding: 0; }
-  .nav__group:nth-of-type(2) .nav__menu { left: auto; right: 0; }
 }
-/* 手機：字與間距縮小，子頁名稱省略，五個項目排得下、選單不超出畫面 */
+/* 規則的短名稱只在手機上用 */
+.nav__short { display: none; }
+/* 手機：五個項目平均分掉整列的寬度，每一項都有足夠的點擊範圍；子頁名稱省略，數量改成疊在右上角的小圓點 */
 @media (max-width: 520px) {
   .nav { gap: 2px; }
-  .nav__link { gap: 4px; padding: 0 8px; font-size: 0.85rem; }
-  .nav__sub { display: none; }
-}
-/* 一般手機（440px 以下）：英文、日文的五個項目要再擠一點才排得下；數量改成疊在項目右上角的小圓點，不佔寬度 */
-@media (max-width: 440px) {
-  .nav { gap: 0; }
-  .nav__link { position: relative; gap: 3px; padding: 0 6px; font-size: 0.8rem; }
-  .nav > .nav__link > .nav__badge { position: absolute; top: 2px; right: -2px; min-width: 14px; height: 14px; padding: 0 3px; font-size: 0.6rem; }
+  .nav > .nav__link, .nav__group { flex: 1 1 auto; }
+  .nav__link { position: relative; justify-content: center; gap: 4px; padding: 0 4px; font-size: 0.88rem; }
+  .nav__group > .nav__link { width: 100%; }
+  .nav__sub, .nav__full { display: none; }
+  .nav__short { display: inline; }
+  /* 「資料」排在右半邊，選單靠右對齊才不會超出畫面 */
+  .nav__group:nth-of-type(2) .nav__menu { left: auto; right: 0; }
+  .nav > .nav__link > .nav__badge { position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; padding: 0 3px; font-size: 0.6rem; }
 }
 /* 很窄的手機（320px） */
 @media (max-width: 350px) {
-  .nav .nav__link { padding: 0 4px; font-size: 0.78rem; }
+  .nav { gap: 0; }
+  .nav .nav__link { gap: 2px; padding: 0 2px; font-size: 0.8rem; }
 }
 
 .main { min-height: 60vh; padding: 24px 0 48px; }
