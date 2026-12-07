@@ -10,6 +10,8 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 import { dexById } from '../game/dex.js'
 import { DICE, DICE_SOURCES, DICE_FINISHES, DICE_TYPES, diceImage } from '../game/dice.js'
+import { account } from '../game/account/auth.js'
+import { userData, setDieOwned } from '../game/account/userData.js'
 
 const { t, locale } = useI18n()
 const text = usePlakoroText()
@@ -36,6 +38,18 @@ const pick = (value, allowed) => (allowed.includes(value) ? value : '')
 const source = computed(() => pick(route.query.src, DICE_SOURCES))
 const type = computed(() => pick(route.query.type, DICE_TYPES))
 const finish = computed(() => pick(route.query.finish, DICE_FINISHES))
+
+// ── 收藏（登入後）：標記自己有哪些骰子，並可以只看已有或未有的 ──
+const collecting = computed(() => !!account.user && userData.loaded)
+const ownedIds = computed(() => new Set(userData.dice))
+const own = computed(() => (collecting.value ? pick(route.query.own, ['owned', 'missing']) : ''))
+const ownMatch = (d, value) => !value || ownedIds.value.has(d.id) === (value === 'owned')
+const ownPct = computed(() => `${Math.round((userData.dice.length / DICE.length) * 100)}%`)
+const saveError = ref('')
+function toggleOwned(d) {
+  saveError.value = ''
+  setDieOwned(d.id, !ownedIds.value.has(d.id)).catch(() => { saveError.value = t('account.saveFailed') })
+}
 const keyword = ref(typeof route.query.q === 'string' ? route.query.q : '')
 const setQuery = (patch) => router.replace({ query: { ...route.query, ...patch } })
 watch(keyword, (q) => {
@@ -52,11 +66,13 @@ const matches = (d, skip) => {
   return (skip === 'source' || !source.value || d.group === source.value)
     && (skip === 'type' || !type.value || d.type === type.value)
     && (skip === 'finish' || !finish.value || d.finish === finish.value)
+    && (skip === 'own' || ownMatch(d, own.value))
     && (!q || d.haystack.includes(q))
 }
 const visible = computed(() => items.value.filter((d) => matches(d)))
 // 每個篩選鈕上的數字：套用「其他」條件後，選這一項會剩幾顆
 const countFor = (dimension, key, value) => items.value.filter((d) => matches(d, dimension) && (!value || d[key] === value)).length
+const countOwn = (value) => items.value.filter((d) => matches(d, 'own') && ownMatch(d, value)).length
 
 // ── 詳情 ──
 const opened = computed(() => items.value.find((d) => d.id === route.query.id) ?? null)
@@ -71,6 +87,20 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
       <h1 class="dice__title">{{ t('dice.title') }}</h1>
       <p class="dice__desc">{{ t('dice.desc') }}</p>
     </header>
+
+    <!-- 收藏進度：登入後才有；沒登入時只有一行提示 -->
+    <section v-if="collecting" class="dice__progress" :aria-label="t('account.collection.title')">
+      <p class="dice__progress-text">
+        <strong>{{ t('account.collection.progress', { n: userData.dice.length, total: DICE.length }) }}</strong>
+        <span>{{ ownPct }}</span>
+      </p>
+      <div class="dice__bar" aria-hidden="true"><span :style="{ width: ownPct }" /></div>
+    </section>
+    <p v-else-if="account.ready && !account.user" class="dice__signin">
+      {{ t('account.collection.signInHint') }}
+      <RouterLink :to="{ name: 'me', params: { locale } }">{{ t('account.signIn') }} →</RouterLink>
+    </p>
+    <p v-if="saveError" class="dice__error" role="alert">{{ saveError }}</p>
 
     <label class="dice__search">
       <span class="sr-only">{{ t('dice.searchLabel') }}</span>
@@ -91,6 +121,20 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
         @click="setQuery({ src: g })"
       >
         {{ sourceLabel(g) }} <span class="dice__n">{{ countFor('source', 'group', g) }}</span>
+      </button>
+    </div></div>
+
+    <div v-if="collecting" class="pk-filterbar"><div class="pk-filterbar__chips" role="group" :aria-label="t('account.collection.filterLabel')">
+      <button
+        v-for="o in ['', 'owned', 'missing']"
+        :key="o"
+        type="button"
+        class="dice__filter"
+        :class="{ 'dice__filter--on': own === o }"
+        :aria-pressed="own === o"
+        @click="setQuery({ own: o || undefined })"
+      >
+        {{ t(`account.collection.${o || 'all'}`) }} <span class="dice__n">{{ countOwn(o) }}</span>
       </button>
     </div></div>
 
@@ -133,8 +177,8 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
 
     <p v-if="!visible.length" class="dice__desc">{{ t('dice.noResult') }}</p>
     <ul class="dice__grid">
-      <li v-for="d in visible" :key="d.id">
-        <button type="button" class="dice__card" @click="open(d.id)">
+      <li v-for="d in visible" :key="d.id" class="dice__item">
+        <button type="button" class="dice__card" :class="{ 'dice__card--owned': collecting && ownedIds.has(d.id) }" @click="open(d.id)">
           <span class="dice__figure"><img :src="diceImage(d.thumb)" alt="" loading="lazy" width="360" height="360"></span>
           <span class="dice__name"><EnergyPip :type="d.type" size="sm" />{{ d.name }}</span>
           <span class="dice__tags">
@@ -142,6 +186,18 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
             <span class="dice__tag" :class="`dice__tag--${d.finish}`">{{ t(`dice.finish.${d.finish}`) }}</span>
           </span>
           <span class="dice__src">{{ productName(d.product) }}</span>
+        </button>
+        <!-- 直接在卡片上標記「我有這顆」，不用點進詳情 -->
+        <button
+          v-if="collecting"
+          type="button"
+          class="dice__own"
+          :class="{ 'dice__own--on': ownedIds.has(d.id) }"
+          :aria-pressed="ownedIds.has(d.id)"
+          :aria-label="`${t('account.collection.have')}：${dieTitle(d)}`"
+          @click="toggleOwned(d)"
+        >
+          <span aria-hidden="true">✓</span>
         </button>
       </li>
     </ul>
@@ -162,7 +218,12 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
             <RouterLink :to="{ name: 'products', params: { locale }, query: { id: opened.product } }">{{ t('dice.viewProduct') }} →</RouterLink>
             <RouterLink :to="{ name: 'pokemon-moves', params: { locale, pokemon: opened.pokemon } }">{{ t('dice.viewMoves') }} →</RouterLink>
           </p>
-          <div class="dd__actions"><PkButton @click="close">{{ t('site.close') }}</PkButton></div>
+          <div class="dd__actions">
+            <PkButton v-if="collecting" :variant="ownedIds.has(opened.id) ? 'secondary' : 'primary'" :aria-pressed="ownedIds.has(opened.id)" @click="toggleOwned(opened)">
+              {{ ownedIds.has(opened.id) ? `✓ ${t('account.collection.owned')}` : t('account.collection.add') }}
+            </PkButton>
+            <PkButton @click="close">{{ t('site.close') }}</PkButton>
+          </div>
         </div>
       </template>
     </PkModal>
@@ -179,6 +240,15 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
 }
 .dice__search input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
+.dice__progress { padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.dice__progress-text { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; font-variant-numeric: tabular-nums; }
+.dice__progress-text span { font-size: 0.85rem; color: var(--text-secondary); }
+.dice__bar { height: 8px; overflow: hidden; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 999px; }
+.dice__bar span { display: block; height: 100%; background: var(--accent-strong); border-radius: 999px; transition: width 0.2s; }
+.dice__signin { font-size: 0.85rem; color: var(--text-secondary); }
+.dice__signin a { margin-left: 6px; font-weight: 700; }
+.dice__error { padding: 8px 12px; font-weight: 700; color: var(--warning); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+
 .dice__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
   font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
@@ -194,6 +264,15 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
   display: flex; flex-direction: column; gap: 5px; width: 100%; height: 100%; padding: 8px; text-align: left;
   font: inherit; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
 }
+.dice__item { position: relative; }
+.dice__card--owned { border-color: var(--success); }
+.dice__own {
+  position: absolute; top: 4px; right: 4px; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  font-size: 1.1rem; font-weight: 800; color: transparent; background: var(--bg-card); border: 2px solid var(--border-light); border-radius: 50%; cursor: pointer;
+}
+.dice__own:hover { color: var(--text-muted); border-color: var(--success); }
+.dice__own:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.dice__own--on, .dice__own--on:hover { color: #fff; background: #15803d; border-color: #15803d; }
 .dice__card:hover { background: var(--bg-card-hover); border-color: var(--accent); }
 .dice__card:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 /* 骰子照是白底，固定用白色底板 */
@@ -216,6 +295,6 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
 .dd__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.9rem; font-weight: 700; }
 .dd__links a { text-decoration: none; }
 .dd__links a:hover { text-decoration: underline; }
-.dd__actions { display: flex; justify-content: flex-end; }
+.dd__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

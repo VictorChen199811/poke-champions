@@ -64,6 +64,10 @@
     "notFound": {
       "title": "Page not found – PLAKORO (Unofficial)",
       "description": "This page could not be found."
+    },
+    "me": {
+      "title": "My PLAKORO – PLAKORO (Unofficial)",
+      "description": "Sign in to track your character dice collection and save your own builds to use in battle."
     }
   },
   "plakoro": {
@@ -617,5 +621,53 @@
     "title": "Page not found",
     "desc": "The address may be wrong, or the page may have moved.",
     "home": "Back to home"
+  },
+  "account": {
+    "title": "My PLAKORO",
+    "desc": "Sign in to track your character dice collection and save your own builds, ready to pick when you battle. Everything else on the site works without signing in.",
+    "signIn": "Sign in",
+    "signInGoogle": "Sign in with Google",
+    "signOut": "Sign out",
+    "player": "Player",
+    "shared": "This is the same account as the main Poké Champions site.",
+    "privacy": "Only your collection and builds are stored, and only you can read them.",
+    "loading": "Loading…",
+    "signInFailed": "Sign-in failed. Please try again.",
+    "saveFailed": "Could not save. Check your connection and try again.",
+    "cancel": "Cancel",
+    "collection": {
+      "title": "Collection",
+      "progress": "{n} of {total} dice collected",
+      "open": "Mark dice in the Dice Dex",
+      "filterLabel": "Filter by collection status",
+      "all": "All",
+      "owned": "Owned",
+      "missing": "Missing",
+      "have": "I have this die",
+      "add": "Mark as owned",
+      "remove": "Unmark as owned",
+      "signInHint": "Sign in to keep track of which dice you own."
+    },
+    "builds": {
+      "title": "My builds",
+      "desc": "A build is a saved setup: a Pokémon, 4 move cards and the chips on your energy dice. Pick one on the setup screen of Battle or Friend Battle.",
+      "empty": "No builds yet. Select \"New build\" to start, or save your current setup from the battle setup screen.",
+      "emptyShort": "No builds yet. You can save your current setup.",
+      "new": "New build",
+      "edit": "Edit",
+      "editTitle": "Edit build",
+      "delete": "Delete",
+      "deleteAsk": "Delete this build?",
+      "back": "Back",
+      "name": "Build name",
+      "namePlaceholder": "e.g. Pikachu rush",
+      "save": "Save build",
+      "saveCurrent": "Save as build",
+      "overwrite": "Overwrite build",
+      "saved": "Saved \"{name}\"",
+      "limit": "You can save up to {n} builds. Delete one you no longer use first.",
+      "needComplete": "Choose all your move cards before saving.",
+      "signInHint": "Sign in to save this setup as a build and reuse it next time."
+    }
   }
 }

@@ -1,6 +1,7 @@
 // 好友對戰和伺服器之間的連線：呼叫房間操作、監看房間資料。
-// Firebase 的程式只在進到好友對戰頁時才載入，其他頁面不會多下載。
-import { FIREBASE_CONFIG, FUNCTIONS_REGION, USE_EMULATOR, EMULATOR } from './config.js'
+// 房間用的 Functions 只在進到好友對戰頁時才載入。
+import { FUNCTIONS_REGION, USE_EMULATOR, EMULATOR } from './config.js'
+import { firebaseApp, firebaseDatabase } from './firebase.js'
 
 const TOKEN_KEY = 'plakoro-pvp-id'
 const NAME_KEY = 'plakoro-pvp-name'
@@ -48,21 +49,9 @@ export function saveName(name) {
 let loading = null
 function connect() {
   loading ??= (async () => {
-    const [{ initializeApp }, db, fn] = await Promise.all([
-      import('firebase/app'),
-      import('firebase/database'),
-      import('firebase/functions'),
-    ])
-    const config = USE_EMULATOR
-      ? { ...FIREBASE_CONFIG, projectId: EMULATOR.project, databaseURL: `http://${EMULATOR.host}:${EMULATOR.databasePort}/?ns=${EMULATOR.project}-default-rtdb` }
-      : FIREBASE_CONFIG
-    const app = initializeApp(config, 'plakoro-pvp')
-    const database = db.getDatabase(app)
+    const [app, { db, database }, fn] = await Promise.all([firebaseApp(), firebaseDatabase(), import('firebase/functions')])
     const functions = fn.getFunctions(app, FUNCTIONS_REGION)
-    if (USE_EMULATOR) {
-      db.connectDatabaseEmulator(database, EMULATOR.host, EMULATOR.databasePort)
-      fn.connectFunctionsEmulator(functions, EMULATOR.host, EMULATOR.functionsPort)
-    }
+    if (USE_EMULATOR) fn.connectFunctionsEmulator(functions, EMULATOR.host, EMULATOR.functionsPort)
     return { db, database, call: fn.httpsCallable(functions, 'plakoroRoom') }
   })()
   // 載入失敗（斷網）時下次重試
