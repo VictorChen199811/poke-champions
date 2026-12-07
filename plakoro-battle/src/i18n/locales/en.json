@@ -338,8 +338,8 @@
     "doubleRealOnly": "Only the {n} double-energy chips that really exist are listed",
     "firstRps": "Rock-paper-scissors",
     "rps": {
-      "title": "Rock-paper-scissors for first turn",
-      "desc": "The winner goes first.",
+      "title": "Rock-paper-scissors for turn order",
+      "desc": "The winner chooses to go first or second.",
       "round": "Round {n}",
       "rock": "Rock",
       "paper": "Paper",
@@ -351,10 +351,18 @@
       "waitingFoe": "Waiting for {who}…",
       "foePicked": "{who} has thrown. Your move.",
       "tie": "Tie! Throw again",
-      "youFirst": "You win — you go first!",
-      "foeFirst": "{who} wins and goes first.",
+      "winChoose": "You win! Go first or second?",
+      "foeChoosing": "{who} wins and is choosing the turn order…",
+      "orderPick": "Choose turn order",
+      "goFirst": "Go first",
+      "goSecond": "Go second",
+      "youChoseFirst": "You win — you chose to go first!",
+      "youChoseSecond": "You win — you chose to go second.",
+      "foeChoseFirst": "{who} wins and chose to go first.",
+      "foeChoseSecond": "{who} wins and chose to go second. You go first.",
       "time": "{time} left",
-      "claim": "Opponent timed out — throw for them at random"
+      "claim": "Opponent timed out — throw for them at random",
+      "claimOrder": "Opponent timed out — have them go first"
     }
   },
   "home": {
@@ -601,7 +609,7 @@
     "foeReady": "Ready: {who}.",
     "ready": "Ready",
     "readyTitle": "Ready to battle",
-    "readyDesc": "Once your opponent is ready too, you will play rock-paper-scissors for first turn. They cannot see your setup yet.",
+    "readyDesc": "Once your opponent is ready too, you will play rock-paper-scissors for turn order. They cannot see your setup yet.",
     "unready": "Cancel ready and edit setup",
     "yourTime": "Your turn · {time} left",
     "foeTime": "Waiting for {who} · {time} left",

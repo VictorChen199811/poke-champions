@@ -16,7 +16,7 @@ const { t } = useI18n()
 // 從圖鑑按「用這隻對戰」過來時，網址會帶 ?pokemon=
 const preset = useRoute().query.pokemon
 
-const stage = ref('setup') // setup | rps（猜拳決定先攻）| battle
+const stage = ref('setup') // setup | rps（猜拳，贏的人選先後攻）| battle
 const source = shallowRef(null)
 const battleKey = ref(0)
 let lastConfig = null
@@ -30,7 +30,7 @@ function opponentSetup(config) {
   return { pokemonId: pokemon.id, moves, dice: autoDice(moves) }
 }
 
-// ── 猜拳決定先攻（先攻選「猜拳」時）──
+// ── 猜拳決定先後攻（先攻選「猜拳」時）：贏的人選先攻或後攻 ──
 const HANDS = ['rock', 'paper', 'scissors']
 const rps = ref({ round: 1, picked: null, tie: null, result: null })
 let rpsTimer = null
@@ -44,10 +44,18 @@ function pickHand(hand) {
       rps.value = { round: rps.value.round + 1, picked: null, tie: { mine: hand, theirs }, result: null }
       return
     }
-    const youFirst = (HANDS.indexOf(hand) - HANDS.indexOf(theirs) + 3) % 3 === 1
-    rps.value = { ...rps.value, result: { mine: hand, theirs, youFirst } }
-    rpsTimer = setTimeout(() => launch(lastConfig, youFirst ? 0 : 1), 1800)
+    const youWon = (HANDS.indexOf(hand) - HANDS.indexOf(theirs) + 3) % 3 === 1
+    rps.value = { ...rps.value, result: { mine: hand, theirs, youWon, youFirst: null } }
+    // 電腦贏了一律選先攻；停一下再公布，像是在考慮
+    if (!youWon) rpsTimer = setTimeout(() => chooseOrder(false), 900)
   }, 600)
+}
+/** 先後攻決定了（youFirst：是不是你先攻），亮一下結果再開戰 */
+function chooseOrder(youFirst) {
+  const { result } = rps.value
+  if (!result || result.youFirst != null) return
+  rps.value = { ...rps.value, result: { ...result, youFirst } }
+  rpsTimer = setTimeout(() => launch(lastConfig, youFirst ? 0 : 1), 1500)
 }
 
 function startBattle(config) {
@@ -107,6 +115,7 @@ onBeforeUnmount(() => {
       :tie="rps.tie"
       :result="rps.result"
       @pick="pickHand"
+      @order="chooseOrder"
     >
       <button v-if="!rps.picked" type="button" class="plakoro-page__back" @click="backToSetup">{{ t('plakoro.board.edit') }}</button>
     </RpsDuel>
