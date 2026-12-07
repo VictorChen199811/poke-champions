@@ -73,4 +73,9 @@ else
   echo "找不到 $ENV_FILE：請手動設定 VITE_* variables 與 VITE_API_KEY secret" >&2
 fi
 
+# 5. Functions 建置映像檔的自動清理規則（超過 1 天自動刪除）。
+#    部署帳號沒有權限設定它；沒設的話 firebase deploy 部署完函式後會以錯誤結束。
+npx --yes firebase-tools@14 functions:artifacts:setpolicy --location asia-southeast1 \
+  --project "$PROJECT_ID" --non-interactive --force
+
 echo "完成。GCP_WIF_PROVIDER=${POOL_ID}/providers/${PROVIDER}  GCP_DEPLOY_SA=${SA}"
