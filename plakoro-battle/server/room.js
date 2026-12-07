@@ -306,8 +306,14 @@ export function rename(room, { token, name, now }) {
   return touch(room, now)
 }
 
+/** 過期的房間當作不存在，任何操作都不接受（也就不會讓它重新起算） */
+const live = (handler) => (room, input, ctx) => {
+  if (isExpired(room, input.now)) throw new RoomError('room-not-found')
+  return handler(room, input, ctx)
+}
+
 /** 操作名稱 → 處理函式；Cloud Functions 與測試共用這張表 */
-export const OPS = {
+export const OPS = Object.fromEntries(Object.entries({
   submitSetup: (room, input, ctx) => submitSetup(room, input, ctx.db),
   pickHand: (room, input) => pickHand(room, input),
   chooseOrder: (room, input, ctx) => chooseOrder(room, input, ctx.db),
@@ -317,4 +323,4 @@ export const OPS = {
   forfeit: (room, input) => forfeit(room, input),
   rematch: (room, input) => rematch(room, input),
   rename: (room, input) => rename(room, input),
-}
+}).map(([name, handler]) => [name, live(handler)]))

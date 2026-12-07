@@ -104,6 +104,19 @@ describe('房間：加入與配置', () => {
     expect(codeOf(() => s.join(C, 'Cat'))).toBe('room-not-found')
   })
 
+  it('太久沒有動靜的房間不接受任何操作，也不會因此重新起算', () => {
+    const s = started(3)
+    s.advance(room.ROOM_TTL_MS - 1)
+    s.op('rename', A, { name: 'Ann2' })
+    expect(s.pub.seats[0].name).toBe('Ann2')
+    s.advance(room.ROOM_TTL_MS)
+    const seq = s.pub.seq
+    for (const name of Object.keys(room.OPS)) {
+      expect(codeOf(() => s.op(name, A, { name: 'x' })), name).toBe('room-not-found')
+    }
+    expect(s.pub.seq).toBe(seq)
+  })
+
   it('房間資料裡不會出現身分碼原文', () => {
     const s = started(3)
     const all = JSON.stringify({ pub: s.pub, priv: s.priv })
