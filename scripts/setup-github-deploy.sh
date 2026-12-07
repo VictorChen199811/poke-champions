@@ -17,7 +17,8 @@ SA="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 PROJECT_NUMBER=$(gcloud projects describe "$PROJECT_ID" --format='value(projectNumber)')
 RUNTIME_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"  # Cloud Run 服務的執行身分
 
-gcloud services enable iamcredentials.googleapis.com sts.googleapis.com --project "$PROJECT_ID"
+# cloudbilling：firebase deploy 部署 Functions 前會查專案的帳單狀態
+gcloud services enable iamcredentials.googleapis.com sts.googleapis.com cloudbilling.googleapis.com --project "$PROJECT_ID"
 
 # 1. 部署用服務帳號
 gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>&1 ||
