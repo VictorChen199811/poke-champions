@@ -99,7 +99,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="container plakoro-page">
+  <div class="container plakoro-page" :class="{ 'plakoro-page--battle': stage === 'battle' }">
     <header class="plakoro-page__head" :class="{ 'sr-only': stage === 'battle' }">
       <p class="plakoro-page__eyebrow">{{ t('plakoro.eyebrow') }}</p>
       <h1 class="plakoro-page__title">{{ t('plakoro.title') }}</h1>
@@ -133,6 +133,8 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .plakoro-page { display: flex; flex-direction: column; gap: 18px; }
+/* 對戰中版面收窄置中，招式卡與舞台不會被拉得太寬 */
+.plakoro-page--battle { max-width: 892px; }
 .plakoro-page__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
 .plakoro-page__title { font-size: 1.7rem; }
 .plakoro-page__desc { margin-top: 6px; color: var(--text-secondary); }
