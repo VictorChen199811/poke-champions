@@ -111,11 +111,17 @@ async function rollChar(e, replaceLast) {
 
 const who = (player) => (player === you ? t('plakoro.board.you') : props.opponentLabel || t('plakoro.board.cpu'))
 
+/** 完整的對戰紀錄在彈窗裡；畫面上只留最近一筆 */
+const logOpen = ref(false)
+const foeMovesOpen = ref(false)
+const latestLog = computed(() => log.value[log.value.length - 1] ?? null)
+const scrollLogToEnd = () => nextTick(() => {
+  if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
+})
+watch(logOpen, (open) => open && scrollLogToEnd())
 function addLog(message, tone = '') {
   log.value.push({ id: ++logId, message, tone })
-  nextTick(() => {
-    if (logEl.value) logEl.value.scrollTop = logEl.value.scrollHeight
-  })
+  if (logOpen.value) scrollLogToEnd()
 }
 
 function pulse(player, kind) {
@@ -406,21 +412,37 @@ async function act(action) {
     error.value = e.message
   }
 }
-// 擲骰結果顯示在中間那一區；手機上招式卡在它下面，出招後把它捲回畫面裡才看得到結果
-// 捲到對戰畫面的最上方，對手的 HP、擲骰結果、自己的 HP 會一起進到畫面裡
+// ── 對戰中畫面固定在一個螢幕裡，整頁不捲動 ──
+// 對戰區的高度 = 視窗高度扣掉它上面的東西（導覽列，好友對戰還有房間列與計時）。
+// 放不下時只有招式那一區自己捲；視窗太矮（橫放的手機）就不固定，照一般頁面往下排。
 const boardEl = ref(null)
-let centerEl = null
-function showCenter() {
-  if (!centerEl || !boardEl.value) return
-  const { top, bottom } = centerEl.getBoundingClientRect()
-  if (top >= 52 && bottom <= window.innerHeight) return // 已經看得到就不動
-  boardEl.value.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' })
+const fixed = ref(false)
+const boardTop = ref(0)
+const MIN_FIXED_HEIGHT = 520
+function measure() {
+  if (!boardEl.value) return
+  fixed.value = window.innerHeight >= MIN_FIXED_HEIGHT
+  document.documentElement.style.overflow = fixed.value ? 'hidden' : ''
+  if (!fixed.value) return
+  if (window.scrollY) window.scrollTo(0, 0)
+  boardTop.value = Math.max(0, Math.round(boardEl.value.getBoundingClientRect().top))
 }
-watch(finished, (done) => done && nextTick(showCenter))
+let layoutObserver = null
+onMounted(() => {
+  measure()
+  window.addEventListener('resize', measure)
+  // 上面的區塊高度變了（計時列出現、提示訊息換行）要重新量
+  layoutObserver = new ResizeObserver(measure)
+  if (boardEl.value?.parentElement) layoutObserver.observe(boardEl.value.parentElement)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('resize', measure)
+  layoutObserver?.disconnect()
+  document.documentElement.style.overflow = ''
+})
 
 function useMove(moveId) {
   if (!myTurn.value || diceBlocked.value || !legal.value.has(moveId)) return
-  showCenter()
   act({ type: 'useMove', moveId, ...(manualSelection.value ? { dice: manualSelection.value } : {}) })
 }
 const lockMove = (moveId) => choosingLock.value && act({ type: 'lockMove', moveId })
@@ -431,13 +453,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </script>
 
 <template>
-  <div ref="boardEl" class="pk-board">
+  <div ref="boardEl" class="pk-board" :class="{ 'pk-board--fixed': fixed }" :style="fixed ? { height: `calc(100dvh - ${boardTop}px - 8px)` } : null">
     <!-- 換回合提示：只給輪到的玩家看，不擋操作；文字同時由上方的狀態列唸給讀屏軟體 -->
     <Transition name="pk-turn">
       <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
     </Transition>
-    <!-- 記分板與擲骰結果固定在畫面上方：往下選招式時，雙方 HP 和剛擲出的結果都還看得到 -->
-    <div :ref="(el) => (centerEl = el)" class="pk-hud">
+    <!-- 記分板與擲骰結果在上方，招式在中間，最下面一列是最近一筆紀錄與對手的招式 -->
+    <div class="pk-hud">
       <div class="pk-score">
         <div
           v-for="s in [mine, theirs]"
@@ -629,21 +651,29 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </div>
     </div>
 
-    <!-- 對手的招式：雙方的招式卡本來就是公開的 -->
-    <details class="pk-foe-moves">
-      <summary>{{ t('plakoro.board.opponentMoves') }}</summary>
-      <div class="pk-foe-moves__grid">
-        <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
-      </div>
-    </details>
+    <!-- 最下面一列：最近一筆對戰紀錄（點開看全部）、對手的招式（點開看） -->
+    <div class="pk-foot">
+      <button type="button" class="pk-foot__log" aria-haspopup="dialog" @click="logOpen = true">
+        <span class="pk-foot__label">{{ t('plakoro.board.log') }}</span>
+        <span class="pk-foot__latest" :class="latestLog?.tone ? `pk-log__item--${latestLog.tone}` : ''">{{ latestLog ? latestLog.message : t('plakoro.board.logEmpty') }}</span>
+        <span class="pk-foot__more" aria-hidden="true">▸</span>
+      </button>
+      <!-- 雙方的招式卡本來就是公開的 -->
+      <PkButton class="pk-foot__foe" aria-haspopup="dialog" @click="foeMovesOpen = true">{{ t('plakoro.board.opponentMoves') }}</PkButton>
+    </div>
 
-    <section class="pk-log" aria-labelledby="pk-log-title">
-      <h2 id="pk-log-title" class="pk-log__title">{{ t('plakoro.board.log') }}</h2>
+    <PkModal :open="logOpen" :title="t('plakoro.board.log')" @close="logOpen = false">
       <ol ref="logEl" class="pk-log__list" tabindex="0">
         <li v-if="!log.length" class="pk-log__empty">{{ t('plakoro.board.logEmpty') }}</li>
         <li v-for="l in log" :key="l.id" class="pk-log__item" :class="l.tone ? `pk-log__item--${l.tone}` : ''">{{ l.message }}</li>
       </ol>
-    </section>
+    </PkModal>
+
+    <PkModal :open="foeMovesOpen" :title="`${t('plakoro.board.opponentMoves')}：${text.pokemonLabel(theirs.data.pokemonId)}`" @close="foeMovesOpen = false">
+      <div class="pk-lock__grid">
+        <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
+      </div>
+    </PkModal>
 
     <PkModal :open="deciding('pickOpponentMove')" :title="t('plakoro.board.pickTitle')" persistent>
       <p class="pk-lock__desc">{{ t('plakoro.board.pickDesc') }}</p>
@@ -701,14 +731,12 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 </template>
 
 <style scoped>
-.pk-board { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 60px; }
-/* 寬螢幕：對戰紀錄放在右側並跟著捲動 */
-@media (min-width: 960px) {
-  .pk-board { display: grid; grid-template-columns: minmax(0, 1fr) 300px; align-items: start; }
-  .pk-board > * { grid-column: 1; }
-  .pk-log { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 64px; }
-  .pk-log__list { max-height: calc(100vh - 150px); }
-}
+.pk-board { display: flex; flex-direction: column; gap: 10px; }
+/* 固定在一個螢幕裡：上方記分板與擲骰結果、下方那一列都不動，放不下時只有招式區自己捲 */
+.pk-board--fixed { min-height: 0; overflow: hidden; }
+.pk-board--fixed .pk-hud { flex: none; max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-foot { flex: none; }
 
 .pk-turn {
   position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);
@@ -725,10 +753,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-turn-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pk-turn-enter-active, .pk-turn-leave-active { transition: none; } }
 .pk-hud { display: flex; flex-direction: column; gap: 8px; }
-/* 畫面夠高時固定在導覽列下方；太矮（橫放的手機）就照一般順序排，免得擋住招式 */
-@media (min-height: 600px) {
-  .pk-hud { position: sticky; top: 53px; z-index: 3; margin: 0 -8px; padding: 8px 8px 10px; background: var(--bg-primary); border-bottom: 1px solid var(--border); }
-}
 .pk-score { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 
 .pk-side__info {
@@ -759,9 +783,17 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-hp__bar--mid { background: var(--warning); }
 .pk-hp__bar--low { background: var(--danger); }
 
-.pk-foe-moves { padding: 8px 14px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.pk-foe-moves > summary { cursor: pointer; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
-.pk-foe-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-top: 10px; }
+.pk-foot { display: flex; gap: 8px; }
+.pk-foot__log {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; text-align: left;
+  font: inherit; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
+}
+.pk-foot__log:hover { background: var(--bg-card-hover); }
+.pk-foot__log:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-foot__label { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.pk-foot__latest { flex: 1; min-width: 0; padding-left: 0; font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-foot__more { flex: none; color: var(--text-muted); }
+.pk-foot__foe { flex: none; }
 
 .pk-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
@@ -850,9 +882,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
 .pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
 
-.pk-log { padding: 14px 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
-.pk-log__title { margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary); }
-.pk-log__list { max-height: 260px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.85rem; line-height: 1.5; }
+.pk-log__list { max-height: min(60vh, 520px); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; line-height: 1.6; }
 .pk-log__list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-log__empty { color: var(--text-muted); }
 .pk-log__item { color: var(--text-secondary); padding-left: 12px; }
