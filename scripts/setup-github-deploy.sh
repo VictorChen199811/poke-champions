@@ -36,6 +36,9 @@ gcloud artifacts repositories add-iam-policy-binding "$AR_REPO" --project "$PROJ
 # 部署時要以 Cloud Run 執行身分運行新版本
 gcloud iam service-accounts add-iam-policy-binding "$RUNTIME_SA" --project "$PROJECT_ID" \
   --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser --quiet >/dev/null
+# firebase deploy 部署 Functions 前會檢查能不能以 App Engine 預設服務帳號運行（即使函式實際用的是上面那個）
+gcloud iam service-accounts add-iam-policy-binding "${PROJECT_ID}@appspot.gserviceaccount.com" --project "$PROJECT_ID" \
+  --member "serviceAccount:$SA" --role roles/iam.serviceAccountUser --quiet >/dev/null
 
 # 3. Workload Identity Pool / Provider：只接受本 repo 的 main 分支
 gcloud iam workload-identity-pools describe "$POOL" --project "$PROJECT_ID" --location global >/dev/null 2>&1 ||
