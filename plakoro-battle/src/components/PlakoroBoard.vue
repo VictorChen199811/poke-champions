@@ -619,30 +619,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <PkButton variant="primary" :disabled="energyPicks.length !== decision.count" @click="confirmEnergyPicks">{{ t('plakoro.board.confirm') }}</PkButton>
       </div>
 
-      <div v-if="deciding('extraEnergy')" class="pk-decide" role="group" :aria-label="t('plakoro.board.extraTitle', { n: decision.count })">
-        <p class="pk-decide__title">{{ t('plakoro.board.extraTitle', { n: decision.count }) }}</p>
-        <p class="pk-decide__desc">{{ t('plakoro.board.extraDesc') }}</p>
-        <div class="pk-decide__dice">
-          <button
-            v-for="(faces, i) in myDice"
-            :key="i"
-            type="button"
-            class="pk-pick pk-pick--die"
-            :class="{ 'pk-pick--on': extraPicks.includes(i) }"
-            :aria-pressed="extraPicks.includes(i)"
-            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `：${text.energiesLabel(firstRollOf(i))}` : ''}`"
-            @click="toggleExtraPick(i)"
-          >
-            <span class="pk-pick__label">
-              {{ t('plakoro.board.dieN', { n: i + 1 }) }}
-              <span v-if="firstRollOf(i)" class="pk-pick__rolled"><EnergyFace :energies="firstRollOf(i)" size="sm" /></span>
-            </span>
-            <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
-          </button>
-        </div>
-        <PkButton variant="primary" :disabled="extraPicks.length !== decision.count" @click="confirmExtraPicks">{{ t('plakoro.board.extraConfirm', { n: extraPicks.length, total: decision.count }) }}</PkButton>
-      </div>
-
       <div v-if="finished" class="pk-end">
         <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
         <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
@@ -809,6 +785,43 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       <div class="pk-lock__grid">
         <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
       </div>
+    </PkModal>
+
+    <!-- 多擲：第一次擲完後，用懸浮視窗選要重擲的能量骰（一定要選，不能關掉） -->
+    <PkModal :open="deciding('extraEnergy')" :title="decision?.kind === 'extraEnergy' ? t('plakoro.board.extraTitle', { n: decision.count }) : ''" persistent>
+      <template v-if="deciding('extraEnergy')">
+        <div class="pk-extra">
+          <!-- 這一招需要的能量，以及第一次擲完填到哪裡 -->
+          <p v-if="lastMove" class="pk-extra__need">
+            <EnergyPip v-if="lastMove.type" :type="lastMove.type" size="sm" />
+            <strong>{{ text.moveLabel(lastMove) }}</strong>
+            <span class="pk-roll__label">{{ t('plakoro.board.need') }}</span>
+            <span class="pk-slots">
+              <span v-for="(slot, i) in slots" :key="i" class="pk-slot" :class="{ 'pk-slot--filled': slot.filled }"><EnergyPip :type="slot.filled || slot.type" size="sm" /></span>
+            </span>
+          </p>
+      <p class="pk-decide__desc">{{ t('plakoro.board.extraDesc') }}</p>
+      <div class="pk-decide__dice">
+        <button
+          v-for="(faces, i) in myDice"
+          :key="i"
+          type="button"
+          class="pk-pick pk-pick--die"
+          :class="{ 'pk-pick--on': extraPicks.includes(i) }"
+          :aria-pressed="extraPicks.includes(i)"
+          :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `：${text.energiesLabel(firstRollOf(i))}` : ''}`"
+          @click="toggleExtraPick(i)"
+        >
+          <span class="pk-pick__label">
+            {{ t('plakoro.board.dieN', { n: i + 1 }) }}
+            <span v-if="firstRollOf(i)" class="pk-pick__rolled"><EnergyFace :energies="firstRollOf(i)" size="sm" /></span>
+          </span>
+          <span class="pk-pick__faces"><EnergyFace v-for="(face, f) in faces" :key="f" :energies="face" size="sm" /></span>
+        </button>
+      </div>
+      <PkButton variant="primary" :disabled="extraPicks.length !== decision.count" @click="confirmExtraPicks">{{ t('plakoro.board.extraConfirm', { n: extraPicks.length, total: decision.count }) }}</PkButton>
+        </div>
+      </template>
     </PkModal>
 
     <PkModal :open="deciding('pickOpponentMove')" :title="t('plakoro.board.pickTitle')" persistent>
@@ -1151,6 +1164,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-pick--die { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 8px; text-align: left; }
 .pk-pick--off { opacity: 0.55; border-style: dashed; }
 .pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+.pk-extra { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.pk-extra__need { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
+.pk-extra .pk-slot { animation: none; }
+.pk-extra .pk-decide__dice { width: 100%; }
 .pk-pick__rolled { display: inline-flex; padding: 1px; border: 1px solid var(--success); border-radius: 6px; }
 .pk-pick__state { padding: 1px 8px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
 .pk-pick--on .pk-pick__state { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
