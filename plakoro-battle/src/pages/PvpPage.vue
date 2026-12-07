@@ -7,6 +7,9 @@ import { useRoute, useRouter } from 'vue-router'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
 import PlakoroBoard from '../components/PlakoroBoard.vue'
 import PkButton from '../components/ui/PkButton.vue'
+import RpsDuel from '../components/RpsDuel.vue'
+import { randomSetup } from '../game/ai.js'
+import { inBattle } from '../game/battleMode.js'
 import { deciderOf } from '../engine/index.js'
 import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
 import { callRoom, watchRoom, serverClock, savedName, saveName } from '../game/online/roomClient.js'
@@ -40,10 +43,23 @@ const countdown = ref(null)
 let countdownTimer = null
 /** 倒數期間收到的房間更新先留著，對戰畫面出現後再照順序交給它播放 */
 let held = []
+/** 猜拳分出勝負後先亮出雙方的拳與誰先攻，再開始倒數；{ mine, theirs, youFirst } */
+const reveal = ref(null)
+/** 自己這一輪出的拳。伺服器不會把它放進公開資料，所以只記在這裡 */
+const myHand = ref(null)
 function stopCountdown() {
   clearTimeout(countdownTimer)
   countdown.value = null
+  reveal.value = null
   held = []
+}
+function startReveal(rps) {
+  reveal.value = { mine: rps.hands[seat.value], theirs: rps.hands[1 - seat.value], youFirst: rps.winner === seat.value }
+  countdownTimer = setTimeout(() => {
+    if (!reveal.value) return
+    reveal.value = null
+    startCountdown()
+  }, 2200)
 }
 function startCountdown() {
   countdown.value = 3
@@ -119,8 +135,10 @@ function leaveRoom() {
 }
 
 function onRoom(next) {
-  // 親眼看到從「配置中」變成「對戰中」才倒數；重新整理或斷線回來時直接進對戰
-  const fromSetup = pub.value?.status === 'setup'
+  // 親眼看到猜拳分出勝負才亮結果、倒數；重新整理或斷線回來時直接進對戰
+  const fromRps = pub.value?.status === 'rps'
+  // 換了一輪（平手重猜）或離開猜拳：自己出過的拳不算了
+  if (next?.status !== 'rps' || next.rps.round !== pub.value?.rps?.round) myHand.value = null
   pub.value = next
   if (!next) {
     error.value = t('pvp.errors.room-not-found')
@@ -144,8 +162,8 @@ function onRoom(next) {
     })
     battleKey.value += 1
     window.scrollTo({ top: 0 })
-    if (fromSetup && next.status === 'playing') startCountdown()
-  } else if (countdown.value !== null) {
+    if (fromRps && next.status === 'playing' && next.rps?.hands) startReveal(next.rps)
+  } else if (countdown.value !== null || reveal.value) {
     held.push(next)
   } else {
     source.value.receive(next)
@@ -205,13 +223,53 @@ async function copy(what, value) {
   }
 }
 
+const remaining = computed(() => (pub.value?.deadline ? Math.max(0, Math.ceil((pub.value.deadline - now.value) / 1000)) : null))
+// 顯示用的秒數扣掉一點誤差：兩邊時鐘差幾十毫秒時，1:30 的時限不會一開始閃一下 1:31
+const timeText = computed(() => {
+  const secs = pub.value?.deadline ? Math.max(0, Math.ceil((pub.value.deadline - now.value - 300) / 1000)) : 0
+  return `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, '0')}`
+})
+
 const op = (name, payload = {}) => run(() => callRoom(name, { code: code.value, ...payload }))
 const submitSetup = (config) => op('submitSetup', { setup: config.player })
 
+// ── 配置階段限時 1 分 30 秒：時間到自動送出當下的配置；還沒配完就隨機配一組 ──
+const setupEl = ref(null)
+const timeUp = computed(() => remaining.value === 0)
+let autoSubmitted = null // 已經替哪一次時限自動送出過（失敗也不重送，避免一直重試）
+watch(() => [status.value, timeUp.value, ready.value, busy.value], () => {
+  if (status.value !== 'setup' || !timeUp.value || ready.value || busy.value) return
+  if (autoSubmitted === pub.value.deadline) return
+  autoSubmitted = pub.value.deadline
+  if (!setupEl.value?.submit()) op('submitSetup', { setup: randomSetup() })
+})
+
+// ── 猜拳決定先攻 ──
+const rps = computed(() => (status.value === 'rps' ? pub.value.rps : null))
+const myPick = computed(() => (rps.value?.picked[seat.value] ? myHand.value ?? 'unknown' : null))
+const rpsTie = computed(() => (rps.value?.last ? { mine: rps.value.last[seat.value], theirs: rps.value.last[foe.value] } : null))
+async function pickHand(hand) {
+  if (!rps.value || rps.value.picked[seat.value]) return
+  myHand.value = hand
+  await op('pickHand', { hand })
+}
+// 時間到了還沒出拳：隨機出一拳，不讓對手一直等
+let autoPicked = null
+watch(() => [status.value, timeUp.value, busy.value], () => {
+  if (!rps.value || !timeUp.value || busy.value || rps.value.picked[seat.value]) return
+  if (autoPicked === pub.value.deadline) return
+  autoPicked = pub.value.deadline
+  pickHand(['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)])
+})
+/** 自己出了、對手超時沒出：可以請伺服器替對手隨機出拳 */
+const canClaimHand = computed(() => !!rps.value && rps.value.picked[seat.value] && !rps.value.picked[foe.value] && timeUp.value)
+
+// 對戰中只留導覽列
+watch(source, (s) => { inBattle.value = !!s }, { immediate: true })
+onBeforeUnmount(() => { inBattle.value = false })
+
 // ── 對戰中：時限、認輸、再來一場 ──
 const decider = computed(() => (status.value === 'playing' ? deciderOf(pub.value.state) : null))
-const remaining = computed(() => (pub.value?.deadline ? Math.max(0, Math.ceil((pub.value.deadline - now.value) / 1000)) : null))
-const timeText = computed(() => `${Math.floor(remaining.value / 60)}:${String(remaining.value % 60).padStart(2, '0')}`)
 const canClaim = computed(() => status.value === 'playing' && decider.value === foe.value && remaining.value === 0)
 const confirmForfeit = ref(false)
 function forfeit() {
@@ -307,23 +365,45 @@ const endNote = computed(() => {
 
       <!-- 各自配置 -->
       <template v-else-if="status === 'setup'">
-        <p class="pvp__status" role="status">
-          {{ foeReady ? t('pvp.foeReady', { who: foeName }) : t('pvp.foeChoosing', { who: foeName }) }}
+        <p class="pvp__status pvp__status--split" role="status">
+          <span>{{ foeReady ? t('pvp.foeReady', { who: foeName }) : t('pvp.foeChoosing', { who: foeName }) }}</span>
+          <span v-if="remaining !== null" class="pvp__clock" :class="{ 'pvp__time--low': remaining <= 15 }" role="timer">
+            {{ timeUp ? t('pvp.setupTimeUp') : t('pvp.setupTime', { time: timeText }) }}
+          </span>
         </p>
         <section v-if="ready" class="pvp__panel pvp__panel--center">
           <h2 class="pvp__h2">{{ t('pvp.readyTitle') }}</h2>
           <p class="pvp__hint">{{ t('pvp.readyDesc') }}</p>
-          <PkButton :disabled="busy" @click="op('cancelSetup')">{{ t('pvp.unready') }}</PkButton>
+          <PkButton :disabled="busy || timeUp" @click="op('cancelSetup')">{{ t('pvp.unready') }}</PkButton>
         </section>
         <template v-else>
           <p class="pvp__hint">{{ t('pvp.setupDesc') }}</p>
-          <PlakoroSetup online :submit-label="t('pvp.ready')" @start="submitSetup" />
+          <PlakoroSetup ref="setupEl" online :submit-label="t('pvp.ready')" @start="submitSetup" />
         </template>
       </template>
 
+      <!-- 猜拳決定先攻 -->
+      <RpsDuel
+        v-else-if="status === 'rps'"
+        :picked="myPick"
+        :foe-picked="rps.picked[foe]"
+        :foe-name="foeName"
+        :round="rps.round"
+        :tie="rpsTie"
+        :time-text="timeText"
+        :time-low="remaining <= 10"
+        :disabled="busy"
+        @pick="pickHand"
+      >
+        <PkButton v-if="canClaimHand" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('plakoro.rps.claim') }}</PkButton>
+      </RpsDuel>
+
       <!-- 對戰 -->
-      <!-- 開戰倒數：蓋住整頁 -->
-      <div v-if="source && countdown !== null" class="pvp__count" role="status" aria-live="assertive">
+      <!-- 猜拳結果與開戰倒數：蓋住整頁 -->
+      <div v-if="source && reveal" class="pvp__count">
+        <RpsDuel :foe-name="foeName" :result="reveal" class="pvp__reveal" />
+      </div>
+      <div v-else-if="source && countdown !== null" class="pvp__count" role="status" aria-live="assertive">
         <p class="pvp__count-vs">{{ seatName(seat) }} <span>vs</span> {{ foeName }}</p>
         <p :key="countdown" class="pvp__count-n" :class="{ 'pvp__count-n--go': countdown === 0 }">{{ countdown === 0 ? t('pvp.countdownGo') : countdown }}</p>
       </div>
@@ -393,6 +473,10 @@ const endNote = computed(() => {
 .pvp__leave { margin-left: auto; font-weight: 700; color: var(--accent-text); }
 .pvp__bigcode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; letter-spacing: 0.2em; }
 
+/* 配置時往下捲，倒數還是看得到（貼在導覽列下面） */
+.pvp__status--split { position: sticky; top: 60px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
+.pvp__clock { font-variant-numeric: tabular-nums; }
+.pvp__reveal { width: 100%; max-width: 460px; }
 .pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__time--low { color: var(--warning); }
 .pvp__spacer { flex: 1; }

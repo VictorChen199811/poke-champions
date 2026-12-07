@@ -100,7 +100,6 @@
     "firstPlayer": "Goes first",
     "firstYou": "Me",
     "firstCpu": "Computer",
-    "firstRandom": "Random",
     "start": "Start battle",
     "needMoves": "Choose {n} more move(s)",
     "invalidDice": "Invalid energy dice: {reason}",
@@ -245,7 +244,8 @@
       "dieSkip": "No roll",
       "dicePicked": "Selected {n}/{total}",
       "need": "Needs",
-      "rolled": "Rolled"
+      "rolled": "Rolled",
+      "yourTurnToast": "Your turn!"
     },
     "log": {
       "start": "Battle start. {who} goes first.",
@@ -310,7 +310,27 @@
     "stepsLabel": "Setup steps",
     "diceCount": "{n} dice",
     "fixedLocked": "cannot be changed",
-    "doubleRealOnly": "Only the {n} double-energy chips that really exist are listed"
+    "doubleRealOnly": "Only the {n} double-energy chips that really exist are listed",
+    "firstRps": "Rock-paper-scissors",
+    "rps": {
+      "title": "Rock-paper-scissors for first turn",
+      "desc": "The winner goes first.",
+      "round": "Round {n}",
+      "rock": "Rock",
+      "paper": "Paper",
+      "scissors": "Scissors",
+      "pick": "Throw",
+      "choose": "Pick your throw.",
+      "youPicked": "You threw {hand}.",
+      "picked": "You have thrown.",
+      "waitingFoe": "Waiting for {who}…",
+      "foePicked": "{who} has thrown. Your move.",
+      "tie": "Tie! Throw again",
+      "youFirst": "You win — you go first!",
+      "foeFirst": "{who} wins and goes first.",
+      "time": "{time} left",
+      "claim": "Opponent timed out — throw for them at random"
+    }
   },
   "home": {
     "title": "PLAKORO Data & Battle",
@@ -537,7 +557,7 @@
     "joinRoom": "Join room {code}",
     "notes": {
       "dice": "The server rolls the dice, so neither player can control the results. All six character-die orientations are equally likely.",
-      "timer": "You have 90 seconds for each decision. If time runs out, your opponent can claim a win.",
+      "timer": "Setup is limited to 1:30. In battle each decision has 90 seconds; after that your opponent may claim the win.",
       "guest": "No sign-in required. After a refresh or disconnect, return to the room link in the same browser to continue."
     },
     "connecting": "Connecting…",
@@ -551,12 +571,12 @@
     "copyCode": "Copy code",
     "copied": "Copied",
     "copyFailed": "Could not copy. Please select and copy the code manually.",
-    "setupDesc": "Choose your Pokémon, moves and energy dice, then select Ready. Setups are revealed and the battle begins when both players are ready. The server randomly chooses who goes first.",
+    "setupDesc": "Pick your Pokémon, moves and energy dice, then press \"Ready\". You have 1:30 to set up; when time runs out your current setup is submitted automatically (a random one if it is incomplete). Once both players are ready, rock-paper-scissors decides who goes first, and setups are revealed when the battle starts.",
     "foeChoosing": "Still setting up: {who}.",
     "foeReady": "Ready: {who}.",
     "ready": "Ready",
     "readyTitle": "Ready to battle",
-    "readyDesc": "The battle starts when your opponent is ready. They cannot see your setup yet.",
+    "readyDesc": "Once your opponent is ready too, you will play rock-paper-scissors for first turn. They cannot see your setup yet.",
     "unready": "Cancel ready and edit setup",
     "yourTime": "Your turn · {time} left",
     "foeTime": "Waiting for {who} · {time} left",
@@ -584,11 +604,14 @@
       "not-yet": "Your opponent's time has not run out yet.",
       "your-turn": "It's your turn to decide.",
       "offline": "Cannot connect to the server. Check your connection and try again.",
-      "unknown": "Something went wrong. Please try again."
+      "unknown": "Something went wrong. Please try again.",
+      "already-picked": "You have already thrown this round."
     },
     "share": "Share with a friend",
     "shareText": "Let's play PLAKORO! Room code: {code}",
-    "countdownGo": "Go!"
+    "countdownGo": "Go!",
+    "setupTime": "Setup time left: {time}",
+    "setupTimeUp": "Time is up — submitting your setup"
   },
   "notFound": {
     "title": "Page not found",

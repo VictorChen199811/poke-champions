@@ -57,6 +57,9 @@ function started(seed) {
   s.join(B, 'Bob')
   s.op('submitSetup', A, { setup: setupA() })
   s.op('submitSetup', B, { setup: setupB() })
+  // 猜拳：單數種子 A 贏（A 先攻），雙數種子 B 贏
+  s.op('pickHand', A, { hand: 'rock' })
+  s.op('pickHand', B, { hand: seed % 2 ? 'scissors' : 'paper' })
   return s
 }
 
@@ -116,14 +119,85 @@ describe('房間：加入與配置', () => {
     expect(codeOf(() => s.op('submitSetup', C, { setup: setupA() }))).toBe('not-in-room')
   })
 
-  it('雙方都準備好就開戰，先攻由伺服器決定', () => {
-    const firsts = new Set()
-    for (let seed = 1; seed <= 12; seed++) firsts.add(started(seed).pub.state.firstPlayer)
-    expect(firsts).toEqual(new Set([0, 1]))
-    const s = started(1)
+  it('加入後配置階段開始倒數；雙方都準備好就進入猜拳，配置還不公開', () => {
+    const s = server()
+    s.create(A, 'Ann')
+    expect(s.pub.deadline).toBeNull()
+    s.join(B, 'Bob')
+    expect(s.pub.deadline).toBe(s.now + room.SETUP_MS)
+    s.op('submitSetup', A, { setup: setupA() })
+    s.advance(5000)
+    s.op('submitSetup', B, { setup: setupB() })
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.state).toBeNull()
+    expect(s.pub.rps).toEqual({ round: 1, picked: [false, false], last: null, hands: null, winner: null })
+    expect(s.pub.deadline).toBe(s.now + room.RPS_MS)
+    expect(codeOf(() => s.op('cancelSetup', A))).toBe('wrong-phase')
+  })
+})
+
+describe('房間：猜拳決定先攻', () => {
+  const ready = () => {
+    const s = server()
+    s.create(A, 'Ann')
+    s.join(B, 'Bob')
+    s.op('submitSetup', A, { setup: setupA() })
+    s.op('submitSetup', B, { setup: setupB() })
+    return s
+  }
+
+  it('三種拳的勝負', () => {
+    expect(room.compareHands('rock', 'scissors')).toBe(1)
+    expect(room.compareHands('scissors', 'paper')).toBe(1)
+    expect(room.compareHands('paper', 'rock')).toBe(1)
+    expect(room.compareHands('scissors', 'rock')).toBe(-1)
+    expect(room.compareHands('paper', 'paper')).toBe(0)
+  })
+
+  it('先出的拳對手看不到，出了不能改；贏的人先攻', () => {
+    const s = ready()
+    s.op('pickHand', A, { hand: 'paper' })
+    expect(s.pub.rps.picked).toEqual([true, false])
+    expect(JSON.stringify(s.pub)).not.toContain('paper')
+    expect(codeOf(() => s.op('pickHand', A, { hand: 'rock' }))).toBe('already-picked')
+    expect(codeOf(() => s.op('pickHand', B, { hand: 'lizard' }))).toBe('bad-request')
+    expect(codeOf(() => s.op('pickHand', C, { hand: 'rock' }))).toBe('not-in-room')
+    s.op('pickHand', B, { hand: 'scissors' })
     expect(s.pub.status).toBe('playing')
+    expect(s.pub.rps).toMatchObject({ hands: ['paper', 'scissors'], winner: 1 })
+    expect(s.pub.state.firstPlayer).toBe(1)
     expect(s.pub.batch).toEqual({ no: 0, actor: null, events: [] })
     expect(s.pub.deadline).toBe(s.now + room.TURN_MS)
+    expect(started(1).pub.state.firstPlayer).toBe(0)
+    expect(started(2).pub.state.firstPlayer).toBe(1)
+  })
+
+  it('平手就再猜一輪，並公開上一輪雙方出的拳', () => {
+    const s = ready()
+    s.op('pickHand', B, { hand: 'rock' })
+    s.op('pickHand', A, { hand: 'rock' })
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.rps).toEqual({ round: 2, picked: [false, false], last: ['rock', 'rock'], hands: null, winner: null })
+    s.op('pickHand', A, { hand: 'rock' })
+    s.op('pickHand', B, { hand: 'scissors' })
+    expect(s.pub.state.firstPlayer).toBe(0)
+  })
+
+  it('對手超時沒出拳：已經出拳的一方可以請伺服器替對手隨機出', () => {
+    const s = ready()
+    expect(codeOf(() => s.op('claimTimeout', A))).toBe('your-turn')
+    s.op('pickHand', A, { hand: 'rock' })
+    expect(codeOf(() => s.op('claimTimeout', A))).toBe('not-yet')
+    s.advance(room.RPS_MS)
+    let guard = 0
+    while (s.pub.status === 'rps' && guard++ < 20) {
+      if (!s.pub.rps.picked[0]) s.op('pickHand', A, { hand: 'rock' })
+      s.advance(room.RPS_MS)
+      s.op('claimTimeout', A)
+    }
+    expect(s.pub.status).toBe('playing')
+    expect(s.pub.rps.hands[0]).toBe('rock')
+    expect(room.HANDS).toContain(s.pub.rps.hands[1])
   })
 })
 
@@ -169,6 +243,8 @@ describe('房間：對戰', () => {
     s.op('rematch', B)
     expect(s.pub.status).toBe('setup')
     expect(s.pub.state).toBeNull()
+    expect(s.pub.rps).toBeNull()
+    expect(s.pub.deadline).toBe(s.now + room.SETUP_MS)
     expect(s.pub.seats.map((x) => x.ready)).toEqual([false, false])
   })
 })
