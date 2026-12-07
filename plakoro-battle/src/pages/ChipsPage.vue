@@ -20,10 +20,19 @@ const router = useRouter()
 const isDev = import.meta.env.DEV
 
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]))
-// 探險盒組是盒內隨機一隻，每一隻各列一筆（pokemon 有值）
 const entries = CHIP_ENTRIES.filter((e) => byId.has(e.productId)).map((e) => ({ ...e, product: byId.get(e.productId) }))
-/** 列表上的名稱：探險盒組後面接上是哪一隻 */
-const entryName = (e) => (e.pokemon ? `${productName(e.product)}・${text.pokemonLabel(e.pokemon)}` : productName(e.product))
+/**
+ * 列表上的一列：一般商品一款一列。探險盒組是盒內隨機一隻，六隻合成一列
+ *（variants 是每一隻各自附的晶片），細節點開商品詳情看。
+ */
+const rows = [
+  ...entries.filter((e) => !e.pokemon),
+  ...RANDOM_PACK_IDS.filter((id) => byId.has(id)).map((id) => {
+    const variants = entries.filter((e) => e.productId === id)
+    return { id, productId: id, product: byId.get(id), pack: true, variants, chips: { verified: variants.every((v) => v.chips.verified), sameAs: null, photo: null } }
+  }),
+]
+const entryName = (e) => productName(e.product)
 // 不是周邊、又沒有晶片資料的商品：探險盒組的晶片是隨機的，其餘是還沒建檔
 const withoutData = PRODUCTS.filter((p) => p.category !== 'goods' && !CHIP_PRODUCT_IDS.includes(p.id) && !RANDOM_PACK_IDS.includes(p.id))
 
@@ -47,22 +56,31 @@ const grandTotals = Object.fromEntries(ENERGY_TYPES.map((type) => [type, entries
 const results = computed(() => {
   const types = selected.value
   if (!types.length) return []
-  const rows = entries
+  const key = sort.value
+  const score = (chips) => {
+    const counts = types.map((type) => ({ type, ...countType(chips, type) }))
+    return {
+      counts,
+      total: counts.reduce((n, c) => n + c.total, 0),
+      fixed: counts.reduce((n, c) => n + c.fixed, 0),
+      single: counts.reduce((n, c) => n + c.single, 0),
+      combo: types.length === 2 ? comboCount(chips, types[0], types[1]) : comboCount(chips, types[0], types[0]),
+    }
+  }
+  const list = rows
     .map((e) => {
-      const counts = types.map((type) => ({ type, ...countType(e.chips, type) }))
-      return {
-        ...e,
-        counts,
-        total: counts.reduce((n, c) => n + c.total, 0),
-        fixed: counts.reduce((n, c) => n + c.fixed, 0),
-        single: counts.reduce((n, c) => n + c.single, 0),
-        combo: types.length === 2 ? comboCount(e.chips, types[0], types[1]) : comboCount(e.chips, types[0], types[0]),
-      }
+      if (!e.pack) return { ...e, ...score(e.chips) }
+      // 隨機盒：只留有這種能量的那幾隻，用其中最多的一隻來排名
+      const variants = e.variants
+        .map((v) => ({ pokemon: v.pokemon, ...score(v.chips) }))
+        .filter((v) => v.total > 0)
+        .sort((a, b) => b[key] - a[key] || b.total - a.total)
+      const best = variants[0]
+      return { ...e, variants, counts: [], total: best?.total ?? 0, fixed: 0, single: best?.single ?? 0, combo: best?.combo ?? 0 }
     })
     .filter((r) => r.total > 0)
-  const key = sort.value
   // 主要排序相同時依總數，再相同就維持商品清單的順序
-  return rows.map((r, i) => [r, i]).sort((a, b) => b[0][key] - a[0][key] || b[0].total - a[0].total || a[1] - b[1]).map(([r]) => r)
+  return list.map((r, i) => [r, i]).sort((a, b) => b[0][key] - a[0][key] || b[0].total - a[0].total || a[1] - b[1]).map(([r]) => r)
 })
 
 // ── 商品詳情：留在這一頁用彈窗打開（?id=），不跳到商品一覽 ──
@@ -107,14 +125,15 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
     <section v-if="!selected.length" aria-labelledby="chips-all-title">
       <h2 id="chips-all-title" class="chips__h2">{{ t('chips.pickHint') }}</h2>
       <ul class="chips__list">
-        <li v-for="e in entries" :key="e.id" class="chips__row">
+        <li v-for="e in rows" :key="e.id" class="chips__row">
           <span class="chips__thumb">
             <img :src="productImage(e.product)" alt="" loading="lazy" width="72" height="72">
           </span>
           <div class="chips__body">
             <p class="chips__name"><button type="button" class="chips__link" @click="openDetail(e.product.id)">{{ entryName(e) }}</button><span v-if="!e.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
-            <p class="chips__meta">{{ metaLine(e.product) }}<template v-if="e.pokemon"> · {{ t('chips.packRandom') }}</template></p>
-            <p class="chips__tops">
+            <p class="chips__meta">{{ metaLine(e.product) }}</p>
+            <p v-if="e.pack" class="chips__pack">{{ t('chips.packRandom', { n: e.variants.length }) }}</p>
+            <p v-else class="chips__tops">
               <span v-for="[type, n] in typeTotals(e.chips).slice(0, 4)" :key="type" class="chips__top"><EnergyPip :type="type" size="sm" />{{ n }}</span>
             </p>
           </div>
@@ -148,7 +167,18 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
           </span>
           <div class="chips__body">
             <p class="chips__name"><button type="button" class="chips__link" @click="openDetail(r.product.id)">{{ entryName(r) }}</button><span v-if="!r.chips.verified" class="chips__flag">{{ t('chips.unverified') }}</span></p>
-            <p class="chips__meta">{{ metaLine(r.product) }}<template v-if="r.pokemon"> · {{ t('chips.packRandom') }}</template></p>
+            <p class="chips__meta">{{ metaLine(r.product) }}</p>
+            <template v-if="r.pack">
+              <p class="chips__pack">{{ t('chips.packDepends') }}</p>
+              <ul class="chips__variants">
+                <li v-for="v in r.variants" :key="v.pokemon">
+                  <span class="chips__variant-name">{{ text.pokemonLabel(v.pokemon) }}</span>
+                  <span v-for="c in v.counts" :key="c.type" class="chips__top"><EnergyPip :type="c.type" size="sm" />{{ c.total }}</span>
+                  <span v-if="v.combo" class="chips__variant-combo"><EnergyFace :energies="selected.length === 2 ? selected : [selected[0], selected[0]]" size="sm" />× {{ v.combo }}</span>
+                </li>
+              </ul>
+            </template>
+            <template v-else>
             <p v-if="r.chips.sameAs" class="chips__meta">{{ t('chips.sameAs', { list: sameAsList(r.chips.sameAs) }) }}</p>
             <p class="chips__combo">
               <EnergyFace :energies="selected.length === 2 ? selected : [selected[0], selected[0]]" size="sm" />
@@ -166,6 +196,7 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
               </div>
             </div>
             <a v-if="partsPhoto(r.chips)" class="chips__photo" :href="partsPhoto(r.chips)" target="_blank" rel="noopener">{{ t('chips.photo') }} ↗</a>
+            </template>
           </div>
         </li>
       </ol>
@@ -232,6 +263,11 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 .chips__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; }
 .chips__flag { padding: 1px 8px; font-size: 0.68rem; font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
 .chips__meta { font-size: 0.78rem; color: var(--text-muted); }
+.chips__pack { font-size: 0.82rem; color: var(--text-secondary); }
+.chips__variants { display: flex; flex-direction: column; gap: 4px; list-style: none; }
+.chips__variants li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; font-size: 0.88rem; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
+.chips__variant-name { min-width: 5em; font-weight: 700; }
+.chips__variant-combo { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chips__tops { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips__top { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chips__combo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 700; }
