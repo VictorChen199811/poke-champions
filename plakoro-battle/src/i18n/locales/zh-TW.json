@@ -253,7 +253,9 @@
       "yourTurnToast": "輪到你了",
       "energyOk": "能量足夠！",
       "energyNg": "能量不足",
-      "energyShort": "差 {n} 個"
+      "energyShort": "差 {n} 個",
+      "sound": "音效與震動",
+      "weakHit": "弱點！"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",

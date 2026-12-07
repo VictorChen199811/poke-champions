@@ -253,7 +253,9 @@
       "yourTurnToast": "あなたの番です",
       "energyOk": "エネルギーOK！",
       "energyNg": "エネルギー不足",
-      "energyShort": "あと{n}個"
+      "energyShort": "あと{n}個",
+      "sound": "効果音とバイブ",
+      "weakHit": "弱点！"
     },
     "log": {
       "start": "対戦開始。{who}が先攻。",

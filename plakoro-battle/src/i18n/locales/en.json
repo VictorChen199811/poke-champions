@@ -253,7 +253,9 @@
       "yourTurnToast": "Your turn!",
       "energyOk": "Enough energy!",
       "energyNg": "Not enough energy",
-      "energyShort": "{n} short"
+      "energyShort": "{n} short",
+      "sound": "Sound and vibration",
+      "weakHit": "Weakness!"
     },
     "log": {
       "start": "Battle start. {who} goes first.",
