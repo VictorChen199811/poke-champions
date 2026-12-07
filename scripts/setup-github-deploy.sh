@@ -27,8 +27,9 @@ gcloud iam service-accounts describe "$SA" --project "$PROJECT_ID" >/dev/null 2>
 retry() { for i in 1 2 3 4 5 6 7 8; do "$@" && return 0; echo "重試中（$i）…" >&2; sleep 10; done; return 1; }
 
 # 2. 權限：Cloud Run 部署、推映像、Firebase Hosting；PLAKORO 好友對戰的 Cloud Functions 與 Realtime Database 規則
+#    （firebaseextensions.viewer：firebase deploy 部署 Functions 前會先列出專案裝了哪些 Extensions）
 for role in roles/run.developer roles/firebasehosting.admin roles/serviceusage.serviceUsageConsumer \
-  roles/cloudfunctions.developer roles/firebasedatabase.admin; do
+  roles/cloudfunctions.developer roles/firebasedatabase.admin roles/firebaseextensions.viewer; do
   retry gcloud projects add-iam-policy-binding "$PROJECT_ID" --member "serviceAccount:$SA" --role "$role" --condition None --quiet >/dev/null
 done
 gcloud artifacts repositories add-iam-policy-binding "$AR_REPO" --project "$PROJECT_ID" --location "$REGION" \
