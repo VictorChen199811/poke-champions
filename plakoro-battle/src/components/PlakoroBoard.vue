@@ -615,20 +615,17 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         </div>
       </div>
 
-      <div class="pk-center">
+      <!-- 分出勝負後這一列收起來（只留給讀屏軟體唸）：結果改用遮罩蓋在招式區上面 -->
+      <div class="pk-center" :class="{ 'sr-only': finished }">
       <!-- 換回合提示：只給輪到的玩家看，蓋在狀態列自己上面，不擋記分板和招式卡；文字同時由狀態列唸給讀屏軟體 -->
       <Transition name="pk-turn">
         <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
       </Transition>
       <p class="pk-banner" :class="{ 'pk-banner--end': finished, 'pk-banner--win': finished && shown.winner === you, 'pk-banner--lose': finished && shown.winner !== you }" role="status" aria-live="polite">
-        <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
+        <span v-if="!finished" class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
         {{ banner }}
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ extraCount ? t('plakoro.board.diceExtraNote', { base: baseDice, extra: extraCount }) : t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
-      <div v-if="finished" class="pk-end">
-        <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
-        <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
-      </div>
       </div>
     </div>
 
@@ -730,7 +727,17 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
     </div>
 
     <!-- 自己的招式：判定演出中先收起來，把位置讓給上面的舞台 -->
-    <div v-show="!staging" class="pk-my-moves">
+    <div v-show="!staging" class="pk-my-moves" :class="{ 'pk-my-moves--over': finished }">
+      <!-- 分出勝負：結果與「再打一場」蓋在招式上面 -->
+      <Transition name="pk-over">
+        <div v-if="finished" class="pk-over" :class="shown.winner === you ? 'pk-over--win' : 'pk-over--lose'">
+          <p class="pk-over__text" aria-hidden="true">{{ banner }}</p>
+          <div class="pk-end">
+            <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
+            <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
+          </div>
+        </div>
+      </Transition>
       <h2 class="pk-my-moves__title">{{ t('plakoro.board.chooseMove') }}</h2>
       <p v-if="error" class="pk-error" role="alert">{{ error }}</p>
       <div v-if="canChooseDice" class="pk-dice-choice" role="group" :aria-label="t('plakoro.board.diceChoice')">
@@ -1127,6 +1134,28 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-foot__sound[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
 .pk-foot__sound:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
+/* 分出勝負的遮罩：蓋住整個招式區，底下的招式隱約看得到 */
+.pk-my-moves { position: relative; }
+.pk-board--fixed .pk-my-moves--over { overflow: hidden; }
+.pk-over {
+  position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  min-height: 150px; padding: 16px; text-align: center; border-radius: var(--radius);
+  background: color-mix(in srgb, var(--bg-primary) 82%, transparent); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+}
+.pk-my-moves--over { min-height: 170px; }
+.pk-over__text { font-size: clamp(2.2rem, 11vw, 3.4rem); font-weight: 800; line-height: 1.1; letter-spacing: 0.04em; }
+.pk-over--win .pk-over__text { color: var(--success); }
+.pk-over--lose .pk-over__text { color: var(--danger); }
+.pk-over-enter-active { transition: opacity 0.25s ease; }
+.pk-over-enter-active .pk-over__text { animation: pk-over-pop 0.35s ease-out both; }
+.pk-over-enter-from { opacity: 0; }
+@keyframes pk-over-pop {
+  from { transform: scale(1.5); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { .pk-over-enter-active, .pk-over-enter-active .pk-over__text { transition: none; animation: none; } }
+/* 本檔的 .pk-center 樣式比全站的 .sr-only 優先，所以收起來時要再寫一次 */
+.pk-center.sr-only { position: absolute; padding: 0; border: 0; }
 .pk-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
