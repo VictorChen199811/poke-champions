@@ -713,7 +713,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-turn {
   position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);
   padding: 22px 40px; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; white-space: nowrap;
-  color: var(--on-accent); background: var(--accent-strong); border-radius: var(--radius-sm);
+  /* 半透明：底下的畫面隱約看得到；加一點模糊，字才不會被後面的內容干擾 */
+  color: var(--on-accent); background: color-mix(in srgb, var(--accent-strong) 55%, transparent); border-radius: var(--radius-sm);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
   box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); pointer-events: none;
 }
 .pk-turn-enter-active { transition: opacity 0.2s ease-out, transform 0.25s ease-out; }
