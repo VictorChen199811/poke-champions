@@ -31,6 +31,26 @@ export function guestToken() {
   return token
 }
 
+/** 開房間時可以選的賽制（和 server/room.js 的 FORMATS 對應） */
+export const FORMATS = ['single', 'bo3']
+const FORMAT_KEY = 'plakoro-pvp-format'
+/** 上次開房間選的賽制；大廳和好友頁共用 */
+export function savedFormat() {
+  try {
+    const saved = localStorage.getItem(FORMAT_KEY)
+    return FORMATS.includes(saved) ? saved : FORMATS[0]
+  } catch {
+    return FORMATS[0]
+  }
+}
+export function saveFormat(format) {
+  try {
+    localStorage.setItem(FORMAT_KEY, format)
+  } catch {
+    // 不記住也沒關係
+  }
+}
+
 export function savedName() {
   try {
     return localStorage.getItem(NAME_KEY) || ''

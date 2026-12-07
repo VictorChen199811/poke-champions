@@ -17,7 +17,7 @@ import { getDatabase } from 'firebase-admin/database'
 import { randomInt } from 'node:crypto'
 import cards from '../../src/data/cards.json'
 import { buildDb, createRoller } from '../../src/engine/engine.js'
-import { CODE_RE, OPS, ROOM_TTL_MS, RoomError, createRoom, isExpired, joinRoom, randomCode, seatOf } from '../../server/room.js'
+import { CODE_RE, DEFAULT_FORMAT, OPS, ROOM_TTL_MS, RoomError, createRoom, isExpired, joinRoom, randomCode, seatOf } from '../../server/room.js'
 import { FRIEND_OPS } from '../../server/friends.js'
 
 // 本機模擬器裡要指到和網頁同一個資料庫名稱，資料庫規則才會套用；正式環境用專案預設的資料庫
@@ -97,7 +97,7 @@ async function create(input, now) {
     const { committed } = await roomRef(code).transaction((raw) => (raw === null ? encode(room) : undefined))
     if (committed) {
       sweep(now).catch((e) => console.warn('清理舊房間失敗', e))
-      return { code, seat: 0 }
+      return { code, seat: 0, format: room.pub.format }
     }
   }
   throw new HttpsError('unavailable', '暫時無法建立房間')
@@ -109,8 +109,13 @@ const store = {
   update: (changes) => getDatabase().ref('plakoro').update(changes),
   claim: async (path, value) => (await getDatabase().ref(`plakoro/${path}`).transaction((raw) => (raw === null ? value : undefined))).committed,
 }
+/** 邀請裡只標出一局決勝以外的賽制 */
+const seriesFormat = (format) => (format && format !== DEFAULT_FORMAT ? format : undefined)
 const rooms = (now) => ({
-  create: async (input) => ({ code: (await create(input, now)).code, expiresAt: now + ROOM_TTL_MS }),
+  create: async (input) => {
+    const made = await create(input, now)
+    return { code: made.code, expiresAt: now + ROOM_TTL_MS, format: seriesFormat(made.format) }
+  },
   /** 邀請好友進現有的房間：自己要在裡面，而且還在等人 */
   check: async (code, token) => {
     const snap = await roomRef(code).get()
@@ -119,7 +124,7 @@ const rooms = (now) => ({
     if (isExpired(room, now)) throw new RoomError('room-not-found')
     if (seatOf(room, token) < 0) throw new RoomError('not-in-room')
     if (room.pub.status !== 'waiting') throw new RoomError('wrong-phase')
-    return { expiresAt: room.pub.expiresAt ?? now + ROOM_TTL_MS }
+    return { expiresAt: room.pub.expiresAt ?? now + ROOM_TTL_MS, format: seriesFormat(room.pub.format) }
   },
 })
 

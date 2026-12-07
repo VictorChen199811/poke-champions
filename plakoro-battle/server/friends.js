@@ -144,8 +144,9 @@ export async function remove(store, input) {
 
 /**
  * 邀請好友對戰。有帶房間代碼就邀請進那個房間（自己要在裡面、還在等人）；沒帶就先開一個新房間。
+ * 開新房間時可以帶賽制（format）；一局決勝以外的賽制會寫進邀請，讓對方接受前就知道。
  * 邀請和房間一起過期。同一位好友只留最新的一筆邀請。
- * @param {{ create(input): Promise<{ code: string, expiresAt: number }>, check(code: string, token: string): Promise<{ expiresAt: number }> }} rooms
+ * @param {{ create(input): Promise<{ code: string, expiresAt: number, format?: string }>, check(code: string, token: string): Promise<{ expiresAt: number, format?: string }> }} rooms
  * @returns {{ code: string, seat: 0 }}
  */
 export async function invite(store, input, rooms) {
@@ -157,10 +158,10 @@ export async function invite(store, input, rooms) {
     if (typeof input.code !== 'string' || !CODE_RE.test(input.code)) throw new RoomError('room-not-found')
     room = { code: input.code, ...(await rooms.check(input.code, input.token)) }
   } else {
-    room = await rooms.create({ token: input.token, name: input.name ?? mine.profile?.name })
+    room = await rooms.create({ token: input.token, name: input.name ?? mine.profile?.name, ...(input.format != null ? { format: input.format } : {}) })
   }
   await store.update({
-    [social(other, `invites/${input.uid}`)]: { name: mine.profile?.name ?? '', room: room.code, at: input.now, expiresAt: room.expiresAt },
+    [social(other, `invites/${input.uid}`)]: { name: mine.profile?.name ?? '', room: room.code, at: input.now, expiresAt: room.expiresAt, ...(room.format ? { format: room.format } : {}) },
   })
   return { code: room.code, seat: 0 }
 }
