@@ -27,6 +27,7 @@ const nav = computed(() => [
     items: [
       { name: 'battle', label: t('site.nav.battle') },
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
+      { name: 'rank', label: t('site.nav.rank') },
     ],
   },
   {
@@ -37,6 +38,7 @@ const nav = computed(() => [
       { name: 'dice', label: t('site.nav.dice') },
       { name: 'chips', label: t('site.nav.chips') },
       { name: 'products', label: t('site.nav.products') },
+      { name: 'dice-stats', label: t('site.nav.diceStats') },
     ],
   },
   { name: 'rules', label: t('site.nav.rules') },

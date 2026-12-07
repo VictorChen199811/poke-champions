@@ -43,7 +43,7 @@ const countdown = ref(null)
 let countdownTimer = null
 /** 倒數期間收到的房間更新先留著，對戰畫面出現後再照順序交給它播放 */
 let held = []
-/** 猜拳分出勝負後先亮出雙方的拳與誰先攻，再開始倒數；{ mine, theirs, youFirst } */
+/** 先後攻決定後先亮出雙方的拳與誰先攻，再開始倒數；{ mine, theirs, youWon, youFirst } */
 const reveal = ref(null)
 /** 自己這一輪出的拳。伺服器不會把它放進公開資料，所以只記在這裡 */
 const myHand = ref(null)
@@ -54,7 +54,9 @@ function stopCountdown() {
   held = []
 }
 function startReveal(rps) {
-  reveal.value = { mine: rps.hands[seat.value], theirs: rps.hands[1 - seat.value], youFirst: rps.winner === seat.value }
+  // 舊版伺服器沒有 first（贏的人直接先攻）
+  const first = rps.first ?? rps.winner
+  reveal.value = { mine: rps.hands[seat.value], theirs: rps.hands[1 - seat.value], youWon: rps.winner === seat.value, youFirst: first === seat.value }
   countdownTimer = setTimeout(() => {
     if (!reveal.value) return
     reveal.value = null
@@ -135,7 +137,7 @@ function leaveRoom() {
 }
 
 function onRoom(next) {
-  // 親眼看到猜拳分出勝負才亮結果、倒數；重新整理或斷線回來時直接進對戰
+  // 親眼看到先後攻決定才亮結果、倒數；重新整理或斷線回來時直接進對戰
   const fromRps = pub.value?.status === 'rps'
   // 換了一輪（平手重猜）或離開猜拳：自己出過的拳不算了
   if (next?.status !== 'rps' || next.rps.round !== pub.value?.rps?.round) myHand.value = null
@@ -244,7 +246,7 @@ watch(() => [status.value, timeUp.value, ready.value, busy.value], () => {
   if (!setupEl.value?.submit()) op('submitSetup', { setup: randomSetup() })
 })
 
-// ── 猜拳決定先攻 ──
+// ── 猜拳決定先後攻：贏的人選先攻或後攻 ──
 const rps = computed(() => (status.value === 'rps' ? pub.value.rps : null))
 const myPick = computed(() => (rps.value?.picked[seat.value] ? myHand.value ?? 'unknown' : null))
 const rpsTie = computed(() => (rps.value?.last ? { mine: rps.value.last[seat.value], theirs: rps.value.last[foe.value] } : null))
@@ -261,8 +263,23 @@ watch(() => [status.value, timeUp.value, busy.value], () => {
   autoPicked = pub.value.deadline
   pickHand(['rock', 'paper', 'scissors'][Math.floor(Math.random() * 3)])
 })
+/** 分出勝負、等贏的人選先後攻：{ mine, theirs, youWon, youFirst: null } */
+const rpsResult = computed(() => (rps.value?.winner != null
+  ? { mine: rps.value.hands[seat.value], theirs: rps.value.hands[foe.value], youWon: rps.value.winner === seat.value, youFirst: null }
+  : null))
+const chooseOrder = (first) => (rpsResult.value?.youWon ? op('chooseOrder', { first }) : null)
+// 猜贏了但時間到還沒選：當作選先攻
+let autoOrdered = null
+watch(() => [rpsResult.value?.youWon, timeUp.value, busy.value], () => {
+  if (!rpsResult.value?.youWon || !timeUp.value || busy.value) return
+  if (autoOrdered === pub.value.deadline) return
+  autoOrdered = pub.value.deadline
+  chooseOrder(true)
+})
 /** 自己出了、對手超時沒出：可以請伺服器替對手隨機出拳 */
-const canClaimHand = computed(() => !!rps.value && rps.value.picked[seat.value] && !rps.value.picked[foe.value] && timeUp.value)
+const canClaimHand = computed(() => !!rps.value && !rpsResult.value && rps.value.picked[seat.value] && !rps.value.picked[foe.value] && timeUp.value)
+/** 對手猜贏了卻超時沒選先後攻：可以請伺服器當作他選先攻 */
+const canClaimOrder = computed(() => !!rpsResult.value && !rpsResult.value.youWon && timeUp.value)
 
 // 對戰中只留導覽列
 watch(source, (s) => { inBattle.value = !!s }, { immediate: true })
@@ -382,7 +399,7 @@ const endNote = computed(() => {
         </template>
       </template>
 
-      <!-- 猜拳決定先攻 -->
+      <!-- 猜拳決定先後攻 -->
       <RpsDuel
         v-else-if="status === 'rps'"
         :picked="myPick"
@@ -390,12 +407,15 @@ const endNote = computed(() => {
         :foe-name="foeName"
         :round="rps.round"
         :tie="rpsTie"
+        :result="rpsResult"
         :time-text="timeText"
         :time-low="remaining <= 10"
         :disabled="busy"
         @pick="pickHand"
+        @order="chooseOrder"
       >
-        <PkButton v-if="canClaimHand" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('plakoro.rps.claim') }}</PkButton>
+        <PkButton v-if="canClaimOrder" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('plakoro.rps.claimOrder') }}</PkButton>
+        <PkButton v-else-if="canClaimHand" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('plakoro.rps.claim') }}</PkButton>
       </RpsDuel>
 
       <!-- 對戰 -->

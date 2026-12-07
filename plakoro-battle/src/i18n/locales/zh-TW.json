@@ -19,7 +19,9 @@
       "chips": "晶片搜尋器",
       "pvp": "好友對戰",
       "groupPlay": "對戰",
-      "groupData": "資料"
+      "groupData": "資料",
+      "rank": "Rank",
+      "diceStats": "骰組勝率"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
@@ -70,6 +72,14 @@
     "me": {
       "title": "我的 PLAKORO｜Poké PLAKORO Dex",
       "description": "登入後記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。"
+    },
+    "rank": {
+      "title": "Rank｜Poké PLAKORO Dex",
+      "description": "PLAKORO 對戰排名，功能開發中。"
+    },
+    "diceStats": {
+      "title": "骰組勝率｜Poké PLAKORO Dex",
+      "description": "PLAKORO 各種骰組的對戰勝率統計，功能開發中。"
     }
   },
   "plakoro": {
@@ -328,8 +338,8 @@
     "doubleRealOnly": "只列出實際出過的 {n} 種雙能量晶片",
     "firstRps": "猜拳",
     "rps": {
-      "title": "猜拳決定先攻",
-      "desc": "贏的人先攻。",
+      "title": "猜拳決定先後攻",
+      "desc": "贏的人可以選先攻或後攻。",
       "round": "第 {n} 輪",
       "rock": "石頭",
       "paper": "布",
@@ -341,10 +351,18 @@
       "waitingFoe": "等待{who}出拳…",
       "foePicked": "{who}已經出拳了，換你。",
       "tie": "平手！再猜一次",
-      "youFirst": "你贏了，你先攻！",
-      "foeFirst": "{who}贏了，{who}先攻。",
+      "winChoose": "你贏了！要先攻還是後攻？",
+      "foeChoosing": "{who}贏了，正在選先攻或後攻…",
+      "orderPick": "選擇先攻或後攻",
+      "goFirst": "先攻",
+      "goSecond": "後攻",
+      "youChoseFirst": "你贏了，你選擇先攻！",
+      "youChoseSecond": "你贏了，你選擇後攻。",
+      "foeChoseFirst": "{who}贏了，{who}選擇先攻。",
+      "foeChoseSecond": "{who}贏了，{who}選擇後攻，由你先攻。",
       "time": "剩 {time}",
-      "claim": "對手超時，替他隨機出拳"
+      "claim": "對手超時，替他隨機出拳",
+      "claimOrder": "對手超時，當作他選先攻"
     }
   },
   "home": {
@@ -591,7 +609,7 @@
     "foeReady": "{who}已經準備好了。",
     "ready": "準備完成",
     "readyTitle": "已準備完成",
-    "readyDesc": "等對手也準備好就會猜拳決定先攻。對手現在看不到你的配置。",
+    "readyDesc": "等對手也準備好就會猜拳決定先後攻。對手現在看不到你的配置。",
     "unready": "取消準備，回去修改",
     "yourTime": "輪到你，剩 {time}",
     "foeTime": "等待{who}，剩 {time}",
@@ -632,6 +650,18 @@
     "title": "找不到這個頁面",
     "desc": "網址可能打錯了，或是這個頁面已經移走。",
     "home": "回首頁"
+  },
+  "comingSoon": {
+    "badge": "待開發",
+    "note": "這個功能還在開發中，完成後會在這裡開放。",
+    "rank": {
+      "title": "Rank",
+      "desc": "依對戰成績排出玩家排名。"
+    },
+    "diceStats": {
+      "title": "骰組勝率",
+      "desc": "統計各種骰組在對戰中的勝率。"
+    }
   },
   "account": {
     "title": "我的 PLAKORO",

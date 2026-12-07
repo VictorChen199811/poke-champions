@@ -34,6 +34,9 @@ const router = createRouter({
         ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        // 預計推出的功能（見 PLAN.md）：先佔好網址與導覽，頁面只說明還在開發
+        { path: 'rank', name: 'rank', component: () => import('./pages/ComingSoonPage.vue'), meta: { key: 'rank', comingSoon: true } },
+        { path: 'dice-stats', name: 'dice-stats', component: () => import('./pages/ComingSoonPage.vue'), meta: { key: 'diceStats', comingSoon: true } },
         // 登入、收藏進度與自己的構築
         { path: 'me', name: 'me', component: () => import('./pages/AccountPage.vue'), meta: { key: 'me' } },
         { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
@@ -59,8 +62,8 @@ router.afterEach((to) => {
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
-  // 帳號頁是個人的內容，不需要被收錄
-  setRobots(to.name === 'not-found' || to.name === 'me')
+  // 帳號頁是個人的內容、還沒做好的功能頁沒有內容，都不需要被收錄
+  setRobots(to.name === 'not-found' || to.name === 'me' || !!to.meta.comingSoon)
   setHeadLinks(to)
 })
 

@@ -57,9 +57,10 @@ function started(seed) {
   s.join(B, 'Bob')
   s.op('submitSetup', A, { setup: setupA() })
   s.op('submitSetup', B, { setup: setupB() })
-  // 猜拳：單數種子 A 贏（A 先攻），雙數種子 B 贏
+  // 猜拳：單數種子 A 贏，雙數種子 B 贏；贏的人都選先攻
   s.op('pickHand', A, { hand: 'rock' })
   s.op('pickHand', B, { hand: seed % 2 ? 'scissors' : 'paper' })
+  s.op('chooseOrder', seed % 2 ? A : B, { first: true })
   return s
 }
 
@@ -136,7 +137,7 @@ describe('房間：加入與配置', () => {
   })
 })
 
-describe('房間：猜拳決定先攻', () => {
+describe('房間：猜拳決定先後攻', () => {
   const ready = () => {
     const s = server()
     s.create(A, 'Ann')
@@ -154,7 +155,7 @@ describe('房間：猜拳決定先攻', () => {
     expect(room.compareHands('paper', 'paper')).toBe(0)
   })
 
-  it('先出的拳對手看不到，出了不能改；贏的人先攻', () => {
+  it('先出的拳對手看不到，出了不能改；贏的人選先攻或後攻', () => {
     const s = ready()
     s.op('pickHand', A, { hand: 'paper' })
     expect(s.pub.rps.picked).toEqual([true, false])
@@ -163,13 +164,46 @@ describe('房間：猜拳決定先攻', () => {
     expect(codeOf(() => s.op('pickHand', B, { hand: 'lizard' }))).toBe('bad-request')
     expect(codeOf(() => s.op('pickHand', C, { hand: 'rock' }))).toBe('not-in-room')
     s.op('pickHand', B, { hand: 'scissors' })
+    // 分出勝負後還沒開戰，等贏的人（B）選
+    expect(s.pub.status).toBe('rps')
+    expect(s.pub.state).toBeNull()
+    expect(s.pub.rps).toMatchObject({ hands: ['paper', 'scissors'], winner: 1, first: null })
+    expect(s.pub.deadline).toBe(s.now + room.RPS_MS)
+    expect(codeOf(() => s.op('pickHand', A, { hand: 'rock' }))).toBe('wrong-phase')
+    expect(codeOf(() => s.op('chooseOrder', A, { first: true }))).toBe('wrong-phase')
+    expect(codeOf(() => s.op('chooseOrder', B, { first: 'yes' }))).toBe('bad-request')
+    s.op('chooseOrder', B, { first: true })
     expect(s.pub.status).toBe('playing')
-    expect(s.pub.rps).toMatchObject({ hands: ['paper', 'scissors'], winner: 1 })
+    expect(s.pub.rps).toMatchObject({ winner: 1, first: 1 })
     expect(s.pub.state.firstPlayer).toBe(1)
     expect(s.pub.batch).toEqual({ no: 0, actor: null, events: [] })
     expect(s.pub.deadline).toBe(s.now + room.TURN_MS)
     expect(started(1).pub.state.firstPlayer).toBe(0)
     expect(started(2).pub.state.firstPlayer).toBe(1)
+  })
+
+  it('贏的人選後攻：對手先攻', () => {
+    const s = ready()
+    s.op('pickHand', A, { hand: 'rock' })
+    s.op('pickHand', B, { hand: 'scissors' })
+    expect(codeOf(() => s.op('chooseOrder', B, { first: false }))).toBe('wrong-phase')
+    s.op('chooseOrder', A, { first: false })
+    expect(s.pub.status).toBe('playing')
+    expect(s.pub.rps).toMatchObject({ winner: 0, first: 1 })
+    expect(s.pub.state.firstPlayer).toBe(1)
+    expect(s.pub.state.active).toBe(1)
+  })
+
+  it('贏的人超時沒選：對手可以請伺服器當作他選先攻', () => {
+    const s = ready()
+    s.op('pickHand', A, { hand: 'rock' })
+    s.op('pickHand', B, { hand: 'scissors' })
+    expect(codeOf(() => s.op('claimTimeout', A))).toBe('your-turn')
+    expect(codeOf(() => s.op('claimTimeout', B))).toBe('not-yet')
+    s.advance(room.RPS_MS)
+    s.op('claimTimeout', B)
+    expect(s.pub.status).toBe('playing')
+    expect(s.pub.state.firstPlayer).toBe(0)
   })
 
   it('平手就再猜一輪，並公開上一輪雙方出的拳', () => {
@@ -180,6 +214,7 @@ describe('房間：猜拳決定先攻', () => {
     expect(s.pub.rps).toEqual({ round: 2, picked: [false, false], last: ['rock', 'rock'], hands: null, winner: null })
     s.op('pickHand', A, { hand: 'rock' })
     s.op('pickHand', B, { hand: 'scissors' })
+    s.op('chooseOrder', A, { first: true })
     expect(s.pub.state.firstPlayer).toBe(0)
   })
 
@@ -190,12 +225,12 @@ describe('房間：猜拳決定先攻', () => {
     expect(codeOf(() => s.op('claimTimeout', A))).toBe('not-yet')
     s.advance(room.RPS_MS)
     let guard = 0
-    while (s.pub.status === 'rps' && guard++ < 20) {
+    while (s.pub.rps.winner == null && guard++ < 20) {
       if (!s.pub.rps.picked[0]) s.op('pickHand', A, { hand: 'rock' })
       s.advance(room.RPS_MS)
       s.op('claimTimeout', A)
     }
-    expect(s.pub.status).toBe('playing')
+    expect(s.pub.status).toBe('rps')
     expect(s.pub.rps.hands[0]).toBe('rock')
     expect(room.HANDS).toContain(s.pub.rps.hands[1])
   })
