@@ -98,9 +98,16 @@ export function createRoom({ token, name, now }) {
   }
 }
 
-/** 加入房間。已經在房間裡的人再呼叫一次（重新整理、斷線重連）會回到原本的座位。 */
+/** 房間是不是已經過期（太久沒有動靜），過期的房間隨時會被清掉 */
+export const isExpired = (room, now) => now - room.pub.updatedAt >= ROOM_TTL_MS
+
+/**
+ * 加入房間。已經在房間裡的人再呼叫一次（重新整理、斷線重連）會回到原本的座位。
+ * 過期的房間不管是新加入還是回來的人都當作不存在。
+ */
 export function joinRoom(room, { token, name, now }) {
   if (!validToken(token)) throw new RoomError('bad-request')
+  if (isExpired(room, now)) throw new RoomError('room-not-found')
   const existing = seatOf(room, token)
   if (existing >= 0) return { room, seat: existing }
   if (room.priv.tokens[1]) throw new RoomError('room-full')

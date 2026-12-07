@@ -91,6 +91,19 @@ describe('房間：加入與配置', () => {
     expect(s.pub.status).toBe('playing')
   })
 
+  it('太久沒有動靜的房間加入不了，原本在裡面的人也回不去', () => {
+    const s = server()
+    s.create(A, 'Ann')
+    s.advance(room.ROOM_TTL_MS - 1)
+    expect(s.join(B, 'Bob')).toBe(1)
+    // 加入算一次活動，重新起算
+    s.advance(room.ROOM_TTL_MS - 1)
+    expect(s.join(A, 'x')).toBe(0)
+    s.advance(1)
+    expect(codeOf(() => s.join(A, 'x'))).toBe('room-not-found')
+    expect(codeOf(() => s.join(C, 'Cat'))).toBe('room-not-found')
+  })
+
   it('房間資料裡不會出現身分碼原文', () => {
     const s = started(3)
     const all = JSON.stringify({ pub: s.pub, priv: s.priv })
