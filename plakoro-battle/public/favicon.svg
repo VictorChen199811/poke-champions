@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-label="Poké PLAKORO">
+  <rect width="32" height="32" rx="7" fill="#14161f"/>
+  <circle cx="16" cy="16.5" r="12.1" fill="#14161f"/>
+  <circle cx="16" cy="16.5" r="11" fill="#f1f3f9"/>
+  <path d="M5 16.5a11 11 0 0 1 22 0z" fill="#4a56d6"/>
+  <rect x="4.5" y="14.9" width="23" height="3.2" fill="#14161f"/>
+  <!-- 中央按鈕換成一顆骰子（PLAKORO 是擲骰對戰） -->
+  <rect x="9.6" y="10.1" width="12.8" height="12.8" rx="3.2" fill="#14161f"/>
+  <rect x="10.8" y="11.3" width="10.4" height="10.4" rx="2.1" fill="#f1f3f9"/>
+  <g fill="#4a56d6">
+    <circle cx="13.5" cy="14" r="1.15"/><circle cx="18.5" cy="14" r="1.15"/>
+    <circle cx="16" cy="16.5" r="1.15"/>
+    <circle cx="13.5" cy="19" r="1.15"/><circle cx="18.5" cy="19" r="1.15"/>
+  </g>
+</svg>
