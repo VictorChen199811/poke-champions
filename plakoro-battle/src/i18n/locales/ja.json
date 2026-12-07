@@ -212,7 +212,6 @@
       "lastRoll": "直前のサイコロ",
       "energyDie": "エネコロ",
       "charDie": "キャラコロ",
-      "skip": "アニメーションを飛ばす",
       "nextEnergy": "次の番のエネコロ {n}",
       "shield": "ダメージ -{n}",
       "immune": "ダメージ無効",

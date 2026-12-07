@@ -212,7 +212,6 @@
       "lastRoll": "最近一次擲骰",
       "energyDie": "能量骰",
       "charDie": "角色骰",
-      "skip": "略過動畫",
       "nextEnergy": "下一回合能量骰 {n}",
       "shield": "減傷 {n}",
       "immune": "免傷",

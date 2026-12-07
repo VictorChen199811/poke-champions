@@ -37,7 +37,6 @@ const foe = 1 - you
 const shown = ref(props.source.getState()) // 已經播完的狀態；按鈕是否可按都看它
 const hp = reactive([shown.value.players[0].hp, shown.value.players[1].hp])
 const busy = ref(false)
-const skip = ref(false)
 const log = ref([])
 const logEl = ref(null)
 const lastRoll = reactive({ player: null, moveId: null, energy: [], success: null, chars: [], evolution: null })
@@ -55,16 +54,16 @@ let logId = 0
 let alive = true
 
 const reducedMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-const wait = (ms) => (skip.value || reducedMotion || !alive ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)))
+const wait = (ms) => (reducedMotion || !alive ? Promise.resolve() : new Promise((r) => setTimeout(r, ms)))
 
 // ── 擲骰動畫：骰子先翻滾（快速換面），再一顆一顆停在實際擲出的結果 ──
 /** energy：還在滾的能量骰位置；char：最後一顆角色骰是否在滾；evo：進化骰是否在滾 */
 const rolling = reactive({ energy: [], char: false, evo: false })
 /** 進化骰滾動時輪流閃過的面：true 是進化圖案，false 是空白面 */
 const evoFace = ref(false)
-const animating = () => !skip.value && !reducedMotion && alive
+const animating = () => !reducedMotion && alive
 const pickRandom = (list) => list[Math.floor(Math.random() * list.length)]
-/** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；略過動畫時直接結束 */
+/** 每隔一小段時間呼叫 tick 換一次面，持續 ms 毫秒；減少動態效果的設定下直接結束 */
 async function tumble(ms, tick) {
   tick()
   const timer = setInterval(tick, 170)
@@ -251,7 +250,6 @@ async function drain() {
     hp[1] = batch.state.players[1].hp
   }
   busy.value = false
-  skip.value = false
 }
 
 let unsubscribe = null
@@ -589,7 +587,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <PkButton variant="primary" :disabled="againDisabled" @click="$emit('again')">{{ againLabel || t('plakoro.board.again') }}</PkButton>
         <PkButton v-if="!online" @click="$emit('edit')">{{ t('plakoro.board.edit') }}</PkButton>
       </div>
-      <PkButton v-else-if="busy && !skip" size="sm" variant="ghost" @click="skip = true">{{ t('plakoro.board.skip') }}</PkButton>
       </div>
     </div>
 
@@ -737,6 +734,38 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-board--fixed .pk-hud { flex: none; max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
 .pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .pk-board--fixed .pk-foot { flex: none; }
+/* 手機：一個螢幕要同時放得下記分板、擲骰結果和四張招式卡，所以全部排緊一點——
+   擲骰結果的兩欄並排、招式卡兩張一排、字級與留白縮小 */
+@media (max-width: 520px) {
+  .pk-board--fixed { gap: 6px; }
+  .pk-board--fixed .pk-hud { gap: 6px; max-height: 56%; }
+  .pk-board--fixed .pk-side__info { padding: 6px 8px; }
+  .pk-board--fixed .pk-center { gap: 4px; padding: 6px 8px; }
+  .pk-board--fixed .pk-banner { font-size: 0.9rem; }
+  .pk-board--fixed .pk-banner__dice { font-size: 0.78rem; }
+  .pk-board--fixed .pk-roll { gap: 4px; }
+  .pk-board--fixed .pk-roll__move { font-size: 0.85rem; }
+  .pk-board--fixed .pk-roll__cols { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
+  .pk-board--fixed .pk-roll__col { gap: 4px; padding: 6px; }
+  .pk-board--fixed .pk-roll__row { flex-wrap: wrap; gap: 2px 4px; min-height: 0; }
+  .pk-board--fixed .pk-roll__row > .pk-roll__label { min-width: 0; }
+  .pk-board--fixed .pk-roll__dice { gap: 3px; }
+  .pk-board--fixed .pk-roll__die { padding: 2px; }
+  .pk-board--fixed .pk-roll__char { padding: 2px 6px; }
+  .pk-board--fixed .pk-roll__group { gap: 4px; padding: 2px 4px; font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-roll__fx { font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-my-moves__title { margin-bottom: 4px; font-size: 0.82rem; }
+  .pk-board--fixed .pk-dice-choice { margin-bottom: 6px; padding: 6px 8px; }
+  .pk-board--fixed .pk-my-moves__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: 3px; padding: 8px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__head) { gap: 4px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__name) { font-size: 0.88rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__damage) { font-size: 1rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__label) { margin-right: 2px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__rate) { flex-basis: 100%; margin-left: 0; font-size: 0.7rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__line) { font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-foot__log { padding: 4px 10px; }
+}
 
 .pk-turn {
   position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);

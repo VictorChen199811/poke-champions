@@ -212,7 +212,6 @@
       "lastRoll": "Latest roll",
       "energyDie": "Energy dice",
       "charDie": "Character die",
-      "skip": "Skip animation",
       "nextEnergy": "Next turn energy dice {n}",
       "shield": "Damage -{n}",
       "immune": "Immune",

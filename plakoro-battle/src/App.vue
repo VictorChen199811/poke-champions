@@ -312,8 +312,9 @@ function changeLocale(e) {
 .user__link--on { color: var(--accent-text); background: var(--accent-soft); }
 .user__link--logout:hover { color: var(--danger, var(--warning)); }
 .user__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
-/* 手機：登入按鈕只留圖示（和主站一樣）；頁首放不下深淺色切換，移到頁尾 */
-@media (max-width: 420px) {
+/* 手機：登入按鈕只留圖示（和主站一樣）；頁首放不下深淺色切換，移到頁尾。
+   大尺寸手機（430、440px 寬）也放不下，所以界線設在 520px */
+@media (max-width: 520px) {
   .login-btn { padding: 0 10px; margin-left: 2px; }
   .login-btn__text { display: none; }
   .user { margin-left: 2px; }
@@ -350,6 +351,15 @@ function changeLocale(e) {
 .nav__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .nav__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .nav__item--on { color: var(--accent-text); background: var(--accent-soft); }
+/* 很窄的手機（320px）：站名、導覽列再縮一點，第二個分組的選單改靠右才不會超出畫面 */
+@media (max-width: 350px) {
+  .brand__btn { gap: 6px; padding-right: 4px; font-size: 0.92rem; }
+  .brand__ball { width: 22px; height: 22px; }
+  .top__lang select { padding: 0; }
+  .nav { gap: 0; }
+  .nav .nav__link { padding: 0 7px; font-size: 0.8rem; }
+  .nav__group:nth-of-type(2) .nav__menu { left: auto; right: 0; }
+}
 /* 手機：四個項目平均分配寬度，子頁名稱省略，選單不超出畫面 */
 @media (max-width: 520px) {
   .nav { gap: 2px; }
@@ -368,5 +378,5 @@ function changeLocale(e) {
 .foot__links a:hover { text-decoration: underline; }
 .foot__theme { display: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent-text); background: none; border: 0; cursor: pointer; }
 .foot__theme:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-@media (max-width: 420px) { .foot__theme { display: inline; } }
+@media (max-width: 520px) { .foot__theme { display: inline; } }
 </style>
