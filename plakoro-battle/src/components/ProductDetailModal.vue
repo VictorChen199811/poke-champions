@@ -12,6 +12,8 @@ import { useProductFormat } from '../game/useProductFormat.js'
 import { dexById } from '../game/dex.js'
 import { PRODUCTS, productImages, isUpcoming } from '../game/products.js'
 import { CHIP_ENTRIES } from '../game/chips.js'
+import { DICE, diceImage } from '../game/dice.js'
+import cards from '../data/cards.json'
 
 const props = defineProps({
   /** 要顯示的商品；null 表示關閉 */
@@ -43,6 +45,24 @@ const energyRows = (chips) => [
   { key: 'single', label: t('products.energySingle'), faces: chips.single.map((x) => [x]) },
   { key: 'double', label: t('products.energyDouble'), faces: chips.double },
 ].filter((r) => r.faces.length)
+
+// ── 探險盒組：一盒隨機一隻，把每一隻那盒會有什麼分開列出來 ──
+const isRandomBox = computed(() => opened.value?.category === 'explore')
+const FINISH_ORDER = ['standard', 'clear', 'glitter']
+const boxes = computed(() => {
+  if (!isRandomBox.value) return []
+  const p = opened.value
+  return p.pokemon.map((id) => ({
+    id,
+    type: dexById.get(id)?.type,
+    // 角色骰的款式：原色、透明、亮粉各有 A、B 兩款
+    dice: DICE.filter((d) => d.product === p.id && d.pokemon === id)
+      .sort((a, b) => FINISH_ORDER.indexOf(a.finish) - FINISH_ORDER.indexOf(b.finish) || String(a.variant).localeCompare(String(b.variant))),
+    moveCards: cards.moves.filter((m) => m.pokemon === id && m.products.includes(p.id)).length,
+    chips: energy.value.find((e) => e.pokemon === id)?.chips ?? null,
+  }))
+})
+const dieCaption = (d) => [d.variant ? t('dice.variant', { v: d.variant }) : null, t(`dice.finish.${d.finish}`)].filter(Boolean).join('・')
 
 const contentLabel = (c) => {
   const base = terms.value.items[c.item] ?? c.nameJa
@@ -82,12 +102,16 @@ const contentLabel = (c) => {
           <span v-if="opened.upcoming" class="prod__tag prod__tag--soon">{{ t('products.upcoming') }}</span>
         </p>
         <p v-if="locale !== 'ja'" class="pd__ja" lang="ja">{{ opened.nameJa }}</p>
+        <p v-if="isRandomBox" class="pd__random" role="note">
+          <strong>{{ t('products.randomTitle') }}</strong>
+          {{ t('products.randomNotice', { n: opened.pokemon.length }) }}
+        </p>
         <dl class="pd__meta">
           <div><dt>{{ terms.labels.price }}</dt><dd>{{ priceText(opened) }}</dd></div>
           <div><dt>{{ terms.labels.releaseDate }}</dt><dd>{{ releaseText(opened) }}</dd></div>
         </dl>
 
-        <section v-if="opened.allPokemon.length">
+        <section v-if="opened.allPokemon.length && !isRandomBox">
           <h3 class="pd__h3">{{ opened.pokemon.length ? t('products.pokemonTitle') : t('products.featuredTitle') }}</h3>
           <ul class="pd__mons">
             <li v-for="id in opened.allPokemon" :key="id">
@@ -100,21 +124,45 @@ const contentLabel = (c) => {
         </section>
 
         <section v-if="opened.contents.length">
-          <h3 class="pd__h3">{{ t('products.contentsTitle', { n: opened.contents.length }) }}</h3>
+          <h3 class="pd__h3">{{ t(isRandomBox ? 'products.perBoxTitle' : 'products.contentsTitle', { n: opened.contents.length }) }}</h3>
           <ul class="pd__contents">
             <li v-for="(c, i) in opened.contents" :key="i"><span>{{ contentLabel(c) }}</span><span class="pd__count">× {{ c.count }}</span></li>
           </ul>
         </section>
 
-        <section v-if="energy.length" class="pd__energy">
+        <!-- 探險盒組：每一隻那一盒的內容（角色骰款式、晶片、招式卡） -->
+        <section v-if="isRandomBox && boxes.length">
+          <h3 class="pd__h3">{{ t('products.boxesTitle', { n: boxes.length }) }}</h3>
+          <div class="pd__boxes">
+            <article v-for="b in boxes" :key="b.id" class="pd__box">
+              <h4 class="pd__box-name">
+                <EnergyPip v-if="b.type" :type="b.type" size="sm" />{{ text.pokemonLabel(b.id) }}
+                <RouterLink :to="{ name: 'pokemon-moves', params: { locale, pokemon: b.id } }" class="pd__box-link">{{ t('products.boxMoves', { n: b.moveCards }) }} →</RouterLink>
+              </h4>
+              <ul v-if="b.dice.length" class="pd__box-dice">
+                <li v-for="d in b.dice" :key="d.id">
+                  <img :src="diceImage(d.thumb)" :alt="`${text.pokemonLabel(b.id)} ${dieCaption(d)}`" loading="lazy" width="120" height="120">
+                  <span>{{ dieCaption(d) }}</span>
+                </li>
+              </ul>
+              <dl v-if="b.chips" class="pd__energy-rows pd__box-chips">
+                <div v-for="r in energyRows(b.chips)" :key="r.key">
+                  <dt>{{ r.label }}<span class="pd__energy-n">× {{ r.faces.length }}</span><span v-if="!b.chips.verified" class="prod__tag prod__tag--soon">{{ t('chips.unverified') }}</span></dt>
+                  <dd><EnergyFace v-for="(face, i) in r.faces" :key="i" :energies="face" size="lg" /></dd>
+                </div>
+              </dl>
+              <p v-else class="pd__note">{{ t('chips.unknown') }}</p>
+            </article>
+          </div>
+        </section>
+
+        <section v-if="energy.length && !isRandomBox" class="pd__energy">
           <h3 class="pd__h3">
             {{ t('products.energyTitle') }}
             <span v-if="!energy[0].chips.verified" class="prod__tag prod__tag--soon">{{ t('chips.unverified') }}</span>
           </h3>
           <p v-if="energy[0].chips.sameAs" class="pd__note">{{ t('chips.sameAs', { list: energy[0].chips.sameAs.map(productName).join(locale === 'en' ? ', ' : '、') }) }}</p>
-          <p v-if="energy[0].pokemon" class="pd__note">{{ t('products.energyRandom') }}</p>
           <div v-for="e in energy" :key="e.id" class="pd__energy-block">
-            <p v-if="e.pokemon" class="pd__energy-mon">{{ text.pokemonLabel(e.pokemon) }}</p>
             <dl class="pd__energy-rows">
               <div v-for="r in energyRows(e.chips)" :key="r.key">
                 <dt>{{ r.label }}<span class="pd__energy-n">× {{ r.faces.length }}</span></dt>
@@ -168,6 +216,19 @@ const contentLabel = (c) => {
 .pd__contents li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 0.9rem; }
 .pd__contents li + li { border-top: 1px solid var(--border); }
 .pd__count { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pd__random { padding: 10px 12px; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.pd__random strong { display: block; color: var(--warning); }
+.pd__boxes { display: flex; flex-direction: column; gap: 10px; }
+.pd__box { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pd__box-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 1rem; }
+.pd__box-link { margin-left: auto; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.pd__box-link:hover { text-decoration: underline; }
+/* 原色、透明、亮粉各 A、B 兩款：寬的時候六顆排一列，窄的時候三顆一列 */
+.pd__box-dice { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; list-style: none; }
+@media (max-width: 480px) { .pd__box-dice { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pd__box-dice li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); text-align: center; }
+.pd__box-dice img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: var(--radius-xs); }
+.pd__box-chips dt .prod__tag { margin-left: 4px; }
 .pd__energy { padding: 12px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); }
 .pd__energy .pd__h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .pd__energy-block + .pd__energy-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }

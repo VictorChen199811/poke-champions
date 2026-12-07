@@ -453,12 +453,16 @@
     "energyTitle": "エネルギー構成",
     "energySingle": "単エネルギーチップ（丸スロット）",
     "energyDouble": "ダブルエネルギーチップ（角スロット）",
-    "energyRandom": "1箱にランダムで1匹。下は各ポケモンに付くチップです。",
     "energyFinder": "チップ検索で商品を比べる",
     "imagesLabel": "商品写真",
     "imageN": "{total}枚中{n}枚目",
     "imageAlt": "{name}（{total}枚中{n}枚目）",
-    "imageOpen": "原寸で開く"
+    "imageOpen": "原寸で開く",
+    "randomTitle": "ランダム封入",
+    "randomNotice": "1箱に下の{n}匹のうち1匹がランダムで入っています。選ぶことはできません。キャラコロの種類と色もランダムです。",
+    "perBoxTitle": "1箱の内容（{n}種）",
+    "boxesTitle": "ポケモンごとの箱の中身（全{n}匹）",
+    "boxMoves": "ワザカード{n}種"
   },
   "dice": {
     "title": "キャラコロ図鑑",

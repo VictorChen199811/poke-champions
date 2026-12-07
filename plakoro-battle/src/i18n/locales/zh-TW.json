@@ -453,12 +453,16 @@
     "energyTitle": "能量構成",
     "energySingle": "單能量晶片（圓槽）",
     "energyDouble": "雙能量晶片（方槽）",
-    "energyRandom": "盒內隨機一隻，下面是抽到每一隻時附的晶片。",
     "energyFinder": "用晶片搜尋器比較各商品",
     "imagesLabel": "商品照片",
     "imageN": "第 {n} 張，共 {total} 張",
     "imageAlt": "{name}（第 {n} 張，共 {total} 張）",
-    "imageOpen": "開啟原尺寸"
+    "imageOpen": "開啟原尺寸",
+    "randomTitle": "盒內隨機抽選",
+    "randomNotice": "每盒隨機附入下列 {n} 隻寶可夢的其中 1 隻，購買時無法指定；角色骰的款式與顏色也是隨機的。",
+    "perBoxTitle": "每一盒的內容物（{n} 種）",
+    "boxesTitle": "每一隻那一盒的內容（共 {n} 隻）",
+    "boxMoves": "招式卡 {n} 種"
   },
   "dice": {
     "title": "骰子圖鑑",
