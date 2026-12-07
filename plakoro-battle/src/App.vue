@@ -29,11 +29,11 @@ const nav = computed(() => [
     items: [
       { name: 'battle', label: t('site.nav.battle') },
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
-      // 有還沒處理的好友邀請、對戰邀請時，旁邊顯示數量
-      { name: 'friends', label: t('site.nav.friends'), also: ['friends-add'], badge: pendingCount.value },
       { name: 'rank', label: t('site.nav.rank') },
     ],
   },
+  // 有還沒處理的好友邀請、對戰邀請時，旁邊顯示數量
+  { name: 'friends', label: t('site.nav.friends'), also: ['friends-add'], badge: pendingCount.value },
   {
     group: 'data',
     label: t('site.nav.groupData'),
@@ -192,6 +192,7 @@ function changeLocale(e) {
           :aria-current="isCurrent(entry) ? 'page' : undefined"
         >
           {{ entry.label }}
+          <span v-if="entry.badge" class="nav__badge" :aria-label="t('friends.pending', { n: entry.badge })">{{ entry.badge }}</span>
         </RouterLink>
         <div v-else class="nav__group">
           <button
@@ -377,15 +378,23 @@ function changeLocale(e) {
   .brand__btn { gap: 6px; padding-right: 4px; font-size: 0.92rem; }
   .brand__ball { width: 22px; height: 22px; }
   .top__lang select { padding: 0; }
-  .nav { gap: 0; }
-  .nav .nav__link { padding: 0 7px; font-size: 0.8rem; }
   .nav__group:nth-of-type(2) .nav__menu { left: auto; right: 0; }
 }
-/* 手機：四個項目平均分配寬度，子頁名稱省略，選單不超出畫面 */
+/* 手機：字與間距縮小，子頁名稱省略，五個項目排得下、選單不超出畫面 */
 @media (max-width: 520px) {
   .nav { gap: 2px; }
-  .nav__link { padding: 0 10px; font-size: 0.85rem; }
+  .nav__link { gap: 4px; padding: 0 8px; font-size: 0.85rem; }
   .nav__sub { display: none; }
+}
+/* 一般手機（440px 以下）：英文、日文的五個項目要再擠一點才排得下；數量改成疊在項目右上角的小圓點，不佔寬度 */
+@media (max-width: 440px) {
+  .nav { gap: 0; }
+  .nav__link { position: relative; gap: 3px; padding: 0 6px; font-size: 0.8rem; }
+  .nav > .nav__link > .nav__badge { position: absolute; top: 2px; right: -2px; min-width: 14px; height: 14px; padding: 0 3px; font-size: 0.6rem; }
+}
+/* 很窄的手機（320px） */
+@media (max-width: 350px) {
+  .nav .nav__link { padding: 0 4px; font-size: 0.78rem; }
 }
 
 .main { min-height: 60vh; padding: 24px 0 48px; }
