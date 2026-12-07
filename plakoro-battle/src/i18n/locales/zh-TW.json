@@ -19,7 +19,9 @@
       "chips": "晶片搜尋器",
       "pvp": "好友對戰",
       "groupPlay": "對戰",
-      "groupData": "資料"
+      "groupData": "資料",
+      "rank": "Rank",
+      "diceStats": "骰組勝率"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
@@ -70,6 +72,14 @@
     "me": {
       "title": "我的 PLAKORO｜Poké PLAKORO Dex",
       "description": "登入後記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。"
+    },
+    "rank": {
+      "title": "Rank｜Poké PLAKORO Dex",
+      "description": "PLAKORO 對戰排名，功能開發中。"
+    },
+    "diceStats": {
+      "title": "骰組勝率｜Poké PLAKORO Dex",
+      "description": "PLAKORO 各種骰組的對戰勝率統計，功能開發中。"
     }
   },
   "plakoro": {
@@ -632,6 +642,18 @@
     "title": "找不到這個頁面",
     "desc": "網址可能打錯了，或是這個頁面已經移走。",
     "home": "回首頁"
+  },
+  "comingSoon": {
+    "badge": "待開發",
+    "note": "這個功能還在開發中，完成後會在這裡開放。",
+    "rank": {
+      "title": "Rank",
+      "desc": "依對戰成績排出玩家排名。"
+    },
+    "diceStats": {
+      "title": "骰組勝率",
+      "desc": "統計各種骰組在對戰中的勝率。"
+    }
   },
   "account": {
     "title": "我的 PLAKORO",

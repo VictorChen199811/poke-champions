@@ -19,7 +19,9 @@
       "chips": "Chip Finder",
       "pvp": "Friend Battle",
       "groupPlay": "Play",
-      "groupData": "Data"
+      "groupData": "Data",
+      "rank": "Rank",
+      "diceStats": "Dice Build Win Rates"
     },
     "footer": {
       "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
@@ -70,6 +72,14 @@
     "me": {
       "title": "My PLAKORO – Poké PLAKORO Dex",
       "description": "Sign in to track your character dice collection and save your own builds to use in battle."
+    },
+    "rank": {
+      "title": "Rank – Poké PLAKORO Dex",
+      "description": "PLAKORO battle rankings. In development."
+    },
+    "diceStats": {
+      "title": "Dice Build Win Rates – Poké PLAKORO Dex",
+      "description": "Win rates for PLAKORO dice builds. In development."
     }
   },
   "plakoro": {
@@ -632,6 +642,18 @@
     "title": "Page not found",
     "desc": "The address may be wrong, or the page may have moved.",
     "home": "Back to home"
+  },
+  "comingSoon": {
+    "badge": "In development",
+    "note": "This feature is still being built. It will open here once it is ready.",
+    "rank": {
+      "title": "Rank",
+      "desc": "Player rankings based on battle results."
+    },
+    "diceStats": {
+      "title": "Dice Build Win Rates",
+      "desc": "How often each dice build wins in battle."
+    }
   },
   "account": {
     "title": "My PLAKORO",
