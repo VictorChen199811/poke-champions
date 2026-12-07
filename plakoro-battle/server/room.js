@@ -22,6 +22,23 @@ export const SETUP_MS = 90_000
  * 猜贏的人選先攻或後攻也用同一個時限，超時就當作選先攻。
  */
 export const RPS_MS = 30_000
+/** 三戰兩勝時兩局之間的時限（毫秒）。雙方都按了「下一局」就直接開始；時間到了，任何一方都可以讓房間進到下一局。 */
+export const NEXT_GAME_MS = 30_000
+/** 三戰兩勝：開場要交出幾隊。每一局從還沒用過的隊伍裡選一隊，用過的不能再選。 */
+export const TEAM_COUNT = 3
+/** 每一局選隊的時限（毫秒）。時間到了還沒選，玩家端會自動選第一支還沒用過的；人不在時對手可以請伺服器替他選。 */
+export const PICK_MS = 30_000
+/** 賽制 → 最多打幾局（先拿到過半的勝場就贏）。single 一局決勝，bo3 三戰兩勝。 */
+export const FORMATS = { single: 1, bo3: 3 }
+export const DEFAULT_FORMAT = 'single'
+// used：雙方已經用過的隊伍編號（0 起算），只有三戰兩勝會用到
+const newMatch = (format) => ({ bestOf: FORMATS[format], wins: [0, 0], game: 1, winner: null, used: [[], []] })
+/** 這個房間是不是「開場交三隊、每局選一隊」的賽制 */
+const usesTeams = (room) => (room.pub.match?.bestOf ?? 1) > 1
+/** 配置階段的時限：要配三隊的賽制給三倍時間 */
+const setupMs = (room) => (usesTeams(room) ? SETUP_MS * TEAM_COUNT : SETUP_MS)
+/** 這場比賽（一局或一個系列賽）是不是還沒分出勝負；改版前建立的房間沒有 match，當作一局決勝 */
+const matchUndecided = (room) => !!room.pub.match && room.pub.match.winner == null
 export const HANDS = ['rock', 'paper', 'scissors']
 /** a 贏 b 回傳 1，輸回傳 -1，平手 0 */
 export const compareHands = (a, b) => (a === b ? 0 : (HANDS.indexOf(a) - HANDS.indexOf(b) + 3) % 3 === 1 ? 1 : -1)
@@ -76,14 +93,20 @@ const touch = (room, now) => {
   return room
 }
 
-/** 建立房間，建立的人坐 0 號座位 */
-export function createRoom({ token, name, now }) {
-  if (!validToken(token)) throw new RoomError('bad-request')
+/** 建立房間，建立的人坐 0 號座位。format 是賽制（FORMATS 的鍵），不給就是一局決勝。 */
+export function createRoom({ token, name, format = DEFAULT_FORMAT, now }) {
+  if (!validToken(token) || !Object.hasOwn(FORMATS, format)) throw new RoomError('bad-request')
   return {
     createdAt: now,
     pub: {
       version: ROOM_VERSION,
-      status: 'waiting', // waiting（等朋友加入）→ setup（各自配置）→ rps（猜拳，贏的人選先後攻）→ playing → finished
+      // waiting（等朋友加入）→ setup（各自配置）→ rps（猜拳，贏的人選先後攻）→ playing → finished
+      // 三戰兩勝在 setup 一次交出三隊，之後每一局開始前多一個 pick（各自選這一局要用的隊伍）
+      status: 'waiting',
+      format,
+      // 比賽進度：bestOf 最多幾局、wins 雙方勝場、game 現在是第幾局、winner 整場比賽的贏家（還沒分出來是 null）。
+      // 三戰兩勝時，一局打完（finished）但 winner 還是 null，表示還要打下一局。
+      match: newMatch(format),
       seats: [{ name: cleanName(name), ready: false }, null],
       state: null,
       batch: null, // 最近一步：{ no（這場的第幾步，開場是 0）, actor, events }
@@ -97,7 +120,8 @@ export function createRoom({ token, name, now }) {
       updatedAt: now,
       expiresAt: now + ROOM_TTL_MS,
     },
-    priv: { tokens: [hashToken(token), null], setups: [null, null], hands: [null, null] },
+    // teams：三戰兩勝開場交出的三隊；picks：這一局各自選了第幾隊（對手看不到）
+    priv: { tokens: [hashToken(token), null], setups: [null, null], hands: [null, null], teams: [null, null], picks: [null, null] },
   }
 }
 
@@ -117,7 +141,7 @@ export function joinRoom(room, { token, name, now }) {
   room.priv.tokens[1] = hashToken(token)
   room.pub.seats[1] = { name: cleanName(name), ready: false }
   room.pub.status = 'setup'
-  room.pub.deadline = now + SETUP_MS
+  room.pub.deadline = now + setupMs(room)
   return { room: touch(room, now), seat: 1 }
 }
 
@@ -139,20 +163,71 @@ function validateSetup(db, setup) {
   return clean
 }
 
+function startRps(room, now) {
+  room.pub.status = 'rps'
+  room.pub.rps = { round: 1, picked: [false, false], last: null, hands: null, winner: null }
+  room.priv.hands = [null, null]
+  room.pub.deadline = now + RPS_MS
+}
+
+const unusedTeams = (room, seat) => [...Array(TEAM_COUNT).keys()].filter((i) => !room.pub.match.used[seat].includes(i))
+
+/** 雙方都選好這一局的隊伍：記成用過的，進入猜拳。選了哪一隊到開戰才公開。 */
+function resolvePicks(room, now) {
+  const { picks, teams } = room.priv
+  if (picks[0] == null || picks[1] == null) return
+  for (const seat of [0, 1]) room.pub.match.used[seat].push(picks[seat])
+  room.priv.setups = [teams[0][picks[0]], teams[1][picks[1]]]
+  room.priv.picks = [null, null]
+  startRps(room, now)
+}
+
+/** 三戰兩勝每一局開始前：各自從還沒用過的隊伍裡選一隊。只剩一隊（第三局）就不用選。 */
+function startPick(room, now) {
+  room.pub.status = 'pick'
+  room.pub.deadline = now + PICK_MS
+  room.priv.picks = [null, null]
+  for (const seat of [0, 1]) {
+    const left = unusedTeams(room, seat)
+    room.priv.picks[seat] = left.length === 1 ? left[0] : null
+    room.pub.seats[seat].ready = left.length === 1
+  }
+  resolvePicks(room, now)
+}
+
 /**
- * 送出配置（準備完成）。雙方都送出後進入猜拳；配置要等猜拳完、決定先後攻、開戰時才一起公開。
+ * 送出配置（準備完成）。配置要等猜拳完、決定先後攻、開戰時才公開。
+ * 一局決勝交一隊（setup），雙方都送出後進入猜拳；
+ * 三戰兩勝一次交三隊（setups，不能有兩隊完全一樣），雙方都送出後各自選第一局要用的隊伍。
  */
-export function submitSetup(room, { token, setup, now }, db) {
+export function submitSetup(room, { token, setup, setups, now }, db) {
   const seat = requireSeat(room, token)
   if (room.pub.status !== 'setup') throw new RoomError('wrong-phase')
+  if (usesTeams(room)) {
+    if (!Array.isArray(setups) || setups.length !== TEAM_COUNT) throw new RoomError('bad-request')
+    const teams = setups.map((s) => validateSetup(db, s))
+    if (new Set(teams.map((s) => JSON.stringify(s))).size !== TEAM_COUNT) throw new RoomError('duplicate-team')
+    room.priv.teams[seat] = teams
+    room.pub.seats[seat].ready = true
+    if (room.priv.teams[0] && room.priv.teams[1]) startPick(room, now)
+    return touch(room, now)
+  }
   room.priv.setups[seat] = validateSetup(db, setup)
   room.pub.seats[seat].ready = true
-  if (room.priv.setups[0] && room.priv.setups[1]) {
-    room.pub.status = 'rps'
-    room.pub.rps = { round: 1, picked: [false, false], last: null, hands: null, winner: null }
-    room.priv.hands = [null, null]
-    room.pub.deadline = now + RPS_MS
-  }
+  if (room.priv.setups[0] && room.priv.setups[1]) startRps(room, now)
+  return touch(room, now)
+}
+
+/** 三戰兩勝：選這一局要用的隊伍（index 是開場交出的第幾隊，0 起算）。用過的不能再選，選了不能改。 */
+export function pickTeam(room, { token, index, now }) {
+  const seat = requireSeat(room, token)
+  if (room.pub.status !== 'pick') throw new RoomError('wrong-phase')
+  if (room.priv.picks[seat] != null) throw new RoomError('already-picked')
+  if (!Number.isInteger(index) || index < 0 || index >= TEAM_COUNT) throw new RoomError('bad-request')
+  if (room.pub.match.used[seat].includes(index)) throw new RoomError('team-used')
+  room.priv.picks[seat] = index
+  room.pub.seats[seat].ready = true
+  resolvePicks(room, now)
   return touch(room, now)
 }
 
@@ -209,6 +284,7 @@ export function cancelSetup(room, { token, now }) {
   const seat = requireSeat(room, token)
   if (room.pub.status !== 'setup') throw new RoomError('wrong-phase')
   room.priv.setups[seat] = null
+  if (room.priv.teams) room.priv.teams[seat] = null
   room.pub.seats[seat].ready = false
   return touch(room, now)
 }
@@ -217,6 +293,13 @@ function finish(room, winner, reason, now) {
   room.pub.status = 'finished'
   room.pub.deadline = null
   room.pub.endReason = reason
+  const { match } = room.pub
+  if (match) {
+    match.wins[winner] += 1
+    if (match.wins[winner] > match.bestOf / 2) match.winner = winner
+    // 還沒分出勝負：限時進下一局
+    else room.pub.deadline = now + NEXT_GAME_MS
+  }
   if (room.pub.state.phase !== 'finished') {
     // 不是打到 HP 歸零（超時、認輸）：由伺服器直接結束，並補一個結束事件讓畫面播
     room.pub.state = { ...room.pub.state, phase: 'finished', winner, pending: null }
@@ -251,9 +334,18 @@ export function act(room, { token, action, now }, db, roller) {
  * 對手超過時限還沒做決定：等待的一方可以宣告勝利。
  * 猜拳時不判勝負：自己已經出拳、對手超時還沒出，就由伺服器替對手隨機出一拳；
  * 對手猜贏了卻超時沒選先後攻，就當作他選先攻。
+ * 選隊時也不判勝負：自己已經選了、對手超時還沒選，就替對手選第一支還沒用過的隊伍。
  */
 export function claimTimeout(room, { token, now }, db, rng = Math.random) {
   const seat = requireSeat(room, token)
+  if (room.pub.status === 'pick') {
+    if (room.priv.picks[seat] == null) throw new RoomError('your-turn')
+    if (now < room.pub.deadline) throw new RoomError('not-yet')
+    room.priv.picks[1 - seat] = unusedTeams(room, 1 - seat)[0]
+    room.pub.seats[1 - seat].ready = true
+    resolvePicks(room, now)
+    return touch(room, now)
+  }
   if (room.pub.status === 'rps') {
     const { winner } = room.pub.rps
     if (winner != null) {
@@ -275,21 +367,25 @@ export function claimTimeout(room, { token, now }, db, rng = Math.random) {
   return finish(room, seat, 'timeout', now)
 }
 
-/** 認輸 */
+/** 認輸（三戰兩勝時只輸掉這一局） */
 export function forfeit(room, { token, now }) {
   const seat = requireSeat(room, token)
   if (room.pub.status !== 'playing') throw new RoomError('wrong-phase')
   return finish(room, 1 - seat, 'forfeit', now)
 }
 
-/** 打完之後想再來一場：雙方都按了就回到配置階段 */
+/**
+ * 打完一局之後繼續。
+ * 整場比賽已經結束時是「再來一場」：雙方都按了就回到配置階段，比數歸零、隊伍重交。
+ * 三戰兩勝還沒分出勝負時是「下一局」：雙方都按了就各自選下一局的隊伍；
+ * 時限到了之後只要有一方按就會開始，不用等對手。
+ */
 export function rematch(room, { token, now }) {
   const seat = requireSeat(room, token)
   if (room.pub.status !== 'finished') throw new RoomError('wrong-phase')
   room.pub.rematch[seat] = true
-  if (room.pub.rematch[0] && room.pub.rematch[1]) {
-    room.pub.status = 'setup'
-    room.pub.deadline = now + SETUP_MS
+  const midMatch = matchUndecided(room)
+  if ((room.pub.rematch[0] && room.pub.rematch[1]) || (midMatch && now >= room.pub.deadline)) {
     room.pub.rps = null
     room.pub.state = null
     room.pub.batch = null
@@ -298,6 +394,15 @@ export function rematch(room, { token, now }) {
     room.pub.seats.forEach((s) => { s.ready = false })
     room.priv.setups = [null, null]
     room.priv.hands = [null, null]
+    if (midMatch) {
+      room.pub.match.game += 1
+      startPick(room, now)
+    } else {
+      if (room.pub.match) room.pub.match = newMatch(room.pub.format)
+      room.priv.teams = [null, null]
+      room.pub.status = 'setup'
+      room.pub.deadline = now + setupMs(room)
+    }
   }
   return touch(room, now)
 }
@@ -318,6 +423,7 @@ const live = (handler) => (room, input, ctx) => {
 /** 操作名稱 → 處理函式；Cloud Functions 與測試共用這張表 */
 export const OPS = Object.fromEntries(Object.entries({
   submitSetup: (room, input, ctx) => submitSetup(room, input, ctx.db),
+  pickTeam: (room, input) => pickTeam(room, input),
   pickHand: (room, input) => pickHand(room, input),
   chooseOrder: (room, input, ctx) => chooseOrder(room, input, ctx.db),
   cancelSetup: (room, input) => cancelSetup(room, input),

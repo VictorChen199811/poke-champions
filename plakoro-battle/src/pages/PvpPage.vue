@@ -7,8 +7,10 @@ import { useRoute, useRouter } from 'vue-router'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
 import PlakoroBoard from '../components/PlakoroBoard.vue'
 import PkButton from '../components/ui/PkButton.vue'
+import PkSegmented from '../components/ui/PkSegmented.vue'
 import RpsDuel from '../components/RpsDuel.vue'
 import { randomSetup } from '../game/ai.js'
+import { usePlakoroText } from '../game/usePlakoroText.js'
 import { inBattle } from '../game/battleMode.js'
 import { deciderOf } from '../engine/index.js'
 import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
@@ -18,12 +20,44 @@ import { friends, inviteFriend, invitedTo, withdrawInvites, settleInvites } from
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/
 const NAME_MAX = 16
+/** 開房間時可以選的賽制（和 server/room.js 的 FORMATS 對應） */
+const FORMATS = ['single', 'bo3']
+const FORMAT_KEY = 'plakoro-pvp-format'
+/** 三戰兩勝開場要交出的隊伍數（和 server/room.js 的 TEAM_COUNT 對應） */
+const TEAM_COUNT = 3
+/** 自己在三戰兩勝交出的三隊記在瀏覽器裡：伺服器不公開還沒用到的隊伍，選隊畫面要靠這份來顯示內容 */
+const TEAMS_KEY = 'plakoro-pvp-teams'
+function loadTeams(roomCode) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(TEAMS_KEY) || 'null')
+    return saved?.code === roomCode && Array.isArray(saved.teams) ? saved.teams : []
+  } catch {
+    return []
+  }
+}
+function storeTeams(roomCode, list) {
+  try {
+    localStorage.setItem(TEAMS_KEY, JSON.stringify({ code: roomCode, teams: list }))
+  } catch {
+    // 記不住時，選隊畫面只顯示「第幾隊」
+  }
+}
+function savedFormat() {
+  try {
+    const saved = localStorage.getItem(FORMAT_KEY)
+    return FORMATS.includes(saved) ? saved : FORMATS[0]
+  } catch {
+    return FORMATS[0]
+  }
+}
 
 const { t, te, locale } = useI18n()
+const text = usePlakoroText()
 const route = useRoute()
 const router = useRouter()
 
 const name = ref(savedName())
+const format = ref(savedFormat())
 const codeInput = ref('')
 const busy = ref(false)
 const error = ref('')
@@ -104,12 +138,18 @@ async function run(fn) {
 
 // ── 大廳：開房間、輸入代碼加入 ──
 const cleanCode = computed(() => codeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6))
+const formatOptions = computed(() => FORMATS.map((value) => ({ value, label: t(`pvp.format.${value}`) })))
 const goRoom = (c) => router.push({ name: 'pvp-room', params: { locale: locale.value, code: c } })
 async function createRoom() {
   let created = null
   await run(async () => {
     saveName(name.value.trim())
-    created = await callRoom('create', { name: name.value })
+    try {
+      localStorage.setItem(FORMAT_KEY, format.value)
+    } catch {
+      // 不記住也沒關係
+    }
+    created = await callRoom('create', { name: name.value, format: format.value })
   })
   // 進房間要等上面的操作結束之後，否則「加入房間」會被當成重複操作擋掉
   if (created) goRoom(created.code)
@@ -189,6 +229,7 @@ const enterRoom = () => run(async () => {
   if (roomCode !== code.value) return // 等待期間已經離開這個房間
   seat.value = res.seat
   joined = roomCode
+  myTeams.value = loadTeams(roomCode)
   clock = await serverClock()
   unwatch = await watchRoom(roomCode, onRoom, () => { error.value = t('pvp.errors.offline') })
   ticker = setInterval(() => { now.value = clock() }, 500)
@@ -259,7 +300,60 @@ const timeText = computed(() => {
 })
 
 const op = (name, payload = {}) => run(() => callRoom(name, { code: code.value, ...payload }))
-const submitSetup = (config) => op('submitSetup', { setup: config.player })
+
+// ── 賽制與比數：三戰兩勝開場交三隊，每一局從還沒用過的隊伍裡選一隊 ──
+/** 舊版伺服器建立的房間沒有 match，當作一局決勝 */
+const match = computed(() => (seat.value >= 0 ? pub.value?.match ?? null : null))
+const isSeries = computed(() => (match.value?.bestOf ?? 1) > 1)
+
+/** 這次配置階段已經配好的隊伍（還沒送出） */
+const teams = ref([])
+/** 已經送給伺服器的三隊（選隊畫面用） */
+const myTeams = ref([])
+const setupKey = ref(0)
+const sameTeam = (a, b) => JSON.stringify(a) === JSON.stringify(b)
+async function sendTeams(list) {
+  await op('submitSetup', { setups: list })
+  if (error.value) return false
+  myTeams.value = list
+  storeTeams(code.value, list)
+  return true
+}
+async function submitSetup(config) {
+  if (!isSeries.value) return op('submitSetup', { setup: config.player })
+  error.value = ''
+  if (teams.value.some((x) => sameTeam(x, config.player))) {
+    error.value = t('pvp.errors.duplicate-team')
+    return null
+  }
+  teams.value = [...teams.value, config.player]
+  if (teams.value.length < TEAM_COUNT) {
+    // 換下一隊：配置畫面重新開始（會帶著剛才的配置，改掉不一樣的地方就好）
+    setupKey.value += 1
+    window.scrollTo({ top: 0 })
+    return null
+  }
+  // 伺服器不收：最後一隊拿掉，讓人改完再送
+  if (!(await sendTeams(teams.value))) teams.value = teams.value.slice(0, -1)
+  return null
+}
+function resetTeams() {
+  teams.value = []
+  setupKey.value += 1
+}
+/** 時間到：還沒配的隊伍隨機補滿 */
+function fillTeams() {
+  const list = [...teams.value]
+  for (let tries = 0; list.length < TEAM_COUNT && tries < 200; tries++) {
+    const extra = randomSetup()
+    if (!list.some((x) => sameTeam(x, extra))) list.push(extra)
+  }
+  return list
+}
+const teamInfo = (i) => {
+  const team = myTeams.value[i]
+  return team ? { image: text.pokemonImage(team.pokemonId), name: text.pokemonLabel(team.pokemonId), moves: team.moves.map(text.moveLabel).join(t('plakoro.listSep')) } : null
+}
 
 // ── 配置階段限時 1 分 30 秒：時間到自動送出當下的配置；還沒配完就隨機配一組 ──
 const setupEl = ref(null)
@@ -269,8 +363,40 @@ watch(() => [status.value, timeUp.value, ready.value, busy.value], () => {
   if (status.value !== 'setup' || !timeUp.value || ready.value || busy.value) return
   if (autoSubmitted === pub.value.deadline) return
   autoSubmitted = pub.value.deadline
-  if (!setupEl.value?.submit()) op('submitSetup', { setup: randomSetup() })
+  if (isSeries.value) {
+    const list = fillTeams()
+    teams.value = list
+    sendTeams(list)
+  } else if (!setupEl.value?.submit()) op('submitSetup', { setup: randomSetup() })
 })
+// 離開配置階段（開打、再來一場）之後，下次配置從第一隊重新開始
+watch(status, (now, before) => { if (before === 'setup' || now === 'setup') teams.value = [] })
+async function unready() {
+  await op('cancelSetup')
+  if (!error.value) resetTeams()
+}
+
+// ── 三戰兩勝：每一局開始前選隊 ──
+const usedTeams = computed(() => match.value?.used?.[seat.value] ?? [])
+/** 自己這一局選了第幾隊。伺服器不公開，只記在這裡（重新整理後就只知道「已經選了」） */
+const myTeamPick = ref(null)
+watch(status, (now) => { if (now !== 'pick') myTeamPick.value = null })
+async function pickTeam(index) {
+  if (status.value !== 'pick' || ready.value || usedTeams.value.includes(index)) return
+  myTeamPick.value = index
+  await op('pickTeam', { index })
+  if (error.value) myTeamPick.value = null
+}
+// 時間到了還沒選：自動選第一支還沒用過的隊伍
+let autoTeam = null
+watch(() => [status.value, timeUp.value, ready.value, busy.value], () => {
+  if (status.value !== 'pick' || !timeUp.value || ready.value || busy.value) return
+  if (autoTeam === pub.value.deadline) return
+  autoTeam = pub.value.deadline
+  pickTeam([...Array(TEAM_COUNT).keys()].find((i) => !usedTeams.value.includes(i)))
+})
+/** 自己選好了、對手超時沒選：可以請伺服器替對手選 */
+const canClaimPick = computed(() => status.value === 'pick' && ready.value && !foeReady.value && timeUp.value)
 
 // ── 猜拳決定先後攻：贏的人選先攻或後攻 ──
 const rps = computed(() => (status.value === 'rps' ? pub.value.rps : null))
@@ -319,6 +445,25 @@ function forfeit() {
   confirmForfeit.value = false
   op('forfeit')
 }
+// ── 比數：三戰兩勝時，一局打完但還沒分出勝負就接著打下一局 ──
+const score = computed(() => ({ you: match.value?.wins[seat.value] ?? 0, foe: match.value?.wins[foe.value] ?? 0 }))
+const scoreText = computed(() => `${score.value.you} – ${score.value.foe}`)
+const gameText = computed(() => t('pvp.match.game', { n: match.value?.game ?? 1 }))
+const midMatch = computed(() => status.value === 'finished' && isSeries.value && match.value.winner == null)
+const matchNote = computed(() => {
+  if (status.value !== 'finished' || !isSeries.value) return ''
+  const params = { n: match.value.game, who: foeName.value, ...score.value }
+  if (midMatch.value) return t(pub.value.state.winner === seat.value ? 'pvp.match.gameWin' : 'pvp.match.gameLose', params)
+  return t(match.value.winner === seat.value ? 'pvp.match.matchWin' : 'pvp.match.matchLose', params)
+})
+// 兩局之間的時限到了：自動進下一局（對手不在也不會卡住）
+let autoNext = null
+watch(() => [midMatch.value, timeUp.value, busy.value], () => {
+  if (!midMatch.value || !timeUp.value || busy.value) return
+  if (autoNext === pub.value.deadline) return
+  autoNext = pub.value.deadline
+  op('rematch')
+})
 const voted = computed(() => !!pub.value?.rematch[seat.value])
 const foeVoted = computed(() => !!pub.value?.rematch[foe.value])
 const endNote = computed(() => {
@@ -353,6 +498,11 @@ const endNote = computed(() => {
             </span>
             <h2 class="pvp__h2">{{ t('pvp.createTitle') }}</h2>
             <p class="pvp__hint">{{ t('pvp.createDesc') }}</p>
+            <div class="pvp__format">
+              <span class="pvp__label">{{ t('pvp.format.label') }}</span>
+              <PkSegmented v-model="format" :options="formatOptions" :aria-label="t('pvp.format.label')" />
+              <p class="pvp__hint">{{ t(`pvp.format.${format}Desc`) }}</p>
+            </div>
             <PkButton class="pvp__cta" variant="primary" :disabled="busy" @click="createRoom">{{ t('pvp.create') }}</PkButton>
           </section>
           <section class="pvp__choice">
@@ -405,6 +555,7 @@ const endNote = computed(() => {
       <!-- 對戰進行中收起來：雙方的名字記分板上有，離開要先認輸；高度留給對戰盤面 -->
       <div v-if="!(source && status === 'playing')" class="pvp__bar">
         <span class="pvp__code">{{ t('pvp.room') }} <strong>{{ code }}</strong></span>
+        <span v-if="isSeries" class="pvp__match">{{ t('pvp.format.bo3') }}<template v-if="status !== 'waiting'"> · {{ gameText }} · {{ scoreText }}</template></span>
         <span class="pvp__seat">{{ seatName(seat) }}{{ locale === 'en' ? ` (${t('plakoro.board.you')})` : `（${t('plakoro.board.you')}）` }}</span>
         <span class="pvp__vs">vs</span>
         <span class="pvp__seat">{{ pub.seats[foe] ? foeName : t('pvp.empty') }}</span>
@@ -415,6 +566,7 @@ const endNote = computed(() => {
       <section v-if="status === 'waiting'" class="pvp__panel pvp__panel--center">
         <h2 class="pvp__h2">{{ t('pvp.waitingTitle') }}</h2>
         <p class="pvp__hint">{{ t('pvp.waitingDesc') }}</p>
+        <p v-if="isSeries" class="pvp__hint"><strong>{{ t('pvp.format.bo3') }}</strong>：{{ t('pvp.format.bo3Desc') }}</p>
         <p class="pvp__bigcode" aria-live="off">{{ code }}</p>
         <div class="pvp__row">
           <PkButton v-if="canShare" variant="primary" @click="share">{{ t('pvp.share') }}</PkButton>
@@ -447,13 +599,57 @@ const endNote = computed(() => {
         </p>
         <section v-if="ready" class="pvp__panel pvp__panel--center">
           <h2 class="pvp__h2">{{ t('pvp.readyTitle') }}</h2>
-          <p class="pvp__hint">{{ t('pvp.readyDesc') }}</p>
-          <PkButton :disabled="busy || timeUp" @click="op('cancelSetup')">{{ t('pvp.unready') }}</PkButton>
+          <p class="pvp__hint">{{ t(isSeries ? 'pvp.teams.readyDesc' : 'pvp.readyDesc') }}</p>
+          <PkButton :disabled="busy || timeUp" @click="unready">{{ t('pvp.unready') }}</PkButton>
         </section>
+        <template v-else-if="isSeries">
+          <p class="pvp__hint">{{ t('pvp.teams.setupDesc') }}</p>
+          <div class="pvp__progress">
+            <strong>{{ t('pvp.teams.building', { n: Math.min(teams.length + 1, TEAM_COUNT), total: TEAM_COUNT }) }}</strong>
+            <span v-for="(team, i) in teams" :key="i" class="pvp__chip">{{ t('pvp.teams.team', { n: i + 1 }) }}：{{ text.pokemonLabel(team.pokemonId) }}</span>
+            <PkButton v-if="teams.length" size="sm" variant="ghost" :disabled="busy" @click="resetTeams">{{ t('pvp.teams.reset') }}</PkButton>
+          </div>
+          <PlakoroSetup
+            :key="setupKey" ref="setupEl" online
+            :submit-label="teams.length < TEAM_COUNT - 1 ? t('pvp.teams.confirm', { n: teams.length + 1 }) : t('pvp.ready')"
+            @start="submitSetup"
+          />
+        </template>
         <template v-else>
           <p class="pvp__hint">{{ t('pvp.setupDesc') }}</p>
           <PlakoroSetup ref="setupEl" online :submit-label="t('pvp.ready')" @start="submitSetup" />
         </template>
+      </template>
+
+      <!-- 三戰兩勝：選這一局要用的隊伍 -->
+      <template v-else-if="status === 'pick'">
+        <p class="pvp__status pvp__status--split" role="status">
+          <span>{{ foeReady ? t('pvp.teams.foePicked', { who: foeName }) : t('pvp.teams.foePicking', { who: foeName }) }}</span>
+          <span v-if="remaining !== null" class="pvp__clock" :class="{ 'pvp__time--low': remaining <= 10 }" role="timer">{{ t('pvp.teams.pickTime', { time: timeText }) }}</span>
+        </p>
+        <section class="pvp__panel">
+          <h2 class="pvp__h2">{{ t('pvp.teams.pickTitle', { n: match.game }) }}</h2>
+          <p class="pvp__hint">{{ ready ? t('pvp.teams.pickedDesc', { who: foeName }) : t('pvp.teams.pickDesc') }}</p>
+          <ul class="pvp__teams">
+            <li v-for="(_, i) in TEAM_COUNT" :key="i">
+              <button
+                type="button" class="pvp__team"
+                :class="{ 'pvp__team--used': usedTeams.includes(i), 'pvp__team--chosen': myTeamPick === i }"
+                :disabled="busy || ready || usedTeams.includes(i)" :aria-pressed="myTeamPick === i"
+                @click="pickTeam(i)"
+              >
+                <img v-if="teamInfo(i)?.image" :src="teamInfo(i).image" alt="" width="56" height="56" loading="lazy" />
+                <span class="pvp__team-body">
+                  <span class="pvp__team-name">{{ t('pvp.teams.team', { n: i + 1 }) }}<template v-if="teamInfo(i)">：{{ teamInfo(i).name }}</template></span>
+                  <span v-if="teamInfo(i)" class="pvp__team-moves">{{ teamInfo(i).moves }}</span>
+                </span>
+                <span v-if="usedTeams.includes(i)" class="pvp__team-tag">{{ t('pvp.teams.used') }}</span>
+                <span v-else-if="myTeamPick === i" class="pvp__team-tag pvp__team-tag--on">{{ t('pvp.teams.chosen') }}</span>
+              </button>
+            </li>
+          </ul>
+          <PkButton v-if="canClaimPick" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('pvp.teams.claim') }}</PkButton>
+        </section>
       </template>
 
       <!-- 猜拳決定先後攻 -->
@@ -482,30 +678,36 @@ const endNote = computed(() => {
       </div>
       <div v-else-if="source && countdown !== null" class="pvp__count" role="status" aria-live="assertive">
         <p class="pvp__count-vs">{{ seatName(seat) }} <span>vs</span> {{ foeName }}</p>
+        <p v-if="isSeries" class="pvp__count-game">{{ gameText }} · {{ scoreText }}</p>
         <p :key="countdown" class="pvp__count-n" :class="{ 'pvp__count-n--go': countdown === 0 }">{{ countdown === 0 ? t('pvp.countdownGo') : countdown }}</p>
       </div>
       <template v-else-if="source">
         <div v-if="status === 'playing'" class="pvp__timer" role="timer">
+          <span v-if="isSeries" class="pvp__match">{{ gameText }} · {{ scoreText }}</span>
           <span :class="{ 'pvp__time--low': remaining <= 15 }">
             {{ decider === seat ? t('pvp.yourTime', { time: timeText }) : t('pvp.foeTime', { who: foeName, time: timeText }) }}
           </span>
           <PkButton v-if="canClaim" size="sm" variant="primary" :disabled="busy" @click="op('claimTimeout')">{{ t('pvp.claim') }}</PkButton>
           <span class="pvp__spacer" />
           <template v-if="confirmForfeit">
-            <span>{{ t('pvp.forfeitAsk') }}</span>
+            <span>{{ t(isSeries ? 'pvp.match.forfeitAsk' : 'pvp.forfeitAsk') }}</span>
             <PkButton size="sm" :disabled="busy" @click="forfeit">{{ t('pvp.forfeitYes') }}</PkButton>
             <PkButton size="sm" variant="ghost" @click="confirmForfeit = false">{{ t('pvp.forfeitNo') }}</PkButton>
           </template>
           <PkButton v-else size="sm" variant="ghost" @click="confirmForfeit = true">{{ t('pvp.forfeit') }}</PkButton>
         </div>
         <p v-if="endNote" class="pvp__status" role="status">{{ endNote }}</p>
-        <p v-if="status === 'finished' && foeVoted && !voted" class="pvp__status" role="status">{{ t('pvp.foeWantsRematch', { who: foeName }) }}</p>
+        <p v-if="matchNote" class="pvp__status pvp__status--row" role="status">
+          <span>{{ matchNote }}</span>
+          <span v-if="midMatch && remaining !== null" class="pvp__clock" role="timer">{{ t('pvp.match.nextIn', { time: timeText }) }}</span>
+        </p>
+        <p v-if="status === 'finished' && foeVoted && !voted" class="pvp__status" role="status">{{ t(midMatch ? 'pvp.match.foeWantsNext' : 'pvp.foeWantsRematch', { who: foeName }) }}</p>
         <PlakoroBoard
           :key="battleKey"
           :source="source"
           online
           :opponent-label="foeName"
-          :again-label="voted ? t('pvp.rematchWaiting') : t('pvp.rematch')"
+          :again-label="voted ? t('pvp.rematchWaiting') : t(midMatch ? 'pvp.match.next' : 'pvp.rematch')"
           :again-disabled="voted || busy"
           @again="op('rematch')"
         />
@@ -577,12 +779,31 @@ const endNote = computed(() => {
 .pvp__code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; }
 .pvp__seat { font-weight: 700; }
 .pvp__vs { color: var(--text-muted); }
+.pvp__match { padding: 2px 8px; font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px; }
+.pvp__format { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+.pvp__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__chip { padding: 2px 10px; font-size: 0.82rem; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 999px; }
+.pvp__teams { display: flex; flex-direction: column; gap: 8px; width: 100%; list-style: none; }
+.pvp__team { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 8px 12px; font: inherit; text-align: left; color: var(--text-primary); background: var(--bg-elevated); border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
+.pvp__team:hover:not(:disabled) { border-color: var(--accent); }
+.pvp__team:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pvp__team:disabled { cursor: default; }
+.pvp__team img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.pvp__team--used { opacity: 0.5; }
+.pvp__team--chosen { border-color: var(--accent); background: var(--accent-soft); }
+.pvp__team-body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
+.pvp__team-name { font-weight: 800; }
+.pvp__team-moves { font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
+.pvp__team-tag { flex: none; padding: 2px 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pvp__team-tag--on { color: var(--accent-text); border-color: var(--accent); }
+.pvp__count-game { font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .pvp__leave { margin-left: auto; font-weight: 700; color: var(--accent-text); }
 .pvp__bigcode { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; letter-spacing: 0.2em; }
 
 /* 配置時往下捲，倒數還是看得到（貼在導覽列下面） */
 .pvp__status--split { position: sticky; top: 60px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .pvp__clock { font-variant-numeric: tabular-nums; }
+.pvp__status--row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .pvp__reveal { width: 100%; max-width: 460px; }
 .pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 40px; padding: 2px 6px 2px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__time--low { color: var(--warning); }
