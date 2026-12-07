@@ -26,7 +26,7 @@ export const HANDS = ['rock', 'paper', 'scissors']
 /** a 贏 b 回傳 1，輸回傳 -1，平手 0 */
 export const compareHands = (a, b) => (a === b ? 0 : (HANDS.indexOf(a) - HANDS.indexOf(b) + 3) % 3 === 1 ? 1 : -1)
 /** 房間沒有任何動靜之後還保留多久（毫秒），超過就可以清掉 */
-export const ROOM_TTL_MS = 24 * 60 * 60 * 1000
+export const ROOM_TTL_MS = 10 * 60 * 1000
 const NAME_MAX = 16
 // 房間代碼不用容易看錯的字（0/O、1/I）
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
