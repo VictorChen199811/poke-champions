@@ -77,6 +77,7 @@ describe('探險盒組的逐隻晶片', () => {
       expect(product?.category, `${id} 應該是探險盒組`).toBe('explore')
       expect(Object.keys(pack.contents).sort()).toEqual([...product.pokemon].sort())
       for (const c of Object.values(pack.contents)) {
+        expect(typeof c.verified, '每一隻各自有確認狀態').toBe('boolean')
         expect(c.double.length).toBe(c.single.length)
         for (const t of [...c.single, ...c.double.flat()]) expect(ENERGY_TYPES).toContain(t)
       }

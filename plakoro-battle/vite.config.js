@@ -10,6 +10,11 @@ const isTypeList = (v) => Array.isArray(v) && v.every((t) => TYPES.includes(t))
 /** 晶片資料長得對不對；不對就不寫檔，避免確認頁送來壞資料把檔案弄壞 */
 function validChipData(data) {
   if (!data || typeof data.note !== 'string' || typeof data.products !== 'object') return false
+  // 隨機盒（探險盒組）：每一隻寶可夢各自一筆，沒有固定面
+  const packsOk = Object.values(data.randomPacks ?? {}).every((pack) =>
+    pack && typeof pack.contents === 'object' && Object.values(pack.contents).every((c) =>
+      typeof c.verified === 'boolean' && isTypeList(c.single) && Array.isArray(c.double) && c.double.every((x) => isTypeList(x) && x.length === 2)))
+  if (!packsOk) return false
   return Object.values(data.products).every((p) => {
     if (typeof p.verified !== 'boolean') return false
     if (p.sameAs) return Array.isArray(p.sameAs) && p.sameAs.every((id) => id in data.products)

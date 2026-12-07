@@ -20,6 +20,16 @@ const { productName } = useProductName()
 
 const draft = reactive(structuredClone(source))
 const ids = Object.keys(draft.products)
+// 探險盒組：盒內隨機一隻，每一隻附的晶片各自一筆，各自確認（代號是「商品:寶可夢」）
+const packItems = Object.entries(draft.randomPacks ?? {}).flatMap(([productId, pack]) =>
+  Object.keys(pack.contents).map((pokemon) => ({ key: `${productId}:${pokemon}`, productId, pokemon })))
+/** 代號對應到草稿裡的那一筆資料 */
+const entryOf = (key) => {
+  if (!key.includes(':')) return draft.products[key]
+  const [productId, pokemon] = key.split(':')
+  return draft.randomPacks[productId].contents[pokemon]
+}
+const allKeys = [...ids, ...packItems.map((x) => x.key)]
 const photoUrl = (p) => `${import.meta.env.BASE_URL}images/products/${p.photo}`
 const columns = 3 // 晶片板上一列 3 片，照同樣的排法顯示才好對照
 
@@ -38,7 +48,7 @@ const allowed = computed(() => {
 function setType(type) {
   const s = slot.value
   if (!s || !allowed.value.includes(type)) return
-  const p = draft.products[s.id]
+  const p = entryOf(s.id)
   if (s.group === 'convex' || s.group === 'concave') p.fixed[s.group][s.index] = type
   else if (s.group === 'single') p.single[s.index] = type
   else p.double[s.index][s.half] = type
@@ -61,10 +71,10 @@ onMounted(() => {
 })
 const saving = ref(false)
 function mark(id, value) {
-  draft.products[id].verified = value
+  entryOf(id).verified = value
   dirty.value = true
 }
-const verifiedCount = computed(() => ids.filter((id) => draft.products[id].verified).length)
+const verifiedCount = computed(() => allKeys.filter((key) => entryOf(key).verified).length)
 const totals = (id) => typeTotals(resolveChips(id, draft.products)).map(([type, n]) => ({ type, n }))
 
 async function save() {
@@ -103,7 +113,7 @@ async function save() {
     </header>
 
     <div class="rv__bar">
-      <span class="rv__progress" role="status">已確認 {{ verifiedCount }} ／ {{ ids.length }} 款</span>
+      <span class="rv__progress" role="status">已確認 {{ verifiedCount }} ／ {{ allKeys.length }} 筆</span>
       <span v-if="status" class="rv__status" role="status">{{ status }}</span>
       <PkButton variant="primary" :disabled="!dirty || saving" @click="save">{{ saving ? '寫入中…' : '寫回檔案' }}</PkButton>
     </div>
@@ -196,6 +206,57 @@ async function save() {
         </div>
       </div>
     </article>
+
+    <h2 v-if="packItems.length" class="rv__section">探險盒組（盒內隨機一隻，每一隻附的晶片各自確認）</h2>
+    <p v-if="packItems.length" class="rv__desc">
+      這幾筆沒有官方的晶片板照片可以對照，資料來自玩家整理的 pla-koro.com。請對照手邊的實物或其他可靠來源；每盒是 2 片雙能量、2 片單能量，沒有能量骰所以沒有固定面。
+    </p>
+    <article v-for="x in packItems" :key="x.key" class="rv__item" :class="{ 'rv__item--ok': entryOf(x.key).verified }">
+      <header class="rv__item-head">
+        <h2 class="rv__name">{{ productName(x.productId) }}・{{ text.pokemonLabel(x.pokemon) }} <span class="rv__id">{{ x.key }}</span></h2>
+        <label class="rv__check">
+          <input type="checkbox" :checked="entryOf(x.key).verified" @change="mark(x.key, $event.target.checked)">
+          已確認
+        </label>
+      </header>
+      <div class="rv__pack">
+        <img class="rv__pack-img" :src="text.pokemonImage(x.pokemon)" :alt="`${text.pokemonLabel(x.pokemon)} 的角色骰`" loading="lazy" width="120" height="120">
+        <div class="rv__data">
+          <section>
+            <h3 class="rv__h3">雙能量晶片（{{ entryOf(x.key).double.length }} 片）</h3>
+            <div class="rv__sheet" :style="{ gridTemplateColumns: `repeat(${columns}, auto)` }">
+              <span v-for="(chip, i) in entryOf(x.key).double" :key="i" class="rv__cell rv__cell--double" :class="{ 'rv__cell--on': slot?.id === x.key && slot.group === 'double' && slot.index === i }">
+                <EnergyFace
+                  :energies="chip"
+                  size="lg"
+                  halves
+                  :selected-half="slot?.id === x.key && slot.group === 'double' && slot.index === i ? slot.half : null"
+                  :label="`雙能量 第 ${i + 1} 片`"
+                  @pick-half="(h) => pick(x.key, 'double', i, h)"
+                />
+              </span>
+            </div>
+          </section>
+          <section>
+            <h3 class="rv__h3">單能量晶片（{{ entryOf(x.key).single.length }} 片）</h3>
+            <div class="rv__sheet" :style="{ gridTemplateColumns: `repeat(${columns}, auto)` }">
+              <button
+                v-for="(type, i) in entryOf(x.key).single"
+                :key="i"
+                type="button"
+                class="rv__cell"
+                :class="{ 'rv__cell--on': isSlot(x.key, 'single', i) }"
+                :aria-pressed="isSlot(x.key, 'single', i)"
+                :aria-label="`單能量 第 ${i + 1} 片：${text.typeLabel(type)}`"
+                @click="pick(x.key, 'single', i)"
+              >
+                <EnergyFace :energies="[type]" size="lg" />
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </article>
   </div>
 </template>
 
@@ -206,8 +267,8 @@ async function save() {
 .rv__desc { margin-top: 6px; font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); }
 
 .rv__bar, .rv__palette { position: sticky; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
-.rv__bar { top: 112px; }
-.rv__palette { top: 176px; }
+.rv__bar { top: 58px; }
+.rv__palette { top: 122px; }
 .rv__progress { font-weight: 800; }
 .rv__status { flex: 1; font-size: 0.85rem; color: var(--text-secondary); }
 .rv__bar :deep(.pk-btn) { margin-left: auto; }
@@ -224,6 +285,9 @@ async function save() {
 .rv__check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; font-weight: 800; cursor: pointer; border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
 .rv__check input { width: 20px; height: 20px; }
 
+.rv__section { margin-top: 8px; font-size: 1.2rem; }
+.rv__pack { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
+.rv__pack-img { width: 120px; height: 120px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); }
 .rv__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .rv__photo { display: block; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 .rv__photo img { display: block; width: 100%; height: auto; }

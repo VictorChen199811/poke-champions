@@ -34,7 +34,7 @@ export const CHIP_ENTRIES = [
       id: `${productId}:${pokemon}`,
       productId,
       pokemon,
-      chips: { verified: !!pack.verified, photo: null, sameAs: null, convex: [], concave: [], double: c.double, single: c.single },
+      chips: { verified: !!c.verified, photo: null, sameAs: null, convex: [], concave: [], double: c.double, single: c.single },
     }))),
 ]
 /** 有逐隻晶片資料的隨機盒 */
