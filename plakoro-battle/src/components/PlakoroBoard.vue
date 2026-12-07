@@ -633,7 +633,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               {{ lastRoll.success ? t('plakoro.board.energyOk') : slotsMissing ? t('plakoro.board.energyShort', { n: slotsMissing }) : t('plakoro.board.energyNg') }}
             </span>
           </div>
-          <p v-if="showEnergyRow && !cardBack" class="pk-roll__row">
+          <p v-if="showEnergyRow && !cardBack" class="pk-roll__row pk-roll__row--rolled">
             <span class="pk-roll__label">{{ lastMove ? '' : who(lastRoll.player) + ' · ' }}{{ t('plakoro.board.rolled') }}</span>
             <span class="pk-roll__dice">
               <span v-for="(face, i) in lastRoll.energy" :key="i" class="pk-roll__die" :class="rolling.energy.includes(i) ? 'pk-roll__die--rolling' : { 'pk-roll__die--ok': lastRoll.success, 'pk-roll__die--ng': lastRoll.success === false, 'pk-roll__die--landed': lastRoll.success === null }">
@@ -828,6 +828,9 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-board--fixed .pk-hud { flex: none; max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
 .pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .pk-board--fixed .pk-foot { flex: none; }
+/* 上一招的摘要不能被壓扁蓋到招式卡上：固定高度上限，太長就自己捲 */
+.pk-board--fixed .pk-roll { flex: none; max-height: 36%; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-roll--stage { flex: 1; max-height: none; }
 /* 手機：一個螢幕要同時放得下記分板、擲骰結果和四張招式卡，所以全部排緊一點——
    擲骰結果的兩欄並排、招式卡兩張一排、字級與留白縮小 */
 @media (max-width: 520px) {
@@ -838,6 +841,25 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-banner { font-size: 0.9rem; }
   .pk-board--fixed .pk-banner__dice { font-size: 0.78rem; }
   .pk-board--fixed .pk-roll { gap: 4px; padding: 6px 8px; }
+  /* 判定結束後留在畫面上的摘要只留結果（招式、能量格、擲出的骰子、角色骰的面）；
+     每一面的效果說明在舞台上演過了，要回頭看可以開對戰記錄或招式卡 */
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) { max-height: 30%; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__groups,
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__fx,
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__row--rolled:not(:first-child) { display: none; }
+  /* 摘要排成兩行：招式一行，能量格與角色骰一行，不再各自一個框 */
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__cols { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__col { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0; background: none; border: 0; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-slot { padding: 1px; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-stamp { font-size: 0.7rem; }
+  /* 記分板也排緊：圖片小一點，HP 數字與弱點同一行 */
+  .pk-board--fixed .pk-side__img { width: 30px; height: 30px; }
+  .pk-board--fixed .pk-side__info { gap: 6px; }
+  .pk-board--fixed .pk-side__body { gap: 2px; }
+  .pk-board--fixed .pk-side__name { font-size: 0.82rem; }
+  .pk-board--fixed .pk-side__stats { gap: 2px 6px; font-size: 0.68rem; }
+  .pk-board--fixed .pk-side__hp { font-size: 0.88rem; }
+  .pk-board--fixed .pk-side__max { font-size: 0.68rem; }
   .pk-board--fixed .pk-roll--stage { gap: 10px; padding: 12px 8px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: 1.05rem; padding: 10px 14px; }
   /* 舞台上有整個招式區的空間：能量和角色骰上下排，能量格才排得成一列 */
