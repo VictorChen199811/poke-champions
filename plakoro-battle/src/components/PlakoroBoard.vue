@@ -622,7 +622,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
       </Transition>
       <p class="pk-banner" :class="{ 'pk-banner--end': finished, 'pk-banner--win': finished && shown.winner === you, 'pk-banner--lose': finished && shown.winner !== you }" role="status" aria-live="polite">
-        <span v-if="!finished" class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
         {{ banner }}
         <span v-if="myTurn && diceCount !== null && !canChooseDice" class="pk-banner__dice">{{ extraCount ? t('plakoro.board.diceExtraNote', { base: baseDice, extra: extraCount }) : t('plakoro.board.diceThisTurn', { n: diceCount }) }}</span>
       </p>
@@ -1162,13 +1161,12 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 /* 贏是綠色，輸是紅色，一眼分得出來 */
 .pk-banner--win { color: var(--success); }
 .pk-banner--lose { color: var(--danger); }
-.pk-banner--end .pk-banner__turn { color: var(--text-secondary); }
 .pk-roll__row--foe { flex-wrap: wrap; }
 .pk-roll__bonus { font-size: 0.85rem; color: var(--success); font-variant-numeric: tabular-nums; }
 .pk-roll__skip { font-size: 0.8rem; font-weight: 700; line-height: 1.4; color: var(--danger); }
 .pk-roll--stage .pk-roll__skip { text-align: center; font-size: 0.9rem; }
-.pk-banner__turn { padding: 2px 10px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
-.pk-banner__dice { flex-basis: 100%; font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+/* 接在「輪到你」後面同一行；太長（看過結果再重擲的說明）才會自己換行 */
+.pk-banner__dice { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
 .pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
 .pk-roll__row--slots { flex-wrap: wrap; }
