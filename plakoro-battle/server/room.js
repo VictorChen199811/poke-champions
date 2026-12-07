@@ -50,7 +50,7 @@ export function randomCode(rng = Math.random) {
   return code
 }
 
-function cleanName(name) {
+export function cleanName(name) {
   // 去掉控制字元與前後空白；空的就交給畫面顯示預設稱呼
   const s = typeof name === 'string' ? name.replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, NAME_MAX) : ''
   return s

@@ -21,7 +21,8 @@
       "groupPlay": "對戰",
       "groupData": "資料",
       "rank": "Rank",
-      "diceStats": "骰組勝率"
+      "diceStats": "骰組勝率",
+      "friends": "好友"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
@@ -80,6 +81,10 @@
     "diceStats": {
       "title": "骰組勝率｜Poké PLAKORO Dex",
       "description": "PLAKORO 各種骰組的對戰勝率統計，功能開發中。"
+    },
+    "friends": {
+      "title": "好友｜Poké PLAKORO Dex",
+      "description": "加好友之後，直接從好友名單邀請對方進行 PLAKORO 骰子對戰。"
     }
   },
   "plakoro": {
@@ -710,6 +715,70 @@
       "limit": "最多只能存 {n} 組構築，請先刪除不用的。",
       "needComplete": "先把招式卡選滿才能儲存。",
       "signInHint": "登入後可以把配置存成構築，下次直接選用。"
+    }
+  },
+  "friends": {
+    "title": "好友",
+    "desc": "加好友之後可以直接從名單邀請對戰，不用再傳房間代碼。",
+    "loading": "讀取中…",
+    "unnamed": "玩家",
+    "pending": "{n} 件待處理",
+    "signInTitle": "登入後使用好友功能",
+    "signInForLink": "登入後就能加這位玩家為好友",
+    "signInDesc": "好友名單跟著帳號走。不登入也能用房間代碼和朋友對戰。",
+    "myCode": "我的好友代碼",
+    "myCodeDesc": "把代碼或連結傳給朋友。對方寄出好友邀請、你接受之後，就會出現在彼此的名單上。",
+    "copyCode": "複製代碼",
+    "copyLink": "複製加好友連結",
+    "copied": "已複製",
+    "copyFailed": "無法複製，請手動選取代碼。",
+    "share": "分享給朋友",
+    "shareText": "加我為 PLAKORO 好友！好友代碼：{code}",
+    "nickname": "好友看到的暱稱",
+    "nicknameSave": "儲存",
+    "nicknameSaved": "暱稱已更新。",
+    "addTitle": "加好友",
+    "addDesc": "輸入朋友的 8 碼好友代碼，對方接受後就會成為好友。",
+    "addFromLink": "要寄好友邀請給好友代碼 {code} 的玩家嗎？",
+    "codeLabel": "好友代碼",
+    "send": "寄出邀請",
+    "sentTo": "已寄出好友邀請給{who}，等對方接受。",
+    "nowFriends": "你和{who}已經是好友了。",
+    "requestsTitle": "好友邀請",
+    "accept": "接受",
+    "decline": "拒絕",
+    "sentTitle": "已寄出的邀請",
+    "waitingReply": "等待對方回應",
+    "cancel": "收回",
+    "listTitle": "好友名單",
+    "empty": "還沒有好友。把你的好友代碼傳給朋友，或輸入對方的代碼。",
+    "online": "在線",
+    "offline": "離線",
+    "challenge": "邀請對戰",
+    "remove": "移除",
+    "removeAsk": "確定要移除{who}嗎？",
+    "removeYes": "移除好友",
+    "offlineHint": "對方不在線上也可以邀請：邀請會保留到房間過期（約 10 分鐘），對方這段時間內上線就會看到。",
+    "invitesTitle": "對戰邀請",
+    "inviteFrom": "{who}邀請你對戰",
+    "join": "接受並加入",
+    "lobbyLink": "從好友名單邀請對戰",
+    "room": {
+      "title": "或直接邀請好友",
+      "invite": "邀請",
+      "invited": "已邀請"
+    },
+    "errors": {
+      "sign-in-required": "請先登入再使用好友功能。",
+      "sign-in-failed": "登入失敗，請再試一次。",
+      "bad-friend-code": "好友代碼是 8 個英數字。",
+      "friend-not-found": "找不到這組好友代碼，請確認有沒有打錯。",
+      "friend-self": "這是你自己的好友代碼。",
+      "already-friends": "你們已經是好友了。",
+      "friends-full": "好友名單已滿（上限 100 人）。",
+      "requests-full": "還沒處理的好友邀請太多了，請稍後再試。",
+      "request-not-found": "這個好友邀請已經不存在了。",
+      "not-friends": "你們還不是好友。"
     }
   }
 }

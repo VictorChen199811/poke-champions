@@ -6,6 +6,8 @@ import { SUPPORTED_LOCALES } from './i18n/index.js'
 import { theme, toggleTheme } from './theme.js'
 import { inBattle } from './game/battleMode.js'
 import { account, signIn, signOut } from './game/account/auth.js'
+import { pendingCount } from './game/account/friends.js'
+import FriendInviteToast from './components/FriendInviteToast.vue'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -27,6 +29,8 @@ const nav = computed(() => [
     items: [
       { name: 'battle', label: t('site.nav.battle') },
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
+      // 有還沒處理的好友邀請、對戰邀請時，旁邊顯示數量
+      { name: 'friends', label: t('site.nav.friends'), also: ['friends-add'], badge: pendingCount.value },
       { name: 'rank', label: t('site.nav.rank') },
     ],
   },
@@ -46,6 +50,7 @@ const nav = computed(() => [
 const isCurrent = (item) => route.name === item.name || item.also?.includes(route.name)
 /** 目前這一頁在哪個分組裡的哪一項（分組按鈕上會顯示出來，知道自己在哪） */
 const currentIn = (entry) => entry.items.find(isCurrent) ?? null
+const badgeOf = (entry) => entry.items.reduce((n, item) => n + (item.badge || 0), 0)
 
 /** 打開的導覽分組；一次只開一個 */
 const openGroup = ref('')
@@ -163,6 +168,10 @@ function changeLocale(e) {
                 <span v-if="account.user.email" class="user__email">{{ account.user.email }}</span>
               </div>
               <RouterLink :to="{ name: 'me', params: { locale } }" class="user__link" :class="{ 'user__link--on': route.name === 'me' }" @click="userMenuOpen = false">{{ t('account.title') }}</RouterLink>
+              <RouterLink :to="{ name: 'friends', params: { locale } }" class="user__link" :class="{ 'user__link--on': route.name === 'friends' }" @click="userMenuOpen = false">
+                {{ t('site.nav.friends') }}
+                <span v-if="pendingCount" class="nav__badge" :aria-label="t('friends.pending', { n: pendingCount })">{{ pendingCount }}</span>
+              </RouterLink>
               <button type="button" class="user__link user__link--logout" @click="logout">{{ t('account.signOut') }}</button>
             </div>
           </div>
@@ -195,6 +204,7 @@ function changeLocale(e) {
           >
             {{ entry.label }}
             <span v-if="currentIn(entry)" class="nav__sub">{{ currentIn(entry).label }}</span>
+            <span v-if="badgeOf(entry)" class="nav__badge" :aria-label="t('friends.pending', { n: badgeOf(entry) })">{{ badgeOf(entry) }}</span>
             <span class="nav__chevron" aria-hidden="true">▾</span>
           </button>
           <div v-show="openGroup === entry.group" class="nav__menu" role="group" :aria-label="entry.label">
@@ -208,6 +218,7 @@ function changeLocale(e) {
               @click="closeGroup"
             >
               {{ item.label }}
+              <span v-if="item.badge" class="nav__badge" :aria-label="t('friends.pending', { n: item.badge })">{{ item.badge }}</span>
             </RouterLink>
           </div>
         </div>
@@ -218,6 +229,8 @@ function changeLocale(e) {
   <main id="main" tabindex="-1" class="main" :class="{ 'main--battle': inBattle }">
     <RouterView />
   </main>
+
+  <FriendInviteToast />
 
   <footer class="foot">
     <div class="container foot__inner">
@@ -353,6 +366,12 @@ function changeLocale(e) {
 .nav__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .nav__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .nav__item--on { color: var(--accent-text); background: var(--accent-soft); }
+/* 還沒處理的好友邀請、對戰邀請數量 */
+.nav__badge {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
+  font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
+}
+.nav__link .nav__badge { margin-left: 0; }
 /* 很窄的手機（320px）：站名、導覽列再縮一點，第二個分組的選單改靠右才不會超出畫面 */
 @media (max-width: 350px) {
   .brand__btn { gap: 6px; padding-right: 4px; font-size: 0.92rem; }

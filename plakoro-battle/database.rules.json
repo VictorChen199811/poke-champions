@@ -9,6 +9,19 @@
           "pub": { ".read": true }
         }
       },
+      "friendCodes": { ".read": false, ".write": false },
+      "social": {
+        "$uid": { ".read": "auth != null && auth.uid === $uid" }
+      },
+      "presence": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('plakoro/social/' + auth.uid + '/friends/' + $uid).exists())",
+          "$conn": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "newData.val() === true"
+          }
+        }
+      },
       "users": {
         "$uid": {
           ".read": "auth != null && auth.uid === $uid",

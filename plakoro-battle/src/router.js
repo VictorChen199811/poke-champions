@@ -39,6 +39,9 @@ const router = createRouter({
         { path: 'dice-stats', name: 'dice-stats', component: () => import('./pages/ComingSoonPage.vue'), meta: { key: 'diceStats', comingSoon: true } },
         // 登入、收藏進度與自己的構築
         { path: 'me', name: 'me', component: () => import('./pages/AccountPage.vue'), meta: { key: 'me' } },
+        // 好友名單與對戰邀請；friends/add/<好友代碼> 是分享給朋友的加好友連結
+        { path: 'friends', name: 'friends', component: () => import('./pages/FriendsPage.vue'), meta: { key: 'friends' } },
+        { path: 'friends/add/:friendCode', name: 'friends-add', component: () => import('./pages/FriendsPage.vue'), meta: { key: 'friends' } },
         { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         // 網址打錯時留在原地說明找不到，而不是默默跳回首頁
         { path: ':pathMatch(.*)+', name: 'not-found', component: () => import('./pages/NotFoundPage.vue'), meta: { key: 'notFound' } },
@@ -63,7 +66,7 @@ router.afterEach((to) => {
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
   // 帳號頁是個人的內容、還沒做好的功能頁沒有內容，都不需要被收錄
-  setRobots(to.name === 'not-found' || to.name === 'me' || !!to.meta.comingSoon)
+  setRobots(to.name === 'not-found' || to.name === 'me' || to.meta.key === 'friends' || !!to.meta.comingSoon)
   setHeadLinks(to)
 })
 
@@ -90,8 +93,9 @@ function setHeadLinks(to) {
     for (const [k, v] of Object.entries(attrs)) link.setAttribute(k, v)
     document.head.appendChild(link)
   }
-  // 房間網址是私人的；查詢參數（篩選、搜尋）不算獨立的頁面
-  const path = to.name === 'pvp-room' ? router.resolve({ name: 'pvp', params: { locale: to.params.locale } }).path : to.path
+  // 房間網址、加好友連結是私人的；查詢參數（篩選、搜尋）不算獨立的頁面
+  const privateOf = { 'pvp-room': 'pvp', 'friends-add': 'friends' }[to.name]
+  const path = privateOf ? router.resolve({ name: privateOf, params: { locale: to.params.locale } }).path : to.path
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const href = (locale) => SITE + base + path.replace(`/${to.params.locale}`, `/${locale}`)
   add({ rel: 'canonical', href: href(to.params.locale) })

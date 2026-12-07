@@ -13,11 +13,13 @@ import { inBattle } from '../game/battleMode.js'
 import { deciderOf } from '../engine/index.js'
 import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
 import { callRoom, watchRoom, serverClock, savedName, saveName } from '../game/online/roomClient.js'
+import { account } from '../game/account/auth.js'
+import { friends, inviteFriend, invitedTo, withdrawInvites, settleInvites } from '../game/account/friends.js'
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/
 const NAME_MAX = 16
 
-const { t, locale } = useI18n()
+const { t, te, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -83,9 +85,8 @@ function startCountdown() {
 
 const errorText = (e) => {
   if (e?.code === 'rule') return e.message
-  const key = `pvp.errors.${e?.code}`
-  const msg = t(key)
-  return msg === key ? t('pvp.errors.unknown') : msg
+  for (const key of [`pvp.errors.${e?.code}`, `friends.errors.${e?.code}`]) if (te(key)) return t(key)
+  return t('pvp.errors.unknown')
 }
 
 async function run(fn) {
@@ -124,7 +125,12 @@ function joinByCode() {
 }
 
 // ── 房間 ──
+/** 目前在哪個房間裡（離開時網址上的代碼已經換掉了，所以另外記） */
+let joined = ''
 function leaveRoom() {
+  // 朋友還沒進來就離開：把從這個房間寄給好友的對戰邀請收回
+  if (seat.value >= 0 && pub.value?.status === 'waiting') withdrawInvites(joined)
+  joined = ''
   unwatch?.()
   unwatch = null
   clearInterval(ticker)
@@ -147,6 +153,8 @@ function onRoom(next) {
     backToLobby()
     return
   }
+  // 有人進來了：寄出去的對戰邀請已經用掉
+  if (next.status !== 'waiting') settleInvites(code.value)
   const inBattle = next.status === 'playing' || next.status === 'finished'
   if (!inBattle) {
     // 回到配置階段（再來一場）：收掉上一場
@@ -180,6 +188,7 @@ const enterRoom = () => run(async () => {
   const res = await callRoom('join', { code: roomCode, name: name.value })
   if (roomCode !== code.value) return // 等待期間已經離開這個房間
   seat.value = res.seat
+  joined = roomCode
   clock = await serverClock()
   unwatch = await watchRoom(roomCode, onRoom, () => { error.value = t('pvp.errors.offline') })
   ticker = setInterval(() => { now.value = clock() }, 500)
@@ -237,6 +246,10 @@ async function copy(what, value) {
     error.value = t('pvp.copyFailed')
   }
 }
+
+// ── 等朋友加入時，可以直接從好友名單邀請（登入後才有） ──
+const invited = computed(() => new Set(invitedTo(code.value)))
+const inviteToRoom = (f) => run(() => inviteFriend(f.uid, code.value))
 
 const remaining = computed(() => (pub.value?.deadline ? Math.max(0, Math.ceil((pub.value.deadline - now.value) / 1000)) : null))
 // 顯示用的秒數扣掉一點誤差：兩邊時鐘差幾十毫秒時，1:30 的時限不會一開始閃一下 1:31
@@ -359,6 +372,7 @@ const endNote = computed(() => {
           </section>
         </div>
       </section>
+      <RouterLink :to="{ name: 'friends', params: { locale } }" class="pvp__tofriends">{{ t('friends.lobbyLink') }} →</RouterLink>
       <ul class="pvp__notes">
         <li>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>
@@ -408,6 +422,19 @@ const endNote = computed(() => {
           <PkButton @click="copy('code', code)">{{ copied === 'code' ? t('pvp.copied') : t('pvp.copyCode') }}</PkButton>
         </div>
         <p class="pvp__hint pvp__waiting" role="status"><span class="pvp__pulse" aria-hidden="true" />{{ t('pvp.waitingFriend') }}</p>
+        <!-- 從好友名單邀請：對方會收到提示，接受就進這個房間 -->
+        <div v-if="account.user && friends.friends.length" class="pvp__friends">
+          <h3 class="pvp__h3">{{ t('friends.room.title') }}</h3>
+          <ul class="pvp__friendlist">
+            <li v-for="f in friends.friends" :key="f.uid">
+              <span class="pvp__dot" :class="{ 'pvp__dot--on': friends.online[f.uid] }" aria-hidden="true" />
+              <span class="pvp__friend">{{ f.name || t('friends.unnamed') }}<span class="sr-only">（{{ friends.online[f.uid] ? t('friends.online') : t('friends.offline') }}）</span></span>
+              <PkButton size="sm" :variant="invited.has(f.uid) ? 'ghost' : 'secondary'" :disabled="busy || invited.has(f.uid)" @click="inviteToRoom(f)">
+                {{ invited.has(f.uid) ? t('friends.room.invited') : t('friends.room.invite') }}
+              </PkButton>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <!-- 各自配置 -->
@@ -535,6 +562,16 @@ const endNote = computed(() => {
   0%, 100% { transform: scale(0.7); opacity: 0.5; }
   50% { transform: scale(1); opacity: 1; }
 }
+
+.pvp__tofriends { align-self: flex-start; font-size: 0.9rem; font-weight: 700; text-decoration: none; }
+.pvp__tofriends:hover { text-decoration: underline; }
+.pvp__friends { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; padding-top: 12px; margin-top: 4px; text-align: left; border-top: 1px solid var(--border); }
+.pvp__h3 { font-size: 0.9rem; color: var(--text-secondary); }
+.pvp__friendlist { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; list-style: none; }
+.pvp__friendlist li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__friend { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.pvp__dot { flex: none; width: 10px; height: 10px; border: 2px solid var(--text-muted); border-radius: 50%; }
+.pvp__dot--on { background: var(--success); border-color: var(--success); }
 
 .pvp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; font-size: 0.9rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; }

@@ -8,13 +8,17 @@
 //   priv       伺服器專用部分的 JSON 字串：誰都讀不到
 // 存成 JSON 字串是因為 Realtime Database 會丟掉空陣列與 null，對戰狀態直接存進去再讀出來會變形。
 // 所有寫入都經過這支函式；資料庫規則不允許玩家端寫入任何東西。
+//
+// 好友與對戰邀請（op 是 friends.*，邏輯在 server/friends.js）也走這支函式，資料放在 plakoro/social 與 plakoro/friendCodes。
+// 這些操作要登入：是誰送的看登入憑證，不看請求內容。
 import { onCall, HttpsError } from 'firebase-functions/v2/https'
 import { initializeApp } from 'firebase-admin/app'
 import { getDatabase } from 'firebase-admin/database'
 import { randomInt } from 'node:crypto'
 import cards from '../../src/data/cards.json'
 import { buildDb, createRoller } from '../../src/engine/engine.js'
-import { CODE_RE, OPS, ROOM_TTL_MS, RoomError, createRoom, joinRoom, randomCode } from '../../server/room.js'
+import { CODE_RE, OPS, ROOM_TTL_MS, RoomError, createRoom, isExpired, joinRoom, randomCode, seatOf } from '../../server/room.js'
+import { FRIEND_OPS } from '../../server/friends.js'
 
 // 本機模擬器裡要指到和網頁同一個資料庫名稱，資料庫規則才會套用；正式環境用專案預設的資料庫
 initializeApp(
@@ -99,12 +103,38 @@ async function create(input, now) {
   throw new HttpsError('unavailable', '暫時無法建立房間')
 }
 
+// 好友邏輯讀寫資料庫的方式（server/friends.js 開頭有說明）
+const store = {
+  get: async (path) => (await getDatabase().ref(`plakoro/${path}`).get()).val(),
+  update: (changes) => getDatabase().ref('plakoro').update(changes),
+  claim: async (path, value) => (await getDatabase().ref(`plakoro/${path}`).transaction((raw) => (raw === null ? value : undefined))).committed,
+}
+const rooms = (now) => ({
+  create: async (input) => ({ code: (await create(input, now)).code, expiresAt: now + ROOM_TTL_MS }),
+  /** 邀請好友進現有的房間：自己要在裡面，而且還在等人 */
+  check: async (code, token) => {
+    const snap = await roomRef(code).get()
+    if (!snap.exists()) throw new RoomError('room-not-found')
+    const room = decode(snap.val())
+    if (isExpired(room, now)) throw new RoomError('room-not-found')
+    if (seatOf(room, token) < 0) throw new RoomError('not-in-room')
+    if (room.pub.status !== 'waiting') throw new RoomError('wrong-phase')
+    return { expiresAt: room.pub.expiresAt ?? now + ROOM_TTL_MS }
+  },
+})
+
 export const plakoroRoom = onCall(
   { region: REGION, cors: ALLOWED_ORIGINS, maxInstances: 5, memory: '256MiB', timeoutSeconds: 20 },
   async (request) => {
     const { op, code, ...input } = request.data ?? {}
     const now = Date.now()
     try {
+      if (Object.hasOwn(FRIEND_OPS, op)) {
+        const uid = request.auth?.uid
+        if (!uid) throw new RoomError('sign-in-required')
+        // uid 與登入名稱一律用憑證裡的，蓋掉請求內容裡同名的欄位
+        return await FRIEND_OPS[op](store, { ...input, code, uid, authName: request.auth.token.name, now }, { rng, rooms: rooms(now) })
+      }
       if (op === 'create') return await create(input, now)
       if (typeof code !== 'string' || !CODE_RE.test(code)) throw new RoomError('room-not-found')
       if (op === 'join') {
