@@ -154,6 +154,14 @@ function float(player, text, kind) {
     if (floats[player]?.id === id) floats[player] = null
   }, 1100)
 }
+/** 舞台上的攻擊動作：造成傷害的那一下，出招的一方往對手衝過去 */
+const lunge = ref(null)
+function strike(player) {
+  lunge.value = player
+  setTimeout(() => {
+    if (lunge.value === player) lunge.value = null
+  }, 380)
+}
 /** 對手被要求擲的角色骰裡命中了幾次，以及因此追加的傷害（這一招的效果寫的是「每出現…追加 N」時才算得出來） */
 const foeCharBonus = computed(() => {
   const hits = lastRoll.foeChars.filter((c) => c.hit && !c.rolling).length
@@ -286,6 +294,7 @@ async function playEvent(e) {
     case 'damage': {
       hp[e.target] -= e.amount
       if (e.amount > 0) {
+        if (lastRoll.player !== null && lastRoll.player !== e.target) strike(lastRoll.player)
         pulse(e.target, 'hit')
         float(e.target, `-${e.amount}`, e.weakness ? 'weak' : 'hit')
         play(hp[e.target] <= 0 ? 'ko' : 'hit')
@@ -565,10 +574,6 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 <template>
   <div ref="boardEl" class="pk-board" :class="{ 'pk-board--fixed': fixed }" :style="fixed ? { height: `calc(100dvh - ${boardTop}px - 8px)` } : null">
-    <!-- 換回合提示：只給輪到的玩家看，不擋操作；文字同時由上方的狀態列唸給讀屏軟體 -->
-    <Transition name="pk-turn">
-      <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
-    </Transition>
     <!-- 記分板與擲骰結果在上方，招式在中間，最下面一列是最近一筆紀錄與對手的招式 -->
     <div class="pk-hud">
       <div class="pk-score">
@@ -580,7 +585,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
         >
           <img class="pk-side__img" :class="{ 'pk-side__img--shake': flash[s.player] === 'hit', 'pk-side__img--ko': s.hp <= 0 }" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="44" height="44">
           <!-- 受到傷害、回復時飄出來的數字；打到弱點會多一個標記 -->
-          <span v-if="floats[s.player]" :key="floats[s.player].id" class="pk-float" :class="`pk-float--${floats[s.player].kind}`" aria-hidden="true">
+          <span v-if="floats[s.player] && !staging" :key="floats[s.player].id" class="pk-float" :class="`pk-float--${floats[s.player].kind}`" aria-hidden="true">
             {{ floats[s.player].text }}<small v-if="floats[s.player].kind === 'weak'">{{ t('plakoro.board.weakHit') }}</small>
           </span>
           <div class="pk-side__body">
@@ -611,6 +616,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </div>
 
       <div class="pk-center">
+      <!-- 換回合提示：只給輪到的玩家看，蓋在狀態列自己上面，不擋記分板和招式卡；文字同時由狀態列唸給讀屏軟體 -->
+      <Transition name="pk-turn">
+        <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
+      </Transition>
       <p class="pk-banner" :class="{ 'pk-banner--end': finished, 'pk-banner--win': finished && shown.winner === you, 'pk-banner--lose': finished && shown.winner !== you }" role="status" aria-live="polite">
         <span class="pk-banner__turn">{{ t('plakoro.board.turn', { n: shown.turn }) }}</span>
         {{ banner }}
@@ -625,6 +634,22 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
     <!-- 判定：出招後這一區放大成「舞台」，蓋掉招式區，一步一步演出；判定結束後縮回成上一招的摘要 -->
     <div v-if="lastRoll.player !== null" class="pk-roll" :class="{ 'pk-roll--stage': staging }" aria-hidden="true">
+      <!-- 舞台上方：雙方的寶可夢面對面，出招的一方亮起來、箭頭指向對手；傷害與回復的數字飄在挨打的那一隻上面 -->
+      <div v-if="staging" class="pk-arena">
+        <div
+          v-for="s in [mine, theirs]"
+          :key="s.player"
+          class="pk-arena__mon"
+          :class="[s.player === you ? 'pk-arena__mon--mine' : 'pk-arena__mon--foe', flash[s.player] ? `pk-arena__mon--${flash[s.player]}` : '', { 'pk-arena__mon--active': lastRoll.player === s.player, 'pk-arena__mon--lunge': lunge === s.player, 'pk-arena__mon--ko': s.hp <= 0 }]"
+        >
+          <img class="pk-arena__img" :src="text.pokemonImage(s.data.pokemonId)" alt="" width="84" height="84">
+          <span v-if="floats[s.player]" :key="floats[s.player].id" class="pk-float" :class="`pk-float--${floats[s.player].kind}`">
+            {{ floats[s.player].text }}<small v-if="floats[s.player].kind === 'weak'">{{ t('plakoro.board.weakHit') }}</small>
+          </span>
+          <span class="pk-arena__name">{{ text.pokemonLabel(s.data.pokemonId) }}</span>
+        </div>
+        <span class="pk-arena__dir" :class="{ 'pk-arena__dir--foe': lastRoll.player === foe }"><i /><i /><i /></span>
+      </div>
       <!-- 出的那張招式卡：自己的從下方升起；對手的先蓋著再翻開 -->
       <p v-if="lastMove" :key="`${cardKey}-${cardBack}`" class="pk-roll__move" :class="[lastRoll.player === you ? 'pk-roll__move--mine' : 'pk-roll__move--foe', { 'pk-roll__move--back': cardBack }]">
         <span class="pk-side__who">{{ who(lastRoll.player) }}</span>
@@ -943,7 +968,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 /* 固定在一個螢幕裡：上方記分板與擲骰結果、下方那一列都不動，放不下時只有招式區自己捲 */
 .pk-board--fixed { min-height: 0; overflow: hidden; }
 .pk-board--fixed .pk-hud { flex: none; max-height: 62%; overflow-y: auto; overscroll-behavior: contain; }
-.pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.pk-board--fixed .pk-my-moves { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; container: moves / size; }
+/* 四張招式卡把招式區的高度分完，字級跟著可用的高度放大（cqh 是招式區高度的 1%），空間多就不留白、字也不擠 */
+.pk-board--fixed .pk-my-moves__grid { flex: 1 0 auto; grid-auto-rows: 1fr; max-height: 460px; }
+.pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: clamp(6px, 1.6cqh, 12px); }
+.pk-board--fixed .pk-my-moves__grid :deep(.pk-move__name) { font-size: clamp(1rem, 4cqh, 1.2rem); }
+.pk-board--fixed .pk-my-moves__grid :deep(.pk-move__damage) { font-size: clamp(1.15rem, 5cqh, 1.6rem); }
+.pk-board--fixed .pk-my-moves__grid :deep(.pk-move__rate) { font-size: clamp(0.78rem, 3cqh, 0.9rem); }
+.pk-board--fixed .pk-my-moves__grid :deep(.pk-move__line) { font-size: clamp(0.82rem, 3.4cqh, 0.98rem); }
 .pk-board--fixed .pk-foot { flex: none; }
 /* 上一招的摘要不能被壓扁蓋到招式卡上：固定高度上限，太長就自己捲 */
 .pk-board--fixed .pk-roll { flex: none; max-height: 36%; overflow-y: auto; overscroll-behavior: contain; }
@@ -979,8 +1011,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-side__max { font-size: 0.68rem; }
   .pk-board--fixed .pk-roll--stage { gap: 10px; padding: 12px 8px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: 1.05rem; padding: 10px 14px; }
-  /* 舞台上有整個招式區的空間：能量和角色骰上下排，能量格才排得成一列 */
-  .pk-board--fixed .pk-roll--stage .pk-roll__cols { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__cols { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .pk-board--fixed .pk-arena__img { width: 68px; height: 68px; border-radius: 14px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__col { gap: 8px; padding: 10px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__group, .pk-board--fixed .pk-roll--stage .pk-roll__fx { font-size: 0.8rem; }
   .pk-board--fixed .pk-roll__move { font-size: 0.85rem; }
@@ -996,13 +1028,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-my-moves__title { margin-bottom: 4px; font-size: 0.82rem; }
   .pk-board--fixed .pk-dice-choice { margin-bottom: 6px; padding: 6px 8px; }
   .pk-board--fixed .pk-my-moves__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: 3px; padding: 8px; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: clamp(3px, 1.2cqh, 8px); padding: 8px; }
   .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__head) { gap: 4px; }
-  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__name) { font-size: 0.88rem; }
-  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__damage) { font-size: 1rem; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__name) { font-size: clamp(0.88rem, 3.6cqh, 1rem); }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__damage) { font-size: clamp(1rem, 4.2cqh, 1.25rem); }
   .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__label) { margin-right: 2px; }
-  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__rate) { flex-basis: 100%; margin-left: 0; font-size: 0.7rem; }
-  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__line) { font-size: 0.72rem; line-height: 1.4; }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__rate) { flex-basis: 100%; margin-left: 0; font-size: clamp(0.7rem, 2.9cqh, 0.8rem); }
+  .pk-board--fixed .pk-my-moves__grid :deep(.pk-move__line) { font-size: clamp(0.72rem, 3.1cqh, 0.85rem); line-height: 1.4; }
   .pk-board--fixed .pk-foot__log { padding: 4px 10px; }
   /* 底部一列有三個按鈕，「對戰記錄」的小標收起來，把寬度留給最近一筆的內容 */
   .pk-board--fixed .pk-foot { gap: 6px; }
@@ -1011,17 +1043,13 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 
 .pk-turn {
-  position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);
-  padding: 22px 40px; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; white-space: nowrap;
-  /* 半透明：底下的畫面隱約看得到；加一點模糊，字才不會被後面的內容干擾 */
-  color: var(--on-accent); background: color-mix(in srgb, var(--accent-strong) 55%, transparent); border-radius: var(--radius-sm);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
-  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); pointer-events: none;
+  position: absolute; inset: -1px; z-index: 3; display: flex; align-items: center; justify-content: center;
+  font-size: clamp(1.15rem, 5vw, 1.5rem); font-weight: 800; letter-spacing: 0.04em; white-space: nowrap;
+  color: var(--on-accent); background: var(--accent-strong); border-radius: var(--radius); pointer-events: none;
 }
 .pk-turn-enter-active { transition: opacity 0.2s ease-out, transform 0.25s ease-out; }
 .pk-turn-leave-active { transition: opacity 0.35s ease-in; }
-.pk-turn-enter-from { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+.pk-turn-enter-from { opacity: 0; transform: scale(1.08); }
 .pk-turn-leave-to { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .pk-turn-enter-active, .pk-turn-leave-active { transition: none; } }
 .pk-hud { display: flex; flex-direction: column; gap: 8px; }
@@ -1099,7 +1127,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-foot__sound[aria-pressed="true"] { color: var(--accent-text); border-color: var(--accent); background: var(--accent-soft); }
 .pk-foot__sound:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
-.pk-center { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
+.pk-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
 .pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
 .pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
 /* 贏是綠色，輸是紅色，一眼分得出來 */
@@ -1151,8 +1179,53 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll--stage .pk-roll__move--foe { animation: pk-card-flip 0.35s ease-out; }
 .pk-roll--stage .pk-roll__move--back { min-width: 9em; color: var(--text-muted); border-style: dashed; animation: pk-card-drop 0.25s ease-out; }
 .pk-roll__hidden { font-size: 1.4rem; }
-.pk-roll--stage .pk-roll__cols { max-width: 560px; }
-.pk-roll--stage .pk-roll__row--slots { justify-content: center; gap: 8px 10px; }
+.pk-roll--stage { justify-content: safe center; }
+/* 舞台上直向空間多：能量和角色骰上下排，每一欄貼著內容的寬度置中，
+   「需要」和「擲出」兩列從同一條線開始，能量格放不下時只在自己那一格裡換行 */
+.pk-roll--stage .pk-roll__cols { grid-template-columns: minmax(0, 1fr); max-width: 420px; }
+/* 能量那一欄是兩欄的格線（標籤、內容）：每一列的標籤對齊、內容從同一條線開始，整塊置中 */
+.pk-roll--stage .pk-roll__col:first-child { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; gap: 8px 10px; }
+.pk-roll--stage .pk-roll__col:first-child > .pk-roll__row { display: contents; }
+.pk-roll--stage .pk-roll__col:first-child > :not(.pk-roll__row) { grid-column: 1 / -1; text-align: center; }
+
+/* 舞台上的雙方：自己在左、對手在右，出招的一方亮起來 */
+.pk-arena { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 4px 14px; width: 100%; max-width: 420px; }
+.pk-arena__mon { position: relative; grid-row: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; opacity: 0.6; transition: opacity 0.2s, transform 0.2s; }
+.pk-arena__mon--mine { grid-column: 1; justify-self: end; }
+.pk-arena__mon--foe { grid-column: 3; justify-self: start; }
+.pk-arena__mon--active { opacity: 1; transform: scale(1.06); }
+.pk-arena__img { width: 84px; height: 84px; object-fit: contain; background: #fff; border: 3px solid var(--border-light); border-radius: 18px; transition: border-color 0.2s, box-shadow 0.2s; }
+.pk-arena__mon--mine .pk-arena__img { border-color: var(--side-ally-solid); }
+.pk-arena__mon--active .pk-arena__img { box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 26px rgba(0, 0, 0, 0.35); }
+.pk-arena__name { max-width: 100%; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; text-align: center; }
+.pk-arena__mon--hit { opacity: 1; }
+.pk-arena__mon--hit .pk-arena__img { border-color: var(--danger); animation: pk-shake 0.4s ease-in-out; }
+.pk-arena__mon--heal { opacity: 1; }
+.pk-arena__mon--heal .pk-arena__img { border-color: var(--success); }
+.pk-arena__mon--lunge.pk-arena__mon--mine .pk-arena__img { animation: pk-lunge-right 0.36s ease-out; }
+.pk-arena__mon--lunge.pk-arena__mon--foe .pk-arena__img { animation: pk-lunge-left 0.36s ease-out; }
+.pk-arena__mon--ko { opacity: 1; }
+.pk-arena__mon--ko .pk-arena__img { filter: grayscale(1); opacity: 0.55; transform: rotate(80deg); transition: transform 0.5s ease-in, filter 0.5s, opacity 0.5s; }
+.pk-arena__mon .pk-float { left: 0; right: 0; top: 14px; align-items: center; font-size: 2.2rem; }
+.pk-arena__mon .pk-float--weak { font-size: 2.6rem; }
+@keyframes pk-lunge-right {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(34px) scale(1.08); }
+}
+@keyframes pk-lunge-left {
+  0%, 100% { transform: none; }
+  40% { transform: translateX(-34px) scale(1.08); }
+}
+/* 中間的箭頭：三個箭尖朝出招的方向依序亮起 */
+.pk-arena__dir { grid-column: 2; grid-row: 1; display: inline-flex; gap: 2px; margin-bottom: 20px; }
+.pk-arena__dir--foe { transform: scaleX(-1); }
+.pk-arena__dir i { width: 10px; height: 10px; border-top: 3px solid var(--accent); border-right: 3px solid var(--accent); transform: rotate(45deg); opacity: 0.25; animation: pk-dir 0.9s linear infinite; }
+.pk-arena__dir i:nth-child(2) { animation-delay: 0.15s; }
+.pk-arena__dir i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes pk-dir {
+  0%, 60%, 100% { opacity: 0.25; }
+  30% { opacity: 1; }
+}
 .pk-roll--stage .pk-slots { gap: 8px; }
 .pk-roll--stage .pk-slot { padding: 5px; border-width: 2px; border-radius: 12px; }
 .pk-roll--stage .pk-stamp { padding: 3px 12px; font-size: 1rem; }
@@ -1257,7 +1330,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-swap__chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
 .pk-swap__chip { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
 .pk-swap__chip select { height: 40px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xs); }
-.pk-my-moves__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.pk-my-moves__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
 
 .pk-log__list { max-height: min(60vh, 520px); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; line-height: 1.6; }
@@ -1274,7 +1347,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 @media (prefers-reduced-motion: reduce) {
   .pk-hp__bar, .pk-hp__ghost, .pk-side__info, .pk-side__img--ko { transition: none; }
-  .pk-side__img--shake, .pk-float, .pk-roll__group--hit { animation: none; }
+  .pk-side__img--shake, .pk-float, .pk-roll__group--hit, .pk-arena__img, .pk-arena__dir i { animation: none !important; }
+  .pk-arena__mon, .pk-arena__img { transition: none; }
   .pk-roll__die, .pk-roll__char, .pk-roll__die > *, .pk-roll__char > *, .pk-roll__move, .pk-slot, .pk-stamp { animation: none !important; }
 }
 </style>

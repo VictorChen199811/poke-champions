@@ -316,7 +316,7 @@ const endNote = computed(() => {
 </script>
 
 <template>
-  <div class="container pvp">
+  <div class="container pvp" :class="{ 'pvp--battle': !!source }">
     <header :class="{ 'sr-only': !!source }">
       <p class="pvp__eyebrow">{{ t('plakoro.eyebrow') }}</p>
       <h1 class="pvp__title">{{ t('pvp.title') }}</h1>
@@ -327,35 +327,51 @@ const endNote = computed(() => {
 
     <!-- 大廳 -->
     <template v-if="!code">
-      <section class="pvp__panel">
+      <!-- 暱稱和兩個入口放在同一張卡裡：先取名字，再選「開房間」或「輸入代碼加入」 -->
+      <section class="pvp__lobby">
         <label class="pvp__field">
           <span class="pvp__label">{{ t('pvp.name') }}</span>
           <input v-model="name" class="pvp__input" type="text" :maxlength="NAME_MAX" :placeholder="t('pvp.namePlaceholder')" autocomplete="nickname" />
         </label>
+        <div class="pvp__choices">
+          <section class="pvp__choice pvp__choice--create">
+            <span class="pvp__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+            </span>
+            <h2 class="pvp__h2">{{ t('pvp.createTitle') }}</h2>
+            <p class="pvp__hint">{{ t('pvp.createDesc') }}</p>
+            <PkButton class="pvp__cta" variant="primary" :disabled="busy" @click="createRoom">{{ t('pvp.create') }}</PkButton>
+          </section>
+          <section class="pvp__choice">
+            <span class="pvp__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" /><path d="M10 17l5-5-5-5" /><path d="M15 12H3" /></svg>
+            </span>
+            <h2 class="pvp__h2">{{ t('pvp.joinTitle') }}</h2>
+            <p class="pvp__hint">{{ t('pvp.joinDesc') }}</p>
+            <form class="pvp__join pvp__cta" @submit.prevent="joinByCode">
+              <input
+                :value="cleanCode" class="pvp__input pvp__input--code" type="text" inputmode="latin" autocapitalize="characters"
+                autocomplete="off" spellcheck="false" maxlength="6" placeholder="ABC234" :aria-label="t('pvp.code')"
+                @input="codeInput = $event.target.value"
+              />
+              <PkButton :variant="cleanCode.length === 6 ? 'primary' : 'secondary'" :disabled="busy || cleanCode.length !== 6" @click="joinByCode">{{ t('pvp.join') }}</PkButton>
+            </form>
+          </section>
+        </div>
       </section>
-      <div class="pvp__choices">
-        <section class="pvp__panel">
-          <h2 class="pvp__h2">{{ t('pvp.createTitle') }}</h2>
-          <p class="pvp__hint">{{ t('pvp.createDesc') }}</p>
-          <PkButton variant="primary" :disabled="busy" @click="createRoom">{{ t('pvp.create') }}</PkButton>
-        </section>
-        <section class="pvp__panel">
-          <h2 class="pvp__h2">{{ t('pvp.joinTitle') }}</h2>
-          <p class="pvp__hint">{{ t('pvp.joinDesc') }}</p>
-          <form class="pvp__join" @submit.prevent="joinByCode">
-            <input
-              :value="cleanCode" class="pvp__input pvp__input--code" type="text" inputmode="latin" autocapitalize="characters"
-              autocomplete="off" spellcheck="false" maxlength="6" placeholder="ABC234" :aria-label="t('pvp.code')"
-              @input="codeInput = $event.target.value"
-            />
-            <PkButton :disabled="busy || cleanCode.length !== 6" @click="joinByCode">{{ t('pvp.join') }}</PkButton>
-          </form>
-        </section>
-      </div>
       <ul class="pvp__notes">
-        <li>{{ t('pvp.notes.dice') }}</li>
-        <li>{{ t('pvp.notes.timer') }}</li>
-        <li>{{ t('pvp.notes.guest') }}</li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4" /><circle cx="8.5" cy="8.5" r="1" fill="currentColor" /><circle cx="15.5" cy="15.5" r="1" fill="currentColor" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>
+          <span>{{ t('pvp.notes.dice') }}</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2.5M9 2h6" /></svg>
+          <span>{{ t('pvp.notes.timer') }}</span>
+        </li>
+        <li>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1.500 1.500" /><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1.500-1.500" /></svg>
+          <span>{{ t('pvp.notes.guest') }}</span>
+        </li>
       </ul>
     </template>
 
@@ -372,7 +388,8 @@ const endNote = computed(() => {
 
     <template v-else-if="status">
       <!-- 房間列：代碼、雙方、離開 -->
-      <div class="pvp__bar">
+      <!-- 對戰進行中收起來：雙方的名字記分板上有，離開要先認輸；高度留給對戰盤面 -->
+      <div v-if="!(source && status === 'playing')" class="pvp__bar">
         <span class="pvp__code">{{ t('pvp.room') }} <strong>{{ code }}</strong></span>
         <span class="pvp__seat">{{ seatName(seat) }}{{ locale === 'en' ? ` (${t('plakoro.board.you')})` : `（${t('plakoro.board.you')}）` }}</span>
         <span class="pvp__vs">vs</span>
@@ -390,7 +407,7 @@ const endNote = computed(() => {
           <PkButton :variant="canShare ? 'secondary' : 'primary'" @click="copy('link', shareUrl)">{{ copied === 'link' ? t('pvp.copied') : t('pvp.copyLink') }}</PkButton>
           <PkButton @click="copy('code', code)">{{ copied === 'code' ? t('pvp.copied') : t('pvp.copyCode') }}</PkButton>
         </div>
-        <p class="pvp__hint" role="status">{{ t('pvp.waitingFriend') }}</p>
+        <p class="pvp__hint pvp__waiting" role="status"><span class="pvp__pulse" aria-hidden="true" />{{ t('pvp.waitingFriend') }}</p>
       </section>
 
       <!-- 各自配置 -->
@@ -474,6 +491,8 @@ const endNote = computed(() => {
 
 <style scoped>
 .pvp { display: flex; flex-direction: column; gap: 16px; }
+/* 對戰中版面收窄置中、各列排緊，高度留給盤面 */
+.pvp--battle { max-width: 892px; gap: 8px; }
 .pvp__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
 .pvp__title { font-size: 1.7rem; }
 .pvp__desc { margin-top: 6px; color: var(--text-secondary); line-height: 1.7; }
@@ -484,7 +503,14 @@ const endNote = computed(() => {
 
 .pvp__panel { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
 .pvp__panel--center { align-items: center; text-align: center; }
-.pvp__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.pvp__lobby { display: flex; flex-direction: column; gap: 16px; padding: 18px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+.pvp__choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.pvp__choice { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__choice--create { border-color: var(--accent); background: var(--accent-soft); }
+.pvp__icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; color: var(--accent-text); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 12px; }
+/* 按鈕與代碼輸入框貼在卡片底部、佔滿寬度，兩張卡的主要操作在同一條線上 */
+.pvp__cta { width: 100%; margin-top: auto; }
+.pvp__choice .pvp__hint { margin-bottom: 6px; }
 .pvp__field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; }
 .pvp__label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
 .pvp__input {
@@ -494,10 +520,21 @@ const endNote = computed(() => {
   background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .pvp__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.pvp__input--code { max-width: 9em; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
-.pvp__join { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.pvp__input--code { flex: 1; min-width: 0; max-width: none; min-height: 48px; text-align: center; font-size: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
+.pvp__join { display: flex; gap: 8px; width: 100%; }
+.pvp__join :deep(.pk-btn) { flex: none; min-height: 48px; }
+.pvp__join .pvp__input { min-height: 48px; }
+.pvp__choice .pvp__input { background: var(--bg-card); }
 .pvp__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pvp__notes { display: flex; flex-direction: column; gap: 4px; padding-left: 1.2em; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
+.pvp__notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; list-style: none; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
+.pvp__notes li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__notes svg { flex: none; margin-top: 2px; color: var(--accent-text); }
+.pvp__waiting { display: inline-flex; align-items: center; gap: 8px; }
+.pvp__pulse { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; animation: pvp-pulse 1.2s ease-in-out infinite; }
+@keyframes pvp-pulse {
+  0%, 100% { transform: scale(0.7); opacity: 0.5; }
+  50% { transform: scale(1); opacity: 1; }
+}
 
 .pvp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; font-size: 0.9rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; }
@@ -510,7 +547,7 @@ const endNote = computed(() => {
 .pvp__status--split { position: sticky; top: 60px; z-index: 2; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .pvp__clock { font-variant-numeric: tabular-nums; }
 .pvp__reveal { width: 100%; max-width: 460px; }
-.pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 44px; padding: 4px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 40px; padding: 2px 6px 2px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__time--low { color: var(--warning); }
 .pvp__spacer { flex: 1; }
 .pvp__count {
@@ -526,6 +563,6 @@ const endNote = computed(() => {
   30% { transform: scale(1); opacity: 1; }
   100% { transform: scale(0.92); opacity: 0.85; }
 }
-@media (prefers-reduced-motion: reduce) { .pvp__count-n { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pvp__count-n, .pvp__pulse { animation: none; } }
 .pvp__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
 </style>

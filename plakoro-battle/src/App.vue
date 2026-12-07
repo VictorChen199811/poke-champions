@@ -172,7 +172,7 @@ function changeLocale(e) {
   </header>
 
   <!-- 只有導覽列固定在頂端；站台切換那一列會跟著捲走，手機上少佔一半高度 -->
-  <div class="navbar">
+  <div class="navbar" :class="{ 'navbar--battle': inBattle }">
     <nav ref="navEl" class="container nav" :aria-label="t('site.nav.label')">
       <template v-for="entry in nav" :key="entry.name ?? entry.group">
         <RouterLink
@@ -215,7 +215,7 @@ function changeLocale(e) {
     </nav>
   </div>
 
-  <main id="main" tabindex="-1" class="main">
+  <main id="main" tabindex="-1" class="main" :class="{ 'main--battle': inBattle }">
     <RouterView />
   </main>
 
@@ -371,6 +371,10 @@ function changeLocale(e) {
 
 .main { min-height: 60vh; padding: 24px 0 48px; }
 .main:focus { outline: none; }
+/* 對戰中：導覽列壓薄、主內容上方不留白，高度都讓給對戰盤面 */
+.main--battle { padding-top: 8px; }
+.navbar--battle .nav { padding-top: 2px; padding-bottom: 2px; }
+.navbar--battle .nav__link { min-height: 34px; font-size: 0.82rem; }
 
 .foot { padding: 20px 0 28px; border-top: 1px solid var(--border); background: var(--bg-secondary); }
 .foot__inner { display: flex; flex-direction: column; gap: 8px; }
