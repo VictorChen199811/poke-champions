@@ -5,6 +5,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { SUPPORTED_LOCALES } from './i18n/index.js'
 import { theme, toggleTheme } from './theme.js'
 import { inBattle } from './game/battleMode.js'
+import { account } from './game/account/auth.js'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -95,6 +96,22 @@ function changeLocale(e) {
       </div>
 
       <div class="top__tools">
+        <!-- 帳號：沒登入顯示「登入」，登入後顯示頭像，都連到帳號頁 -->
+        <RouterLink
+          v-if="account.ready"
+          :to="{ name: 'me', params: { locale } }"
+          class="top__me"
+          :class="{ 'top__me--user': !!account.user }"
+          :aria-label="account.user ? t('account.title') : undefined"
+          :aria-current="route.name === 'me' ? 'page' : undefined"
+        >
+          <template v-if="!account.user">
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4.4 3.6-7 8-7s8 2.600 8 7" /></svg>
+            <span class="top__me-text">{{ t('account.signIn') }}</span>
+          </template>
+          <img v-else-if="account.user.photo" :src="account.user.photo" alt="" width="32" height="32" referrerpolicy="no-referrer">
+          <span v-else aria-hidden="true">{{ (account.user.name || '?').slice(0, 1) }}</span>
+        </RouterLink>
         <button type="button" class="top__theme" :aria-label="t('site.theme')" :aria-pressed="theme === 'light'" @click="toggleTheme">
           <span aria-hidden="true">{{ theme === 'dark' ? '☾' : '☀' }}</span>
         </button>
@@ -134,6 +151,8 @@ function changeLocale(e) {
       <p class="foot__links">
         <a :href="OFFICIAL_SITE" target="_blank" rel="noopener">{{ t('site.footer.official') }} ↗</a>
         <a :href="mainSiteUrl">{{ t('site.mainSite') }}</a>
+        <!-- 手機頁首放不下深淺色切換，改放在這裡 -->
+        <button type="button" class="foot__theme" :aria-pressed="theme === 'light'" @click="toggleTheme">{{ theme === 'dark' ? '☾' : '☀' }} {{ t('site.theme') }}</button>
       </p>
     </div>
   </footer>
@@ -190,7 +209,22 @@ function changeLocale(e) {
   width: 40px; height: 40px; font-size: 1.1rem; color: var(--text-primary);
   background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
 }
-.top__theme:focus-visible, .top__lang select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.top__me {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; padding: 0 12px;
+  font-size: 0.85rem; font-weight: 800; color: var(--text-primary); text-decoration: none; white-space: nowrap;
+  border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
+.top__me { gap: 6px; }
+.top__me:hover { background: var(--bg-card-hover); }
+.top__me--user { padding: 0; border-radius: 50%; overflow: hidden; background: var(--accent-soft); }
+.top__me img { width: 100%; height: 100%; object-fit: cover; }
+/* 手機頁首放不下文字：沒登入時只留圖示（文字仍會被螢幕閱讀器讀出） */
+@media (max-width: 420px) {
+  .top__me { width: 36px; min-width: 36px; height: 36px; padding: 0; }
+  .top__me-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .top__theme { display: none; }
+}
+.top__me:focus-visible, .top__theme:focus-visible, .top__lang select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .top__lang select {
   height: 40px; padding: 0 8px; font-size: 16px; color: var(--text-primary);
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
@@ -218,4 +252,7 @@ function changeLocale(e) {
 .foot__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; font-weight: 700; }
 .foot__links a { text-decoration: none; }
 .foot__links a:hover { text-decoration: underline; }
+.foot__theme { display: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent-text); background: none; border: 0; cursor: pointer; }
+.foot__theme:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+@media (max-width: 420px) { .foot__theme { display: inline; } }
 </style>

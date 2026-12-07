@@ -15,6 +15,9 @@ import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/se
 import { autoDice } from '../game/ai.js'
 import { DOUBLE_CHIPS, doubleChipKey, isRealDoubleChip } from '../game/chips.js'
 import { energySuccessRate, moveExpectation } from '../game/probability.js'
+import { account } from '../game/account/auth.js'
+import { userData, saveBuild } from '../game/account/userData.js'
+import { checkSetup, setupFromPlayer, cleanName, BUILD_NAME_MAX, MAX_BUILDS } from '../game/account/builds.js'
 
 const props = defineProps({
   /** 指定一開始選好的寶可夢（從圖鑑帶過來） */
@@ -22,9 +25,15 @@ const props = defineProps({
   /** 好友對戰時不需要選電腦對手與模擬設定，按鈕文字也不同 */
   online: { type: Boolean, default: false },
   submitLabel: { type: String, default: '' },
+  /** 一開始載入的配置（編輯構築時用）；沒給就接著上次的配置 */
+  initial: { type: Object, default: null },
+  /** 是否把目前的配置記在瀏覽器裡，下次接著用；編輯構築時不記，以免蓋掉對戰用的配置 */
+  persist: { type: Boolean, default: true },
+  /** 是否顯示「我的構築」（選用、存成構築）；編輯構築的畫面本身不需要 */
+  buildBar: { type: Boolean, default: true },
 })
 const emit = defineEmits(['start'])
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { pokemonLabel, pokemonImage, typeLabel, faceLabel, moveLabel } = usePlakoroText()
 
 const STORAGE_KEY = 'plakoro-setup-v1'
@@ -34,22 +43,15 @@ const byId = new Map(roster.map((p) => [p.id, p]))
 function loadSaved() {
   try {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null')
-    const p = saved && byId.get(saved.pokemonId)
-    if (!p) return null
-    const ids = new Set(p.moves.map((m) => m.id))
-    if (!Array.isArray(saved.moves) || !saved.moves.every((id) => ids.has(id))) return null
     // 規則改過之後，舊的存檔可能已經不合法；不合法就整份不用
-    if (!Array.isArray(saved.dice) || saved.dice.length !== 3) return null
-    saved.dice.forEach(validateDie)
-    // 雙能量晶片只能是實際出過的組合；舊存檔裡若有不存在的組合，整份改用自動配置
-    if (![...saved.dice, ...(Array.isArray(saved.extraDice) ? saved.extraDice : [])].every((die) => die?.double?.every(isRealDoubleChip))) return null
-    return saved
+    const setup = checkSetup(saved)
+    return setup ? { ...saved, ...setup } : null
   } catch {
     return null
   }
 }
 
-const saved = loadSaved()
+const saved = props.initial ? checkSetup(props.initial) : loadSaved()
 const form = reactive({
   pokemonId: saved?.pokemonId ?? roster[0].id,
   moves: saved?.moves ? [...new Set(saved.moves)].slice(0, MOVES_PER_BATTLE) : [],
@@ -266,6 +268,7 @@ const firstOptions = computed(() => [
 ])
 
 watch(form, () => {
+  if (!props.persist) return
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(form))
   } catch {
@@ -273,17 +276,21 @@ watch(form, () => {
   }
 }, { deep: true })
 
+/** 目前的配置，整理成開戰用的形狀 */
+const playerSetup = () => ({
+  pokemonId: form.pokemonId,
+  moves: [...form.moves],
+  dice: JSON.parse(JSON.stringify(form.dice)),
+  stages: stages.value.map((s) => ({ pokemonId: s.pokemonId, moves: [...s.moves] })),
+  extraDice: JSON.parse(JSON.stringify(form.extraDice.slice(0, stages.value.length))),
+})
+const incomplete = computed(() => missing.value > 0 || !!stageShort.value)
+
 /** 送出配置；還沒配完（不能開始）時回傳 false */
 function start() {
-  if (missing.value > 0 || stageShort.value || (!props.online && total.value !== 100)) return false
+  if (incomplete.value || (!props.online && total.value !== 100)) return false
   emit('start', {
-    player: {
-      pokemonId: form.pokemonId,
-      moves: [...form.moves],
-      dice: JSON.parse(JSON.stringify(form.dice)),
-      stages: stages.value.map((s) => ({ pokemonId: s.pokemonId, moves: [...s.moves] })),
-      extraDice: JSON.parse(JSON.stringify(form.extraDice.slice(0, stages.value.length))),
-    },
+    player: playerSetup(),
     opponentId: form.opponentId === 'random' ? null : form.opponentId,
     level: form.level,
     first: form.first,
@@ -292,10 +299,88 @@ function start() {
 }
 // 好友對戰的配置時間到了，由外面直接送出當下的配置
 defineExpose({ submit: start })
+
+// ── 我的構築：登入後可以選用存好的構築，或把目前的配置存起來 ──
+/** 目前套用的是哪一組構築（之後改過配置也還是指著它，方便覆寫） */
+const activeBuild = ref('')
+const saving = ref(false)
+const buildName = ref('')
+const buildNote = ref('')
+const buildBusy = ref(false)
+function applyBuild(b) {
+  const s = JSON.parse(JSON.stringify(b.setup))
+  form.pokemonId = s.pokemonId
+  form.moves = s.moves.slice(0, MOVES_PER_BATTLE)
+  form.dice = s.dice
+  form.diceManual = true
+  form.stageMoves = s.stageMoves
+  form.extraDice = s.extraDice
+  slot.value = null
+  ensureStages()
+  activeBuild.value = b.id
+  buildNote.value = ''
+  saving.value = false
+}
+function openSave() {
+  buildName.value = userData.builds.find((b) => b.id === activeBuild.value)?.name ?? ''
+  buildNote.value = ''
+  saving.value = true
+}
+/** 名稱和既有的構築相同時是覆寫那一組 */
+const sameName = computed(() => userData.builds.find((b) => b.name === cleanName(buildName.value)) ?? null)
+async function saveCurrent() {
+  const name = cleanName(buildName.value)
+  if (!name || incomplete.value || buildBusy.value) return
+  buildBusy.value = true
+  try {
+    const id = sameName.value?.id
+    await saveBuild({ id, name, setup: setupFromPlayer(playerSetup()) })
+    activeBuild.value = id ?? userData.builds.find((b) => b.name === name)?.id ?? ''
+    saving.value = false
+    buildNote.value = t('account.builds.saved', { name })
+  } catch (e) {
+    buildNote.value = e?.message === 'limit' ? t('account.builds.limit', { n: MAX_BUILDS }) : t('account.saveFailed')
+  } finally {
+    buildBusy.value = false
+  }
+}
 </script>
 
 <template>
   <div ref="rootEl" class="pk-setup">
+    <section v-if="buildBar && account.ready" class="pk-builds" :aria-label="t('account.builds.title')">
+      <template v-if="account.user">
+        <div class="pk-builds__row">
+          <span class="pk-builds__label">{{ t('account.builds.title') }}</span>
+          <span v-if="!userData.loaded" class="pk-builds__hint">{{ t('account.loading') }}</span>
+          <span v-else-if="!userData.builds.length" class="pk-builds__hint">{{ t('account.builds.emptyShort') }}</span>
+          <button
+            v-for="b in userData.builds"
+            :key="b.id"
+            type="button"
+            class="pk-builds__chip"
+            :class="{ 'pk-builds__chip--on': b.id === activeBuild }"
+            :aria-pressed="b.id === activeBuild"
+            @click="applyBuild(b)"
+          >
+            <img :src="pokemonImage(b.setup.pokemonId)" alt="" width="24" height="24">{{ b.name }}
+          </button>
+          <PkButton v-if="userData.loaded && !saving" size="sm" class="pk-builds__save" @click="openSave">{{ t('account.builds.saveCurrent') }}</PkButton>
+        </div>
+        <form v-if="saving" class="pk-builds__form" @submit.prevent="saveCurrent">
+          <input v-model="buildName" class="pk-builds__input" type="text" :maxlength="BUILD_NAME_MAX" :placeholder="t('account.builds.namePlaceholder')" :aria-label="t('account.builds.name')" autocomplete="off">
+          <PkButton size="sm" variant="primary" :disabled="!cleanName(buildName) || incomplete || buildBusy" @click="saveCurrent">{{ sameName ? t('account.builds.overwrite') : t('account.builds.save') }}</PkButton>
+          <PkButton size="sm" variant="ghost" @click="saving = false">{{ t('account.cancel') }}</PkButton>
+          <span v-if="incomplete" class="pk-builds__hint">{{ t('account.builds.needComplete') }}</span>
+        </form>
+        <p v-if="buildNote" class="pk-builds__hint" role="status">{{ buildNote }}</p>
+      </template>
+      <p v-else class="pk-builds__row pk-builds__hint">
+        {{ t('account.builds.signInHint') }}
+        <RouterLink :to="{ name: 'me', params: { locale } }">{{ t('account.signIn') }} →</RouterLink>
+      </p>
+    </section>
+
     <nav class="pk-steps" :aria-label="t('plakoro.stepsLabel')">
       <button
         v-for="(x, i) in steps"
@@ -538,7 +623,7 @@ defineExpose({ submit: start })
           <span v-else class="pk-start__ok" role="status">{{ t('plakoro.readyToStart') }}</span>
         </p>
         <PkButton v-if="nextStep" class="pk-start__next" @click="goStep(nextStep.key)">{{ t('plakoro.next') }}</PkButton>
-        <PkButton variant="primary" :disabled="missing > 0 || !!stageShort || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
+        <PkButton variant="primary" :disabled="incomplete || (!online && total !== 100)" @click="start">{{ submitLabel || t('plakoro.start') }}</PkButton>
       </div>
     </div>
   </div>
@@ -546,6 +631,27 @@ defineExpose({ submit: start })
 
 <style scoped>
 .pk-setup { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 60px; }
+
+.pk-builds { display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pk-builds__row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pk-builds__label { font-size: 0.85rem; font-weight: 800; }
+.pk-builds__hint { font-size: 0.82rem; line-height: 1.6; color: var(--text-secondary); }
+.pk-builds__hint a { margin-left: 6px; font-weight: 700; }
+.pk-builds__chip {
+  display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-height: 36px; padding: 0 12px 0 6px;
+  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+  background: var(--bg-glass); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
+}
+.pk-builds__chip img { flex: none; width: 24px; height: 24px; object-fit: contain; background: #fff; border-radius: 50%; }
+.pk-builds__chip:hover { color: var(--text-primary); border-color: var(--border-light); }
+.pk-builds__chip:focus-visible, .pk-builds__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+.pk-builds__chip--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
+.pk-builds__save { margin-left: auto; }
+.pk-builds__form { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.pk-builds__input {
+  flex: 1 1 180px; min-width: 0; max-width: 320px; height: 36px; padding: 0 10px; font: inherit; font-size: 16px;
+  color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
+}
 
 .pk-steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
 .pk-steps__item {

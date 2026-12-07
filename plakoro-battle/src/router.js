@@ -34,6 +34,8 @@ const router = createRouter({
         ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
+        // 登入、收藏進度與自己的構築
+        { path: 'me', name: 'me', component: () => import('./pages/AccountPage.vue'), meta: { key: 'me' } },
         { path: 'pvp/:code', name: 'pvp-room', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         // 網址打錯時留在原地說明找不到，而不是默默跳回首頁
         { path: ':pathMatch(.*)+', name: 'not-found', component: () => import('./pages/NotFoundPage.vue'), meta: { key: 'notFound' } },
@@ -57,7 +59,8 @@ router.afterEach((to) => {
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
-  setRobots(to.name === 'not-found')
+  // 帳號頁是個人的內容，不需要被收錄
+  setRobots(to.name === 'not-found' || to.name === 'me')
   setHeadLinks(to)
 })
 

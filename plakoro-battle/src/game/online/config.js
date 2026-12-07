@@ -13,4 +13,4 @@ export const FUNCTIONS_REGION = 'asia-southeast1'
 
 // 本機開發一律連模擬器（npm run emulators），不會碰到正式的資料庫
 export const USE_EMULATOR = import.meta.env.DEV
-export const EMULATOR = { project: 'demo-plakoro', host: '127.0.0.1', functionsPort: 5001, databasePort: 9000 }
+export const EMULATOR = { project: 'demo-plakoro', host: '127.0.0.1', functionsPort: 5001, databasePort: 9000, authPort: 9099 }

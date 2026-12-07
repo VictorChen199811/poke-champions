@@ -64,6 +64,10 @@
     "notFound": {
       "title": "找不到頁面｜PLAKORO（非官方）",
       "description": "找不到這個頁面。"
+    },
+    "me": {
+      "title": "我的 PLAKORO｜PLAKORO（非官方）",
+      "description": "登入後記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。"
     }
   },
   "plakoro": {
@@ -617,5 +621,53 @@
     "title": "找不到這個頁面",
     "desc": "網址可能打錯了，或是這個頁面已經移走。",
     "home": "回首頁"
+  },
+  "account": {
+    "title": "我的 PLAKORO",
+    "desc": "登入後可以記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。不登入也能使用全站其他功能。",
+    "signIn": "登入",
+    "signInGoogle": "使用 Google 帳號登入",
+    "signOut": "登出",
+    "player": "玩家",
+    "shared": "和 Poké Champions 主站是同一個帳號。",
+    "privacy": "只會儲存你的收藏紀錄與構築，除了你本人沒有人讀得到。",
+    "loading": "讀取中…",
+    "signInFailed": "登入失敗，請再試一次。",
+    "saveFailed": "儲存失敗，請確認網路後再試一次。",
+    "cancel": "取消",
+    "collection": {
+      "title": "收藏進度",
+      "progress": "已收藏 {n}／{total} 顆",
+      "open": "到骰子圖鑑標記",
+      "filterLabel": "依收藏狀態篩選",
+      "all": "全部",
+      "owned": "已有",
+      "missing": "未有",
+      "have": "我有這顆",
+      "add": "標記為已有",
+      "remove": "取消已有",
+      "signInHint": "登入後可以記錄自己有哪些骰子。"
+    },
+    "builds": {
+      "title": "我的構築",
+      "desc": "構築是一組存好的配置：寶可夢、4 張招式卡和能量骰的晶片。對戰模擬和好友對戰的準備畫面都可以直接選用。",
+      "empty": "還沒有構築。按「新增構築」開始，或在對戰準備畫面把目前的配置存起來。",
+      "emptyShort": "還沒有構築，可以把目前的配置存起來。",
+      "new": "新增構築",
+      "edit": "編輯",
+      "editTitle": "編輯構築",
+      "delete": "刪除",
+      "deleteAsk": "確定刪除？",
+      "back": "返回",
+      "name": "構築名稱",
+      "namePlaceholder": "例如：皮卡丘速攻",
+      "save": "儲存構築",
+      "saveCurrent": "存成構築",
+      "overwrite": "覆寫同名構築",
+      "saved": "已儲存「{name}」",
+      "limit": "最多只能存 {n} 組構築，請先刪除不用的。",
+      "needComplete": "先把招式卡選滿才能儲存。",
+      "signInHint": "登入後可以把配置存成構築，下次直接選用。"
+    }
   }
 }
