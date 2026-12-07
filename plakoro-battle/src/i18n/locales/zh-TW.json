@@ -100,7 +100,6 @@
     "firstPlayer": "先攻",
     "firstYou": "我先",
     "firstCpu": "電腦先",
-    "firstRandom": "隨機",
     "start": "開始對戰",
     "needMoves": "還要再選 {n} 張招式",
     "invalidDice": "能量骰配置不合法：{reason}",
@@ -245,7 +244,8 @@
       "dieSkip": "不擲",
       "dicePicked": "已選 {n}／{total}",
       "need": "需要",
-      "rolled": "擲出"
+      "rolled": "擲出",
+      "yourTurnToast": "輪到你了"
     },
     "log": {
       "start": "對戰開始，{who}先攻。",
@@ -310,7 +310,27 @@
     "stepsLabel": "準備步驟",
     "diceCount": "{n} 顆",
     "fixedLocked": "不能更換",
-    "doubleRealOnly": "只列出實際出過的 {n} 種雙能量晶片"
+    "doubleRealOnly": "只列出實際出過的 {n} 種雙能量晶片",
+    "firstRps": "猜拳",
+    "rps": {
+      "title": "猜拳決定先攻",
+      "desc": "贏的人先攻。",
+      "round": "第 {n} 輪",
+      "rock": "石頭",
+      "paper": "布",
+      "scissors": "剪刀",
+      "pick": "出拳",
+      "choose": "選一個出拳。",
+      "youPicked": "你出了{hand}。",
+      "picked": "你已經出拳了。",
+      "waitingFoe": "等待{who}出拳…",
+      "foePicked": "{who}已經出拳了，換你。",
+      "tie": "平手！再猜一次",
+      "youFirst": "你贏了，你先攻！",
+      "foeFirst": "{who}贏了，{who}先攻。",
+      "time": "剩 {time}",
+      "claim": "對手超時，替他隨機出拳"
+    }
   },
   "home": {
     "title": "PLAKORO 資料與對戰",
@@ -537,7 +557,7 @@
     "joinRoom": "加入房間 {code}",
     "notes": {
       "dice": "擲骰由伺服器進行，雙方都無法控制結果；角色骰六個方向機率相同。",
-      "timer": "每次做決定有 90 秒；超過時間，對手可以宣告勝利。",
+      "timer": "配置限時 1 分 30 秒；對戰中每次做決定有 90 秒，超過時間，對手可以宣告勝利。",
       "guest": "不用登入。重新整理或斷線後，用同一個瀏覽器回到房間網址就能接著打。"
     },
     "connecting": "連線中…",
@@ -551,12 +571,12 @@
     "copyCode": "複製代碼",
     "copied": "已複製",
     "copyFailed": "無法複製，請手動選取代碼。",
-    "setupDesc": "選好寶可夢、招式與能量骰後按「準備完成」。雙方都準備好才會公開配置並開始，先攻由伺服器隨機決定。",
+    "setupDesc": "選好寶可夢、招式與能量骰後按「準備完成」。配置限時 1 分 30 秒，時間到會自動送出當下的配置（還沒配完就隨機配一組）。雙方都準備好後猜拳決定先攻，開戰時才公開配置。",
     "foeChoosing": "{who}還在配置。",
     "foeReady": "{who}已經準備好了。",
     "ready": "準備完成",
     "readyTitle": "已準備完成",
-    "readyDesc": "等對手也準備好就會開始。對手現在看不到你的配置。",
+    "readyDesc": "等對手也準備好就會猜拳決定先攻。對手現在看不到你的配置。",
     "unready": "取消準備，回去修改",
     "yourTime": "輪到你，剩 {time}",
     "foeTime": "等待{who}，剩 {time}",
@@ -584,11 +604,14 @@
       "not-yet": "對手的時間還沒到。",
       "your-turn": "現在輪到你做決定。",
       "offline": "連不上伺服器，請確認網路後再試一次。",
-      "unknown": "發生錯誤，請再試一次。"
+      "unknown": "發生錯誤，請再試一次。",
+      "already-picked": "這一輪你已經出拳了。"
     },
     "share": "分享給朋友",
     "shareText": "來打一場 PLAKORO！房間代碼：{code}",
-    "countdownGo": "開始！"
+    "countdownGo": "開始！",
+    "setupTime": "配置時間剩 {time}",
+    "setupTimeUp": "時間到，自動送出配置"
   },
   "notFound": {
     "title": "找不到這個頁面",

@@ -259,7 +259,8 @@ const levelOptions = computed(() => [
 ])
 const levelDesc = computed(() => t(`plakoro.level${form.level[0].toUpperCase()}${form.level.slice(1)}Desc`))
 const firstOptions = computed(() => [
-  { value: 'random', label: t('plakoro.firstRandom') },
+  // 值沿用 'random'，之前存下來的設定才接得上
+  { value: 'random', label: t('plakoro.firstRps') },
   { value: 'you', label: t('plakoro.firstYou') },
   { value: 'cpu', label: t('plakoro.firstCpu') },
 ])
@@ -272,8 +273,9 @@ watch(form, () => {
   }
 }, { deep: true })
 
+/** 送出配置；還沒配完（不能開始）時回傳 false */
 function start() {
-  if (missing.value > 0 || stageShort.value || (!props.online && total.value !== 100)) return
+  if (missing.value > 0 || stageShort.value || (!props.online && total.value !== 100)) return false
   emit('start', {
     player: {
       pokemonId: form.pokemonId,
@@ -286,7 +288,10 @@ function start() {
     level: form.level,
     first: form.first,
   })
+  return true
 }
+// 好友對戰的配置時間到了，由外面直接送出當下的配置
+defineExpose({ submit: start })
 </script>
 
 <template>

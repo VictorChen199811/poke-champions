@@ -25,7 +25,8 @@
     "language": "語言",
     "tabBar": "主要導覽",
     "tabTools": "工具",
-    "more": "更多"
+    "more": "更多",
+    "siteMenu": "切換站台"
   },
   "auth": {
     "login": "登入",

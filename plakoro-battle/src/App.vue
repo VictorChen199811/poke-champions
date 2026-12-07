@@ -1,9 +1,10 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { SUPPORTED_LOCALES } from './i18n/index.js'
 import { theme, toggleTheme } from './theme.js'
+import { inBattle } from './game/battleMode.js'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -41,6 +42,26 @@ watch(() => [route.name, locale.value], async () => {
 
 const OFFICIAL_SITE = 'https://pla-koro.com'
 
+// 左上角的站名是站台選單：Champions（主站）與 PLAKORO（本站首頁）
+const siteMenuOpen = ref(false)
+const siteMenuEl = ref(null)
+const closeSiteMenu = () => { siteMenuOpen.value = false }
+function onDocPointerDown(e) {
+  if (siteMenuOpen.value && !siteMenuEl.value?.contains(e.target)) closeSiteMenu()
+}
+function onDocKeydown(e) {
+  if (e.key === 'Escape') closeSiteMenu()
+}
+watch(() => route.fullPath, closeSiteMenu)
+onMounted(() => {
+  document.addEventListener('pointerdown', onDocPointerDown)
+  document.addEventListener('keydown', onDocKeydown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerdown', onDocPointerDown)
+  document.removeEventListener('keydown', onDocKeydown)
+})
+
 function changeLocale(e) {
   router.push({ name: route.name ?? 'home', params: { ...route.params, locale: e.target.value }, query: route.query })
 }
@@ -49,12 +70,29 @@ function changeLocale(e) {
 <template>
   <a class="skip-link" href="#main">{{ t('site.skipToContent') }}</a>
 
-  <header class="top">
+  <!-- 對戰中收起這一列，畫面上方只留導覽列 -->
+  <header v-show="!inBattle" class="top">
     <div class="container top__inner">
-      <nav class="switcher" :aria-label="t('site.switcher')">
-        <a class="switcher__item" :href="mainSiteUrl">{{ t('site.mainSite') }}</a>
-        <span class="switcher__item switcher__item--on" aria-current="page">PLAKORO</span>
-      </nav>
+      <div ref="siteMenuEl" class="brand">
+        <button
+          type="button"
+          class="brand__btn"
+          :class="{ 'brand__btn--open': siteMenuOpen }"
+          :aria-expanded="siteMenuOpen"
+          aria-haspopup="true"
+          :aria-label="t('site.switcher')"
+          @click="siteMenuOpen = !siteMenuOpen"
+        >
+          <span class="brand__ball" aria-hidden="true" />
+          <span class="brand__name">Poké PLAKORO</span>
+          <span class="brand__chevron" aria-hidden="true">▾</span>
+        </button>
+        <nav v-show="siteMenuOpen" class="brand__menu" :aria-label="t('site.switcher')">
+          <!-- 主站是另一個獨立建置的站，用一般連結整頁切換，語言跟著目前的設定 -->
+          <a class="brand__link" :href="mainSiteUrl">Champions</a>
+          <RouterLink class="brand__link brand__link--on" :to="{ name: 'home', params: { locale } }" aria-current="true" @click="closeSiteMenu">PLAKORO</RouterLink>
+        </nav>
+      </div>
 
       <div class="top__tools">
         <button type="button" class="top__theme" :aria-label="t('site.theme')" :aria-pressed="theme === 'light'" @click="toggleTheme">
@@ -112,23 +150,40 @@ function changeLocale(e) {
 .navbar { position: sticky; top: 0; z-index: 5; background: var(--bg-secondary); border-bottom: 1px solid var(--border); }
 .top__inner { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; }
 
-/* 站台切換：兩個站並排，目前所在的站反白 */
-.switcher { display: inline-flex; padding: 3px; background: var(--bg-primary); border: 1px solid var(--border); border-radius: 999px; }
-.switcher__item {
-  display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px;
-  font-size: 0.85rem; font-weight: 800; color: var(--text-secondary); text-decoration: none; border-radius: 999px;
-  white-space: nowrap;
+/* 站名本身是站台選單的按鈕 */
+.brand { position: relative; }
+.brand__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px 0 6px; margin-left: -6px;
+  font: inherit; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: var(--text-primary);
+  background: transparent; border: none; border-radius: var(--radius-sm); cursor: pointer;
 }
+.brand__btn:hover, .brand__btn--open { background: var(--bg-card-hover); }
+.brand__btn:focus-visible, .brand__link:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+/* 和主站一樣的寶貝球標誌 */
+.brand__ball {
+  flex: none; width: 26px; height: 26px; border: 2.5px solid var(--text-muted); border-radius: 50%;
+  background:
+    radial-gradient(circle, var(--bg-primary) 0 2.5px, var(--text-muted) 3px 5px, transparent 5.5px),
+    linear-gradient(to bottom, var(--accent-strong) 0 calc(50% - 1px), var(--text-muted) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
+}
+.brand__chevron { font-size: 0.8rem; color: var(--text-secondary); transition: transform 0.2s ease; }
+.brand__btn--open .brand__chevron { transform: rotate(180deg); }
+.brand__menu {
+  position: absolute; top: calc(100% + 6px); left: -6px; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: 6px;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
+}
+.brand__link {
+  display: flex; align-items: center; min-height: 40px; padding: 0 14px;
+  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-xs);
+}
+.brand__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
+.brand__link--on { color: var(--accent-text); background: var(--accent-soft); }
 @media (max-width: 420px) {
-  .switcher__item { padding: 0 8px; font-size: 0.76rem; }
   .top__inner { gap: 6px; }
   .top__tools { gap: 4px; }
   .top__theme { width: 36px; height: 36px; }
   .top__lang select { height: 36px; padding: 0 2px; }
 }
-a.switcher__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
-a.switcher__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.switcher__item--on { color: var(--on-accent); background: var(--accent-strong); }
 
 .top__tools { display: flex; align-items: center; gap: 8px; }
 .top__theme {

@@ -31,6 +31,8 @@ const contentMenuOpen = ref(false)
 const teamMenuOpen = ref(false)
 const toolsMenuOpen = ref(false)
 const userMenuOpen = ref(false)
+const siteMenuOpen = ref(false)
+const siteDropdownRef = ref(null)
 const contentDropdownRef = ref(null)
 const teamDropdownRef = ref(null)
 const toolsDropdownRef = ref(null)
@@ -163,25 +165,35 @@ const footerLinks = computed(() => [
 ])
 
 function closeMenus() {
+  siteMenuOpen.value = false
   contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
   userMenuOpen.value = false
 }
 
+function toggleSiteMenu() {
+  const open = !siteMenuOpen.value
+  closeMenus()
+  siteMenuOpen.value = open
+}
+
 function toggleContentMenu() {
+  siteMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
   contentMenuOpen.value = !contentMenuOpen.value
 }
 
 function toggleTeamMenu() {
+  siteMenuOpen.value = false
   contentMenuOpen.value = false
   toolsMenuOpen.value = false
   teamMenuOpen.value = !teamMenuOpen.value
 }
 
 function toggleToolsMenu() {
+  siteMenuOpen.value = false
   contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = !toolsMenuOpen.value
@@ -192,6 +204,7 @@ function afterNavClick() {
 }
 
 function toggleUserMenu() {
+  siteMenuOpen.value = false
   contentMenuOpen.value = false
   teamMenuOpen.value = false
   toolsMenuOpen.value = false
@@ -199,8 +212,9 @@ function toggleUserMenu() {
 }
 
 function onGlobalPointerDown(e) {
-  if (!contentMenuOpen.value && !teamMenuOpen.value && !toolsMenuOpen.value && !userMenuOpen.value) return
+  if (!siteMenuOpen.value && !contentMenuOpen.value && !teamMenuOpen.value && !toolsMenuOpen.value && !userMenuOpen.value) return
   const el = e.target
+  if (siteDropdownRef.value?.contains(el)) return
   if (contentDropdownRef.value?.contains(el)) return
   if (teamDropdownRef.value?.contains(el)) return
   if (toolsDropdownRef.value?.contains(el)) return
@@ -242,15 +256,36 @@ onUnmounted(() => {
     <a href="#main" class="skip-link">{{ t('common.skipToContent') }}</a>
     <header v-if="!isAdminRoute" class="navbar">
       <div class="container navbar-inner">
-        <router-link to="/" class="logo" @click="afterNavClick">
-          <div class="logo-pokeball">
-            <div class="pokeball-top"></div>
-            <div class="pokeball-center"></div>
+        <!-- 左上角的站名是站台選單：Champions（本站首頁）與 PLAKORO（同網域的另一個站） -->
+        <div ref="siteDropdownRef" class="nav-dropdown site-dropdown">
+          <button
+            type="button"
+            class="logo site-trigger"
+            :class="{ open: siteMenuOpen }"
+            :aria-expanded="siteMenuOpen"
+            aria-haspopup="true"
+            :aria-label="t('nav.siteMenu')"
+            @click="toggleSiteMenu"
+          >
+            <div class="logo-pokeball">
+              <div class="pokeball-top"></div>
+              <div class="pokeball-center"></div>
+            </div>
+            <span class="logo-text">Poké Champions</span>
+            <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
+          </button>
+          <div v-show="siteMenuOpen" class="nav-dropdown-panel site-panel">
+            <router-link :to="localePath('/')" class="nav-dropdown-link site-link site-link--on" aria-current="true" @click="afterNavClick">
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">home</span>
+              <span>Champions</span>
+            </router-link>
+            <!-- PLAKORO 是獨立建置的站（掛在 /plakoro/），用一般連結整頁切換 -->
+            <a class="nav-dropdown-link site-link" :href="`/plakoro/${locale}`" @click="afterNavClick">
+              <span class="material-symbols-rounded nav-icon" aria-hidden="true">casino</span>
+              <span>PLAKORO</span>
+            </a>
           </div>
-          <span class="logo-text">Poké Champions</span>
-        </router-link>
-        <!-- 同網域的另一個站（獨立建置，掛在 /plakoro/）；用一般連結整頁切換 -->
-        <a class="site-switch" :href="`/plakoro/${locale}`">PLAKORO</a>
+        </div>
 
         <nav id="primary-nav" class="nav-links">
           <router-link
@@ -431,10 +466,6 @@ onUnmounted(() => {
       <template #extra="{ tab }">
         <!-- 主題與語言放在「更多」分頁 -->
         <div v-if="tab.id === 'more'" class="nav-prefs">
-          <a class="nav-pref-btn nav-pref-link" :href="`/plakoro/${locale}`">
-            <span class="material-symbols-rounded nav-icon" aria-hidden="true">casino</span>
-            <span>PLAKORO</span>
-          </a>
           <button type="button" class="nav-pref-btn" @click="cycleTheme">
             <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
             <span>{{ themeLabel }}</span>
@@ -485,36 +516,39 @@ onUnmounted(() => {
   letter-spacing: -0.02em;
 }
 
-.site-switch {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  font-size: 0.78rem;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: var(--text-secondary);
-  text-decoration: none;
-  border: 1px solid var(--border-light);
-  border-radius: 999px;
-  transition: color 0.15s, border-color 0.15s, background 0.15s;
+/* 站名本身是站台選單的按鈕 */
+.site-trigger {
+  padding: 6px 8px 6px 4px;
+  margin-left: -4px;
+  font-family: inherit;
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background 0.15s;
 }
-.site-switch:hover {
-  color: var(--text-primary);
-  border-color: var(--accent);
+.site-trigger:hover,
+.site-trigger.open {
+  background: var(--bg-glass);
+}
+.site-trigger .nav-chevron {
+  margin-left: -4px;
+  color: var(--text-secondary);
+}
+.site-trigger.open .nav-chevron {
+  transform: rotate(180deg);
+}
+.site-panel {
+  min-width: 180px;
+}
+.site-link {
+  font-weight: 700;
+}
+.site-link--on {
   background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
-/* 手機版頁首放不下，站台切換改放在底部「更多」選單裡 */
-@media (max-width: 768px) {
-  .site-switch {
-    display: none;
-  }
-}
-.nav-pref-link {
-  text-decoration: none;
-}
 
 /* 中等寬度的桌面版放不下「站名 + 站台切換 + 完整導覽」，這個區間只留寶貝球圖示 */
 @media (min-width: 769px) and (max-width: 1120px) {

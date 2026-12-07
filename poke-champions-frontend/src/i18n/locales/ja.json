@@ -25,7 +25,8 @@
     "language": "言語",
     "tabBar": "メインナビゲーション",
     "tabTools": "ツール",
-    "more": "その他"
+    "more": "その他",
+    "siteMenu": "サイト切り替え"
   },
   "auth": {
     "login": "ログイン",

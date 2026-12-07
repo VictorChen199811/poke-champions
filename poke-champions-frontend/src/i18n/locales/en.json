@@ -25,7 +25,8 @@
     "language": "Language",
     "tabBar": "Main navigation",
     "tabTools": "Tools",
-    "more": "More"
+    "more": "More",
+    "siteMenu": "Switch site"
   },
   "auth": {
     "login": "Login",

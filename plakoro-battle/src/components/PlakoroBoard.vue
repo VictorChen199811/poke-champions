@@ -275,6 +275,18 @@ const banner = computed(() => {
   if (deciderOf(shown.value) !== you) return shown.value.active === you ? t('plakoro.board.waiting') : props.online ? t('plakoro.board.foeTurn', { who: who(foe) }) : t('plakoro.board.cpuTurn')
   return t('plakoro.board.yourTurn')
 })
+// ── 換回合時，輪到的玩家畫面中央跳出「輪到你了」──
+const turnToast = ref(false)
+let turnToastTimer = null
+watch(myTurn, (mine) => {
+  if (!mine) return
+  clearTimeout(turnToastTimer)
+  turnToast.value = true
+  turnToastTimer = setTimeout(() => { turnToast.value = false }, 1400)
+// immediate：一開場就輪到自己（先攻）時也要提示
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(turnToastTimer))
+
 const diceCount = computed(() => (shown.value.phase === 'chooseMove' ? energyDiceCount(shown.value) : null))
 
 // ── 自己選要擲哪幾顆能量骰（骰數不是 3 顆時；要擲哪幾顆由擲骰的人決定）──
@@ -420,6 +432,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 
 <template>
   <div ref="boardEl" class="pk-board">
+    <!-- 換回合提示：只給輪到的玩家看，不擋操作；文字同時由上方的狀態列唸給讀屏軟體 -->
+    <Transition name="pk-turn">
+      <p v-if="turnToast" class="pk-turn" aria-hidden="true">{{ t('plakoro.board.yourTurnToast') }}</p>
+    </Transition>
     <!-- 記分板與擲骰結果固定在畫面上方：往下選招式時，雙方 HP 和剛擲出的結果都還看得到 -->
     <div :ref="(el) => (centerEl = el)" class="pk-hud">
       <div class="pk-score">
@@ -694,6 +710,17 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-log__list { max-height: calc(100vh - 150px); }
 }
 
+.pk-turn {
+  position: fixed; left: 50%; top: 42%; z-index: 30; transform: translate(-50%, -50%);
+  padding: 14px 34px; font-size: clamp(1.6rem, 7vw, 2.6rem); font-weight: 800; white-space: nowrap;
+  color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); pointer-events: none;
+}
+.pk-turn-enter-active { transition: opacity 0.2s ease-out, transform 0.25s ease-out; }
+.pk-turn-leave-active { transition: opacity 0.35s ease-in; }
+.pk-turn-enter-from { opacity: 0; transform: translate(-50%, -50%) scale(1.25); }
+.pk-turn-leave-to { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .pk-turn-enter-active, .pk-turn-leave-active { transition: none; } }
 .pk-hud { display: flex; flex-direction: column; gap: 8px; }
 /* 畫面夠高時固定在導覽列下方；太矮（橫放的手機）就照一般順序排，免得擋住招式 */
 @media (min-height: 600px) {
