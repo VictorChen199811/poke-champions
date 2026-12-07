@@ -45,7 +45,14 @@ export async function signIn() {
   }
 }
 
+const beforeSignOut = []
+/** 登出前要先做的事（還有權限時把自己的在線狀態清掉） */
+export function onBeforeSignOut(fn) {
+  beforeSignOut.push(fn)
+}
+
 export async function signOut() {
   const { auth, mod } = await connect()
+  await Promise.all(beforeSignOut.map((fn) => Promise.resolve().then(fn).catch(() => {})))
   await mod.signOut(auth)
 }

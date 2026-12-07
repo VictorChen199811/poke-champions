@@ -21,7 +21,8 @@
       "groupPlay": "Play",
       "groupData": "Data",
       "rank": "Rank",
-      "diceStats": "Dice Build Win Rates"
+      "diceStats": "Dice Build Win Rates",
+      "friends": "Friends"
     },
     "footer": {
       "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
@@ -80,6 +81,10 @@
     "diceStats": {
       "title": "Dice Build Win Rates – Poké PLAKORO Dex",
       "description": "Win rates for PLAKORO dice builds. In development."
+    },
+    "friends": {
+      "title": "Friends – Poké PLAKORO Dex",
+      "description": "Add friends and invite them to a PLAKORO dice battle directly from your friends list."
     }
   },
   "plakoro": {
@@ -710,6 +715,70 @@
       "limit": "You can save up to {n} builds. Delete one you no longer use first.",
       "needComplete": "Choose all your move cards before saving.",
       "signInHint": "Sign in to save this setup as a build and reuse it next time."
+    }
+  },
+  "friends": {
+    "title": "Friends",
+    "desc": "Add friends to invite them to battle directly from your list, without sharing a room code.",
+    "loading": "Loading…",
+    "unnamed": "Player",
+    "pending": "{n} pending",
+    "signInTitle": "Sign in to use Friends",
+    "signInForLink": "Sign in to add this player as a friend",
+    "signInDesc": "Your friends list stays with your account. You can still battle friends using a room code without signing in.",
+    "myCode": "My friend code",
+    "myCodeDesc": "Share your code or link with a friend. Once they send a friend request and you accept it, you will appear on each other's lists.",
+    "copyCode": "Copy code",
+    "copyLink": "Copy add friend link",
+    "copied": "Copied",
+    "copyFailed": "Could not copy. Please select and copy the code manually.",
+    "share": "Share with a friend",
+    "shareText": "Add me as a PLAKORO friend! Friend code: {code}",
+    "nickname": "Nickname friends see",
+    "nicknameSave": "Save",
+    "nicknameSaved": "Nickname updated.",
+    "addTitle": "Add a friend",
+    "addDesc": "Enter your friend's 8-character friend code. You will become friends once they accept.",
+    "addFromLink": "Send a friend request to the player with friend code {code}?",
+    "codeLabel": "Friend code",
+    "send": "Send request",
+    "sentTo": "Friend request sent to {who}. Waiting for them to accept.",
+    "nowFriends": "You and {who} are now friends.",
+    "requestsTitle": "Friend requests",
+    "accept": "Accept",
+    "decline": "Decline",
+    "sentTitle": "Sent requests",
+    "waitingReply": "Waiting for a reply",
+    "cancel": "Cancel",
+    "listTitle": "Friends list",
+    "empty": "No friends yet. Share your friend code or enter a friend's code.",
+    "online": "Online",
+    "offline": "Offline",
+    "challenge": "Invite to battle",
+    "remove": "Remove",
+    "removeAsk": "Remove {who} from your friends list?",
+    "removeYes": "Remove friend",
+    "offlineHint": "You can invite friends who are offline. The invite stays until the room expires (about 10 minutes), so they will see it if they come online in time.",
+    "invitesTitle": "Battle invites",
+    "inviteFrom": "{who} invited you to a battle",
+    "join": "Accept and join",
+    "lobbyLink": "Invite from friends list",
+    "room": {
+      "title": "Or invite a friend directly",
+      "invite": "Invite",
+      "invited": "Invited"
+    },
+    "errors": {
+      "sign-in-required": "Sign in to use Friends.",
+      "sign-in-failed": "Sign-in failed. Please try again.",
+      "bad-friend-code": "Friend codes have 8 letters or numbers.",
+      "friend-not-found": "Friend code not found. Check it for mistakes.",
+      "friend-self": "This is your own friend code.",
+      "already-friends": "You are already friends.",
+      "friends-full": "Your friends list is full (100 maximum).",
+      "requests-full": "There are too many pending friend requests. Please try again later.",
+      "request-not-found": "This friend request no longer exists.",
+      "not-friends": "You are not friends yet."
     }
   }
 }
