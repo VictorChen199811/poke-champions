@@ -70,6 +70,8 @@ function requireSeat(room, token) {
 
 const touch = (room, now) => {
   room.pub.updatedAt = now
+  // 給畫面看的：到這個時間還沒有新的動靜，房間就過期了
+  room.pub.expiresAt = now + ROOM_TTL_MS
   room.pub.seq += 1
   return room
 }
@@ -93,6 +95,7 @@ export function createRoom({ token, name, now }) {
       rematch: [false, false],
       seq: 0,
       updatedAt: now,
+      expiresAt: now + ROOM_TTL_MS,
     },
     priv: { tokens: [hashToken(token), null], setups: [null, null], hands: [null, null] },
   }

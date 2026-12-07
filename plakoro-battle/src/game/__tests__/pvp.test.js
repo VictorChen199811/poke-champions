@@ -97,6 +97,7 @@ describe('房間：加入與配置', () => {
     s.advance(room.ROOM_TTL_MS - 1)
     expect(s.join(B, 'Bob')).toBe(1)
     // 加入算一次活動，重新起算
+    expect(s.pub.expiresAt).toBe(s.now + room.ROOM_TTL_MS)
     s.advance(room.ROOM_TTL_MS - 1)
     expect(s.join(A, 'x')).toBe(0)
     s.advance(1)
