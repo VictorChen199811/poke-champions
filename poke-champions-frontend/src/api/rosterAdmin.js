@@ -24,6 +24,9 @@ export const rosterAdminApi = {
   // 官方名單 + PokeAPI + Showdown（kind: MOVES | ITEMS | LEARNSETS）
   startOfficialSyncJob: (kind, dryRun = true, prune = false) =>
     rosterClient.post('/official/jobs', null, { params: { kind, dryRun, prune } }),
+  // 只同步單一寶可夢的可學招式（同步呼叫，單隻很快）
+  syncPokemonLearnset: (apiName, dryRun = true, prune = false) =>
+    rosterClient.post('/official/sync-learnsets', null, { params: { apiName, dryRun, prune } }),
   getOfficialSyncJob: (jobId) =>
     rosterClient.get(`/official/jobs/${encodeURIComponent(jobId)}`),
   syncItemChineseNames: (forceRefresh = false) =>
