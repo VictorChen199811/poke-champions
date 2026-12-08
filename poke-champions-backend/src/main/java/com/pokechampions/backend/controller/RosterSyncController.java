@@ -385,15 +385,21 @@ public class RosterSyncController {
     }
 
     @Operation(summary = "Showdown：同步可學招式",
-            description = "以 Showdown champions learnsets 比對 pokemon_moves。新增關聯標記為 COMMUNITY／未驗證；prune=true 才刪除 Showdown 沒有的非手動關聯。預設 dryRun。")
+            description = "以 Showdown champions learnsets 比對 pokemon_moves。新增關聯標記為 COMMUNITY／未驗證；prune=true 才刪除 Showdown 沒有的非手動關聯。預設 dryRun。指定 apiName 時只同步該寶可夢。")
     @PostMapping("/official/sync-learnsets")
-    public ResponseEntity<ChampionsDataSyncService.LearnsetSyncReport> syncShowdownLearnsets(
+    public ResponseEntity<?> syncShowdownLearnsets(
             @Parameter(description = "true 時只回報差異、不寫入")
             @RequestParam(defaultValue = "true") boolean dryRun,
             @Parameter(description = "true 時刪除 Showdown 沒有的關聯（MANUAL 除外）")
-            @RequestParam(defaultValue = "false") boolean prune
+            @RequestParam(defaultValue = "false") boolean prune,
+            @Parameter(description = "只同步這隻寶可夢（apiName）；不填則同步全部", example = "heatran")
+            @RequestParam(required = false) String apiName
     ) {
-        return ResponseEntity.ok(championsDataSyncService.syncLearnsets(dryRun, prune));
+        try {
+            return ResponseEntity.ok(championsDataSyncService.syncLearnsets(dryRun, prune, apiName));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.status(404).body(Map.of("error", e.getMessage()));
+        }
     }
 
     @Operation(summary = "官方來源：背景同步工作",
