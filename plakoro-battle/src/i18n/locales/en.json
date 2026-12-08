@@ -32,7 +32,7 @@
   },
   "meta": {
     "home": {
-      "title": "Poké PLAKORO Dex",
+      "title": "PLAKORO Pokémon Dice Battle Database & Simulator – Poké PLAKORO Dex",
       "description": "An unofficial reference for the PLAKORO Pokémon dice battle game: move dex and an online battle simulator following the official FAQ."
     },
     "moves": {
@@ -40,7 +40,7 @@
       "description": "Look up every Pokémon's PLAKORO move cards: energy cost, damage, character-die effects and where to get them, with side-by-side comparison."
     },
     "pokemon": {
-      "title": "{name} Move Cards – Poké PLAKORO Dex",
+      "title": "{name} PLAKORO Move Cards & Character Die – Poké PLAKORO Dex",
       "description": "All of {name}'s PLAKORO move cards: energy cost, damage, character-die effects and where to get them."
     },
     "battle": {

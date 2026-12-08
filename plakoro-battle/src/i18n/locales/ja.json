@@ -32,7 +32,7 @@
   },
   "meta": {
     "home": {
-      "title": "Poké PLAKORO Dex",
+      "title": "プラコロ データベース＆対戦シミュレーター｜Poké PLAKORO Dex",
       "description": "ポケモンのサイコロバトル「プラコロ」の非公式データサイト。ワザ図鑑とオンライン対戦シミュレーター。ルールは公式FAQに基づきます。"
     },
     "moves": {
@@ -40,7 +40,7 @@
       "description": "ポケモンごとのプラコロのワザカードを検索。エネコスト、ダメージ、キャラコロ効果、入手方法を確認でき、2匹を並べて比較できます。"
     },
     "pokemon": {
-      "title": "{name}のワザカード｜Poké PLAKORO Dex",
+      "title": "プラコロ {name}のワザカード・キャラコロ｜Poké PLAKORO Dex",
       "description": "プラコロの{name}のワザカード一覧。エネコスト、ダメージ、キャラコロ効果、入手方法。"
     },
     "battle": {

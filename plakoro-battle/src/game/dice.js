@@ -42,3 +42,5 @@ export const pokemonDiceImage = (pokemonId) => {
   const d = mainDice.get(pokemonId)
   return d ? diceImage(d.thumb) : ''
 }
+/** 同一顆代表骰原尺寸照片的檔名（分享預覽圖用，在 images/dice/ 底下）；沒有骰子資料時回傳空字串 */
+export const pokemonDicePhotoFile = (pokemonId) => mainDice.get(pokemonId)?.image ?? ''
