@@ -251,10 +251,28 @@ public class ChampionsDataSyncService {
      * @param prune  true 時（且非 dryRun）刪除 Showdown 沒有、且非手動建立的關聯
      */
     public LearnsetSyncReport syncLearnsets(boolean dryRun, boolean prune) {
+        return syncLearnsets(dryRun, prune, null);
+    }
+
+    /**
+     * 同 {@link #syncLearnsets(boolean, boolean)}，但可只同步單一寶可夢。
+     *
+     * @param apiName 寶可夢 apiName；null 或空白時同步全部
+     * @throws IllegalArgumentException 指定的 apiName 不存在
+     */
+    public LearnsetSyncReport syncLearnsets(boolean dryRun, boolean prune, String apiName) {
+        List<Pokemon> targets;
+        if (apiName == null || apiName.isBlank()) {
+            targets = pokemonRepository.findAll();
+        } else {
+            targets = pokemonRepository.findByApiName(apiName.trim().toLowerCase(Locale.ROOT))
+                    .map(List::of)
+                    .orElseThrow(() -> new IllegalArgumentException("Pokemon not found: " + apiName));
+        }
         Map<String, Set<String>> learnsets =
                 ShowdownChampionsData.parseLearnsets(fetchText(showdownBaseUrl + "learnsets.ts"));
-        log.info("========== Showdown learnset 同步 dryRun={} prune={}: {} 個物種 ==========",
-                dryRun, prune, learnsets.size());
+        log.info("========== Showdown learnset 同步 dryRun={} prune={} apiName={}: {} 個物種 ==========",
+                dryRun, prune, apiName, learnsets.size());
 
         Map<String, Move> movesById = new HashMap<>();
         for (Move move : moveRepository.findAll()) {
@@ -269,7 +287,7 @@ public class ChampionsDataSyncService {
         int identical = 0;
         int megaSkipped = 0;
 
-        for (Pokemon pokemon : pokemonRepository.findAll()) {
+        for (Pokemon pokemon : targets) {
             // Mega 形態沿用原型態招式（前端只對非 Mega 編輯招式），不建立獨立關聯
             if (pokemon.isMega()) {
                 megaSkipped++;
