@@ -2,6 +2,7 @@
   "hosting": {
     "site": "poke-champions",
     "public": "dist",
+    "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
     "rewrites": [
       { "source": "/plakoro/**", "destination": "/plakoro/index.html" },

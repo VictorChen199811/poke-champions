@@ -32,7 +32,7 @@
   },
   "meta": {
     "home": {
-      "title": "Poké PLAKORO Dex",
+      "title": "PLAKORO 寶可夢骰子對戰資料站：招式圖鑑・對戰模擬｜Poké PLAKORO Dex",
       "description": "PLAKORO 寶可夢骰子對戰的非官方資料站：招式圖鑑、線上對戰模擬，規則依官方 FAQ。"
     },
     "moves": {
@@ -40,7 +40,7 @@
       "description": "查詢每隻寶可夢的 PLAKORO 招式卡：能量消耗、傷害、角色骰效果與取得途徑，可兩隻並排比較。"
     },
     "pokemon": {
-      "title": "{name}的招式卡｜Poké PLAKORO Dex",
+      "title": "PLAKORO {name}的招式卡與角色骰｜Poké PLAKORO Dex",
       "description": "{name}在 PLAKORO 的全部招式卡：能量消耗、傷害、角色骰效果與取得途徑。"
     },
     "battle": {
