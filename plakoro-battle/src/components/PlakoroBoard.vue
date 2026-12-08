@@ -27,7 +27,7 @@ const props = defineProps({
   againLabel: { type: String, default: '' },
   againDisabled: { type: Boolean, default: false },
 })
-defineEmits(['again', 'edit'])
+const emit = defineEmits(['again', 'edit', 'finished'])
 
 const { t } = useI18n()
 const text = usePlakoroText()
@@ -371,6 +371,16 @@ onBeforeUnmount(() => {
 
 // ── 畫面狀態 ──
 const finished = computed(() => !busy.value && shown.value.phase === 'finished')
+// 一場打完、結果播完時通知外面記戰績。帶的是開場時的寶可夢（進化前）。
+// 進來時就已經結束（重新整理、重連）的不算，避免同一場記兩次。
+const startPokemon = shown.value.players.map((p) => p.pokemonId)
+let reported = shown.value.phase === 'finished'
+watch(finished, (done) => {
+  if (!done || reported) return
+  reported = true
+  const s = shown.value
+  emit('finished', { win: s.winner === you, me: startPokemon[you], foe: startPokemon[foe], first: s.firstPlayer === you, turns: s.turn })
+})
 const myTurn = computed(() => !busy.value && shown.value.phase === 'chooseMove' && shown.value.active === you)
 /** 輪到自己做的回合中途決定（重擲、封鎖招式、替對手選招式…）；沒有就是 null */
 const decision = computed(() => (!busy.value && shown.value.pending?.player === you ? shown.value.pending : null))

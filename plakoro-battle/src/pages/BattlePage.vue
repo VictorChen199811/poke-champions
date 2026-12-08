@@ -11,6 +11,7 @@ import { createLocalBattleSource } from '../game/battleSource.js'
 import { randomSetup, autoDice } from '../game/ai.js'
 import { playablePokemon, isEvolutionMove, MOVES_PER_BATTLE } from '../engine/index.js'
 import { charWeights } from '../game/settings.js'
+import { addRecord } from '../game/account/record.js'
 
 const { t } = useI18n()
 // 從圖鑑按「用這隻對戰」過來時，網址會帶 ?pokemon=
@@ -20,6 +21,7 @@ const stage = ref('setup') // setup | rps（猜拳，贏的人選先後攻）| b
 const source = shallowRef(null)
 const battleKey = ref(0)
 let lastConfig = null
+let battleLevel = 'normal'
 
 function opponentSetup(config) {
   if (!config.opponentId) return randomSetup(Math.random, config.player.pokemonId)
@@ -70,6 +72,7 @@ function startBattle(config) {
 }
 
 function launch(config, firstPlayer) {
+  battleLevel = config.level
   source.value = createLocalBattleSource({
     setup: { players: [config.player, opponentSetup(config)], firstPlayer },
     you: 0,
@@ -125,6 +128,7 @@ onBeforeUnmount(() => {
       :source="source"
       @again="startBattle(lastConfig)"
       @edit="backToSetup"
+      @finished="(r) => addRecord({ ...r, mode: 'cpu', level: battleLevel })"
     />
 
     <p class="plakoro-page__disclaimer">{{ t('plakoro.disclaimer') }}</p>

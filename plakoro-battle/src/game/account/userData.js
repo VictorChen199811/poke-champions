@@ -1,22 +1,24 @@
-// 登入玩家存在帳號裡的資料：收藏的角色骰、自己的構築。
+// 登入玩家存在帳號裡的資料：收藏的角色骰、自己的構築、個人戰績。
 // 存在 Realtime Database 的 plakoro/users/<uid>，只有本人讀寫得到（database.rules.json）。
-// 兩份都存成 JSON 字串：Realtime Database 會丟掉空陣列，直接存物件再讀出來會變形。
+// 都存成 JSON 字串：Realtime Database 會丟掉空陣列，直接存物件再讀出來會變形。
 import { reactive, watch } from 'vue'
 import { account } from './auth.js'
 import { firebaseDatabase } from '../online/firebase.js'
 import { parseBuilds, parseOwned, upsertBuild } from './builds.js'
+import { parseRecords } from './recordData.js'
 import dice from '../../data/dice.json'
 
 const DICE_IDS = new Set(dice.dice.map((d) => d.id))
 
-/** loaded：這個帳號的資料已經讀到；dice：擁有的角色骰 id；builds：構築清單 */
-export const userData = reactive({ loaded: false, dice: [], builds: [] })
+/** loaded：這個帳號的資料已經讀到；dice：擁有的角色骰 id；builds：構築清單；record：戰績（新的在前） */
+export const userData = reactive({ loaded: false, dice: [], builds: [], record: [] })
 
 const userPath = (uid) => `plakoro/users/${uid}`
 function apply(snap) {
   const v = snap.val() ?? {}
   userData.dice = parseOwned(v.dice, DICE_IDS)
   userData.builds = parseBuilds(v.builds)
+  userData.record = parseRecords(v.record)
   userData.loaded = true
 }
 
@@ -24,7 +26,7 @@ let stop = null
 watch(() => account.user?.uid, async (uid) => {
   stop?.()
   stop = null
-  Object.assign(userData, { loaded: false, dice: [], builds: [] })
+  Object.assign(userData, { loaded: false, dice: [], builds: [], record: [] })
   if (!uid) return
   try {
     const { db, database } = await firebaseDatabase()
@@ -65,4 +67,9 @@ export async function saveBuild(build) {
 }
 export function deleteBuild(id) {
   return write('builds', userData.builds.filter((b) => b.id !== id))
+}
+
+/** 整份換掉戰績（record.js 負責合併與上限） */
+export function setRecords(list) {
+  return write('record', list)
 }

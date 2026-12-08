@@ -23,7 +23,8 @@
       "groupData": "Data",
       "rank": "Rank",
       "diceStats": "Dice Build Win Rates",
-      "friends": "Friends"
+      "friends": "Friends",
+      "hp": "HP Counter"
     },
     "footer": {
       "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
@@ -73,7 +74,7 @@
     },
     "me": {
       "title": "My PLAKORO – Poké PLAKORO Dex",
-      "description": "Sign in to track your character dice collection and save your own builds to use in battle."
+      "description": "Sign in to track your character dice collection, save your own builds to use in battle, and keep your battle record."
     },
     "rank": {
       "title": "Rank – Poké PLAKORO Dex",
@@ -86,6 +87,10 @@
     "friends": {
       "title": "Friends – Poké PLAKORO Dex",
       "description": "Add friends and invite them to a PLAKORO dice battle directly from your friends list."
+    },
+    "hp": {
+      "title": "HP Counter – Poké PLAKORO Dex",
+      "description": "Keep track of both players' HP on your phone while playing PLAKORO with real dice: pick a Pokémon to set its max HP, tap to deal damage or heal, undo mistakes, and flip the top half to face your opponent."
     }
   },
   "plakoro": {
@@ -418,7 +423,8 @@
     "cta": {
       "battle": "Battle the computer",
       "pvp": "Battle a friend",
-      "note": "No sign-in required. {n} Pokémon available now."
+      "note": "No sign-in required. {n} Pokémon available now.",
+      "hp": "HP counter for real games"
     },
     "dataTitle": "Explore the data"
   },
@@ -709,13 +715,13 @@
   },
   "account": {
     "title": "My PLAKORO",
-    "desc": "Sign in to track your character dice collection and save your own builds, ready to pick when you battle. Everything else on the site works without signing in.",
+    "desc": "Sign in to track your character dice collection, save your own builds and keep your battle record in your account. Everything else on the site works without signing in.",
     "signIn": "Sign in",
     "signInGoogle": "Sign in with Google",
     "signOut": "Sign out",
     "player": "Player",
     "shared": "This is the same account as the main Poké Champions site.",
-    "privacy": "Only your collection and builds are stored, and only you can read them.",
+    "privacy": "Only your collection, builds and battle record are stored, and nobody but you can read them.",
     "loading": "Loading…",
     "signInFailed": "Sign-in failed. Please try again.",
     "saveFailed": "Could not save. Check your connection and try again.",
@@ -753,6 +759,34 @@
       "limit": "You can save up to {n} builds. Delete one you no longer use first.",
       "needComplete": "Choose all your move cards before saving.",
       "signInHint": "Sign in to save this setup as a build and reuse it next time."
+    },
+    "record": {
+      "title": "Battle record",
+      "localHint": "Saved on this device for now. Sign in to merge it into your account and see it on any device.",
+      "empty": "No battles yet. Play the computer or a friend and results are recorded here automatically.",
+      "summary": "{n} games · {w} W {l} L",
+      "rate": "Win rate {p}",
+      "winStreak": "{n}-game win streak",
+      "loseStreak": "{n}-game losing streak",
+      "wl": "{w}W {l}L",
+      "cpu": "CPU",
+      "first": "Going first",
+      "second": "Going second",
+      "byPokemon": "By Pokémon",
+      "pokemon": "Pokémon",
+      "games": "Games",
+      "wlShort": "W–L",
+      "rateShort": "Win %",
+      "showAll": "Show all {n}",
+      "showLess": "Show less",
+      "recent": "Recent battles",
+      "win": "W",
+      "lose": "L",
+      "vsFriend": "Friend {who}",
+      "turns": "{n} turns",
+      "kept": "The latest 250 games are kept ({n} now).",
+      "clear": "Clear record",
+      "clearAsk": "Clear your whole battle record?"
     }
   },
   "friends": {
@@ -818,5 +852,22 @@
       "request-not-found": "This friend request no longer exists.",
       "not-friends": "You are not friends yet."
     }
+  },
+  "hp": {
+    "title": "HP Counter",
+    "desc": "Put your phone in the middle of the table and track both players' HP during a real game.",
+    "player": "Player {n}",
+    "pickPokemon": "Player {n}'s Pokémon",
+    "down": "HP is 0",
+    "damage": "Deal {n} damage",
+    "heal": "Heal {n} HP",
+    "undo": "Undo",
+    "reset": "Restart",
+    "resetAsk": "Reset both players to max HP?",
+    "facingOn": "Face-to-face: on",
+    "facingOff": "Face-to-face: off",
+    "awakeOn": "Keep screen on: on",
+    "awakeOff": "Keep screen on: off",
+    "note": "Picking a Pokémon sets max HP from its character card. When it evolves, pick the evolved Pokémon: current HP is kept, then add the evolution's HP bonus with \"+\". Saved on this device."
   }
 }

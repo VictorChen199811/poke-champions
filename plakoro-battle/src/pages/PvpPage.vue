@@ -16,6 +16,7 @@ import { deciderOf } from '../engine/index.js'
 import { createOnlineBattleSource } from '../game/online/onlineBattleSource.js'
 import { callRoom, watchRoom, serverClock, savedName, saveName, FORMATS, savedFormat, saveFormat } from '../game/online/roomClient.js'
 import { account } from '../game/account/auth.js'
+import { addRecord } from '../game/account/record.js'
 import { friends, inviteFriend, invitedTo, withdrawInvites, settleInvites } from '../game/account/friends.js'
 
 const CODE_RE = /^[A-HJ-NP-Z2-9]{6}$/
@@ -695,6 +696,7 @@ const endNote = computed(() => {
           :again-label="voted ? t('pvp.rematchWaiting') : t(midMatch ? 'pvp.match.next' : 'pvp.rematch')"
           :again-disabled="voted || busy"
           @again="op('rematch')"
+          @finished="(r) => addRecord({ ...r, mode: 'pvp', foeName })"
         />
       </template>
     </template>

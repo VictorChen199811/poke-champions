@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 import PkButton from '../components/ui/PkButton.vue'
 import EnergyPip from '../components/EnergyPip.vue'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
+import BattleRecord from '../components/BattleRecord.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 import { db, dieFaces } from '../engine/index.js'
@@ -175,6 +176,9 @@ async function remove(id) {
         </section>
       </template>
     </template>
+
+    <!-- 戰績：沒登入也看得到（存在這台裝置），登入後看帳號裡的 -->
+    <BattleRecord v-if="account.ready && !editing && (!account.user || userData.loaded)" />
   </div>
 </template>
 
