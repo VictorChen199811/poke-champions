@@ -76,15 +76,15 @@ const title = computed(() => (props.move ? text.moveLabel(props.move) : ''))
 
 <style scoped>
 .md { display: flex; flex-direction: column; gap: 10px; }
-.md__row { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; align-items: center; font-size: 0.92rem; }
+.md__row { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; align-items: center; font-size: var(--fs-base); }
 .md__row--block { grid-template-columns: 1fr; gap: 4px; padding-top: 10px; border-top: 1px solid var(--border); }
-.md__row dt { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); }
+.md__row dt { font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
 .md__row dd { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
 .md__row--block dd { display: block; }
-.md__damage { font-size: 1.3rem; font-weight: 800; color: var(--accent-text); }
+.md__damage { font-size: var(--fs-xl); font-weight: 800; color: var(--accent-text); }
 .md__source { display: block; width: 100%; }
 .md__group { margin-top: 6px; line-height: 1.55; color: var(--text-secondary); }
 .md__faces { display: block; }
-.md__pct { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.md__pct { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
 .md__actions { display: flex; justify-content: flex-end; margin-top: 16px; }
 </style>

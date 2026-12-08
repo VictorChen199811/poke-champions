@@ -23,12 +23,12 @@ const feature = computed(() => route.meta.key)
 <style scoped>
 .soon { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 32px; padding-bottom: 32px; text-align: center; }
 .soon__badge {
-  padding: 4px 14px; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.08em;
+  padding: 4px 14px; font-size: var(--fs-md); font-weight: 800; letter-spacing: 0.08em;
   color: var(--accent-text); background: var(--accent-soft); border-radius: 999px;
 }
-.soon__title { font-size: 1.5rem; }
+.soon__title { font-size: var(--fs-2xl); }
 .soon__desc { max-width: 32em; color: var(--text-secondary); line-height: 1.7; }
-.soon__note { max-width: 32em; font-size: 0.9rem; color: var(--text-secondary); }
+.soon__note { max-width: 32em; font-size: var(--fs-md); color: var(--text-secondary); }
 .soon__home {
   display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 20px;
   font-weight: 700; color: var(--on-accent); text-decoration: none; background: var(--accent-strong); border-radius: var(--radius-sm);

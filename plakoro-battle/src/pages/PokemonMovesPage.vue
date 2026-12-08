@@ -77,41 +77,41 @@ const chain = computed(() => {
 
 <style scoped>
 .pm { display: flex; flex-direction: column; gap: 16px; }
-.pm__back { align-self: flex-start; font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+.pm__back { align-self: flex-start; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .pm__back:hover { text-decoration: underline; }
 .pm__missing { color: var(--danger); }
 .pm__head { display: flex; align-items: center; gap: 18px; padding: 16px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
 .pm__img { width: 112px; height: 112px; object-fit: contain; flex: none; background: #fff; border-radius: 12px; }
 .pm__info { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
-.pm__name { display: flex; align-items: center; gap: 8px; font-size: 1.6rem; }
-.pm__summary { font-size: 0.88rem; color: var(--text-secondary); }
-.pm__stats { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.9rem; color: var(--text-secondary); }
+.pm__name { display: flex; align-items: center; gap: 8px; font-size: var(--fs-title); }
+.pm__summary { font-size: var(--fs-md); color: var(--text-secondary); }
+.pm__stats { display: flex; flex-wrap: wrap; gap: 14px; font-size: var(--fs-md); color: var(--text-secondary); }
 .pm__stat { display: inline-flex; align-items: center; gap: 5px; }
-.pm__stat strong { font-size: 1.1rem; color: var(--text-primary); }
+.pm__stat strong { font-size: var(--fs-lg); color: var(--text-primary); }
 .pm__battle {
   display: inline-flex; align-items: center; min-height: 40px; margin-top: 4px; padding: 0 16px;
   font-weight: 700; color: var(--on-accent); text-decoration: none; background: var(--accent-strong); border-radius: var(--radius-sm);
 }
 .pm__battle:hover { filter: brightness(1.12); }
 .pm__battle:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.pm__more { font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.pm__more { font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .pm__more:hover { text-decoration: underline; }
 .pm__chain { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
-.pm__chain-label { margin-right: 4px; font-size: 0.8rem; font-weight: 700; color: var(--text-muted); }
+.pm__chain-label { margin-right: 4px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-muted); }
 .pm__chain-arrow { color: var(--text-muted); }
 .pm__chain-item {
   display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 3px 12px 3px 4px;
-  font-size: 0.9rem; font-weight: 700; color: var(--text-primary); text-decoration: none;
+  font-size: var(--fs-md); font-weight: 700; color: var(--text-primary); text-decoration: none;
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px;
 }
 .pm__chain-item img { width: 36px; height: 36px; object-fit: contain; background: #fff; border-radius: 50%; }
 .pm__chain-item:hover { border-color: var(--accent); background: var(--bg-card-hover); }
 .pm__chain-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pm__chain-item--on { border-color: var(--accent); background: var(--accent-soft); }
-.pm__hint { font-size: 0.8rem; color: var(--text-muted); }
+.pm__hint { font-size: var(--fs-sm); color: var(--text-muted); }
 
 @media (max-width: 480px) {
   .pm__img { width: 80px; height: 80px; }
-  .pm__name { font-size: 1.3rem; }
+  .pm__name { font-size: var(--fs-xl); }
 }
 </style>

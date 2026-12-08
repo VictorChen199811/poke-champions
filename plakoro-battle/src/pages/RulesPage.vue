@@ -156,9 +156,9 @@ function toggleAll() {
 
 <style scoped>
 .rules { display: flex; flex-direction: column; gap: 20px; }
-.rules__title { font-size: 1.7rem; }
+.rules__title { font-size: var(--fs-title); }
 .rules__desc { margin-top: 4px; color: var(--text-secondary); }
-.rules__jump { display: inline-block; margin-top: 8px; font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+.rules__jump { display: inline-block; margin-top: 8px; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .rules__jump:hover { text-decoration: underline; }
 
 .rules__faq { display: flex; flex-direction: column; gap: 12px; }
@@ -173,13 +173,13 @@ function toggleAll() {
 
 .rules__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary);
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
 }
 .rules__filter:hover { color: var(--text-primary); border-color: var(--border-light); }
 .rules__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .rules__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
-.rules__n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.rules__n { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .rules__empty { color: var(--text-secondary); }
 
 .rules__list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
@@ -190,25 +190,25 @@ function toggleAll() {
 .qa__q:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; border-radius: var(--radius-sm); }
 .qa__mark {
   flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.6rem; height: 1.6rem;
-  font-size: 0.8rem; font-weight: 800; color: var(--on-accent); background: var(--accent-strong); border-radius: 6px;
+  font-size: var(--fs-sm); font-weight: 800; color: var(--on-accent); background: var(--accent-strong); border-radius: 6px;
 }
 .qa__mark--a { color: var(--text-primary); background: var(--bg-secondary); border: 1px solid var(--border-light); }
 .qa__text { flex: 1; min-width: 0; line-height: 1.7; overflow-wrap: anywhere; }
 .qa__q .qa__text { font-weight: 600; }
-.qa__cat { flex: none; padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
+.qa__cat { flex: none; padding: 1px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); border: 1px solid var(--border); border-radius: 999px; }
 .qa__a { display: flex; flex-direction: column; gap: 10px; padding: 0 14px 14px; }
 .qa__answer { display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); }
-.qa__note { font-size: 0.78rem; color: var(--warning); }
-.qa__cards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: calc(1.6rem + 10px); font-size: 0.82rem; }
+.qa__note { font-size: var(--fs-sm); color: var(--warning); }
+.qa__cards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: calc(1.6rem + 10px); font-size: var(--fs-sm); }
 .qa__cards-label { font-weight: 700; color: var(--text-muted); }
 .qa__card { padding: 2px 10px; text-decoration: none; border: 1px solid var(--border-light); border-radius: 999px; }
 .qa__card:hover { border-color: var(--accent); background: var(--accent-soft); }
 
 .rules__flow { padding: 18px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); scroll-margin-top: 120px; }
-.rules__h2 { font-size: 1.15rem; }
+.rules__h2 { font-size: var(--fs-lg); }
 .rules__h2:not(:first-child) { margin-top: 18px; }
 .rules__steps { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-left: 1.6em; line-height: 1.7; color: var(--text-secondary); }
-.rules__source { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
+.rules__source { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 480px) {

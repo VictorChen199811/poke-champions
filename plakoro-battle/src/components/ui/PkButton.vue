@@ -23,7 +23,7 @@ defineProps({
 .pk-btn:hover:not(:disabled) { background: var(--bg-card-hover); }
 .pk-btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.pk-btn--sm { min-height: 36px; padding: 0 12px; font-size: 0.85rem; }
+.pk-btn--sm { min-height: 36px; padding: 0 12px; font-size: var(--fs-md); }
 .pk-btn--primary { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
 .pk-btn--primary:hover:not(:disabled) { background: var(--accent-strong); filter: brightness(1.12); }
 .pk-btn--ghost { background: transparent; border-color: transparent; color: var(--text-secondary); }

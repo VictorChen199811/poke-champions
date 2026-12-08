@@ -39,7 +39,7 @@ const px = computed(() => ({ sm: 20, md: 26, lg: 34 })[props.size] ?? 26)
   width: 26px;
   height: 26px;
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: var(--fs-sm);
   font-weight: 800;
   line-height: 1;
   vertical-align: middle;
@@ -48,6 +48,6 @@ const px = computed(() => ({ sm: 20, md: 26, lg: 34 })[props.size] ?? 26)
   box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
 }
 .pk-pip--img { box-shadow: none; background: none; object-fit: contain; }
-.pk-pip--sm { width: 20px; height: 20px; font-size: 0.66rem; border-radius: 4px; }
-.pk-pip--lg { width: 34px; height: 34px; font-size: 0.95rem; border-radius: 8px; }
+.pk-pip--sm { width: 20px; height: 20px; font-size: var(--fs-xs); border-radius: 4px; }
+.pk-pip--lg { width: 34px; height: 34px; font-size: var(--fs-base); border-radius: 8px; }
 </style>

@@ -41,7 +41,7 @@ function join() {
   background: var(--bg-elevated); border: 1px solid var(--accent); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
 }
 .toast__title { font-weight: 800; overflow-wrap: anywhere; }
-.toast__format { margin-left: 8px; font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+.toast__format { margin-left: 8px; font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); }
 .toast__actions { display: flex; gap: 8px; }
 .toast-enter-active, .toast-leave-active { transition: transform 0.2s ease, opacity 0.2s ease; }
 .toast-enter-from, .toast-leave-to { transform: translateY(12px); opacity: 0; }

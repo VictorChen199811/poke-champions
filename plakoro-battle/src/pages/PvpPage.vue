@@ -709,11 +709,11 @@ const endNote = computed(() => {
 .pvp { display: flex; flex-direction: column; gap: 16px; }
 /* 對戰中版面收窄置中、各列排緊，高度留給盤面 */
 .pvp--battle { max-width: 892px; gap: 8px; }
-.pvp__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
-.pvp__title { font-size: 1.7rem; }
+.pvp__eyebrow { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.pvp__title { font-size: var(--fs-title); }
 .pvp__desc { margin-top: 6px; color: var(--text-secondary); line-height: 1.7; }
-.pvp__h2 { font-size: 1.1rem; }
-.pvp__hint { font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); }
+.pvp__h2 { font-size: var(--fs-lg); }
+.pvp__hint { font-size: var(--fs-md); line-height: 1.6; color: var(--text-secondary); }
 .pvp__error { padding: 10px 14px; font-weight: 700; color: var(--warning); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .pvp__status { padding: 10px 14px; font-weight: 700; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 
@@ -728,21 +728,21 @@ const endNote = computed(() => {
 .pvp__cta { width: 100%; margin-top: auto; }
 .pvp__choice .pvp__hint { margin-bottom: 6px; }
 .pvp__field { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 320px; }
-.pvp__label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+.pvp__label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
 .pvp__input {
   min-height: 44px; padding: 0 12px; width: 100%; max-width: 320px;
   /* 16px 以上，iOS 才不會在點輸入框時放大畫面 */
-  font-size: 1rem; color: var(--text-primary);
+  font-size: var(--fs-base); color: var(--text-primary);
   background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .pvp__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.pvp__input--code { flex: 1; min-width: 0; max-width: none; min-height: 48px; text-align: center; font-size: 1.25rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
+.pvp__input--code { flex: 1; min-width: 0; max-width: none; min-height: 48px; text-align: center; font-size: var(--fs-xl); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.18em; text-transform: uppercase; }
 .pvp__join { display: flex; gap: 8px; width: 100%; }
 .pvp__join :deep(.pk-btn) { flex: none; min-height: 48px; }
 .pvp__join .pvp__input { min-height: 48px; }
 .pvp__choice .pvp__input { background: var(--bg-card); }
 .pvp__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.pvp__notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; list-style: none; font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
+.pvp__notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px 12px; list-style: none; font-size: var(--fs-md); line-height: 1.6; color: var(--text-secondary); }
 .pvp__notes li { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__notes svg { flex: none; margin-top: 2px; color: var(--accent-text); }
 .pvp__waiting { display: inline-flex; align-items: center; gap: 8px; }
@@ -752,24 +752,24 @@ const endNote = computed(() => {
   50% { transform: scale(1); opacity: 1; }
 }
 
-.pvp__tofriends { align-self: flex-start; font-size: 0.9rem; font-weight: 700; text-decoration: none; }
+.pvp__tofriends { align-self: flex-start; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .pvp__tofriends:hover { text-decoration: underline; }
 .pvp__friends { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 420px; padding-top: 12px; margin-top: 4px; text-align: left; border-top: 1px solid var(--border); }
-.pvp__h3 { font-size: 0.9rem; color: var(--text-secondary); }
+.pvp__h3 { font-size: var(--fs-md); color: var(--text-secondary); }
 .pvp__friendlist { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; list-style: none; }
 .pvp__friendlist li { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__friend { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .pvp__dot { flex: none; width: 10px; height: 10px; border: 2px solid var(--text-muted); border-radius: 50%; }
 .pvp__dot--on { background: var(--success); border-color: var(--success); }
 
-.pvp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; font-size: 0.9rem; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 10px 14px; font-size: var(--fs-md); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__code strong { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0.12em; }
 .pvp__seat { font-weight: 700; }
 .pvp__vs { color: var(--text-muted); }
-.pvp__match { padding: 2px 8px; font-size: 0.8rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px; }
+.pvp__match { padding: 2px 8px; font-size: var(--fs-sm); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--accent-text); background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 999px; }
 .pvp__format { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
 .pvp__progress { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 10px 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.pvp__chip { padding: 2px 10px; font-size: 0.82rem; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 999px; }
+.pvp__chip { padding: 2px 10px; font-size: var(--fs-sm); font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-light); border-radius: 999px; }
 .pvp__teams { display: flex; flex-direction: column; gap: 8px; width: 100%; list-style: none; }
 .pvp__team { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 8px 12px; font: inherit; text-align: left; color: var(--text-primary); background: var(--bg-elevated); border: 2px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; }
 .pvp__team:hover:not(:disabled) { border-color: var(--accent); }
@@ -780,8 +780,8 @@ const endNote = computed(() => {
 .pvp__team--chosen { border-color: var(--accent); background: var(--accent-soft); }
 .pvp__team-body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .pvp__team-name { font-weight: 800; }
-.pvp__team-moves { font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
-.pvp__team-tag { flex: none; padding: 2px 8px; font-size: 0.75rem; font-weight: 800; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pvp__team-moves { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-secondary); }
+.pvp__team-tag { flex: none; padding: 2px 8px; font-size: var(--fs-xs); font-weight: 800; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .pvp__team-tag--on { color: var(--accent-text); border-color: var(--accent); }
 .pvp__count-game { font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .pvp__leave { margin-left: auto; font-weight: 700; color: var(--accent-text); }
@@ -792,14 +792,14 @@ const endNote = computed(() => {
 .pvp__clock { font-variant-numeric: tabular-nums; }
 .pvp__status--row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; }
 .pvp__reveal { width: 100%; max-width: 460px; }
-.pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 40px; padding: 2px 6px 2px 14px; font-size: 0.9rem; font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.pvp__timer { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 40px; padding: 2px 6px 2px 14px; font-size: var(--fs-md); font-weight: 700; font-variant-numeric: tabular-nums; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pvp__time--low { color: var(--warning); }
 .pvp__spacer { flex: 1; }
 .pvp__count {
   position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
   padding: 24px; text-align: center; background: var(--bg-primary);
 }
-.pvp__count-vs { font-size: 1.1rem; font-weight: 800; overflow-wrap: anywhere; }
+.pvp__count-vs { font-size: var(--fs-lg); font-weight: 800; overflow-wrap: anywhere; }
 .pvp__count-vs span { margin: 0 8px; font-weight: 600; color: var(--text-muted); }
 .pvp__count-n { font-size: clamp(6rem, 34vw, 13rem); font-weight: 800; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; animation: pvp-count 0.75s ease-out both; }
 .pvp__count-n--go { font-size: clamp(3.4rem, 18vw, 7rem); color: var(--success); }
@@ -809,5 +809,5 @@ const endNote = computed(() => {
   100% { transform: scale(0.92); opacity: 0.85; }
 }
 @media (prefers-reduced-motion: reduce) { .pvp__count-n, .pvp__pulse { animation: none; } }
-.pvp__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
+.pvp__disclaimer { font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
 </style>

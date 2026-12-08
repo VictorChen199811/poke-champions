@@ -86,17 +86,17 @@ const baseText = computed(() => (props.move.baseEffects.length ? effectsText(pro
 .pk-move--button:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-move--selected { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; background: var(--accent-soft); }
 .pk-move--disabled { opacity: 0.55; cursor: not-allowed; }
-.pk-move--compact { padding: 8px 10px; gap: 4px; font-size: 0.85rem; }
+.pk-move--compact { padding: 8px 10px; gap: 4px; font-size: var(--fs-md); }
 
 .pk-move__head { display: flex; align-items: center; gap: 8px; }
 .pk-move__name { flex: 1; min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
-.pk-move__damage { font-size: 1.15rem; font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
+.pk-move__damage { font-size: var(--fs-lg); font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
 .pk-move__cost { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
-.pk-move__label { margin-right: 4px; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
-.pk-move__rate { margin-left: auto; font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-.pk-move__line { font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary); }
+.pk-move__label { margin-right: 4px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
+.pk-move__rate { margin-left: auto; font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.pk-move__line { font-size: var(--fs-sm); line-height: 1.45; color: var(--text-secondary); }
 .pk-move__faces { display: inline-block; margin-right: 6px; }
-.pk-move__pct { margin-left: 4px; font-weight: 600; font-size: 0.72rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.pk-move__note { align-self: flex-start; padding: 2px 8px; font-size: 0.72rem; font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
+.pk-move__pct { margin-left: 4px; font-weight: 600; font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pk-move__note { align-self: flex-start; padding: 2px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

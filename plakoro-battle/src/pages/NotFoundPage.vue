@@ -23,7 +23,7 @@ const links = ['battle', 'moves', 'dice', 'products', 'rules']
 <style scoped>
 .nf { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 32px; padding-bottom: 32px; text-align: center; }
 .nf__code { font-size: 3.2rem; font-weight: 800; line-height: 1; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.nf__title { font-size: 1.5rem; }
+.nf__title { font-size: var(--fs-2xl); }
 .nf__desc { max-width: 32em; color: var(--text-secondary); line-height: 1.7; }
 .nf__home {
   display: inline-flex; align-items: center; min-height: 44px; margin-top: 8px; padding: 0 20px;
@@ -31,7 +31,7 @@ const links = ['battle', 'moves', 'dice', 'products', 'rules']
 }
 .nf__home:hover { filter: brightness(1.12); }
 .nf__home:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.nf__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 8px; list-style: none; font-size: 0.9rem; font-weight: 700; }
+.nf__links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 8px; list-style: none; font-size: var(--fs-md); font-weight: 700; }
 .nf__links a { text-decoration: none; }
 .nf__links a:hover { text-decoration: underline; }
 </style>

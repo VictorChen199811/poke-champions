@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import PkButton from '../components/ui/PkButton.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db } from '../engine/index.js'
+import { inBattle } from '../game/battleMode.js'
 import { DEFAULT_HP, createHpState, parseHpState, applyHp, setPokemon, resetHp, undoHp } from '../game/hpCounter.js'
 
 const { t } = useI18n()
@@ -83,8 +84,17 @@ async function toggleWake() {
 // 切到別的 App 再回來時，瀏覽器會自動放掉，要重新要一次
 let wantAwake = false
 const onVisible = () => { if (wantAwake && document.visibilityState === 'visible' && !awake.value) requestWake() }
-onMounted(() => document.addEventListener('visibilitychange', onVisible))
+// 手機上和對戰畫面一樣只留導覽列，把高度讓給兩位玩家的計數
+const narrow = typeof window !== 'undefined' ? window.matchMedia('(max-width: 640px)') : null
+const syncNarrow = () => { inBattle.value = !!narrow?.matches }
+onMounted(() => {
+  document.addEventListener('visibilitychange', onVisible)
+  syncNarrow()
+  narrow?.addEventListener('change', syncNarrow)
+})
 onBeforeUnmount(() => {
+  narrow?.removeEventListener('change', syncNarrow)
+  inBattle.value = false
   document.removeEventListener('visibilitychange', onVisible)
   lock?.release()
 })
@@ -98,9 +108,9 @@ onBeforeUnmount(() => {
     </header>
 
     <div class="hp__board" :class="{ 'hp__board--facing': state.facing }">
+      <!-- 工具列排在兩位玩家中間：手機放桌上時兩邊都按得到；寬螢幕左右並排時移到下方 -->
+      <template v-for="s in sides" :key="s.index">
       <section
-        v-for="s in sides"
-        :key="s.index"
         class="hp__side"
         :class="{ 'hp__side--flip': state.facing && s.index === 0, 'hp__side--down': s.down, 'hp__side--low': s.low }"
         :aria-label="t('hp.player', { n: s.index + 1 })"
@@ -132,28 +142,29 @@ onBeforeUnmount(() => {
           <button v-for="n in HEAL" :key="`h${n}`" type="button" class="hp__btn hp__btn--heal" :disabled="s.hp >= s.max" :aria-label="t('hp.heal', { n })" @click="change(s.index, n)">+{{ n }}</button>
         </div>
       </section>
+        <div v-if="s.index === 0" class="hp__tools">
+          <PkButton :disabled="!state.history.length" @click="undo">↶ {{ t('hp.undo') }}</PkButton>
+          <template v-if="confirmReset">
+            <span class="hp__hint">{{ t('hp.resetAsk') }}</span>
+            <PkButton variant="primary" @click="reset">{{ t('hp.reset') }}</PkButton>
+            <PkButton variant="ghost" @click="confirmReset = false">{{ t('account.cancel') }}</PkButton>
+          </template>
+          <PkButton v-else @click="confirmReset = true">{{ t('hp.reset') }}</PkButton>
+          <PkButton :aria-pressed="state.facing" @click="state.facing = !state.facing">{{ state.facing ? t('hp.facingOn') : t('hp.facingOff') }}</PkButton>
+          <PkButton v-if="canWake" :aria-pressed="awake" @click="toggleWake">{{ awake ? t('hp.awakeOn') : t('hp.awakeOff') }}</PkButton>
+        </div>
+      </template>
     </div>
 
-    <div class="hp__tools">
-      <PkButton :disabled="!state.history.length" @click="undo">↶ {{ t('hp.undo') }}</PkButton>
-      <template v-if="confirmReset">
-        <span class="hp__hint">{{ t('hp.resetAsk') }}</span>
-        <PkButton variant="primary" @click="reset">{{ t('hp.reset') }}</PkButton>
-        <PkButton variant="ghost" @click="confirmReset = false">{{ t('account.cancel') }}</PkButton>
-      </template>
-      <PkButton v-else @click="confirmReset = true">{{ t('hp.reset') }}</PkButton>
-      <PkButton :aria-pressed="state.facing" @click="state.facing = !state.facing">{{ state.facing ? t('hp.facingOn') : t('hp.facingOff') }}</PkButton>
-      <PkButton v-if="canWake" :aria-pressed="awake" @click="toggleWake">{{ awake ? t('hp.awakeOn') : t('hp.awakeOff') }}</PkButton>
-    </div>
     <p class="hp__hint">{{ t('hp.note') }}</p>
   </div>
 </template>
 
 <style scoped>
 .hp { display: flex; flex-direction: column; gap: 14px; }
-.hp__title { font-size: 1.7rem; }
+.hp__title { font-size: var(--fs-title); }
 .hp__desc, .hp__hint { color: var(--text-secondary); line-height: 1.7; }
-.hp__hint { font-size: 0.85rem; }
+.hp__hint { font-size: var(--fs-md); }
 .hp__board { display: grid; grid-template-columns: 1fr; gap: 12px; }
 @media (min-width: 760px) {
   .hp__board:not(.hp__board--facing) { grid-template-columns: 1fr 1fr; }
@@ -173,10 +184,10 @@ onBeforeUnmount(() => {
   background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .hp__pick select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.hp__types { font-size: 0.85rem; color: var(--text-secondary); }
+.hp__types { font-size: var(--fs-md); color: var(--text-secondary); }
 .hp__value { display: flex; align-items: baseline; justify-content: center; gap: 8px; font-variant-numeric: tabular-nums; }
 .hp__num { font-size: clamp(4rem, 18vw, 7rem); font-weight: 900; line-height: 1; }
-.hp__max { font-size: 1.2rem; color: var(--text-muted); }
+.hp__max { font-size: var(--fs-xl); color: var(--text-muted); }
 .hp__side--low .hp__num { color: var(--warning); }
 .hp__side--down .hp__num { color: var(--danger); }
 .hp__bar { height: 12px; overflow: hidden; background: var(--bg-glass); border: 1px solid var(--border); border-radius: 999px; }
@@ -186,7 +197,7 @@ onBeforeUnmount(() => {
 .hp__btns { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
 .hp__btns + .hp__btns { grid-template-columns: repeat(3, 1fr); }
 .hp__btn {
-  min-height: 52px; font: inherit; font-size: 1.15rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  min-height: 52px; font: inherit; font-size: var(--fs-lg); font-weight: 800; font-variant-numeric: tabular-nums;
   color: var(--text-primary); background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
   cursor: pointer; touch-action: manipulation;
 }
@@ -197,4 +208,20 @@ onBeforeUnmount(() => {
 .hp__btn--dmg { color: var(--danger); }
 .hp__btn--heal { color: var(--success); }
 .hp__tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+@media (min-width: 760px) {
+  .hp__board:not(.hp__board--facing) .hp__tools { grid-column: 1 / -1; order: 1; }
+}
+/* 手機：標題收起來、尺寸跟著螢幕高度縮，讓兩位玩家與工具列盡量在一個畫面內 */
+@media (max-width: 640px) {
+  .hp { gap: 8px; }
+  .hp__head { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .hp__board { gap: 8px; }
+  .hp__side { gap: clamp(4px, 1dvh, 10px); padding: clamp(8px, 1.6dvh, 16px) 12px; }
+  .hp__num { font-size: clamp(3rem, 9dvh, 5rem); }
+  .hp__bar { height: 8px; }
+  .hp__btns { gap: 6px; }
+  .hp__btn { min-height: clamp(44px, 6dvh, 52px); }
+  .hp__tools { gap: 6px; }
+  .hp__tools :deep(.pk-btn) { min-height: 40px; padding: 0 10px; font-size: var(--fs-md); }
+}
 </style>

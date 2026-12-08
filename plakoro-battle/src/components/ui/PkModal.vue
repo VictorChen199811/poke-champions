@@ -55,9 +55,9 @@ function onBackdrop(e) {
 .pk-modal::backdrop { background: rgba(0, 0, 0, 0.6); }
 .pk-modal__panel { display: flex; flex-direction: column; max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
 .pk-modal__head { flex: none; display: flex; align-items: flex-start; gap: 10px; padding: 14px 12px 10px 18px; border-bottom: 1px solid var(--border); }
-.pk-modal__title { flex: 1; min-width: 0; padding-top: 6px; font-size: 1.1rem; overflow-wrap: anywhere; }
+.pk-modal__title { flex: 1; min-width: 0; padding-top: 6px; font-size: var(--fs-lg); overflow-wrap: anywhere; }
 .pk-modal__close {
-  flex: none; width: 40px; height: 40px; font-size: 1rem; color: var(--text-secondary);
+  flex: none; width: 40px; height: 40px; font-size: var(--fs-base); color: var(--text-secondary);
   background: transparent; border: 1px solid transparent; border-radius: var(--radius-sm); cursor: pointer;
 }
 .pk-modal__close:hover { color: var(--text-primary); background: var(--bg-card-hover); }

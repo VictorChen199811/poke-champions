@@ -57,7 +57,9 @@ router.beforeEach((to) => {
   if (to.params.locale) setLocale(to.params.locale)
 })
 
-router.afterEach((to) => {
+router.afterEach((to, from, failure) => {
+  // 導覽被擋下（例如對戰中按了「繼續打」）時還留在原頁，標題不要換成目的地的
+  if (failure) return
   const { t, locale } = i18n.global
   const key = to.meta.key ?? 'home'
   const pokemon = db.pokemon.get(to.params.pokemon)

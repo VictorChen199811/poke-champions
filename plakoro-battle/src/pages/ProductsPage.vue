@@ -133,7 +133,7 @@ const close = () => router.replace({ query: { ...route.query, id: undefined } })
 
 <style scoped>
 .prod { display: flex; flex-direction: column; gap: 16px; }
-.prod__title { font-size: 1.7rem; }
+.prod__title { font-size: var(--fs-title); }
 .prod__desc { margin-top: 4px; color: var(--text-secondary); }
 
 .prod__bar { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -147,21 +147,21 @@ const close = () => router.replace({ query: { ...route.query, id: undefined } })
 
 .prod__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary);
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
 }
 .prod__filter:hover { color: var(--text-primary); border-color: var(--border-light); }
 .prod__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .prod__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
-.prod__n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.prod__n { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .prod__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; list-style: none; }
 /* 手機排兩欄，一屏能看到四項商品而不是一項 */
 @media (max-width: 480px) {
   .prod__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .prod__card { padding: 8px; }
-  .prod__name { font-size: 0.88rem; }
-  .prod__price { font-size: 0.85rem; }
+  .prod__name { font-size: var(--fs-md); }
+  .prod__price { font-size: var(--fs-md); }
 }
 .prod__card {
   display: flex; flex-direction: column; gap: 6px; width: 100%; height: 100%; padding: 10px; text-align: left;
@@ -173,14 +173,14 @@ const close = () => router.replace({ query: { ...route.query, id: undefined } })
 .prod__figure { display: block; aspect-ratio: 1; overflow: hidden; background: #fff; border-radius: var(--radius-sm); }
 .prod__figure img { width: 100%; height: 100%; object-fit: contain; }
 .prod__tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.prod__tag { padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.prod__tag { padding: 1px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .prod__tag--start { color: var(--info); border-color: currentColor; }
 .prod__tag--explore { color: var(--success); border-color: currentColor; }
 .prod__tag--evolution, .prod__tag--tera { color: var(--accent-text); border-color: currentColor; }
 .prod__tag--soon { color: var(--warning); border-color: currentColor; }
 .prod__name { flex: 1; font-weight: 700; line-height: 1.4; }
 .prod__price { font-weight: 800; font-variant-numeric: tabular-nums; }
-.prod__date { font-size: 0.8rem; color: var(--text-secondary); }
+.prod__date { font-size: var(--fs-sm); color: var(--text-secondary); }
 
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

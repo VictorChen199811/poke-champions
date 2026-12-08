@@ -262,17 +262,17 @@ async function save() {
 
 <style scoped>
 .rv { display: flex; flex-direction: column; gap: 16px; }
-.rv__back { font-size: 0.88rem; font-weight: 700; text-decoration: none; }
-.rv__title { margin-top: 6px; font-size: 1.6rem; }
-.rv__desc { margin-top: 6px; font-size: 0.9rem; line-height: 1.7; color: var(--text-secondary); }
+.rv__back { font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
+.rv__title { margin-top: 6px; font-size: var(--fs-title); }
+.rv__desc { margin-top: 6px; font-size: var(--fs-md); line-height: 1.7; color: var(--text-secondary); }
 
 .rv__bar, .rv__palette { position: sticky; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-secondary); border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
 .rv__bar { top: 58px; }
 .rv__palette { top: 122px; }
 .rv__progress { font-weight: 800; }
-.rv__status { flex: 1; font-size: 0.85rem; color: var(--text-secondary); }
+.rv__status { flex: 1; font-size: var(--fs-md); color: var(--text-secondary); }
 .rv__bar :deep(.pk-btn) { margin-left: auto; }
-.rv__palette-label { flex-basis: 100%; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+.rv__palette-label { flex-basis: 100%; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
 .rv__type { padding: 3px; background: transparent; border: 1px solid var(--border); border-radius: var(--radius-xs); cursor: pointer; }
 .rv__type:disabled { opacity: 0.3; cursor: not-allowed; }
 .rv__type:focus-visible, .rv__cell:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
@@ -280,27 +280,27 @@ async function save() {
 .rv__item { padding: 14px; background: var(--bg-card); border: 2px solid var(--border); border-radius: var(--radius); }
 .rv__item--ok { border-color: var(--success); }
 .rv__item-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-.rv__name { font-size: 1.1rem; }
-.rv__id { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.rv__name { font-size: var(--fs-lg); }
+.rv__id { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
 .rv__check { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; font-weight: 800; cursor: pointer; border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
 .rv__check input { width: 20px; height: 20px; }
 
-.rv__section { margin-top: 8px; font-size: 1.2rem; }
+.rv__section { margin-top: 8px; font-size: var(--fs-xl); }
 .rv__pack { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 16px; }
 .rv__pack-img { width: 120px; height: 120px; object-fit: contain; background: #fff; border-radius: var(--radius-sm); }
 .rv__grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 16px; align-items: start; }
 .rv__photo { display: block; background: #fff; border-radius: var(--radius-sm); overflow: hidden; }
 .rv__photo img { display: block; width: 100%; height: auto; }
 .rv__data { display: flex; flex-direction: column; gap: 14px; }
-.rv__h3 { margin-bottom: 6px; font-size: 0.9rem; }
+.rv__h3 { margin-bottom: 6px; font-size: var(--fs-md); }
 .rv__fixed { display: flex; gap: 20px; }
 .rv__col { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-.rv__col-label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.rv__col-label { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
 .rv__sheet { display: inline-grid; gap: 6px; }
 .rv__cell { display: inline-flex; padding: 4px; background: transparent; border: 2px solid transparent; border-radius: 10px; cursor: pointer; }
 .rv__cell--double { cursor: default; }
 .rv__cell--on { border-color: var(--accent); background: var(--accent-soft); }
-.rv__totals { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: 0.85rem; color: var(--text-secondary); }
+.rv__totals { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: var(--fs-md); color: var(--text-secondary); }
 .rv__total { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; }
 
 @media (max-width: 760px) {
