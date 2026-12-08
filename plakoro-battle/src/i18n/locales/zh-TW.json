@@ -24,11 +24,13 @@
       "rank": "Rank",
       "diceStats": "骰組勝率",
       "friends": "好友",
-      "hp": "HP 計數"
+      "hp": "HP 計數",
+      "events": "官方活動"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
-      "official": "PLAKORO 官方網站"
+      "official": "PLAKORO 官方網站",
+      "events": "官方活動查詢"
     }
   },
   "meta": {
@@ -426,7 +428,14 @@
       "note": "不用登入，目前開放 {n} 隻寶可夢。",
       "hp": "實體對戰 HP 計數"
     },
-    "dataTitle": "查資料"
+    "dataTitle": "查資料",
+    "events": {
+      "title": "官方活動",
+      "desc": "BANDAI TABLETOP GAMES 是官方的活動網站，可以查各地店家舉辦的 PLAKORO 比賽、體驗會與官方公告。",
+      "how": "進入後依序選「語言」「地區」，遊戲作品選「PLAKORO」即可看到該地區的活動。",
+      "cta": "前往 BANDAI TABLETOP GAMES",
+      "note": "外部網站，由 BANDAI 營運；活動內容以官方公布為準。"
+    }
   },
   "dex": {
     "title": "招式圖鑑",

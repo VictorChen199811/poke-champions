@@ -8,6 +8,7 @@ import { inBattle } from './game/battleMode.js'
 import { account, signIn, signOut } from './game/account/auth.js'
 import { pendingCount } from './game/account/friends.js'
 import FriendInviteToast from './components/FriendInviteToast.vue'
+import { OFFICIAL_SITE, EVENTS_SITE } from './links.js'
 
 const { t, locale } = useI18n()
 const route = useRoute()
@@ -31,6 +32,8 @@ const nav = computed(() => [
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
       { name: 'hp', label: t('site.nav.hp') },
       { name: 'rank', label: t('site.nav.rank') },
+      // 站外連結：BANDAI 官方活動網站（另開分頁）
+      { name: 'events', label: t('site.nav.events'), href: EVENTS_SITE },
     ],
   },
   // 有還沒處理的好友邀請、對戰邀請時，旁邊顯示數量
@@ -59,8 +62,6 @@ const openGroup = ref('')
 const navEl = ref(null)
 const toggleGroup = (group) => { openGroup.value = openGroup.value === group ? '' : group }
 const closeGroup = () => { openGroup.value = '' }
-
-const OFFICIAL_SITE = 'https://pla-koro.com'
 
 // 左上角的站名是站台選單：Champions（主站）與 PLAKORO（本站首頁）
 const siteMenuOpen = ref(false)
@@ -212,18 +213,20 @@ function changeLocale(e) {
             <span class="nav__chevron" aria-hidden="true">▾</span>
           </button>
           <div v-show="openGroup === entry.group" class="nav__menu" role="group" :aria-label="entry.label">
-            <RouterLink
-              v-for="item in entry.items"
-              :key="item.name"
-              :to="{ name: item.name, params: { locale } }"
-              class="nav__item"
-              :class="{ 'nav__item--on': isCurrent(item) }"
-              :aria-current="isCurrent(item) ? 'page' : undefined"
-              @click="closeGroup"
-            >
-              {{ item.label }}
-              <span v-if="item.badge" class="nav__badge" :aria-label="t('friends.pending', { n: item.badge })">{{ item.badge }}</span>
-            </RouterLink>
+            <template v-for="item in entry.items" :key="item.name">
+              <a v-if="item.href" :href="item.href" target="_blank" rel="noopener" class="nav__item" @click="closeGroup">{{ item.label }}<span aria-hidden="true" class="nav__ext">↗</span></a>
+              <RouterLink
+                v-else
+                :to="{ name: item.name, params: { locale } }"
+                class="nav__item"
+                :class="{ 'nav__item--on': isCurrent(item) }"
+                :aria-current="isCurrent(item) ? 'page' : undefined"
+                @click="closeGroup"
+              >
+                {{ item.label }}
+                <span v-if="item.badge" class="nav__badge" :aria-label="t('friends.pending', { n: item.badge })">{{ item.badge }}</span>
+              </RouterLink>
+            </template>
           </div>
         </div>
       </template>
@@ -241,6 +244,7 @@ function changeLocale(e) {
       <p class="foot__note">{{ t('site.footer.disclaimer') }}</p>
       <p class="foot__links">
         <a :href="OFFICIAL_SITE" target="_blank" rel="noopener">{{ t('site.footer.official') }} ↗</a>
+        <a :href="EVENTS_SITE" target="_blank" rel="noopener">{{ t('site.footer.events') }} ↗</a>
         <a :href="mainSiteUrl">{{ t('site.mainSite') }}</a>
         <!-- 手機頁首放不下深淺色切換，改放在這裡 -->
         <button type="button" class="foot__theme" :aria-pressed="theme === 'light'" @click="toggleTheme">{{ theme === 'dark' ? '☾' : '☀' }} {{ t('site.theme') }}</button>
@@ -368,6 +372,7 @@ function changeLocale(e) {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: 6px;
   background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
 }
+.nav__ext { margin-left: 4px; color: var(--text-muted); }
 .nav__item {
   display: flex; align-items: center; min-height: 44px; padding: 0 14px;
   font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap; border-radius: var(--radius-xs);
