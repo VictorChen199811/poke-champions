@@ -9,6 +9,7 @@ import { PRODUCTS, isUpcoming, releaseKey, productImage, releaseDateText } from 
 import { latestUpdates, UPDATE_ROUTES } from '../game/updates.js'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
+import { EVENTS_SITE } from '../links.js'
 
 const { t, locale } = useI18n()
 const { productName } = useProductName()
@@ -65,6 +66,19 @@ const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
           </RouterLink>
         </li>
       </ul>
+    </section>
+
+    <!-- 官方活動：連到 BANDAI 的活動網站，本站不轉載活動內容 -->
+    <section class="home__section home__events" aria-labelledby="home-events">
+      <div class="home__events-text">
+        <h2 id="home-events" class="home__section-title">{{ t('home.events.title') }}</h2>
+        <p class="home__events-desc">{{ t('home.events.desc') }}</p>
+        <p class="home__events-how">{{ t('home.events.how') }}</p>
+      </div>
+      <div class="home__events-action">
+        <a :href="EVENTS_SITE" target="_blank" rel="noopener" class="home__btn home__btn--primary">{{ t('home.events.cta') }}<span aria-hidden="true" class="home__ext">↗</span></a>
+        <p class="home__events-note">{{ t('home.events.note') }}</p>
+      </div>
     </section>
 
     <section v-if="upcoming.length" class="home__section" aria-labelledby="home-upcoming">
@@ -171,6 +185,20 @@ const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
 .home__update-kind { font-weight: 800; color: var(--accent-text); text-decoration: none; }
 .home__update-kind:hover { text-decoration: underline; }
 .home__update-names { flex-basis: 100%; font-size: 0.82rem; color: var(--text-secondary); }
+.home__events {
+  flex-direction: row; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 18px 20px;
+  background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius);
+}
+.home__ext { margin-left: 6px; }
+.home__events-desc { margin-top: 4px; color: var(--text-secondary); line-height: 1.7; }
+.home__events-how { margin-top: 4px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.6; }
+.home__events-action { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.home__events-note { max-width: 20em; font-size: 0.75rem; color: var(--text-muted); text-align: right; }
+@media (max-width: 720px) {
+  .home__events { flex-direction: column; align-items: stretch; }
+  .home__events-action { align-items: stretch; }
+  .home__events-note { max-width: none; text-align: left; }
+}
 @media (max-width: 560px) { .home__update { grid-template-columns: 1fr; } }
 
 </style>

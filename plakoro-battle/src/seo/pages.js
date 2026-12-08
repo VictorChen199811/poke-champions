@@ -14,6 +14,7 @@ import { pokemonDicePhotoFile } from '../game/dice.js'
 import { faqItems } from '../game/faq.js'
 import { PRODUCTS, productTerms, releaseKey, releaseDateText } from '../game/products.js'
 import { formatProductName } from '../game/productName.js'
+import { EVENTS_SITE } from '../links.js'
 
 export const SITE = 'https://victorpoke-champions.com'
 export const BASE = '/plakoro'
@@ -93,6 +94,7 @@ export function seoPages(locale) {
     `<h2>${esc(t('home.dataTitle'))}</h2><ul>`,
     ...homeCards.map((k) => `<li><a href="${href(locale, k)}">${esc(t(`home.cards.${k}.title`))}</a>${colon}${esc(t(`home.cards.${k}.desc`))}</li>`),
     '</ul>',
+    `<h2>${esc(t('home.events.title'))}</h2><p>${esc(t('home.events.desc'))}</p><p><a href="${EVENTS_SITE}" rel="noopener">${esc(t('home.events.cta'))}</a></p>`,
   ].join('')), {
     jsonLd: [{ '@context': 'https://schema.org', '@type': 'WebSite', name: siteName, url: homeUrl, inLanguage: locale, description: t('meta.home.description') }],
   })

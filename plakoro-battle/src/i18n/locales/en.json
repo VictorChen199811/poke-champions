@@ -24,11 +24,13 @@
       "rank": "Rank",
       "diceStats": "Dice Build Win Rates",
       "friends": "Friends",
-      "hp": "HP Counter"
+      "hp": "HP Counter",
+      "events": "Official events"
     },
     "footer": {
       "disclaimer": "This is an unofficial fan-made reference site and is not affiliated with BANDAI or The Pokémon Company. Product information and images belong to their respective rights holders; refer to official sources for the latest details.",
-      "official": "Official PLAKORO website"
+      "official": "Official PLAKORO website",
+      "events": "Official events"
     }
   },
   "meta": {
@@ -426,7 +428,14 @@
       "note": "No sign-in required. {n} Pokémon available now.",
       "hp": "HP counter for real games"
     },
-    "dataTitle": "Explore the data"
+    "dataTitle": "Explore the data",
+    "events": {
+      "title": "Official events",
+      "desc": "BANDAI TABLETOP GAMES is the official events site, listing PLAKORO tournaments and play events held at stores in your area, plus official announcements.",
+      "how": "Once there, choose your language and region, then pick “PLAKORO” as the game to see local events.",
+      "cta": "Go to BANDAI TABLETOP GAMES",
+      "note": "External site run by BANDAI. Event details are as announced there."
+    }
   },
   "dex": {
     "title": "Move Dex",
