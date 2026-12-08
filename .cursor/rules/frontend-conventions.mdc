@@ -115,6 +115,8 @@ priority 參考：首頁 `1.0`、核心功能 `0.8–0.9`、工具頁 `0.7–0.7
 
 **不加入 Sitemap**：`/admin/**`、動態頁（`/:locale/teams/:shareCode` 等）
 
+**寶可夢詳情頁**（`/:locale/pokemon/:apiName`）不用手動加：`vite.config.js` 的 `pokemonSitemapPlugin` 會在建置時向名冊 API 取名單，自動補進 `dist/sitemap.xml`。
+
 ## 設計系統
 
 - **主題**：深色主題為主，支援淺色；透過 `src/composables/useTheme.js` 切換（深色／淺色／跟隨系統）

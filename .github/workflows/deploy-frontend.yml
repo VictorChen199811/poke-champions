@@ -57,6 +57,10 @@ jobs:
           test -n "${{ vars.VITE_API_BASE_URL }}" || { echo "::error::VITE_API_BASE_URL 未設定"; exit 1; }
           grep -rqF "${{ vars.VITE_API_BASE_URL }}" dist/assets || { echo "::error::建置結果找不到 API 網址"; exit 1; }
 
+      # sitemap 的寶可夢詳情頁是建置時向名冊 API 取名單產生的；取不到時不擋部署，只提醒
+      - name: Check sitemap has Pokémon pages
+        run: grep -q "/pokemon/" dist/sitemap.xml || echo "::warning::sitemap.xml 沒有寶可夢詳情頁（建置時取不到名冊 API）"
+
       # PLAKORO 對戰站：獨立專案，建置結果輸出到 dist/plakoro，和主站一起部署到同一個網域
       - name: Build PLAKORO site
         working-directory: plakoro-battle
