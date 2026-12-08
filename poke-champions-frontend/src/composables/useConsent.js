@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
 /**
- * GA／AdSense 的同意狀態（Google Consent Mode v2）。
+ * GA／廣告的同意狀態（Google Consent Mode v2）。
  * index.html 先以「全部拒絕」為預設；這裡記錄使用者的選擇並通知 gtag。
  */
 export const CONSENT_STORAGE_KEY = 'poke-consent'

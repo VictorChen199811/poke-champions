@@ -28,7 +28,7 @@ alwaysApply: true
 
 ### 前端追蹤
 - **Google Analytics**（ID：`G-MN3EEBL4Y1`，設定於 `index.html`）
-- **Google AdSense**（設定於 `index.html`）
+- **廣告**：GliaCloud（Google Ad Manager MCM），ads.txt 在 `public/ads.txt`
 - **Google Search Console**（含 hreflang 多語系 SEO 設定）
 
 ## 專案結構

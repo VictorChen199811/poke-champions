@@ -1163,7 +1163,7 @@
     },
     "thirdPartyItems": {
       "ga": "Google アナリティクス：アクセス集計。",
-      "adsense": "Google AdSense：広告を表示する場合があります。Google は本サイトや他サイトの閲覧履歴に基づき、Cookie を使って広告を配信することがあります。",
+      "adsense": "広告パートナー（GliaCloud、Google アド マネージャー）：広告を表示する場合があります。これらのパートナーは本サイトや他サイトの閲覧履歴に基づき、Cookie を使って広告を配信することがあります。",
       "firebase": "Firebase Authentication（Google）：Google ログインの処理。",
       "gcp": "Google Cloud Platform：サイトとデータベースのホスティング。"
     },
@@ -2902,7 +2902,7 @@
   },
   "consent": {
     "title": "Cookie と分析",
-    "body": "当サイトは Google アナリティクスでアクセスを集計し、Google AdSense で広告を表示しています。「同意する」を選ぶまで、これらのサービスは端末に Cookie を設定しません。「拒否する」を選んでもすべての機能を使え、表示される広告はパーソナライズされないものだけになります。",
+    "body": "当サイトは Google アナリティクスでアクセスを集計し、広告パートナー（GliaCloud、Google アド マネージャー）を通じて広告を表示しています。「同意する」を選ぶまで、これらのサービスは端末に Cookie を設定しません。「拒否する」を選んでもすべての機能を使え、表示される広告はパーソナライズされないものだけになります。",
     "privacyLink": "プライバシーポリシーを読む",
     "accept": "同意する",
     "decline": "拒否する",

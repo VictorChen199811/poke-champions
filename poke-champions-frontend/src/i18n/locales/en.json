@@ -1162,7 +1162,7 @@
     },
     "thirdPartyItems": {
       "ga": "Google Analytics: traffic statistics.",
-      "adsense": "Google AdSense: may display ads. Google may use cookies to serve ads based on your visits to this and other websites.",
+      "adsense": "Advertising partners (GliaCloud, Google Ad Manager): may display ads. These partners may use cookies to serve ads based on your visits to this and other websites.",
       "firebase": "Firebase Authentication (Google): handles Google sign-in.",
       "gcp": "Google Cloud Platform: hosts the website and database."
     },
@@ -2905,7 +2905,7 @@
   },
   "consent": {
     "title": "Cookies and analytics",
-    "body": "We use Google Analytics for traffic statistics and Google AdSense for ads. These services set cookies on your device only after you choose “Accept”. If you decline, every feature still works and you will only see non-personalized ads.",
+    "body": "We use Google Analytics for traffic statistics and advertising partners (GliaCloud, Google Ad Manager) for ads. These services set cookies on your device only after you choose “Accept”. If you decline, every feature still works and you will only see non-personalized ads.",
     "privacyLink": "Read the privacy policy",
     "accept": "Accept",
     "decline": "Decline",

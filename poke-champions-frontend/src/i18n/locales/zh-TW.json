@@ -1162,7 +1162,7 @@
     },
     "thirdPartyItems": {
       "ga": "Google Analytics：流量統計。",
-      "adsense": "Google AdSense：可能顯示廣告。Google 可能會使用 Cookie，根據您造訪本站及其他網站的紀錄投放相關廣告。",
+      "adsense": "廣告合作夥伴（GliaCloud、Google Ad Manager）：可能顯示廣告。這些合作夥伴可能會使用 Cookie，根據您造訪本站及其他網站的紀錄投放相關廣告。",
       "firebase": "Firebase Authentication（Google）：處理 Google 登入。",
       "gcp": "Google Cloud Platform：網站與資料庫的託管。"
     },
@@ -2905,7 +2905,7 @@
   },
   "consent": {
     "title": "Cookie 與分析",
-    "body": "本站使用 Google Analytics 統計流量，並透過 Google AdSense 顯示廣告。按「接受」後，這些服務才會在你的裝置上設定 Cookie；按「拒絕」也能正常使用所有功能，只會收到非個人化廣告。",
+    "body": "本站使用 Google Analytics 統計流量，並透過廣告合作夥伴（GliaCloud、Google Ad Manager）顯示廣告。按「接受」後，這些服務才會在你的裝置上設定 Cookie；按「拒絕」也能正常使用所有功能，只會收到非個人化廣告。",
     "privacyLink": "閱讀隱私權政策",
     "accept": "接受",
     "decline": "拒絕",
