@@ -387,6 +387,50 @@ async function startOfficialSync(kind, dryRun) {
 }
 
 onUnmounted(stopOfficialPolling)
+
+// ─── 單隻寶可夢：Showdown 可學招式 ─────────────────────
+const singleApiName = ref('')
+const singlePrune = ref(false)
+const singleBusy = ref(false)
+const singleError = ref('')
+const singleResult = ref(null)
+const singleConfirm = ref(false)
+
+const singleKey = computed(() => `${singleApiName.value.trim().toLowerCase()}:${singlePrune.value}`)
+const singleDiff = computed(() => singleResult.value?.report?.speciesDiffs?.[0] || null)
+// 寫入前必須先以相同 apiName、相同刪除設定試算過
+const singleCanApply = computed(() =>
+  !!singleResult.value && singleResult.value.dryRun && singleResult.value.key === singleKey.value)
+const singleToRemove = computed(() =>
+  singlePrune.value ? (singleDiff.value?.notInShowdown?.length ?? 0) : 0)
+
+watch(singleKey, () => { singleError.value = '' })
+
+async function runSingleLearnset(dryRun) {
+  const apiName = singleApiName.value.trim().toLowerCase()
+  if (!apiName) return
+  singleBusy.value = true
+  singleError.value = ''
+  try {
+    const { data } = await rosterAdminApi.syncPokemonLearnset(apiName, dryRun, singlePrune.value)
+    singleResult.value = { key: singleKey.value, apiName, dryRun, prune: singlePrune.value, report: data }
+    singleConfirm.value = false
+  } catch (e) {
+    singleError.value = e.response?.status === 401
+      ? t('admin.schedule.sessionExpired')
+      : e.response?.status === 404
+        ? t('admin.schedule.singleNotFound', { name: apiName })
+        : (e.response?.data?.error || e.message)
+  } finally {
+    singleBusy.value = false
+  }
+}
+
+function requestSingleApply() {
+  if (!singleCanApply.value) return
+  if (singleToRemove.value) singleConfirm.value = true
+  else runSingleLearnset(false)
+}
 </script>
 
 <template>
@@ -663,6 +707,79 @@ onUnmounted(stopOfficialPolling)
               <pre class="json">{{ officialRawJson }}</pre>
             </details>
           </template>
+        </template>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">{{ t('admin.schedule.singleTitle') }}</h2>
+        <p class="hint roster-hint">{{ t('admin.schedule.singleHint') }}</p>
+        <p v-if="singleError" class="msg msg-err">{{ singleError }}</p>
+
+        <div class="official-row">
+          <label class="official-label" for="single-api-name">{{ t('admin.schedule.singleApiName') }}</label>
+          <input id="single-api-name" v-model="singleApiName" class="single-input" type="text"
+                 placeholder="heatran" autocomplete="off" :disabled="singleBusy"
+                 @keydown.enter.prevent="runSingleLearnset(true)">
+          <button type="button" class="btn-secondary" :disabled="singleBusy || !singleApiName.trim()"
+                  @click="runSingleLearnset(true)">
+            {{ t('admin.schedule.officialDryRun') }}
+          </button>
+          <button type="button" class="btn-primary" :disabled="singleBusy || !singleCanApply"
+                  :aria-describedby="!singleCanApply ? 'single-need-dry' : undefined"
+                  @click="requestSingleApply">
+            {{ t('admin.schedule.officialApply') }}
+          </button>
+          <span v-if="!singleCanApply" id="single-need-dry" class="hint official-need-dry">
+            {{ t('admin.schedule.officialNeedDryRun') }}
+          </span>
+        </div>
+        <label class="official-prune">
+          <input v-model="singlePrune" type="checkbox" :disabled="singleBusy">
+          {{ t('admin.schedule.officialPrune') }}
+        </label>
+        <p class="hint official-prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
+
+        <ConfirmDialog
+          :open="singleConfirm"
+          :title="t('admin.schedule.singleApplyTitle', { name: singleResult?.apiName || '' })"
+          :confirm-label="t('admin.schedule.officialApplyDelete', { n: singleToRemove })"
+          danger
+          :require-text="t('admin.schedule.officialDeleteWord')"
+          :busy="singleBusy"
+          :error="singleError"
+          @confirm="runSingleLearnset(false)"
+          @cancel="singleConfirm = false"
+        >
+          <p v-if="singleDiff">{{ t('admin.schedule.officialApplyAdd', { n: singleDiff.missingInDb.length }) }}</p>
+          <p v-if="singleDiff">
+            <strong>{{ t('admin.schedule.officialApplyRemove', { n: singleToRemove }) }}</strong>
+            {{ singleDiff.notInShowdown.join(', ') }}
+          </p>
+        </ConfirmDialog>
+
+        <template v-if="singleResult">
+          <dl class="kv roster-job">
+            <dt>{{ t('admin.schedule.singleApiName') }}</dt>
+            <dd><code>{{ singleResult.apiName }}</code></dd>
+            <dt>{{ t('admin.schedule.officialMode') }}</dt>
+            <dd>{{ singleResult.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}</dd>
+            <template v-if="singleDiff">
+              <dt>{{ t('admin.schedule.singleMissing', { n: singleDiff.missingInDb.length }) }}</dt>
+              <dd>{{ singleDiff.missingInDb.join(', ') || '—' }}</dd>
+              <dt>{{ t('admin.schedule.singleExtra', { n: singleDiff.notInShowdown.length }) }}</dt>
+              <dd>{{ singleDiff.notInShowdown.join(', ') || '—' }}</dd>
+            </template>
+            <template v-else>
+              <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
+              <dd>{{ singleResult.report?.unmatchedPokemon?.length
+                ? t('admin.schedule.singleUnmatched')
+                : singleResult.report?.megaSkipped
+                  ? t('admin.schedule.singleMega')
+                  : t('admin.schedule.singleIdentical') }}</dd>
+            </template>
+            <dt v-if="!singleResult.dryRun">{{ t('admin.schedule.singleRemoved') }}</dt>
+            <dd v-if="!singleResult.dryRun">{{ singleResult.report?.linksRemoved ?? 0 }}</dd>
+          </dl>
         </template>
       </div>
 
@@ -967,6 +1084,15 @@ onUnmounted(stopOfficialPolling)
   font-weight: 600;
 }
 .official-need-dry { font-size: var(--fs-xs); }
+.single-input {
+  min-width: 160px;
+  padding: 6px 10px;
+  border: 1px solid var(--border, #ccc);
+  border-radius: 8px;
+  font: inherit;
+  background: transparent;
+  color: inherit;
+}
 .official-prune-warn { margin-top: 4px; font-size: var(--fs-xs); }
 .official-prune {
   display: flex;
