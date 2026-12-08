@@ -27,6 +27,7 @@ export const OG_LOCALE = { 'zh-TW': 'zh_TW', en: 'en_US', ja: 'ja_JP' }
 const SECTIONS = [
   { path: 'battle', key: 'battle' },
   { path: 'pvp', key: 'pvp' },
+  { path: 'hp', key: 'hp' },
   { path: 'moves', key: 'moves' },
   { path: 'dice', key: 'dice' },
   { path: 'chips', key: 'chips' },
@@ -106,6 +107,7 @@ export function seoPages(locale) {
   const bodies = {
     battle: header(t('plakoro.title'), t('plakoro.desc')) + `<p>${esc(t('plakoro.disclaimer'))}</p>`,
     pvp: header(t('site.nav.pvp'), t('meta.pvp.description')),
+    hp: header(t('hp.title'), t('hp.desc')) + `<p>${esc(t('hp.note'))}</p>`,
     moves: header(t('dex.title'), t('dex.desc')) + `<ul>${pokemonList}</ul>`,
     dice: header(t('dice.title'), t('dice.desc')) + `<ul>${cards.pokemon.map((p) => {
       const n = diceData.dice.filter((d) => d.pokemon === p.id).length

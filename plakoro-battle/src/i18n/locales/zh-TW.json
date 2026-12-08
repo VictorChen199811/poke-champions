@@ -23,7 +23,8 @@
       "groupData": "資料",
       "rank": "Rank",
       "diceStats": "骰組勝率",
-      "friends": "好友"
+      "friends": "好友",
+      "hp": "HP 計數"
     },
     "footer": {
       "disclaimer": "本站為玩家自製的非官方資料站，與 BANDAI、寶可夢公司無關。商品資料與圖片的權利屬於各權利人；內容以官方公布為準。",
@@ -73,7 +74,7 @@
     },
     "me": {
       "title": "我的 PLAKORO｜Poké PLAKORO Dex",
-      "description": "登入後記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。"
+      "description": "登入後可以記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用，戰績也會存到帳號。"
     },
     "rank": {
       "title": "Rank｜Poké PLAKORO Dex",
@@ -86,6 +87,10 @@
     "friends": {
       "title": "好友｜Poké PLAKORO Dex",
       "description": "加好友之後，直接從好友名單邀請對方進行 PLAKORO 骰子對戰。"
+    },
+    "hp": {
+      "title": "HP 計數｜Poké PLAKORO Dex",
+      "description": "用實體 PLAKORO 對戰時，把手機放在桌上記雙方的 HP：選寶可夢自動帶入 HP 上限，一鍵扣血與回復，可以復原，面對面時上方自動轉向。"
     }
   },
   "plakoro": {
@@ -418,7 +423,8 @@
     "cta": {
       "battle": "和電腦對戰",
       "pvp": "和朋友對戰",
-      "note": "不用登入，目前開放 {n} 隻寶可夢。"
+      "note": "不用登入，目前開放 {n} 隻寶可夢。",
+      "hp": "實體對戰 HP 計數"
     },
     "dataTitle": "查資料"
   },
@@ -709,13 +715,13 @@
   },
   "account": {
     "title": "我的 PLAKORO",
-    "desc": "登入後可以記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用。不登入也能使用全站其他功能。",
+    "desc": "登入後可以記錄角色骰的收藏進度、儲存自己的構築，戰績也會存到帳號。不登入也能使用全站其他功能。",
     "signIn": "登入",
     "signInGoogle": "使用 Google 帳號登入",
     "signOut": "登出",
     "player": "玩家",
     "shared": "和 Poké Champions 主站是同一個帳號。",
-    "privacy": "只會儲存你的收藏紀錄與構築，除了你本人沒有人讀得到。",
+    "privacy": "只會儲存你的收藏紀錄、構築與戰績，除了你本人沒有人讀得到。",
     "loading": "讀取中…",
     "signInFailed": "登入失敗，請再試一次。",
     "saveFailed": "儲存失敗，請確認網路後再試一次。",
@@ -753,6 +759,34 @@
       "limit": "最多只能存 {n} 組構築，請先刪除不用的。",
       "needComplete": "先把招式卡選滿才能儲存。",
       "signInHint": "登入後可以把配置存成構築，下次直接選用。"
+    },
+    "record": {
+      "title": "戰績",
+      "localHint": "目前存在這台裝置。登入後會併進帳號，換裝置也看得到。",
+      "empty": "還沒有紀錄。和電腦或朋友打一場，結果會自動記在這裡。",
+      "summary": "{n} 場 {w} 勝 {l} 敗",
+      "rate": "勝率 {p}",
+      "winStreak": "目前 {n} 連勝",
+      "loseStreak": "目前 {n} 連敗",
+      "wl": "{w} 勝 {l} 敗",
+      "cpu": "電腦",
+      "first": "先攻",
+      "second": "後攻",
+      "byPokemon": "各寶可夢",
+      "pokemon": "寶可夢",
+      "games": "場數",
+      "wlShort": "勝敗",
+      "rateShort": "勝率",
+      "showAll": "顯示全部 {n} 隻",
+      "showLess": "收合",
+      "recent": "最近的對戰",
+      "win": "勝",
+      "lose": "敗",
+      "vsFriend": "好友 {who}",
+      "turns": "{n} 回合",
+      "kept": "最多保留最近 250 場，目前 {n} 場。",
+      "clear": "清除戰績",
+      "clearAsk": "確定清除全部戰績？"
     }
   },
   "friends": {
@@ -818,5 +852,22 @@
       "request-not-found": "這個好友邀請已經不存在了。",
       "not-friends": "你們還不是好友。"
     }
+  },
+  "hp": {
+    "title": "HP 計數",
+    "desc": "實體對戰時，把手機放在桌子中間，記錄雙方的 HP。",
+    "player": "玩家 {n}",
+    "pickPokemon": "玩家 {n} 的寶可夢",
+    "down": "HP 歸零",
+    "damage": "扣 {n} HP",
+    "heal": "回復 {n} HP",
+    "undo": "復原",
+    "reset": "重新開始",
+    "resetAsk": "雙方 HP 回到上限？",
+    "facingOn": "面對面：開",
+    "facingOff": "面對面：關",
+    "awakeOn": "螢幕保持開啟：開",
+    "awakeOff": "螢幕保持開啟：關",
+    "note": "選了寶可夢就會用牠角色卡上的 HP 當上限。進化時改選進化後的寶可夢，目前的 HP 會保留，再用「+」加上進化回復的量。紀錄存在這台裝置。"
   }
 }
