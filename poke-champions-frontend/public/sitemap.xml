@@ -293,6 +293,35 @@
   </url>
 
   <!-- Tournaments list -->
+  <!-- VGC Meta -->
+  <url>
+    <loc>https://victorpoke-champions.com/zh-TW/meta</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/en/meta</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://victorpoke-champions.com/ja/meta</loc>
+    <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/meta"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://victorpoke-champions.com/en/meta"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://victorpoke-champions.com/ja/meta"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://victorpoke-champions.com/en/meta"/>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://victorpoke-champions.com/zh-TW/tournaments</loc>
     <xhtml:link rel="alternate" hreflang="zh-TW" href="https://victorpoke-champions.com/zh-TW/tournaments"/>
