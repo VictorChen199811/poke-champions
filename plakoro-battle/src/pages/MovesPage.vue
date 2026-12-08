@@ -106,18 +106,18 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 <style scoped>
 .dex { display: flex; flex-direction: column; gap: 18px; }
 .dex__head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }
-.dex__title { font-size: 1.7rem; }
+.dex__title { font-size: var(--fs-title); }
 .dex__desc { margin-top: 4px; color: var(--text-secondary); }
 
 .dex__filter {
   display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 12px;
-  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary);
+  font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary);
   background: var(--bg-card); border: 1px solid var(--border); border-radius: 999px; cursor: pointer;
 }
 .dex__filter:hover { border-color: var(--border-light); color: var(--text-primary); }
 .dex__filter:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .dex__filter--on { color: var(--text-primary); border-color: var(--accent); background: var(--accent-soft); }
-.dex__filter-n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.dex__filter-n { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .dex__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; list-style: none; }
 .dex__mon {
@@ -129,8 +129,8 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 .dex__mon:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .dex__img { width: 80px; height: 80px; object-fit: contain; background: #fff; border-radius: 12px; }
 .dex__name { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
-.dex__meta { font-size: 0.75rem; color: var(--text-secondary); }
-.dex__tag { position: absolute; top: 8px; right: 8px; padding: 1px 7px; font-size: 0.68rem; font-weight: 700; color: var(--success); border: 1px solid currentColor; border-radius: 999px; }
+.dex__meta { font-size: var(--fs-xs); color: var(--text-secondary); }
+.dex__tag { position: absolute; top: 8px; right: 8px; padding: 1px 7px; font-size: var(--fs-xs); font-weight: 700; color: var(--success); border: 1px solid currentColor; border-radius: 999px; }
 
 .cmp__pick { display: flex; align-items: center; gap: 8px; }
 .cmp__field { flex: 1; min-width: 0; }
@@ -141,9 +141,9 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 .cmp__field select:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .cmp__cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .cmp__col { min-width: 0; padding: 14px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
-.cmp__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 1.1rem; }
+.cmp__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 12px; font-size: var(--fs-lg); }
 .cmp__name img { width: 48px; height: 48px; object-fit: contain; background: #fff; border-radius: 10px; }
-.cmp__meta { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.cmp__meta { font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 @media (max-width: 640px) {

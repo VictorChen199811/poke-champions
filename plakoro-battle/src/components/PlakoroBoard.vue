@@ -27,7 +27,7 @@ const props = defineProps({
   againLabel: { type: String, default: '' },
   againDisabled: { type: Boolean, default: false },
 })
-const emit = defineEmits(['again', 'edit', 'finished'])
+const emit = defineEmits(['again', 'edit', 'finished', 'quit'])
 
 const { t } = useI18n()
 const text = usePlakoroText()
@@ -812,6 +812,12 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </button>
       <!-- 雙方的招式卡本來就是公開的 -->
       <PkButton class="pk-foot__foe" aria-haspopup="dialog" @click="foeMovesOpen = true">{{ t('plakoro.board.opponentMoves') }}</PkButton>
+      <!-- 和電腦對戰可以中途結束（好友對戰用上方的「認輸」）；要不要結束由外面確認 -->
+      <button v-if="!online && !finished" type="button" class="pk-foot__sound pk-foot__quit" :aria-label="t('plakoro.board.quit')" :title="t('plakoro.board.quit')" @click="$emit('quit')">
+        <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /><path d="m16 17 5-5-5-5" /><path d="M21 12H9" />
+        </svg>
+      </button>
       <!-- 音效與震動：預設關閉 -->
       <button type="button" class="pk-foot__sound" :aria-pressed="soundOn" :aria-label="t('plakoro.board.sound')" :title="t('plakoro.board.sound')" @click="soundOn = !soundOn">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1003,8 +1009,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-hud { gap: 6px; max-height: 56%; }
   .pk-board--fixed .pk-side__info { padding: 6px 8px; }
   .pk-board--fixed .pk-center { gap: 4px; padding: 6px 8px; }
-  .pk-board--fixed .pk-banner { font-size: 0.9rem; }
-  .pk-board--fixed .pk-banner__dice { font-size: 0.78rem; }
+  .pk-board--fixed .pk-banner { font-size: var(--fs-md); }
+  .pk-board--fixed .pk-banner__dice { font-size: var(--fs-sm); }
   .pk-board--fixed .pk-roll { gap: 4px; padding: 6px 8px; }
   /* 判定結束後留在畫面上的摘要只留結果（招式、能量格、擲出的骰子、角色骰的面）；
      每一面的效果說明在舞台上演過了，要回頭看可以開對戰記錄或招式卡 */
@@ -1016,22 +1022,22 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__cols { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
   .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-roll__col { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 0; background: none; border: 0; }
   .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-slot { padding: 1px; }
-  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-stamp { font-size: 0.7rem; }
+  .pk-board--fixed .pk-roll:not(.pk-roll--stage) .pk-stamp { font-size: var(--fs-xs); }
   /* 記分板也排緊：圖片小一點，HP 數字與弱點同一行 */
   .pk-board--fixed .pk-side__img { width: 30px; height: 30px; }
   .pk-board--fixed .pk-side__info { gap: 6px; }
   .pk-board--fixed .pk-side__body { gap: 2px; }
-  .pk-board--fixed .pk-side__name { font-size: 0.82rem; }
-  .pk-board--fixed .pk-side__stats { gap: 2px 6px; font-size: 0.68rem; }
-  .pk-board--fixed .pk-side__hp { font-size: 0.88rem; }
-  .pk-board--fixed .pk-side__max { font-size: 0.68rem; }
+  .pk-board--fixed .pk-side__name { font-size: var(--fs-sm); }
+  .pk-board--fixed .pk-side__stats { gap: 2px 6px; font-size: var(--fs-xs); }
+  .pk-board--fixed .pk-side__hp { font-size: var(--fs-md); }
+  .pk-board--fixed .pk-side__max { font-size: var(--fs-xs); }
   .pk-board--fixed .pk-roll--stage { gap: 10px; padding: 12px 8px; }
-  .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: 1.05rem; padding: 10px 14px; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__move { font-size: var(--fs-lg); padding: 10px 14px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__cols { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .pk-board--fixed .pk-arena__img { width: 68px; height: 68px; border-radius: 14px; }
   .pk-board--fixed .pk-roll--stage .pk-roll__col { gap: 8px; padding: 10px; }
-  .pk-board--fixed .pk-roll--stage .pk-roll__group, .pk-board--fixed .pk-roll--stage .pk-roll__fx { font-size: 0.8rem; }
-  .pk-board--fixed .pk-roll__move { font-size: 0.85rem; }
+  .pk-board--fixed .pk-roll--stage .pk-roll__group, .pk-board--fixed .pk-roll--stage .pk-roll__fx { font-size: var(--fs-sm); }
+  .pk-board--fixed .pk-roll__move { font-size: var(--fs-md); }
   .pk-board--fixed .pk-roll__cols { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 6px; }
   .pk-board--fixed .pk-roll__col { gap: 4px; padding: 6px; }
   .pk-board--fixed .pk-roll__row { flex-wrap: wrap; gap: 2px 4px; min-height: 0; }
@@ -1039,9 +1045,9 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   .pk-board--fixed .pk-roll__dice { gap: 3px; }
   .pk-board--fixed .pk-roll__die { padding: 2px; }
   .pk-board--fixed .pk-roll__char { padding: 2px 6px; }
-  .pk-board--fixed .pk-roll__group { gap: 4px; padding: 2px 4px; font-size: 0.72rem; line-height: 1.4; }
-  .pk-board--fixed .pk-roll__fx { font-size: 0.72rem; line-height: 1.4; }
-  .pk-board--fixed .pk-my-moves__title { margin-bottom: 4px; font-size: 0.82rem; }
+  .pk-board--fixed .pk-roll__group { gap: 4px; padding: 2px 4px; font-size: var(--fs-xs); line-height: 1.4; }
+  .pk-board--fixed .pk-roll__fx { font-size: var(--fs-xs); line-height: 1.4; }
+  .pk-board--fixed .pk-my-moves__title { margin-bottom: 4px; font-size: var(--fs-sm); }
   .pk-board--fixed .pk-dice-choice { margin-bottom: 6px; padding: 6px 8px; }
   .pk-board--fixed .pk-my-moves__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
   .pk-board--fixed .pk-my-moves__grid :deep(.pk-move) { gap: clamp(3px, 1.2cqh, 8px); padding: 8px; }
@@ -1055,7 +1061,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
   /* 底部一列有三個按鈕，「對戰記錄」的小標收起來，把寬度留給最近一筆的內容 */
   .pk-board--fixed .pk-foot { gap: 6px; }
   .pk-board--fixed .pk-foot__label { display: none; }
-  .pk-board--fixed .pk-foot :deep(.pk-btn) { padding: 0 12px; font-size: 0.85rem; }
+  .pk-board--fixed .pk-foot :deep(.pk-btn) { padding: 0 12px; font-size: var(--fs-md); }
 }
 
 .pk-turn {
@@ -1081,14 +1087,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-side__info--heal { border-color: var(--success); background: rgba(74, 222, 128, 0.1); }
 .pk-side__img { width: 44px; height: 44px; object-fit: contain; flex: none; background: #fff; border-radius: 10px; }
 .pk-side__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.pk-side__name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; min-width: 0; font-size: 0.9rem; font-weight: 700; line-height: 1.3; }
+.pk-side__name { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 5px; min-width: 0; font-size: var(--fs-md); font-weight: 700; line-height: 1.3; }
 .pk-side__mon { min-width: 0; overflow-wrap: anywhere; }
-.pk-side__who { flex: none; padding: 0 7px; font-size: 0.68rem; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
-.pk-side__stats { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: 0.75rem; color: var(--text-secondary); }
-.pk-side__hp { font-size: 0.95rem; font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
-.pk-side__max { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+.pk-side__who { flex: none; padding: 0 7px; font-size: var(--fs-xs); color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.pk-side__stats { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 8px; font-size: var(--fs-xs); color: var(--text-secondary); }
+.pk-side__hp { font-size: var(--fs-base); font-weight: 800; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.pk-side__max { font-size: var(--fs-xs); font-weight: 600; color: var(--text-muted); }
 .pk-side__weak { display: inline-flex; align-items: center; gap: 4px; }
-.pk-chip { padding: 0 7px; font-size: 0.68rem; font-weight: 700; color: var(--info); border: 1px solid currentColor; border-radius: 999px; }
+.pk-chip { padding: 0 7px; font-size: var(--fs-xs); font-weight: 700; color: var(--info); border: 1px solid currentColor; border-radius: 999px; }
 @media (max-width: 420px) {
   .pk-side__img { width: 36px; height: 36px; }
   .pk-side__info { gap: 8px; padding: 8px; }
@@ -1106,10 +1112,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-float {
   position: absolute; right: 10px; top: 2px; z-index: 2; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;
-  font-size: 1.7rem; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--danger);
+  font-size: var(--fs-title); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--danger);
   text-shadow: 0 0 6px var(--bg-card), 0 0 2px var(--bg-card); animation: pk-float 1.1s ease-out both;
 }
-.pk-float small { margin-top: 2px; padding: 1px 6px; font-size: 0.7rem; color: var(--on-accent); background: var(--danger); border-radius: 999px; text-shadow: none; }
+.pk-float small { margin-top: 2px; padding: 1px 6px; font-size: var(--fs-xs); color: var(--on-accent); background: var(--danger); border-radius: 999px; text-shadow: none; }
 .pk-float--weak { font-size: 2.1rem; }
 .pk-float--heal { color: var(--success); }
 @keyframes pk-float {
@@ -1132,8 +1138,8 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-foot__log:hover { background: var(--bg-card-hover); }
 .pk-foot__log:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.pk-foot__label { flex: none; font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
-.pk-foot__latest { flex: 1; min-width: 0; padding-left: 0; font-size: 0.88rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pk-foot__label { flex: none; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
+.pk-foot__latest { flex: 1; min-width: 0; padding-left: 0; font-size: var(--fs-md); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pk-foot__more { flex: none; color: var(--text-muted); }
 .pk-foot__foe { flex: none; }
 .pk-foot__sound {
@@ -1166,19 +1172,19 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 /* 本檔的 .pk-center 樣式比全站的 .sr-only 優先，所以收起來時要再寫一次 */
 .pk-center.sr-only { position: absolute; padding: 0; border: 0; }
 .pk-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
-.pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: 1rem; font-weight: 800; text-align: center; }
-.pk-banner--end { font-size: 1.5rem; color: var(--accent-text); }
+.pk-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 10px; font-size: var(--fs-base); font-weight: 800; text-align: center; }
+.pk-banner--end { font-size: var(--fs-2xl); color: var(--accent-text); }
 /* 贏是綠色，輸是紅色，一眼分得出來 */
 .pk-banner--win { color: var(--success); }
 .pk-banner--lose { color: var(--danger); }
 .pk-roll__row--foe { flex-wrap: wrap; }
-.pk-roll__bonus { font-size: 0.85rem; color: var(--success); font-variant-numeric: tabular-nums; }
-.pk-roll__skip { font-size: 0.8rem; font-weight: 700; line-height: 1.4; color: var(--danger); }
-.pk-roll--stage .pk-roll__skip { text-align: center; font-size: 0.9rem; }
+.pk-roll__bonus { font-size: var(--fs-md); color: var(--success); font-variant-numeric: tabular-nums; }
+.pk-roll__skip { font-size: var(--fs-sm); font-weight: 700; line-height: 1.4; color: var(--danger); }
+.pk-roll--stage .pk-roll__skip { text-align: center; font-size: var(--fs-md); }
 /* 接在「輪到你」後面同一行；太長（看過結果再重擲的說明）才會自己換行 */
-.pk-banner__dice { font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); }
+.pk-banner__dice { font-size: var(--fs-md); font-weight: 600; color: var(--text-secondary); }
 .pk-roll { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius); }
-.pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: 0.95rem; }
+.pk-roll__move { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 6px; font-size: var(--fs-base); }
 .pk-roll__row--slots { flex-wrap: wrap; }
 /* 能量格：還沒填的是虛線框裡淡淡的圖示，填上之後變實線並彈一下 */
 .pk-slots { position: relative; display: inline-flex; flex-wrap: wrap; gap: 4px; }
@@ -1189,7 +1195,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-slot--missing { border-color: var(--danger); }
 /* 章蓋在能量格正中央，斜斜的、底色半透明，底下填了哪幾格還看得到 */
 .pk-stamp {
-  position: absolute; left: 50%; top: 50%; z-index: 1; padding: 1px 8px; font-size: 0.78rem; font-weight: 800; white-space: nowrap; pointer-events: none;
+  position: absolute; left: 50%; top: 50%; z-index: 1; padding: 1px 8px; font-size: var(--fs-sm); font-weight: 800; white-space: nowrap; pointer-events: none;
   background: color-mix(in srgb, var(--bg-card) 78%, transparent); border: 2px solid currentColor; border-radius: 6px;
   transform: translate(-50%, -50%) rotate(-8deg); animation: pk-stamp 0.3s ease-out;
 }
@@ -1208,14 +1214,14 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-board--fixed .pk-roll--stage { min-height: 0; }
 .pk-roll--stage .pk-roll__move {
-  gap: 6px 10px; padding: 12px 20px; font-size: 1.2rem; background: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius);
+  gap: 6px 10px; padding: 12px 20px; font-size: var(--fs-xl); background: var(--bg-card); border: 2px solid var(--accent); border-radius: var(--radius);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
-.pk-roll--stage .pk-roll__dmg { font-size: 1.3rem; }
+.pk-roll--stage .pk-roll__dmg { font-size: var(--fs-xl); }
 .pk-roll--stage .pk-roll__move--mine { animation: pk-card-rise 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
 .pk-roll--stage .pk-roll__move--foe { animation: pk-card-flip 0.35s ease-out; }
 .pk-roll--stage .pk-roll__move--back { min-width: 9em; color: var(--text-muted); border-style: dashed; animation: pk-card-drop 0.25s ease-out; }
-.pk-roll__hidden { font-size: 1.4rem; }
+.pk-roll__hidden { font-size: var(--fs-2xl); }
 .pk-roll--stage { justify-content: safe center; }
 /* 舞台上直向空間多：能量和角色骰上下排，每一欄貼著內容的寬度置中，
    「需要」和「擲出」兩列從同一條線開始，能量格放不下時只在自己那一格裡換行 */
@@ -1234,7 +1240,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-arena__img { width: 84px; height: 84px; object-fit: contain; background: #fff; border: 3px solid var(--border-light); border-radius: 18px; transition: border-color 0.2s, box-shadow 0.2s; }
 .pk-arena__mon--mine .pk-arena__img { border-color: var(--side-ally-solid); }
 .pk-arena__mon--active .pk-arena__img { box-shadow: 0 0 0 4px var(--accent-soft), 0 10px 26px rgba(0, 0, 0, 0.35); }
-.pk-arena__name { max-width: 100%; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; text-align: center; }
+.pk-arena__name { max-width: 100%; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); overflow-wrap: anywhere; text-align: center; }
 .pk-arena__mon--hit { opacity: 1; }
 .pk-arena__mon--hit .pk-arena__img { border-color: var(--danger); animation: pk-shake 0.4s ease-in-out; }
 .pk-arena__mon--heal { opacity: 1; }
@@ -1265,7 +1271,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-roll--stage .pk-slots { gap: 8px; }
 .pk-roll--stage .pk-slot { padding: 5px; border-width: 2px; border-radius: 12px; }
-.pk-roll--stage .pk-stamp { padding: 3px 12px; font-size: 1rem; }
+.pk-roll--stage .pk-stamp { padding: 3px 12px; font-size: var(--fs-base); }
 .pk-roll--stage .pk-roll__row { justify-content: center; }
 @keyframes pk-card-rise {
   0% { transform: translateY(60px) scale(0.8); opacity: 0; }
@@ -1285,10 +1291,10 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__col { display: flex; flex-direction: column; gap: 6px; min-width: 0; padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pk-roll__row { display: flex; align-items: center; gap: 8px; min-height: 2rem; }
 .pk-roll__row > .pk-roll__label { flex: none; min-width: 3.2em; }
-.pk-roll__fx { font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); }
+.pk-roll__fx { font-size: var(--fs-sm); line-height: 1.5; color: var(--text-secondary); }
 .pk-roll__fx .pk-roll__label { margin-right: 6px; }
 .pk-roll__groups { display: flex; flex-direction: column; gap: 4px; list-style: none; }
-.pk-roll__group { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; font-size: 0.8rem; line-height: 1.5; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-xs); }
+.pk-roll__group { display: flex; align-items: flex-start; gap: 8px; padding: 4px 6px; font-size: var(--fs-sm); line-height: 1.5; color: var(--text-secondary); border: 1px solid transparent; border-radius: var(--radius-xs); }
 .pk-roll__group--hit { color: var(--text-primary); background: rgba(74, 222, 128, 0.12); border-color: var(--success); animation: pk-land 0.3s ease-out; }
 /* 角色骰轉到這一組的面時亮一下 */
 .pk-roll__group--live { color: var(--text-primary); background: var(--accent-soft); border-color: var(--accent); }
@@ -1296,7 +1302,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll--stage .pk-roll__char :deep(svg), .pk-roll--stage .pk-roll__char :deep(img) { width: 34px; height: 34px; }
 .pk-roll__faces { flex: none; display: inline-flex; flex-wrap: wrap; max-width: 5.6em; row-gap: 2px; }
 .pk-roll__fxtext { min-width: 0; }
-.pk-roll__label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
+.pk-roll__label { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
 .pk-roll__dice { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .pk-roll__die { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--border-light); border-radius: 8px; }
 .pk-roll__die--ok { border-color: var(--success); }
@@ -1307,7 +1313,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-roll__evo { display: inline-flex; padding: 3px; }
 .pk-roll__evo img { display: block; width: 28px; height: 28px; }
 .pk-roll__blank { display: block; width: 28px; height: 28px; background: var(--bg-secondary); border-radius: 6px; }
-.pk-roll__evo-text { font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); }
+.pk-roll__evo-text { font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary); }
 .pk-roll__evo-text--ok { color: var(--success); }
 /* 擲骰動畫：跑馬燈。骰子本身不動，骰面在格子裡由上往下一格一格捲過，停下來時彈一下 */
 .pk-roll__die--rolling, .pk-roll__char--rolling { overflow: hidden; border-style: dashed; }
@@ -1325,22 +1331,22 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 }
 .pk-end { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 
-.pk-my-moves__title { margin-bottom: 8px; font-size: 0.95rem; color: var(--text-secondary); }
+.pk-my-moves__title { margin-bottom: 8px; font-size: var(--fs-base); color: var(--text-secondary); }
 
 .pk-decide { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; padding: 12px; text-align: center; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: var(--radius-sm); }
 .pk-decide__title { font-weight: 800; }
-.pk-decide__desc { font-size: 0.88rem; color: var(--text-secondary); }
+.pk-decide__desc { font-size: var(--fs-md); color: var(--text-secondary); }
 .pk-decide__actions, .pk-decide__dice { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .pk-pick {
   display: inline-flex; align-items: center; gap: 3px; min-height: 44px; padding: 6px 10px;
-  font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-primary);
+  font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-primary);
   background: var(--bg-card); border: 2px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
 }
 .pk-pick:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-pick--on { border-color: var(--accent); background: var(--accent-soft); }
 .pk-pick--die { flex-direction: column; align-items: stretch; gap: 6px; min-width: 0; padding: 8px; text-align: left; }
 .pk-pick--off { opacity: 0.55; border-style: dashed; }
-.pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: 0.78rem; color: var(--text-secondary); white-space: nowrap; }
+.pk-pick__label { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 6px; font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
 .pk-extra { display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
 .pk-extra__need { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; }
 .pk-extra .pk-slot { animation: none; }
@@ -1348,29 +1354,29 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-extra .pk-roll__group { animation: none; }
 .pk-extra .pk-decide__dice { width: 100%; }
 .pk-pick__rolled { display: inline-flex; padding: 1px; border: 1px solid var(--success); border-radius: 6px; }
-.pk-pick__state { padding: 1px 8px; font-size: 0.72rem; font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
+.pk-pick__state { padding: 1px 8px; font-size: var(--fs-xs); font-weight: 800; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
 .pk-pick--on .pk-pick__state { color: var(--on-accent); background: var(--accent-strong); border-color: transparent; }
 /* 六個面固定排成 3×2，三顆骰子等寬並排，手機上也不會掉到第二行 */
 .pk-pick__faces { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: 3px; }
 
 .pk-dice-choice { margin-bottom: 10px; padding: 10px 12px; background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pk-dice-choice__head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.pk-dice-choice__desc { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary); }
+.pk-dice-choice__desc { display: flex; flex-wrap: wrap; gap: 2px 10px; min-width: 0; font-size: var(--fs-md); line-height: 1.5; color: var(--text-secondary); }
 .pk-dice-choice__desc strong { color: var(--text-primary); }
 .pk-dice-choice__head :deep(.pk-btn) { flex: none; }
 .pk-dice-choice__row { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 8px; margin-top: 10px; }
-.pk-dice-choice__state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.pk-dice-choice__state { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-top: 8px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
 .pk-dice-choice__warn { color: var(--warning); }
 
 .pk-swap { display: flex; flex-direction: column; gap: 12px; }
 .pk-swap__dice { display: flex; gap: 8px; }
 .pk-swap__chips { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-.pk-swap__chip { display: flex; flex-direction: column; gap: 3px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+.pk-swap__chip { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
 .pk-swap__chip select { height: 40px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-xs); }
 .pk-my-moves__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.pk-error { margin-bottom: 8px; font-size: 0.85rem; color: var(--danger); }
+.pk-error { margin-bottom: 8px; font-size: var(--fs-md); color: var(--danger); }
 
-.pk-log__list { max-height: min(60vh, 520px); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: 0.9rem; line-height: 1.6; }
+.pk-log__list { max-height: min(60vh, 520px); overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-md); line-height: 1.6; }
 .pk-log__list:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-log__empty { color: var(--text-muted); }
 .pk-log__item { color: var(--text-secondary); padding-left: 12px; }
@@ -1379,7 +1385,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
 .pk-log__item--bad { color: var(--text-muted); }
 .pk-log__item--damage { color: var(--danger); }
 
-.pk-lock__desc { margin-bottom: 12px; font-size: 0.9rem; color: var(--text-secondary); }
+.pk-lock__desc { margin-bottom: 12px; font-size: var(--fs-md); color: var(--text-secondary); }
 .pk-lock__grid { display: grid; gap: 8px; }
 
 @media (prefers-reduced-motion: reduce) {

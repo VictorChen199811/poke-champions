@@ -31,7 +31,7 @@ const nav = computed(() => [
       { name: 'battle', label: t('site.nav.battle') },
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
       { name: 'hp', label: t('site.nav.hp') },
-      { name: 'rank', label: t('site.nav.rank') },
+      { name: 'rank', label: t('site.nav.rank'), soon: true },
       // 站外連結：BANDAI 官方活動網站（另開分頁）
       { name: 'events', label: t('site.nav.events'), href: EVENTS_SITE },
     ],
@@ -46,7 +46,7 @@ const nav = computed(() => [
       { name: 'dice', label: t('site.nav.dice') },
       { name: 'chips', label: t('site.nav.chips') },
       { name: 'products', label: t('site.nav.products') },
-      { name: 'dice-stats', label: t('site.nav.diceStats') },
+      { name: 'dice-stats', label: t('site.nav.diceStats'), soon: true },
     ],
   },
   // 手機導覽列放五項比較擠，規則用短一點的名稱
@@ -224,6 +224,7 @@ function changeLocale(e) {
                 @click="closeGroup"
               >
                 {{ item.label }}
+                <span v-if="item.soon" class="nav__soon">{{ t('comingSoon.badge') }}</span>
                 <span v-if="item.badge" class="nav__badge" :aria-label="t('friends.pending', { n: item.badge })">{{ item.badge }}</span>
               </RouterLink>
             </template>
@@ -268,7 +269,7 @@ function changeLocale(e) {
 .brand { position: relative; }
 .brand__btn {
   display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 10px 0 6px; margin-left: -6px;
-  font: inherit; font-size: 1.05rem; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: var(--text-primary);
+  font: inherit; font-size: var(--fs-lg); font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; color: var(--text-primary);
   background: transparent; border: none; border-radius: var(--radius-sm); cursor: pointer;
 }
 .brand__btn:hover, .brand__btn--open { background: var(--bg-card-hover); }
@@ -280,7 +281,7 @@ function changeLocale(e) {
     radial-gradient(circle, var(--bg-primary) 0 2.5px, var(--text-muted) 3px 5px, transparent 5.5px),
     linear-gradient(to bottom, var(--accent-strong) 0 calc(50% - 1px), var(--text-muted) calc(50% - 1px) calc(50% + 1px), transparent calc(50% + 1px));
 }
-.brand__chevron { font-size: 0.8rem; color: var(--text-secondary); transition: transform 0.2s ease; }
+.brand__chevron { font-size: var(--fs-sm); color: var(--text-secondary); transition: transform 0.2s ease; }
 .brand__btn--open .brand__chevron { transform: rotate(180deg); }
 .brand__menu {
   position: absolute; top: calc(100% + 6px); left: -6px; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: 6px;
@@ -288,7 +289,7 @@ function changeLocale(e) {
 }
 .brand__link {
   display: flex; align-items: center; min-height: 40px; padding: 0 14px;
-  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-xs);
+  font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary); text-decoration: none; border-radius: var(--radius-xs);
 }
 .brand__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .brand__link--on { color: var(--accent-text); background: var(--accent-soft); }
@@ -300,13 +301,13 @@ function changeLocale(e) {
 
 .top__tools { display: flex; align-items: center; gap: 8px; }
 .top__theme {
-  width: 40px; height: 40px; font-size: 1.1rem; color: var(--text-primary);
+  width: 40px; height: 40px; font-size: var(--fs-lg); color: var(--text-primary);
   background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer;
 }
 /* 登入按鈕與頭像選單：尺寸、顏色和主站一致 */
 .login-btn {
   display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 14px; margin-left: 6px;
-  font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--on-accent); white-space: nowrap;
+  font: inherit; font-size: var(--fs-md); font-weight: 600; color: var(--on-accent); white-space: nowrap;
   background: var(--accent-strong); border: none; border-radius: var(--radius-sm); cursor: pointer; transition: opacity 0.2s;
 }
 .login-btn:hover { opacity: 0.85; }
@@ -317,17 +318,17 @@ function changeLocale(e) {
 }
 .user__btn:hover { border-color: var(--accent); }
 .user__avatar { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
-.user__initial { font-size: 0.95rem; font-weight: 800; color: var(--text-secondary); }
+.user__initial { font-size: var(--fs-base); font-weight: 800; color: var(--text-secondary); }
 .user__panel {
   position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; min-width: 220px; padding: 6px;
   background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
 }
 .user__info { display: flex; flex-direction: column; gap: 2px; padding: 10px 14px; margin-bottom: 4px; border-bottom: 1px solid var(--border); }
-.user__name { font-size: 0.875rem; font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
-.user__email { font-size: 0.75rem; color: var(--text-muted); overflow-wrap: anywhere; }
+.user__name { font-size: var(--fs-md); font-weight: 600; color: var(--text-primary); overflow-wrap: anywhere; }
+.user__email { font-size: var(--fs-xs); color: var(--text-muted); overflow-wrap: anywhere; }
 .user__link {
   display: flex; align-items: center; width: 100%; padding: 10px 14px; text-align: left;
-  font: inherit; font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); text-decoration: none;
+  font: inherit; font-size: var(--fs-md); font-weight: 500; color: var(--text-secondary); text-decoration: none;
   background: transparent; border: none; border-radius: var(--radius-xs); cursor: pointer; transition: background 0.15s, color 0.15s;
 }
 .user__link:hover { color: var(--text-primary); background: var(--bg-glass); }
@@ -356,7 +357,7 @@ function changeLocale(e) {
 .nav { display: flex; gap: 4px; padding-top: 6px; padding-bottom: 6px; }
 .nav__link {
   flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px;
-  font: inherit; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap;
+  font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap;
   background: transparent; border: 0; border-radius: var(--radius-sm); cursor: pointer;
 }
 .nav__link:hover { color: var(--text-primary); background: var(--bg-card-hover); }
@@ -366,16 +367,17 @@ function changeLocale(e) {
 /* 分組：按鈕打開下拉選單；目前所在的子頁名稱接在分組名稱後面 */
 .nav__group { position: relative; flex: none; }
 .nav__sub { padding-left: 6px; font-weight: 600; border-left: 1px solid currentColor; }
-.nav__chevron { font-size: 0.75rem; transition: transform 0.2s ease; }
+.nav__chevron { font-size: var(--fs-xs); transition: transform 0.2s ease; }
 .nav__link--open .nav__chevron { transform: rotate(180deg); }
 .nav__menu {
   position: absolute; top: calc(100% + 6px); left: 0; z-index: 20; display: flex; flex-direction: column; gap: 2px; min-width: 180px; padding: 6px;
   background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.3);
 }
 .nav__ext { margin-left: 4px; color: var(--text-muted); }
+.nav__soon { margin-left: 8px; padding: 1px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); border: 1px solid var(--border-light); border-radius: 999px; white-space: nowrap; }
 .nav__item {
   display: flex; align-items: center; min-height: 44px; padding: 0 14px;
-  font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap; border-radius: var(--radius-xs);
+  font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary); text-decoration: none; white-space: nowrap; border-radius: var(--radius-xs);
 }
 .nav__item:hover { color: var(--text-primary); background: var(--bg-card-hover); }
 .nav__item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
@@ -383,12 +385,12 @@ function changeLocale(e) {
 /* 還沒處理的好友邀請、對戰邀請數量 */
 .nav__badge {
   display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; margin-left: 6px;
-  font-size: 0.72rem; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
+  font-size: var(--fs-xs); font-weight: 800; font-variant-numeric: tabular-nums; color: var(--on-accent); background: var(--accent-strong); border-radius: 999px;
 }
 .nav__link .nav__badge { margin-left: 0; }
 /* 很窄的手機（320px）：站名再縮一點 */
 @media (max-width: 350px) {
-  .brand__btn { gap: 6px; padding-right: 4px; font-size: 0.92rem; }
+  .brand__btn { gap: 6px; padding-right: 4px; font-size: var(--fs-base); }
   .brand__ball { width: 22px; height: 22px; }
 }
 /* 規則的短名稱只在手機上用 */
@@ -397,18 +399,18 @@ function changeLocale(e) {
 @media (max-width: 520px) {
   .nav { gap: 2px; }
   .nav > .nav__link, .nav__group { flex: 1 1 auto; }
-  .nav__link { position: relative; justify-content: center; gap: 4px; padding: 0 4px; font-size: 0.88rem; }
+  .nav__link { position: relative; justify-content: center; gap: 4px; padding: 0 4px; font-size: var(--fs-md); }
   .nav__group > .nav__link { width: 100%; }
   .nav__sub, .nav__full { display: none; }
   .nav__short { display: inline; }
   /* 「資料」排在右半邊，選單靠右對齊才不會超出畫面 */
   .nav__group:nth-of-type(2) .nav__menu { left: auto; right: 0; }
-  .nav > .nav__link > .nav__badge { position: absolute; top: 2px; right: 2px; min-width: 14px; height: 14px; padding: 0 3px; font-size: 0.6rem; }
+  .nav > .nav__link > .nav__badge { position: absolute; top: 2px; right: 2px; min-width: 16px; height: 16px; padding: 0 3px; font-size: var(--fs-xs); line-height: 16px; }
 }
 /* 很窄的手機（320px） */
 @media (max-width: 350px) {
   .nav { gap: 0; }
-  .nav .nav__link { gap: 2px; padding: 0 2px; font-size: 0.8rem; }
+  .nav .nav__link { gap: 2px; padding: 0 2px; font-size: var(--fs-sm); }
 }
 
 .main { min-height: 60vh; padding: 24px 0 48px; }
@@ -416,12 +418,12 @@ function changeLocale(e) {
 /* 對戰中：導覽列壓薄、主內容上方不留白，高度都讓給對戰盤面 */
 .main--battle { padding-top: 8px; }
 .navbar--battle .nav { padding-top: 2px; padding-bottom: 2px; }
-.navbar--battle .nav__link { min-height: 34px; font-size: 0.82rem; }
+.navbar--battle .nav__link { min-height: 34px; font-size: var(--fs-sm); }
 
 .foot { padding: 20px 0 28px; border-top: 1px solid var(--border); background: var(--bg-secondary); }
 .foot__inner { display: flex; flex-direction: column; gap: 8px; }
-.foot__note { max-width: 60em; font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
-.foot__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.82rem; font-weight: 700; }
+.foot__note { max-width: 60em; font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
+.foot__links { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: var(--fs-sm); font-weight: 700; }
 .foot__links a { text-decoration: none; }
 .foot__links a:hover { text-decoration: underline; }
 .foot__theme { display: none; padding: 0; font: inherit; font-weight: 700; color: var(--accent-text); background: none; border: 0; cursor: pointer; }

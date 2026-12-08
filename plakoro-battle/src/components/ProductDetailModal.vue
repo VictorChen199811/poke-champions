@@ -186,7 +186,7 @@ const contentLabel = (c) => {
 <style scoped>
 .prod__tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .prod__tags { display: flex; flex-wrap: wrap; gap: 4px; }
-.prod__tag { padding: 1px 8px; font-size: 0.7rem; font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
+.prod__tag { padding: 1px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); border: 1px solid var(--border-light); border-radius: 999px; }
 .prod__tag--start { color: var(--info); border-color: currentColor; }
 .prod__tag--explore { color: var(--success); border-color: currentColor; }
 .prod__tag--evolution, .prod__tag--tera { color: var(--accent-text); border-color: currentColor; }
@@ -202,31 +202,31 @@ const contentLabel = (c) => {
 .pd__thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .pd__thumb:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pd__thumb--on { border-color: var(--accent); }
-.pd__ja { font-size: 0.8rem; color: var(--text-muted); }
+.pd__ja { font-size: var(--fs-sm); color: var(--text-muted); }
 .pd__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
 .pd__meta > div { padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.pd__meta dt { font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+.pd__meta dt { font-size: var(--fs-xs); font-weight: 700; color: var(--text-muted); }
 .pd__meta dd { font-weight: 700; }
-.pd__h3 { margin-bottom: 6px; font-size: 0.9rem; }
+.pd__h3 { margin-bottom: 6px; font-size: var(--fs-md); }
 .pd__mons { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
-.pd__mon { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: 0.85rem; text-decoration: none; border: 1px solid var(--border-light); border-radius: 999px; }
+.pd__mon { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; font-size: var(--fs-md); text-decoration: none; border: 1px solid var(--border-light); border-radius: 999px; }
 .pd__mon:hover { border-color: var(--accent); background: var(--accent-soft); }
-.pd__note { margin-top: 6px; font-size: 0.78rem; color: var(--text-muted); }
+.pd__note { margin-top: 6px; font-size: var(--fs-sm); color: var(--text-muted); }
 .pd__contents { list-style: none; border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.pd__contents li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: 0.9rem; }
+.pd__contents li { display: flex; justify-content: space-between; gap: 10px; padding: 6px 10px; font-size: var(--fs-md); }
 .pd__contents li + li { border-top: 1px solid var(--border); }
 .pd__count { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-.pd__random { padding: 10px 12px; font-size: 0.88rem; line-height: 1.6; color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
+.pd__random { padding: 10px 12px; font-size: var(--fs-md); line-height: 1.6; color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .pd__random strong { display: block; color: var(--warning); }
 .pd__boxes { display: flex; flex-direction: column; gap: 10px; }
 .pd__box { display: flex; flex-direction: column; gap: 8px; padding: 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.pd__box-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 1rem; }
-.pd__box-link { margin-left: auto; font-size: 0.8rem; font-weight: 700; text-decoration: none; }
+.pd__box-name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: var(--fs-base); }
+.pd__box-link { margin-left: auto; font-size: var(--fs-sm); font-weight: 700; text-decoration: none; }
 .pd__box-link:hover { text-decoration: underline; }
 /* 原色、透明、亮粉各 A、B 兩款：寬的時候六顆排一列，窄的時候三顆一列 */
 .pd__box-dice { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; list-style: none; }
 @media (max-width: 480px) { .pd__box-dice { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.pd__box-dice li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.68rem; font-weight: 700; color: var(--text-secondary); text-align: center; }
+.pd__box-dice li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); text-align: center; }
 .pd__box-dice img { width: 100%; height: auto; aspect-ratio: 1; object-fit: contain; background: #fff; border-radius: var(--radius-xs); }
 .pd__box-chips dt .prod__tag { margin-left: 4px; }
 .pd__energy { padding: 12px; border: 1px dashed var(--border-light); border-radius: var(--radius-sm); }
@@ -234,11 +234,11 @@ const contentLabel = (c) => {
 .pd__energy-block + .pd__energy-block { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
 .pd__energy-mon { margin-bottom: 4px; font-weight: 800; }
 .pd__energy-rows { display: flex; flex-direction: column; gap: 10px; }
-.pd__energy-rows dt { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: 0.78rem; font-weight: 700; color: var(--text-secondary); }
+.pd__energy-rows dt { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
 .pd__energy-n { font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .pd__energy-rows dd { display: flex; flex-wrap: wrap; gap: 5px; }
-.pd__energy-link { display: inline-block; margin-top: 10px; font-size: 0.85rem; font-weight: 700; text-decoration: none; }
+.pd__energy-link { display: inline-block; margin-top: 10px; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .pd__energy-link:hover { text-decoration: underline; }
-.pd__links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.88rem; }
+.pd__links { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--fs-md); }
 .pd__actions { display: flex; justify-content: flex-end; }
 </style>

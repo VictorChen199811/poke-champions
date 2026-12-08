@@ -221,10 +221,10 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 
 <style scoped>
 .chips { display: flex; flex-direction: column; gap: 18px; }
-.chips__title { font-size: 1.7rem; }
+.chips__title { font-size: var(--fs-title); }
 .chips__desc { margin-top: 4px; color: var(--text-secondary); }
-.chips__note { margin-top: 8px; padding: 10px 12px; font-size: 0.85rem; line-height: 1.7; color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
-.chips__h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 1rem; }
+.chips__note { margin-top: 8px; padding: 10px 12px; font-size: var(--fs-md); line-height: 1.7; color: var(--text-secondary); background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-sm); }
+.chips__h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 10px; font-size: var(--fs-base); }
 
 .chips__types { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 8px; }
 .chips__type {
@@ -235,13 +235,13 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 .chips__type:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .chips__type:disabled { opacity: 0.4; cursor: not-allowed; }
 .chips__type--on { border-color: var(--accent); background: var(--accent-soft); }
-.chips__type-name { font-size: 0.8rem; font-weight: 700; }
-.chips__type-n { font-size: 0.75rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.chips__type-name { font-size: var(--fs-sm); font-weight: 700; }
+.chips__type-n { font-size: var(--fs-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 
 .chips__resultbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
 .chips__resultbar .chips__h2 { flex: 1; margin: 0; }
 .chips__sort select { height: 40px; padding: 0 8px; font: inherit; font-size: 16px; color: var(--text-primary); background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm); }
-.chips__clear { min-height: 40px; padding: 0 12px; font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer; }
+.chips__clear { min-height: 40px; padding: 0 12px; font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--text-secondary); background: transparent; border: 1px solid var(--border-light); border-radius: var(--radius-sm); cursor: pointer; }
 .chips__sort select:focus-visible, .chips__clear:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 
 .chips__list { display: flex; flex-direction: column; gap: 8px; list-style: none; }
@@ -256,31 +256,31 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 .chips__link:focus-visible::after { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .chips__photo { position: relative; z-index: 1; }
 .chips__row { display: flex; gap: 12px; padding: 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
-.chips__rank { flex: none; width: 1.8rem; font-size: 1.1rem; font-weight: 800; color: var(--accent-text); text-align: center; font-variant-numeric: tabular-nums; }
+.chips__rank { flex: none; width: 1.8rem; font-size: var(--fs-lg); font-weight: 800; color: var(--accent-text); text-align: center; font-variant-numeric: tabular-nums; }
 .chips__thumb { flex: none; width: 72px; height: 72px; overflow: hidden; background: #fff; border-radius: var(--radius-sm); }
 .chips__thumb img { width: 100%; height: 100%; object-fit: contain; }
 .chips__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .chips__name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; }
-.chips__flag { padding: 1px 8px; font-size: 0.68rem; font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
-.chips__meta { font-size: 0.78rem; color: var(--text-muted); }
-.chips__pack { font-size: 0.82rem; color: var(--text-secondary); }
+.chips__flag { padding: 1px 8px; font-size: var(--fs-xs); font-weight: 700; color: var(--warning); border: 1px solid currentColor; border-radius: 999px; }
+.chips__meta { font-size: var(--fs-sm); color: var(--text-muted); }
+.chips__pack { font-size: var(--fs-sm); color: var(--text-secondary); }
 .chips__variants { display: flex; flex-direction: column; gap: 4px; list-style: none; }
-.chips__variants li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; font-size: 0.88rem; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
+.chips__variants li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 4px 10px; font-size: var(--fs-md); background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
 .chips__variant-name { min-width: 5em; font-weight: 700; }
 .chips__variant-combo { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .chips__tops { display: flex; flex-wrap: wrap; gap: 10px; }
 .chips__top { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.chips__combo { display: inline-flex; align-items: center; gap: 6px; font-size: 0.88rem; font-weight: 700; }
+.chips__combo { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-md); font-weight: 700; }
 .chips__counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
 .chips__count { padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
 .chips__count-head { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-weight: 800; }
-.chips__count dl > div { display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; color: var(--text-secondary); }
+.chips__count dl > div { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
 .chips__count dd { font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
-.chips__photo { align-self: flex-start; font-size: 0.82rem; }
+.chips__photo { align-self: flex-start; font-size: var(--fs-sm); }
 
 .chips__none { display: flex; flex-direction: column; gap: 6px; list-style: none; }
 .chips__none li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
-.chips__source { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
-.chips__review { align-self: flex-start; font-size: 0.85rem; font-weight: 700; }
+.chips__source { font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
+.chips__review { align-self: flex-start; font-size: var(--fs-md); font-weight: 700; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

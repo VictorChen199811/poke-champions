@@ -250,14 +250,14 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
 
 <style scoped>
 .fr { display: flex; flex-direction: column; gap: 14px; }
-.fr__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
-.fr__title { font-size: 1.7rem; }
+.fr__eyebrow { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.fr__title { font-size: var(--fs-title); }
 .fr__desc { margin-top: 6px; color: var(--text-secondary); line-height: 1.7; }
-.fr__h2 { font-size: 1.1rem; }
-.fr__h3 { margin-top: 6px; font-size: 0.9rem; color: var(--text-secondary); }
-.fr__count { margin-left: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
-.fr__hint { font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary); }
-.fr__link { font-size: 0.88rem; font-weight: 700; text-decoration: none; }
+.fr__h2 { font-size: var(--fs-lg); }
+.fr__h3 { margin-top: 6px; font-size: var(--fs-md); color: var(--text-secondary); }
+.fr__count { margin-left: 6px; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.fr__hint { font-size: var(--fs-md); line-height: 1.6; color: var(--text-secondary); }
+.fr__link { font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .fr__link:hover { text-decoration: underline; }
 .fr__error { padding: 10px 14px; font-weight: 700; color: var(--warning); background: var(--bg-elevated); border: 1px solid var(--warning); border-radius: var(--radius-sm); }
 .fr__notice { padding: 10px 14px; font-weight: 700; background: var(--bg-elevated); border: 1px solid var(--success); border-radius: var(--radius-sm); }
@@ -270,7 +270,7 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
 .fr__item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-height: 52px; padding: 8px 10px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .fr__panel--hot .fr__item { background: var(--bg-card); }
 .fr__name { flex: 1 1 120px; min-width: 0; display: flex; flex-direction: column; font-weight: 800; overflow-wrap: anywhere; }
-.fr__state { font-size: 0.78rem; font-weight: 500; color: var(--text-muted); }
+.fr__state { font-size: var(--fs-sm); font-weight: 500; color: var(--text-muted); }
 .fr__format { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
 .fr__dot { flex: none; width: 10px; height: 10px; background: transparent; border: 2px solid var(--text-muted); border-radius: 50%; }
 .fr__dot--on { background: var(--success); border-color: var(--success); }
@@ -279,15 +279,15 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
 .fr__add { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
 .fr__add :deep(.pk-btn) { flex: none; min-height: 48px; }
 .fr__field { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.fr__label { font-size: 0.82rem; font-weight: 700; color: var(--text-secondary); }
+.fr__label { font-size: var(--fs-sm); font-weight: 700; color: var(--text-secondary); }
 .fr__input {
   flex: 1; min-width: 0; width: 100%; min-height: 48px; padding: 0 12px;
   /* 16px 以上，iOS 才不會在點輸入框時放大畫面 */
-  font: inherit; font-size: 1rem; color: var(--text-primary);
+  font: inherit; font-size: var(--fs-base); color: var(--text-primary);
   background: var(--bg-elevated); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .fr__input:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
-.fr__input--code { text-align: center; font-size: 1.2rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.fr__input--code { text-align: center; font-size: var(--fs-xl); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
 .fr__bigcode { align-self: center; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: clamp(1.6rem, 7vw, 2.3rem); font-weight: 800; letter-spacing: 0.16em; }
 .fr__row { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; }
 </style>

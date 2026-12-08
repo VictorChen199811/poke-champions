@@ -33,8 +33,8 @@ const opened = ref(null)
 
 <style scoped>
 .mg { display: flex; flex-direction: column; gap: 18px; }
-.mg__title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 0.95rem; }
-.mg__count { flex: none; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.mg__title { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: var(--fs-base); }
+.mg__count { flex: none; font-size: var(--fs-sm); font-weight: 600; color: var(--text-muted); }
 .mg__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
 .mg__grid--narrow { grid-template-columns: 1fr; }
 </style>

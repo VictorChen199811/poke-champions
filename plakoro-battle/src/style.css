@@ -24,6 +24,15 @@
   --warning: #fbbf24;
   --info: #8ec5ff;
   --side-ally-solid: #5b9bf0;
+  /* 字級階梯：元件只用這八階，最小 12px */
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.8125rem;
+  --fs-md: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: 1.25rem;
+  --fs-2xl: 1.5rem;
+  --fs-title: 1.75rem;
   --radius: 14px;
   --radius-sm: 10px;
   --radius-xs: 6px;
@@ -91,7 +100,7 @@ html:has(dialog[open]) { overflow: hidden; }
 /* 篩選列：一排篩選鈕加上右側的結果數。手機上篩選鈕改成單行橫向捲動，不再把內容擠到第二屏。 */
 .pk-filterbar { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .pk-filterbar__chips { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
-.pk-filterbar__count { flex: none; font-size: 0.8rem; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.pk-filterbar__count { flex: none; font-size: var(--fs-sm); color: var(--text-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 640px) {
   .pk-filterbar__chips {
     flex-wrap: nowrap; overflow-x: auto; padding: 3px 28px 3px 3px; margin: -3px 0 -3px -3px;

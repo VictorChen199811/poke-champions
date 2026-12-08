@@ -1,11 +1,13 @@
 <script setup>
 // PLAKORO 對戰頁：準備 → 對戰。這裡負責建立「對戰來源」，目前只有本機對電腦的版本。
-import { onBeforeUnmount, ref, shallowRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { onBeforeRouteLeave, useRoute } from 'vue-router'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
 import PlakoroBoard from '../components/PlakoroBoard.vue'
 import RpsDuel from '../components/RpsDuel.vue'
+import PkModal from '../components/ui/PkModal.vue'
+import PkButton from '../components/ui/PkButton.vue'
 import { inBattle } from '../game/battleMode.js'
 import { createLocalBattleSource } from '../game/battleSource.js'
 import { randomSetup, autoDice } from '../game/ai.js'
@@ -81,21 +83,45 @@ function launch(config, firstPlayer) {
     charWeights: { ...charWeights },
   })
   battleKey.value += 1
+  live.value = true
   stage.value = 'battle'
   window.scrollTo({ top: 0 })
 }
 
 function backToSetup() {
+  live.value = false
   clearTimeout(rpsTimer)
   source.value?.dispose()
   source.value = null
   stage.value = 'setup'
 }
 
+// ── 對戰還沒分出勝負就要離開：先問一次，免得誤觸導覽列整場不見 ──
+const live = ref(false)
+const leaveAsk = ref(null)
+function askLeave() {
+  leaveAsk.value?.(false)
+  return new Promise((resolve) => { leaveAsk.value = resolve })
+}
+function answerLeave(ok) {
+  leaveAsk.value?.(ok)
+  leaveAsk.value = null
+}
+/** 按「結束對戰」：確認後回到配置畫面 */
+async function quit() {
+  if (await askLeave()) backToSetup()
+}
+onBeforeRouteLeave(() => (live.value ? askLeave() : true))
+// 重新整理或關掉分頁只能用瀏覽器自己的提醒
+const warnUnload = (e) => { if (live.value) e.preventDefault() }
+onMounted(() => window.addEventListener('beforeunload', warnUnload))
+
 // 對戰中只留導覽列
 watch(stage, (s) => { inBattle.value = s === 'battle' }, { immediate: true })
 onBeforeUnmount(() => {
   clearTimeout(rpsTimer)
+  window.removeEventListener('beforeunload', warnUnload)
+  leaveAsk.value?.(false)
   inBattle.value = false
   source.value?.dispose()
 })
@@ -128,8 +154,17 @@ onBeforeUnmount(() => {
       :source="source"
       @again="startBattle(lastConfig)"
       @edit="backToSetup"
-      @finished="(r) => addRecord({ ...r, mode: 'cpu', level: battleLevel })"
+      @quit="quit"
+      @finished="(r) => { live = false; addRecord({ ...r, mode: 'cpu', level: battleLevel }) }"
     />
+
+    <PkModal :open="!!leaveAsk" :title="t('plakoro.board.quitTitle')" @close="answerLeave(false)">
+      <p class="plakoro-page__ask">{{ t('plakoro.board.quitBody') }}</p>
+      <div class="plakoro-page__ask-btns">
+        <PkButton @click="answerLeave(true)">{{ t('plakoro.board.quitYes') }}</PkButton>
+        <PkButton variant="primary" @click="answerLeave(false)">{{ t('plakoro.board.quitNo') }}</PkButton>
+      </div>
+    </PkModal>
 
     <p class="plakoro-page__disclaimer">{{ t('plakoro.disclaimer') }}</p>
   </div>
@@ -139,9 +174,11 @@ onBeforeUnmount(() => {
 .plakoro-page { display: flex; flex-direction: column; gap: 18px; }
 /* 對戰中版面收窄置中，招式卡與舞台不會被拉得太寬 */
 .plakoro-page--battle { max-width: 892px; }
-.plakoro-page__eyebrow { font-size: 0.75rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
-.plakoro-page__title { font-size: 1.7rem; }
+.plakoro-page__eyebrow { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.08em; color: var(--accent-text); }
+.plakoro-page__title { font-size: var(--fs-title); }
 .plakoro-page__desc { margin-top: 6px; color: var(--text-secondary); }
-.plakoro-page__back { font: inherit; font-size: 0.85rem; font-weight: 700; color: var(--accent-text); background: none; border: none; cursor: pointer; text-decoration: underline; }
-.plakoro-page__disclaimer { font-size: 0.78rem; line-height: 1.7; color: var(--text-muted); }
+.plakoro-page__back { font: inherit; font-size: var(--fs-md); font-weight: 700; color: var(--accent-text); background: none; border: none; cursor: pointer; text-decoration: underline; }
+.plakoro-page__ask { color: var(--text-secondary); line-height: 1.7; }
+.plakoro-page__ask-btns { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.plakoro-page__disclaimer { font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
 </style>

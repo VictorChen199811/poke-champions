@@ -28,7 +28,7 @@ defineEmits(['update:modelValue'])
 <style scoped>
 .pk-seg { display: inline-flex; padding: 3px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-sm); }
 .pk-seg__btn {
-  min-height: 36px; padding: 0 14px; font: inherit; font-size: 0.85rem; font-weight: 700;
+  min-height: 36px; padding: 0 14px; font: inherit; font-size: var(--fs-md); font-weight: 700;
   color: var(--text-secondary); background: transparent; border: 0; border-radius: 7px; cursor: pointer;
 }
 .pk-seg__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 1px; }

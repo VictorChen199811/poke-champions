@@ -232,6 +232,11 @@
       "lose": "You lose",
       "again": "Play again",
       "edit": "Change setup",
+      "quit": "End battle",
+      "quitTitle": "End this battle?",
+      "quitBody": "The battle is not over yet. If you end it now, this game will not be kept.",
+      "quitYes": "End battle",
+      "quitNo": "Keep playing",
       "lastRoll": "Latest roll",
       "energyDie": "Energy dice",
       "charDie": "Character die",
@@ -425,7 +430,7 @@
     "cta": {
       "battle": "Battle the computer",
       "pvp": "Battle a friend",
-      "note": "No sign-in required. {n} Pokémon available now.",
+      "note": "No sign-in required. {total} Pokémon listed, {n} playable now.",
       "hp": "HP counter for real games"
     },
     "dataTitle": "Explore the data",
