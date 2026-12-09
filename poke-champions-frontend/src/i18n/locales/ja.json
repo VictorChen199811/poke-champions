@@ -479,6 +479,7 @@
     "abilityCondSecondary": "適用：この技に追加効果あり",
     "abilityCondHint": "技データに接触・追加効果の情報がまだないため、確認して切り替えてください。",
     "hiddenEvNote": "ほかの能力に {n} ポイント割り振り済みで、66 ポイントの上限に含まれます。",
+    "evInputAria": "{stat} の能力ポイント（0～32）",
     "defAbilityTitle": "とくせい",
     "defAbilityMultiscale": "マルチスケイル ×0.5",
     "defAbilityFurCoat": "ファーコート ×0.5物理",

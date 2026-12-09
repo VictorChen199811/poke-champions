@@ -367,6 +367,16 @@ function hiddenEV(box, visibleKeys) {
     .reduce((s, k) => s + (box.statPoints[k] || 0), 0)
 }
 
+/** 數字輸入框：即時套用並封頂（單項 32、總計 66），輸入框顯示實際允許的值 */
+function onEvInput(box, key, event) {
+  const raw = event.target.value
+  if (raw === '') return
+  const n = Math.trunc(Number(raw))
+  if (!Number.isFinite(n)) return
+  setEV(box, key, n)
+  if (String(box.statPoints[key]) !== raw) event.target.value = box.statPoints[key]
+}
+
 function setEV(box, key, val) {
   const others = ALL_STAT_KEYS.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
   box.statPoints[key] = Math.max(0, Math.min(val, MAX_PER, TOTAL_EV - others))
@@ -900,8 +910,22 @@ onMounted(async () => {
                     <span v-else-if="attacker.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
                     <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
-                  <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" @click="setEV(attacker, key, ev)">{{ ev }}</button>
+                  <div class="ev-controls">
+                    <div class="ev-presets">
+                      <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" :aria-pressed="attacker.statPoints[key] === ev" @click="setEV(attacker, key, ev)">{{ ev }}</button>
+                    </div>
+                    <input
+                      type="number"
+                      class="ev-input"
+                      inputmode="numeric"
+                      min="0"
+                      :max="MAX_PER"
+                      step="1"
+                      :value="attacker.statPoints[key]"
+                      :aria-label="t('damageCalc.evInputAria', { stat: t('pokemon.stats.' + key) })"
+                      @input="onEvInput(attacker, key, $event)"
+                      @blur="$event.target.value = attacker.statPoints[key]"
+                    />
                   </div>
                   <span class="stat-val">{{ computeStat(attacker.pokemon, key, attacker.statPoints, 'attacker') }}</span>
                 </div>
@@ -1065,8 +1089,22 @@ onMounted(async () => {
                     <span class="nature-ctrl-mul">HP</span>
                     <span class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
-                  <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" @click="setEV(defender, key, ev)">{{ ev }}</button>
+                  <div class="ev-controls">
+                    <div class="ev-presets">
+                      <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" :aria-pressed="defender.statPoints[key] === ev" @click="setEV(defender, key, ev)">{{ ev }}</button>
+                    </div>
+                    <input
+                      type="number"
+                      class="ev-input"
+                      inputmode="numeric"
+                      min="0"
+                      :max="MAX_PER"
+                      step="1"
+                      :value="defender.statPoints[key]"
+                      :aria-label="t('damageCalc.evInputAria', { stat: t('pokemon.stats.' + key) })"
+                      @input="onEvInput(defender, key, $event)"
+                      @blur="$event.target.value = defender.statPoints[key]"
+                    />
                   </div>
                   <span class="stat-val">{{ computeStat(defender.pokemon, key, defender.statPoints, 'defender') }}</span>
                 </div>
@@ -1572,7 +1610,15 @@ onMounted(async () => {
 .nature-arrow.disabled { opacity: 0.68; cursor: not-allowed; }
 .nature-arrow.disabled .nature-chip { border-color: var(--border); background: var(--bg-glass); color: var(--text-muted); }
 
+.ev-controls { display: flex; align-items: center; gap: 6px; }
 .ev-presets { display: flex; gap: 3px; flex-shrink: 0; }
+.ev-input {
+  width: 52px; height: 26px; padding: 0 4px; text-align: center;
+  border-radius: var(--radius-xs); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-primary);
+  font-size: var(--fs-xs); font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums;
+}
+.ev-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ev-btn {
   min-width: 28px; height: 26px; padding: 0 3px;
   border-radius: var(--radius-xs); border: 1px solid var(--border);
@@ -1776,8 +1822,11 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .team-import-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-row { flex-wrap: wrap; }
+  /* 第一行：能力名稱、性格、能力值；第二行：快捷按鈕與輸入框 */
+  .stat-row { flex-wrap: wrap; row-gap: 6px; }
   .stat-label { width: auto; }
+  .stat-row .stat-val { order: 2; margin-left: auto; }
+  .stat-row .ev-controls { order: 3; flex-basis: 100%; }
   .rank-chips { gap: 2px; }
 }
 </style>

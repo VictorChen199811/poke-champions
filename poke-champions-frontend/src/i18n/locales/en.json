@@ -478,6 +478,7 @@
     "abilityCondSecondary": "Applies: this move has a secondary effect",
     "abilityCondHint": "Move data doesn't mark contact or secondary effects yet. Check the move and toggle this yourself.",
     "hiddenEvNote": "{n} points are assigned to other stats and count toward the 66-point limit.",
+    "evInputAria": "{stat} stat points (0–32)",
     "defAbilityTitle": "Ability",
     "defAbilityMultiscale": "Multiscale ×0.5",
     "defAbilityFurCoat": "Fur Coat ×0.5 Phys",

@@ -478,6 +478,7 @@
     "abilityCondSecondary": "套用：此招式有追加效果",
     "abilityCondHint": "招式資料尚未標記接觸／追加效果，請自行確認後切換。",
     "hiddenEvNote": "其他能力已分配 {n} 點，也計入 66 點上限。",
+    "evInputAria": "{stat} 能力點數（0～32）",
     "defAbilityTitle": "特性",
     "defAbilityMultiscale": "多重鱗片 ×0.5",
     "defAbilityFurCoat": "毛皮大衣 ×0.5物",
