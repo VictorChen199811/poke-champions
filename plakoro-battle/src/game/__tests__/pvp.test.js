@@ -396,7 +396,7 @@ describe('房間：三戰兩勝', () => {
     expect(s.pub.state.players[1].pokemonId).toBe(teamsB()[2].pokemonId)
   })
 
-  it('用過的隊伍不能再選；第二局打完一比一，第三局只剩一隊，直接進猜拳', () => {
+  it('用過的隊伍可以再選；第三局也要選隊', () => {
     const s = lobby()
     play(s, 1, 2)
     s.op('forfeit', B)
@@ -408,18 +408,18 @@ describe('房間：三戰兩勝', () => {
     expect(s.pub.status).toBe('pick')
     expect(s.pub.match.game).toBe(2)
     expect(s.pub.state).toBeNull()
-    expect(codeOf(() => s.op('pickTeam', A, { index: 1 }))).toBe('team-used')
-    expect(codeOf(() => s.op('pickTeam', B, { index: 2 }))).toBe('team-used')
-    play(s, 0, 0)
+    // 第二局再用同一隊
+    play(s, 1, 2)
     s.op('forfeit', A)
-    expect(s.pub.match).toMatchObject({ wins: [1, 1], game: 2, winner: null, used: [[1, 0], [2, 0]] })
+    expect(s.pub.match).toMatchObject({ wins: [1, 1], game: 2, winner: null, used: [[1, 1], [2, 2]] })
     next(s)
-    // 各自只剩一隊：不用選
-    expect(s.pub.status).toBe('rps')
-    expect(s.pub.match).toMatchObject({ game: 3, used: [[1, 0, 2], [2, 0, 1]] })
-    rps(s)
-    expect(s.pub.state.players[0].pokemonId).toBe(teamsA()[2].pokemonId)
-    expect(s.pub.state.players[1].pokemonId).toBe(teamsB()[1].pokemonId)
+    // 第三局一樣要選，不會自動帶入
+    expect(s.pub.status).toBe('pick')
+    expect(s.pub.seats.map((x) => x.ready)).toEqual([false, false])
+    play(s, 1, 0)
+    expect(s.pub.match).toMatchObject({ game: 3, used: [[1, 1, 1], [2, 2, 0]] })
+    expect(s.pub.state.players[0].pokemonId).toBe(teamsA()[1].pokemonId)
+    expect(s.pub.state.players[1].pokemonId).toBe(teamsB()[0].pokemonId)
     s.op('forfeit', A)
     expect(s.pub.match).toMatchObject({ wins: [1, 2], game: 3, winner: 1 })
     expect(s.pub.deadline).toBeNull()
@@ -456,7 +456,7 @@ describe('房間：三戰兩勝', () => {
     expect(s.pub.match.game).toBe(2)
   })
 
-  it('對手超時沒選隊：已經選好的一方可以請伺服器替他選第一支還沒用過的隊伍', () => {
+  it('對手超時沒選隊：已經選好的一方可以請伺服器隨機替他選一隊', () => {
     const s = lobby()
     play(s, 0, 0)
     s.op('forfeit', B)
@@ -467,7 +467,9 @@ describe('房間：三戰兩勝', () => {
     s.advance(room.PICK_MS)
     s.op('claimTimeout', A)
     expect(s.pub.status).toBe('rps')
-    expect(s.pub.match.used).toEqual([[0, 2], [0, 1]])
+    expect(s.pub.match.used[0]).toEqual([0, 2])
+    expect(s.pub.match.used[1]).toHaveLength(2)
+    expect([0, 1, 2]).toContain(s.pub.match.used[1][1])
   })
 
   it('打到 HP 歸零或對手超時，也都只算一局', () => {

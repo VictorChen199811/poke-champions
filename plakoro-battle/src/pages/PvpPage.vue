@@ -287,7 +287,7 @@ const timeText = computed(() => {
 
 const op = (name, payload = {}) => run(() => callRoom(name, { code: code.value, ...payload }))
 
-// ── 賽制與比數：三戰兩勝開場交三隊，每一局從還沒用過的隊伍裡選一隊 ──
+// ── 賽制與比數：三戰兩勝開場交三隊，每一局從三隊裡選一隊（用過的也能再選） ──
 /** 舊版伺服器建立的房間沒有 match，當作一局決勝 */
 const match = computed(() => (seat.value >= 0 ? pub.value?.match ?? null : null))
 const isSeries = computed(() => (match.value?.bestOf ?? 1) > 1)
@@ -364,11 +364,13 @@ async function unready() {
 
 // ── 三戰兩勝：每一局開始前選隊 ──
 const usedTeams = computed(() => match.value?.used?.[seat.value] ?? [])
+/** 這一隊前幾局出戰過幾次（只是提示，仍然可以再選） */
+const usedCount = (i) => usedTeams.value.filter((x) => x === i).length
 /** 自己這一局選了第幾隊。伺服器不公開，只記在這裡（重新整理後就只知道「已經選了」） */
 const myTeamPick = ref(null)
 watch(status, (now) => { if (now !== 'pick') myTeamPick.value = null })
 async function pickTeam(index) {
-  if (status.value !== 'pick' || ready.value || usedTeams.value.includes(index)) return
+  if (status.value !== 'pick' || ready.value) return
   myTeamPick.value = index
   await op('pickTeam', { index })
   if (error.value) myTeamPick.value = null
@@ -620,8 +622,8 @@ const endNote = computed(() => {
             <li v-for="(_, i) in TEAM_COUNT" :key="i">
               <button
                 type="button" class="pvp__team"
-                :class="{ 'pvp__team--used': usedTeams.includes(i), 'pvp__team--chosen': myTeamPick === i }"
-                :disabled="busy || ready || usedTeams.includes(i)" :aria-pressed="myTeamPick === i"
+                :class="{ 'pvp__team--chosen': myTeamPick === i }"
+                :disabled="busy || ready" :aria-pressed="myTeamPick === i"
                 @click="pickTeam(i)"
               >
                 <img v-if="teamInfo(i)?.image" :src="teamInfo(i).image" alt="" width="56" height="56" loading="lazy" />
@@ -629,8 +631,8 @@ const endNote = computed(() => {
                   <span class="pvp__team-name">{{ t('pvp.teams.team', { n: i + 1 }) }}<template v-if="teamInfo(i)">：{{ teamInfo(i).name }}</template></span>
                   <span v-if="teamInfo(i)" class="pvp__team-moves">{{ teamInfo(i).moves }}</span>
                 </span>
-                <span v-if="usedTeams.includes(i)" class="pvp__team-tag">{{ t('pvp.teams.used') }}</span>
-                <span v-else-if="myTeamPick === i" class="pvp__team-tag pvp__team-tag--on">{{ t('pvp.teams.chosen') }}</span>
+                <span v-if="myTeamPick === i" class="pvp__team-tag pvp__team-tag--on">{{ t('pvp.teams.chosen') }}</span>
+                <span v-else-if="usedCount(i)" class="pvp__team-tag">{{ t('pvp.teams.used', { n: usedCount(i) }) }}</span>
               </button>
             </li>
           </ul>
@@ -776,7 +778,6 @@ const endNote = computed(() => {
 .pvp__team:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pvp__team:disabled { cursor: default; }
 .pvp__team img { flex: none; width: 56px; height: 56px; object-fit: contain; }
-.pvp__team--used { opacity: 0.5; }
 .pvp__team--chosen { border-color: var(--accent); background: var(--accent-soft); }
 .pvp__team-body { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; }
 .pvp__team-name { font-weight: 800; }
