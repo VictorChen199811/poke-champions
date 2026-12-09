@@ -4,49 +4,51 @@ import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, reactive, computed, onMounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
-import { localizedName } from '../utils/localizedName'
+import { localizedName, localizedDescription } from '../utils/localizedName'
 import { sortMoves } from '../utils/moveSort'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
-import { getDefenseMultipliers, useTeamStore } from '../composables/useTeamStore'
+import { useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
-  calcDamageRange, isStatusLikeMove, computeModifiers, rankMultiplier,
-  stealthRockDamage,
-  ATK_ABILITIES, DEF_ABILITIES, TERRAINS, WEATHERS, SCREENS,
-  ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS,
+  formatKoPercent, isStatusLikeMove, abilityAffects, DAMAGE_ABILITIES, ABILITY_TOGGLES,
+  SPECIAL_VS_DEFENSE_MOVES, TERRAINS, WEATHERS, SCREENS, ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS,
 } from '../utils/damageCalc'
+import {
+  calcScenario, MOVE_CONDITIONS, moveHitRange, defaultHits, isWeightMove, usesWeightRatio,
+  SPEED_MOVES, ATTACKER_HP_MOVES, DEFENDER_HP_MOVES,
+} from '../utils/damageScenario'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
+import { getItemCatalog } from '../utils/itemCatalog'
+import { getAbilityCatalog } from '../utils/abilityCatalog'
+import { copyText } from '../utils/clipboard'
+import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove } from '../data/moveFlags'
+import { speciesWeight } from '../data/speciesWeights'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 
 const EV_PRESETS = [0, 4, 12, 20, 32]
-const ATTACKER_EV_KEYS = ['attack', 'specialAttack']
-
+const HP_PRESETS = [100, 75, 50, 33, 25]
 const RANK_OPTIONS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]
-const LAST_RESPECTS_BOOST_OPTIONS = [0, 1, 2]
-const LAST_RESPECTS_MAX_POWER = 150
-const WEATHER_BALL_TYPES = {
-  sun: 'fire',
-  rain: 'water',
-  sand: 'rock',
-  snow: 'ice',
-}
-const DEFENDER_STATUS_MOVE_POWER_MULTIPLIER = {
-  hex: 2,
-}
+const METRONOME_OPTIONS = [1, 2, 3, 4, 5]
+const RAGE_FIST_OPTIONS = [0, 1, 2, 3, 4, 5, 6]
+const MAX_COMPARE = 4
 const TOTAL_EV = 66
 const MAX_PER = 32
+const NATURE_IDS = Object.keys(NATURE_DEFS)
+/** 招式選單用的分類圖示 */
+const CATEGORY_ICONS = { PHYSICAL: 'swords', SPECIAL: 'auto_awesome' }
 
-const { t, tm, rt } = useI18n()
+const { t, te, tm, rt, locale } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
 const BUILDER_SOURCE_KEY = '__builder__'
@@ -67,25 +69,82 @@ const teamImportCollapsed = ref(
   typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches,
 )
 
+const ALL_STAT_KEYS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
+
 function freshStatPoints() {
   return { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 }
 }
+/** 攻守兩邊都保存五項性格加減，交換攻守時才能完整帶過去 */
+function freshNatureBoost() {
+  return { attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 }
+}
+function freshSide(extra) {
+  return {
+    pokemon: null, types: [],
+    natureBoost: freshNatureBoost(),
+    statPoints: freshStatPoints(),
+    /** 這隻寶可夢可以有的特性（特性圖鑑資料），用來排序選單與自動選擇 */
+    abilityOptions: [],
+    ability: null, item: null, rank: 0,
+    status: null,
+    /** 目前 HP（%）：影響猛火、噴火、多重鱗片、硬壓、擊倒判定 */
+    hpPct: 100,
+    ...extra,
+  }
+}
 
-const attacker = reactive({
-  pokemon: null, types: [],
-  natureBoost: { attack: 0, specialAttack: 0 },
-  statPoints: freshStatPoints(),
-  ability: null, item: null, rank: 0,
-  weather: null, terrain: null, crit: false, status: null,
-})
+const attacker = reactive(freshSide({
+  /** 招式不在旗標表內時，硬爪（接觸類）、強行（追加效果）的套用條件由使用者確認 */
+  abilityCondition: true,
+  crit: false,
+  /** 引火已發動、分析（後攻）、正電／負電的同伴等條件 */
+  abilityOn: false,
+  /** 已倒下的同伴數（大將） */
+  alliesFainted: 0,
+  /** 輔助力量：提升中的能力等級總和 */
+  boostCount: 0,
+  /** 節拍器：連續使用的第幾次（1 = 第 2 次使用） */
+  metronomeUses: 1,
+}))
 
-const defender = reactive({
-  pokemon: null, types: [],
-  natureBoost: { defense: 0, specialDefense: 0 },
-  statPoints: freshStatPoints(),
-  ability: null, item: null, rank: 0,
-  screen: null, doubleScreen: false, spread: false, stealthRock: false, status: null,
+const defender = reactive(freshSide({
+  /** 欺詐：目標的攻擊等級 */
+  atkRank: 0,
+}))
+
+/** 道具圖鑑、特性圖鑑（slug → 資料），用來顯示在地化名稱與說明 */
+const itemCatalogBySlug = ref(new Map())
+const abilityCatalogBySlug = ref(new Map())
+
+/** 場地：對戰形式、天候、場地、雙方場上的狀態。冠軍賽以雙打為主，預設雙打。 */
+function freshSideField() {
+  return { helpingHand: false, screen: null, friendGuard: false, stealthRock: false }
+}
+function freshField() {
+  return {
+    format: 'doubles',
+    weather: null,
+    terrain: null,
+    /** 攻擊方、防禦方各自場上的狀態；交換攻守時跟著兩邊的寶可夢一起交換 */
+    sides: { attacker: freshSideField(), defender: freshSideField() },
+    /** 全體技是否命中 2 個以上目標；選招時依招式自動設定 */
+    spreadHitsMultiple: true,
+  }
+}
+const field = reactive(freshField())
+const isDoubles = computed(() => field.format === 'doubles')
+/** 已倒下的同伴數：單打帶 3 隻最多 2，雙打帶 4 隻最多 3 */
+const faintedOptions = computed(() => (isDoubles.value ? [0, 1, 2, 3] : [0, 1, 2]))
+watch(isDoubles, (d) => {
+  if (d) return
+  attacker.alliesFainted = Math.min(attacker.alliesFainted, 2)
+  lastRespectsBoostCount.value = Math.min(lastRespectsBoostCount.value, 2)
 })
+const atkField = computed(() => field.sides.attacker)
+const defField = computed(() => field.sides.defender)
+function resetField() {
+  Object.assign(field, freshField(), { format: field.format })
+}
 
 const selectedMove = ref(null)
 const moveSearch = ref('')
@@ -94,23 +153,90 @@ const lastRespectsBoostCount = ref(0)
 const pokePickerOpen = ref(false)
 const pokePickerTarget = ref('attacker')
 
+/** 招式專屬的選項（換招時重設） */
+function freshMoveOpts() {
+  return { hits: null, moveCondition: false, rageFistHits: 0, atkWeight: null, defWeight: null, atkSpeed: null, defSpeed: null }
+}
+const moveOpts = reactive(freshMoveOpts())
+
+/** 比較用：釘選的招式（最多 4 招） */
+const pinnedMoves = ref([])
+const shareStatus = ref('')
+
 const baseForms = computed(() =>
   allPokemon.value.filter((p) => !p.mega && !p.isMega).sort(comparePokemonByFormId),
 )
 
-const selectedMoveIsPhysical = computed(() => {
+function moveTypeName(m) {
+  const tp = m?.type
+  if (!tp) return ''
+  return typeof tp === 'string' ? tp.toLowerCase() : String(tp.name || '').toLowerCase()
+}
+function moveSlug(m) {
+  return String(m?.name || m?.apiName || '').toLowerCase()
+}
+function isMega(p) {
+  return !!(p && (p.mega || p.isMega))
+}
+function isPhysicalMove(m) {
+  return String(m?.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
+}
+
+const selSlug = computed(() => moveSlug(selectedMove.value))
+/** 物理招式，或精神衝擊這類「特殊招式打物防」 */
+const selectedMoveUsesDefense = computed(() => {
   const m = selectedMove.value
   if (!m) return null
-  return String(m.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
+  return isPhysicalMove(m) || SPECIAL_VS_DEFENSE_MOVES.includes(selSlug.value)
 })
-const selectedMoveIsLastRespects = computed(() => isMove(selectedMove.value, 'last-respects'))
+/** 目前招式是否為全體技（只在雙打有意義） */
+const selectedMoveIsSpread = computed(() => {
+  if (!selectedMove.value) return false
+  return isSpreadMove(selSlug.value) || (selSlug.value === 'expanding-force' && field.terrain === 'psychic')
+})
+const spreadApplies = computed(() => isDoubles.value && selectedMoveIsSpread.value && field.spreadHitsMultiple)
+/** 硬爪、強行需要招式條件 */
+const attackerAbilityCondition = computed(() =>
+  attacker.ability === 'tough-claws' ? 'contact' : attacker.ability === 'sheer-force' ? 'secondary' : null,
+)
+/**
+ * 硬爪、強行的套用條件：招式在旗標表內時自動判斷（auto），否則由使用者切換。
+ * @returns {null | { auto: boolean, met: boolean }}
+ */
+const abilityConditionState = computed(() => {
+  const cond = attackerAbilityCondition.value
+  const m = selectedMove.value
+  if (!cond || !m) return null
+  const slug = selSlug.value
+  if (!hasMoveFlags(slug)) return { auto: false, met: attacker.abilityCondition }
+  return { auto: true, met: cond === 'contact' ? isContactMove(slug) : hasSecondaryEffect(slug) }
+})
 
+/** 攻擊方用哪一項能力攻擊（扑擊用防禦、欺詐用目標的攻擊） */
+const attackerStatKey = computed(() => {
+  if (selSlug.value === 'body-press') return 'defense'
+  if (!selectedMove.value) return null
+  return isPhysicalMove(selectedMove.value) ? 'attack' : 'specialAttack'
+})
 const activeDefKey = computed(() => {
-  if (selectedMoveIsPhysical.value === null) return 'defense'
-  return selectedMoveIsPhysical.value ? 'defense' : 'specialDefense'
+  if (selectedMoveUsesDefense.value === null) return 'defense'
+  return selectedMoveUsesDefense.value ? 'defense' : 'specialDefense'
+})
+const selectedNeedsSpeed = computed(() => SPEED_MOVES.includes(selSlug.value))
+const attackerEvKeys = computed(() => {
+  let keys = ['attack', 'specialAttack']
+  if (selSlug.value === 'body-press') keys = ['defense']
+  else if (selSlug.value === 'foul-play') keys = []
+  if (selectedNeedsSpeed.value) keys = [...keys, 'speed']
+  return keys
+})
+const defenderEvKeys = computed(() => {
+  const keys = ['hp', activeDefKey.value]
+  if (selSlug.value === 'foul-play') keys.push('attack')
+  if (selectedNeedsSpeed.value) keys.push('speed')
+  return keys
 })
 
-const defenderEvKeys = computed(() => ['hp', activeDefKey.value])
 const importSourceOptions = computed(() => [
   { value: BUILDER_SOURCE_KEY, label: t('damageCalc.sourceBuilder') },
   ...myTeams.value.map((team) => ({
@@ -158,28 +284,52 @@ const filteredMoves = computed(() => {
         includesNormalized(m.apiName, q),
     )
   }
-  list = list.filter((m) => !isStatusLikeMove(m))
+  list = list.filter((m) => !isStatusLikeMove(m) || moveHitRange(moveSlug(m)) || FIXED_POWERLESS.includes(moveSlug(m)))
   const dir = moveSortKey.value === 'power' ? 'desc' : 'asc'
   return sortMoves(list, moveSortKey.value, dir)
 })
+/** 後端沒有威力、但可以計算的招式（固定傷害、依體重或速度決定威力） */
+const FIXED_POWERLESS = ['seismic-toss', 'night-shade', 'super-fang', 'final-gambit', 'endeavor',
+  'low-kick', 'grass-knot', 'heavy-slam', 'heat-crash', 'electro-ball', 'gyro-ball', 'eruption',
+  'water-spout', 'flail', 'reversal', 'stored-power', 'power-trip', 'hard-press', 'rage-fist']
+
+/** 分享連結或重新整理時，等可學招式載入後再選招 */
+let pendingMove = null
 
 watch(
   () => attacker.pokemon?.apiName,
   async (apiName) => {
     learnableMoves.value = []
     selectedMove.value = null
+    pinnedMoves.value = []
     moveSearch.value = ''
     if (!apiName) return
     try {
       const { data } = await pokemonRosterApi.getPokemonMoves(apiName)
+      if (attacker.pokemon?.apiName !== apiName) return
       learnableMoves.value = Array.isArray(data) ? data : []
     } catch { learnableMoves.value = [] }
+    if (pendingMove) {
+      const m = learnableMoves.value.find((x) => moveSlug(x) === pendingMove.slug)
+      if (m) selectedMove.value = m
+      else pendingMove = null
+    }
   },
   { immediate: true },
 )
 
 watch(selectedMove, (move) => {
-  if (!isMove(move, 'last-respects')) lastRespectsBoostCount.value = 0
+  if (moveSlug(move) !== 'last-respects') lastRespectsBoostCount.value = 0
+  attacker.abilityCondition = true
+  field.spreadHitsMultiple = true
+  Object.assign(moveOpts, freshMoveOpts())
+  if (pendingMove && moveSlug(move) === pendingMove.slug) {
+    Object.assign(moveOpts, pendingMove.opts || {})
+    if (pendingMove.lastRespects != null) lastRespectsBoostCount.value = pendingMove.lastRespects
+    if (pendingMove.spread != null) field.spreadHitsMultiple = pendingMove.spread
+    if (pendingMove.abilityCondition != null) attacker.abilityCondition = pendingMove.abilityCondition
+    pendingMove = null
+  }
 })
 
 function normalizeTypesFromPokemon(p) {
@@ -193,11 +343,27 @@ function normalizeTypesFromPokemon(p) {
   return []
 }
 
-async function applyPokemon(side, p) {
+/** 依寶可夢載入可用特性，並自動選擇第一個對這一邊有傷害效果的特性 */
+async function loadAbilities(side, p) {
+  const box = side === 'attacker' ? attacker : defender
+  box.abilityOptions = []
+  if (!p?.apiName) return
+  try {
+    const { data } = await pokemonRosterApi.getPokemonAbilities(p.apiName)
+    if (box.pokemon?.apiName !== p.apiName) return
+    box.abilityOptions = Array.isArray(data) ? data.filter((a) => a?.name) : []
+  } catch { box.abilityOptions = [] }
+  const own = box.abilityOptions.map((a) => String(a.name).toLowerCase())
+  box.ability = own.find((n) => abilityAffects(n, side)) || own[0] || null
+}
+
+async function applyPokemon(side, p, { keepAbility = false } = {}) {
   const box = side === 'attacker' ? attacker : defender
   box.pokemon = p
   box.types = normalizeTypesFromPokemon(p)
-  if (!box.types.length && p?.apiName) {
+  if (isMega(p)) box.item = null
+  const typesTask = (async () => {
+    if (box.types.length || !p?.apiName) return
     try {
       const { data } = await pokemonRosterApi.getPokemonTypes(p.apiName)
       const info = data?.typesInfo || data?.types || (Array.isArray(data) ? data : null)
@@ -205,7 +371,10 @@ async function applyPokemon(side, p) {
         box.types = info.map((x) => (typeof x === 'string' ? x : x?.type?.name || x?.name || ''))
           .map((x) => String(x).toLowerCase()).filter(Boolean)
     } catch { /* ignore */ }
-  }
+  })()
+  const prevAbility = box.ability
+  await Promise.all([typesTask, loadAbilities(side, p)])
+  if (keepAbility) box.ability = prevAbility
   if (side === 'attacker') selectedMove.value = null
 }
 
@@ -216,8 +385,8 @@ function openPokePicker(target) {
 function closePokePicker() { pokePickerOpen.value = false }
 
 async function pickPokemon(p) {
-  await applyPokemon(pokePickerTarget.value, p)
   closePokePicker()
+  await applyPokemon(pokePickerTarget.value, p)
 }
 
 function formOptionsFor(side) {
@@ -235,27 +404,28 @@ async function onFormSelect(side, apiName) {
 
 function clearSide(side) {
   const box = side === 'attacker' ? attacker : defender
-  box.pokemon = null
-  box.types = []
-  box.statPoints = freshStatPoints()
-  box.ability = null
-  box.item = null
-  box.rank = 0
-  if (side === 'attacker') {
-    box.natureBoost = { attack: 0, specialAttack: 0 }
-    box.weather = null; box.terrain = null; box.crit = false; box.status = null
-    selectedMove.value = null
-  } else {
-    box.natureBoost = { defense: 0, specialDefense: 0 }
-    box.screen = null; box.doubleScreen = false; box.spread = false; box.stealthRock = false; box.status = null
-  }
+  const fresh = side === 'attacker'
+    ? freshSide({ abilityCondition: true, crit: false, abilityOn: false, alliesFainted: 0, boostCount: 0, metronomeUses: 1 })
+    : freshSide({ atkRank: 0 })
+  Object.assign(box, fresh)
+  if (side === 'attacker') selectedMove.value = null
 }
 
+const SWAP_KEYS = ['pokemon', 'types', 'statPoints', 'natureBoost', 'abilityOptions', 'ability', 'item', 'rank', 'status', 'hpPct']
+/** 交換攻守：寶可夢連同能力點數、性格、特性、道具、能力等級、狀態、HP 一起交換，
+ *  雙方場上的狀態（幫助、壁、友情防守、隱形岩）也跟著交換；天候、場地不動。
+ *  招式因可學招式不同而清空。 */
 function swapSides() {
-  const aPoke = attacker.pokemon, aTypes = [...attacker.types]
-  const dPoke = defender.pokemon, dTypes = [...defender.types]
-  attacker.pokemon = dPoke; attacker.types = dTypes
-  defender.pokemon = aPoke; defender.types = aTypes
+  const pick = (box) => Object.fromEntries(SWAP_KEYS.map((k) => {
+    const v = box[k]
+    return [k, Array.isArray(v) ? [...v] : v && typeof v === 'object' && k !== 'pokemon' ? { ...v } : v]
+  }))
+  const a = pick(attacker)
+  const d = pick(defender)
+  Object.assign(attacker, d)
+  Object.assign(defender, a)
+  const sides = field.sides
+  field.sides = { attacker: { ...sides.defender }, defender: { ...sides.attacker } }
   selectedMove.value = null
 }
 
@@ -265,6 +435,21 @@ function cycleNatureBoost(side, key) {
   if (cur === 0) box.natureBoost[key] = 1
   else if (cur === 1) box.natureBoost[key] = -1
   else box.natureBoost[key] = 0
+}
+
+/** 性格下拉：依目前的加減推回性格（不成對時顯示「自訂」） */
+function natureIdOf(box) {
+  const nb = box.natureBoost
+  const up = Object.keys(nb).find((k) => nb[k] === 1)
+  const down = Object.keys(nb).find((k) => nb[k] === -1)
+  if (!up && !down) return 'serious'
+  if (!up || !down) return ''
+  return NATURE_IDS.find((id) => NATURE_DEFS[id].mult[up] === 1.1 && NATURE_DEFS[id].mult[down] === 0.9) || ''
+}
+function setNature(side, id) {
+  const box = side === 'attacker' ? attacker : defender
+  if (!NATURE_DEFS[id]) return
+  for (const k of Object.keys(box.natureBoost)) box.natureBoost[k] = natureBoostValue(id, k)
 }
 
 function natureMultiplier(side, key) {
@@ -289,35 +474,109 @@ function computeStat(pokemon, key, statPoints, side) {
   return Math.floor((base + 20 + (statPoints[key] || 0)) * natureMultiplier(side, key))
 }
 
-function usedEV(box, keys) {
-  return keys.reduce((s, k) => s + (box.statPoints[k] || 0), 0)
+/** 能力點數一律以全部 6 項計算 66 點上限（含畫面上沒顯示、從隊伍匯入的點數） */
+function usedEV(box) {
+  return ALL_STAT_KEYS.reduce((s, k) => s + (box.statPoints[k] || 0), 0)
 }
 
-function setEV(box, key, val, allowedKeys) {
-  const others = allowedKeys.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
-  box.statPoints[key] = Math.min(val, MAX_PER, TOTAL_EV - others)
+/** 畫面上沒顯示、但已分配的點數 */
+function hiddenEV(box, visibleKeys) {
+  return ALL_STAT_KEYS.filter((k) => !visibleKeys.includes(k))
+    .reduce((s, k) => s + (box.statPoints[k] || 0), 0)
 }
 
-function toggleRadio(obj, field, value) { obj[field] = obj[field] === value ? null : value }
+/** 數字輸入框：即時套用並封頂（單項 32、總計 66），輸入框顯示實際允許的值 */
+function onEvInput(box, key, event) {
+  const raw = event.target.value
+  if (raw === '') return
+  const n = Math.trunc(Number(raw))
+  if (!Number.isFinite(n)) return
+  setEV(box, key, n)
+  if (String(box.statPoints[key]) !== raw) event.target.value = box.statPoints[key]
+}
+
+function setEV(box, key, val) {
+  const others = ALL_STAT_KEYS.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
+  box.statPoints[key] = Math.max(0, Math.min(val, MAX_PER, TOTAL_EV - others))
+}
+
+/** 目前 HP（%）輸入：1～100 */
+function onHpInput(box, event) {
+  const n = Math.trunc(Number(event.target.value))
+  if (!Number.isFinite(n) || event.target.value === '') return
+  box.hpPct = Math.max(1, Math.min(100, n))
+}
+
+function slugFallbackName(slug) {
+  return String(slug).split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+}
+/** 道具選單文字：固定道具用 i18n；半減果、屬性強化道具用道具圖鑑的在地化名稱 */
+function itemLabel(item) {
+  if (item.label) return t('damageCalc.' + item.label)
+  const hit = itemCatalogBySlug.value.get(item.id)
+  const name = (hit && localizedName(hit)) || slugFallbackName(item.id)
+  if (item.boostType) return t('damageCalc.typeBoostItem', { name, type: t('pokemon.types.' + item.boostType) })
+  const type = t('pokemon.types.' + item.berryType)
+  return item.berryType === 'normal'
+    ? t('damageCalc.berryResistNormal', { name, type })
+    : t('damageCalc.berryResist', { name, type })
+}
+async function loadCatalogs() {
+  const toMap = (list) => new Map(
+    (Array.isArray(list) ? list : []).filter((x) => x?.name).map((x) => [String(x.name).toLowerCase(), x]),
+  )
+  await Promise.all([
+    getItemCatalog().then((list) => { itemCatalogBySlug.value = toMap(list) }).catch(() => {}),
+    getAbilityCatalog().then((list) => { abilityCatalogBySlug.value = toMap(list) }).catch(() => {}),
+  ])
+}
+
+/* ── 特性選單 ── */
+function abilityData(box, slug) {
+  return box.abilityOptions.find((a) => String(a.name).toLowerCase() === slug) || abilityCatalogBySlug.value.get(slug) || null
+}
+/** 特性名稱：特性圖鑑的在地化名稱；冠軍賽新特性若圖鑑還沒有中文／日文名稱，用 i18n 的備援名稱 */
+function abilityLabel(box, slug) {
+  const d = abilityData(box, slug)
+  const fallbackKey = 'damageCalc.abilityNames.' + slug
+  const localMissing = locale.value === 'zh-TW' ? !d?.chineseName : locale.value === 'ja' ? !d?.japaneseName : false
+  if ((!d || localMissing) && te(fallbackKey)) return t(fallbackKey)
+  return (d && localizedName(d)) || slugFallbackName(slug)
+}
+/** 這隻寶可夢的特性（含沒有傷害效果的）＋其他有效果的特性（技能交換、隊友） */
+function abilityGroups(side) {
+  const box = side === 'attacker' ? attacker : defender
+  const own = box.abilityOptions.map((a) => String(a.name).toLowerCase())
+  const others = Object.keys(DAMAGE_ABILITIES)
+    .filter((id) => abilityAffects(id, side) && !own.includes(id))
+    .sort((x, y) => abilityLabel(box, x).localeCompare(abilityLabel(box, y)))
+  return {
+    own: own.map((id) => ({ id, label: abilityLabel(box, id), noEffect: !abilityAffects(id, side) })),
+    others: others.map((id) => ({ id, label: abilityLabel(box, id) })),
+  }
+}
+function abilityDescription(side) {
+  const box = side === 'attacker' ? attacker : defender
+  if (!box.ability) return ''
+  return localizedDescription(abilityData(box, box.ability))
+}
+const attackerAbilityToggle = computed(() => (ABILITY_TOGGLES.includes(attacker.ability) ? attacker.ability : null))
+const atkAbilityNoEffect = computed(() => !!attacker.ability && !abilityAffects(attacker.ability, 'attacker'))
+const defAbilityNoEffect = computed(() => !!defender.ability && !abilityAffects(defender.ability, 'defender'))
+
+function toggleRadio(obj, key, value) { obj[key] = obj[key] === value ? null : value }
 
 function pokeLabel(p) { return localizedName(p) || p.displayName || p.apiName }
 function moveLabel(m) { return localizedName(m) || m.displayName || m.name || m.apiName }
+/** 依性格回傳某項能力的加減（1 = 上升、-1 = 下降、0 = 不變） */
 function natureBoostValue(natureId, statKey) {
-  const def = NATURE_DEFS[natureId]
-  if (!def) return 0
-  if (def.up === statKey) return 1
-  if (def.down === statKey) return -1
+  const m = NATURE_DEFS[natureId]?.mult?.[statKey]
+  if (m > 1) return 1
+  if (m < 1) return -1
   return 0
 }
 function cloneStatPoints(points) {
-  return {
-    hp: Number(points?.hp) || 0,
-    attack: Number(points?.attack) || 0,
-    defense: Number(points?.defense) || 0,
-    specialAttack: Number(points?.specialAttack) || 0,
-    specialDefense: Number(points?.specialDefense) || 0,
-    speed: Number(points?.speed) || 0,
-  }
+  return Object.fromEntries(ALL_STAT_KEYS.map((k) => [k, Number(points?.[k]) || 0]))
 }
 function resolvePokemonFromTeamMember(member) {
   const apiName = member?.pokemon?.apiName
@@ -333,6 +592,8 @@ function normalizeImportedTeamMembers(snapshot) {
       pokemon: raw.pokemon,
       statPoints: cloneStatPoints(raw.statPoints),
       nature: raw.nature || 'serious',
+      ability: raw.ability || null,
+      item: raw.item || null,
     }
   })
 }
@@ -370,6 +631,12 @@ async function fetchMyTeamsForImport() {
     myTeamsLoading.value = false
   }
 }
+/** 隊伍成員的特性、道具可能是字串 slug 或物件 */
+function slugOfField(v) {
+  if (!v) return null
+  const s = typeof v === 'string' ? v : v.name || v.apiName || ''
+  return String(s).toLowerCase().trim().replace(/\s+/g, '-') || null
+}
 async function importFromTeamMember(side, member) {
   const pokemon = resolvePokemonFromTeamMember(member)
   if (!pokemon) return
@@ -377,134 +644,296 @@ async function importFromTeamMember(side, member) {
 
   const box = side === 'attacker' ? attacker : defender
   box.statPoints = cloneStatPoints(member?.statPoints)
+  for (const k of Object.keys(box.natureBoost)) box.natureBoost[k] = natureBoostValue(member?.nature, k)
+  const ab = slugOfField(member?.ability)
+  if (ab) box.ability = ab
+  const it = slugOfField(member?.item)
+  const list = side === 'attacker' ? ATK_ITEMS : DEF_ITEMS
+  if (it && !isMega(pokemon)) box.item = list.some((x) => x.id === it) ? it : 'other-item'
+}
 
-  if (side === 'attacker') {
-    box.natureBoost.attack = natureBoostValue(member?.nature, 'attack')
-    box.natureBoost.specialAttack = natureBoostValue(member?.nature, 'specialAttack')
-  } else {
-    box.natureBoost.defense = natureBoostValue(member?.nature, 'defense')
-    box.natureBoost.specialDefense = natureBoostValue(member?.nature, 'specialDefense')
+/* ═══ 計算 ═══ */
+
+function speedOf(box, side) {
+  const s = computeStat(box.pokemon, 'speed', box.statPoints, side)
+  return box.status === 'paralyze' ? Math.floor(s / 2) : s
+}
+function statsOf(box, side) {
+  const p = box.pokemon
+  return {
+    hp: computeStat(p, 'hp', box.statPoints, side),
+    atk: computeStat(p, 'attack', box.statPoints, side),
+    def: computeStat(p, 'defense', box.statPoints, side),
+    spa: computeStat(p, 'specialAttack', box.statPoints, side),
+    spd: computeStat(p, 'specialDefense', box.statPoints, side),
+    spe: speedOf(box, side),
   }
 }
-function moveTypeName(m) {
-  const tp = m.type
-  if (!tp) return ''
-  return typeof tp === 'string' ? tp.toLowerCase() : String(tp.name || '').toLowerCase()
-}
-function moveSlug(m) {
-  return String(m?.name || m?.apiName || '').toLowerCase()
-}
-function isMove(m, slug) {
-  return moveSlug(m) === slug
-}
-function effectiveMoveType(m, weather) {
-  if (isMove(m, 'weather-ball') && WEATHER_BALL_TYPES[weather]) {
-    return WEATHER_BALL_TYPES[weather]
-  }
-  return moveTypeName(m)
-}
-function effectiveMovePower(m, defenderStatus) {
-  const basePower = Number(m?.power)
-  if (!Number.isFinite(basePower) || basePower < 1) return basePower
+const atkWeightAuto = computed(() => speciesWeight(attacker.pokemon?.apiName))
+const defWeightAuto = computed(() => speciesWeight(defender.pokemon?.apiName))
+
+/** 組出一個招式的計算情境；opts 為招式專屬選項（比較表的其他招式用預設值） */
+function buildScenario(m, opts = freshMoveOpts(), extra = {}) {
+  const ap = attacker.pokemon
+  const dp = defender.pokemon
+  if (!m || !ap || !dp) return null
   const slug = moveSlug(m)
-  if (defenderStatus && DEFENDER_STATUS_MOVE_POWER_MULTIPLIER[slug]) {
-    return basePower * DEFENDER_STATUS_MOVE_POWER_MULTIPLIER[slug]
+  const type = moveTypeName(m)
+  if (!type) return null
+  const power = Number(m.power)
+  if ((!Number.isFinite(power) || power < 1) && !FIXED_POWERLESS.includes(slug)) return null
+  return {
+    level: 50,
+    doubles: isDoubles.value,
+    attacker: {
+      apiName: ap.apiName,
+      types: attacker.types.length ? attacker.types : normalizeTypesFromPokemon(ap),
+      stats: statsOf(attacker, 'attacker'),
+      rank: attacker.rank,
+      ability: attacker.ability,
+      item: isMega(ap) ? null : attacker.item,
+      isMega: isMega(ap),
+      status: attacker.status,
+      hpPct: attacker.hpPct,
+      crit: attacker.crit,
+      abilityOn: attacker.abilityOn,
+      alliesFainted: attacker.alliesFainted,
+      boostCount: attacker.boostCount,
+      metronomeUses: attacker.metronomeUses,
+      weightKg: opts.atkWeight ?? atkWeightAuto.value ?? 0,
+    },
+    defender: {
+      apiName: dp.apiName,
+      types: defender.types.length ? defender.types : normalizeTypesFromPokemon(dp),
+      stats: statsOf(defender, 'defender'),
+      rank: defender.rank,
+      atkRank: defender.atkRank,
+      ability: defender.ability,
+      item: isMega(dp) ? null : defender.item,
+      isMega: isMega(dp),
+      status: defender.status,
+      hpPct: defender.hpPct,
+      weightKg: opts.defWeight ?? defWeightAuto.value ?? 0,
+    },
+    move: { slug, type, category: isPhysicalMove(m) ? 'physical' : 'special', power: Number.isFinite(power) ? power : 0 },
+    options: {
+      hits: opts.hits,
+      moveCondition: opts.moveCondition,
+      rageFistHits: opts.rageFistHits,
+      lastRespectsFainted: extra.lastRespects ?? 0,
+      abilityCondition: extra.abilityCondition ?? true,
+      spreadHitsMultiple: extra.spreadHitsMultiple ?? true,
+      atkSpeed: opts.atkSpeed ?? undefined,
+      defSpeed: opts.defSpeed ?? undefined,
+    },
+    field: {
+      weather: field.weather,
+      terrain: field.terrain,
+      helpingHand: atkField.value.helpingHand,
+      screen: defField.value.screen,
+      friendGuard: defField.value.friendGuard,
+      stealthRock: defField.value.stealthRock,
+    },
   }
-  if (isMove(m, 'last-respects')) {
-    return Math.min(basePower * (1 + lastRespectsBoostCount.value), LAST_RESPECTS_MAX_POWER)
+}
+
+function withPercent(r) {
+  if (!r) return null
+  const hp = r.hp
+  const pct = (v) => (hp > 0 ? Math.round((v / hp) * 1000) / 10 : 0)
+  return {
+    ...r,
+    pctMin: pct(r.min),
+    pctMax: pct(r.max),
+    srPct: r.srDmg ? pct(r.srDmg) : null,
   }
-  return basePower
 }
 
 const damagePreview = computed(() => {
-  const m = selectedMove.value
-  const ap = attacker.pokemon
-  const dp = defender.pokemon
-  if (!m || !ap || !dp || isStatusLikeMove(m)) return null
-  const pw = effectiveMovePower(m, defender.status)
-  if (!Number.isFinite(pw) || pw < 1) return null
-  const cat = String(m.category || 'PHYSICAL').toUpperCase()
-  const isPhysical = cat === 'PHYSICAL'
-  const atkKey = isPhysical ? 'attack' : 'specialAttack'
-  const defKey = isPhysical ? 'defense' : 'specialDefense'
-
-  let A = computeStat(ap, atkKey, attacker.statPoints, 'attacker')
-  let D = computeStat(dp, defKey, defender.statPoints, 'defender')
-  const hp = computeStat(dp, 'hp', defender.statPoints, 'defender')
-  const moveType = effectiveMoveType(m, attacker.weather)
-  if (!moveType) return null
-
-  const multMap = getDefenseMultipliers(defender.types.length ? defender.types : ['normal'])
-  const typeMult = multMap[moveType] ?? 1
-  const atkTypes = attacker.types.length ? attacker.types : normalizeTypesFromPokemon(ap)
-  const isStab = attacker.ability === 'protean' || atkTypes.includes(moveType)
-  let stab = isStab ? 1.5 : 1
-
-  const { mod: otherMod, stabOverride, effectiveAtkRank, effectiveDefRank } = computeModifiers({
-    atkAbility: attacker.ability,
-    defAbility: defender.ability,
-    terrain: attacker.terrain,
-    weather: attacker.weather,
-    screen: defender.screen,
-    doubleScreen: defender.doubleScreen,
-    atkItem: attacker.item,
-    defItem: defender.item,
-    atkRank: attacker.rank,
-    defRank: defender.rank,
-    crit: attacker.crit,
-    status: attacker.status,
-    spread: defender.spread,
-    isPhysical, moveType, typeMult, isStab,
-    movePower: pw,
+  const sc = buildScenario(selectedMove.value, moveOpts, {
+    lastRespects: lastRespectsBoostCount.value,
+    abilityCondition: attacker.abilityCondition,
+    spreadHitsMultiple: field.spreadHitsMultiple,
   })
-  if (stabOverride && isStab) stab = stabOverride
+  if (!sc) return null
+  return withPercent(calcScenario(sc))
+})
 
-  A = Math.max(1, Math.floor(A * rankMultiplier(effectiveAtkRank)))
-  D = Math.max(1, Math.floor(D * rankMultiplier(effectiveDefRank)))
-  const defenderTypes = defender.types.length ? defender.types : normalizeTypesFromPokemon(dp)
-  if (isPhysical && attacker.weather === 'snow' && defenderTypes.includes('ice')) {
-    D = Math.max(1, Math.floor(D * 1.5))
-  }
-
-  const range = calcDamageRange({
-    level: 50, power: pw, attack: A, defense: D,
-    stab, typeMultiplier: typeMult, otherMultiplier: otherMod,
-  })
-  if (!range) return null
-
-  const pctMin = hp > 0 ? Math.round((range.min / hp) * 1000) / 10 : 0
-  const pctMax = hp > 0 ? Math.round((range.max / hp) * 1000) / 10 : 0
-
-  let srDmg = null, srPct = null
-  if (defender.stealthRock && hp > 0) {
-    const dTypes = defender.types.length ? defender.types : ['normal']
-    srDmg = stealthRockDamage(hp, dTypes)
-    srPct = Math.round((srDmg / hp) * 1000) / 10
-  }
-
+function koTextOf(r) {
+  const ko = r?.ko
+  if (!ko) return null
+  const sr = r.srDmg ? t('damageCalc.koAfterStealthRock') : ''
+  if (ko.beyond) return { level: 'none', text: t('damageCalc.koBeyond', { n: ko.hits }) + sr }
+  if (ko.chance >= 1) return { level: 'sure', text: t('damageCalc.koGuaranteed', { n: ko.hits }) + sr }
   return {
-    ...range, A, D, hp, typeMult, stab, atkKey, defKey,
-    pctMin, pctMax, otherMod, srDmg, srPct, power: pw, moveType,
+    level: 'chance',
+    text: t('damageCalc.koChance', { n: ko.hits, pct: formatKoPercent(ko.chance) }) + sr,
   }
+}
+const koText = computed(() => koTextOf(damagePreview.value))
+
+/** 無效的原因：屬性、特性、道具、精神場地、招式失敗 */
+const immuneText = computed(() => {
+  const r = damagePreview.value
+  if (!r?.immune) return ''
+  const reason = r.immuneReason
+  if (reason === 'type') return t('damageCalc.immuneResult', { type: t('pokemon.types.' + r.moveType) })
+  if (reason === 'psychic-terrain') return t('damageCalc.immunePsychicTerrain')
+  if (reason === 'fail') return t('damageCalc.immuneFail')
+  if (reason === 'air-balloon') return t('damageCalc.immuneByItem', { name: t('damageCalc.itemAirBalloon') })
+  return t('damageCalc.immuneByAbility', { name: abilityLabel(defender, reason) })
 })
 
 const damageBar = computed(() => {
   const preview = damagePreview.value
-  if (!preview) return null
-
+  if (!preview || preview.immune) return null
+  const hpPct = preview.hp > 0 ? Math.round((preview.curHp / preview.hp) * 1000) / 10 : 100
   const min = Math.max(0, Math.min(preview.pctMin, preview.pctMax))
   const max = Math.max(0, Math.max(preview.pctMin, preview.pctMax))
-  const cappedMin = Math.min(100, min)
-  const cappedMax = Math.min(100, max)
-
+  const cappedMin = Math.min(hpPct, min)
+  const cappedMax = Math.min(hpPct, max)
   return {
     min,
     max,
+    remaining: hpPct,
     left: cappedMin,
     width: Math.max(0, cappedMax - cappedMin),
-    overflow: Math.max(0, Math.round((max - 100) * 10) / 10),
+    overflow: Math.max(0, Math.round((max - hpPct) * 10) / 10),
   }
 })
+
+/** 結果卡上的生效條件 */
+const activeConditions = computed(() => {
+  const r = damagePreview.value
+  if (!r || r.immune) return []
+  const list = []
+  const rankText = (n) => (n > 0 ? '+' + n : String(n))
+  if (attacker.rank) list.push(t('damageCalc.condAtkRank', { rank: rankText(attacker.rank) }))
+  if (defender.rank) list.push(t('damageCalc.condDefRank', { rank: rankText(defender.rank) }))
+  if (r.crit) list.push(t('damageCalc.crit'))
+  if (field.weather) list.push(t('damageCalc.' + WEATHERS.find((w) => w.id === field.weather).label))
+  if (field.terrain) list.push(t('damageCalc.' + TERRAINS.find((x) => x.id === field.terrain).label))
+  if (attacker.ability && !atkAbilityNoEffect.value) list.push(abilityLabel(attacker, attacker.ability))
+  if (defender.ability && !defAbilityNoEffect.value) {
+    list.push(r.defAbilityIgnored
+      ? t('damageCalc.condAbilityIgnored', { name: abilityLabel(defender, defender.ability) })
+      : abilityLabel(defender, defender.ability))
+  }
+  if (attacker.status) list.push(t('damageCalc.condAtkStatus', { status: t('damageCalc.' + STATUS_CONDITIONS.find((s) => s.id === attacker.status).label) }))
+  if (defender.status) list.push(t('damageCalc.condDefStatus', { status: t('damageCalc.' + STATUS_CONDITIONS.find((s) => s.id === defender.status).label) }))
+  if (attacker.hpPct < 100) list.push(t('damageCalc.condAtkHp', { pct: attacker.hpPct }))
+  if (defender.hpPct < 100) list.push(t('damageCalc.condDefHp', { pct: defender.hpPct }))
+  return list
+})
+
+/* ── 比較 ── */
+function isPinned(m) {
+  return pinnedMoves.value.some((x) => moveSlug(x) === moveSlug(m))
+}
+function togglePin(m) {
+  if (!m) return
+  if (isPinned(m)) pinnedMoves.value = pinnedMoves.value.filter((x) => moveSlug(x) !== moveSlug(m))
+  else if (pinnedMoves.value.length < MAX_COMPARE) pinnedMoves.value = [...pinnedMoves.value, m]
+}
+const comparisonRows = computed(() =>
+  pinnedMoves.value.map((m) => {
+    const isSel = moveSlug(m) === selSlug.value
+    let r = damagePreview.value
+    if (!isSel) {
+      const sc = buildScenario(m)
+      r = sc ? withPercent(calcScenario(sc)) : null
+    }
+    return { move: m, result: r, ko: r && !r.immune ? koTextOf(r) : null, selected: isSel }
+  }),
+)
+
+/* ── 分享連結 ── */
+const SP_ORDER = ALL_STAT_KEYS
+const NB_ORDER = ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
+function encodeSide(box, extraKeys) {
+  const o = {
+    p: box.pokemon?.apiName,
+    sp: SP_ORDER.map((k) => box.statPoints[k] || 0),
+    n: NB_ORDER.map((k) => box.natureBoost[k] || 0),
+    ab: box.ability, it: box.item, r: box.rank, st: box.status, hp: box.hpPct,
+  }
+  for (const k of extraKeys) o[k] = box[k]
+  return o
+}
+const ATK_EXTRA = ['crit', 'abilityOn', 'alliesFainted', 'boostCount', 'metronomeUses']
+const DEF_EXTRA = ['atkRank']
+function buildShareState() {
+  return {
+    v: 1,
+    a: encodeSide(attacker, ATK_EXTRA),
+    d: encodeSide(defender, DEF_EXTRA),
+    f: { fm: field.format, w: field.weather, t: field.terrain, s: field.sides },
+    m: selectedMove.value ? {
+      s: selSlug.value, o: { ...moveOpts }, lr: lastRespectsBoostCount.value,
+      sp: field.spreadHitsMultiple, ac: attacker.abilityCondition,
+    } : null,
+    c: pinnedMoves.value.map(moveSlug),
+  }
+}
+function toBase64Url(str) {
+  const bytes = new TextEncoder().encode(str)
+  let bin = ''
+  for (const b of bytes) bin += String.fromCharCode(b)
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
+function fromBase64Url(s) {
+  const bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'))
+  return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
+}
+async function copyShareLink() {
+  const state = toBase64Url(JSON.stringify(buildShareState()))
+  const href = router.resolve({ name: route.name, query: { calc: state } }).href
+  const url = new URL(href, window.location.origin).toString()
+  const ok = await copyText(url)
+  shareStatus.value = ok ? t('damageCalc.shareCopied') : t('damageCalc.shareFailed')
+  setTimeout(() => { shareStatus.value = '' }, 2500)
+}
+async function applySide(side, s, extraKeys) {
+  if (!s?.p) return
+  const p = allPokemon.value.find((x) => x.apiName === s.p)
+  if (!p) return
+  await applyPokemon(side, p)
+  const box = side === 'attacker' ? attacker : defender
+  if (Array.isArray(s.sp)) SP_ORDER.forEach((k, i) => { box.statPoints[k] = Math.max(0, Math.min(MAX_PER, Number(s.sp[i]) || 0)) })
+  if (Array.isArray(s.n)) NB_ORDER.forEach((k, i) => { box.natureBoost[k] = Math.sign(Number(s.n[i]) || 0) })
+  if ('ab' in s) box.ability = s.ab || null
+  if ('it' in s) box.item = s.it || null
+  box.rank = Math.max(-6, Math.min(6, Number(s.r) || 0))
+  box.status = STATUS_CONDITIONS.some((x) => x.id === s.st) ? s.st : null
+  box.hpPct = Math.max(1, Math.min(100, Number(s.hp) || 100))
+  for (const k of extraKeys) if (k in s) box[k] = s[k]
+}
+async function applyShareState(encoded) {
+  let st
+  try { st = JSON.parse(fromBase64Url(encoded)) } catch { return false }
+  if (!st || st.v !== 1) return false
+  if (st.f) {
+    field.format = st.f.fm === 'singles' ? 'singles' : 'doubles'
+    field.weather = WEATHERS.some((w) => w.id === st.f.w) ? st.f.w : null
+    field.terrain = TERRAINS.some((x) => x.id === st.f.t) ? st.f.t : null
+    if (st.f.s?.attacker && st.f.s?.defender) {
+      field.sides = { attacker: { ...freshSideField(), ...st.f.s.attacker }, defender: { ...freshSideField(), ...st.f.s.defender } }
+    }
+  }
+  if (st.m?.s) {
+    pendingMove = { slug: st.m.s, opts: st.m.o, lastRespects: st.m.lr, spread: st.m.sp, abilityCondition: st.m.ac }
+  }
+  await applySide('defender', st.d, DEF_EXTRA)
+  await applySide('attacker', st.a, ATK_EXTRA)
+  if (Array.isArray(st.c) && st.c.length) {
+    const stop = watch(learnableMoves, (list) => {
+      if (!list.length) return
+      pinnedMoves.value = st.c.map((slug) => list.find((x) => moveSlug(x) === slug)).filter(Boolean).slice(0, MAX_COMPARE)
+      stop()
+    })
+  }
+  return true
+}
 
 watch(
   selectedImportSource,
@@ -545,14 +974,41 @@ watch(
 onMounted(async () => {
   loading.value = true
   try {
+    loadCatalogs()
     const pokRes = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(pokRes.data) ? pokRes.data : []
-    await applyHandoffFromQuery()
+    const shared = queryString(route.query.calc)
+    if (!(shared && await applyShareState(shared))) await applyHandoffFromQuery()
     await waitForInit()
     if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) { console.error(e) }
   finally { loading.value = false }
 })
+
+/* ── 範本用的小工具 ── */
+function statKeyLabel(key) {
+  return t('pokemon.stats.' + key)
+}
+const moveCondKey = computed(() => MOVE_CONDITIONS[selSlug.value] || null)
+const selHitRange = computed(() => {
+  const r = moveHitRange(selSlug.value)
+  if (!r) return null
+  if (selSlug.value === 'population-bomb') return { min: 1, max: 10 }
+  if (r.fixed && selSlug.value !== 'triple-axel') return null
+  return r.fixed ? { min: 1, max: r.max } : r
+})
+const selHits = computed(() => moveOpts.hits ?? defaultHits(selSlug.value, attacker.ability))
+const showMoveOptions = computed(() => {
+  const s = selSlug.value
+  if (!s) return false
+  return !!(moveCondKey.value || selHitRange.value || isWeightMove(s) || SPEED_MOVES.includes(s) ||
+    ['stored-power', 'power-trip', 'rage-fist', 'last-respects', 'foul-play', 'knock-off', 'poltergeist', 'acrobatics'].includes(s) ||
+    ATTACKER_HP_MOVES.includes(s) || DEFENDER_HP_MOVES.includes(s))
+})
+const selNeedsAtkHp = computed(() => ATTACKER_HP_MOVES.includes(selSlug.value))
+const selNeedsDefHp = computed(() => DEFENDER_HP_MOVES.includes(selSlug.value))
+const atkAdvancedOpen = computed(() => attacker.hpPct < 100 || !!attacker.status || selNeedsAtkHp.value)
+const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status || selNeedsDefHp.value)
 </script>
 
 <template>
@@ -623,6 +1079,64 @@ onMounted(async () => {
         </div>
       </section>
 
+      <!-- ═══════════ 場地 ═══════════ -->
+      <section class="side-card field-card" :aria-label="t('damageCalc.fieldTitle')">
+        <div class="field-card-head">
+          <h2 class="side-title field">{{ t('damageCalc.fieldTitle') }}</h2>
+          <div class="format-switch" role="group" :aria-label="t('damageCalc.formatTitle')">
+            <button
+              v-for="f in ['doubles', 'singles']"
+              :key="f"
+              type="button"
+              class="toggle-chip"
+              :class="{ active: field.format === f }"
+              :aria-pressed="field.format === f"
+              @click="field.format = f"
+            >{{ t(f === 'doubles' ? 'damageCalc.formatDoubles' : 'damageCalc.formatSingles') }}</button>
+          </div>
+          <button type="button" class="linkish" @click="resetField">{{ t('damageCalc.resetField') }}</button>
+        </div>
+        <div class="field-grid">
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="w in WEATHERS" :key="w.id" type="button" class="toggle-chip" :class="{ active: field.weather === w.id }" :aria-pressed="field.weather === w.id" @click="toggleRadio(field, 'weather', w.id)">{{ t('damageCalc.' + w.label) }}</button>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.terrainTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="tr in TERRAINS" :key="tr.id" type="button" class="toggle-chip" :class="{ active: field.terrain === tr.id }" :aria-pressed="field.terrain === tr.id" @click="toggleRadio(field, 'terrain', tr.id)">{{ t('damageCalc.' + tr.label) }}</button>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.attackerSideTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-if="isDoubles" type="button" class="toggle-chip" :class="{ active: atkField.helpingHand }" :aria-pressed="atkField.helpingHand" @click="atkField.helpingHand = !atkField.helpingHand">{{ t('damageCalc.helpingHand') }}</button>
+              <button
+                v-if="isDoubles && selectedMoveIsSpread"
+                type="button"
+                class="toggle-chip"
+                :class="{ active: field.spreadHitsMultiple }"
+                :aria-pressed="field.spreadHitsMultiple"
+                :title="t('damageCalc.spreadHint')"
+                @click="field.spreadHitsMultiple = !field.spreadHitsMultiple"
+              >{{ t('damageCalc.spread') }}</button>
+              <span v-if="!isDoubles" class="hint-muted small">{{ t('damageCalc.singlesNoAllyHint') }}</span>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.defenderSideTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="sc in SCREENS" :key="sc.id" type="button" class="toggle-chip" :class="{ active: defField.screen === sc.id }" :aria-pressed="defField.screen === sc.id" @click="toggleRadio(defField, 'screen', sc.id)">{{ t('damageCalc.' + sc.label) }}</button>
+              <button v-if="isDoubles" type="button" class="toggle-chip" :class="{ active: defField.friendGuard }" :aria-pressed="defField.friendGuard" @click="defField.friendGuard = !defField.friendGuard">{{ t('damageCalc.friendGuard') }}</button>
+              <button type="button" class="toggle-chip" :class="{ active: defField.stealthRock }" :aria-pressed="defField.stealthRock" @click="defField.stealthRock = !defField.stealthRock">{{ t('damageCalc.stealthRock') }}</button>
+            </div>
+            <p v-if="defField.screen" class="hint-muted small">{{ t(isDoubles ? 'damageCalc.screenDoublesHint' : 'damageCalc.screenSinglesHint') }}</p>
+          </div>
+        </div>
+      </section>
+
       <div class="calc-grid">
         <!-- ═══════════ 攻擊方 ═══════════ -->
         <section class="side-card">
@@ -651,44 +1165,103 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.megaForm') }}</label>
               <select class="field-select" :value="attacker.pokemon.apiName" @change="onFormSelect('attacker', $event.target.value)">
                 <option v-for="opt in formOptionsFor('attacker')" :key="opt.apiName" :value="opt.apiName">
-                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? ' (Mega)' : '' }}
+                  {{ pokeLabel(opt) }}{{ isMega(opt) ? t('damageCalc.megaSuffix') : '' }}
                 </option>
               </select>
             </div>
 
             <!-- 特性 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.atkAbilityTitle') }}</label>
-              <select class="field-select" v-model="attacker.ability">
+              <label class="field-label" for="atk-ability">{{ t('damageCalc.atkAbilityTitle') }}</label>
+              <select id="atk-ability" class="field-select" v-model="attacker.ability">
                 <option :value="null">--</option>
-                <option v-for="a in ATK_ABILITIES" :key="a.id" :value="a.id">{{ t('damageCalc.' + a.label) }}</option>
+                <optgroup v-if="abilityGroups('attacker').own.length" :label="t('damageCalc.abilityOwnGroup')">
+                  <option v-for="a in abilityGroups('attacker').own" :key="a.id" :value="a.id">{{ a.label }}{{ a.noEffect ? t('damageCalc.abilityNoEffectSuffix') : '' }}</option>
+                </optgroup>
+                <optgroup :label="t('damageCalc.abilityOtherGroup')">
+                  <option v-for="a in abilityGroups('attacker').others" :key="a.id" :value="a.id">{{ a.label }}</option>
+                </optgroup>
               </select>
+              <p v-if="abilityDescription('attacker')" class="hint-muted small ability-desc">{{ abilityDescription('attacker') }}</p>
+              <p v-if="atkAbilityNoEffect" class="hint-muted small">{{ t('damageCalc.abilityNoEffectHint') }}</p>
+              <p
+                v-if="abilityConditionState?.auto"
+                class="hint-muted small ability-cond-auto"
+                :class="{ met: abilityConditionState.met }"
+              >
+                {{ t('damageCalc.abilityCondAuto.' + attackerAbilityCondition + (abilityConditionState.met ? 'Yes' : 'No'), { move: moveLabel(selectedMove) }) }}
+              </p>
+              <template v-else-if="abilityConditionState">
+                <div class="toggle-chips sub">
+                  <button
+                    type="button"
+                    class="toggle-chip small"
+                    :class="{ active: attacker.abilityCondition }"
+                    :aria-pressed="attacker.abilityCondition"
+                    @click="attacker.abilityCondition = !attacker.abilityCondition"
+                  >
+                    {{ t(attackerAbilityCondition === 'contact' ? 'damageCalc.abilityCondContact' : 'damageCalc.abilityCondSecondary') }}
+                  </button>
+                </div>
+                <p class="hint-muted small">{{ t('damageCalc.abilityCondHint') }}</p>
+              </template>
+              <div v-if="attackerAbilityToggle" class="toggle-chips sub">
+                <button
+                  type="button"
+                  class="toggle-chip small"
+                  :class="{ active: attacker.abilityOn }"
+                  :aria-pressed="attacker.abilityOn"
+                  @click="attacker.abilityOn = !attacker.abilityOn"
+                >{{ t('damageCalc.abilityToggle.' + attackerAbilityToggle) }}</button>
+              </div>
+              <div v-if="attacker.ability === 'supreme-overlord'" class="sub-row">
+                <span class="hint-muted small">{{ t('damageCalc.alliesFainted') }}</span>
+                <div class="toggle-chips">
+                  <button v-for="n in faintedOptions" :key="n" type="button" class="toggle-chip small" :class="{ active: attacker.alliesFainted === n }" :aria-pressed="attacker.alliesFainted === n" @click="attacker.alliesFainted = n">{{ n }}</button>
+                </div>
+              </div>
             </div>
 
             <!-- 道具 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
-              <div class="item-select-row">
-                <ItemIcon v-if="attacker.item" :slug="getDamageCalcItemSpriteSlug(attacker.item)" :size="24" />
-                <select class="field-select" v-model="attacker.item">
-                  <option :value="null">--</option>
-                  <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+              <label class="field-label" for="atk-item">{{ t('damageCalc.itemTitle') }}</label>
+              <p v-if="isMega(attacker.pokemon)" class="hint-muted small">{{ t('damageCalc.megaStoneLocked') }}</p>
+              <div v-else class="item-select-row">
+                <ItemIcon v-if="attacker.item && attacker.item !== 'other-item'" :slug="getDamageCalcItemSpriteSlug(attacker.item)" :size="24" />
+                <select id="atk-item" class="field-select" v-model="attacker.item">
+                  <option :value="null">{{ t('damageCalc.itemNone') }}</option>
+                  <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ itemLabel(i) }}</option>
                 </select>
+              </div>
+              <div v-if="attacker.item === 'metronome' && !isMega(attacker.pokemon)" class="sub-row">
+                <span class="hint-muted small">{{ t('damageCalc.metronomeUses') }}</span>
+                <div class="toggle-chips">
+                  <button v-for="n in METRONOME_OPTIONS" :key="n" type="button" class="toggle-chip small" :class="{ active: attacker.metronomeUses === n }" :aria-pressed="attacker.metronomeUses === n" @click="attacker.metronomeUses = n">{{ t('damageCalc.metronomeUseN', { n: n + 1 }) }}</button>
+                </div>
               </div>
             </div>
 
-            <!-- EV -->
+            <!-- 能力點數與性格 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(attacker, ATTACKER_EV_KEYS), total: TOTAL_EV }) }}</label>
+              <div class="ev-head">
+                <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(attacker), total: TOTAL_EV }) }}</label>
+                <select class="nature-select" :value="natureIdOf(attacker)" :aria-label="t('damageCalc.natureSelectAria')" @change="setNature('attacker', $event.target.value)">
+                  <option value="" disabled>{{ t('damageCalc.natureCustom') }}</option>
+                  <option v-for="id in NATURE_IDS" :key="id" :value="id">{{ t('pokemon.natures.' + id) }}</option>
+                </select>
+              </div>
+              <p v-if="hiddenEV(attacker, attackerEvKeys) > 0" class="hint-muted small">{{ t('damageCalc.hiddenEvNote', { n: hiddenEV(attacker, attackerEvKeys) }) }}</p>
+              <p v-if="selSlug === 'foul-play'" class="hint-muted small">{{ t('damageCalc.foulPlayHint') }}</p>
+              <p v-if="selSlug === 'body-press'" class="hint-muted small">{{ t('damageCalc.bodyPressHint') }}</p>
               <div class="stat-rows">
-                <div v-for="key in ATTACKER_EV_KEYS" :key="'a-' + key" class="stat-row">
-                  <span class="stat-label">{{ t('pokemon.stats.' + key) }}</span>
+                <div v-for="key in attackerEvKeys" :key="'a-' + key" class="stat-row">
+                  <span class="stat-label">{{ statKeyLabel(key) }}</span>
                   <button
                     type="button"
                     class="nature-arrow"
                     :class="{ up: attacker.natureBoost[key] === 1, down: attacker.natureBoost[key] === -1 }"
                     :title="t('damageCalc.natureBoostTitle')"
-                    :aria-label="t('damageCalc.natureBoostAria', { stat: t('pokemon.stats.' + key) })"
+                    :aria-label="t('damageCalc.natureBoostAria', { stat: statKeyLabel(key) })"
                     @click="cycleNatureBoost('attacker', key)"
                   >
                     <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
@@ -697,8 +1270,22 @@ onMounted(async () => {
                     <span v-else-if="attacker.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
                     <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
-                  <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" @click="setEV(attacker, key, ev, ATTACKER_EV_KEYS)">{{ ev }}</button>
+                  <div class="ev-controls">
+                    <div class="ev-presets">
+                      <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" :aria-pressed="attacker.statPoints[key] === ev" @click="setEV(attacker, key, ev)">{{ ev }}</button>
+                    </div>
+                    <input
+                      type="number"
+                      class="ev-input"
+                      inputmode="numeric"
+                      min="0"
+                      :max="MAX_PER"
+                      step="1"
+                      :value="attacker.statPoints[key]"
+                      :aria-label="t('damageCalc.evInputAria', { stat: statKeyLabel(key) })"
+                      @input="onEvInput(attacker, key, $event)"
+                      @blur="$event.target.value = attacker.statPoints[key]"
+                    />
                   </div>
                   <span class="stat-val">{{ computeStat(attacker.pokemon, key, attacker.statPoints, 'attacker') }}</span>
                 </div>
@@ -706,12 +1293,12 @@ onMounted(async () => {
             </div>
 
             <!-- Rank -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.rank') }}</label>
+            <div v-if="selSlug !== 'foul-play'" class="field-block">
+              <label class="field-label">{{ attackerStatKey ? t('damageCalc.rankFor', { stat: statKeyLabel(attackerStatKey) }) : t('damageCalc.rank') }}</label>
               <div class="rank-row">
                 <span class="rank-edge">-6</span>
                 <div class="rank-chips">
-                  <button v-for="r in RANK_OPTIONS" :key="r" type="button" class="rank-chip" :class="{ active: attacker.rank === r, negative: r < 0, positive: r > 0 }" @click="attacker.rank = attacker.rank === r ? 0 : r">{{ r > 0 ? '+' + r : r }}</button>
+                  <button v-for="r in RANK_OPTIONS" :key="r" type="button" class="rank-chip" :class="{ active: attacker.rank === r, negative: r < 0, positive: r > 0 }" :aria-pressed="attacker.rank === r" @click="attacker.rank = attacker.rank === r ? 0 : r">{{ r > 0 ? '+' + r : r }}</button>
                 </div>
                 <span class="rank-edge">+6</span>
               </div>
@@ -723,77 +1310,135 @@ onMounted(async () => {
               <p v-if="!learnableMoves.length" class="hint-muted small">{{ t('damageCalc.noLearnableMoves') }}</p>
               <template v-else>
                 <div class="move-search-row">
-                  <input v-model="moveSearch" type="search" class="field-search" :placeholder="t('common.search')" />
-                  <select v-model="moveSortKey" class="move-sort-select">
+                  <input v-model="moveSearch" type="search" class="field-search" :placeholder="t('common.search')" :aria-label="t('damageCalc.moveSearchAria')" />
+                  <select v-model="moveSortKey" class="move-sort-select" :aria-label="t('damageCalc.moveSortAria')">
                     <option value="power">{{ t('damageCalc.sortByPower') }}</option>
                     <option value="name">{{ t('damageCalc.sortByName') }}</option>
                     <option value="type">{{ t('damageCalc.sortByType') }}</option>
                   </select>
                 </div>
                 <div class="move-chips">
-                  <button v-for="m in filteredMoves" :key="m.name" type="button" class="move-chip" :class="{ active: selectedMove?.name === m.name }" @click="selectedMove = m">
-                    {{ moveLabel(m) }} <span class="move-pw">{{ m.power }}</span>
+                  <button
+                    v-for="m in filteredMoves"
+                    :key="m.name"
+                    type="button"
+                    class="move-chip"
+                    :class="['type-' + moveTypeName(m), { active: selectedMove?.name === m.name }]"
+                    :aria-pressed="selectedMove?.name === m.name"
+                    :title="t('pokemon.types.' + moveTypeName(m)) + ' · ' + t(isPhysicalMove(m) ? 'damageCalc.categoryPhysical' : 'damageCalc.categorySpecial')"
+                    @click="selectedMove = m"
+                  >
+                    <span class="move-type-dot" aria-hidden="true" />
+                    <span class="material-symbols-rounded move-cat" aria-hidden="true">{{ CATEGORY_ICONS[String(m.category || 'PHYSICAL').toUpperCase()] || 'swords' }}</span>
+                    {{ moveLabel(m) }} <span class="move-pw">{{ m.power ?? '—' }}</span>
+                    <span v-if="isPinned(m)" class="material-symbols-rounded move-pin" aria-hidden="true">push_pin</span>
                   </button>
                 </div>
               </template>
             </div>
 
-            <!-- 特殊招式 -->
-            <div v-if="selectedMoveIsLastRespects" class="field-block">
+            <!-- 招式條件 -->
+            <div v-if="showMoveOptions" class="field-block move-options">
               <label class="field-label">{{ t('damageCalc.specialMoveTitle') }}</label>
-              <p class="hint-muted small">{{ t('damageCalc.lastRespectsHint') }}</p>
-              <div class="toggle-chips">
-                <button
-                  v-for="count in LAST_RESPECTS_BOOST_OPTIONS"
-                  :key="count"
-                  type="button"
-                  class="toggle-chip"
-                  :class="{ active: lastRespectsBoostCount === count }"
-                  @click="lastRespectsBoostCount = count"
-                >
-                  {{ t('damageCalc.lastRespectsBoostCount', { count }) }}
-                </button>
+              <div v-if="selHitRange" class="sub-row">
+                <span class="hint-muted small">{{ t('damageCalc.hitCount') }}</span>
+                <div class="toggle-chips">
+                  <button
+                    v-for="n in (selHitRange.max - selHitRange.min + 1)"
+                    :key="n"
+                    type="button"
+                    class="toggle-chip small"
+                    :class="{ active: selHits === n + selHitRange.min - 1 }"
+                    :aria-pressed="selHits === n + selHitRange.min - 1"
+                    @click="moveOpts.hits = n + selHitRange.min - 1"
+                  >{{ t('damageCalc.hitN', { n: n + selHitRange.min - 1 }) }}</button>
+                </div>
               </div>
-            </div>
-
-            <!-- 天候 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="w in WEATHERS" :key="w.id" type="button" class="toggle-chip" :class="{ active: attacker.weather === w.id }" @click="toggleRadio(attacker, 'weather', w.id)">{{ t('damageCalc.' + w.label) }}</button>
+              <div v-if="moveCondKey" class="toggle-chips sub">
+                <button type="button" class="toggle-chip small" :class="{ active: moveOpts.moveCondition }" :aria-pressed="moveOpts.moveCondition" @click="moveOpts.moveCondition = !moveOpts.moveCondition">{{ t('damageCalc.moveCond.' + moveCondKey) }}</button>
               </div>
-            </div>
-
-            <!-- 場地 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.terrainTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="tr in TERRAINS" :key="tr.id" type="button" class="toggle-chip" :class="{ active: attacker.terrain === tr.id }" @click="toggleRadio(attacker, 'terrain', tr.id)">{{ t('damageCalc.' + tr.label) }}</button>
+              <template v-if="selSlug === 'last-respects'">
+                <p class="hint-muted small">{{ t('damageCalc.lastRespectsHint') }}</p>
+                <div class="toggle-chips">
+                  <button v-for="count in faintedOptions" :key="count" type="button" class="toggle-chip" :class="{ active: lastRespectsBoostCount === count }" :aria-pressed="lastRespectsBoostCount === count" @click="lastRespectsBoostCount = count">
+                    {{ t('damageCalc.lastRespectsBoostCount', { count }) }}
+                  </button>
+                </div>
+              </template>
+              <div v-if="selSlug === 'rage-fist'" class="sub-row">
+                <span class="hint-muted small">{{ t('damageCalc.rageFistHits') }}</span>
+                <div class="toggle-chips">
+                  <button v-for="n in RAGE_FIST_OPTIONS" :key="n" type="button" class="toggle-chip small" :class="{ active: moveOpts.rageFistHits === n }" :aria-pressed="moveOpts.rageFistHits === n" @click="moveOpts.rageFistHits = n">{{ n }}</button>
+                </div>
               </div>
+              <div v-if="selSlug === 'stored-power' || selSlug === 'power-trip'" class="sub-row">
+                <label class="hint-muted small" for="boost-count">{{ t('damageCalc.boostCount') }}</label>
+                <input id="boost-count" v-model.number="attacker.boostCount" type="number" min="0" max="30" class="ev-input" />
+              </div>
+              <div v-if="selSlug === 'foul-play'" class="sub-row column">
+                <span class="hint-muted small">{{ t('damageCalc.foulPlayRank') }}</span>
+                <div class="rank-chips">
+                  <button v-for="r in RANK_OPTIONS" :key="r" type="button" class="rank-chip" :class="{ active: defender.atkRank === r, negative: r < 0, positive: r > 0 }" :aria-pressed="defender.atkRank === r" @click="defender.atkRank = defender.atkRank === r ? 0 : r">{{ r > 0 ? '+' + r : r }}</button>
+                </div>
+              </div>
+              <template v-if="isWeightMove(selSlug)">
+                <div v-if="usesWeightRatio(selSlug)" class="sub-row">
+                  <label class="hint-muted small" for="atk-weight">{{ t('damageCalc.attackerWeight') }}</label>
+                  <input id="atk-weight" type="number" min="0.1" step="0.1" class="weight-input" :value="moveOpts.atkWeight ?? atkWeightAuto ?? ''" @input="moveOpts.atkWeight = $event.target.value === '' ? null : Number($event.target.value)" />
+                  <span class="hint-muted small">kg</span>
+                </div>
+                <div class="sub-row">
+                  <label class="hint-muted small" for="def-weight">{{ t('damageCalc.defenderWeight') }}</label>
+                  <input id="def-weight" type="number" min="0.1" step="0.1" class="weight-input" :value="moveOpts.defWeight ?? defWeightAuto ?? ''" @input="moveOpts.defWeight = $event.target.value === '' ? null : Number($event.target.value)" />
+                  <span class="hint-muted small">kg</span>
+                </div>
+                <p v-if="atkWeightAuto == null || defWeightAuto == null" class="hint-muted small">{{ t('damageCalc.weightUnknown') }}</p>
+              </template>
+              <template v-if="selectedNeedsSpeed">
+                <p class="hint-muted small">{{ t('damageCalc.speedHint', { atk: speedOf(attacker, 'attacker'), def: defender.pokemon ? speedOf(defender, 'defender') : '—' }) }}</p>
+              </template>
+              <p v-if="selSlug === 'knock-off'" class="hint-muted small">{{ t(damagePreview?.knockOffBoost ? 'damageCalc.knockOffOn' : 'damageCalc.knockOffOff') }}</p>
+              <p v-if="selSlug === 'poltergeist'" class="hint-muted small">{{ t('damageCalc.poltergeistHint') }}</p>
+              <p v-if="selSlug === 'acrobatics'" class="hint-muted small">{{ t('damageCalc.acrobaticsHint') }}</p>
+              <p v-if="selNeedsAtkHp" class="hint-muted small">{{ t('damageCalc.atkHpMoveHint') }}</p>
+              <p v-if="selNeedsDefHp" class="hint-muted small">{{ t('damageCalc.defHpMoveHint') }}</p>
             </div>
 
             <!-- 擊中要害 -->
             <div class="field-block">
               <label class="field-label">{{ t('damageCalc.critTitle') }}</label>
               <div class="toggle-chips">
-                <button type="button" class="toggle-chip" :class="{ active: attacker.crit }" @click="attacker.crit = !attacker.crit">{{ t('damageCalc.crit') }}</button>
+                <button type="button" class="toggle-chip" :class="{ active: attacker.crit }" :aria-pressed="attacker.crit" @click="attacker.crit = !attacker.crit">{{ t('damageCalc.crit') }}</button>
               </div>
             </div>
 
-            <!-- 狀態異常 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
-              <div class="toggle-chips">
-                <button type="button" class="toggle-chip" :class="{ active: !attacker.status }" @click="attacker.status = null">{{ t('damageCalc.statusNone') }}</button>
-                <button v-for="s in STATUS_CONDITIONS" :key="s.id" type="button" class="toggle-chip" :class="{ active: attacker.status === s.id }" @click="toggleRadio(attacker, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+            <!-- 進階：異常狀態、目前 HP -->
+            <details class="adv-block" :open="atkAdvancedOpen">
+              <summary>{{ t('damageCalc.advancedTitle') }}</summary>
+              <div class="field-block">
+                <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
+                <div class="toggle-chips">
+                  <button type="button" class="toggle-chip" :class="{ active: !attacker.status }" :aria-pressed="!attacker.status" @click="attacker.status = null">{{ t('damageCalc.statusNone') }}</button>
+                  <button v-for="s in STATUS_CONDITIONS" :key="s.id" type="button" class="toggle-chip" :class="{ active: attacker.status === s.id }" :aria-pressed="attacker.status === s.id" @click="toggleRadio(attacker, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+                </div>
               </div>
-            </div>
+              <div class="field-block">
+                <label class="field-label" for="atk-hp">{{ t('damageCalc.currentHp') }}</label>
+                <div class="hp-row">
+                  <div class="toggle-chips">
+                    <button v-for="h in HP_PRESETS" :key="h" type="button" class="toggle-chip small" :class="{ active: attacker.hpPct === h }" :aria-pressed="attacker.hpPct === h" @click="attacker.hpPct = h">{{ h }}%</button>
+                  </div>
+                  <input id="atk-hp" type="number" min="1" max="100" class="ev-input" :value="attacker.hpPct" @input="onHpInput(attacker, $event)" @blur="$event.target.value = attacker.hpPct" />
+                  <span class="hint-muted small">%</span>
+                </div>
+              </div>
+            </details>
           </template>
         </section>
 
         <!-- ═══════════ ⇄ 交換按鈕 ═══════════ -->
         <div class="swap-col">
-          <button type="button" class="btn-swap" :aria-label="t('damageCalc.swap')" @click="swapSides">⇄</button>
+          <button type="button" class="btn-swap" :aria-label="t('damageCalc.swap')" :title="t('damageCalc.swapHint')" @click="swapSides">⇄</button>
         </div>
 
         <!-- ═══════════ 防禦方 ═══════════ -->
@@ -823,66 +1468,62 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.megaForm') }}</label>
               <select class="field-select" :value="defender.pokemon.apiName" @change="onFormSelect('defender', $event.target.value)">
                 <option v-for="opt in formOptionsFor('defender')" :key="opt.apiName" :value="opt.apiName">
-                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? ' (Mega)' : '' }}
+                  {{ pokeLabel(opt) }}{{ isMega(opt) ? t('damageCalc.megaSuffix') : '' }}
                 </option>
               </select>
             </div>
 
             <!-- 特性 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.defAbilityTitle') }}</label>
-              <select class="field-select" v-model="defender.ability">
+              <label class="field-label" for="def-ability">{{ t('damageCalc.defAbilityTitle') }}</label>
+              <select id="def-ability" class="field-select" v-model="defender.ability">
                 <option :value="null">--</option>
-                <option v-for="a in DEF_ABILITIES" :key="a.id" :value="a.id">{{ t('damageCalc.' + a.label) }}</option>
+                <optgroup v-if="abilityGroups('defender').own.length" :label="t('damageCalc.abilityOwnGroup')">
+                  <option v-for="a in abilityGroups('defender').own" :key="a.id" :value="a.id">{{ a.label }}{{ a.noEffect ? t('damageCalc.abilityNoEffectSuffix') : '' }}</option>
+                </optgroup>
+                <optgroup :label="t('damageCalc.abilityOtherGroup')">
+                  <option v-for="a in abilityGroups('defender').others" :key="a.id" :value="a.id">{{ a.label }}</option>
+                </optgroup>
               </select>
-            </div>
-
-            <!-- 壁 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.screenTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="s in SCREENS" :key="s.id" type="button" class="toggle-chip" :class="{ active: defender.screen === s.id }" @click="toggleRadio(defender, 'screen', s.id)">{{ t('damageCalc.' + s.label) }}</button>
-              </div>
-              <div class="toggle-chips sub">
-                <button type="button" class="toggle-chip small" :class="{ active: defender.spread }" @click="defender.spread = !defender.spread">{{ t('damageCalc.spread') }}</button>
-                <button type="button" class="toggle-chip small" :class="{ active: defender.doubleScreen }" @click="defender.doubleScreen = !defender.doubleScreen">{{ t('damageCalc.doubleScreen') }}</button>
-              </div>
-            </div>
-
-            <!-- 隱形岩 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.hazardTitle') }}</label>
-              <div class="toggle-chips">
-                <button type="button" class="toggle-chip" :class="{ active: defender.stealthRock }" @click="defender.stealthRock = !defender.stealthRock">{{ t('damageCalc.stealthRock') }}</button>
-              </div>
+              <p v-if="abilityDescription('defender')" class="hint-muted small ability-desc">{{ abilityDescription('defender') }}</p>
+              <p v-if="defAbilityNoEffect" class="hint-muted small">{{ t('damageCalc.abilityNoEffectHint') }}</p>
+              <p v-if="damagePreview?.defAbilityIgnored" class="hint-muted small ability-cond-auto">{{ t('damageCalc.moldBreakerHint') }}</p>
             </div>
 
             <!-- 道具 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
-              <div class="item-select-row">
-                <ItemIcon v-if="defender.item" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
-                <select class="field-select" v-model="defender.item">
-                  <option :value="null">--</option>
-                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+              <label class="field-label" for="def-item">{{ t('damageCalc.itemTitle') }}</label>
+              <p v-if="isMega(defender.pokemon)" class="hint-muted small">{{ t('damageCalc.megaStoneLocked') }}</p>
+              <div v-else class="item-select-row">
+                <ItemIcon v-if="defender.item && defender.item !== 'other-item'" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
+                <select id="def-item" class="field-select" v-model="defender.item">
+                  <option :value="null">{{ t('damageCalc.itemNone') }}</option>
+                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ itemLabel(i) }}</option>
                 </select>
               </div>
             </div>
 
-            <!-- EV -->
+            <!-- 能力點數與性格 -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(defender, defenderEvKeys), total: TOTAL_EV }) }}</label>
-              <p class="hint-muted small def-ev-hint">{{ t('damageCalc.defEvHint', { stat: t('pokemon.stats.' + activeDefKey) }) }}</p>
+              <div class="ev-head">
+                <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(defender), total: TOTAL_EV }) }}</label>
+                <select class="nature-select" :value="natureIdOf(defender)" :aria-label="t('damageCalc.natureSelectAria')" @change="setNature('defender', $event.target.value)">
+                  <option value="" disabled>{{ t('damageCalc.natureCustom') }}</option>
+                  <option v-for="id in NATURE_IDS" :key="id" :value="id">{{ t('pokemon.natures.' + id) }}</option>
+                </select>
+              </div>
+              <p v-if="hiddenEV(defender, defenderEvKeys) > 0" class="hint-muted small">{{ t('damageCalc.hiddenEvNote', { n: hiddenEV(defender, defenderEvKeys) }) }}</p>
+              <p class="hint-muted small def-ev-hint">{{ t('damageCalc.defEvHint', { stat: statKeyLabel(activeDefKey) }) }}</p>
               <div class="stat-rows">
                 <div v-for="key in defenderEvKeys" :key="'d-' + key" class="stat-row">
-                  <span class="stat-label">{{ t('pokemon.stats.' + key) }}</span>
+                  <span class="stat-label">{{ statKeyLabel(key) }}</span>
                   <template v-if="key !== 'hp'">
                     <button
                       type="button"
                       class="nature-arrow"
                       :class="{ up: defender.natureBoost[key] === 1, down: defender.natureBoost[key] === -1 }"
                       :title="t('damageCalc.natureBoostTitle')"
-                      :aria-label="t('damageCalc.natureBoostAria', { stat: t('pokemon.stats.' + key) })"
+                      :aria-label="t('damageCalc.natureBoostAria', { stat: statKeyLabel(key) })"
                       @click="cycleNatureBoost('defender', key)"
                     >
                       <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
@@ -897,8 +1538,22 @@ onMounted(async () => {
                     <span class="nature-ctrl-mul">HP</span>
                     <span class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
-                  <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" @click="setEV(defender, key, ev, defenderEvKeys)">{{ ev }}</button>
+                  <div class="ev-controls">
+                    <div class="ev-presets">
+                      <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" :aria-pressed="defender.statPoints[key] === ev" @click="setEV(defender, key, ev)">{{ ev }}</button>
+                    </div>
+                    <input
+                      type="number"
+                      class="ev-input"
+                      inputmode="numeric"
+                      min="0"
+                      :max="MAX_PER"
+                      step="1"
+                      :value="defender.statPoints[key]"
+                      :aria-label="t('damageCalc.evInputAria', { stat: statKeyLabel(key) })"
+                      @input="onEvInput(defender, key, $event)"
+                      @blur="$event.target.value = defender.statPoints[key]"
+                    />
                   </div>
                   <span class="stat-val">{{ computeStat(defender.pokemon, key, defender.statPoints, 'defender') }}</span>
                 </div>
@@ -907,27 +1562,86 @@ onMounted(async () => {
 
             <!-- Rank -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.rank') }}</label>
+              <label class="field-label">{{ t('damageCalc.rankFor', { stat: statKeyLabel(activeDefKey) }) }}</label>
               <div class="rank-row">
                 <span class="rank-edge">-6</span>
                 <div class="rank-chips">
-                  <button v-for="r in RANK_OPTIONS" :key="r" type="button" class="rank-chip" :class="{ active: defender.rank === r, negative: r < 0, positive: r > 0 }" @click="defender.rank = defender.rank === r ? 0 : r">{{ r > 0 ? '+' + r : r }}</button>
+                  <button v-for="r in RANK_OPTIONS" :key="r" type="button" class="rank-chip" :class="{ active: defender.rank === r, negative: r < 0, positive: r > 0 }" :aria-pressed="defender.rank === r" @click="defender.rank = defender.rank === r ? 0 : r">{{ r > 0 ? '+' + r : r }}</button>
                 </div>
                 <span class="rank-edge">+6</span>
               </div>
             </div>
 
-            <!-- 狀態異常 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
-              <div class="toggle-chips">
-                <button type="button" class="toggle-chip" :class="{ active: !defender.status }" @click="defender.status = null">{{ t('damageCalc.statusNone') }}</button>
-                <button v-for="s in STATUS_CONDITIONS" :key="'def-' + s.id" type="button" class="toggle-chip" :class="{ active: defender.status === s.id }" @click="toggleRadio(defender, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+            <!-- 進階：異常狀態、目前 HP -->
+            <details class="adv-block" :open="defAdvancedOpen">
+              <summary>{{ t('damageCalc.advancedTitle') }}</summary>
+              <div class="field-block">
+                <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
+                <div class="toggle-chips">
+                  <button type="button" class="toggle-chip" :class="{ active: !defender.status }" :aria-pressed="!defender.status" @click="defender.status = null">{{ t('damageCalc.statusNone') }}</button>
+                  <button v-for="s in STATUS_CONDITIONS" :key="'def-' + s.id" type="button" class="toggle-chip" :class="{ active: defender.status === s.id }" :aria-pressed="defender.status === s.id" @click="toggleRadio(defender, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+                </div>
               </div>
-            </div>
+              <div class="field-block">
+                <label class="field-label" for="def-hp">{{ t('damageCalc.currentHp') }}</label>
+                <div class="hp-row">
+                  <div class="toggle-chips">
+                    <button v-for="h in HP_PRESETS" :key="h" type="button" class="toggle-chip small" :class="{ active: defender.hpPct === h }" :aria-pressed="defender.hpPct === h" @click="defender.hpPct = h">{{ h }}%</button>
+                  </div>
+                  <input id="def-hp" type="number" min="1" max="100" class="ev-input" :value="defender.hpPct" @input="onHpInput(defender, $event)" @blur="$event.target.value = defender.hpPct" />
+                  <span class="hint-muted small">%</span>
+                </div>
+              </div>
+            </details>
           </template>
         </section>
       </div>
+
+      <!-- ═══════════ 招式比較 ═══════════ -->
+      <section v-if="pinnedMoves.length" class="side-card compare-card" :aria-label="t('damageCalc.compareTitle')">
+        <div class="compare-head">
+          <h2 class="side-title field">{{ t('damageCalc.compareTitle') }}</h2>
+          <button type="button" class="linkish" @click="pinnedMoves = []">{{ t('damageCalc.compareClear') }}</button>
+        </div>
+        <div class="compare-scroll">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ t('damageCalc.selectMove') }}</th>
+                <th scope="col">{{ t('damageCalc.damageRange') }}</th>
+                <th scope="col">{{ t('damageCalc.compareHp') }}</th>
+                <th scope="col">{{ t('damageCalc.compareKo') }}</th>
+                <th scope="col"><span class="sr-only">{{ t('damageCalc.compareRemove') }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in comparisonRows" :key="row.move.name" :class="{ selected: row.selected }">
+                <th scope="row">
+                  <button type="button" class="linkish compare-move" @click="selectedMove = row.move">
+                    <span class="move-type-dot" :class="'type-' + moveTypeName(row.move)" aria-hidden="true" />{{ moveLabel(row.move) }}
+                  </button>
+                </th>
+                <template v-if="row.result && !row.result.immune">
+                  <td>{{ row.result.min }}–{{ row.result.max }}<span v-if="row.result.nHits > 1" class="hint-muted small">（{{ t('damageCalc.hitN', { n: row.result.nHits }) }}）</span></td>
+                  <td>{{ row.result.pctMin }}–{{ row.result.pctMax }}%</td>
+                  <td :class="'ko-' + (row.ko?.level || 'none')">{{ row.ko?.text || '—' }}</td>
+                </template>
+                <template v-else-if="row.result">
+                  <td>0</td><td>0%</td><td class="ko-none">{{ t('damageCalc.compareImmune') }}</td>
+                </template>
+                <template v-else>
+                  <td colspan="3" class="hint-muted small">{{ t('damageCalc.noDamage') }}</td>
+                </template>
+                <td>
+                  <button type="button" class="icon-btn" :aria-label="t('damageCalc.compareRemove')" @click="togglePin(row.move)">
+                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
 
       <CollapsibleCard class="guide-collapse" icon="menu_book" :title="t('damageCalc.explainer.title')">
         <p class="guide-lead">{{ t('damageCalc.explainer.lead') }}</p>
@@ -949,31 +1663,79 @@ onMounted(async () => {
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+            <p class="result-move">{{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}</p>
+            <div class="result-actions">
+              <button
+                type="button"
+                class="toggle-chip small"
+                :class="{ active: isPinned(selectedMove) }"
+                :aria-pressed="isPinned(selectedMove)"
+                :disabled="!isPinned(selectedMove) && pinnedMoves.length >= MAX_COMPARE"
+                :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
+                @click="togglePin(selectedMove)"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">push_pin</span>
+                {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
+              </button>
+              <button type="button" class="toggle-chip small" @click="copyShareLink">
+                <span class="material-symbols-rounded" aria-hidden="true">link</span>
+                {{ t('damageCalc.shareLink') }}
+              </button>
+              <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
+            </div>
           </div>
           <div class="result-center">
             <span class="dmg-range">0</span>
-            <span class="dmg-label">{{ t('damageCalc.immuneResult', { type: t('pokemon.types.' + damagePreview.moveType) }) }}</span>
+            <span class="dmg-label">{{ immuneText }}</span>
           </div>
         </div>
       </section>
-      <section v-else-if="damagePreview" class="result-card">
+      <section v-else-if="damagePreview" class="result-card" aria-live="polite">
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+            <p class="result-move">
+              {{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}
+              <span v-if="damagePreview.moveType !== moveTypeName(selectedMove)" class="result-type">→ {{ t('pokemon.types.' + damagePreview.moveType) }}</span>
+            </p>
+            <div class="result-actions">
+              <button
+                type="button"
+                class="toggle-chip small"
+                :class="{ active: isPinned(selectedMove) }"
+                :aria-pressed="isPinned(selectedMove)"
+                :disabled="!isPinned(selectedMove) && pinnedMoves.length >= MAX_COMPARE"
+                :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
+                @click="togglePin(selectedMove)"
+              >
+                <span class="material-symbols-rounded" aria-hidden="true">push_pin</span>
+                {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
+              </button>
+              <button type="button" class="toggle-chip small" @click="copyShareLink">
+                <span class="material-symbols-rounded" aria-hidden="true">link</span>
+                {{ t('damageCalc.shareLink') }}
+              </button>
+              <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
+            </div>
           </div>
           <div class="result-center">
             <span class="dmg-range">{{ damagePreview.min }} — {{ damagePreview.max }}</span>
-            <span class="dmg-label">{{ t('damageCalc.damageRange') }}</span>
+            <span class="dmg-label">
+              {{ t('damageCalc.damageRange') }}
+              <template v-if="damagePreview.nHits > 1">· {{ damagePreview.parentalBond ? t('damageCalc.parentalBondHits') : t('damageCalc.hitN', { n: damagePreview.nHits }) }}</template>
+              <template v-if="damagePreview.fixed">· {{ t('damageCalc.fixedDamage') }}</template>
+            </span>
+            <span v-if="koText" class="ko-text" :class="'ko-' + koText.level">{{ koText.text }}</span>
           </div>
           <div class="result-right">
             <div v-if="damageBar" class="damage-bar-wrap">
               <div class="damage-bar-top">
                 <span class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
-                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">💥 {{ damageBar.overflow }}% over</span>
+                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">{{ t('damageCalc.overflowPct', { pct: damageBar.overflow }) }}</span>
               </div>
-              <div class="damage-bar-track" :aria-label="t('damageCalc.hpPercent', { min: damageBar.min, max: damageBar.max })">
+              <div class="damage-bar-track" role="img" :aria-label="t('damageCalc.hpPercent', { min: damageBar.min, max: damageBar.max })">
+                <!-- 目前 HP 以外（已損失）的部分 -->
+                <div v-if="damageBar.remaining < 100" class="damage-bar-lost" :style="{ left: `${damageBar.remaining}%`, width: `${100 - damageBar.remaining}%` }" />
                 <!-- 0% → min: 保證最小傷害（實心） -->
                 <div
                   class="damage-bar-base"
@@ -986,22 +1748,36 @@ onMounted(async () => {
                 />
               </div>
             </div>
-            <span v-else class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
           </div>
         </div>
-        <div v-if="damagePreview.srDmg != null" class="sr-result">
+        <div v-if="damagePreview.srDmg" class="sr-result">
           <span class="material-symbols-rounded sr-icon" aria-hidden="true">landscape</span>
           <span>{{ t('damageCalc.srResult', { dmg: damagePreview.srDmg, pct: damagePreview.srPct }) }}</span>
         </div>
+        <ul v-if="activeConditions.length" class="cond-chips" :aria-label="t('damageCalc.activeConditions')">
+          <li v-for="c in activeConditions" :key="c">{{ c }}</li>
+        </ul>
         <dl class="result-meta">
-          <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
+          <div v-if="!damagePreview.fixed"><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
-          <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
-          <div v-if="damagePreview.otherMod !== 1"><dt>{{ t('damageCalc.metaOther') }}</dt><dd>×{{ Math.round(damagePreview.otherMod * 1000) / 1000 }}</dd></div>
-          <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
-          <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>
-          <div><dt>{{ t('damageCalc.metaHp') }}</dt><dd>{{ damagePreview.hp }}</dd></div>
+          <div v-if="damagePreview.screenApplied"><dt>{{ t('damageCalc.metaScreen') }}</dt><dd>×{{ isDoubles ? '2/3' : '0.5' }}</dd></div>
+          <div v-if="damagePreview.spread"><dt>{{ t('damageCalc.metaSpread') }}</dt><dd>×0.75</dd></div>
+          <div v-if="isDoubles && atkField.helpingHand"><dt>{{ t('damageCalc.metaHelpingHand') }}</dt><dd>×1.5</dd></div>
+          <div v-if="isDoubles && defField.friendGuard"><dt>{{ t('damageCalc.metaFriendGuard') }}</dt><dd>×0.75</dd></div>
+          <div v-if="damagePreview.typeBoostActivated"><dt>{{ t('damageCalc.metaTypeBoost') }}</dt><dd>×1.2</dd></div>
+          <div v-if="damagePreview.berryActivated"><dt>{{ t('damageCalc.metaBerry') }}</dt><dd>×{{ defender.ability === 'ripen' ? 0.25 : 0.5 }}</dd></div>
+          <div v-if="damagePreview.burnApplied"><dt>{{ t('damageCalc.metaBurn') }}</dt><dd>×0.5</dd></div>
+          <template v-if="!damagePreview.fixed">
+            <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
+            <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
+            <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>
+          </template>
+          <div><dt>{{ t('damageCalc.metaHp') }}</dt><dd>{{ damagePreview.curHp < damagePreview.hp ? damagePreview.curHp + ' / ' : '' }}{{ damagePreview.hp }}</dd></div>
         </dl>
+        <p v-if="damagePreview.nHits > 1" class="hint-muted small per-hit">
+          {{ t('damageCalc.perHit') }}
+          <span v-for="(h, i) in damagePreview.hitRolls" :key="i">{{ i ? ' / ' : '' }}{{ h[0] }}–{{ h[15] }}</span>
+        </p>
       </section>
       <p v-else-if="attacker.pokemon && defender.pokemon && selectedMove" class="result-hint">{{ t('damageCalc.noDamage') }}</p>
       <p v-else class="result-hint">{{ t('damageCalc.needAll') }}</p>
@@ -1300,6 +2076,19 @@ onMounted(async () => {
 }
 .side-title.atk { color: var(--side-enemy); }
 .side-title.def { color: var(--side-ally); }
+.ability-cond-auto { margin: 6px 0 0; }
+.ability-cond-auto.met { color: var(--accent-text); font-weight: 600; }
+.ko-text { display: inline-block; margin-top: 4px; font-size: var(--fs-sm); font-weight: 700; }
+.ko-text.ko-sure { color: var(--side-enemy); }
+.ko-text.ko-chance { color: #d97706; }
+.ko-text.ko-none { color: var(--text-muted); font-weight: 600; }
+.field-card { margin-bottom: 16px; }
+.field-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.field-card-head .side-title { margin: 0; border: none; padding: 0; }
+.format-switch { display: flex; gap: 5px; }
+.field-card-head .linkish { margin-left: auto; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.field-grid .field-block { margin-bottom: 0; }
 
 /* ── Field blocks ── */
 .field-block { margin-bottom: 14px; }
@@ -1387,7 +2176,15 @@ onMounted(async () => {
 .nature-arrow.disabled { opacity: 0.68; cursor: not-allowed; }
 .nature-arrow.disabled .nature-chip { border-color: var(--border); background: var(--bg-glass); color: var(--text-muted); }
 
+.ev-controls { display: flex; align-items: center; gap: 6px; }
 .ev-presets { display: flex; gap: 3px; flex-shrink: 0; }
+.ev-input {
+  width: 52px; height: 26px; padding: 0 4px; text-align: center;
+  border-radius: var(--radius-xs); border: 1px solid var(--border);
+  background: var(--bg-card); color: var(--text-primary);
+  font-size: var(--fs-xs); font-weight: 700; font-family: inherit; font-variant-numeric: tabular-nums;
+}
+.ev-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ev-btn {
   min-width: 28px; height: 26px; padding: 0 3px;
   border-radius: var(--radius-xs); border: 1px solid var(--border);
@@ -1540,7 +2337,9 @@ onMounted(async () => {
 @media (max-width: 1024px) {
   .result-sticky { padding: 10px 14px; }
   .result-top { gap: 10px; }
-  .dmg-range { font-size: var(--fs-xl); }
+  .dmg-range { font-size: var(--fs-xl); white-space: nowrap; }
+  .result-center { flex-wrap: wrap; row-gap: 2px; }
+  .ko-text { flex-basis: 100%; margin-top: 0; }
   .result-right {
     width: 100%;
     margin-left: 0;
@@ -1589,8 +2388,74 @@ onMounted(async () => {
 
 @media (max-width: 640px) {
   .team-import-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .stat-row { flex-wrap: wrap; }
+  /* 第一行：能力名稱、性格、能力值；第二行：快捷按鈕與輸入框 */
+  .stat-row { flex-wrap: wrap; row-gap: 6px; }
   .stat-label { width: auto; }
+  .stat-row .stat-val { order: 2; margin-left: auto; }
+  .stat-row .ev-controls { order: 3; flex-basis: 100%; }
   .rank-chips { gap: 2px; }
 }
+
+/* ── 新增：特性、招式條件、進階、比較、分享 ── */
+.sub-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.sub-row.column { flex-direction: column; align-items: stretch; }
+.ability-desc { margin: 6px 0 0; line-height: 1.5; }
+.ev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.ev-head .field-label { margin: 0; }
+.nature-select {
+  font-size: var(--fs-xs); padding: 3px 6px; border-radius: var(--radius-sm, 6px);
+  border: 1px solid var(--border); background: var(--bg-input, var(--bg-card)); color: var(--text-primary);
+}
+.type-normal { --move-type: var(--type-normal); }
+.type-fire { --move-type: var(--type-fire); }
+.type-water { --move-type: var(--type-water); }
+.type-electric { --move-type: var(--type-electric); }
+.type-grass { --move-type: var(--type-grass); }
+.type-ice { --move-type: var(--type-ice); }
+.type-fighting { --move-type: var(--type-fighting); }
+.type-poison { --move-type: var(--type-poison); }
+.type-ground { --move-type: var(--type-ground); }
+.type-flying { --move-type: var(--type-flying); }
+.type-psychic { --move-type: var(--type-psychic); }
+.type-bug { --move-type: var(--type-bug); }
+.type-rock { --move-type: var(--type-rock); }
+.type-ghost { --move-type: var(--type-ghost); }
+.type-dragon { --move-type: var(--type-dragon); }
+.type-dark { --move-type: var(--type-dark); }
+.type-steel { --move-type: var(--type-steel); }
+.type-fairy { --move-type: var(--type-fairy); }
+.move-chip { border-left: 3px solid var(--move-type, var(--border)); display: inline-flex; align-items: center; gap: 4px; }
+.move-type-dot { display: none; }
+.compare-move .move-type-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--move-type, var(--border)); margin-right: 6px; }
+.move-cat { font-size: 14px; color: var(--move-type, var(--text-muted)); }
+.move-pin { font-size: 13px; color: var(--accent-text); }
+.weight-input { width: 84px; padding: 4px 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg-input, var(--bg-card)); color: var(--text-primary); font-size: var(--fs-sm); }
+.move-options { border: 1px dashed var(--border); border-radius: var(--radius); padding: 10px; }
+.adv-block { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
+.adv-block > summary { cursor: pointer; font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; }
+.hp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.compare-card { margin-bottom: 16px; }
+.compare-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.compare-head .side-title { margin: 0; border: none; padding: 0; }
+.compare-scroll { overflow-x: auto; margin-top: 8px; }
+.compare-table { width: 100%; border-collapse: collapse; font-size: var(--fs-sm); }
+.compare-table th, .compare-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.compare-table thead th { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 600; }
+.compare-table tr.selected { background: var(--accent-soft); }
+.compare-table td.ko-sure { color: var(--side-enemy); font-weight: 700; }
+.compare-table td.ko-chance { color: #d97706; font-weight: 700; }
+.compare-table td.ko-none { color: var(--text-muted); }
+.compare-move { display: inline-flex; align-items: center; font-weight: 600; }
+.icon-btn { border: none; background: none; color: var(--text-muted); cursor: pointer; padding: 2px; display: inline-flex; }
+.icon-btn:hover { color: var(--text-primary); }
+.icon-btn .material-symbols-rounded { font-size: 18px; }
+.result-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.result-actions .toggle-chip { display: inline-flex; align-items: center; gap: 4px; }
+.result-actions .material-symbols-rounded { font-size: 14px; }
+.result-actions .toggle-chip:disabled { opacity: 0.5; cursor: not-allowed; }
+.result-type { font-weight: 700; color: var(--accent-text); }
+.cond-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; }
+.cond-chips li { font-size: var(--fs-2xs, 11px); padding: 2px 8px; border-radius: 999px; background: var(--bg-secondary, var(--accent-soft)); border: 1px solid var(--border); color: var(--text-secondary); }
+.damage-bar-lost { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(127,127,127,0.25) 4px 8px); }
+.per-hit { margin: 6px 0 0; }
 </style>

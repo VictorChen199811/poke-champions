@@ -160,6 +160,8 @@
       "japaneseDescription": "登場時に特攻が1段階上がる。"
     },
     "dragonize": {
+      "chineseName": "龍皮膚",
+      "japaneseName": "ドラゴンスキン",
       "description": "Normal-type moves become Dragon-type and have 1.2× power.",
       "chineseDescription": "一般屬性招式變為龍屬性，且威力變為 1.2 倍。",
       "japaneseDescription": "ノーマルタイプの技がドラゴンタイプになり、威力が1.2倍になる。"
