@@ -36,8 +36,9 @@ const router = createRouter({
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         // 實體對戰時放在桌上記雙方 HP
         { path: 'hp', name: 'hp', component: () => import('./pages/HpCounterPage.vue'), meta: { key: 'hp' } },
-        // 預計推出的功能（見 PLAN.md）：先佔好網址與導覽，頁面只說明還在開發
-        { path: 'rank', name: 'rank', component: () => import('./pages/ComingSoonPage.vue'), meta: { key: 'rank', comingSoon: true } },
+        // 天梯：和電腦訓練家打三戰兩勝
+        { path: 'rank', name: 'rank', component: () => import('./pages/RankPage.vue'), meta: { key: 'rank' } },
+        // 勝率：電腦互打的模擬結果
         { path: 'dice-stats', name: 'dice-stats', component: () => import('./pages/WinRatePage.vue'), meta: { key: 'diceStats' } },
         // 登入、收藏進度與自己的構築
         { path: 'me', name: 'me', component: () => import('./pages/AccountPage.vue'), meta: { key: 'me' } },

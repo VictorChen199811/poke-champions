@@ -29,6 +29,7 @@ export const OG_LOCALE = { 'zh-TW': 'zh_TW', en: 'en_US', ja: 'ja_JP' }
 const SECTIONS = [
   { path: 'battle', key: 'battle' },
   { path: 'pvp', key: 'pvp' },
+  { path: 'rank', key: 'rank' },
   { path: 'hp', key: 'hp' },
   { path: 'moves', key: 'moves' },
   { path: 'dice', key: 'dice' },
@@ -111,6 +112,7 @@ export function seoPages(locale) {
   const bodies = {
     battle: header(t('plakoro.title'), t('plakoro.desc')) + `<p>${esc(t('plakoro.disclaimer'))}</p>`,
     pvp: header(t('site.nav.pvp'), t('meta.pvp.description')),
+    rank: header(t('rankPage.title'), t('rankPage.desc')) + `<ul>${['format', 'points', 'loss', 'drop', 'champion', 'season'].map((k) => `<li>${esc(t(`rankPage.rules.${k}`, { win: 20, bonus: 5, max: 35, max2: 100, poke: 10, great: 15, ultra: 15, master: 20 }))}</li>`).join('')}</ul>`,
     hp: header(t('hp.title'), t('hp.desc')) + `<p>${esc(t('hp.note'))}</p>`,
     moves: header(t('dex.title'), t('dex.desc')) + `<ul>${pokemonList}</ul>`,
     dice: header(t('dice.title'), t('dice.desc')) + `<ul>${cards.pokemon.map((p) => {

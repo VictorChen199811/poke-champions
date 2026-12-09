@@ -21,7 +21,7 @@
       "pvp": "Friend Battle",
       "groupPlay": "Play",
       "groupData": "Data",
-      "rank": "Rank",
+      "rank": "Ranked",
       "diceStats": "Win Rates",
       "friends": "Friends",
       "hp": "HP Counter",
@@ -79,8 +79,8 @@
       "description": "Sign in to track your character dice collection, save your own builds to use in battle, and keep your battle record."
     },
     "rank": {
-      "title": "Rank – Poké PLAKORO Dex",
-      "description": "PLAKORO battle rankings. In development."
+      "title": "Ranked – Poké PLAKORO Dex",
+      "description": "PLAKORO ranked ladder: best-of-3 matches against CPU trainers, climbing from Poké Ball Tier to Champion Tier, with a leaderboard that changes daily."
     },
     "diceStats": {
       "title": "Win Rates – Poké PLAKORO Dex",
@@ -716,11 +716,7 @@
   },
   "comingSoon": {
     "badge": "In development",
-    "note": "This feature is still being built. It will open here once it is ready.",
-    "rank": {
-      "title": "Rank",
-      "desc": "Player rankings based on battle results."
-    }
+    "note": "This feature is still being built. It will open here once it is ready."
   },
   "account": {
     "title": "My PLAKORO",
@@ -922,5 +918,60 @@
       "veteran": "Veteran"
     },
     "trainerName": "{cls} {name}"
+  },
+  "rankPage": {
+    "title": "Ranked",
+    "season": "Season {season}",
+    "desc": "Best-of-3 matches against CPU trainers at your rank. Win to gain points, lose to drop them, and climb from Poké Ball Tier to Champion Tier.",
+    "viewLabel": "View",
+    "myRank": "My rank",
+    "leaderboard": "Leaderboard",
+    "points": "{n} / {max} pts",
+    "rating": "Rating {n}",
+    "record": "Record",
+    "wl": "{w}W {l}L",
+    "streak": "Win streak",
+    "start": "Start ranked",
+    "useLast": "Use last teams",
+    "savedAccount": "Progress is saved to your account.",
+    "savedLocal": "Without signing in, progress is saved on this device and merged into your account when you sign in.",
+    "rulesTitle": "Rules",
+    "rules": {
+      "format": "Best of 3: build three teams; each game pick any one of them (repeats allowed). Both sides see each other's three Pokémon first.",
+      "points": "A win is +{win} pts, +{bonus} more per win in a streak (max +{max}). Each rank is {max2} pts; fill it to rank up.",
+      "loss": "A loss costs: Poké Ball {poke}, Great Ball {great}, Ultra Ball {ultra}, Master Ball {master}.",
+      "drop": "Rank Ⅱ protects you and Ⅲ is the bottom of a tier, so you never drop a tier. Losing at 0 pts in Ⅰ drops you to Ⅱ.",
+      "champion": "Filling Master Ball Ⅰ takes you to Champion Tier, which uses a rating and never drops back.",
+      "season": "Each month is a season; a new season moves you down three ranks.",
+      "leave": "Leaving, refreshing or forfeiting after the match starts counts as a loss."
+    },
+    "boardHint": "CPU trainers battle each other every day, so the standings change. You appear here after your first match.",
+    "you": "You",
+    "buildDesc": "Build three teams. Each game you send out one of them, and you can reuse a team.",
+    "cancel": "Cancel",
+    "findOpponent": "Find opponent",
+    "challenger": "{who} accepts your challenge!",
+    "previewHint": "Both sides' Pokémon are revealed; moves and dice stay hidden until the battle. Leaving after you start counts as a loss.",
+    "begin": "Start match",
+    "score": "Score {a} : {b}",
+    "pickHint": "{who} is picking too.",
+    "forfeit": "Forfeit",
+    "nextGame": "Next game (game {n})",
+    "seeResult": "See result",
+    "won": "Victory!",
+    "lost": "Defeat",
+    "pointsDelta": "{d} pts",
+    "ratingDelta": "Rating {d}",
+    "change": {
+      "up": "Ranked up! Now {rank}",
+      "down": "Dropped to {rank}",
+      "champion": "Welcome to Champion Tier!"
+    },
+    "again": "Play again",
+    "home": "Back to ranked",
+    "leaveTitle": "Leave this ranked match?",
+    "leaveBody": "The match is not over. Leaving now counts as a loss.",
+    "leaveYes": "Leave (loss)",
+    "settled": "Your last ranked match was left unfinished and counted as a loss."
   }
 }

@@ -21,7 +21,7 @@
       "pvp": "好友對戰",
       "groupPlay": "對戰",
       "groupData": "資料",
-      "rank": "Rank",
+      "rank": "天梯",
       "diceStats": "勝率",
       "friends": "好友",
       "hp": "HP 計數",
@@ -79,8 +79,8 @@
       "description": "登入後可以記錄角色骰的收藏進度、儲存自己的構築，對戰時直接選用，戰績也會存到帳號。"
     },
     "rank": {
-      "title": "Rank｜Poké PLAKORO Dex",
-      "description": "PLAKORO 對戰排名，功能開發中。"
+      "title": "天梯｜Poké PLAKORO Dex",
+      "description": "PLAKORO 天梯：和各段位的電腦訓練家打三戰兩勝，從精靈球級升到冠軍級，排行榜每天變動。"
     },
     "diceStats": {
       "title": "勝率｜Poké PLAKORO Dex",
@@ -716,11 +716,7 @@
   },
   "comingSoon": {
     "badge": "待開發",
-    "note": "這個功能還在開發中，完成後會在這裡開放。",
-    "rank": {
-      "title": "Rank",
-      "desc": "依對戰成績排出玩家排名。"
-    }
+    "note": "這個功能還在開發中，完成後會在這裡開放。"
   },
   "account": {
     "title": "我的 PLAKORO",
@@ -922,5 +918,60 @@
       "veteran": "資深訓練家"
     },
     "trainerName": "{cls} {name}"
+  },
+  "rankPage": {
+    "title": "天梯",
+    "season": "{season} 賽季",
+    "desc": "和各段位的電腦訓練家打三戰兩勝，贏了加分、輸了扣分，從精靈球級一路升到冠軍級。",
+    "viewLabel": "顯示",
+    "myRank": "我的段位",
+    "leaderboard": "排行榜",
+    "points": "{n} / {max} 分",
+    "rating": "積分 {n}",
+    "record": "戰績",
+    "wl": "{w} 勝 {l} 敗",
+    "streak": "連勝",
+    "start": "開始排位",
+    "useLast": "用上次的隊伍",
+    "savedAccount": "進度存在你的帳號。",
+    "savedLocal": "沒登入時進度存在這台裝置，登入後會併進帳號。",
+    "rulesTitle": "規則",
+    "rules": {
+      "format": "三戰兩勝：開場配好三隊，每局從三隊裡選一隊（可重複），雙方的三隻寶可夢會先公開。",
+      "points": "贏一場 +{win} 分，連勝每場多 +{bonus}（最多 +{max}）；每個小段 {max2} 分，滿分升段。",
+      "loss": "輸一場扣分：精靈球級 {poke}、超級球級 {great}、高級球級 {ultra}、大師球級 {master}。",
+      "drop": "Ⅱ 是保段點，Ⅲ 是該級最低段，不會掉到下一級；Ⅰ 在 0 分時再輸會掉回 Ⅱ。",
+      "champion": "大師球級 Ⅰ 滿分進入冠軍級，改用積分計算，不會再掉回大師球級。",
+      "season": "每月一季，換季時往下掉三個小段。",
+      "leave": "開打後中途離開、重新整理或認輸，這一場都算輸。"
+    },
+    "boardHint": "電腦訓練家每天都會互相對戰，排名會跟著變動。打過一場之後你也會出現在榜上。",
+    "you": "你",
+    "buildDesc": "配好三隊：每一局從這三隊裡選一隊上場，用過的也能再選。",
+    "cancel": "取消",
+    "findOpponent": "尋找對手",
+    "challenger": "{who} 接受了你的挑戰！",
+    "previewHint": "雙方的三隻寶可夢已經公開，招式與骰子要到開戰才知道。開打後離開就算輸。",
+    "begin": "開始對戰",
+    "score": "比數 {a} : {b}",
+    "pickHint": "{who} 也在選隊。",
+    "forfeit": "認輸",
+    "nextGame": "下一局（第 {n} 局）",
+    "seeResult": "看結果",
+    "won": "勝利！",
+    "lost": "落敗",
+    "pointsDelta": "{d} 分",
+    "ratingDelta": "積分 {d}",
+    "change": {
+      "up": "升段！現在是 {rank}",
+      "down": "掉回 {rank}",
+      "champion": "進入冠軍級！"
+    },
+    "again": "再打一場",
+    "home": "回天梯首頁",
+    "leaveTitle": "要離開這場排位嗎？",
+    "leaveBody": "排位還沒分出勝負，現在離開這一場會算輸。",
+    "leaveYes": "離開（算輸）",
+    "settled": "上一場排位沒打完就離開，已經算輸。"
   }
 }

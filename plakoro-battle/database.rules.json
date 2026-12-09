@@ -29,6 +29,7 @@
           "dice": { ".validate": "newData.isString() && newData.val().length <= 10000" },
           "builds": { ".validate": "newData.isString() && newData.val().length <= 60000" },
           "record": { ".validate": "newData.isString() && newData.val().length <= 60000" },
+          "rank": { ".validate": "newData.isString() && newData.val().length <= 2000" },
           "$other": { ".validate": false }
         }
       }
