@@ -92,6 +92,9 @@ export const vgcMetaApi = {
    */
   getTournamentBring: (params) => metaClient.get('/vgc/bring', { params }),
 
+  /** 全環境招式使用率（來源 Smogon 每月統計，Showdown 上的 Champions 對戰）。 */
+  getSmogonMoves: (params) => metaClient.get('/smogon/moves', { params }),
+
   /** 單打／雙打最強訓練家分數線（來源 OP.GG；分數為顯示值 ×1000）。 */
   getRankedCutoffs: () => metaClient.get('/ranked/cutoffs'),
 }

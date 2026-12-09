@@ -61,7 +61,8 @@ const abilityLookup = ref(null)
 
 const tabs = computed(() => {
   const usage = { id: 'usage', label: t(rankedSource ? 'vgcMetaPage.usageTitle' : 'vgcMetaPage.usageTitle'), icon: 'leaderboard' }
-  if (rankedSource) return [usage]
+  // 積分來源：招式分頁改用 Smogon 每月統計（全環境招式使用率）
+  if (rankedSource) return [usage, { id: 'moves', label: t('vgcMetaPage.movesUsageTitle'), icon: 'bolt' }]
   return [
     usage,
     { id: 'moves', label: t('vgcMetaPage.movesTitle'), icon: 'bolt' },
@@ -71,12 +72,12 @@ const tabs = computed(() => {
 
 function normalizeTab(tab) {
   const v = String(tab || '').toLowerCase()
-  if (!rankedSource && (v === 'moves' || v === 'items' || v === 'usage')) return v
+  if (rankedSource) return v === 'moves' ? 'moves' : 'usage'
+  if (v === 'moves' || v === 'items' || v === 'usage') return v
   return 'usage'
 }
 
 function defaultTabFromRoute() {
-  if (rankedSource) return 'usage'
   return normalizeTab(route.query.tab)
 }
 
@@ -163,7 +164,49 @@ const filteredSpecies = computed(() => {
   })
 })
 
+/** 積分模式的招式分頁：Smogon 全環境招式使用率（rate = 攜帶此招式的寶可夢比例） */
+const smogonMoves = ref(null)
+const smogonLoading = ref(false)
+const smogonError = ref('')
+let smogonReqId = 0
+
+async function loadSmogonMoves() {
+  if (!rankedSource) return
+  const mode = battleMode.value
+  if (smogonMoves.value?.battleMode === mode) return
+  const id = (smogonReqId += 1)
+  smogonLoading.value = true
+  smogonError.value = ''
+  try {
+    const { data } = await vgcMetaApi.getSmogonMoves({ battleMode: mode })
+    if (id !== smogonReqId) return
+    smogonMoves.value = data
+  } catch (e) {
+    if (id !== smogonReqId) return
+    smogonMoves.value = null
+    smogonError.value = e?.response?.data?.message || e?.message || t('vgcMetaPage.loadError')
+  } finally {
+    if (id === smogonReqId) smogonLoading.value = false
+  }
+}
+
+const smogonSummary = computed(() => {
+  const d = smogonMoves.value
+  if (!d?.formatId) return ''
+  return t('vgcMetaPage.smogonSummary', {
+    month: d.month,
+    format: d.formatId,
+    rating: d.rating,
+    n: Number(d.battles || 0).toLocaleString(),
+  })
+})
+
 const allMoves = computed(() => {
+  if (rankedSource) {
+    const rows = smogonMoves.value?.moves
+    if (!Array.isArray(rows)) return []
+    return rows.map((r) => ({ moveName: r.moveName, rate: Number(r.rate) || 0, totalPresence: Number(r.rate) || 0 }))
+  }
   const rows = snapshot.value?.speciesMoves
   if (!Array.isArray(rows)) return []
   const moveMap = new Map()
@@ -347,6 +390,7 @@ const totalMovePresence = computed(() =>
 )
 
 function moveMarketShare(row) {
+  if (row?.rate != null) return row.rate
   const total = totalMovePresence.value
   if (!total) return 0
   return (Number(row?.totalPresence) || 0) / total
@@ -637,7 +681,12 @@ watch(battleMode, () => {
   const query = { ...route.query, mode: battleMode.value }
   router.replace({ query })
   loadGlobalSnapshot()
+  if (activeTab.value === 'moves') loadSmogonMoves()
 })
+
+watch(activeTab, (tab) => {
+  if (tab === 'moves') loadSmogonMoves()
+}, { immediate: true })
 
 watch(
   () => [route.name, route.query.tab],
@@ -861,6 +910,20 @@ onMounted(async () => {
 
       <!-- Tab: Moves -->
       <section v-show="activeTab === 'moves'" class="tab-content">
+        <div v-if="rankedSource" class="smogon-source">
+          <span class="material-symbols-rounded" aria-hidden="true">info</span>
+          <span>
+            {{ smogonSummary || t('vgcMetaPage.smogonNote') }}
+            <a
+              v-if="smogonMoves?.sourceUrl"
+              :href="smogonMoves.sourceUrl"
+              target="_blank"
+              rel="noopener"
+            >Smogon</a>
+          </span>
+        </div>
+        <AsyncState v-if="rankedSource && smogonLoading" compact />
+        <p v-else-if="rankedSource && smogonError" class="smogon-error">{{ smogonError }}</p>
         <div class="search-bar">
           <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
@@ -903,7 +966,7 @@ onMounted(async () => {
                   <span class="sort-arrow" :class="{ active: moveSortKey === 'category' }">{{ moveSortKey === 'category' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
                 </th>
                 <th class="col-num sortable-th" @click="toggleMoveSort('presence')">
-                  {{ t('vgcMetaPage.colPresence') }}
+                  {{ t(rankedSource ? 'vgcMetaPage.colCarryRate' : 'vgcMetaPage.colPresence') }}
                   <span class="sort-arrow" :class="{ active: moveSortKey === 'presence' }">{{ moveSortKey === 'presence' ? (moveSortDir === 'asc' ? '▲' : '▼') : '⇅' }}</span>
                 </th>
                 <th class="col-stat sortable-th" @click="toggleMoveSort('power')">
@@ -943,7 +1006,7 @@ onMounted(async () => {
                     <div class="rate-cell">
                       <div class="rate-bar" :style="{ width: `${formatRateNum(moveMarketShare(row))}%` }"></div>
                       <span class="move-presence-value">{{ formatRate(moveMarketShare(row)) }}</span>
-                      <span class="move-presence-count">({{ row.totalPresence }})</span>
+                      <span v-if="row.rate == null" class="move-presence-count">({{ row.totalPresence }})</span>
                     </div>
                   </td>
                   <td class="col-stat">{{ movePowerLabel(row.moveName) }}</td>
@@ -1288,6 +1351,19 @@ onMounted(async () => {
 }
 
 .summary-warn .material-symbols-rounded { font-size: 16px; }
+
+/* Smogon 來源說明（積分模式的招式分頁） */
+.smogon-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin-bottom: 10px;
+  font-size: 0.82rem;
+  color: var(--color-text-muted, #888);
+}
+.smogon-source .material-symbols-rounded { font-size: 1rem; }
+.smogon-source a { color: inherit; text-decoration: underline; }
+.smogon-error { color: var(--color-danger, #d33); font-size: 0.85rem; }
 
 /* sub-tabs */
 .sub-tabs {
