@@ -859,6 +859,134 @@
       ]
     },
     {
+      "name": "雙打：幫助 + 全體技 岩崩 → 噴火龍",
+      "input": {
+        "power": 75,
+        "attack": 186,
+        "defense": 98,
+        "moveType": "rock",
+        "moveSlug": "rock-slide",
+        "typeMult": 4,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "fire",
+          "flying"
+        ],
+        "helpingHand": true,
+        "spread": true,
+        "doubleScreen": true
+      },
+      "rolls": [
+        360,
+        364,
+        364,
+        372,
+        376,
+        376,
+        384,
+        388,
+        396,
+        396,
+        400,
+        408,
+        408,
+        412,
+        420,
+        424
+      ]
+    },
+    {
+      "name": "雙打：友情防守 + 雙打光牆 + 全體技 熱風 → 鋼鎧鴉",
+      "input": {
+        "power": 95,
+        "attack": 161,
+        "defense": 137,
+        "moveType": "fire",
+        "moveSlug": "heat-wave",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": false,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "friendGuard": true,
+        "screen": "lightScreen",
+        "doubleScreen": true,
+        "spread": true
+      },
+      "rolls": [
+        48,
+        48,
+        49,
+        49,
+        49,
+        51,
+        51,
+        51,
+        52,
+        52,
+        54,
+        54,
+        54,
+        55,
+        55,
+        57
+      ]
+    },
+    {
+      "name": "雙打：幫助 + 電氣場地 + 磁鐵（威力修正串接） → 鋼鎧鴉",
+      "input": {
+        "power": 90,
+        "attack": 142,
+        "defense": 105,
+        "moveType": "electric",
+        "moveSlug": "thunderbolt",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "helpingHand": true,
+        "terrain": "electric",
+        "atkItem": "magnet",
+        "doubleScreen": true
+      },
+      "rolls": [
+        320,
+        326,
+        330,
+        332,
+        338,
+        342,
+        344,
+        348,
+        354,
+        356,
+        360,
+        362,
+        368,
+        372,
+        374,
+        380
+      ]
+    },
+    {
       "name": "擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉",
       "input": {
         "power": 80,

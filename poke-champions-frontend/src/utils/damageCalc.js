@@ -250,6 +250,10 @@ export function stealthRockDamage(hp, defenderTypes) {
  * @param {boolean} p.isStab
  * @param {boolean} p.isPhysical 招式是否為物理招式（決定燒傷、壁、道具）
  * @param {boolean} p.usesDefense 是否打物防（物理招式，或精神衝擊類）
+ * @param {boolean} p.doubleScreen 雙打時壁為 ×2/3
+ * @param {boolean} p.spread    全體技命中 2 個以上目標（×0.75）
+ * @param {boolean} p.helpingHand 攻擊方受到同伴的幫助（威力 ×1.5）
+ * @param {boolean} p.friendGuard 防禦方同伴有友情防守（×0.75）
  * @returns {{ rolls: number[], min: number, max: number, immune?: boolean,
  *             base: number, power: number, A: number, D: number, stab: number }}
  */
@@ -279,6 +283,8 @@ export function calculateDamage({
   screen = null,
   doubleScreen = false,
   spread = false,
+  helpingHand = false,
+  friendGuard = false,
   attackerGrounded = true,
   defenderGrounded = true,
   defenderTypes = [],
@@ -292,8 +298,9 @@ export function calculateDamage({
 
   const immune = !(typeMult > 0) || (defAbility === 'levitate' && moveType === 'ground')
 
-  /* ── 威力修正（串接順序與 Smogon 冠軍賽規則一致：場地 → 特性 → ~皮膚 → 道具） ── */
+  /* ── 威力修正（串接順序與 Smogon 冠軍賽規則一致：幫助 → 場地 → 特性 → ~皮膚 → 道具） ── */
   const powerMods = []
+  if (helpingHand) powerMods.push(6144)
   if (terrain) {
     const tr = TERRAINS.find((x) => x.id === terrain)
     if (tr?.boostType && tr.boostType === moveType && attackerGrounded) powerMods.push(5325)
@@ -354,15 +361,18 @@ export function calculateDamage({
 
   /* ── 最終修正（壁、特性、道具） ── */
   const finalMods = []
+  let screenApplied = false
   if (screen && !crit) {
     const sc = SCREENS.find((s) => s.id === screen)
     if (sc && !(sc.physical && !isPhysical) && !(sc.special && isPhysical)) {
       finalMods.push(doubleScreen ? 2732 : 2048)
+      screenApplied = true
     }
   }
   if (defAbility === 'multiscale') finalMods.push(2048)
   if (defAbility === 'iceScales' && !isPhysical) finalMods.push(2048)
   if (defAbility === 'solidRock' && typeMult > 1) finalMods.push(3072)
+  if (friendGuard) finalMods.push(3072)
   if (atkItem === 'expertBelt' && typeMult > 1) finalMods.push(4915)
   if (atkItem === 'lifeOrb') finalMods.push(5324)
   const berryActivated = resistBerryActivates(defItem, moveType, typeMult)
@@ -378,5 +388,5 @@ export function calculateDamage({
     d = applyMod(d, finalMod)
     rolls.push(Math.max(1, d))
   }
-  return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated, typeBoostActivated }
+  return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated, typeBoostActivated, screenApplied }
 }

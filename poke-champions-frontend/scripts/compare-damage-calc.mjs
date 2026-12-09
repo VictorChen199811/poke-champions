@@ -6,6 +6,7 @@
  *   node scripts/compare-damage-calc.mjs                 # 冠軍賽規則隨機比對 20000 組
  *   GEN=9 N=5000 SEED=7 node scripts/compare-damage-calc.mjs   # 改用第九世代規則
  *   node scripts/compare-damage-calc.mjs --write-golden  # 重新產生黃金測試期望值
+ *   node scripts/compare-damage-calc.mjs --print-spread-moves  # 印出冠軍賽全體技清單（src/data/spreadMoves.js）
  *
  * 同樣的能力值分別交給兩邊計算，逐段比對 16 段亂數；
  * 已知差異（精神場地擋先制招式、進化奇石只對未完全進化者有效）會先排除。
@@ -21,6 +22,7 @@ try { S = require('@smogon/calc') } catch {
 }
 const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS } =
   await import('../src/utils/damageCalc.js')
+const { SPREAD_MOVES } = await import('../src/data/spreadMoves.js')
 const gen = S.Generations.get(Number(process.env.GEN ?? 0))
 const CH = gen.num === 0
 
@@ -85,6 +87,9 @@ function writeGolden() {
   { name: '妖精皮膚巨聲＋妖精之羽 一起串接威力修正', a: ['Sylveon', { ability: 'Pixilate', item: 'Fairy Feather', evs: { spa: 32 } }], d: ['Garchomp', {}], m: 'Hyper Voice', x: { atkAbility: 'pixilate', atkItem: 'fairy-feather' } },
   { name: '技術高手＋金屬膜 子彈拳 → 多重鱗片快龍', a: ['Scizor', { ability: 'Technician', item: 'Metal Coat', evs: { atk: 32 } }], d: ['Dragonite', { ability: 'Multiscale' }], m: 'Bullet Punch', x: { atkAbility: 'technician', atkItem: 'metal-coat', defAbility: 'multiscale' } },
   { name: '電氣場地＋磁鐵 十萬伏特 → 鋼鎧鴉', a: ['Raichu', { item: 'Magnet', evs: { spa: 32 } }], d: ['Corviknight', {}], m: 'Thunderbolt', f: { terrain: 'Electric' }, x: { atkItem: 'magnet', terrain: 'electric' } },
+  { name: '雙打：幫助 + 全體技 岩崩 → 噴火龍', a: ['Tyranitar', { evs: { atk: 32 } }], d: ['Charizard', {}], m: 'Rock Slide', f: { gameType: 'Doubles', attackerSide: { isHelpingHand: true } }, x: { helpingHand: true, spread: true, doubleScreen: true } },
+  { name: '雙打：友情防守 + 雙打光牆 + 全體技 熱風 → 鋼鎧鴉', a: ['Charizard', { evs: { spa: 32 } }], d: ['Corviknight', { evs: { hp: 32, spd: 32 } }], m: 'Heat Wave', f: { gameType: 'Doubles', defenderSide: { isFriendGuard: true, isLightScreen: true } }, x: { friendGuard: true, screen: 'lightScreen', doubleScreen: true, spread: true } },
+  { name: '雙打：幫助 + 電氣場地 + 磁鐵（威力修正串接） → 鋼鎧鴉', a: ['Raichu', { item: 'Magnet', evs: { spa: 32 } }], d: ['Corviknight', { ability: 'Pressure' }], m: 'Thunderbolt', f: { gameType: 'Doubles', terrain: 'Electric', attackerSide: { isHelpingHand: true } }, x: { helpingHand: true, terrain: 'electric', atkItem: 'magnet', doubleScreen: true } },
   { name: '擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉', a: ['Kingambit', { evs: { atk: 32 } }], d: ['Corviknight', { boosts: { def: 2 } }], m: 'Iron Head', crit: true, x: { crit: true, defRank: 2 } },
   ]
   const out = []
@@ -119,6 +124,13 @@ function writeGolden() {
 }
 
 if (process.argv.includes('--write-golden')) { writeGolden(); process.exit(0) }
+if (process.argv.includes('--print-spread-moves')) {
+  const list = [...S.Generations.get(0).moves]
+    .filter((m) => ['allAdjacent', 'allAdjacentFoes'].includes(m.target) && m.category !== 'Status' && m.basePower > 0)
+    .map((m) => m.name.toLowerCase().replace(/ /g, '-')).sort()
+  console.log(list.map((x) => `  '${x}',`).join('\n'))
+  process.exit(0)
+}
 
 const N = Number(process.env.N || 20000)
 let ok = 0
@@ -130,6 +142,7 @@ for (let i = 0; i < N; i++) {
     atkItem: maybe(ATK_IT), defItem: maybe(DEF_IT),
     weather: maybe(WEATHER), terrain: maybe(TERRAIN), screen: maybe(SCREEN, 0.3),
     doubles: rnd() < 0.5, crit: rnd() < 0.2, burned: rnd() < 0.15,
+    helpingHand: rnd() < 0.3, friendGuard: rnd() < 0.3,
     atkRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
     defRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
     evA: CH ? pick([0, 2, 17, 32]) : pick([0, 4, 252]), evD: CH ? pick([0, 5, 32]) : pick([0, 4, 252]), evH: CH ? pick([0, 32]) : pick([0, 252]),
@@ -148,7 +161,8 @@ for (let i = 0; i < N; i++) {
     gameType: sc.doubles ? 'Doubles' : 'Singles',
     weather: sc.weather ? WEATHER[sc.weather] : undefined,
     terrain: sc.terrain ? TERRAIN[sc.terrain] : undefined,
-    defenderSide: sc.screen ? { [SCREEN[sc.screen]]: true } : {},
+    attackerSide: { isHelpingHand: sc.doubles && sc.helpingHand },
+    defenderSide: { ...(sc.screen ? { [SCREEN[sc.screen]]: true } : {}), isFriendGuard: sc.doubles && sc.friendGuard },
   })
   const rawMv = gen.moves.get(S.toID(sc.move))
   if (sc.terrain === 'psychic' && rawMv.priority > 0) continue
@@ -167,7 +181,7 @@ for (let i = 0; i < N; i++) {
   const atkTypes = A.types.map((t) => t.toLowerCase())
   const defTypes = D.types.map((t) => t.toLowerCase())
   const cond = sc.atkAbility === 'toughClaws' ? !!raw.flags?.contact : sc.atkAbility === 'sheerForce' ? !!raw.secondaries : true
-  const spreadMove = ['allAdjacent', 'allAdjacentFoes'].includes(raw.target)
+  const spreadMove = SPREAD_MOVES.has(raw.name.toLowerCase().replace(/ /g, '-'))
   const mine = calculateDamage({
     level: 50, power: raw.basePower, attack: A.rawStats[atkKey], defense: D.rawStats[defKey],
     moveType, moveSlug: raw.name.toLowerCase().replace(/ /g, '-'), typeMult: typeEff(moveType, D.types),
@@ -177,6 +191,7 @@ for (let i = 0; i < N; i++) {
     atkRank: sc.atkRank, defRank: sc.defRank, crit: sc.crit, burned: sc.burned,
     weather: sc.weather, terrain: sc.terrain, screen: sc.screen,
     doubleScreen: sc.doubles, spread: sc.doubles && spreadMove,
+    helpingHand: sc.doubles && sc.helpingHand, friendGuard: sc.doubles && sc.friendGuard,
     attackerGrounded: !atkTypes.includes('flying'),
     defenderGrounded: !defTypes.includes('flying') && sc.defAbility !== 'levitate',
     defenderTypes: defTypes,

@@ -24,6 +24,7 @@ import {
 } from '../utils/damageCalc'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
+import { SPREAD_MOVES } from '../data/spreadMoves'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
@@ -85,7 +86,7 @@ const attacker = reactive({
   ability: null, item: null, rank: 0,
   /** 硬爪（接觸類）、強行（追加效果）的套用條件，由使用者確認 */
   abilityCondition: true,
-  weather: null, terrain: null, crit: false, status: null,
+  crit: false, status: null,
 })
 
 const defender = reactive({
@@ -93,11 +94,33 @@ const defender = reactive({
   natureBoost: freshNatureBoost(),
   statPoints: freshStatPoints(),
   ability: null, item: null, rank: 0,
-  screen: null, doubleScreen: false, spread: false, stealthRock: false, status: null,
+  status: null,
 })
 
 /** 道具圖鑑（slug → 道具），用來顯示半減果的在地化名稱 */
 const itemCatalogBySlug = ref(new Map())
+
+/** 場地：對戰形式、天候、場地、雙方場上的狀態。冠軍賽以雙打為主，預設雙打。 */
+function freshField() {
+  return {
+    format: 'doubles',
+    weather: null,
+    terrain: null,
+    /** 攻擊方場上 */
+    helpingHand: false,
+    /** 防禦方場上 */
+    screen: null,
+    friendGuard: false,
+    stealthRock: false,
+    /** 全體技是否命中 2 個以上目標；選招時依招式自動設定 */
+    spreadHitsMultiple: true,
+  }
+}
+const field = reactive(freshField())
+const isDoubles = computed(() => field.format === 'doubles')
+function resetField() {
+  Object.assign(field, freshField(), { format: field.format })
+}
 
 const selectedMove = ref(null)
 const moveSearch = ref('')
@@ -122,6 +145,9 @@ const selectedMoveUsesDefense = computed(() => {
   if (!m) return null
   return selectedMoveIsPhysical.value || SPECIAL_VS_DEFENSE_MOVES.includes(moveSlug(m))
 })
+/** 目前招式是否為全體技（只在雙打有意義） */
+const selectedMoveIsSpread = computed(() => !!selectedMove.value && SPREAD_MOVES.has(moveSlug(selectedMove.value)))
+const spreadApplies = computed(() => isDoubles.value && selectedMoveIsSpread.value && field.spreadHitsMultiple)
 const attackerAbilityCondition = computed(() => findAtkAbility(attacker.ability)?.condition || null)
 
 const activeDefKey = computed(() => {
@@ -200,6 +226,7 @@ watch(
 watch(selectedMove, (move) => {
   if (!isMove(move, 'last-respects')) lastRespectsBoostCount.value = 0
   attacker.abilityCondition = true
+  field.spreadHitsMultiple = true
 })
 
 function normalizeTypesFromPokemon(p) {
@@ -264,10 +291,10 @@ function clearSide(side) {
   box.natureBoost = freshNatureBoost()
   if (side === 'attacker') {
     box.abilityCondition = true
-    box.weather = null; box.terrain = null; box.crit = false; box.status = null
+    box.crit = false; box.status = null
     selectedMove.value = null
   } else {
-    box.screen = null; box.doubleScreen = false; box.spread = false; box.stealthRock = false; box.status = null
+    box.status = null
   }
 }
 
@@ -500,7 +527,7 @@ const damagePreview = computed(() => {
   const rawA = computeStat(ap, atkKey, attacker.statPoints, 'attacker')
   const rawD = computeStat(dp, defKey, defender.statPoints, 'defender')
   const hp = computeStat(dp, 'hp', defender.statPoints, 'defender')
-  const baseType = effectiveMoveType(m, attacker.weather)
+  const baseType = effectiveMoveType(m, field.weather)
   if (!baseType) return null
   const { type: moveType, ateBoost } = applyTypeChangeAbility(baseType, attacker.ability)
 
@@ -531,11 +558,13 @@ const damagePreview = computed(() => {
     defRank: defender.rank,
     crit: attacker.crit,
     burned: attacker.status === 'burn',
-    weather: attacker.weather,
-    terrain: attacker.terrain,
-    screen: defender.screen,
-    doubleScreen: defender.doubleScreen,
-    spread: defender.spread,
+    weather: field.weather,
+    terrain: field.terrain,
+    screen: field.screen,
+    doubleScreen: isDoubles.value,
+    spread: spreadApplies.value,
+    helpingHand: isDoubles.value && field.helpingHand,
+    friendGuard: isDoubles.value && field.friendGuard,
     // 飛行屬性或飄浮不在地面上，不受場地影響
     attackerGrounded: !atkTypes.includes('flying'),
     defenderGrounded: !defenderTypes.includes('flying') && defender.ability !== 'levitate',
@@ -547,7 +576,7 @@ const damagePreview = computed(() => {
   const pctMax = hp > 0 ? Math.round((result.max / hp) * 1000) / 10 : 0
 
   let srDmg = null, srPct = null
-  if (defender.stealthRock && hp > 0) {
+  if (field.stealthRock && hp > 0) {
     srDmg = stealthRockDamage(hp, defenderTypes.length ? defenderTypes : ['normal'])
     srPct = Math.round((srDmg / hp) * 1000) / 10
   }
@@ -691,6 +720,64 @@ onMounted(async () => {
               <div class="team-slot-empty">{{ t('damageCalc.emptyTeamSlot') }}</div>
             </template>
           </article>
+        </div>
+      </section>
+
+      <!-- ═══════════ 場地 ═══════════ -->
+      <section class="side-card field-card" :aria-label="t('damageCalc.fieldTitle')">
+        <div class="field-card-head">
+          <h2 class="side-title field">{{ t('damageCalc.fieldTitle') }}</h2>
+          <div class="format-switch" role="group" :aria-label="t('damageCalc.formatTitle')">
+            <button
+              v-for="f in ['doubles', 'singles']"
+              :key="f"
+              type="button"
+              class="toggle-chip"
+              :class="{ active: field.format === f }"
+              :aria-pressed="field.format === f"
+              @click="field.format = f"
+            >{{ t(f === 'doubles' ? 'damageCalc.formatDoubles' : 'damageCalc.formatSingles') }}</button>
+          </div>
+          <button type="button" class="linkish" @click="resetField">{{ t('damageCalc.resetField') }}</button>
+        </div>
+        <div class="field-grid">
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="w in WEATHERS" :key="w.id" type="button" class="toggle-chip" :class="{ active: field.weather === w.id }" :aria-pressed="field.weather === w.id" @click="toggleRadio(field, 'weather', w.id)">{{ t('damageCalc.' + w.label) }}</button>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.terrainTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="tr in TERRAINS" :key="tr.id" type="button" class="toggle-chip" :class="{ active: field.terrain === tr.id }" :aria-pressed="field.terrain === tr.id" @click="toggleRadio(field, 'terrain', tr.id)">{{ t('damageCalc.' + tr.label) }}</button>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.attackerSideTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-if="isDoubles" type="button" class="toggle-chip" :class="{ active: field.helpingHand }" :aria-pressed="field.helpingHand" @click="field.helpingHand = !field.helpingHand">{{ t('damageCalc.helpingHand') }}</button>
+              <button
+                v-if="isDoubles && selectedMoveIsSpread"
+                type="button"
+                class="toggle-chip"
+                :class="{ active: field.spreadHitsMultiple }"
+                :aria-pressed="field.spreadHitsMultiple"
+                :title="t('damageCalc.spreadHint')"
+                @click="field.spreadHitsMultiple = !field.spreadHitsMultiple"
+              >{{ t('damageCalc.spread') }}</button>
+              <span v-if="!isDoubles" class="hint-muted small">{{ t('damageCalc.singlesNoAllyHint') }}</span>
+            </div>
+          </div>
+          <div class="field-block">
+            <label class="field-label">{{ t('damageCalc.defenderSideTitle') }}</label>
+            <div class="toggle-chips">
+              <button v-for="sc in SCREENS" :key="sc.id" type="button" class="toggle-chip" :class="{ active: field.screen === sc.id }" :aria-pressed="field.screen === sc.id" @click="toggleRadio(field, 'screen', sc.id)">{{ t('damageCalc.' + sc.label) }}</button>
+              <button v-if="isDoubles" type="button" class="toggle-chip" :class="{ active: field.friendGuard }" :aria-pressed="field.friendGuard" @click="field.friendGuard = !field.friendGuard">{{ t('damageCalc.friendGuard') }}</button>
+              <button type="button" class="toggle-chip" :class="{ active: field.stealthRock }" :aria-pressed="field.stealthRock" @click="field.stealthRock = !field.stealthRock">{{ t('damageCalc.stealthRock') }}</button>
+            </div>
+            <p v-if="field.screen" class="hint-muted small">{{ t(isDoubles ? 'damageCalc.screenDoublesHint' : 'damageCalc.screenSinglesHint') }}</p>
+          </div>
         </div>
       </section>
 
@@ -842,22 +929,6 @@ onMounted(async () => {
               </div>
             </div>
 
-            <!-- 天候 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="w in WEATHERS" :key="w.id" type="button" class="toggle-chip" :class="{ active: attacker.weather === w.id }" @click="toggleRadio(attacker, 'weather', w.id)">{{ t('damageCalc.' + w.label) }}</button>
-              </div>
-            </div>
-
-            <!-- 場地 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.terrainTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="tr in TERRAINS" :key="tr.id" type="button" class="toggle-chip" :class="{ active: attacker.terrain === tr.id }" @click="toggleRadio(attacker, 'terrain', tr.id)">{{ t('damageCalc.' + tr.label) }}</button>
-              </div>
-            </div>
-
             <!-- 擊中要害 -->
             <div class="field-block">
               <label class="field-label">{{ t('damageCalc.critTitle') }}</label>
@@ -921,26 +992,6 @@ onMounted(async () => {
                 <option :value="null">--</option>
                 <option v-for="a in DEF_ABILITIES" :key="a.id" :value="a.id">{{ t('damageCalc.' + a.label) }}</option>
               </select>
-            </div>
-
-            <!-- 壁 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.screenTitle') }}</label>
-              <div class="toggle-chips">
-                <button v-for="s in SCREENS" :key="s.id" type="button" class="toggle-chip" :class="{ active: defender.screen === s.id }" @click="toggleRadio(defender, 'screen', s.id)">{{ t('damageCalc.' + s.label) }}</button>
-              </div>
-              <div class="toggle-chips sub">
-                <button type="button" class="toggle-chip small" :class="{ active: defender.spread }" @click="defender.spread = !defender.spread">{{ t('damageCalc.spread') }}</button>
-                <button type="button" class="toggle-chip small" :class="{ active: defender.doubleScreen }" @click="defender.doubleScreen = !defender.doubleScreen">{{ t('damageCalc.doubleScreen') }}</button>
-              </div>
-            </div>
-
-            <!-- 隱形岩 -->
-            <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.hazardTitle') }}</label>
-              <div class="toggle-chips">
-                <button type="button" class="toggle-chip" :class="{ active: defender.stealthRock }" @click="defender.stealthRock = !defender.stealthRock">{{ t('damageCalc.stealthRock') }}</button>
-              </div>
             </div>
 
             <!-- 道具 -->
@@ -1083,6 +1134,10 @@ onMounted(async () => {
         <dl class="result-meta">
           <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
+          <div v-if="damagePreview.screenApplied"><dt>{{ t('damageCalc.metaScreen') }}</dt><dd>×{{ isDoubles ? '2/3' : '0.5' }}</dd></div>
+          <div v-if="spreadApplies"><dt>{{ t('damageCalc.metaSpread') }}</dt><dd>×0.75</dd></div>
+          <div v-if="isDoubles && field.helpingHand"><dt>{{ t('damageCalc.metaHelpingHand') }}</dt><dd>×1.5</dd></div>
+          <div v-if="isDoubles && field.friendGuard"><dt>{{ t('damageCalc.metaFriendGuard') }}</dt><dd>×0.75</dd></div>
           <div v-if="damagePreview.typeBoostActivated"><dt>{{ t('damageCalc.metaTypeBoost') }}</dt><dd>×1.2</dd></div>
           <div v-if="damagePreview.berryActivated"><dt>{{ t('damageCalc.metaBerry') }}</dt><dd>×{{ defender.ability === 'ripen' ? 0.25 : 0.5 }}</dd></div>
           <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
@@ -1388,6 +1443,13 @@ onMounted(async () => {
 }
 .side-title.atk { color: var(--side-enemy); }
 .side-title.def { color: var(--side-ally); }
+.field-card { margin-bottom: 16px; }
+.field-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.field-card-head .side-title { margin: 0; border: none; padding: 0; }
+.format-switch { display: flex; gap: 5px; }
+.field-card-head .linkish { margin-left: auto; }
+.field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.field-grid .field-block { margin-bottom: 0; }
 
 /* ── Field blocks ── */
 .field-block { margin-bottom: 14px; }
