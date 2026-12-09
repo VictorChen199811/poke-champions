@@ -298,6 +298,8 @@ const FIXED_POWERLESS = ['seismic-toss', 'night-shade', 'super-fang', 'final-gam
 
 /** 分享連結或重新整理時，等可學招式載入後再選招 */
 let pendingMove = null
+/** 從隊伍匯入後，等招式載入、推薦算好再自動選第一名（手動選招會取消） */
+let autoPickTopMove = false
 
 watch(
   () => attacker.pokemon?.apiName,
@@ -322,6 +324,7 @@ watch(
 )
 
 watch(selectedMove, (move) => {
+  if (move) autoPickTopMove = false
   if (moveSlug(move) !== 'last-respects') lastRespectsBoostCount.value = 0
   attacker.abilityCondition = true
   field.spreadHitsMultiple = true
@@ -656,6 +659,8 @@ async function importFromTeamMember(side, member) {
   if (it && !isMega(pokemon)) box.item = list.some((x) => x.id === it) ? it : 'other-item'
   box.teamMoves = (Array.isArray(member?.moves) ? member.moves : []).map(slugOfField).filter(Boolean)
   box.teamMovesFor = box.teamMoves.length ? pokemon.apiName : null
+  // 匯入攻擊方：選好推薦的第一招；匯入防禦方：還沒選招時才自動選
+  if (side === 'attacker' || !selectedMove.value) autoPickTopMove = true
 }
 
 /* ═══ 計算 ═══ */
@@ -921,6 +926,11 @@ const recommendations = computed(() => {
   rows.sort((a, b) =>
     (turns(a) - turns(b)) || (a.major - b.major) || (b.koChance - a.koChance) || (b.avg - a.avg))
   return rows.slice(0, RECOMMEND_COUNT)
+})
+watch(recommendations, (recs) => {
+  if (!autoPickTopMove || !recs.length) return
+  autoPickTopMove = false
+  selectedMove.value = recs[0].move
 })
 function compareRecommended() {
   pinnedMoves.value = recommendations.value.map((r) => r.move).slice(0, MAX_COMPARE)

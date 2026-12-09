@@ -100,6 +100,7 @@
         "date": "2026-12-09",
         "items": [
           "After importing the attacker from a team, move recommendations can be limited to the team set's moves (on by default; uncheck to see every learnable move)",
+          "Importing the attacker from a team now auto-selects the top recommended move and shows the result",
           "Fixed held items not being brought over when importing from a team"
         ]
       },
