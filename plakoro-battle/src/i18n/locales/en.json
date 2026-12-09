@@ -898,5 +898,29 @@
     "pick": "Pick a Pokémon to see its win rate against each opponent and with each move.",
     "matrixHint": "Win rate (%) of the row Pokémon against the column Pokémon, sorted by the tier list.",
     "tiers": "Tiers: {list}, the rest are D."
+  },
+  "rankLadder": {
+    "tiers": {
+      "poke": "Poké Ball Tier",
+      "great": "Great Ball Tier",
+      "ultra": "Ultra Ball Tier",
+      "master": "Master Ball Tier",
+      "champion": "Champion Tier"
+    },
+    "classes": {
+      "youngster": "Youngster",
+      "lass": "Lass",
+      "bugCatcher": "Bug Catcher",
+      "hiker": "Hiker",
+      "fisherman": "Fisherman",
+      "picnicker": "Picnicker",
+      "blackBelt": "Black Belt",
+      "psychic": "Psychic",
+      "beauty": "Beauty",
+      "gentleman": "Gentleman",
+      "aceTrainer": "Ace Trainer",
+      "veteran": "Veteran"
+    },
+    "trainerName": "{cls} {name}"
   }
 }

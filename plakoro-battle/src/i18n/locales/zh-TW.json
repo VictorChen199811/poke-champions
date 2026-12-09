@@ -898,5 +898,29 @@
     "pick": "點選一隻寶可夢，查看牠對各對手與各招式的勝率。",
     "matrixHint": "橫列的寶可夢對直行的寶可夢的勝率（%），依強度排行排序。",
     "tiers": "分級：{list}，其餘為 D。"
+  },
+  "rankLadder": {
+    "tiers": {
+      "poke": "精靈球級",
+      "great": "超級球級",
+      "ultra": "高級球級",
+      "master": "大師球級",
+      "champion": "冠軍級"
+    },
+    "classes": {
+      "youngster": "短褲小子",
+      "lass": "迷你裙",
+      "bugCatcher": "捕蟲少年",
+      "hiker": "登山男",
+      "fisherman": "釣魚人",
+      "picnicker": "野餐少女",
+      "blackBelt": "空手王",
+      "psychic": "超能力者",
+      "beauty": "大姐姐",
+      "gentleman": "紳士",
+      "aceTrainer": "精英訓練家",
+      "veteran": "資深訓練家"
+    },
+    "trainerName": "{cls} {name}"
   }
 }

@@ -14,7 +14,8 @@
     "import-dice": "node scripts/import-dice.mjs",
     "sync": "node scripts/sync-official.mjs",
     "emulators": "npm --prefix functions run build && firebase emulators:start --project demo-plakoro --only functions,database,auth",
-    "simulate": "node scripts/simulate-matchups.mjs"
+    "simulate": "node scripts/simulate-matchups.mjs",
+    "trainers": "node scripts/make-trainers.mjs"
   },
   "dependencies": {
     "firebase": "^13.4.0",
