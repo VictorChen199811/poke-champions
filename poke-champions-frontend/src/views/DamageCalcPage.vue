@@ -28,7 +28,7 @@ import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
 import { getAbilityCatalog } from '../utils/abilityCatalog'
 import { copyText } from '../utils/clipboard'
-import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove } from '../data/moveFlags'
+import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove, moveFlagsOf, MOVE_SELF_DROPS } from '../data/moveFlags'
 import { speciesWeight } from '../data/speciesWeights'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
@@ -847,6 +847,71 @@ const comparisonRows = computed(() =>
   }),
 )
 
+/* ── 出招推薦 ── */
+const RECOMMEND_COUNT = 4
+const SELF_FAINT_MOVES = ['explosion', 'self-destruct', 'misty-explosion', 'final-gambit', 'memento']
+const RECHARGE_MOVES = ['hyper-beam', 'giga-impact', 'blast-burn', 'hydro-cannon', 'frenzy-plant', 'rock-wrecker',
+  'roar-of-time', 'eternabeam', 'prismatic-laser', 'meteor-assault']
+const CHARGE_MOVES = ['solar-beam', 'solar-blade', 'meteor-beam', 'electro-shot', 'sky-attack', 'skull-bash',
+  'freeze-shock', 'ice-burn', 'razor-wind', 'dig', 'dive', 'fly', 'bounce', 'phantom-force', 'shadow-force']
+const FIRST_TURN_MOVES = ['fake-out', 'first-impression']
+
+/** 招式的代價：major 在排序時視為多花一回合 */
+function moveDrawbacks(slug) {
+  const sun = field.weather === 'sun' || attacker.ability === 'mega-sol'
+  const out = []
+  if (SELF_FAINT_MOVES.includes(slug)) out.push({ key: 'selfFaint', major: true })
+  if (RECHARGE_MOVES.includes(slug)) out.push({ key: 'recharge', major: true })
+  const charged = (slug === 'solar-beam' || slug === 'solar-blade') ? sun
+    : slug === 'electro-shot' ? field.weather === 'rain' : false
+  if (CHARGE_MOVES.includes(slug) && !charged && attacker.item !== 'power-herb') out.push({ key: 'charge', major: true })
+  if (FIRST_TURN_MOVES.includes(slug)) out.push({ key: 'firstTurn', major: true })
+  if (MOVE_SELF_DROPS[slug]) out.push({ key: 'selfDrop', major: false })
+  if (moveFlagsOf(slug).includes('r')) out.push({ key: 'recoil', major: false })
+  return out
+}
+
+/** 依目前條件計算所有可學招式，取擊倒最快、傷害最高的幾招 */
+const recommendations = computed(() => {
+  if (!attacker.pokemon || !defender.pokemon) return []
+  const list = (learnableMoves.value || []).filter(
+    (m) => !isStatusLikeMove(m) || moveHitRange(moveSlug(m)) || FIXED_POWERLESS.includes(moveSlug(m)),
+  )
+  const seen = new Set()
+  const rows = []
+  for (const m of list) {
+    const slug = moveSlug(m)
+    if (seen.has(slug)) continue
+    seen.add(slug)
+    const sc = buildScenario(m, freshMoveOpts(), {
+      abilityCondition: attacker.abilityCondition,
+      spreadHitsMultiple: field.spreadHitsMultiple,
+    })
+    if (!sc) continue
+    const r = calcScenario(sc)
+    if (!r || r.immune || !(r.max > 0)) continue
+    const drawbacks = moveDrawbacks(slug)
+    rows.push({
+      move: m,
+      result: withPercent(r),
+      ko: koTextOf(r),
+      drawbacks,
+      major: drawbacks.some((d) => d.major),
+      koHits: r.ko ? r.ko.hits : 99,
+      koChance: r.ko && !r.ko.beyond ? r.ko.chance : 0,
+      avg: r.rolls.reduce((a, b) => a + b, 0) / r.rolls.length,
+    })
+  }
+  // 有重大代價的招式（倒下、下回合不能動、蓄力、限第一回合）視為多花一回合
+  const turns = (r) => r.koHits + (r.major ? 1 : 0)
+  rows.sort((a, b) =>
+    (turns(a) - turns(b)) || (a.major - b.major) || (b.koChance - a.koChance) || (b.avg - a.avg))
+  return rows.slice(0, RECOMMEND_COUNT)
+})
+function compareRecommended() {
+  pinnedMoves.value = recommendations.value.map((r) => r.move).slice(0, MAX_COMPARE)
+}
+
 /* ── 分享連結 ── */
 const SP_ORDER = ALL_STAT_KEYS
 const NB_ORDER = ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
@@ -1309,6 +1374,34 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
               <label class="field-label">{{ t('damageCalc.selectMove') }}</label>
               <p v-if="!learnableMoves.length" class="hint-muted small">{{ t('damageCalc.noLearnableMoves') }}</p>
               <template v-else>
+                <div v-if="recommendations.length" class="recommend-box">
+                  <div class="recommend-head">
+                    <span class="recommend-title"><span class="material-symbols-rounded" aria-hidden="true">recommend</span>{{ t('damageCalc.recommendTitle') }}</span>
+                    <button type="button" class="linkish small" @click="compareRecommended">{{ t('damageCalc.recommendCompare') }}</button>
+                  </div>
+                  <p class="hint-muted small recommend-hint">{{ t('damageCalc.recommendHint') }}</p>
+                  <ol class="recommend-list">
+                    <li v-for="(rec, i) in recommendations" :key="rec.move.name">
+                      <button
+                        type="button"
+                        class="recommend-item"
+                        :class="['type-' + moveTypeName(rec.move), { active: selectedMove?.name === rec.move.name }]"
+                        :aria-pressed="selectedMove?.name === rec.move.name"
+                        @click="selectedMove = rec.move"
+                      >
+                        <span class="recommend-rank">{{ i + 1 }}</span>
+                        <span class="recommend-name">
+                          <span class="move-type-dot" aria-hidden="true" />{{ moveLabel(rec.move) }}
+                        </span>
+                        <span class="recommend-pct">{{ rec.result.pctMin }}–{{ rec.result.pctMax }}%</span>
+                        <span v-if="rec.ko" class="recommend-ko" :class="'ko-' + rec.ko.level">{{ rec.ko.text }}</span>
+                        <span v-if="rec.drawbacks.length" class="recommend-tags">
+                          <span v-for="d in rec.drawbacks" :key="d.key" class="recommend-tag" :class="{ major: d.major }">{{ t('damageCalc.drawback.' + d.key) }}</span>
+                        </span>
+                      </button>
+                    </li>
+                  </ol>
+                </div>
                 <div class="move-search-row">
                   <input v-model="moveSearch" type="search" class="field-search" :placeholder="t('common.search')" :aria-label="t('damageCalc.moveSearchAria')" />
                   <select v-model="moveSortKey" class="move-sort-select" :aria-label="t('damageCalc.moveSortAria')">
@@ -2434,6 +2527,29 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .adv-block { border-top: 1px solid var(--border); padding-top: 10px; margin-top: 4px; }
 .adv-block > summary { cursor: pointer; font-size: var(--fs-xs); font-weight: 700; color: var(--text-secondary); margin-bottom: 10px; }
 .hp-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.recommend-box { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface-2, transparent); }
+.recommend-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.recommend-title { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: var(--fs-sm); }
+.recommend-title .material-symbols-rounded { font-size: 18px; color: var(--accent); }
+.recommend-hint { margin: 2px 0 8px; }
+.recommend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.recommend-item {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 8px;
+  padding: 6px 10px; border: 1px solid var(--border); border-left: 3px solid var(--move-type, var(--border));
+  border-radius: 8px; background: var(--surface, transparent); color: inherit; font: inherit; text-align: left; cursor: pointer;
+}
+.recommend-item:hover { border-color: var(--accent); }
+.recommend-item.active { border-color: var(--accent); background: var(--accent-soft); }
+.recommend-rank { grid-row: span 2; font-weight: 800; color: var(--text-muted); min-width: 1.2em; text-align: center; }
+.recommend-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.recommend-pct { font-variant-numeric: tabular-nums; font-weight: 700; }
+.recommend-ko { grid-column: 2 / span 2; font-size: var(--fs-xs, 12px); font-weight: 600; }
+.recommend-ko.ko-sure { color: var(--side-enemy); }
+.recommend-ko.ko-chance { color: #d97706; }
+.recommend-ko.ko-none { color: var(--text-muted); }
+.recommend-tags { grid-column: 2 / span 2; display: flex; flex-wrap: wrap; gap: 4px; }
+.recommend-tag { font-size: 11px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--border); color: var(--text-muted); }
+.recommend-tag.major { border-color: #d97706; color: #b45309; }
 .compare-card { margin-bottom: 16px; }
 .compare-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .compare-head .side-title { margin: 0; border: none; padding: 0; }

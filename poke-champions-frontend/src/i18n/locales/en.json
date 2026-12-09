@@ -103,7 +103,8 @@
           "Added a doubles field section (Helping Hand, Friend Guard, screens per side), resist berries, 18 type-boosting items, and KO chance text",
           "Supports multi-hit and fixed-damage moves, weight- and speed-based moves, and conditional moves like Facade, Knock Off, and Avalanche",
           "Added Iron Fist, Strong Jaw, Sharpness, Supreme Overlord, Fluffy, Mold Breaker, and more; the ability menu is grouped per Pokémon and auto-selected",
-          "Added a nature menu, current HP %, type-coloured move buttons, side-by-side comparison of up to 4 moves, and share links that restore the full calculation"
+          "Added a nature menu, current HP %, type-coloured move buttons, side-by-side comparison of up to 4 moves, and share links that restore the full calculation",
+          "Added move recommendations: every learnable move is calculated with the current setup, and the 4 fastest KOs are listed with their drawbacks and can be added to the comparison in one click"
         ]
       },
       {
@@ -685,6 +686,17 @@
     "condDefHp": "Defender HP {pct}%",
     "abilityNames": {
       "dragonize": "Dragonize"
+    },
+    "recommendTitle": "Recommended moves",
+    "recommendHint": "Every learnable move is calculated with the current sets and field; fastest KOs and highest damage come first. Moves that make the user faint, need a charge turn, or must recharge are ranked as if they took one extra turn.",
+    "recommendCompare": "Compare these moves",
+    "drawback": {
+      "selfFaint": "User faints",
+      "recharge": "Must recharge",
+      "charge": "Charge turn",
+      "firstTurn": "First turn only",
+      "selfDrop": "Lowers own stats",
+      "recoil": "Recoil"
     }
   },
   "pokemon": {
