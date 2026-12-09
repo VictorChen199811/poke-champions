@@ -489,6 +489,8 @@
     "berryResist": "{name} (super-effective {type} ×0.5)",
     "berryResistNormal": "{name} ({type} moves ×0.5)",
     "metaBerry": "Resist berry",
+    "typeBoostItem": "{name} ({type} moves ×1.2)",
+    "metaTypeBoost": "Type-boosting item",
     "weatherTitle": "Weather",
     "weatherSun": "Sun",
     "weatherRain": "Rain",

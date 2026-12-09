@@ -345,13 +345,15 @@ function setEV(box, key, val) {
   box.statPoints[key] = Math.max(0, Math.min(val, MAX_PER, TOTAL_EV - others))
 }
 
-function berryFallbackName(slug) {
+function slugFallbackName(slug) {
   return slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
 }
-function defItemLabel(item) {
-  if (!item.berryType) return t('damageCalc.' + item.label)
+/** 道具選單文字：固定道具用 i18n；半減果、屬性強化道具用道具圖鑑的在地化名稱 */
+function itemLabel(item) {
+  if (item.label) return t('damageCalc.' + item.label)
   const hit = itemCatalogBySlug.value.get(item.id)
-  const name = (hit && localizedName(hit)) || berryFallbackName(item.id)
+  const name = (hit && localizedName(hit)) || slugFallbackName(item.id)
+  if (item.boostType) return t('damageCalc.typeBoostItem', { name, type: t('pokemon.types.' + item.boostType) })
   const type = t('pokemon.types.' + item.berryType)
   return item.berryType === 'normal'
     ? t('damageCalc.berryResistNormal', { name, type })
@@ -755,7 +757,7 @@ onMounted(async () => {
                 <ItemIcon v-if="attacker.item" :slug="getDamageCalcItemSpriteSlug(attacker.item)" :size="24" />
                 <select class="field-select" v-model="attacker.item">
                   <option :value="null">--</option>
-                  <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+                  <option v-for="i in ATK_ITEMS" :key="i.id" :value="i.id">{{ itemLabel(i) }}</option>
                 </select>
               </div>
             </div>
@@ -948,7 +950,7 @@ onMounted(async () => {
                 <ItemIcon v-if="defender.item" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
                 <select class="field-select" v-model="defender.item">
                   <option :value="null">--</option>
-                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ defItemLabel(i) }}</option>
+                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ itemLabel(i) }}</option>
                 </select>
               </div>
             </div>
@@ -1081,6 +1083,7 @@ onMounted(async () => {
         <dl class="result-meta">
           <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
+          <div v-if="damagePreview.typeBoostActivated"><dt>{{ t('damageCalc.metaTypeBoost') }}</dt><dd>×1.2</dd></div>
           <div v-if="damagePreview.berryActivated"><dt>{{ t('damageCalc.metaBerry') }}</dt><dd>×{{ defender.ability === 'ripen' ? 0.25 : 0.5 }}</dd></div>
           <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
           <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>

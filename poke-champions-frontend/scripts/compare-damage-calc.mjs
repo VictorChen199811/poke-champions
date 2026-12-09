@@ -19,7 +19,7 @@ try { S = require('@smogon/calc') } catch {
   console.error('找不到 @smogon/calc，請先執行：npm i --no-save @smogon/calc')
   process.exit(1)
 }
-const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES } =
+const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS } =
   await import('../src/utils/damageCalc.js')
 const gen = S.Generations.get(Number(process.env.GEN ?? 0))
 const CH = gen.num === 0
@@ -43,7 +43,10 @@ const ATK_AB = { hugePower: 'Huge Power', adaptability: 'Adaptability', technici
   aerilate: 'Aerilate', ...(CH ? { dragonize: 'Dragonize' } : {}) }
 const DEF_AB = { multiscale: 'Multiscale', furCoat: 'Fur Coat', solidRock: 'Solid Rock',
   thickFat: 'Thick Fat', levitate: 'Levitate', ripen: 'Ripen', ...(CH ? {} : { iceScales: 'Ice Scales' }) }
-const ATK_IT = CH ? { lifeOrb: 'Life Orb', expertBelt: 'Expert Belt' } : { lifeOrb: 'Life Orb', choiceBand: 'Choice Band', choiceSpecs: 'Choice Specs', expertBelt: 'Expert Belt' }
+const slugToName = (slug) => (slug === 'never-melt-ice' ? 'Never-Melt Ice'
+  : slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '))
+const TYPE_ITEMS = Object.fromEntries(TYPE_BOOST_ITEMS.map((i) => [i.id, slugToName(i.id)]))
+const ATK_IT = CH ? { lifeOrb: 'Life Orb', expertBelt: 'Expert Belt', ...TYPE_ITEMS } : { lifeOrb: 'Life Orb', choiceBand: 'Choice Band', choiceSpecs: 'Choice Specs', expertBelt: 'Expert Belt', ...TYPE_ITEMS }
 const BERRIES = Object.fromEntries(RESIST_BERRIES.map((b) => [b.id, b.id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')]))
 const DEF_IT = CH ? BERRIES : { assaultVest: 'Assault Vest', eviolite: 'Eviolite', ...BERRIES }
 const WEATHER = { sun: 'Sun', rain: 'Rain', sand: 'Sand', snow: 'Snow' }
@@ -77,6 +80,11 @@ function writeGolden() {
   { name: '半減果：不是效果絕佳時不發動', a: ['Charizard', { evs: { spa: 32 } }], d: ['Garchomp', { item: 'Occa Berry' }], m: 'Heat Wave', x: { defItem: 'occa-berry' } },
   { name: '燈漿果：一般招式不論相剋都 ×0.5', a: ['Snorlax', { evs: { atk: 32 } }], d: ['Garchomp', { item: 'Chilan Berry' }], m: 'Body Slam', x: { defItem: 'chilan-berry' } },
   { name: '妖精皮膚巨聲轉成妖精屬性 → 洛玫果發動', a: ['Sylveon', { ability: 'Pixilate', evs: { spa: 32 } }], d: ['Garchomp', { item: 'Roseli Berry' }], m: 'Hyper Voice', x: { atkAbility: 'pixilate', defItem: 'roseli-berry' } },
+  { name: '屬性強化道具：木炭 熱風 → 烈咬陸鯊', a: ['Charizard', { item: 'Charcoal', evs: { spa: 32 } }], d: ['Garchomp', {}], m: 'Heat Wave', x: { atkItem: 'charcoal' } },
+  { name: '妖精皮膚巨聲已轉成妖精屬性，絲綢圍巾不加成', a: ['Sylveon', { ability: 'Pixilate', item: 'Silk Scarf', evs: { spa: 32 } }], d: ['Garchomp', {}], m: 'Hyper Voice', x: { atkAbility: 'pixilate', atkItem: 'silk-scarf' } },
+  { name: '妖精皮膚巨聲＋妖精之羽 一起串接威力修正', a: ['Sylveon', { ability: 'Pixilate', item: 'Fairy Feather', evs: { spa: 32 } }], d: ['Garchomp', {}], m: 'Hyper Voice', x: { atkAbility: 'pixilate', atkItem: 'fairy-feather' } },
+  { name: '技術高手＋金屬膜 子彈拳 → 多重鱗片快龍', a: ['Scizor', { ability: 'Technician', item: 'Metal Coat', evs: { atk: 32 } }], d: ['Dragonite', { ability: 'Multiscale' }], m: 'Bullet Punch', x: { atkAbility: 'technician', atkItem: 'metal-coat', defAbility: 'multiscale' } },
+  { name: '電氣場地＋磁鐵 十萬伏特 → 鋼鎧鴉', a: ['Raichu', { item: 'Magnet', evs: { spa: 32 } }], d: ['Corviknight', {}], m: 'Thunderbolt', f: { terrain: 'Electric' }, x: { atkItem: 'magnet', terrain: 'electric' } },
   { name: '擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉', a: ['Kingambit', { evs: { atk: 32 } }], d: ['Corviknight', { boosts: { def: 2 } }], m: 'Iron Head', crit: true, x: { crit: true, defRank: 2 } },
   ]
   const out = []

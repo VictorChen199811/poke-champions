@@ -134,10 +134,38 @@ export const SCREENS = [
  * 講究頭帶、講究眼鏡、突擊背心、進化奇石、電氣皮膚、冰鱗粉不在冠軍賽，
  * 已從選單移除；calculateDamage 仍保留它們的計算，日後開放時加回選單即可。
  */
+/** 屬性強化道具：該屬性招式威力 ×1.2。id 即道具 slug，用來對應道具圖鑑名稱與圖示。 */
+export const TYPE_BOOST_ITEMS = [
+  { id: 'silk-scarf',     type: 'normal' },
+  { id: 'charcoal',       type: 'fire' },
+  { id: 'mystic-water',   type: 'water' },
+  { id: 'magnet',         type: 'electric' },
+  { id: 'miracle-seed',   type: 'grass' },
+  { id: 'never-melt-ice', type: 'ice' },
+  { id: 'black-belt',     type: 'fighting' },
+  { id: 'poison-barb',    type: 'poison' },
+  { id: 'soft-sand',      type: 'ground' },
+  { id: 'sharp-beak',     type: 'flying' },
+  { id: 'twisted-spoon',  type: 'psychic' },
+  { id: 'silver-powder',  type: 'bug' },
+  { id: 'hard-stone',     type: 'rock' },
+  { id: 'spell-tag',      type: 'ghost' },
+  { id: 'dragon-fang',    type: 'dragon' },
+  { id: 'black-glasses',  type: 'dark' },
+  { id: 'metal-coat',     type: 'steel' },
+  { id: 'fairy-feather',  type: 'fairy' },
+]
+
 export const ATK_ITEMS = [
   { id: 'lifeOrb',     label: 'itemLifeOrb' },
   { id: 'expertBelt',  label: 'itemExpertBelt' },
+  ...TYPE_BOOST_ITEMS.map((i) => ({ id: i.id, boostType: i.type })),
 ]
+
+/** 屬性強化道具是否加成（招式屬性為轉換後的最終屬性） */
+export function typeBoostItemActivates(atkItem, moveType) {
+  return TYPE_BOOST_ITEMS.some((i) => i.id === atkItem && i.type === moveType)
+}
 
 /* ═══ 防禦方道具 ═══ */
 
@@ -264,20 +292,22 @@ export function calculateDamage({
 
   const immune = !(typeMult > 0) || (defAbility === 'levitate' && moveType === 'ground')
 
-  /* ── 威力修正 ── */
+  /* ── 威力修正（串接順序與 Smogon 冠軍賽規則一致：場地 → 特性 → ~皮膚 → 道具） ── */
   const powerMods = []
-  if (atkDef?.powerMod) {
-    const okPower = !atkDef.maxPower || P <= atkDef.maxPower
-    const okCond = !atkDef.condition || abilityConditionMet
-    if (okPower && okCond) powerMods.push(atkDef.powerMod)
-  }
-  if (ateBoost) powerMods.push(ATE_POWER_MOD)
   if (terrain) {
     const tr = TERRAINS.find((x) => x.id === terrain)
     if (tr?.boostType && tr.boostType === moveType && attackerGrounded) powerMods.push(5325)
     if (terrain === 'misty' && moveType === 'dragon' && defenderGrounded) powerMods.push(2048)
     if (terrain === 'grassy' && GRASSY_HALVED_MOVES.includes(moveSlug) && defenderGrounded) powerMods.push(2048)
   }
+  if (atkDef?.powerMod) {
+    const okPower = !atkDef.maxPower || P <= atkDef.maxPower
+    const okCond = !atkDef.condition || abilityConditionMet
+    if (okPower && okCond) powerMods.push(atkDef.powerMod)
+  }
+  if (ateBoost) powerMods.push(ATE_POWER_MOD)
+  const typeBoostActivated = typeBoostItemActivates(atkItem, moveType)
+  if (typeBoostActivated) powerMods.push(4915)
   const bp = Math.max(1, applyMod(P, chainMods(powerMods)))
 
   /* ── 攻擊能力值 ── */
@@ -348,5 +378,5 @@ export function calculateDamage({
     d = applyMod(d, finalMod)
     rolls.push(Math.max(1, d))
   }
-  return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated }
+  return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated, typeBoostActivated }
 }

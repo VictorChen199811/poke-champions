@@ -489,6 +489,8 @@
     "berryResist": "{name}（{type}效果絕佳時 ×0.5）",
     "berryResistNormal": "{name}（{type}招式 ×0.5）",
     "metaBerry": "半減果發動",
+    "typeBoostItem": "{name}（{type}招式 ×1.2）",
+    "metaTypeBoost": "屬性強化道具",
     "weatherTitle": "天候",
     "weatherSun": "晴",
     "weatherRain": "雨",

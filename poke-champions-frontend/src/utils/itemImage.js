@@ -43,6 +43,7 @@ export function getItemImageUrls(itemOrSlug) {
 }
 
 export function getDamageCalcItemSpriteSlug(itemId) {
-  if (typeof itemId === 'string' && itemId.endsWith('-berry')) return itemId
-  return DAMAGE_CALC_ITEM_SPRITES[itemId] || null
+  if (DAMAGE_CALC_ITEM_SPRITES[itemId]) return DAMAGE_CALC_ITEM_SPRITES[itemId]
+  // 半減果、屬性強化道具的 id 本身就是道具 slug（如 occa-berry、charcoal）
+  return typeof itemId === 'string' && /^[a-z]+(-[a-z]+)*$/.test(itemId) ? itemId : null
 }

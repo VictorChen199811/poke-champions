@@ -654,6 +654,211 @@
       ]
     },
     {
+      "name": "屬性強化道具：木炭 熱風 → 烈咬陸鯊",
+      "input": {
+        "power": 95,
+        "attack": 161,
+        "defense": 105,
+        "moveType": "fire",
+        "moveSlug": "heat-wave",
+        "typeMult": 0.5,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": false,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkItem": "charcoal"
+      },
+      "rolls": [
+        49,
+        50,
+        50,
+        51,
+        51,
+        52,
+        52,
+        53,
+        54,
+        54,
+        55,
+        55,
+        56,
+        57,
+        57,
+        58
+      ]
+    },
+    {
+      "name": "妖精皮膚巨聲已轉成妖精屬性，絲綢圍巾不加成",
+      "input": {
+        "power": 90,
+        "attack": 162,
+        "defense": 105,
+        "moveType": "fairy",
+        "moveSlug": "hyper-voice",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": true,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkAbility": "pixilate",
+        "atkItem": "silk-scarf"
+      },
+      "rolls": [
+        188,
+        192,
+        194,
+        198,
+        198,
+        200,
+        204,
+        206,
+        206,
+        210,
+        212,
+        216,
+        216,
+        218,
+        222,
+        224
+      ]
+    },
+    {
+      "name": "妖精皮膚巨聲＋妖精之羽 一起串接威力修正",
+      "input": {
+        "power": 90,
+        "attack": 162,
+        "defense": 105,
+        "moveType": "fairy",
+        "moveSlug": "hyper-voice",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": true,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkAbility": "pixilate",
+        "atkItem": "fairy-feather"
+      },
+      "rolls": [
+        228,
+        230,
+        234,
+        236,
+        240,
+        242,
+        242,
+        246,
+        248,
+        252,
+        254,
+        258,
+        260,
+        264,
+        266,
+        270
+      ]
+    },
+    {
+      "name": "技術高手＋金屬膜 子彈拳 → 多重鱗片快龍",
+      "input": {
+        "power": 40,
+        "attack": 182,
+        "defense": 115,
+        "moveType": "steel",
+        "moveSlug": "bullet-punch",
+        "typeMult": 1,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "dragon",
+          "flying"
+        ],
+        "atkAbility": "technician",
+        "atkItem": "metal-coat",
+        "defAbility": "multiscale"
+      },
+      "rolls": [
+        33,
+        33,
+        33,
+        33,
+        34,
+        34,
+        35,
+        35,
+        36,
+        36,
+        36,
+        36,
+        37,
+        37,
+        38,
+        39
+      ]
+    },
+    {
+      "name": "電氣場地＋磁鐵 十萬伏特 → 鋼鎧鴉",
+      "input": {
+        "power": 90,
+        "attack": 142,
+        "defense": 105,
+        "moveType": "electric",
+        "moveSlug": "thunderbolt",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "atkItem": "magnet",
+        "terrain": "electric"
+      },
+      "rolls": [
+        216,
+        218,
+        218,
+        222,
+        224,
+        228,
+        230,
+        234,
+        236,
+        236,
+        240,
+        242,
+        246,
+        248,
+        252,
+        254
+      ]
+    },
+    {
       "name": "擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉",
       "input": {
         "power": 80,
