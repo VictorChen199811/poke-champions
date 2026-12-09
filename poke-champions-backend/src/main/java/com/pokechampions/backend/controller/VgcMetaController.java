@@ -76,6 +76,38 @@ public class VgcMetaController {
         EXCLUDED_ITEM_SLUGS = Collections.unmodifiableSet(s);
     }
 
+    @Operation(summary = "賽事採用率（輕量）", description = "只回傳最新聚合快照的 speciesBring（各物種在賽事隊伍中的採用率）與樣本資訊，供積分排名頁並列顯示。")
+    @GetMapping("/bring")
+    public ResponseEntity<Map<String, Object>> getBringRates(
+            @Parameter(description = "Limitless format id，如 M-D")
+            @RequestParam(required = false) String format
+    ) {
+        String f = format != null && !format.isBlank() ? format : defaultFormat;
+        Optional<VgcMetaSnapshot> opt = snapshotQueryService.loadLatestFullyInitialized(f);
+        if (opt.isEmpty()) {
+            return ResponseEntity.ok(Map.of("format", f, "speciesBring", List.of()));
+        }
+        VgcMetaSnapshot snap = opt.get();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("format", snap.getFormat());
+        body.put("windowStart", snap.getWindowStart());
+        body.put("windowEnd", snap.getWindowEnd());
+        body.put("computedAt", snap.getComputedAt());
+        body.put("totalTeams", snap.getTotalTeams());
+        body.put("lowSampleWarning", snap.isLowSampleWarning());
+        body.put("speciesBring", snap.getSpeciesBring().stream()
+                .sorted(Comparator.comparingDouble(VgcMetaSpeciesBring::getBringRate).reversed())
+                .map(b -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("speciesId", b.getSpeciesId());
+                    m.put("teamsWithSpecies", b.getTeamsWithSpecies());
+                    m.put("bringRate", b.getBringRate());
+                    return m;
+                })
+                .collect(Collectors.toList()));
+        return ResponseEntity.ok(body);
+    }
+
     @Operation(summary = "取得最新聚合快照", description = "依 format 回傳最近一次計算結果；可帶 speciesId 僅篩該物種之招式與道具列。compact=true 且帶 speciesId 時縮小 speciesBring／globalItems 以降低傳輸量。")
     @GetMapping
     public ResponseEntity<Map<String, Object>> getSnapshot(

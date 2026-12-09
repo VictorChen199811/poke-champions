@@ -86,6 +86,12 @@ export const vgcMetaApi = {
     })
   },
 
+  /**
+   * Limitless 賽事隊伍採用率（輕量，只有 speciesBring）。積分來源的雙打排名也會用來並列顯示。
+   * @param {{ format?: string }} params
+   */
+  getTournamentBring: (params) => metaClient.get('/vgc/bring', { params }),
+
   /** 單打／雙打最強訓練家分數線（來源 OP.GG；分數為顯示值 ×1000）。 */
   getRankedCutoffs: () => metaClient.get('/ranked/cutoffs'),
 }
