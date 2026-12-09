@@ -894,9 +894,10 @@
     "worst": "最怕遇到",
     "moves": "招式勝率",
     "movesHint": "有帶這一招的場次中的勝率。",
-    "pick": "點選一隻寶可夢，查看牠對各對手與各招式的勝率。",
     "matrixHint": "橫列的寶可夢對直行的寶可夢的勝率（%），依強度排行排序。",
-    "tiers": "分級：{list}，其餘為 D。"
+    "tiers": "分級：{list}，其餘為 D。",
+    "overall": "平均勝率",
+    "toMoves": "看招式"
   },
   "rankLadder": {
     "tiers": {
