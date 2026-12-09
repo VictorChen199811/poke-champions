@@ -1,0 +1,145 @@
+{
+  "_comment": "補上資料庫漏掉的寶可夢特性連結（只新增、不刪除）。依 Showdown pokedex（champions mod 沿用）：slot 1/2 為一般特性，3 為隱藏特性。後端啟動時套用，之後才套用 text-overrides.json 的文字。",
+  "pokemon": {
+    "persian-alola": [
+      {
+        "ability": "rattled",
+        "displayName": "Rattled",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "swalot": [
+      {
+        "ability": "liquid-ooze",
+        "displayName": "Liquid Ooze",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "gogoat": [
+      {
+        "ability": "grass-pelt",
+        "displayName": "Grass Pelt",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "golisopod": [
+      {
+        "ability": "emergency-exit",
+        "displayName": "Emergency Exit",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "rillaboom": [
+      {
+        "ability": "grassy-surge",
+        "displayName": "Grassy Surge",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "thievul": [
+      {
+        "ability": "run-away",
+        "displayName": "Run Away",
+        "slot": 1,
+        "hidden": false
+      },
+      {
+        "ability": "stakeout",
+        "displayName": "Stakeout",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "cinderace": [
+      {
+        "ability": "libero",
+        "displayName": "Libero",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "toxtricity-amped": [
+      {
+        "ability": "punk-rock",
+        "displayName": "Punk Rock",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "toxtricity-low-key": [
+      {
+        "ability": "punk-rock",
+        "displayName": "Punk Rock",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "perrserker": [
+      {
+        "ability": "steely-spirit",
+        "displayName": "Steely Spirit",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "arboliva": [
+      {
+        "ability": "seed-sower",
+        "displayName": "Seed Sower",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "mabosstiff": [
+      {
+        "ability": "guard-dog",
+        "displayName": "Guard Dog",
+        "slot": 2,
+        "hidden": false
+      },
+      {
+        "ability": "stakeout",
+        "displayName": "Stakeout",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "baxcalibur": [
+      {
+        "ability": "thermal-exchange",
+        "displayName": "Thermal Exchange",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "baxcalibur-mega": [
+      {
+        "ability": "thermal-exchange",
+        "displayName": "Thermal Exchange",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "indeedee-male": [
+      {
+        "ability": "psychic-surge",
+        "displayName": "Psychic Surge",
+        "slot": 3,
+        "hidden": true
+      }
+    ],
+    "indeedee-female": [
+      {
+        "ability": "psychic-surge",
+        "displayName": "Psychic Surge",
+        "slot": 3,
+        "hidden": true
+      }
+    ]
+  }
+}
