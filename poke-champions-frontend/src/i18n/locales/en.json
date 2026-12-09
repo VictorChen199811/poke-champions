@@ -95,6 +95,18 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v1.10.0",
+        "headline": "Damage calculator overhaul",
+        "date": "2026-12-09",
+        "items": [
+          "Damage now rounds in game order with all 16 rolls, matching Smogon's Champions mechanics across 80,000 test cases",
+          "Added a doubles field section (Helping Hand, Friend Guard, screens per side), resist berries, 18 type-boosting items, and KO chance text",
+          "Supports multi-hit and fixed-damage moves, weight- and speed-based moves, and conditional moves like Facade, Knock Off, and Avalanche",
+          "Added Iron Fist, Strong Jaw, Sharpness, Supreme Overlord, Fluffy, Mold Breaker, and more; the ability menu is grouped per Pokémon and auto-selected",
+          "Added a nature menu, current HP %, type-coloured move buttons, side-by-side comparison of up to 4 moves, and share links that restore the full calculation"
+        ]
+      },
+      {
         "version": "v1.9.8",
         "headline": "Z Mega Evolution artwork fixes",
         "date": "2026-09-10",
