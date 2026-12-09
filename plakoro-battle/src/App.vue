@@ -46,7 +46,7 @@ const nav = computed(() => [
       { name: 'dice', label: t('site.nav.dice') },
       { name: 'chips', label: t('site.nav.chips') },
       { name: 'products', label: t('site.nav.products') },
-      { name: 'dice-stats', label: t('site.nav.diceStats'), soon: true },
+      { name: 'dice-stats', label: t('site.nav.diceStats') },
     ],
   },
   // 手機導覽列放五項比較擠，規則用短一點的名稱

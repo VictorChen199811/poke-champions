@@ -1,6 +1,6 @@
 <script setup>
 // 預計推出、還沒做的功能：先在導覽列佔位，點進來說明還在開發。
-// 顯示哪個功能由路由的 meta.key 決定（rank、diceStats），項目清單見 PLAN.md。
+// 顯示哪個功能由路由的 meta.key 決定（rank），項目清單見 PLAN.md。
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'

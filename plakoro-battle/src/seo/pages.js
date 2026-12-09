@@ -15,6 +15,7 @@ import { faqItems } from '../game/faq.js'
 import { PRODUCTS, productTerms, releaseKey, releaseDateText } from '../game/products.js'
 import { formatProductName } from '../game/productName.js'
 import { EVENTS_SITE } from '../links.js'
+import { WIN_RATES } from '../game/winRates.js'
 
 export const SITE = 'https://victorpoke-champions.com'
 export const BASE = '/plakoro'
@@ -32,6 +33,7 @@ const SECTIONS = [
   { path: 'moves', key: 'moves' },
   { path: 'dice', key: 'dice' },
   { path: 'chips', key: 'chips' },
+  { path: 'dice-stats', key: 'diceStats' },
   { path: 'products', key: 'products' },
   { path: 'rules', key: 'rules' },
 ]
@@ -116,6 +118,8 @@ export function seoPages(locale) {
       return n ? `<li><a href="${href(locale, `moves/${p.id}`)}">${esc(pokemonLabel(p.id))}</a>${colon}${esc(t('dice.count', { n }))}</li>` : ''
     }).join('')}</ul>`,
     chips: header(t('chips.title'), t('chips.desc')) + `<p>${esc(t('chips.structure'))}</p>`,
+    diceStats: header(t('winRate.title'), t('winRate.desc')) + `<p>${esc(t('winRate.method', { n: WIN_RATES.gamesPerPair }))}</p><h2>${esc(t('winRate.ranking'))}</h2><ol>${WIN_RATES.ranking
+      .map((r) => `<li><a href="${href(locale, `moves/${r.id}`)}">${esc(pokemonLabel(r.id))}</a>${colon}${r.tier} · ${(r.rate * 100).toFixed(1)}%</li>`).join('')}</ol>`,
     products: header(t('products.title'), t('products.desc')) + `<ul>${[...PRODUCTS].sort((a, b) => releaseKey(b).localeCompare(releaseKey(a))).map((p) => {
       const date = releaseDateText(p, locale)
       const price = p.priceTaxIncluded ? t('products.yen', { n: p.priceTaxIncluded.toLocaleString('en') }) : null

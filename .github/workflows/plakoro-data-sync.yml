@@ -51,6 +51,12 @@ jobs:
           SYNC_REPORT_FILE: ${{ runner.temp }}/sync-report.md
         run: npm run sync
 
+      # 卡片資料有變（新寶可夢、新招式）時重跑勝率模擬，勝率頁才會涵蓋新資料（4 核心約 15 分鐘）
+      - name: Re-simulate win rates
+        if: steps.sync.outputs.changed == 'true'
+        continue-on-error: true
+        run: git diff --quiet -- src/data/cards.json || npm run simulate
+
       - name: Run tests on the new data
         id: tests
         if: steps.sync.outputs.changed == 'true'

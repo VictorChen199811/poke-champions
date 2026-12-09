@@ -22,7 +22,7 @@
       "groupPlay": "Play",
       "groupData": "Data",
       "rank": "Rank",
-      "diceStats": "Dice Build Win Rates",
+      "diceStats": "Win Rates",
       "friends": "Friends",
       "hp": "HP Counter",
       "events": "Official events"
@@ -83,8 +83,8 @@
       "description": "PLAKORO battle rankings. In development."
     },
     "diceStats": {
-      "title": "Dice Build Win Rates – Poké PLAKORO Dex",
-      "description": "Win rates for PLAKORO dice builds. In development."
+      "title": "Win Rates – Poké PLAKORO Dex",
+      "description": "PLAKORO Pokémon tier list and matchup chart: every matchup simulated by CPU players, with overall win rate, win rate against each opponent, per-move win rate and first-player advantage."
     },
     "friends": {
       "title": "Friends – Poké PLAKORO Dex",
@@ -721,10 +721,6 @@
     "rank": {
       "title": "Rank",
       "desc": "Player rankings based on battle results."
-    },
-    "diceStats": {
-      "title": "Dice Build Win Rates",
-      "desc": "How often each dice build wins in battle."
     }
   },
   "account": {
@@ -883,5 +879,24 @@
     "awakeOn": "Keep screen on: on",
     "awakeOff": "Keep screen on: off",
     "note": "Picking a Pokémon sets max HP from its character card. When it evolves, pick the evolved Pokémon: current HP is kept, then add the evolution's HP bonus with \"+\". Saved on this device."
+  },
+  "winRate": {
+    "title": "Win Rates",
+    "desc": "Tier list and matchup chart from CPU-vs-CPU simulations of every matchup.",
+    "totalGames": "Simulated games",
+    "firstRate": "First player wins",
+    "avgTurns": "Average turns",
+    "updated": "Updated",
+    "method": "Method: CPU vs CPU on Normal, {n} games per matchup split evenly between going first and second. Each game both sides bring 4 random moves (no evolution) with auto-built energy dice. Real games depend on builds and play, so treat these as a guide.",
+    "viewLabel": "View",
+    "ranking": "Tier list",
+    "matrix": "Matchup chart",
+    "best": "Best matchups",
+    "worst": "Worst matchups",
+    "moves": "Move win rates",
+    "movesHint": "Win rate in games that included this move.",
+    "pick": "Pick a Pokémon to see its win rate against each opponent and with each move.",
+    "matrixHint": "Win rate (%) of the row Pokémon against the column Pokémon, sorted by the tier list.",
+    "tiers": "Tiers: {list}, the rest are D."
   }
 }
