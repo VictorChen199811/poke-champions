@@ -23,6 +23,7 @@ import {
   ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS, ATTACKER_STATUS_CONDITIONS,
 } from '../utils/damageCalc'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
+import { getItemCatalog } from '../utils/itemCatalog'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
@@ -94,6 +95,9 @@ const defender = reactive({
   ability: null, item: null, rank: 0,
   screen: null, doubleScreen: false, spread: false, stealthRock: false, status: null,
 })
+
+/** 道具圖鑑（slug → 道具），用來顯示半減果的在地化名稱 */
+const itemCatalogBySlug = ref(new Map())
 
 const selectedMove = ref(null)
 const moveSearch = ref('')
@@ -339,6 +343,27 @@ function hiddenEV(box, visibleKeys) {
 function setEV(box, key, val) {
   const others = ALL_STAT_KEYS.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
   box.statPoints[key] = Math.max(0, Math.min(val, MAX_PER, TOTAL_EV - others))
+}
+
+function berryFallbackName(slug) {
+  return slug.split('-').map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')
+}
+function defItemLabel(item) {
+  if (!item.berryType) return t('damageCalc.' + item.label)
+  const hit = itemCatalogBySlug.value.get(item.id)
+  const name = (hit && localizedName(hit)) || berryFallbackName(item.id)
+  const type = t('pokemon.types.' + item.berryType)
+  return item.berryType === 'normal'
+    ? t('damageCalc.berryResistNormal', { name, type })
+    : t('damageCalc.berryResist', { name, type })
+}
+async function loadItemCatalog() {
+  try {
+    const list = await getItemCatalog()
+    itemCatalogBySlug.value = new Map(
+      (Array.isArray(list) ? list : []).filter((x) => x?.name).map((x) => [String(x.name).toLowerCase(), x]),
+    )
+  } catch { /* 取不到圖鑑時用英文名稱 */ }
 }
 
 function toggleRadio(obj, field, value) { obj[field] = obj[field] === value ? null : value }
@@ -588,6 +613,7 @@ watch(
 onMounted(async () => {
   loading.value = true
   try {
+    loadItemCatalog()
     const pokRes = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(pokRes.data) ? pokRes.data : []
     await applyHandoffFromQuery()
@@ -915,14 +941,14 @@ onMounted(async () => {
               </div>
             </div>
 
-            <!-- 道具（冠軍賽目前沒有可選的防禦道具時整欄隱藏） -->
-            <div v-if="DEF_ITEMS.length" class="field-block">
+            <!-- 道具 -->
+            <div class="field-block">
               <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
               <div class="item-select-row">
                 <ItemIcon v-if="defender.item" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
                 <select class="field-select" v-model="defender.item">
                   <option :value="null">--</option>
-                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ t('damageCalc.' + i.label) }}</option>
+                  <option v-for="i in DEF_ITEMS" :key="i.id" :value="i.id">{{ defItemLabel(i) }}</option>
                 </select>
               </div>
             </div>
@@ -1055,6 +1081,7 @@ onMounted(async () => {
         <dl class="result-meta">
           <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
+          <div v-if="damagePreview.berryActivated"><dt>{{ t('damageCalc.metaBerry') }}</dt><dd>×{{ defender.ability === 'ripen' ? 0.25 : 0.5 }}</dd></div>
           <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
           <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
           <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>

@@ -43,5 +43,6 @@ export function getItemImageUrls(itemOrSlug) {
 }
 
 export function getDamageCalcItemSpriteSlug(itemId) {
+  if (typeof itemId === 'string' && itemId.endsWith('-berry')) return itemId
   return DAMAGE_CALC_ITEM_SPRITES[itemId] || null
 }

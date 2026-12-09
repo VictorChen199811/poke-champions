@@ -19,7 +19,7 @@ try { S = require('@smogon/calc') } catch {
   console.error('找不到 @smogon/calc，請先執行：npm i --no-save @smogon/calc')
   process.exit(1)
 }
-const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES } =
+const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES } =
   await import('../src/utils/damageCalc.js')
 const gen = S.Generations.get(Number(process.env.GEN ?? 0))
 const CH = gen.num === 0
@@ -40,11 +40,12 @@ const MOVES = ['Earthquake', 'Rock Slide', 'Heat Wave', 'Hyper Voice', 'Body Sla
   'Fake Out', 'Thunder Punch', 'Psystrike', 'Wild Charge', 'Aqua Jet', 'Leaf Blade'].filter((n) => gen.moves.get(S.toID(n)))
 const ATK_AB = { hugePower: 'Huge Power', adaptability: 'Adaptability', technician: 'Technician',
   toughClaws: 'Tough Claws', sheerForce: 'Sheer Force', pixilate: 'Pixilate', refrigerate: 'Refrigerate',
-  aerilate: 'Aerilate', ...(CH ? { dragonize: 'Dragonize' } : { galvanize: 'Galvanize' }) }
+  aerilate: 'Aerilate', ...(CH ? { dragonize: 'Dragonize' } : {}) }
 const DEF_AB = { multiscale: 'Multiscale', furCoat: 'Fur Coat', solidRock: 'Solid Rock',
-  thickFat: 'Thick Fat', levitate: 'Levitate', ...(CH ? {} : { iceScales: 'Ice Scales' }) }
+  thickFat: 'Thick Fat', levitate: 'Levitate', ripen: 'Ripen', ...(CH ? {} : { iceScales: 'Ice Scales' }) }
 const ATK_IT = CH ? { lifeOrb: 'Life Orb', expertBelt: 'Expert Belt' } : { lifeOrb: 'Life Orb', choiceBand: 'Choice Band', choiceSpecs: 'Choice Specs', expertBelt: 'Expert Belt' }
-const DEF_IT = CH ? {} : { assaultVest: 'Assault Vest', eviolite: 'Eviolite' }
+const BERRIES = Object.fromEntries(RESIST_BERRIES.map((b) => [b.id, b.id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')]))
+const DEF_IT = CH ? BERRIES : { assaultVest: 'Assault Vest', eviolite: 'Eviolite', ...BERRIES }
 const WEATHER = { sun: 'Sun', rain: 'Rain', sand: 'Sand', snow: 'Snow' }
 const TERRAIN = { electric: 'Electric', grassy: 'Grassy', psychic: 'Psychic', misty: 'Misty' }
 const SCREEN = { reflect: 'isReflect', lightScreen: 'isLightScreen', auroraVeil: 'isAuroraVeil' }
@@ -71,7 +72,12 @@ function writeGolden() {
     { name: '青草場地 地震威力減半 → 轟擂金剛猩', a: ['Garchomp', { evs: { atk: 32 } }], d: ['Rillaboom', { evs: { hp: 32 } }], m: 'Earthquake', f: { terrain: 'Grassy' }, x: { terrain: 'grassy' } },
     { name: '電氣場地 飄浮的攻擊方不加成 → 鋼鎧鴉', a: ['Rotom-Wash', { evs: { spa: 32 } }], d: ['Corviknight', {}], m: 'Thunderbolt', f: { terrain: 'Electric' }, x: { terrain: 'electric' } },
     { name: '特攻 +2 達人帶 冰凍光束 → 厚脂肪烈咬陸鯊（4 倍）', a: ['Primarina', { item: 'Expert Belt', boosts: { spa: 2 }, evs: { spa: 32 } }], d: ['Garchomp', { ability: 'Thick Fat', evs: { hp: 32, spd: 32 } }], m: 'Ice Beam', x: { atkItem: 'expertBelt', atkRank: 2, defAbility: 'thickFat' } },
-    { name: '擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉', a: ['Kingambit', { evs: { atk: 32 } }], d: ['Corviknight', { boosts: { def: 2 } }], m: 'Iron Head', crit: true, x: { crit: true, defRank: 2 } },
+    { name: '半減果：巧可果擋效果絕佳的火招式 → 鋼鎧鴉', a: ['Charizard', { evs: { spa: 32 } }], d: ['Corviknight', { item: 'Occa Berry' }], m: 'Heat Wave', x: { defItem: 'occa-berry' } },
+  { name: '半減果＋熟成 ×0.25 → 鋼鎧鴉', a: ['Charizard', { evs: { spa: 32 } }], d: ['Corviknight', { item: 'Occa Berry', ability: 'Ripen' }], m: 'Heat Wave', x: { defItem: 'occa-berry', defAbility: 'ripen' } },
+  { name: '半減果：不是效果絕佳時不發動', a: ['Charizard', { evs: { spa: 32 } }], d: ['Garchomp', { item: 'Occa Berry' }], m: 'Heat Wave', x: { defItem: 'occa-berry' } },
+  { name: '燈漿果：一般招式不論相剋都 ×0.5', a: ['Snorlax', { evs: { atk: 32 } }], d: ['Garchomp', { item: 'Chilan Berry' }], m: 'Body Slam', x: { defItem: 'chilan-berry' } },
+  { name: '妖精皮膚巨聲轉成妖精屬性 → 洛玫果發動', a: ['Sylveon', { ability: 'Pixilate', evs: { spa: 32 } }], d: ['Garchomp', { item: 'Roseli Berry' }], m: 'Hyper Voice', x: { atkAbility: 'pixilate', defItem: 'roseli-berry' } },
+  { name: '擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉', a: ['Kingambit', { evs: { atk: 32 } }], d: ['Corviknight', { boosts: { def: 2 } }], m: 'Iron Head', crit: true, x: { crit: true, defRank: 2 } },
   ]
   const out = []
   for (const c of cases) {

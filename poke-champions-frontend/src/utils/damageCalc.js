@@ -91,6 +91,8 @@ export const DEF_ABILITIES = [
   { id: 'thickFat',    label: 'defAbilityThickFat' },
   /** 飄浮：地面招式無效，也不受場地影響 */
   { id: 'levitate',    label: 'defAbilityLevitate' },
+  /** 熟成：半減果效果加倍（×0.25） */
+  { id: 'ripen',       label: 'defAbilityRipen' },
 ]
 
 /** 用物攻計算、卻打對手物防的特殊招式 */
@@ -139,7 +141,39 @@ export const ATK_ITEMS = [
 
 /* ═══ 防禦方道具 ═══ */
 
-export const DEF_ITEMS = []
+/**
+ * 半減果：受到該屬性「效果絕佳」的招式時傷害 ×0.5；燈漿果則是所有一般屬性招式都 ×0.5。
+ * id 即道具 slug，用來對應道具圖鑑名稱與圖示。
+ */
+export const RESIST_BERRIES = [
+  { id: 'chilan-berry', type: 'normal' },
+  { id: 'occa-berry',   type: 'fire' },
+  { id: 'passho-berry', type: 'water' },
+  { id: 'wacan-berry',  type: 'electric' },
+  { id: 'rindo-berry',  type: 'grass' },
+  { id: 'yache-berry',  type: 'ice' },
+  { id: 'chople-berry', type: 'fighting' },
+  { id: 'kebia-berry',  type: 'poison' },
+  { id: 'shuca-berry',  type: 'ground' },
+  { id: 'coba-berry',   type: 'flying' },
+  { id: 'payapa-berry', type: 'psychic' },
+  { id: 'tanga-berry',  type: 'bug' },
+  { id: 'charti-berry', type: 'rock' },
+  { id: 'kasib-berry',  type: 'ghost' },
+  { id: 'haban-berry',  type: 'dragon' },
+  { id: 'colbur-berry', type: 'dark' },
+  { id: 'babiri-berry', type: 'steel' },
+  { id: 'roseli-berry', type: 'fairy' },
+]
+
+export const DEF_ITEMS = RESIST_BERRIES.map((b) => ({ id: b.id, berryType: b.type }))
+
+/** 半減果是否發動（招式屬性為轉換後的最終屬性） */
+export function resistBerryActivates(defItem, moveType, typeMult) {
+  const berry = RESIST_BERRIES.find((b) => b.id === defItem)
+  if (!berry || berry.type !== moveType) return false
+  return typeMult > 1 || moveType === 'normal'
+}
 
 /* ═══ 狀態異常 ═══ */
 
@@ -301,6 +335,8 @@ export function calculateDamage({
   if (defAbility === 'solidRock' && typeMult > 1) finalMods.push(3072)
   if (atkItem === 'expertBelt' && typeMult > 1) finalMods.push(4915)
   if (atkItem === 'lifeOrb') finalMods.push(5324)
+  const berryActivated = resistBerryActivates(defItem, moveType, typeMult)
+  if (berryActivated) finalMods.push(defAbility === 'ripen' ? 1024 : 2048)
   const finalMod = chainMods(finalMods)
 
   const rolls = []
@@ -312,5 +348,5 @@ export function calculateDamage({
     d = applyMod(d, finalMod)
     rolls.push(Math.max(1, d))
   }
-  return { ...meta, rolls, min: rolls[0], max: rolls[15] }
+  return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated }
 }
