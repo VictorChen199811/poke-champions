@@ -63,7 +63,6 @@ export const ATK_ABILITIES = [
   { id: 'pixilate',     ate: 'fairy',    label: 'atkAbilityPixilate' },
   { id: 'refrigerate',  ate: 'ice',      label: 'atkAbilityRefrigerate' },
   { id: 'aerilate',     ate: 'flying',   label: 'atkAbilityAerilate' },
-  { id: 'galvanize',    ate: 'electric', label: 'atkAbilityGalvanize' },
   { id: 'dragonize',    ate: 'dragon',   label: 'atkAbilityDragonize' },
 ]
 
@@ -88,7 +87,6 @@ export function applyTypeChangeAbility(moveType, atkAbility) {
 export const DEF_ABILITIES = [
   { id: 'multiscale',  label: 'defAbilityMultiscale' },
   { id: 'furCoat',     label: 'defAbilityFurCoat' },
-  { id: 'iceScales',   label: 'defAbilityIceScales' },
   { id: 'solidRock',   label: 'defAbilitySolidRock' },
   { id: 'thickFat',    label: 'defAbilityThickFat' },
   /** 飄浮：地面招式無效，也不受場地影響 */
@@ -129,19 +127,19 @@ export const SCREENS = [
 
 /* ═══ 攻擊方道具 ═══ */
 
+/**
+ * 選單只列冠軍賽可用的道具與特性（依 Smogon 冠軍賽資料）。
+ * 講究頭帶、講究眼鏡、突擊背心、進化奇石、電氣皮膚、冰鱗粉不在冠軍賽，
+ * 已從選單移除；calculateDamage 仍保留它們的計算，日後開放時加回選單即可。
+ */
 export const ATK_ITEMS = [
   { id: 'lifeOrb',     label: 'itemLifeOrb' },
-  { id: 'choiceBand',  label: 'itemChoiceBand' },
-  { id: 'choiceSpecs', label: 'itemChoiceSpecs' },
   { id: 'expertBelt',  label: 'itemExpertBelt' },
 ]
 
 /* ═══ 防禦方道具 ═══ */
 
-export const DEF_ITEMS = [
-  { id: 'assaultVest', label: 'defItemAssaultVest' },
-  { id: 'eviolite',    label: 'defItemEviolite' },
-]
+export const DEF_ITEMS = []
 
 /* ═══ 狀態異常 ═══ */
 

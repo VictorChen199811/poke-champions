@@ -915,8 +915,8 @@ onMounted(async () => {
               </div>
             </div>
 
-            <!-- 道具 -->
-            <div class="field-block">
+            <!-- 道具（冠軍賽目前沒有可選的防禦道具時整欄隱藏） -->
+            <div v-if="DEF_ITEMS.length" class="field-block">
               <label class="field-label">{{ t('damageCalc.itemTitle') }}</label>
               <div class="item-select-row">
                 <ItemIcon v-if="defender.item" :slug="getDamageCalcItemSpriteSlug(defender.item)" :size="24" />
