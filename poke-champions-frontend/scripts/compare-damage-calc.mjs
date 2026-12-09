@@ -6,7 +6,7 @@
  *   node scripts/compare-damage-calc.mjs                 # 冠軍賽規則隨機比對 20000 組
  *   GEN=9 N=5000 SEED=7 node scripts/compare-damage-calc.mjs   # 改用第九世代規則
  *   node scripts/compare-damage-calc.mjs --write-golden  # 重新產生黃金測試期望值
- *   node scripts/compare-damage-calc.mjs --print-spread-moves  # 印出冠軍賽全體技清單（src/data/spreadMoves.js）
+ *   node scripts/compare-damage-calc.mjs --print-move-flags > src/data/moveFlags.js  # 重新產生招式旗標表
  *
  * 同樣的能力值分別交給兩邊計算，逐段比對 16 段亂數；
  * 已知差異（精神場地擋先制招式、進化奇石只對未完全進化者有效）會先排除。
@@ -22,7 +22,10 @@ try { S = require('@smogon/calc') } catch {
 }
 const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS, koChance, stealthRockDamage } =
   await import('../src/utils/damageCalc.js')
-const { SPREAD_MOVES } = await import('../src/data/spreadMoves.js')
+const { isContactMove, hasSecondaryEffect, isSpreadMove } = await import('../src/data/moveFlags.js')
+const MOVE_FLAGS_HEADER = "/**\n * 攻擊招式的旗標（後端招式資料沒有這些欄位）。\n * 取自 Smogon 傷害計算機（@smogon/calc）的冠軍賽招式資料：\n *   c = 接觸類（flags.contact，硬爪）\n *   s = 有追加效果（secondaries，強行）\n *   p = 全體技（target 為 allAdjacent / allAdjacentFoes，雙打命中 2 個以上目標時 ×0.75）\n * 不在表內的招式代表資料未收錄，頁面會改由使用者確認。\n * 重新產生：node scripts/compare-damage-calc.mjs --print-move-flags > src/data/moveFlags.js\n */\n"
+const MOVE_FLAGS_FOOTER = "\n/** 招式是否收錄在旗標表內 */\nexport function hasMoveFlags(slug) {\n  return Object.prototype.hasOwnProperty.call(MOVE_FLAGS, slug)\n}\nexport function isContactMove(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('c')\n}\nexport function hasSecondaryEffect(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('s')\n}\nexport function isSpreadMove(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('p')\n}\n"
+const moveSlugOf = (name) => name.toLowerCase().replace(/['.]/g, '').replace(/ /g, '-')
 const gen = S.Generations.get(Number(process.env.GEN ?? 0))
 const CH = gen.num === 0
 
@@ -124,11 +127,20 @@ function writeGolden() {
 }
 
 if (process.argv.includes('--write-golden')) { writeGolden(); process.exit(0) }
-if (process.argv.includes('--print-spread-moves')) {
-  const list = [...S.Generations.get(0).moves]
-    .filter((m) => ['allAdjacent', 'allAdjacentFoes'].includes(m.target) && m.category !== 'Status' && m.basePower > 0)
-    .map((m) => m.name.toLowerCase().replace(/ /g, '-')).sort()
-  console.log(list.map((x) => `  '${x}',`).join('\n'))
+if (process.argv.includes('--print-move-flags')) {
+  // 產生 src/data/moveFlags.js（c = 接觸類、s = 有追加效果、p = 全體技）
+  const moves = [...S.Generations.get(0).moves]
+    .filter((m) => m.category !== 'Status' && m.name !== '(No Move)')
+    .map((m) => {
+      let f = ''
+      if (m.flags?.contact) f += 'c'
+      if (m.secondaries) f += 's'
+      if (['allAdjacent', 'allAdjacentFoes'].includes(m.target)) f += 'p'
+      return [moveSlugOf(m.name), f]
+    })
+    .sort((x, y) => (x[0] < y[0] ? -1 : 1))
+  process.stdout.write(MOVE_FLAGS_HEADER + 'export const MOVE_FLAGS = {\n'
+    + moves.map(([k, f]) => `  '${k}': '${f}',`).join('\n') + '\n}\n' + MOVE_FLAGS_FOOTER)
   process.exit(0)
 }
 
@@ -182,8 +194,10 @@ for (let i = 0; i < N; i++) {
   const { type: moveType, ateBoost } = applyTypeChangeAbility(raw.type.toLowerCase(), sc.atkAbility)
   const atkTypes = A.types.map((t) => t.toLowerCase())
   const defTypes = D.types.map((t) => t.toLowerCase())
-  const cond = sc.atkAbility === 'toughClaws' ? !!raw.flags?.contact : sc.atkAbility === 'sheerForce' ? !!raw.secondaries : true
-  const spreadMove = SPREAD_MOVES.has(raw.name.toLowerCase().replace(/ /g, '-'))
+  // 與頁面相同：由 src/data/moveFlags.js 判斷接觸、追加效果、全體技
+  const slug = moveSlugOf(raw.name)
+  const cond = sc.atkAbility === 'toughClaws' ? isContactMove(slug) : sc.atkAbility === 'sheerForce' ? hasSecondaryEffect(slug) : true
+  const spreadMove = isSpreadMove(slug)
   const mine = calculateDamage({
     level: 50, power: raw.basePower, attack: A.rawStats[atkKey], defense: D.rawStats[defKey],
     moveType, moveSlug: raw.name.toLowerCase().replace(/ /g, '-'), typeMult: typeEff(moveType, D.types),

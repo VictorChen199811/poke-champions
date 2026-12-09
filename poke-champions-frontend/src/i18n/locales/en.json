@@ -476,7 +476,13 @@
     "atkAbilityDragonize": "Dragonize (Normal→Dragon) ×1.2",
     "abilityCondContact": "Applies: this move makes contact",
     "abilityCondSecondary": "Applies: this move has a secondary effect",
-    "abilityCondHint": "Move data doesn't mark contact or secondary effects yet. Check the move and toggle this yourself.",
+    "abilityCondHint": "This move isn't in the move data, so it can't be checked automatically. Check the move and toggle this yourself.",
+    "abilityCondAuto": {
+      "contactYes": "{move} makes contact, so Tough Claws applies",
+      "contactNo": "{move} doesn't make contact, so Tough Claws doesn't apply",
+      "secondaryYes": "{move} has a secondary effect, so Sheer Force applies",
+      "secondaryNo": "{move} has no secondary effect, so Sheer Force doesn't apply"
+    },
     "hiddenEvNote": "{n} points are assigned to other stats and count toward the 66-point limit.",
     "evInputAria": "{stat} stat points (0–32)",
     "defAbilityTitle": "Ability",

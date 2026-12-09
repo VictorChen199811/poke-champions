@@ -477,7 +477,13 @@
     "atkAbilityDragonize": "Dragonize（ノーマル→ドラゴン）×1.2",
     "abilityCondContact": "適用：この技は接触技",
     "abilityCondSecondary": "適用：この技に追加効果あり",
-    "abilityCondHint": "技データに接触・追加効果の情報がまだないため、確認して切り替えてください。",
+    "abilityCondHint": "この技は技データに登録されていないため自動判定できません。確認して切り替えてください。",
+    "abilityCondAuto": {
+      "contactYes": "{move} は接触技なので、かたいツメが発動します",
+      "contactNo": "{move} は接触技ではないので、かたいツメは発動しません",
+      "secondaryYes": "{move} は追加効果があるので、ちからずくが発動します",
+      "secondaryNo": "{move} は追加効果がないので、ちからずくは発動しません"
+    },
     "hiddenEvNote": "ほかの能力に {n} ポイント割り振り済みで、66 ポイントの上限に含まれます。",
     "evInputAria": "{stat} の能力ポイント（0～32）",
     "defAbilityTitle": "とくせい",

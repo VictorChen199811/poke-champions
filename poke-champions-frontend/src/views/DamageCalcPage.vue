@@ -24,7 +24,7 @@ import {
 } from '../utils/damageCalc'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
-import { SPREAD_MOVES } from '../data/spreadMoves'
+import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove } from '../data/moveFlags'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
@@ -84,7 +84,7 @@ const attacker = reactive({
   natureBoost: freshNatureBoost(),
   statPoints: freshStatPoints(),
   ability: null, item: null, rank: 0,
-  /** 硬爪（接觸類）、強行（追加效果）的套用條件，由使用者確認 */
+  /** 招式不在旗標表內時，硬爪（接觸類）、強行（追加效果）的套用條件由使用者確認 */
   abilityCondition: true,
   crit: false, status: null,
 })
@@ -146,9 +146,21 @@ const selectedMoveUsesDefense = computed(() => {
   return selectedMoveIsPhysical.value || SPECIAL_VS_DEFENSE_MOVES.includes(moveSlug(m))
 })
 /** 目前招式是否為全體技（只在雙打有意義） */
-const selectedMoveIsSpread = computed(() => !!selectedMove.value && SPREAD_MOVES.has(moveSlug(selectedMove.value)))
+const selectedMoveIsSpread = computed(() => !!selectedMove.value && isSpreadMove(moveSlug(selectedMove.value)))
 const spreadApplies = computed(() => isDoubles.value && selectedMoveIsSpread.value && field.spreadHitsMultiple)
 const attackerAbilityCondition = computed(() => findAtkAbility(attacker.ability)?.condition || null)
+/**
+ * 硬爪、強行的套用條件：招式在旗標表內時自動判斷（auto），否則由使用者切換。
+ * @returns {null | { auto: boolean, met: boolean }}
+ */
+const abilityConditionState = computed(() => {
+  const cond = attackerAbilityCondition.value
+  const m = selectedMove.value
+  if (!cond || !m) return null
+  const slug = moveSlug(m)
+  if (!hasMoveFlags(slug)) return { auto: false, met: attacker.abilityCondition }
+  return { auto: true, met: cond === 'contact' ? isContactMove(slug) : hasSecondaryEffect(slug) }
+})
 
 const activeDefKey = computed(() => {
   if (selectedMoveUsesDefense.value === null) return 'defense'
@@ -559,7 +571,7 @@ const damagePreview = computed(() => {
     isPhysical,
     usesDefense,
     atkAbility: attacker.ability,
-    abilityConditionMet: attacker.abilityCondition,
+    abilityConditionMet: abilityConditionState.value ? abilityConditionState.value.met : true,
     ateBoost,
     defAbility: defender.ability,
     atkItem: attacker.item,
@@ -861,7 +873,14 @@ onMounted(async () => {
                 <option :value="null">--</option>
                 <option v-for="a in ATK_ABILITIES" :key="a.id" :value="a.id">{{ t('damageCalc.' + a.label) }}</option>
               </select>
-              <template v-if="attackerAbilityCondition">
+              <p
+                v-if="abilityConditionState?.auto"
+                class="hint-muted small ability-cond-auto"
+                :class="{ met: abilityConditionState.met }"
+              >
+                {{ t('damageCalc.abilityCondAuto.' + attackerAbilityCondition + (abilityConditionState.met ? 'Yes' : 'No'), { move: moveLabel(selectedMove) }) }}
+              </p>
+              <template v-else-if="abilityConditionState">
                 <div class="toggle-chips sub">
                   <button
                     type="button"
@@ -1512,6 +1531,8 @@ onMounted(async () => {
 }
 .side-title.atk { color: var(--side-enemy); }
 .side-title.def { color: var(--side-ally); }
+.ability-cond-auto { margin: 6px 0 0; }
+.ability-cond-auto.met { color: var(--accent-text); font-weight: 600; }
 .ko-text { display: inline-block; margin-top: 4px; font-size: var(--fs-sm); font-weight: 700; }
 .ko-text.ko-sure { color: var(--side-enemy); }
 .ko-text.ko-chance { color: #d97706; }

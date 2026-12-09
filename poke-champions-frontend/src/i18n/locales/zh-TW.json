@@ -476,7 +476,13 @@
     "atkAbilityDragonize": "Dragonize（一般→龍）×1.2",
     "abilityCondContact": "套用：此招式為接觸類",
     "abilityCondSecondary": "套用：此招式有追加效果",
-    "abilityCondHint": "招式資料尚未標記接觸／追加效果，請自行確認後切換。",
+    "abilityCondHint": "這招不在招式資料內，無法自動判斷，請自行確認後切換。",
+    "abilityCondAuto": {
+      "contactYes": "{move} 是接觸類招式，硬爪生效",
+      "contactNo": "{move} 不是接觸類招式，硬爪不生效",
+      "secondaryYes": "{move} 有追加效果，強行生效",
+      "secondaryNo": "{move} 沒有追加效果，強行不生效"
+    },
     "hiddenEvNote": "其他能力已分配 {n} 點，也計入 66 點上限。",
     "evInputAria": "{stat} 能力點數（0～32）",
     "defAbilityTitle": "特性",
