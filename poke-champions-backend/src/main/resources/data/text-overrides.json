@@ -1186,6 +1186,20 @@
       "description": "Attack +1 stage when hit by a Fire-type move. Cannot be burned.",
       "chineseDescription": "受到火屬性招式攻擊時，攻擊提升 1 級。不會陷入灼傷狀態。",
       "japaneseDescription": "ほのおタイプの技を受けるとこうげきが1段階上がる。やけどにならない。"
+    },
+    "water-compaction": {
+      "chineseName": "遇水凝固",
+      "japaneseName": "みずがため",
+      "description": "When hit by a Water-type move, its Defense is raised by 2 stages.",
+      "chineseDescription": "受到水屬性招式攻擊時，防禦提升 2 級。",
+      "japaneseDescription": "みずタイプの技を受けると、ぼうぎょが2段階上がる。"
+    },
+    "aura-guard": {
+      "chineseName": "波導防護",
+      "japaneseName": "はどうのぼうご",
+      "description": "Halves the damage it takes from contact moves.",
+      "chineseDescription": "受到接觸類招式的傷害減半。",
+      "japaneseDescription": "接触技で受けるダメージが半分になる。"
     }
   },
   "moves": {
