@@ -20,7 +20,7 @@ try { S = require('@smogon/calc') } catch {
   console.error('找不到 @smogon/calc，請先執行：npm i --no-save @smogon/calc')
   process.exit(1)
 }
-const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS } =
+const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS, koChance, stealthRockDamage } =
   await import('../src/utils/damageCalc.js')
 const { SPREAD_MOVES } = await import('../src/data/spreadMoves.js')
 const gen = S.Generations.get(Number(process.env.GEN ?? 0))
@@ -134,6 +134,8 @@ if (process.argv.includes('--print-spread-moves')) {
 
 const N = Number(process.env.N || 20000)
 let ok = 0
+let koChecked = 0
+const koBad = []
 const bad = []
 for (let i = 0; i < N; i++) {
   const sc = {
@@ -142,7 +144,7 @@ for (let i = 0; i < N; i++) {
     atkItem: maybe(ATK_IT), defItem: maybe(DEF_IT),
     weather: maybe(WEATHER), terrain: maybe(TERRAIN), screen: maybe(SCREEN, 0.3),
     doubles: rnd() < 0.5, crit: rnd() < 0.2, burned: rnd() < 0.15,
-    helpingHand: rnd() < 0.3, friendGuard: rnd() < 0.3,
+    helpingHand: rnd() < 0.3, friendGuard: rnd() < 0.3, stealthRock: rnd() < 0.2,
     atkRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
     defRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
     evA: CH ? pick([0, 2, 17, 32]) : pick([0, 4, 252]), evD: CH ? pick([0, 5, 32]) : pick([0, 4, 252]), evH: CH ? pick([0, 32]) : pick([0, 252]),
@@ -162,7 +164,7 @@ for (let i = 0; i < N; i++) {
     weather: sc.weather ? WEATHER[sc.weather] : undefined,
     terrain: sc.terrain ? TERRAIN[sc.terrain] : undefined,
     attackerSide: { isHelpingHand: sc.doubles && sc.helpingHand },
-    defenderSide: { ...(sc.screen ? { [SCREEN[sc.screen]]: true } : {}), isFriendGuard: sc.doubles && sc.friendGuard },
+    defenderSide: { ...(sc.screen ? { [SCREEN[sc.screen]]: true } : {}), isFriendGuard: sc.doubles && sc.friendGuard, isSR: sc.stealthRock },
   })
   const rawMv = gen.moves.get(S.toID(sc.move))
   if (sc.terrain === 'psychic' && rawMv.priority > 0) continue
@@ -192,15 +194,27 @@ for (let i = 0; i < N; i++) {
     weather: sc.weather, terrain: sc.terrain, screen: sc.screen,
     doubleScreen: sc.doubles, spread: sc.doubles && spreadMove,
     helpingHand: sc.doubles && sc.helpingHand, friendGuard: sc.doubles && sc.friendGuard,
+    defenderFullHp: !sc.stealthRock,
     attackerGrounded: !atkTypes.includes('flying'),
     defenderGrounded: !defTypes.includes('flying') && sc.defAbility !== 'levitate',
     defenderTypes: defTypes,
   })
-  const same = mine && refRolls.length === 16 && mine.rolls.every((r, k) => r === refRolls[k])
+  let same = mine && refRolls.length === 16 && mine.rolls.every((r, k) => r === refRolls[k])
+  // 擊倒判定：排除 Smogon 會計入回合結束效果的情境（沙暴傷害、青草場地回復）
+  if (same && !mine.immune && sc.weather !== 'sand' && sc.terrain !== 'grassy') {
+    const hp = D.maxHP() - (sc.stealthRock ? stealthRockDamage(D.maxHP(), defTypes) : 0)
+    const k = koChance(mine.rolls, mine.rolls, hp)
+    const rk = ref.kochance(false)
+    const refBeyond = !rk.n || rk.n > 4
+    const ok = k && (k.beyond ? refBeyond : (k.hits === rk.n && Math.abs(k.chance - rk.chance) < 1e-9))
+    koChecked++
+    if (!ok) { same = false; koBad.push({ sc, mine: k, ref: { n: rk.n, chance: rk.chance, text: rk.text } }) }
+  }
   if (same) ok++
   else bad.push({ sc, mine: mine?.rolls?.join(','), ref: refRolls.join(','), A: mine?.A, D: mine?.D, bp: mine?.power })
 }
-console.log(`match ${ok}/${ok + bad.length}`)
+console.log(`match ${ok}/${ok + bad.length}（擊倒判定比對 ${koChecked} 組，不一致 ${koBad.length} 組）`)
+for (const b of koBad.slice(0, 3)) console.log('KO', JSON.stringify(b))
 const tag = (b) => Object.entries(b.sc).filter(([k, v]) => v && !['atk', 'def', 'move', 'evA', 'evD', 'evH'].includes(k)).map(([k, v]) => `${k}=${v}`).join(' ')
 const counts = {}
 for (const b of bad) for (const t of tag(b).split(' ')) counts[t] = (counts[t] || 0) + 1

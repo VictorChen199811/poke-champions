@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   calculateDamage, applyTypeChangeAbility, applyRank, applyMod, chainMods, pokeRound,
+  koChance, formatKoPercent, stealthRockDamage,
   SPECIAL_VS_DEFENSE_MOVES,
 } from '../damageCalc.js'
 
@@ -162,5 +163,54 @@ describe('精神衝擊類與燒傷', () => {
     expect(calculateDamage({ ...phys, burned: true }).max).toBe(applyMod(plain.max, 2048))
     const special = { ...phys, isPhysical: false, usesDefense: false }
     expect(calculateDamage({ ...special, burned: true }).max).toBe(calculateDamage(special).max)
+  })
+})
+
+describe('擊倒判定 koChance', () => {
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
+
+  it('最低傷害就超過 HP：確定一擊', () => {
+    expect(koChance(range(100, 115), null, 100)).toEqual({ hits: 1, chance: 1 })
+  })
+  it('16 段中有 8 段達到 HP：亂數一擊 50%', () => {
+    expect(koChance(range(85, 100), null, 93)).toEqual({ hits: 1, chance: 0.5 })
+  })
+  it('兩擊機率與暴力窮舉一致', () => {
+    const rolls = range(40, 55)
+    let hit = 0
+    for (const a of rolls) for (const b of rolls) if (a + b >= 100) hit++
+    const r = koChance(rolls, null, 100)
+    expect(r.hits).toBe(2)
+    expect(r.chance).toBeCloseTo(hit / 256, 12)
+  })
+  it('第二擊之後傷害不同（半減果已吃掉）', () => {
+    expect(koChance(Array(16).fill(50), Array(16).fill(100), 150)).toEqual({ hits: 2, chance: 1 })
+    expect(koChance(Array(16).fill(50), null, 150)).toEqual({ hits: 3, chance: 1 })
+  })
+  it('4 擊內無法擊倒時回報需要 5 擊以上', () => {
+    expect(koChance(Array(16).fill(10), null, 100)).toEqual({ hits: 5, beyond: true })
+  })
+  it('免疫（全部 0）不做判定', () => {
+    expect(koChance(Array(16).fill(0), null, 100)).toBeNull()
+  })
+  it('百分比顯示限制在 0.1～99.9', () => {
+    expect(formatKoPercent(0.375)).toBe(37.5)
+    expect(formatKoPercent(0.00001)).toBe(0.1)
+    expect(formatKoPercent(0.99999)).toBe(99.9)
+  })
+})
+
+describe('隱形岩與多重鱗片', () => {
+  it('隱形岩依岩石屬性相剋計算（火屬性 ×2）', () => {
+    expect(stealthRockDamage(160, ['fire'])).toBe(40)
+    expect(stealthRockDamage(160, ['fire', 'flying'])).toBe(80)
+    expect(stealthRockDamage(160, ['ground', 'steel'])).toBe(5)
+    expect(stealthRockDamage(160, ['water'])).toBe(20)
+  })
+  it('多重鱗片只在滿 HP 時減半', () => {
+    const full = calculateDamage({ ...phys, defAbility: 'multiscale' })
+    const hurt = calculateDamage({ ...phys, defAbility: 'multiscale', defenderFullHp: false })
+    expect(hurt.max).toBe(calculateDamage(phys).max)
+    expect(full.max).toBe(applyMod(hurt.max, 2048))
   })
 })

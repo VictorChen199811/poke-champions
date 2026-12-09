@@ -222,7 +222,7 @@ export const STATUS_CONDITIONS = [
 /* ═══ 隱形岩 ═══ */
 
 const SR_EFF = {
-  normal: 1, fire: 0.5, water: 1, electric: 1, grass: 1,
+  normal: 1, fire: 2, water: 1, electric: 1, grass: 1,
   ice: 2, fighting: 0.5, poison: 1, ground: 0.5, flying: 2,
   psychic: 1, bug: 2, rock: 1, ghost: 1, dragon: 1,
   dark: 1, steel: 0.5, fairy: 1,
@@ -254,6 +254,7 @@ export function stealthRockDamage(hp, defenderTypes) {
  * @param {boolean} p.spread    全體技命中 2 個以上目標（×0.75）
  * @param {boolean} p.helpingHand 攻擊方受到同伴的幫助（威力 ×1.5）
  * @param {boolean} p.friendGuard 防禦方同伴有友情防守（×0.75）
+ * @param {boolean} p.defenderFullHp 防禦方是否滿 HP（多重鱗片的條件）
  * @returns {{ rolls: number[], min: number, max: number, immune?: boolean,
  *             base: number, power: number, A: number, D: number, stab: number }}
  */
@@ -285,6 +286,7 @@ export function calculateDamage({
   spread = false,
   helpingHand = false,
   friendGuard = false,
+  defenderFullHp = true,
   attackerGrounded = true,
   defenderGrounded = true,
   defenderTypes = [],
@@ -369,7 +371,8 @@ export function calculateDamage({
       screenApplied = true
     }
   }
-  if (defAbility === 'multiscale') finalMods.push(2048)
+  // 多重鱗片只在滿 HP 時有效（入場被隱形岩扣血就不會發動）
+  if (defAbility === 'multiscale' && defenderFullHp) finalMods.push(2048)
   if (defAbility === 'iceScales' && !isPhysical) finalMods.push(2048)
   if (defAbility === 'solidRock' && typeMult > 1) finalMods.push(3072)
   if (friendGuard) finalMods.push(3072)
@@ -389,4 +392,43 @@ export function calculateDamage({
     rolls.push(Math.max(1, d))
   }
   return { ...meta, rolls, min: rolls[0], max: rolls[15], berryActivated, typeBoostActivated, screenApplied }
+}
+
+/* ═══ 擊倒判定 ═══ */
+
+/**
+ * 依 16 段亂數（每段機率相同）計算最少幾擊能擊倒，以及該擊數的擊倒機率。
+ *
+ * @param {number[]} firstRolls 第一擊的 16 段亂數
+ * @param {number[]} laterRolls 第二擊之後的 16 段亂數（半減果吃掉、多重鱗片失效後可能不同）
+ * @param {number} hp 防禦方剩餘 HP（已扣除隱形岩等入場傷害）
+ * @param {number} [maxHits=4] 精確計算的最大擊數
+ * @returns {{ hits: number, chance: number } | { hits: number, beyond: true } | null}
+ *   chance 為 0～1；beyond 表示 maxHits 擊內不可能擊倒（hits 為 maxHits + 1）
+ */
+export function koChance(firstRolls, laterRolls, hp, maxHits = 4) {
+  if (!Array.isArray(firstRolls) || !firstRolls.length) return null
+  if (!(firstRolls[firstRolls.length - 1] > 0)) return null
+  const HP = Math.max(1, Math.floor(hp))
+  // dist[s] = 累計傷害為 s（超過 HP 一律記為 HP）的機率
+  let dist = new Float64Array(HP + 1)
+  for (const r of firstRolls) dist[Math.min(HP, r)] += 1 / firstRolls.length
+  const later = laterRolls && laterRolls.length ? laterRolls : firstRolls
+  for (let n = 1; n <= maxHits; n++) {
+    if (dist[HP] > 1e-12) return { hits: n, chance: Math.min(1, dist[HP]) }
+    if (n === maxHits) break
+    const next = new Float64Array(HP + 1)
+    for (let s = 0; s < HP; s++) {
+      const p = dist[s]
+      if (!p) continue
+      for (const r of later) next[Math.min(HP, s + r)] += p / later.length
+    }
+    dist = next
+  }
+  return { hits: maxHits + 1, beyond: true }
+}
+
+/** 擊倒機率的顯示百分比：一位小數，未確定時限制在 0.1～99.9 */
+export function formatKoPercent(chance) {
+  return Math.max(Math.min(Math.round(chance * 1000), 999), 1) / 10
 }

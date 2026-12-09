@@ -17,7 +17,7 @@ import { useAuth } from '../composables/useAuth'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
-  calculateDamage, isStatusLikeMove, applyTypeChangeAbility, findAtkAbility,
+  calculateDamage, koChance, formatKoPercent, isStatusLikeMove, applyTypeChangeAbility, findAtkAbility,
   stealthRockDamage, SPECIAL_VS_DEFENSE_MOVES,
   ATK_ABILITIES, DEF_ABILITIES, TERRAINS, WEATHERS, SCREENS,
   ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS, ATTACKER_STATUS_CONDITIONS,
@@ -537,7 +537,7 @@ const damagePreview = computed(() => {
   const typeMult = multMap[moveType] ?? 1
   const isStab = attacker.ability === 'protean' || atkTypes.includes(moveType)
 
-  const result = calculateDamage({
+  const input = {
     level: 50,
     power: pw,
     attack: rawA,
@@ -565,11 +565,14 @@ const damagePreview = computed(() => {
     spread: spreadApplies.value,
     helpingHand: isDoubles.value && field.helpingHand,
     friendGuard: isDoubles.value && field.friendGuard,
+    // 隱形岩入場扣血後就不是滿 HP
+    defenderFullHp: !field.stealthRock,
     // 飛行屬性或飄浮不在地面上，不受場地影響
     attackerGrounded: !atkTypes.includes('flying'),
     defenderGrounded: !defenderTypes.includes('flying') && defender.ability !== 'levitate',
     defenderTypes,
-  })
+  }
+  const result = calculateDamage(input)
   if (!result) return null
 
   const pctMin = hp > 0 ? Math.round((result.min / hp) * 1000) / 10 : 0
@@ -581,9 +584,36 @@ const damagePreview = computed(() => {
     srPct = Math.round((srDmg / hp) * 1000) / 10
   }
 
+  // 擊倒判定：第二擊之後半減果已吃掉、多重鱗片已失效
+  let ko = null
+  if (!result.immune && hp > 0) {
+    const laterChanges = result.berryActivated || (defender.ability === 'multiscale' && input.defenderFullHp)
+    const later = laterChanges
+      ? calculateDamage({
+        ...input,
+        defItem: result.berryActivated ? null : input.defItem,
+        defAbility: defender.ability === 'multiscale' ? null : input.defAbility,
+      })
+      : result
+    ko = koChance(result.rolls, later.rolls, hp - (srDmg || 0))
+    if (ko) ko = { ...ko, afterStealthRock: !!srDmg, laterChanges }
+  }
+
   return {
     ...result, hp, typeMult: result.immune ? 0 : typeMult, atkKey, defKey,
-    pctMin, pctMax, srDmg, srPct, moveType,
+    pctMin, pctMax, srDmg, srPct, moveType, ko,
+  }
+})
+
+const koText = computed(() => {
+  const ko = damagePreview.value?.ko
+  if (!ko) return null
+  const sr = ko.afterStealthRock ? t('damageCalc.koAfterStealthRock') : ''
+  if (ko.beyond) return { level: 'none', text: t('damageCalc.koBeyond', { n: ko.hits }) + sr }
+  if (ko.chance >= 1) return { level: 'sure', text: t('damageCalc.koGuaranteed', { n: ko.hits }) + sr }
+  return {
+    level: 'chance',
+    text: t('damageCalc.koChance', { n: ko.hits, pct: formatKoPercent(ko.chance) }) + sr,
   }
 })
 
@@ -1104,6 +1134,7 @@ onMounted(async () => {
           <div class="result-center">
             <span class="dmg-range">{{ damagePreview.min }} — {{ damagePreview.max }}</span>
             <span class="dmg-label">{{ t('damageCalc.damageRange') }}</span>
+            <span v-if="koText" class="ko-text" :class="'ko-' + koText.level">{{ koText.text }}</span>
           </div>
           <div class="result-right">
             <div v-if="damageBar" class="damage-bar-wrap">
@@ -1443,6 +1474,10 @@ onMounted(async () => {
 }
 .side-title.atk { color: var(--side-enemy); }
 .side-title.def { color: var(--side-ally); }
+.ko-text { display: inline-block; margin-top: 4px; font-size: var(--fs-sm); font-weight: 700; }
+.ko-text.ko-sure { color: var(--side-enemy); }
+.ko-text.ko-chance { color: #d97706; }
+.ko-text.ko-none { color: var(--text-muted); font-weight: 600; }
 .field-card { margin-bottom: 16px; }
 .field-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .field-card-head .side-title { margin: 0; border: none; padding: 0; }
@@ -1690,7 +1725,9 @@ onMounted(async () => {
 @media (max-width: 1024px) {
   .result-sticky { padding: 10px 14px; }
   .result-top { gap: 10px; }
-  .dmg-range { font-size: var(--fs-xl); }
+  .dmg-range { font-size: var(--fs-xl); white-space: nowrap; }
+  .result-center { flex-wrap: wrap; row-gap: 2px; }
+  .ko-text { flex-basis: 100%; margin-top: 0; }
   .result-right {
     width: 100%;
     margin-left: 0;
