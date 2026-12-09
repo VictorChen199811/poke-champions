@@ -18,7 +18,7 @@ import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abi
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import ItemIcon from '../components/ItemIcon.vue'
-import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode, rankedSourceLabel } from '../api/vgcMeta'
+import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode, rankedSourceLabel, vgcMetaApi } from '../api/vgcMeta'
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
@@ -35,6 +35,9 @@ const error = ref('')
 const format = ref(VGC_FORMAT)
 const battleMode = ref(normalizeBattleMode(route.query.mode, DEFAULT_BATTLE_MODE))
 const snapshot = ref(null)
+/** 雙打積分排名並列的 Limitless 賽事採用率（隊伍中有帶的比例，不是每場出場率） */
+const tournamentBring = ref(null)
+const usageSort = ref('rank')
 const activeTab = ref('usage')
 
 const selectedSpeciesId = ref(null)
@@ -88,8 +91,63 @@ const speciesBring = computed(() => {
   return rows.slice().sort((a, b) => b.bringRate - a.bringRate)
 })
 
+const showTournamentRate = computed(
+  () => rankedSource && battleMode.value === 'double' && (tournamentBring.value?.speciesBring?.length ?? 0) > 0,
+)
+
+const tournamentRateMap = computed(() => {
+  const map = new Map()
+  for (const row of tournamentBring.value?.speciesBring || []) {
+    const id = String(row.speciesId || '').toLowerCase()
+    if (id) map.set(id, Number(row.bringRate) || 0)
+  }
+  return map
+})
+
+/** 積分排名列的是基本型態；Limitless 可能把 Mega 分開記（如 charizard-mega-y），沒有完全相符時合併 Mega 型態。 */
+function tournamentRateFor(speciesId) {
+  if (!showTournamentRate.value) return null
+  const id = String(speciesId || '').toLowerCase()
+  if (!id) return null
+  const map = tournamentRateMap.value
+  if (map.has(id)) return map.get(id)
+  let sum = 0
+  let found = false
+  for (const [k, v] of map) {
+    if (k.startsWith(`${id}-mega`)) {
+      sum += v
+      found = true
+    }
+  }
+  return found ? Math.min(sum, 1) : 0
+}
+
+const tournamentWindowDays = computed(() => {
+  const start = new Date(tournamentBring.value?.windowStart)
+  const end = new Date(tournamentBring.value?.windowEnd)
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return null
+  return Math.max(1, Math.round((end - start) / 86_400_000))
+})
+
+async function loadTournamentBring() {
+  if (!rankedSource || battleMode.value !== 'double') return
+  if (tournamentBring.value) return
+  try {
+    const res = await vgcMetaApi.getTournamentBring({ format: VGC_FORMAT })
+    tournamentBring.value = res.data
+  } catch {
+    tournamentBring.value = null
+  }
+}
+
 const filteredSpecies = computed(() => {
   let rows = speciesBring.value
+  if (showTournamentRate.value && usageSort.value === 'tournament') {
+    rows = rows
+      .map((row, idx) => ({ row, idx, rate: tournamentRateFor(row.speciesId) ?? 0 }))
+      .sort((a, b) => b.rate - a.rate || a.idx - b.idx)
+      .map((x) => x.row)
+  }
   const typeF = usageTypeFilter.value
   if (typeF) {
     rows = rows.filter((row) =>
@@ -469,9 +527,12 @@ async function loadGlobalSnapshot() {
   loading.value = true
   error.value = ''
   try {
-    const data = rankedSource
-      ? await fetchSnapshot({ battleMode: battleMode.value })
-      : await fetchSnapshot({ format: format.value })
+    const [data] = await Promise.all([
+      rankedSource
+        ? fetchSnapshot({ battleMode: battleMode.value })
+        : fetchSnapshot({ format: format.value }),
+      loadTournamentBring(),
+    ])
     snapshot.value = data
   } catch (e) {
     snapshot.value = null
@@ -570,6 +631,7 @@ watch(format, () => {
 
 watch(battleMode, () => {
   if (!rankedSource) return
+  if (battleMode.value !== 'double') usageSort.value = 'rank'
   selectedSpeciesId.value = null
   detailData.value = null
   const query = { ...route.query, mode: battleMode.value }
@@ -698,6 +760,35 @@ onMounted(async () => {
           />
         </div>
 
+        <div v-if="showTournamentRate" class="tournament-rate-bar">
+          <p class="tournament-rate-note">
+            <span class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
+            {{
+              t('vgcMetaPage.tournamentRateNote', {
+                days: tournamentWindowDays ?? '—',
+                n: tournamentBring.totalTeams ?? 0,
+              })
+            }}
+            <span v-if="tournamentBring.lowSampleWarning" class="summary-warn">{{ t('vgcMetaPage.lowSample') }}</span>
+          </p>
+          <div class="usage-sort" role="group" :aria-label="t('vgcMetaPage.sortLabel')">
+            <button
+              type="button"
+              class="usage-sort-btn"
+              :class="{ active: usageSort === 'rank' }"
+              :aria-pressed="usageSort === 'rank'"
+              @click="usageSort = 'rank'"
+            >{{ t('vgcMetaPage.sortByRank') }}</button>
+            <button
+              type="button"
+              class="usage-sort-btn"
+              :class="{ active: usageSort === 'tournament' }"
+              :aria-pressed="usageSort === 'tournament'"
+              @click="usageSort = 'tournament'"
+            >{{ t('vgcMetaPage.sortByTournament') }}</button>
+          </div>
+        </div>
+
         <div class="type-filter-bar">
           <button
             class="type-filter-chip move-type-badge all-type-chip"
@@ -756,6 +847,14 @@ onMounted(async () => {
                 {{ localizedTypeName(tp) }}
               </span>
             </div>
+            <span
+              v-if="showTournamentRate"
+              class="tournament-rate"
+              :title="t('vgcMetaPage.tournamentRateTitle')"
+            >
+              <span class="tournament-rate-label">{{ t('vgcMetaPage.tournamentRateShort') }}</span>
+              <span class="tournament-rate-value">{{ formatRate(tournamentRateFor(row.speciesId)) }}</span>
+            </span>
           </div>
         </div>
       </section>
@@ -1341,6 +1440,64 @@ onMounted(async () => {
 .rank-chip.rate {
   color: var(--accent-text);
   background: var(--accent-soft);
+}
+
+.tournament-rate-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 12px;
+}
+
+.tournament-rate-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+
+.tournament-rate-note .material-symbols-rounded { font-size: 16px; color: var(--accent-text); }
+
+.usage-sort {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
+}
+
+.usage-sort-btn {
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.usage-sort-btn.active {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+
+.tournament-rate {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tournament-rate-value {
+  font-weight: 800;
+  color: var(--accent-text);
 }
 
 .usage-sprite {
