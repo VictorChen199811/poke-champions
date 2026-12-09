@@ -1,0 +1,496 @@
+{
+  "_comment": "由 @smogon/calc 的冠軍賽規則（Generations.get(0)）產生的 16 段亂數，用來比對 calculateDamage。重新產生：node scripts/compare-damage-calc.mjs --write-golden",
+  "cases": [
+    {
+      "name": "烈咬陸鯊 地震 → 熾焰咆哮虎（雙打全體技）",
+      "input": {
+        "power": 100,
+        "attack": 182,
+        "defense": 112,
+        "moveType": "ground",
+        "moveSlug": "earthquake",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "fire",
+          "dark"
+        ],
+        "spread": true,
+        "doubleScreen": true
+      },
+      "rolls": [
+        138,
+        140,
+        140,
+        144,
+        144,
+        146,
+        150,
+        150,
+        152,
+        152,
+        156,
+        156,
+        158,
+        158,
+        162,
+        164
+      ]
+    },
+    {
+      "name": "仙子伊布 妖精皮膚巨聲 → 烈咬陸鯊",
+      "input": {
+        "power": 90,
+        "attack": 162,
+        "defense": 105,
+        "moveType": "fairy",
+        "moveSlug": "hyper-voice",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": true,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkAbility": "pixilate"
+      },
+      "rolls": [
+        188,
+        192,
+        194,
+        198,
+        198,
+        200,
+        204,
+        206,
+        206,
+        210,
+        212,
+        216,
+        216,
+        218,
+        222,
+        224
+      ]
+    },
+    {
+      "name": "Mega 大力鱷 Dragonize 泰山壓頂 → 烈咬陸鯊",
+      "input": {
+        "power": 85,
+        "attack": 212,
+        "defense": 115,
+        "moveType": "dragon",
+        "moveSlug": "body-slam",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": true,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkAbility": "dragonize",
+        "abilityConditionMet": true
+      },
+      "rolls": [
+        212,
+        216,
+        218,
+        218,
+        222,
+        224,
+        228,
+        230,
+        234,
+        234,
+        236,
+        240,
+        242,
+        246,
+        248,
+        252
+      ]
+    },
+    {
+      "name": "晴天 生命寶珠 熱風 擊中要害 → 堅硬岩石班基拉斯",
+      "input": {
+        "power": 95,
+        "attack": 161,
+        "defense": 120,
+        "moveType": "fire",
+        "moveSlug": "heat-wave",
+        "typeMult": 0.5,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": false,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "rock",
+          "dark"
+        ],
+        "atkItem": "lifeOrb",
+        "defAbility": "solidRock",
+        "crit": true,
+        "weather": "sun"
+      },
+      "rolls": [
+        107,
+        108,
+        109,
+        110,
+        112,
+        113,
+        114,
+        116,
+        117,
+        118,
+        120,
+        121,
+        122,
+        123,
+        125,
+        126
+      ]
+    },
+    {
+      "name": "沙暴下岩石特防 ×1.5 水炮 → 班基拉斯",
+      "input": {
+        "power": 110,
+        "attack": 178,
+        "defense": 152,
+        "moveType": "water",
+        "moveSlug": "hydro-pump",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "rock",
+          "dark"
+        ],
+        "weather": "sand"
+      },
+      "rolls": [
+        98,
+        98,
+        98,
+        102,
+        102,
+        104,
+        104,
+        104,
+        108,
+        108,
+        110,
+        110,
+        110,
+        114,
+        114,
+        116
+      ]
+    },
+    {
+      "name": "精神衝擊打物防，吃反射壁 → 烈咬陸鯊",
+      "input": {
+        "power": 80,
+        "attack": 182,
+        "defense": 147,
+        "moveType": "psychic",
+        "moveSlug": "psyshock",
+        "typeMult": 1,
+        "isStab": false,
+        "isPhysical": false,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "screen": "reflect"
+      },
+      "rolls": [
+        38,
+        38,
+        39,
+        39,
+        40,
+        40,
+        40,
+        41,
+        41,
+        42,
+        42,
+        43,
+        43,
+        44,
+        44,
+        45
+      ]
+    },
+    {
+      "name": "燒傷 + 攻擊 -1 + 雙打反射壁 鐵頭 → 鋼鎧鴉",
+      "input": {
+        "power": 80,
+        "attack": 187,
+        "defense": 125,
+        "moveType": "steel",
+        "moveSlug": "iron-head",
+        "typeMult": 0.5,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "burned": true,
+        "atkRank": -1,
+        "screen": "reflect",
+        "doubleScreen": true
+      },
+      "rolls": [
+        7,
+        7,
+        7,
+        7,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        8,
+        9,
+        9,
+        9
+      ]
+    },
+    {
+      "name": "技術高手 子彈拳 → 多重鱗片快龍",
+      "input": {
+        "power": 40,
+        "attack": 182,
+        "defense": 115,
+        "moveType": "steel",
+        "moveSlug": "bullet-punch",
+        "typeMult": 1,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "dragon",
+          "flying"
+        ],
+        "atkAbility": "technician",
+        "defAbility": "multiscale"
+      },
+      "rolls": [
+        27,
+        27,
+        27,
+        27,
+        28,
+        28,
+        29,
+        29,
+        29,
+        30,
+        30,
+        30,
+        30,
+        31,
+        31,
+        32
+      ]
+    },
+    {
+      "name": "青草場地 地震威力減半 → 轟擂金剛猩",
+      "input": {
+        "power": 100,
+        "attack": 182,
+        "defense": 110,
+        "moveType": "ground",
+        "moveSlug": "earthquake",
+        "typeMult": 0.5,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "grass"
+        ],
+        "terrain": "grassy"
+      },
+      "rolls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        25,
+        25,
+        25,
+        26,
+        26,
+        27,
+        27,
+        27,
+        27,
+        27,
+        28
+      ]
+    },
+    {
+      "name": "電氣場地 飄浮的攻擊方不加成 → 鋼鎧鴉",
+      "input": {
+        "power": 90,
+        "attack": 157,
+        "defense": 105,
+        "moveType": "electric",
+        "moveSlug": "thunderbolt",
+        "typeMult": 2,
+        "isStab": true,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": false,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "terrain": "electric"
+      },
+      "rolls": [
+        152,
+        156,
+        158,
+        158,
+        162,
+        162,
+        164,
+        168,
+        168,
+        170,
+        170,
+        174,
+        176,
+        176,
+        180,
+        182
+      ]
+    },
+    {
+      "name": "特攻 +2 達人帶 冰凍光束 → 厚脂肪烈咬陸鯊（4 倍）",
+      "input": {
+        "power": 90,
+        "attack": 178,
+        "defense": 137,
+        "moveType": "ice",
+        "moveSlug": "ice-beam",
+        "typeMult": 4,
+        "isStab": false,
+        "isPhysical": false,
+        "usesDefense": false,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": true,
+        "defenderTypes": [
+          "dragon",
+          "ground"
+        ],
+        "atkItem": "expertBelt",
+        "atkRank": 2,
+        "defAbility": "thickFat"
+      },
+      "rolls": [
+        216,
+        216,
+        221,
+        221,
+        226,
+        226,
+        230,
+        230,
+        235,
+        235,
+        240,
+        240,
+        245,
+        245,
+        250,
+        254
+      ]
+    },
+    {
+      "name": "擊中要害無視防禦方 +2 鐵頭 → 鋼鎧鴉",
+      "input": {
+        "power": 80,
+        "attack": 187,
+        "defense": 125,
+        "moveType": "steel",
+        "moveSlug": "iron-head",
+        "typeMult": 0.5,
+        "isStab": true,
+        "isPhysical": true,
+        "usesDefense": true,
+        "ateBoost": false,
+        "attackerGrounded": true,
+        "defenderGrounded": false,
+        "defenderTypes": [
+          "flying",
+          "steel"
+        ],
+        "crit": true,
+        "defRank": 2
+      },
+      "rolls": [
+        51,
+        51,
+        52,
+        53,
+        54,
+        54,
+        54,
+        55,
+        56,
+        57,
+        57,
+        57,
+        58,
+        59,
+        60,
+        60
+      ]
+    }
+  ]
+}
