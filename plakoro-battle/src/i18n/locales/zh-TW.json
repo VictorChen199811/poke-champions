@@ -22,7 +22,7 @@
       "groupPlay": "對戰",
       "groupData": "資料",
       "rank": "Rank",
-      "diceStats": "骰組勝率",
+      "diceStats": "勝率",
       "friends": "好友",
       "hp": "HP 計數",
       "events": "官方活動"
@@ -83,8 +83,8 @@
       "description": "PLAKORO 對戰排名，功能開發中。"
     },
     "diceStats": {
-      "title": "骰組勝率｜Poké PLAKORO Dex",
-      "description": "PLAKORO 各種骰組的對戰勝率統計，功能開發中。"
+      "title": "勝率｜Poké PLAKORO Dex",
+      "description": "PLAKORO 寶可夢強度排行與相剋表：由電腦互打模擬每一組對戰，統計平均勝率、對各對手的勝率、各招式的勝率與先攻勝率。"
     },
     "friends": {
       "title": "好友｜Poké PLAKORO Dex",
@@ -721,10 +721,6 @@
     "rank": {
       "title": "Rank",
       "desc": "依對戰成績排出玩家排名。"
-    },
-    "diceStats": {
-      "title": "骰組勝率",
-      "desc": "統計各種骰組在對戰中的勝率。"
     }
   },
   "account": {
@@ -883,5 +879,24 @@
     "awakeOn": "螢幕保持開啟：開",
     "awakeOff": "螢幕保持開啟：關",
     "note": "選了寶可夢就會用牠角色卡上的 HP 當上限。進化時改選進化後的寶可夢，目前的 HP 會保留，再用「+」加上進化回復的量。紀錄存在這台裝置。"
+  },
+  "winRate": {
+    "title": "勝率",
+    "desc": "讓電腦操作每一組寶可夢互打，統計出的強度排行與相剋表。",
+    "totalGames": "模擬場數",
+    "firstRate": "先攻勝率",
+    "avgTurns": "平均回合",
+    "updated": "更新日期",
+    "method": "模擬方式：「普通」難度的電腦互打，每組對戰 {n} 場、先後攻各半；每場雙方都隨機帶 4 招（不含進化），能量骰自動配置。實際對戰會受構築與玩家判斷影響，數字僅供參考。",
+    "viewLabel": "顯示方式",
+    "ranking": "強度排行",
+    "matrix": "相剋表",
+    "best": "最擅長對付",
+    "worst": "最怕遇到",
+    "moves": "招式勝率",
+    "movesHint": "有帶這一招的場次中的勝率。",
+    "pick": "點選一隻寶可夢，查看牠對各對手與各招式的勝率。",
+    "matrixHint": "橫列的寶可夢對直行的寶可夢的勝率（%），依強度排行排序。",
+    "tiers": "分級：{list}，其餘為 D。"
   }
 }

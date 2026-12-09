@@ -55,18 +55,19 @@
 - 好友房 BO3 戰績是否也要計入（需防洗分，例如同一對手每天只計前幾場）。
 - 之後真人配對（固定時段或逾時轉電腦）的時機。
 
-### 骰組勝率
+### 勝率（後續）
 
-- 狀態：待開發
-- 內容：統計各種骰組在對戰中的勝率。
-- 目前進度：導覽列「資料」分組已有入口，網址 `/:locale/dice-stats`，點進去顯示「待開發」（`src/pages/ComingSoonPage.vue`）。
-- 待決定：對戰結果的資料來源與儲存方式、「骰組」的統計單位（能量骰配置、是否含寶可夢與招式）、樣本數門檻。
+- `/dice-stats` 已上線為勝率頁（模擬資料：`npm run simulate` 產生 `src/data/matchups.json`，卡片資料或 AI 改動後重跑）。
+- 之後可做：
+  - 配置試算器：玩家自選招式與骰組，在瀏覽器內試算對各對手的勝率（需要更快的模擬用 AI）。
+  - 天梯與線上對戰累積的真實戰績，樣本夠了以後取代模擬值。
+  - 依勝率替 NPC 訓練家分配隊伍與段位。
 
 ## 上線時要一起做的事
 
-兩個頁面目前標記為 `meta.comingSoon`，因此：
+Rank 頁目前標記為 `meta.comingSoon`，因此：
 
 - 帶有 `noindex`，不被搜尋引擎收錄（`src/router.js` 的 `setRobots`）。
 - 沒有列入 `vite.config.js` 的 sitemap。
 
-功能完成後，把路由換成正式頁面、拿掉 `comingSoon`、把路徑加進 sitemap，並更新 `meta.rank`、`meta.diceStats` 的說明文字。
+功能完成後，把路由換成正式頁面、拿掉 `comingSoon`、把路徑加進 sitemap，並更新 `meta.rank` 的說明文字。

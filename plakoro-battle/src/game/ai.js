@@ -131,7 +131,11 @@ export function autoDice(moveIds) {
 /** 電腦對手的隨機配置 */
 export function randomSetup(rng = Math.random, excludePokemonId = null) {
   const pool = playablePokemon().filter((p) => p.id !== excludePokemonId)
-  const pokemon = pick(pool, rng)
+  return randomSetupFor(pick(pool, rng), rng)
+}
+
+/** 指定寶可夢的隨機配置：隨機 4 招，骰子自動配（勝率模擬也用這個） */
+export function randomSetupFor(pokemon, rng = Math.random) {
   // 電腦對手不走進化路線：不帶「進化機會！」，就不用另外準備進化後的招式與能量骰
   const moves = pokemon.moves.filter((m) => !isEvolutionMove(m)).map((m) => m.id)
   while (moves.length > 4) moves.splice(Math.floor(rng() * moves.length), 1)
