@@ -186,8 +186,9 @@ const heat = (rate) => {
 .wr__table td { min-width: 32px; height: 32px; font-weight: 700; }
 .wr__table thead th { position: sticky; top: 0; z-index: 1; background: var(--bg-elevated); }
 .wr__table img { width: 28px; height: 28px; object-fit: contain; background: #fff; border-radius: 6px; vertical-align: middle; }
-.wr__rowhead { position: sticky; left: 0; z-index: 1; padding: 0 !important; white-space: nowrap; text-align: left !important; background: var(--bg-elevated); }
+.wr__rowhead { position: sticky; left: 0; z-index: 1; min-width: 44px; padding: 0 !important; white-space: nowrap; text-align: left !important; background: var(--bg-elevated); }
 .wr__rowbtn { display: flex; align-items: center; gap: 6px; width: 100%; padding: 2px 8px; font: inherit; font-weight: 700; color: var(--text-primary); background: none; border: 0; cursor: pointer; }
+.wr__rowbtn img { flex: none; }
 .wr__rowbtn:hover { color: var(--accent-text); }
 .wr__rowbtn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
 .wr__corner { left: 0; z-index: 2 !important; }
