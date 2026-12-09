@@ -18,10 +18,12 @@ public class AbilitySyncService {
     private static final String POKEAPI_ABILITY = "https://pokeapi.co/api/v2/ability/";
 
     private final AbilityRepository abilityRepository;
+    private final TextOverrideService textOverrideService;
     private final RestClient restClient;
 
-    public AbilitySyncService(AbilityRepository abilityRepository) {
+    public AbilitySyncService(AbilityRepository abilityRepository, TextOverrideService textOverrideService) {
         this.abilityRepository = abilityRepository;
+        this.textOverrideService = textOverrideService;
         this.restClient = RestClient.builder()
                 .baseUrl(POKEAPI_ABILITY)
                 .build();
@@ -63,6 +65,8 @@ public class AbilitySyncService {
         }
 
         log.info("========== 特性詳情同步完成: 成功 {}, 失敗 {}, 共 {} ==========", success, failed, targets.size());
+        // PokeAPI 的圖鑑文字沒有數值，同步後重新套用人工校訂的說明，避免被蓋回去
+        textOverrideService.applyAbilityOverrides();
         return new SyncReport(targets.size(), success, failed);
     }
 

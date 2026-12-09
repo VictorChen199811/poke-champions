@@ -1,0 +1,1208 @@
+{
+  "_comment": "人工校訂的特性/招式文字，後端啟動時與特性詳情同步後會套用（覆蓋 PokeAPI/Game8 文字）。數值依 Pokémon Showdown champions mod。",
+  "abilities": {
+    "cud-chew": {
+      "description": "When it eats a Berry, it eats the same Berry again at the end of the next turn (once per Berry).",
+      "chineseDescription": "吃下樹果後，會在下一回合結束時再吃一次同一顆樹果（每顆樹果限 1 次）。",
+      "japaneseDescription": "きのみを食べると、次のターン終了時に同じきのみをもう一度食べる（1つにつき1回）。"
+    },
+    "sharpness": {
+      "description": "Slicing moves have 1.5× power.",
+      "chineseDescription": "切割類招式的威力變為 1.5 倍。",
+      "japaneseDescription": "切る技の威力が1.5倍になる。"
+    },
+    "purifying-salt": {
+      "description": "Cannot be afflicted by status conditions. Damage taken from Ghost-type moves is halved.",
+      "chineseDescription": "不會陷入異常狀態；受到幽靈屬性招式的傷害減少 50%（變為 0.5 倍）。",
+      "japaneseDescription": "状態異常にならない。ゴーストタイプの技で受けるダメージが半分（0.5倍）になる。"
+    },
+    "electromorphosis": {
+      "description": "When hit by a damaging move, it becomes charged: its next Electric-type move has 2× power.",
+      "chineseDescription": "受到攻擊招式傷害後進入充電狀態，下一次使用的電屬性招式威力變為 2 倍。",
+      "japaneseDescription": "攻撃技でダメージを受けると充電状態になり、次に使うでんきタイプの技の威力が2倍になる。"
+    },
+    "effect-spore": {
+      "description": "When hit by a contact move, 30% chance to inflict sleep (11%), paralysis (10%) or poison (9%) on the attacker. Grass types and Pokémon with Overcoat are unaffected.",
+      "chineseDescription": "被接觸類招式擊中時，有 30% 機率使攻擊者陷入睡眠（11%）、麻痺（10%）或中毒（9%）。草屬性與擁有防塵特性的寶可夢不受影響。",
+      "japaneseDescription": "接触技を受けると30%の確率で相手をねむり（11%）・まひ（10%）・どく（9%）にする。くさタイプとぼうじんのポケモンには無効。"
+    },
+    "forewarn": {
+      "description": "On switch-in, reveals the opposing move with the highest base power.",
+      "chineseDescription": "出場時，揭示對手持有招式中威力最高的 1 招。",
+      "japaneseDescription": "登場時、相手の技のうち威力が最も高い技を1つ知る。"
+    },
+    "suction-cups": {
+      "description": "Cannot be forced to switch out by moves or items (e.g. Roar, Whirlwind, Dragon Tail, Red Card).",
+      "chineseDescription": "不會被吼叫、吹飛、龍尾、紅牌等招式或道具強制替換下場。",
+      "japaneseDescription": "ほえる・ふきとばし・ドラゴンテール・レッドカードなどで強制的に交代させられない。"
+    },
+    "battle-armor": {
+      "description": "Cannot be struck by a critical hit.",
+      "chineseDescription": "不會被擊中要害（受到要害的機率為 0%）。",
+      "japaneseDescription": "急所に攻撃が当たらない（急所率0%）。"
+    },
+    "fluffy": {
+      "description": "Damage taken from contact moves is halved (0.5×); damage taken from Fire-type moves is doubled (2×).",
+      "chineseDescription": "受到接觸類招式的傷害減少 50%（0.5 倍）；受到火屬性招式的傷害變為 2 倍。",
+      "japaneseDescription": "接触技で受けるダメージが半分（0.5倍）になるが、ほのおタイプの技で受けるダメージは2倍になる。"
+    },
+    "good-as-gold": {
+      "description": "Immune to status moves used by other Pokémon (moves that affect the whole field still work).",
+      "chineseDescription": "不受其他寶可夢使出的變化類招式影響（作用於整個場地的招式除外）。",
+      "japaneseDescription": "ほかのポケモンが使う変化技を受けない（場全体に作用する技は除く）。"
+    },
+    "electric-surge": {
+      "description": "On switch-in, sets Electric Terrain for 5 turns.",
+      "chineseDescription": "出場時布下電氣場地，持續 5 回合。",
+      "japaneseDescription": "登場時にエレキフィールドを5ターン展開する。"
+    },
+    "eelevate": {
+      "chineseName": "鰻鰻高升",
+      "japaneseName": "うなぎのぼり",
+      "description": "Treated as not grounded: immune to Ground-type moves, Spikes, Toxic Spikes and Sticky Web. When it knocks out a target with a move, its highest stat rises by 1 stage.",
+      "chineseDescription": "視為不在地面：免疫地面屬性招式，不受撒菱、毒菱、黏黏網影響。用招式擊倒對手時，自身最高的能力提高 1 級。",
+      "japaneseDescription": "地面にいないあつかいになり、じめんタイプの技・まきびし・どくびし・ねばねばネットを受けない。技で相手を倒すと、自分の最も高い能力が1段階上がる。"
+    },
+    "fire-mane": {
+      "chineseName": "火焰鬃毛",
+      "japaneseName": "ほのおのたてがみ",
+      "description": "Fire-type moves have 1.5× power.",
+      "chineseDescription": "火屬性招式的威力變為 1.5 倍。",
+      "japaneseDescription": "ほのおタイプの技の威力が1.5倍になる。"
+    },
+    "toxic-boost": {
+      "chineseName": "中毒激升",
+      "japaneseName": "どくぼうそう",
+      "description": "While poisoned, its physical moves have 2× power (Champions rule; 1.5× in the main series).",
+      "chineseDescription": "陷入中毒狀態時，物理招式的威力變為 2 倍（Champions 規則；本傳為 1.5 倍）。",
+      "japaneseDescription": "どく状態のとき、物理技の威力が2倍になる（チャンピオンズの仕様。本編は1.5倍）。"
+    },
+    "color-change": {
+      "chineseName": "變色",
+      "japaneseName": "へんしょく",
+      "description": "After being hit by a damaging move, its type changes to that move's type.",
+      "chineseDescription": "受到攻擊招式傷害後，自身屬性變為該招式的屬性。",
+      "japaneseDescription": "攻撃技でダメージを受けると、自分のタイプがその技のタイプに変わる。"
+    },
+    "download": {
+      "chineseName": "下載",
+      "japaneseName": "ダウンロード",
+      "description": "On switch-in, compares the foes' total Defense and Sp. Def: raises Attack by 1 stage if Defense is lower, otherwise raises Sp. Atk by 1 stage.",
+      "chineseDescription": "出場時比較對手的防禦與特防合計：防禦較低則攻擊提高 1 級，否則特攻提高 1 級。",
+      "japaneseDescription": "登場時、相手の防御と特防の合計を比べ、防御の方が低ければ攻撃、そうでなければ特攻が1段階上がる。"
+    },
+    "slow-start": {
+      "chineseName": "慢啟動",
+      "japaneseName": "スロースタート",
+      "description": "For 5 turns after switching in, its Attack and Speed are halved.",
+      "chineseDescription": "出場後 5 回合內，攻擊與速度減半（0.5 倍）。",
+      "japaneseDescription": "登場してから5ターンの間、攻撃と素早さが半分（0.5倍）になる。"
+    },
+    "battle-bond": {
+      "chineseName": "牽絆變身",
+      "japaneseName": "きずなへんげ",
+      "description": "After it knocks out a target with a move, its Attack, Sp. Atk and Speed each rise by 1 stage (once per battle).",
+      "chineseDescription": "用招式擊倒對手後，攻擊、特攻、速度各提高 1 級（每場對戰限 1 次）。",
+      "japaneseDescription": "技で相手を倒すと、攻撃・特攻・素早さが1段階ずつ上がる（1回の対戦で1度だけ）。"
+    },
+    "transistor": {
+      "chineseName": "電晶體",
+      "japaneseName": "トランジスタ",
+      "description": "Electric-type moves have 1.3× power.",
+      "chineseDescription": "電屬性招式的威力變為 1.3 倍。",
+      "japaneseDescription": "でんきタイプの技の威力が1.3倍になる。"
+    },
+    "dragons-maw": {
+      "chineseName": "龍顎",
+      "japaneseName": "りゅうのあぎと",
+      "description": "Dragon-type moves have 1.5× power.",
+      "chineseDescription": "龍屬性招式的威力變為 1.5 倍。",
+      "japaneseDescription": "ドラゴンタイプの技の威力が1.5倍になる。"
+    },
+    "costar": {
+      "chineseName": "同台共演",
+      "japaneseName": "きょうえん",
+      "description": "On switch-in, copies its ally's stat changes (including critical-hit boosts such as Focus Energy).",
+      "chineseDescription": "出場時，複製同伴的能力變化（包含集氣等要害率提升狀態）。",
+      "japaneseDescription": "登場時、味方の能力変化（きあいだめなどの急所ランク上昇を含む）をコピーする。"
+    },
+    "water-veil": {
+      "chineseName": "水幕",
+      "japaneseName": "みずのベール",
+      "description": "Cannot be burned.",
+      "chineseDescription": "不會陷入灼傷狀態。",
+      "japaneseDescription": "やけど状態にならない。"
+    },
+    "commander": {
+      "chineseName": "發號施令",
+      "japaneseName": "しれいとう",
+      "description": "In Doubles, when its ally is Dondozo, it hides inside Dondozo's mouth (cannot act or be targeted) and Dondozo's Attack, Defense, Sp. Atk, Sp. Def and Speed each rise by 2 stages.",
+      "chineseDescription": "雙打中同伴為吃吼霸時，會躲進其口中（無法行動也不會被攻擊），吃吼霸的攻擊、防禦、特攻、特防、速度各提高 2 級。",
+      "japaneseDescription": "ダブルバトルで味方がヘイラッシャのとき、口の中に入り（行動も攻撃もされない）、ヘイラッシャの攻撃・防御・特攻・特防・素早さが2段階ずつ上がる。"
+    },
+    "storm-drain": {
+      "chineseName": "引水",
+      "japaneseName": "よびみず",
+      "description": "Draws single-target Water-type moves to itself. Immune to Water-type moves; when hit by one, its Sp. Atk rises by 1 stage.",
+      "chineseDescription": "把單體水屬性招式吸引到自己身上；水屬性招式對自己無效，被擊中時特攻提高 1 級。",
+      "japaneseDescription": "単体のみずタイプの技を自分に引き寄せる。みずタイプの技を受けず、受けると特攻が1段階上がる。"
+    },
+    "unseen-fist": {
+      "description": "Contact moves hit through Protect-type moves, but deal only 25% of the normal damage (Champions rule).",
+      "chineseDescription": "接觸類招式可以穿透守住類招式，但只造成原本 25% 的傷害（Champions 規則）。",
+      "japaneseDescription": "接触技がまもる系の技を貫通するが、ダメージは通常の25%になる（チャンピオンズの仕様）。"
+    },
+    "special-order": {
+      "chineseName": "特級",
+      "japaneseName": "とくじょう",
+      "description": "On switch-in, its Sp. Atk rises by 1 stage.",
+      "chineseDescription": "出場時特攻提高 1 級。",
+      "japaneseDescription": "登場時に特攻が1段階上がる。"
+    },
+    "dragonize": {
+      "description": "Normal-type moves become Dragon-type and have 1.2× power.",
+      "chineseDescription": "一般屬性招式變為龍屬性，且威力變為 1.2 倍。",
+      "japaneseDescription": "ノーマルタイプの技がドラゴンタイプになり、威力が1.2倍になる。"
+    },
+    "supersweet-syrup": {
+      "description": "The first time it enters battle, lowers the evasiveness of adjacent foes by 1 stage (once per battle).",
+      "chineseDescription": "每場對戰首次出場時，令相鄰對手的閃避率降低 1 級（每場限 1 次）。",
+      "japaneseDescription": "対戦で初めて登場したとき、隣接する相手の回避率を1段階下げる（1回の対戦で1度だけ）。"
+    },
+    "armor-tail": {
+      "description": "Opponents cannot use priority moves (priority above 0) against it or its allies.",
+      "chineseDescription": "對手無法對自己和同伴使出優先度高於 0 的先制招式。",
+      "japaneseDescription": "相手は自分と味方に対して優先度が0より高い先制技を出せない。"
+    },
+    "hospitality": {
+      "description": "On switch-in, restores its ally's HP by 1/4 of the ally's max HP.",
+      "chineseDescription": "出場時讓同伴回復其最大 HP 的 1/4（25%）。",
+      "japaneseDescription": "登場時、味方のHPをその最大HPの1/4（25%）回復する。"
+    },
+    "mega-sol": {
+      "description": "Its moves are used as if harsh sunlight were active (Fire-type moves 1.5×, Water-type moves 0.5×, etc.), whatever the actual weather.",
+      "chineseDescription": "無論實際天氣為何，自己使出的招式都視為在大晴天下使用（火屬性招式 1.5 倍、水屬性招式 0.5 倍等）。",
+      "japaneseDescription": "実際の天気に関係なく、自分の技は晴れ状態として扱われる（ほのお技1.5倍・みず技0.5倍など）。"
+    },
+    "blaze": {
+      "description": "When its HP is 1/3 or less, its Fire-type moves deal 1.5× damage (Attack/Sp. Atk 1.5×).",
+      "chineseDescription": "HP 在 1/3 以下時，火屬性招式的攻擊力（攻擊/特攻）變為 1.5 倍。",
+      "japaneseDescription": "HPが1/3以下のとき、ほのおタイプの技の攻撃・特攻が1.5倍になる。"
+    },
+    "solar-power": {
+      "description": "In harsh sunlight, its Sp. Atk is 1.5×, but it loses 1/8 of its max HP at the end of each turn.",
+      "chineseDescription": "晴天時特攻變為 1.5 倍，但每回合結束時損失最大 HP 的 1/8。",
+      "japaneseDescription": "晴れのとき特攻が1.5倍になるが、毎ターン終了時に最大HPの1/8を失う。"
+    },
+    "torrent": {
+      "description": "When its HP is 1/3 or less, its Water-type moves deal 1.5× damage (Attack/Sp. Atk 1.5×).",
+      "chineseDescription": "HP 在 1/3 以下時，水屬性招式的攻擊力（攻擊/特攻）變為 1.5 倍。",
+      "japaneseDescription": "HPが1/3以下のとき、みずタイプの技の攻撃・特攻が1.5倍になる。"
+    },
+    "rain-dish": {
+      "description": "In rain, restores 1/16 of its max HP at the end of each turn.",
+      "chineseDescription": "下雨時，每回合結束回復最大 HP 的 1/16。",
+      "japaneseDescription": "雨のとき、毎ターン終了時に最大HPの1/16を回復する。"
+    },
+    "swarm": {
+      "description": "When its HP is 1/3 or less, its Bug-type moves deal 1.5× damage (Attack/Sp. Atk 1.5×).",
+      "chineseDescription": "HP 在 1/3 以下時，蟲屬性招式的攻擊力（攻擊/特攻）變為 1.5 倍。",
+      "japaneseDescription": "HPが1/3以下のとき、むしタイプの技の攻撃・特攻が1.5倍になる。"
+    },
+    "sniper": {
+      "description": "Its critical hits deal 2.25× damage instead of 1.5×.",
+      "chineseDescription": "擊中要害時的傷害倍率由 1.5 倍提高為 2.25 倍。",
+      "japaneseDescription": "急所に当たったときのダメージ倍率が1.5倍から2.25倍になる。"
+    },
+    "keen-eye": {
+      "description": "Its accuracy cannot be lowered, and it ignores the target's evasiveness boosts.",
+      "chineseDescription": "命中率不會被降低，且攻擊時無視對手提高的閃避率。",
+      "japaneseDescription": "命中率を下げられず、相手の回避率の上昇を無視して攻撃する。"
+    },
+    "tangled-feet": {
+      "description": "While confused, its evasiveness is doubled (moves against it have 0.5× accuracy).",
+      "chineseDescription": "混亂時閃避率變為 2 倍（對手招式命中率變為 0.5 倍）。",
+      "japaneseDescription": "こんらん状態のとき回避率が2倍になる（相手の技の命中率が0.5倍）。"
+    },
+    "big-pecks": {
+      "description": "Its Defense cannot be lowered by other Pokémon.",
+      "chineseDescription": "防禦不會被其他寶可夢降低。",
+      "japaneseDescription": "ほかのポケモンに防御を下げられない。"
+    },
+    "intimidate": {
+      "description": "On switch-in, lowers the Attack of adjacent foes by 1 stage.",
+      "chineseDescription": "出場時令相鄰對手的攻擊降低 1 級。",
+      "japaneseDescription": "登場時、隣接する相手の攻撃を1段階下げる。"
+    },
+    "shed-skin": {
+      "description": "At the end of each turn, has a 1/3 (33%) chance to cure its status condition.",
+      "chineseDescription": "每回合結束時有 1/3（33%）機率治癒自身的異常狀態。",
+      "japaneseDescription": "毎ターン終了時に1/3（33%）の確率で状態異常が治る。"
+    },
+    "unnerve": {
+      "description": "While it is on the field, opponents cannot eat their Berries.",
+      "chineseDescription": "自己在場時，對手無法食用樹果。",
+      "japaneseDescription": "自分が場にいる間、相手はきのみを食べられない。"
+    },
+    "static": {
+      "description": "When hit by a contact move, 30% chance to paralyze the attacker.",
+      "chineseDescription": "被接觸類招式擊中時，有 30% 機率使攻擊者麻痺。",
+      "japaneseDescription": "接触技を受けると30%の確率で相手をまひ状態にする。"
+    },
+    "lightning-rod": {
+      "description": "Draws single-target Electric-type moves to itself. Immune to Electric-type moves; when hit by one, its Sp. Atk rises by 1 stage.",
+      "chineseDescription": "把單體電屬性招式吸引到自己身上；電屬性招式對自己無效，被擊中時特攻提高 1 級。",
+      "japaneseDescription": "単体のでんきタイプの技を自分に引き寄せる。でんきタイプの技を受けず、受けると特攻が1段階上がる。"
+    },
+    "flash-fire": {
+      "description": "Immune to Fire-type moves. Once hit by one, its own Fire-type moves get 1.5× Attack/Sp. Atk until it leaves the field.",
+      "chineseDescription": "火屬性招式對自己無效；被擊中一次後，直到離場前自己火屬性招式的攻擊/特攻變為 1.5 倍。",
+      "japaneseDescription": "ほのおタイプの技を受けず、受けると場を離れるまで自分のほのお技の攻撃・特攻が1.5倍になる。"
+    },
+    "snow-cloak": {
+      "description": "In snow, its evasiveness is 1.25× (moves against it have 0.8× accuracy).",
+      "chineseDescription": "下雪時閃避率變為 1.25 倍（對手招式命中率變為 0.8 倍）。",
+      "japaneseDescription": "雪のとき回避率が1.25倍になる（相手の技の命中率が0.8倍）。"
+    },
+    "snow-warning": {
+      "description": "On switch-in, summons snow for 5 turns. Snow raises Ice types' Defense to 1.5×.",
+      "chineseDescription": "出場時將天氣變為下雪，持續 5 回合；下雪時冰屬性寶可夢的防禦變為 1.5 倍。",
+      "japaneseDescription": "登場時に天気を雪にする（5ターン）。雪の間、こおりタイプの防御が1.5倍になる。"
+    },
+    "justified": {
+      "description": "When hit by a Dark-type move, its Attack rises by 1 stage.",
+      "chineseDescription": "被惡屬性招式擊中時，攻擊提高 1 級。",
+      "japaneseDescription": "あくタイプの技を受けると攻撃が1段階上がる。"
+    },
+    "rock-head": {
+      "description": "Takes no recoil damage from its moves (except Struggle).",
+      "chineseDescription": "使出招式時不會受到反作用力傷害（掙扎除外）。",
+      "japaneseDescription": "技の反動ダメージを受けない（わるあがきは除く）。"
+    },
+    "synchronize": {
+      "description": "When a foe poisons, paralyzes or burns it, the foe receives the same status condition.",
+      "chineseDescription": "被對手造成中毒、麻痺或灼傷時，令該對手也陷入相同狀態。",
+      "japaneseDescription": "相手にどく・まひ・やけどにされると、相手も同じ状態にする。"
+    },
+    "inner-focus": {
+      "description": "Cannot flinch, and is not affected by Intimidate.",
+      "chineseDescription": "不會畏縮，也不受威嚇影響。",
+      "japaneseDescription": "ひるまず、いかくも受けない。"
+    },
+    "guts": {
+      "description": "While it has a status condition, its Attack is 1.5×, and burn does not halve its physical damage.",
+      "chineseDescription": "陷入異常狀態時攻擊變為 1.5 倍，且灼傷不會讓物理招式傷害減半。",
+      "japaneseDescription": "状態異常のとき攻撃が1.5倍になり、やけどによる物理技のダメージ半減も受けない。"
+    },
+    "no-guard": {
+      "description": "All moves used by or against it always hit (100% accuracy).",
+      "chineseDescription": "自己使出和受到的招式都必定命中（命中率 100%）。",
+      "japaneseDescription": "自分が出す技も受ける技もかならず命中する（命中率100%）。"
+    },
+    "steadfast": {
+      "description": "Each time it flinches, its Speed rises by 1 stage.",
+      "chineseDescription": "每次畏縮時，速度提高 1 級。",
+      "japaneseDescription": "ひるむたびに素早さが1段階上がる。"
+    },
+    "chlorophyll": {
+      "description": "In harsh sunlight, its Speed is doubled (2×).",
+      "chineseDescription": "晴天時速度變為 2 倍。",
+      "japaneseDescription": "晴れのとき素早さが2倍になる。"
+    },
+    "gluttony": {
+      "description": "Eats pinch Berries (normally used at 1/4 HP or less) when its HP falls to 1/2 or less instead.",
+      "chineseDescription": "原本 HP 降到 1/4 以下才會吃的樹果，改為 HP 在 1/2 以下時就吃。",
+      "japaneseDescription": "HPが1/4以下で食べるきのみを、HP1/2以下で食べる。"
+    },
+    "oblivious": {
+      "description": "Cannot be infatuated or taunted, and is not affected by Intimidate.",
+      "chineseDescription": "不會陷入著迷與挑釁狀態，也不受威嚇影響。",
+      "japaneseDescription": "メロメロ・ちょうはつ状態にならず、いかくも受けない。"
+    },
+    "own-tempo": {
+      "description": "Cannot be confused, and is not affected by Intimidate.",
+      "chineseDescription": "不會陷入混亂狀態，也不受威嚇影響。",
+      "japaneseDescription": "こんらん状態にならず、いかくも受けない。"
+    },
+    "regenerator": {
+      "description": "Restores 1/3 of its max HP when it switches out.",
+      "chineseDescription": "替換下場時回復最大 HP 的 1/3（約 33%）。",
+      "japaneseDescription": "交代で引っ込むと最大HPの1/3（約33%）を回復する。"
+    },
+    "quick-draw": {
+      "description": "When using a damaging move, 30% chance to move first within its priority bracket.",
+      "chineseDescription": "使出攻擊招式時，有 30% 機率在同優先度中率先行動。",
+      "japaneseDescription": "攻撃技を出すとき、30%の確率で同じ優先度の中で先に行動できる。"
+    },
+    "cursed-body": {
+      "description": "When hit by a move, 30% chance to disable that move for the attacker.",
+      "chineseDescription": "被招式擊中時，有 30% 機率讓該招式陷入定身法狀態（無法使用）。",
+      "japaneseDescription": "技を受けると30%の確率でその技をかなしばり状態にする。"
+    },
+    "early-bird": {
+      "description": "Wakes up from sleep twice as fast (sleep counter drops by 2 each turn).",
+      "chineseDescription": "睡眠回合數以 2 倍速度減少，更早醒來。",
+      "japaneseDescription": "ねむり状態のターン数が2倍の速さで減り、早く目覚める。"
+    },
+    "scrappy": {
+      "description": "Its Normal- and Fighting-type moves can hit Ghost types, and it is not affected by Intimidate.",
+      "chineseDescription": "一般與格鬥屬性招式可以擊中幽靈屬性寶可夢，也不受威嚇影響。",
+      "japaneseDescription": "ノーマル・かくとうタイプの技がゴーストタイプに当たり、いかくも受けない。"
+    },
+    "illuminate": {
+      "description": "Its accuracy cannot be lowered, and it ignores the target's evasiveness boosts.",
+      "chineseDescription": "命中率不會被降低，且攻擊時無視對手提高的閃避率。",
+      "japaneseDescription": "命中率を下げられず、相手の回避率の上昇を無視して攻撃する。"
+    },
+    "natural-cure": {
+      "description": "Its status condition is cured when it switches out.",
+      "chineseDescription": "替換下場時治癒自身的異常狀態。",
+      "japaneseDescription": "交代で引っ込むと状態異常が治る。"
+    },
+    "analytic": {
+      "description": "If it moves last in a turn, its move has 1.3× power.",
+      "chineseDescription": "若在該回合最後行動，招式威力變為 1.3 倍。",
+      "japaneseDescription": "そのターンに最後に行動すると技の威力が1.3倍になる。"
+    },
+    "hyper-cutter": {
+      "description": "Its Attack cannot be lowered by other Pokémon.",
+      "chineseDescription": "攻擊不會被其他寶可夢降低。",
+      "japaneseDescription": "ほかのポケモンに攻撃を下げられない。"
+    },
+    "mold-breaker": {
+      "description": "Its moves ignore target Abilities that would hinder them (e.g. Levitate, Sturdy, Multiscale).",
+      "chineseDescription": "使出招式時無視對手會妨礙招式的特性（如飄浮、結實、多重鱗片）。",
+      "japaneseDescription": "技を出すとき、じゃまになる相手の特性（ふゆう・がんじょう・マルチスケイルなど）を無視する。"
+    },
+    "moxie": {
+      "description": "When it knocks out a target with a move, its Attack rises by 1 stage.",
+      "chineseDescription": "用招式擊倒對手時，攻擊提高 1 級。",
+      "japaneseDescription": "技で相手を倒すと攻撃が1段階上がる。"
+    },
+    "anger-point": {
+      "description": "When struck by a critical hit, its Attack is maximized (+6 stages).",
+      "chineseDescription": "被擊中要害時，攻擊提高到最大（+6 級）。",
+      "japaneseDescription": "急所に攻撃を受けると攻撃が最大（+6段階）まで上がる。"
+    },
+    "opportunist": {
+      "description": "When an opponent's stats rise, it copies the same stat boosts.",
+      "chineseDescription": "對手能力提高時，自己也獲得相同的能力提升。",
+      "japaneseDescription": "相手の能力が上がると、自分も同じだけ能力が上がる。"
+    },
+    "earth-eater": {
+      "description": "Immune to Ground-type moves; when hit by one, restores 1/4 of its max HP.",
+      "chineseDescription": "地面屬性招式對自己無效，被擊中時回復最大 HP 的 1/4（25%）。",
+      "japaneseDescription": "じめんタイプの技を受けず、受けると最大HPの1/4（25%）を回復する。"
+    },
+    "toxic-debris": {
+      "description": "When hit by a physical move, scatters 1 layer of Toxic Spikes on the opposing side (up to 2 layers).",
+      "chineseDescription": "被物理招式擊中時，在對手場地撒下 1 層毒菱（最多 2 層）。",
+      "japaneseDescription": "物理技を受けると、相手の場にどくびしを1層まく（最大2層）。"
+    },
+    "sheer-force": {
+      "description": "Moves with secondary effects have 1.3× power, but the secondary effects are removed.",
+      "chineseDescription": "有追加效果的招式威力變為 1.3 倍，但追加效果會消失。",
+      "japaneseDescription": "追加効果のある技の威力が1.3倍になるが、追加効果はなくなる。"
+    },
+    "limber": {
+      "description": "Cannot be paralyzed.",
+      "chineseDescription": "不會陷入麻痺狀態。",
+      "japaneseDescription": "まひ状態にならない。"
+    },
+    "imposter": {
+      "description": "On switch-in, transforms into the opponent directly across from it.",
+      "chineseDescription": "出場時變身為正對面的對手寶可夢。",
+      "japaneseDescription": "登場時、正面にいる相手のポケモンにへんしんする。"
+    },
+    "water-absorb": {
+      "description": "Immune to Water-type moves; when hit by one, restores 1/4 of its max HP.",
+      "chineseDescription": "水屬性招式對自己無效，被擊中時回復最大 HP 的 1/4（25%）。",
+      "japaneseDescription": "みずタイプの技を受けず、受けると最大HPの1/4（25%）を回復する。"
+    },
+    "hydration": {
+      "description": "In rain, its status condition is cured at the end of each turn.",
+      "chineseDescription": "下雨時，每回合結束治癒自身的異常狀態。",
+      "japaneseDescription": "雨のとき、毎ターン終了時に状態異常が治る。"
+    },
+    "volt-absorb": {
+      "description": "Immune to Electric-type moves; when hit by one, restores 1/4 of its max HP.",
+      "chineseDescription": "電屬性招式對自己無效，被擊中時回復最大 HP 的 1/4（25%）。",
+      "japaneseDescription": "でんきタイプの技を受けず、受けると最大HPの1/4（25%）を回復する。"
+    },
+    "quick-feet": {
+      "description": "While it has a status condition, its Speed is 1.5× and paralysis does not lower its Speed.",
+      "chineseDescription": "陷入異常狀態時速度變為 1.5 倍，且不受麻痺的減速影響。",
+      "japaneseDescription": "状態異常のとき素早さが1.5倍になり、まひによる素早さ低下も受けない。"
+    },
+    "pressure": {
+      "description": "Moves that target it use 1 extra PP.",
+      "chineseDescription": "對手對自己使出的招式會多消耗 1 PP。",
+      "japaneseDescription": "自分を対象にした相手の技のPPを1多く減らす。"
+    },
+    "immunity": {
+      "description": "Cannot be poisoned.",
+      "chineseDescription": "不會陷入中毒狀態。",
+      "japaneseDescription": "どく状態にならない。"
+    },
+    "thick-fat": {
+      "description": "Fire- and Ice-type moves against it deal half damage (attacker's Attack/Sp. Atk 0.5×).",
+      "chineseDescription": "受到火屬性與冰屬性招式的傷害減少 50%（對手攻擊/特攻變為 0.5 倍）。",
+      "japaneseDescription": "ほのお・こおりタイプの技で受けるダメージが半分になる（相手の攻撃・特攻0.5倍）。"
+    },
+    "multiscale": {
+      "description": "At full HP, damage it takes is halved (0.5×).",
+      "chineseDescription": "HP 全滿時，受到的傷害減少 50%（0.5 倍）。",
+      "japaneseDescription": "HPが満タンのとき、受けるダメージが半分（0.5倍）になる。"
+    },
+    "overgrow": {
+      "description": "When its HP is 1/3 or less, its Grass-type moves deal 1.5× damage (Attack/Sp. Atk 1.5×).",
+      "chineseDescription": "HP 在 1/3 以下時，草屬性招式的攻擊力（攻擊/特攻）變為 1.5 倍。",
+      "japaneseDescription": "HPが1/3以下のとき、くさタイプの技の攻撃・特攻が1.5倍になる。"
+    },
+    "leaf-guard": {
+      "description": "In harsh sunlight, it cannot gain a status condition.",
+      "chineseDescription": "晴天時不會陷入異常狀態。",
+      "japaneseDescription": "晴れのとき状態異常にならない。"
+    },
+    "insomnia": {
+      "description": "Cannot fall asleep.",
+      "chineseDescription": "不會陷入睡眠狀態。",
+      "japaneseDescription": "ねむり状態にならない。"
+    },
+    "plus": {
+      "description": "If an active ally has Plus or Minus, its Sp. Atk is 1.5×.",
+      "chineseDescription": "場上同伴擁有正電或負電特性時，自己的特攻變為 1.5 倍。",
+      "japaneseDescription": "場の味方がプラスかマイナスの特性を持つと、特攻が1.5倍になる。"
+    },
+    "huge-power": {
+      "description": "Its Attack is doubled (2×).",
+      "chineseDescription": "攻擊變為 2 倍。",
+      "japaneseDescription": "攻撃が2倍になる。"
+    },
+    "sap-sipper": {
+      "description": "Immune to Grass-type moves; when hit by one, its Attack rises by 1 stage.",
+      "chineseDescription": "草屬性招式對自己無效，被擊中時攻擊提高 1 級。",
+      "japaneseDescription": "くさタイプの技を受けず、受けると攻撃が1段階上がる。"
+    },
+    "disguise": {
+      "description": "The first hit from a damaging move deals no damage; the disguise breaks and it loses 1/8 of its max HP instead.",
+      "chineseDescription": "第一次受到攻擊招式時不受傷害，畫皮脫落並改為損失最大 HP 的 1/8。",
+      "japaneseDescription": "最初に受けた攻撃技のダメージを無効にし、ばけのかわがはがれて最大HPの1/8を失う。"
+    },
+    "cute-charm": {
+      "description": "When hit by a contact move, 30% chance to infatuate an attacker of the opposite gender.",
+      "chineseDescription": "被接觸類招式擊中時，有 30% 機率使異性攻擊者陷入著迷狀態。",
+      "japaneseDescription": "接触技を受けると30%の確率で異性の相手をメロメロ状態にする。"
+    },
+    "magic-guard": {
+      "description": "Takes damage only from attacking moves (no damage from weather, status, recoil, entry hazards, etc.).",
+      "chineseDescription": "只會受到攻擊招式造成的傷害（天氣、異常狀態、反作用力、撒菱等都不會扣 HP）。",
+      "japaneseDescription": "攻撃技以外のダメージ（天気・状態異常・反動・まきびしなど）を受けない。"
+    },
+    "unaware": {
+      "description": "Ignores the target's stat changes when attacking (Defense/Sp. Def/evasion) and the attacker's stat changes when being attacked (Attack/Sp. Atk/accuracy).",
+      "chineseDescription": "攻擊時無視對手的防禦、特防、閃避率變化；受到攻擊時無視對手的攻擊、特攻、命中率變化。",
+      "japaneseDescription": "攻撃するときは相手の防御・特防・回避率の変化を、攻撃されるときは相手の攻撃・特攻・命中率の変化を無視する。"
+    },
+    "drought": {
+      "description": "On switch-in, summons harsh sunlight for 5 turns.",
+      "chineseDescription": "出場時將天氣變為晴天，持續 5 回合。",
+      "japaneseDescription": "登場時に天気を晴れにする（5ターン）。"
+    },
+    "damp": {
+      "description": "While it is on the field, no Pokémon can use explosion moves (Self-Destruct, Explosion, Mind Blown, Misty Explosion) and Aftermath does not activate.",
+      "chineseDescription": "自己在場時，所有寶可夢都無法使用自爆、大爆炸、驚爆大頭、薄霧炸裂等爆炸招式，引爆特性也不會發動。",
+      "japaneseDescription": "自分が場にいる間、だれもじばく・だいばくはつ・ビックリヘッド・ミストバーストを使えず、ゆうばくも発動しない。"
+    },
+    "drizzle": {
+      "description": "On switch-in, summons rain for 5 turns.",
+      "chineseDescription": "出場時將天氣變為下雨，持續 5 回合。",
+      "japaneseDescription": "登場時に天気を雨にする（5ターン）。"
+    },
+    "magic-bounce": {
+      "description": "Reflects non-damaging status moves (e.g. Taunt, Spikes, Stealth Rock) back at the user.",
+      "chineseDescription": "將對手使出的變化類招式（如挑釁、撒菱、隱形岩）原封不動反彈回去。",
+      "japaneseDescription": "相手が出した変化技（ちょうはつ・まきびし・ステルスロックなど）をそのまま跳ね返す。"
+    },
+    "light-metal": {
+      "description": "Its weight is halved.",
+      "chineseDescription": "自身體重變為一半。",
+      "japaneseDescription": "自分の重さが半分になる。"
+    },
+    "supreme-overlord": {
+      "description": "On switch-in, its moves gain +10% power for each fainted ally (up to 5 allies, max 1.5×).",
+      "chineseDescription": "出場時，我方每有 1 隻寶可夢陷入瀕死，招式威力提高 10%（最多 5 隻、上限 1.5 倍）。",
+      "japaneseDescription": "登場時、ひんしになった味方1匹につき技の威力が10%上がる（最大5匹で1.5倍）。"
+    },
+    "zero-to-hero": {
+      "description": "Changes to Hero Form when it switches out.",
+      "chineseDescription": "替換下場後變為全能形態。",
+      "japaneseDescription": "交代で引っ込むとマイティフォルムになる。"
+    },
+    "piercing-drill": {
+      "description": "Contact moves hit through Protect-type moves, but deal only 25% of the normal damage.",
+      "chineseDescription": "接觸類招式可以穿透守住類招式，但只造成原本 25% 的傷害。",
+      "japaneseDescription": "接触技がまもる系の技を貫通するが、ダメージは通常の25%になる。"
+    },
+    "spicy-spray": {
+      "description": "When hit by a damaging move, burns the attacker (100%).",
+      "chineseDescription": "受到攻擊招式傷害時，必定（100%）使攻擊者陷入灼傷狀態。",
+      "japaneseDescription": "攻撃技でダメージを受けると、かならず（100%）相手をやけど状態にする。"
+    },
+    "strong-jaw": {
+      "description": "Biting moves have 1.5× power.",
+      "chineseDescription": "啃咬類招式的威力變為 1.5 倍。",
+      "japaneseDescription": "かみつく技の威力が1.5倍になる。"
+    },
+    "curious-medicine": {
+      "description": "On switch-in, resets all of its allies' stat changes to 0.",
+      "chineseDescription": "出場時，將同伴的能力變化全部歸零。",
+      "japaneseDescription": "登場時、味方の能力変化をすべて元に戻す。"
+    },
+    "sturdy": {
+      "description": "If at full HP, it survives any hit with 1 HP. One-hit KO moves have no effect on it.",
+      "chineseDescription": "HP 全滿時，受到任何攻擊都會保留 1 HP 不被一擊打倒；一擊必殺招式對其無效。",
+      "japaneseDescription": "HPが満タンのとき、どんな攻撃を受けてもHP1で耐える。一撃必殺技も効かない。"
+    },
+    "overcoat": {
+      "description": "Takes no damage from weather, and is immune to powder moves and Effect Spore.",
+      "chineseDescription": "不會受到天氣造成的傷害，粉末類招式與孢子特性對其無效。",
+      "japaneseDescription": "天気のダメージを受けず、粉の技やほうしの効果も受けない。"
+    },
+    "technician": {
+      "description": "Moves with 60 base power or less have 1.5× power.",
+      "chineseDescription": "威力在 60 以下的招式，威力變為 1.5 倍。",
+      "japaneseDescription": "威力60以下の技の威力が1.5倍になる。"
+    },
+    "weak-armor": {
+      "description": "When hit by a physical move, its Defense falls by 1 stage and its Speed rises by 2 stages.",
+      "chineseDescription": "被物理招式擊中時，防禦降低 1 級，速度提高 2 級。",
+      "japaneseDescription": "物理技を受けると防御が1段階下がり、素早さが2段階上がる。"
+    },
+    "sand-stream": {
+      "description": "On switch-in, summons a sandstorm for 5 turns. Sandstorm deals 1/16 max HP per turn to non-Rock/Ground/Steel types and raises Rock types' Sp. Def to 1.5×.",
+      "chineseDescription": "出場時將天氣變為沙暴，持續 5 回合；沙暴每回合使岩石/地面/鋼以外的寶可夢損失最大 HP 的 1/16，岩石屬性特防變為 1.5 倍。",
+      "japaneseDescription": "登場時に天気をすなあらしにする（5ターン）。いわ・じめん・はがね以外は毎ターン最大HPの1/16を失い、いわタイプの特防は1.5倍になる。"
+    },
+    "trace": {
+      "description": "On switch-in, copies an opponent's Ability (some Abilities cannot be copied).",
+      "chineseDescription": "出場時複製對手的特性（部分特性無法複製）。",
+      "japaneseDescription": "登場時、相手の特性をコピーする（コピーできない特性もある）。"
+    },
+    "telepathy": {
+      "description": "Takes no damage from its allies' attacking moves.",
+      "chineseDescription": "不會受到同伴攻擊招式的傷害。",
+      "japaneseDescription": "味方の攻撃技のダメージを受けない。"
+    },
+    "stall": {
+      "description": "It always moves last within its move's priority bracket.",
+      "chineseDescription": "在相同優先度的招式中必定最後行動。",
+      "japaneseDescription": "同じ優先度の技の中でかならず最後に行動する。"
+    },
+    "prankster": {
+      "description": "Its status moves gain +1 priority (they fail against Dark-type targets).",
+      "chineseDescription": "變化類招式的優先度 +1（但對惡屬性寶可夢無效）。",
+      "japaneseDescription": "変化技の優先度が+1になる（あくタイプの相手には無効）。"
+    },
+    "heavy-metal": {
+      "description": "Its weight is doubled.",
+      "chineseDescription": "自身體重變為 2 倍。",
+      "japaneseDescription": "自分の重さが2倍になる。"
+    },
+    "pure-power": {
+      "description": "Its Attack is doubled (2×).",
+      "chineseDescription": "攻擊變為 2 倍。",
+      "japaneseDescription": "攻撃が2倍になる。"
+    },
+    "minus": {
+      "description": "If an active ally has Plus or Minus, its Sp. Atk is 1.5×.",
+      "chineseDescription": "場上同伴擁有正電或負電特性時，自己的特攻變為 1.5 倍。",
+      "japaneseDescription": "場の味方がプラスかマイナスの特性を持つと、特攻が1.5倍になる。"
+    },
+    "rough-skin": {
+      "description": "When hit by a contact move, the attacker loses 1/8 of its max HP.",
+      "chineseDescription": "被接觸類招式擊中時，攻擊者損失其最大 HP 的 1/8。",
+      "japaneseDescription": "接触技を受けると、相手に相手の最大HPの1/8のダメージを与える。"
+    },
+    "speed-boost": {
+      "description": "At the end of each turn, its Speed rises by 1 stage.",
+      "chineseDescription": "每回合結束時速度提高 1 級。",
+      "japaneseDescription": "毎ターン終了時に素早さが1段階上がる。"
+    },
+    "magma-armor": {
+      "description": "Cannot be frozen.",
+      "chineseDescription": "不會陷入冰凍狀態。",
+      "japaneseDescription": "こおり状態にならない。"
+    },
+    "solid-rock": {
+      "description": "Damage taken from super-effective moves is reduced by 25% (0.75×).",
+      "chineseDescription": "受到效果絕佳的招式時，傷害減少 25%（變為 0.75 倍）。",
+      "japaneseDescription": "効果ばつぐんの技で受けるダメージが25%減る（0.75倍）。"
+    },
+    "white-smoke": {
+      "description": "Its stats cannot be lowered by other Pokémon.",
+      "chineseDescription": "能力不會被其他寶可夢降低。",
+      "japaneseDescription": "ほかのポケモンに能力を下げられない。"
+    },
+    "shell-armor": {
+      "description": "Cannot be struck by a critical hit.",
+      "chineseDescription": "不會被擊中要害（受到要害的機率為 0%）。",
+      "japaneseDescription": "急所に攻撃が当たらない（急所率0%）。"
+    },
+    "cloud-nine": {
+      "description": "While it is on the field, the effects of weather are negated.",
+      "chineseDescription": "自己在場時，所有天氣的效果都會消失。",
+      "japaneseDescription": "自分が場にいる間、天気の影響がなくなる。"
+    },
+    "marvel-scale": {
+      "description": "While it has a status condition, its Defense is 1.5×.",
+      "chineseDescription": "陷入異常狀態時，防禦變為 1.5 倍。",
+      "japaneseDescription": "状態異常のとき防御が1.5倍になる。"
+    },
+    "competitive": {
+      "description": "When another Pokémon lowers any of its stats, its Sp. Atk rises by 2 stages.",
+      "chineseDescription": "能力被其他寶可夢降低時，特攻提高 2 級。",
+      "japaneseDescription": "ほかのポケモンに能力を下げられると、特攻が2段階上がる。"
+    },
+    "frisk": {
+      "description": "On switch-in, reveals the held items of all opponents.",
+      "chineseDescription": "出場時得知所有對手的持有物。",
+      "japaneseDescription": "登場時、相手全員の持ち物がわかる。"
+    },
+    "levitate": {
+      "description": "Immune to Ground-type moves, Spikes, Toxic Spikes and Sticky Web.",
+      "chineseDescription": "地面屬性招式對自己無效，也不受撒菱、毒菱、黏黏網影響。",
+      "japaneseDescription": "じめんタイプの技を受けず、まきびし・どくびし・ねばねばネットの影響も受けない。"
+    },
+    "super-luck": {
+      "description": "Its critical-hit ratio is raised by 1 stage (from 1/24 to 1/8).",
+      "chineseDescription": "擊中要害的等級提高 1 級（機率由 1/24 提高到 1/8）。",
+      "japaneseDescription": "急所ランクが1段階上がる（急所率1/24→1/8）。"
+    },
+    "ice-body": {
+      "description": "In snow, restores 1/16 of its max HP at the end of each turn.",
+      "chineseDescription": "下雪時，每回合結束回復最大 HP 的 1/16。",
+      "japaneseDescription": "雪のとき、毎ターン終了時に最大HPの1/16を回復する。"
+    },
+    "moody": {
+      "description": "At the end of each turn, one random stat rises by 2 stages and another falls by 1 stage (accuracy/evasion excluded).",
+      "chineseDescription": "每回合結束時，隨機一項能力提高 2 級、另一項能力降低 1 級（不含命中率與閃避率）。",
+      "japaneseDescription": "毎ターン終了時、ランダムな能力1つが2段階上がり、別の能力1つが1段階下がる（命中率・回避率は除く）。"
+    },
+    "iron-fist": {
+      "description": "Punching moves have 1.2× power.",
+      "chineseDescription": "拳類招式的威力變為 1.2 倍。",
+      "japaneseDescription": "パンチ技の威力が1.2倍になる。"
+    },
+    "rivalry": {
+      "description": "Its moves have 1.25× power against targets of the same gender and 0.75× against the opposite gender (no change if either is genderless).",
+      "chineseDescription": "對同性別的對手招式威力變為 1.25 倍，對異性變為 0.75 倍（任一方無性別時不變）。",
+      "japaneseDescription": "同じ性別の相手には技の威力が1.25倍、異なる性別には0.75倍になる（性別不明なら変化なし）。"
+    },
+    "poison-point": {
+      "description": "When hit by a contact move, 30% chance to poison the attacker.",
+      "chineseDescription": "被接觸類招式擊中時，有 30% 機率使攻擊者中毒。",
+      "japaneseDescription": "接触技を受けると30%の確率で相手をどく状態にする。"
+    },
+    "soundproof": {
+      "description": "Immune to sound-based moves.",
+      "chineseDescription": "聲音類招式對自己無效。",
+      "japaneseDescription": "音の技を受けない。"
+    },
+    "klutz": {
+      "description": "Its held item has no effect (except items that affect EV gain or Mega Evolution).",
+      "chineseDescription": "持有的道具沒有效果（影響努力值與超級進化的道具除外）。",
+      "japaneseDescription": "持っている道具の効果が発動しない（努力値やメガシンカに関わる道具は除く）。"
+    },
+    "infiltrator": {
+      "description": "Its moves ignore the target's Reflect, Light Screen, Aurora Veil, Safeguard, Mist and Substitute.",
+      "chineseDescription": "招式可以無視對手的反射壁、光牆、極光幕、神秘守護、白霧與替身。",
+      "japaneseDescription": "相手のリフレクター・ひかりのかべ・オーロラベール・しんぴのまもり・しろいきり・みがわりを無視して攻撃する。"
+    },
+    "sand-veil": {
+      "description": "In a sandstorm, its evasiveness is 1.25× (moves against it have 0.8× accuracy) and it takes no sandstorm damage.",
+      "chineseDescription": "沙暴時閃避率變為 1.25 倍（對手招式命中率變為 0.8 倍），且不受沙暴傷害。",
+      "japaneseDescription": "すなあらしのとき回避率が1.25倍になり（相手の技の命中率0.8倍）、すなあらしのダメージも受けない。"
+    },
+    "sand-force": {
+      "description": "In a sandstorm, its Rock-, Ground- and Steel-type moves have 1.3× power, and it takes no sandstorm damage.",
+      "chineseDescription": "沙暴時，岩石、地面、鋼屬性招式的威力變為 1.3 倍，且不受沙暴傷害。",
+      "japaneseDescription": "すなあらしのとき、いわ・じめん・はがねタイプの技の威力が1.3倍になり、すなあらしのダメージも受けない。"
+    },
+    "anticipation": {
+      "description": "On switch-in, it shudders if an opponent has a super-effective or one-hit KO move.",
+      "chineseDescription": "出場時，若對手持有對自己效果絕佳或一擊必殺的招式，會發出警告。",
+      "japaneseDescription": "登場時、相手が効果ばつぐんの技や一撃必殺技を持っていると察知する。"
+    },
+    "dry-skin": {
+      "description": "Immune to Water-type moves and restores 1/4 max HP when hit by one; restores 1/8 max HP per turn in rain. Takes 1.25× damage from Fire-type moves and loses 1/8 max HP per turn in harsh sunlight.",
+      "chineseDescription": "水屬性招式無效並回復最大 HP 的 1/4，下雨時每回合回復 1/8；受到火屬性招式的傷害變為 1.25 倍，晴天時每回合損失最大 HP 的 1/8。",
+      "japaneseDescription": "みずタイプの技を受けず最大HPの1/4回復、雨のときは毎ターン1/8回復する。ほのお技のダメージは1.25倍になり、晴れのときは毎ターン最大HPの1/8を失う。"
+    },
+    "poison-touch": {
+      "description": "When it hits a target with a contact move, 30% chance to poison the target.",
+      "chineseDescription": "用接觸類招式擊中對手時，有 30% 機率使對手中毒。",
+      "japaneseDescription": "接触技を当てると30%の確率で相手をどく状態にする。"
+    },
+    "pickpocket": {
+      "description": "When hit by a contact move while holding no item, it steals the attacker's item.",
+      "chineseDescription": "自己沒有持有物時，被接觸類招式擊中會偷走攻擊者的道具。",
+      "japaneseDescription": "持ち物がないときに接触技を受けると、相手の持ち物を奪う。"
+    },
+    "reckless": {
+      "description": "Moves with recoil (and crash damage) have 1.2× power.",
+      "chineseDescription": "會受到反作用力傷害的招式（含飛膝踢等失誤會受傷的招式）威力變為 1.2 倍。",
+      "japaneseDescription": "反動ダメージを受ける技（とびひざげりなどを含む）の威力が1.2倍になる。"
+    },
+    "poison-heal": {
+      "description": "While poisoned, restores 1/8 of its max HP at the end of each turn instead of taking damage.",
+      "chineseDescription": "中毒時不會損失 HP，改為每回合結束回復最大 HP 的 1/8。",
+      "japaneseDescription": "どく状態のとき、ダメージを受けるかわりに毎ターン最大HPの1/8を回復する。"
+    },
+    "contrary": {
+      "description": "Stat changes are inverted: boosts lower its stats and drops raise them.",
+      "chineseDescription": "能力變化會反轉：原本提高變為降低，原本降低變為提高。",
+      "japaneseDescription": "能力変化が逆になる（上がるときは下がり、下がるときは上がる）。"
+    },
+    "unburden": {
+      "description": "When its held item is used or lost, its Speed is doubled (2×) until it switches out or gets a new item.",
+      "chineseDescription": "持有物被使用或失去時，速度變為 2 倍（直到離場或重新持有道具）。",
+      "japaneseDescription": "持ち物を使ったり失ったりすると、素早さが2倍になる（交代するか再び道具を持つまで）。"
+    },
+    "sand-rush": {
+      "description": "In a sandstorm, its Speed is doubled (2×), and it takes no sandstorm damage.",
+      "chineseDescription": "沙暴時速度變為 2 倍，且不受沙暴傷害。",
+      "japaneseDescription": "すなあらしのとき素早さが2倍になり、すなあらしのダメージも受けない。"
+    },
+    "healer": {
+      "description": "At the end of each turn, 50% chance to cure each adjacent ally's status condition (Champions rule; 30% in the main series).",
+      "chineseDescription": "每回合結束時，有 50% 機率治癒相鄰同伴的異常狀態（Champions 規則；本傳為 30%）。",
+      "japaneseDescription": "毎ターン終了時、50%の確率で隣の味方の状態異常を治す（チャンピオンズの仕様。本編は30%）。"
+    },
+    "mummy": {
+      "description": "When hit by a contact move, the attacker's Ability becomes Mummy.",
+      "chineseDescription": "被接觸類招式擊中時，攻擊者的特性變為木乃伊。",
+      "japaneseDescription": "接触技を受けると、相手の特性をミイラにする。"
+    },
+    "stench": {
+      "description": "Its damaging moves have a 10% chance to make the target flinch.",
+      "chineseDescription": "攻擊招式有 10% 機率使對手畏縮。",
+      "japaneseDescription": "攻撃技に10%の確率で相手をひるませる効果がつく。"
+    },
+    "aftermath": {
+      "description": "If knocked out by a contact move, the attacker loses 1/4 of its max HP.",
+      "chineseDescription": "被接觸類招式擊倒時，攻擊者損失其最大 HP 的 1/4。",
+      "japaneseDescription": "接触技で倒されると、相手に相手の最大HPの1/4のダメージを与える。"
+    },
+    "illusion": {
+      "description": "Enters battle disguised as the last non-fainted Pokémon in its party; the illusion breaks when it takes damage from a move.",
+      "chineseDescription": "出場時偽裝成同行隊伍中最後一隻未瀕死的寶可夢，受到招式傷害時解除。",
+      "japaneseDescription": "手持ちの最後尾（ひんしでない）のポケモンに化けて登場し、技のダメージを受けると解ける。"
+    },
+    "motor-drive": {
+      "description": "Immune to Electric-type moves; when hit by one, its Speed rises by 1 stage.",
+      "chineseDescription": "電屬性招式對自己無效，被擊中時速度提高 1 級。",
+      "japaneseDescription": "でんきタイプの技を受けず、受けると素早さが1段階上がる。"
+    },
+    "flame-body": {
+      "description": "When hit by a contact move, 30% chance to burn the attacker.",
+      "chineseDescription": "被接觸類招式擊中時，有 30% 機率使攻擊者灼傷。",
+      "japaneseDescription": "接触技を受けると30%の確率で相手をやけど状態にする。"
+    },
+    "slush-rush": {
+      "description": "In snow, its Speed is doubled (2×).",
+      "chineseDescription": "下雪時速度變為 2 倍。",
+      "japaneseDescription": "雪のとき素早さが2倍になる。"
+    },
+    "swift-swim": {
+      "description": "In rain, its Speed is doubled (2×).",
+      "chineseDescription": "下雨時速度變為 2 倍。",
+      "japaneseDescription": "雨のとき素早さが2倍になる。"
+    },
+    "bulletproof": {
+      "description": "Immune to ball and bomb moves (e.g. Shadow Ball, Sludge Bomb).",
+      "chineseDescription": "球類與彈類招式（如暗影球、污泥炸彈）對自己無效。",
+      "japaneseDescription": "シャドーボール・ヘドロばくだんなどの弾や爆弾の技を受けない。"
+    },
+    "magician": {
+      "description": "When it hits a target with a damaging move while holding no item, it steals the target's item.",
+      "chineseDescription": "自己沒有持有物時，用攻擊招式擊中對手會奪走對手的道具。",
+      "japaneseDescription": "持ち物がないときに攻撃技を当てると、相手の持ち物を奪う。"
+    },
+    "pickup": {
+      "description": "If it has no item, at the end of the turn it picks up an item another Pokémon used that turn.",
+      "chineseDescription": "自己沒有持有物時，回合結束時撿回該回合其他寶可夢用掉的道具。",
+      "japaneseDescription": "持ち物がないとき、ターン終了時にそのターンにほかのポケモンが使った道具を拾う。"
+    },
+    "cheek-pouch": {
+      "description": "When it eats a Berry, it also restores 1/3 of its max HP.",
+      "chineseDescription": "吃下樹果時，額外回復最大 HP 的 1/3。",
+      "japaneseDescription": "きのみを食べると、追加で最大HPの1/3を回復する。"
+    },
+    "gale-wings": {
+      "description": "At full HP, its Flying-type moves gain +1 priority.",
+      "chineseDescription": "HP 全滿時，飛行屬性招式的優先度 +1。",
+      "japaneseDescription": "HPが満タンのとき、ひこうタイプの技の優先度が+1になる。"
+    },
+    "shield-dust": {
+      "description": "Not affected by the secondary effects of opponents' moves.",
+      "chineseDescription": "不受對手招式追加效果的影響。",
+      "japaneseDescription": "相手の技の追加効果を受けない。"
+    },
+    "compound-eyes": {
+      "description": "Its moves have 1.3× accuracy.",
+      "chineseDescription": "招式命中率變為 1.3 倍。",
+      "japaneseDescription": "技の命中率が1.3倍になる。"
+    },
+    "friend-guard": {
+      "description": "Damage dealt to its allies is reduced by 25% (0.75×).",
+      "chineseDescription": "同伴受到的傷害減少 25%（變為 0.75 倍）。",
+      "japaneseDescription": "味方が受けるダメージが25%減る（0.75倍）。"
+    },
+    "flower-veil": {
+      "description": "Grass-type Pokémon on its side cannot have their stats lowered by opponents or gain status conditions.",
+      "chineseDescription": "我方的草屬性寶可夢不會被對手降低能力，也不會陷入異常狀態。",
+      "japaneseDescription": "味方のくさタイプのポケモンは相手に能力を下げられず、状態異常にもならない。"
+    },
+    "symbiosis": {
+      "description": "When an ally uses up its held item, it passes its own item to that ally.",
+      "chineseDescription": "同伴用掉持有物時，會把自己的道具交給同伴。",
+      "japaneseDescription": "味方が持ち物を使うと、自分の持ち物を味方に渡す。"
+    },
+    "fur-coat": {
+      "description": "Its Defense is doubled (physical damage taken is halved).",
+      "chineseDescription": "防禦變為 2 倍（受到物理招式的傷害減半）。",
+      "japaneseDescription": "防御が2倍になる（物理技で受けるダメージが半分）。"
+    },
+    "aroma-veil": {
+      "description": "Protects itself and allies from Taunt, Torment, Encore, Disable, Heal Block and infatuation.",
+      "chineseDescription": "自己與同伴不會受到挑釁、無理取鬧、再來一次、定身法、回復封鎖與著迷的影響。",
+      "japaneseDescription": "自分と味方は、ちょうはつ・いちゃもん・アンコール・かなしばり・かいふくふうじ・メロメロを受けない。"
+    },
+    "sweet-veil": {
+      "description": "It and its allies cannot fall asleep.",
+      "chineseDescription": "自己與同伴不會陷入睡眠狀態。",
+      "japaneseDescription": "自分と味方はねむり状態にならない。"
+    },
+    "mega-launcher": {
+      "description": "Aura and pulse moves have 1.5× power (Heal Pulse restores 75% instead of 50%).",
+      "chineseDescription": "波動、波導類招式威力變為 1.5 倍（治癒波動回復量由 50% 提高到 75%）。",
+      "japaneseDescription": "波動の技の威力が1.5倍になる（いやしのはどうの回復量は50%→75%）。"
+    },
+    "refrigerate": {
+      "description": "Normal-type moves become Ice-type and have 1.2× power.",
+      "chineseDescription": "一般屬性招式變為冰屬性，且威力變為 1.2 倍。",
+      "japaneseDescription": "ノーマルタイプの技がこおりタイプになり、威力が1.2倍になる。"
+    },
+    "pixilate": {
+      "description": "Normal-type moves become Fairy-type and have 1.2× power.",
+      "chineseDescription": "一般屬性招式變為妖精屬性，且威力變為 1.2 倍。",
+      "japaneseDescription": "ノーマルタイプの技がフェアリータイプになり、威力が1.2倍になる。"
+    },
+    "gooey": {
+      "description": "When hit by a contact move, lowers the attacker's Speed by 1 stage.",
+      "chineseDescription": "被接觸類招式擊中時，令攻擊者的速度降低 1 級。",
+      "japaneseDescription": "接触技を受けると、相手の素早さを1段階下げる。"
+    },
+    "harvest": {
+      "description": "At the end of each turn, 50% chance to restore the Berry it used (100% in harsh sunlight).",
+      "chineseDescription": "每回合結束時有 50% 機率復原已吃掉的樹果（晴天時 100%）。",
+      "japaneseDescription": "毎ターン終了時に50%の確率で使ったきのみが復活する（晴れなら100%）。"
+    },
+    "long-reach": {
+      "description": "Its moves do not make contact.",
+      "chineseDescription": "自己的招式都不會接觸對手。",
+      "japaneseDescription": "自分の技はすべて相手に接触しない。"
+    },
+    "liquid-voice": {
+      "description": "Its sound-based moves become Water-type.",
+      "chineseDescription": "聲音類招式全部變為水屬性。",
+      "japaneseDescription": "音の技がすべてみずタイプになる。"
+    },
+    "skill-link": {
+      "description": "Multi-hit moves always hit the maximum number of times (e.g. 2–5-hit moves hit 5 times).",
+      "chineseDescription": "連續招式必定以最多次數攻擊（例如 2～5 次的招式必定 5 次）。",
+      "japaneseDescription": "連続技がかならず最大回数当たる（2〜5回の技は5回）。"
+    },
+    "vital-spirit": {
+      "description": "Cannot fall asleep.",
+      "chineseDescription": "不會陷入睡眠狀態。",
+      "japaneseDescription": "ねむり状態にならない。"
+    },
+    "tough-claws": {
+      "description": "Contact moves have 1.3× power.",
+      "chineseDescription": "接觸類招式的威力變為 1.3 倍。",
+      "japaneseDescription": "接触技の威力が1.3倍になる。"
+    },
+    "merciless": {
+      "description": "Its attacks are always critical hits against poisoned targets.",
+      "chineseDescription": "攻擊中毒狀態的對手時必定擊中要害。",
+      "japaneseDescription": "どく状態の相手への攻撃はかならず急所に当たる。"
+    },
+    "stamina": {
+      "description": "When hit by a damaging move, its Defense rises by 1 stage.",
+      "chineseDescription": "受到攻擊招式傷害時，防禦提高 1 級。",
+      "japaneseDescription": "攻撃技を受けると防御が1段階上がる。"
+    },
+    "water-bubble": {
+      "description": "Fire-type moves against it deal half damage; its Water-type moves have 2× Attack/Sp. Atk; it cannot be burned.",
+      "chineseDescription": "受到火屬性招式的傷害減少 50%；自己水屬性招式的攻擊/特攻變為 2 倍；不會陷入灼傷狀態。",
+      "japaneseDescription": "ほのお技で受けるダメージが半分、自分のみず技の攻撃・特攻が2倍になり、やけど状態にならない。"
+    },
+    "corrosion": {
+      "description": "It can poison Steel- and Poison-type Pokémon.",
+      "chineseDescription": "可以讓鋼屬性和毒屬性寶可夢陷入中毒狀態。",
+      "japaneseDescription": "はがねタイプやどくタイプもどく状態にできる。"
+    },
+    "queenly-majesty": {
+      "description": "Opponents cannot use priority moves (priority above 0) against it or its allies.",
+      "chineseDescription": "對手無法對自己和同伴使出優先度高於 0 的先制招式。",
+      "japaneseDescription": "相手は自分と味方に対して優先度が0より高い先制技を出せない。"
+    },
+    "receiver": {
+      "description": "When an ally faints, it gains that ally's Ability (some Abilities cannot be inherited).",
+      "chineseDescription": "同伴瀕死時繼承其特性（部分特性無法繼承）。",
+      "japaneseDescription": "味方がひんしになると、その特性を受け継ぐ（受け継げない特性もある）。"
+    },
+    "defiant": {
+      "description": "When another Pokémon lowers any of its stats, its Attack rises by 2 stages.",
+      "chineseDescription": "能力被其他寶可夢降低時，攻擊提高 2 級。",
+      "japaneseDescription": "ほかのポケモンに能力を下げられると、攻撃が2段階上がる。"
+    },
+    "berserk": {
+      "description": "When an attack drops its HP from above 1/2 to 1/2 or less, its Sp. Atk rises by 1 stage.",
+      "chineseDescription": "受到攻擊使 HP 從一半以上降到一半以下時，特攻提高 1 級。",
+      "japaneseDescription": "攻撃を受けてHPが半分以下になると、特攻が1段階上がる。"
+    },
+    "mirror-armor": {
+      "description": "Reflects stat-lowering effects from other Pokémon back at them.",
+      "chineseDescription": "將其他寶可夢造成的能力降低效果反彈給對方。",
+      "japaneseDescription": "ほかのポケモンからの能力ダウンを相手に跳ね返す。"
+    },
+    "ripen": {
+      "description": "Doubles the effect of Berries it eats (e.g. Sitrus Berry restores 50%, resist Berries reduce damage by 75%).",
+      "chineseDescription": "吃下的樹果效果變為 2 倍（如文柚果回復 50%、半減樹果使傷害減少 75%）。",
+      "japaneseDescription": "食べたきのみの効果が2倍になる（オボンのみは50%回復、半減きのみはダメージ75%減など）。"
+    },
+    "hustle": {
+      "description": "Its Attack is 1.5×, but its physical moves have 0.8× accuracy.",
+      "chineseDescription": "攻擊變為 1.5 倍，但物理招式的命中率變為 0.8 倍。",
+      "japaneseDescription": "攻撃が1.5倍になるが、物理技の命中率が0.8倍になる。"
+    },
+    "screen-cleaner": {
+      "description": "On switch-in, removes Reflect, Light Screen and Aurora Veil from both sides.",
+      "chineseDescription": "出場時消除雙方場上的反射壁、光牆與極光幕。",
+      "japaneseDescription": "登場時、敵味方のリフレクター・ひかりのかべ・オーロラベールを消す。"
+    },
+    "wandering-spirit": {
+      "description": "When hit by a contact move, it swaps Abilities with the attacker.",
+      "chineseDescription": "被接觸類招式擊中時，與攻擊者互換特性。",
+      "japaneseDescription": "接触技を受けると、相手と特性を入れ替える。"
+    },
+    "clear-body": {
+      "description": "Its stats cannot be lowered by other Pokémon.",
+      "chineseDescription": "能力不會被其他寶可夢降低。",
+      "japaneseDescription": "ほかのポケモンに能力を下げられない。"
+    },
+    "stance-change": {
+      "description": "Changes to Blade Forme before using a damaging move, and to Shield Forme before using King's Shield.",
+      "chineseDescription": "使出攻擊招式前變為刀劍形態，使出王者盾牌前變為盾牌形態。",
+      "japaneseDescription": "攻撃技を出す前にブレードフォルム、キングシールドを出す前にシールドフォルムになる。"
+    },
+    "adaptability": {
+      "description": "Its same-type attack bonus (STAB) is 2× instead of 1.5×.",
+      "chineseDescription": "與自身相同屬性招式的加成由 1.5 倍提高為 2 倍。",
+      "japaneseDescription": "タイプ一致技の威力補正が1.5倍から2倍になる。"
+    },
+    "protean": {
+      "description": "Before it uses its first move after switching in, its type changes to that move's type (once per switch-in).",
+      "chineseDescription": "每次出場後第一次使出招式前，自身屬性變為該招式的屬性（每次出場限 1 次）。",
+      "japaneseDescription": "登場後最初に技を出す前に、その技と同じタイプに変わる（登場ごとに1回）。"
+    },
+    "stalwart": {
+      "description": "Its moves ignore redirection (Follow Me, Rage Powder, Lightning Rod, Storm Drain, etc.) and, in Champions, also bypass Substitute.",
+      "chineseDescription": "招式不受看我嘛、憤怒粉、避雷針、引水等吸引效果影響；在 Champions 中招式也會穿透替身。",
+      "japaneseDescription": "このゆびとまれ・いかりのこな・ひらいしん・よびみずなどの技を引き寄せる効果を無視する。チャンピオンズではみがわりも貫通する。"
+    },
+    "sticky-hold": {
+      "description": "Its held item cannot be removed by other Pokémon.",
+      "chineseDescription": "持有物不會被其他寶可夢奪走或打落。",
+      "japaneseDescription": "持ち物をほかのポケモンに奪われたり、はたき落とされたりしない。"
+    },
+    "innards-out": {
+      "description": "If knocked out by a move, the attacker takes damage equal to the HP it had left before the hit.",
+      "chineseDescription": "被招式擊倒時，攻擊者會受到等同自己被擊中前剩餘 HP 的傷害。",
+      "japaneseDescription": "技で倒されると、倒される直前の残りHPと同じダメージを相手に与える。"
+    },
+    "shadow-tag": {
+      "description": "Opponents cannot switch out or flee (Ghost types and Pokémon with Shadow Tag are unaffected).",
+      "chineseDescription": "對手無法替換或逃走（幽靈屬性與同樣擁有踩影的寶可夢除外）。",
+      "japaneseDescription": "相手は交代も逃げることもできない（ゴーストタイプとかげふみ持ちは除く）。"
+    },
+    "parental-bond": {
+      "description": "Its damaging moves hit twice; the second hit has 0.25× power.",
+      "chineseDescription": "攻擊招式會攻擊 2 次，第 2 次的威力為原本的 0.25 倍。",
+      "japaneseDescription": "攻撃技が2回当たり、2回目の威力は0.25倍になる。"
+    },
+    "aerilate": {
+      "description": "Normal-type moves become Flying-type and have 1.2× power.",
+      "chineseDescription": "一般屬性招式變為飛行屬性，且威力變為 1.2 倍。",
+      "japaneseDescription": "ノーマルタイプの技がひこうタイプになり、威力が1.2倍になる。"
+    },
+    "filter": {
+      "description": "Damage taken from super-effective moves is reduced by 25% (0.75×).",
+      "chineseDescription": "受到效果絕佳的招式時，傷害減少 25%（變為 0.75 倍）。",
+      "japaneseDescription": "効果ばつぐんの技で受けるダメージが25%減る（0.75倍）。"
+    },
+    "surge-surfer": {
+      "description": "On Electric Terrain, its Speed is doubled (2×).",
+      "chineseDescription": "電氣場地時速度變為 2 倍。",
+      "japaneseDescription": "エレキフィールドのとき素早さが2倍になる。"
+    },
+    "forecast": {
+      "description": "Castform's type and form change with the weather: Fire in sun, Water in rain, Ice in snow.",
+      "chineseDescription": "飄浮泡泡的屬性與樣子隨天氣改變：晴天變火屬性、下雨變水屬性、下雪變冰屬性。",
+      "japaneseDescription": "ポワルンのタイプと姿が天気で変わる（晴れ：ほのお、雨：みず、雪：こおり）。"
+    },
+    "mimicry": {
+      "description": "Its type changes with the terrain: Electric on Electric Terrain, Grass on Grassy, Fairy on Misty, Psychic on Psychic Terrain.",
+      "chineseDescription": "屬性隨場地改變：電氣場地變電、青草場地變草、薄霧場地變妖精、精神場地變超能力。",
+      "japaneseDescription": "フィールドに合わせてタイプが変わる（エレキ：でんき、グラス：くさ、ミスト：フェアリー、サイコ：エスパー）。"
+    },
+    "sand-spit": {
+      "description": "When hit by a damaging move, summons a sandstorm for 5 turns.",
+      "chineseDescription": "受到攻擊招式傷害時，將天氣變為沙暴（5 回合）。",
+      "japaneseDescription": "攻撃技を受けると天気をすなあらしにする（5ターン）。"
+    },
+    "heatproof": {
+      "description": "Fire-type moves against it deal half damage, and burn damage is halved (1/32 max HP per turn).",
+      "chineseDescription": "受到火屬性招式的傷害減少 50%，灼傷傷害也減半（每回合最大 HP 的 1/32）。",
+      "japaneseDescription": "ほのお技で受けるダメージが半分になり、やけどのダメージも半分（毎ターン最大HPの1/32）になる。"
+    },
+    "fairy-aura": {
+      "description": "While it is on the field, all Pokémon's Fairy-type moves have 1.33× power.",
+      "chineseDescription": "自己在場時，場上所有寶可夢的妖精屬性招式威力變為 1.33 倍。",
+      "japaneseDescription": "自分が場にいる間、全員のフェアリータイプの技の威力が1.33倍になる。"
+    },
+    "hunger-switch": {
+      "description": "At the end of each turn, Morpeko alternates between Full Belly Mode and Hangry Mode (Aura Wheel becomes Electric or Dark type accordingly).",
+      "chineseDescription": "每回合結束時，莫魯貝可在滿腹花紋與空腹花紋之間切換（氣場輪隨之變為電屬性或惡屬性）。",
+      "japaneseDescription": "毎ターン終了時、モルペコがまんぷくもようとはらぺこもようを交互に切り替える（オーラぐるまのタイプもでんき／あくに変わる）。"
+    }
+  },
+  "moves": {
+    "drill-peck": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "mega-kick": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "pound": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "quick-attack": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "hydro-pump": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "mach-punch": {
+      "description": "Punching move. Priority +1: usually goes first.",
+      "chineseDescription": "拳類招式。優先度 +1，通常可以先制攻擊。"
+    },
+    "megahorn": {
+      "description": "No additional effect."
+    },
+    "extreme-speed": {
+      "description": "Priority +2: nearly always goes first.",
+      "chineseDescription": "優先度 +2，幾乎必定先制攻擊。"
+    },
+    "hyper-voice": {
+      "description": "Sound move. Hits all adjacent foes (0.75× damage when it hits more than one target).",
+      "chineseDescription": "聲音類招式。攻擊所有相鄰的對手（同時命中多個目標時傷害為 0.75 倍）。"
+    },
+    "dragon-claw": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "aqua-tail": {
+      "description": "No additional effect."
+    },
+    "seed-bomb": {
+      "description": "Bullet/bomb move. No additional effect.",
+      "chineseDescription": "彈類招式，沒有特殊效果。"
+    },
+    "x-scissor": {
+      "description": "Slicing move. No additional effect.",
+      "chineseDescription": "切割類招式，沒有特殊效果。"
+    },
+    "dragon-pulse": {
+      "description": "Pulse move. No additional effect.",
+      "chineseDescription": "波動類招式，沒有特殊效果。"
+    },
+    "power-gem": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "vacuum-wave": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "bullet-punch": {
+      "description": "Punching move. Priority +1: usually goes first.",
+      "chineseDescription": "拳類招式。優先度 +1，通常可以先制攻擊。"
+    },
+    "ice-shard": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "shadow-sneak": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "power-whip": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "aqua-jet": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "petal-blizzard": {
+      "description": "Hits all adjacent Pokémon, including allies (0.75× damage when it hits more than one target).",
+      "chineseDescription": "攻擊自己以外所有相鄰的寶可夢，包含同伴（同時命中多個目標時傷害為 0.75 倍）。"
+    },
+    "boomburst": {
+      "description": "Sound move. Hits all adjacent Pokémon, including allies (0.75× damage when it hits more than one target).",
+      "chineseDescription": "聲音類招式。攻擊自己以外所有相鄰的寶可夢，包含同伴（同時命中多個目標時傷害為 0.75 倍）。"
+    },
+    "dazzling-gleam": {
+      "description": "Hits all adjacent foes (0.75× damage when it hits more than one target).",
+      "chineseDescription": "攻擊所有相鄰的對手（同時命中多個目標時傷害為 0.75 倍）。"
+    },
+    "high-horsepower": {
+      "description": "No additional effect.",
+      "chineseDescription": "沒有特殊效果。"
+    },
+    "brutal-swing": {
+      "description": "Hits all adjacent Pokémon, including allies (0.75× damage when it hits more than one target).",
+      "chineseDescription": "攻擊自己以外所有相鄰的寶可夢，包含同伴（同時命中多個目標時傷害為 0.75 倍）。"
+    },
+    "accelerock": {
+      "description": "Priority +1: usually goes first.",
+      "chineseDescription": "優先度 +1，通常可以先制攻擊。"
+    },
+    "overdrive": {
+      "description": "Sound move. Hits all adjacent foes (0.75× damage when it hits more than one target)."
+    },
+    "jet-punch": {
+      "description": "Punching move. Priority +1: usually goes first.",
+      "chineseDescription": "拳類招式。優先度 +1，通常可以先制攻擊。"
+    }
+  }
+}
