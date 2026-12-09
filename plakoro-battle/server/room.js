@@ -31,7 +31,7 @@ export const PICK_MS = 30_000
 /** 賽制 → 最多打幾局（先拿到過半的勝場就贏）。single 一局決勝，bo3 三戰兩勝。 */
 export const FORMATS = { single: 1, bo3: 3 }
 export const DEFAULT_FORMAT = 'single'
-// used：雙方已經用過的隊伍編號（0 起算），只有三戰兩勝會用到
+// used：雙方每一局用的隊伍編號（0 起算，依局數排列），只有三戰兩勝會用到；用過的隊伍之後還能再選
 const newMatch = (format) => ({ bestOf: FORMATS[format], wins: [0, 0], game: 1, winner: null, used: [[], []] })
 /** 這個房間是不是「開場交三隊、每局選一隊」的賽制 */
 const usesTeams = (room) => (room.pub.match?.bestOf ?? 1) > 1
@@ -170,9 +170,7 @@ function startRps(room, now) {
   room.pub.deadline = now + RPS_MS
 }
 
-const unusedTeams = (room, seat) => [...Array(TEAM_COUNT).keys()].filter((i) => !room.pub.match.used[seat].includes(i))
-
-/** 雙方都選好這一局的隊伍：記成用過的，進入猜拳。選了哪一隊到開戰才公開。 */
+/** 雙方都選好這一局的隊伍：記下來，進入猜拳。選了哪一隊到開戰才公開。 */
 function resolvePicks(room, now) {
   const { picks, teams } = room.priv
   if (picks[0] == null || picks[1] == null) return
@@ -182,17 +180,12 @@ function resolvePicks(room, now) {
   startRps(room, now)
 }
 
-/** 三戰兩勝每一局開始前：各自從還沒用過的隊伍裡選一隊。只剩一隊（第三局）就不用選。 */
+/** 三戰兩勝每一局開始前：各自從三隊裡選一隊（前幾局用過的也可以再選）。 */
 function startPick(room, now) {
   room.pub.status = 'pick'
   room.pub.deadline = now + PICK_MS
   room.priv.picks = [null, null]
-  for (const seat of [0, 1]) {
-    const left = unusedTeams(room, seat)
-    room.priv.picks[seat] = left.length === 1 ? left[0] : null
-    room.pub.seats[seat].ready = left.length === 1
-  }
-  resolvePicks(room, now)
+  for (const seat of [0, 1]) room.pub.seats[seat].ready = false
 }
 
 /**
@@ -218,13 +211,12 @@ export function submitSetup(room, { token, setup, setups, now }, db) {
   return touch(room, now)
 }
 
-/** 三戰兩勝：選這一局要用的隊伍（index 是開場交出的第幾隊，0 起算）。用過的不能再選，選了不能改。 */
+/** 三戰兩勝：選這一局要用的隊伍（index 是開場交出的第幾隊，0 起算）。用過的可以再選，選了不能改。 */
 export function pickTeam(room, { token, index, now }) {
   const seat = requireSeat(room, token)
   if (room.pub.status !== 'pick') throw new RoomError('wrong-phase')
   if (room.priv.picks[seat] != null) throw new RoomError('already-picked')
   if (!Number.isInteger(index) || index < 0 || index >= TEAM_COUNT) throw new RoomError('bad-request')
-  if (room.pub.match.used[seat].includes(index)) throw new RoomError('team-used')
   room.priv.picks[seat] = index
   room.pub.seats[seat].ready = true
   resolvePicks(room, now)
@@ -341,7 +333,8 @@ export function claimTimeout(room, { token, now }, db, rng = Math.random) {
   if (room.pub.status === 'pick') {
     if (room.priv.picks[seat] == null) throw new RoomError('your-turn')
     if (now < room.pub.deadline) throw new RoomError('not-yet')
-    room.priv.picks[1 - seat] = unusedTeams(room, 1 - seat)[0]
+    // 超時沒選的一方：隨機替他選一隊
+    room.priv.picks[1 - seat] = Math.floor(rng() * TEAM_COUNT)
     room.pub.seats[1 - seat].ready = true
     resolvePicks(room, now)
     return touch(room, now)
