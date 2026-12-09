@@ -531,7 +531,9 @@ async function toggleMoveDetails(moveName) {
   showAllLearners.value = false
   learnersLoading.value = true
   try {
-    const res = await moveRosterApi.getMoveLearners(moveName)
+    // Smogon 的招式 id 沒有連字號（fakeout），後端要招式 slug（fake-out），先用招式目錄換成正式名稱
+    const slug = moveMeta(moveName)?.name || moveName
+    const res = await moveRosterApi.getMoveLearners(slug)
     moveLearners.value = Array.isArray(res.data) ? res.data : []
   } catch {
     moveLearners.value = []
