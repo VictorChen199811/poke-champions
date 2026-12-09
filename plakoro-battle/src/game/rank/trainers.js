@@ -76,34 +76,34 @@ export function coverTeam(candidates, rates, size, rng, top = 3) {
 
 /**
  * 排位採三戰兩勝：雙方各交三隻，開場公開彼此的三隻寶可夢（不公開招式與骰子），
- * 每局同時從還沒用過的隊伍裡選一隻。
- * 訓練家這一局派哪一隻：有 cover 的段位（大師球級以上）挑「對玩家還沒用過的寶可夢平均勝率最高」的一隻，其他隨機。
+ * 每局同時從三隻裡選一隻，前幾局用過的也可以再選。
+ * 訓練家這一局派哪一隻：有 cover 的段位（大師球級以上）挑「對玩家三隻的預期勝率」最高的一隻，
+ * 玩家前幾局派過的寶可夢權重加倍（玩家常派的那隻更可能再出現）；其他段位隨機。
  * @param {object} trainer
- * @param {{ used?: number[], foeLeft?: string[] }} state used：訓練家用過的位置；foeLeft：玩家還沒用過的寶可夢
+ * @param {{ foeTeam?: string[], foeHistory?: string[] }} state foeTeam：玩家的三隻寶可夢；foeHistory：玩家前幾局派出的寶可夢
  * @returns {number} 隊伍中的位置
  */
-export function pickMember(trainer, { used = [], foeLeft = [] } = {}, rates, rng = Math.random) {
+export function pickMember(trainer, { foeTeam = [], foeHistory = [] } = {}, rates, rng = Math.random) {
   const tier = RANK_TIERS.find((t) => t.id === trainer.tier)
-  const left = trainer.team.map((_, i) => i).filter((i) => !used.includes(i))
-  if (!left.length) throw new Error('沒有可以派出的寶可夢')
-  if (!tier?.cover || !foeLeft.length) return left[Math.floor(rng() * left.length)]
-  const value = (i) => foeLeft.reduce((sum, foe) => sum + (rates.rateOf(trainer.team[i].pokemonId, foe) ?? 0.5), 0) / foeLeft.length
-  return left.reduce((best, i) => (value(i) > value(best) ? i : best))
+  if (!tier?.cover || !foeTeam.length) return Math.floor(rng() * trainer.team.length)
+  const weight = (foe) => 1 + foeHistory.filter((x) => x === foe).length
+  const total = foeTeam.reduce((sum, foe) => sum + weight(foe), 0)
+  const value = (i) => foeTeam.reduce((sum, foe) => sum + weight(foe) * (rates.rateOf(trainer.team[i].pokemonId, foe) ?? 0.5), 0) / total
+  return trainer.team.map((_, i) => i).reduce((best, i) => (value(i) > value(best) ? i : best))
 }
 
 /**
- * 模擬一場三戰兩勝（勝率實測用）：玩家方每局從沒用過的隊伍隨機挑一隻。
+ * 模擬一場三戰兩勝（勝率實測用）：玩家方每局從三隻裡隨機挑一隻。
  * @returns {0 | 1 | null} 贏的一方（0 = 訓練家）；有一局平手就回傳 null
  */
 export function simulateMatch(trainer, foeTeam, rates, simulateGame, playerLevel, rng) {
-  const used = [[], []]
+  const foeIds = foeTeam.map((s) => s.pokemonId)
+  const foeHistory = []
   const wins = [0, 0]
   for (let game = 0; wins[0] < 2 && wins[1] < 2; game++) {
-    const foeLeftIdx = foeTeam.map((_, i) => i).filter((i) => !used[1].includes(i))
-    const mine = pickMember(trainer, { used: used[0], foeLeft: foeLeftIdx.map((i) => foeTeam[i].pokemonId) }, rates, rng)
-    const theirs = foeLeftIdx[Math.floor(rng() * foeLeftIdx.length)]
-    used[0].push(mine)
-    used[1].push(theirs)
+    const mine = pickMember(trainer, { foeTeam: foeIds, foeHistory }, rates, rng)
+    const theirs = Math.floor(rng() * foeTeam.length)
+    foeHistory.push(foeIds[theirs])
     const { winner } = simulateGame([trainer.team[mine], foeTeam[theirs]], game % 2, [trainer.level, playerLevel], rng)
     if (winner === null) return null
     wins[winner]++

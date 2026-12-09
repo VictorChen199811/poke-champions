@@ -65,24 +65,23 @@ describe('天梯電腦訓練家', () => {
     for (let i = 1; i < avgs.length; i++) expect(avgs[i]).toBeGreaterThan(avgs[i - 1])
   })
 
-  it('三戰兩勝：大師球級以上依玩家剩下的寶可夢派最相剋的一隻，用過的不再派', () => {
+  it('三戰兩勝：大師球級以上依玩家的三隻派預期勝率最高的一隻，玩家常派的權重較高', () => {
     const master = trainers.find((t) => t.tier === 'master')
-    const foeLeft = ['chansey', 'lucario']
-    const i = pickMember(master, { foeLeft }, WIN_RATES, () => 0)
-    const value = (s) => foeLeft.reduce((sum, f) => sum + (WIN_RATES.rateOf(s.pokemonId, f) ?? 0.5), 0)
-    expect(value(master.team[i])).toBe(Math.max(...master.team.map(value)))
-    const j = pickMember(master, { used: [i], foeLeft }, WIN_RATES, () => 0)
-    expect(j).not.toBe(i)
-    expect(pickMember(master, { used: [0, 1], foeLeft }, WIN_RATES)).toBe(2)
+    const foeTeam = ['chansey', 'lucario', 'mew']
+    const value = (s, w) => foeTeam.reduce((sum, f, k) => sum + w[k] * (WIN_RATES.rateOf(s.pokemonId, f) ?? 0.5), 0)
+    const i = pickMember(master, { foeTeam }, WIN_RATES, () => 0)
+    expect(value(master.team[i], [1, 1, 1])).toBe(Math.max(...master.team.map((s) => value(s, [1, 1, 1]))))
+    const j = pickMember(master, { foeTeam, foeHistory: ['lucario', 'lucario'] }, WIN_RATES, () => 0)
+    expect(value(master.team[j], [1, 3, 1])).toBe(Math.max(...master.team.map((s) => value(s, [1, 3, 1]))))
   })
 
-  it('三戰兩勝：精靈球級從沒用過的隊伍隨機挑', () => {
+  it('三戰兩勝：精靈球級從三隻隨機挑，用過的也可能再派', () => {
     const poke = trainers.find((t) => t.tier === 'poke')
-    expect(pickMember(poke, { used: [2] }, WIN_RATES, () => 0.99)).toBe(1)
-    expect(() => pickMember(poke, { used: [0, 1, 2] }, WIN_RATES)).toThrow()
+    expect(pickMember(poke, { foeTeam: ['chansey'] }, WIN_RATES, () => 0.99)).toBe(2)
+    expect(pickMember(poke, {}, WIN_RATES, () => 0)).toBe(0)
   })
 
-  it('模擬一場三戰兩勝會分出勝負，每隻最多上場一次', () => {
+  it('模擬一場三戰兩勝會分出勝負', () => {
     const t = trainers.find((x) => x.tier === 'great')
     const foeTeam = trainers.find((x) => x.tier === 'poke').team
     const calls = []
@@ -90,8 +89,6 @@ describe('天梯電腦訓練家', () => {
     const winner = simulateMatch(t, foeTeam, WIN_RATES, fakeGame, 'normal', () => 0.3)
     expect([0, 1]).toContain(winner)
     expect(calls).toHaveLength(3)
-    expect(new Set(calls.map((c) => c[0].pokemonId)).size).toBe(3)
-    expect(new Set(calls.map((c) => c[1].pokemonId)).size).toBe(3)
   })
 
   it('互補組隊的涵蓋分數不低於單隻最強', () => {
