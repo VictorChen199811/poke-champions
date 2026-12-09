@@ -1088,6 +1088,104 @@
       "description": "At the end of each turn, Morpeko alternates between Full Belly Mode and Hangry Mode (Aura Wheel becomes Electric or Dark type accordingly).",
       "chineseDescription": "每回合結束時，莫魯貝可在滿腹花紋與空腹花紋之間切換（氣場輪隨之變為電屬性或惡屬性）。",
       "japaneseDescription": "毎ターン終了時、モルペコがまんぷくもようとはらぺこもようを交互に切り替える（オーラぐるまのタイプもでんき／あくに変わる）。"
+    },
+    "grassy-surge": {
+      "chineseName": "青草製造者",
+      "japaneseName": "グラスメイカー",
+      "description": "On switch-in, sets Grassy Terrain for 5 turns.",
+      "chineseDescription": "出場時布下青草場地，持續 5 回合。",
+      "japaneseDescription": "登場時にグラスフィールドを5ターン展開する。"
+    },
+    "psychic-surge": {
+      "chineseName": "精神製造者",
+      "japaneseName": "サイコメイカー",
+      "description": "On switch-in, sets Psychic Terrain for 5 turns.",
+      "chineseDescription": "出場時布下精神場地，持續 5 回合。",
+      "japaneseDescription": "登場時にサイコフィールドを5ターン展開する。"
+    },
+    "emergency-exit": {
+      "chineseName": "危險迴避",
+      "japaneseName": "ききかいひ",
+      "description": "When damage drops its HP to 1/2 or less, it switches out to a party member.",
+      "chineseDescription": "受到傷害使 HP 降到 1/2 以下時，會退場換成同伴。",
+      "japaneseDescription": "ダメージでHPが1/2以下になると、手持ちに引っこむ。"
+    },
+    "grass-pelt": {
+      "chineseName": "草之毛皮",
+      "japaneseName": "くさのけがわ",
+      "description": "On Grassy Terrain, its Defense is 1.5x.",
+      "chineseDescription": "在青草場地上時，防禦變為 1.5 倍。",
+      "japaneseDescription": "グラスフィールドのとき、ぼうぎょが1.5倍になる。"
+    },
+    "guard-dog": {
+      "chineseName": "看門犬",
+      "japaneseName": "ばんけん",
+      "description": "Intimidate raises its Attack by 1 stage instead of lowering it. Cannot be forced out by moves like Roar or Dragon Tail.",
+      "chineseDescription": "受到威嚇時改為攻擊提升 1 級。不會被吼叫、龍尾等招式強制換下。",
+      "japaneseDescription": "いかくを受けると逆にこうげきが1段階上がる。ほえる・ドラゴンテールなどで交代させられない。"
+    },
+    "libero": {
+      "chineseName": "自由者",
+      "japaneseName": "リベロ",
+      "description": "Once per switch-in, changes its type to the type of the move it is about to use.",
+      "chineseDescription": "每次出場限 1 次，使出招式前將自身屬性變為該招式的屬性。",
+      "japaneseDescription": "登場するたびに1回だけ、使う技と同じタイプに変わる。"
+    },
+    "liquid-ooze": {
+      "chineseName": "污泥漿",
+      "japaneseName": "ヘドロえき",
+      "description": "Pokémon that drain its HP lose that HP instead of recovering it.",
+      "chineseDescription": "吸取其 HP 的寶可夢不會回復，反而受到相同數值的傷害。",
+      "japaneseDescription": "HPを吸い取った相手は回復せず、その分のダメージを受ける。"
+    },
+    "punk-rock": {
+      "chineseName": "龐克搖滾",
+      "japaneseName": "パンクロック",
+      "description": "Its sound-based moves deal 1.3x damage; damage it takes from sound-based moves is halved.",
+      "chineseDescription": "自身的聲音招式威力變為 1.3 倍；受到聲音招式的傷害減半。",
+      "japaneseDescription": "自分の音技の威力が1.3倍、受ける音技のダメージが半分になる。"
+    },
+    "rattled": {
+      "chineseName": "膽怯",
+      "japaneseName": "びびり",
+      "description": "Speed +1 stage when hit by a Bug, Dark, or Ghost move, or when affected by Intimidate.",
+      "chineseDescription": "受到蟲、惡、幽靈屬性招式攻擊，或受到威嚇時，速度提升 1 級。",
+      "japaneseDescription": "むし・あく・ゴーストタイプの技を受けるか、いかくを受けるとすばやさが1段階上がる。"
+    },
+    "run-away": {
+      "chineseName": "逃跑",
+      "japaneseName": "にげあし",
+      "description": "Can always switch out; cannot be trapped by moves or abilities.",
+      "chineseDescription": "一定能換下場，不會被招式或特性困住。",
+      "japaneseDescription": "必ず交代でき、技や特性で逃げられなくならない。"
+    },
+    "seed-sower": {
+      "chineseName": "掉出種子",
+      "japaneseName": "こぼれダネ",
+      "description": "When hit by a damaging move, sets Grassy Terrain for 5 turns.",
+      "chineseDescription": "受到攻擊招式傷害時，布下青草場地（5 回合）。",
+      "japaneseDescription": "攻撃技を受けるとグラスフィールドを5ターン展開する。"
+    },
+    "stakeout": {
+      "chineseName": "監視",
+      "japaneseName": "はりこみ",
+      "description": "Deals 2x damage to a target that switched in this turn.",
+      "chineseDescription": "對當回合交換上場的寶可夢造成 2 倍傷害。",
+      "japaneseDescription": "そのターンに交代で出てきた相手への技のダメージが2倍になる。"
+    },
+    "steely-spirit": {
+      "chineseName": "鋼之意志",
+      "japaneseName": "はがねのせいしん",
+      "description": "Steel-type moves of this Pokémon and its allies have 1.5x power.",
+      "chineseDescription": "自身與同伴的鋼屬性招式威力變為 1.5 倍。",
+      "japaneseDescription": "自分と味方のはがねタイプの技の威力が1.5倍になる。"
+    },
+    "thermal-exchange": {
+      "chineseName": "熱交換",
+      "japaneseName": "ねつこうかん",
+      "description": "Attack +1 stage when hit by a Fire-type move. Cannot be burned.",
+      "chineseDescription": "受到火屬性招式攻擊時，攻擊提升 1 級。不會陷入灼傷狀態。",
+      "japaneseDescription": "ほのおタイプの技を受けるとこうげきが1段階上がる。やけどにならない。"
     }
   },
   "moves": {

@@ -29,6 +29,19 @@ class TextOverrideServiceTest {
     }
 
     @Test
+    void coversAbilitiesPreviouslyMissedInChampionsRoster() {
+        JsonNode abilities = service.load().path("abilities");
+        for (String key : new String[]{"grassy-surge", "psychic-surge", "emergency-exit", "grass-pelt",
+                "guard-dog", "libero", "liquid-ooze", "punk-rock", "rattled", "run-away", "seed-sower",
+                "stakeout", "steely-spirit", "thermal-exchange"}) {
+            JsonNode v = abilities.get(key);
+            assertNotNull(v, key);
+            assertFalse(v.path("chineseName").asText().isBlank(), key + " chineseName");
+            assertFalse(v.path("japaneseName").asText().isBlank(), key + " japaneseName");
+        }
+    }
+
+    @Test
     void moveOverridesFillEnglishDescription() {
         JsonNode moves = service.load().path("moves");
         assertTrue(moves.size() > 0);
