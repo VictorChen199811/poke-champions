@@ -441,8 +441,8 @@
   },
   "damageCalc": {
     "title": "傷害計算",
-    "attacker": "攻擊側",
-    "defender": "防御側",
+    "attacker": "攻擊方",
+    "defender": "防禦方",
     "selectPokemon": "選擇寶可夢",
     "selectMove": "選擇招式",
     "sortByName": "依名稱",
@@ -473,7 +473,7 @@
     "atkAbilityRefrigerate": "冰凍皮膚（一般→冰）×1.2",
     "atkAbilityAerilate": "飛行皮膚（一般→飛行）×1.2",
     "atkAbilityGalvanize": "電氣皮膚（一般→電）×1.2",
-    "atkAbilityDragonize": "Dragonize（一般→龍）×1.2",
+    "atkAbilityDragonize": "龍皮膚（一般→龍）×1.2",
     "abilityCondContact": "套用：此招式為接觸類",
     "abilityCondSecondary": "套用：此招式有追加效果",
     "abilityCondHint": "這招不在招式資料內，無法自動判斷，請自行確認後切換。",
@@ -517,6 +517,9 @@
     "koChance": "亂數 {n} 擊擊倒（{pct}%）",
     "koBeyond": "需要 {n} 擊以上才能擊倒",
     "koAfterStealthRock": "（含隱形岩）",
+    "megaSuffix": "（Mega）",
+    "levelTag": "Lv.{level}",
+    "overflowPct": "💥 溢出 {pct}%",
     "metaHelpingHand": "幫助",
     "metaFriendGuard": "友情防守",
     "weatherTitle": "天候",
@@ -685,7 +688,7 @@
       },
       "damageCalc": {
         "title": "傷害計算",
-        "desc": "攻擊方與防禦方 Lv.50 能力、選招後估算傷害區間與 HP 占比（MVP）"
+        "desc": "攻擊方與防禦方 Lv.50 能力、特性、道具、場地與雙打條件，估算傷害區間、HP 占比與擊倒機率"
       },
       "teamBuilder": {
         "title": "隊伍組建",
@@ -2030,7 +2033,7 @@
     },
     "damageCalc": {
       "title": "傷害計算 — Poké Champions",
-      "description": "冠軍賽 Lv.50 雙向傷害估算：性格、努力值、屬性克制與 STAB（不含道具特性等進階係數）。"
+      "description": "冠軍賽 Lv.50 傷害計算機：能力點數、性格、特性、道具、天氣、場地、牆與雙打條件，估算傷害區間與擊倒機率。"
     },
     "teamBuilder": {
       "title": "隊伍組建 — Poké Champions",

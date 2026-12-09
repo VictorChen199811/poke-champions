@@ -517,6 +517,9 @@
     "koChance": "{pct}% chance to KO in {n} hits",
     "koBeyond": "Takes {n}+ hits to KO",
     "koAfterStealthRock": " (after Stealth Rock)",
+    "megaSuffix": " (Mega)",
+    "levelTag": "Lv.{level}",
+    "overflowPct": "💥 {pct}% over",
     "metaHelpingHand": "Helping Hand",
     "metaFriendGuard": "Friend Guard",
     "weatherTitle": "Weather",
@@ -685,7 +688,7 @@
       },
       "damageCalc": {
         "title": "Damage calculator",
-        "desc": "Two-sided Lv.50 damage ranges with nature, EVs, type chart, and STAB (MVP)"
+        "desc": "Lv.50 damage ranges and KO chances with abilities, items, weather, terrain and doubles conditions"
       },
       "teamBuilder": {
         "title": "Team Builder",
@@ -2030,7 +2033,7 @@
     },
     "damageCalc": {
       "title": "Damage calculator — Poké Champions",
-      "description": "Champions Lv.50 two-sided damage estimates: nature, EVs, type matchups, and STAB (MVP; no items or abilities yet)."
+      "description": "Champions Lv.50 damage calculator: stat points, nature, abilities, items, weather, terrain, screens and doubles conditions, with damage ranges and KO chances."
     },
     "teamBuilder": {
       "title": "Team Builder — Poké Champions",

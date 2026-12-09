@@ -861,7 +861,7 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.megaForm') }}</label>
               <select class="field-select" :value="attacker.pokemon.apiName" @change="onFormSelect('attacker', $event.target.value)">
                 <option v-for="opt in formOptionsFor('attacker')" :key="opt.apiName" :value="opt.apiName">
-                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? ' (Mega)' : '' }}
+                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? t('damageCalc.megaSuffix') : '' }}
                 </option>
               </select>
             </div>
@@ -1053,7 +1053,7 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.megaForm') }}</label>
               <select class="field-select" :value="defender.pokemon.apiName" @change="onFormSelect('defender', $event.target.value)">
                 <option v-for="opt in formOptionsFor('defender')" :key="opt.apiName" :value="opt.apiName">
-                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? ' (Mega)' : '' }}
+                  {{ pokeLabel(opt) }}{{ (opt.mega || opt.isMega) ? t('damageCalc.megaSuffix') : '' }}
                 </option>
               </select>
             </div>
@@ -1174,7 +1174,7 @@ onMounted(async () => {
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+            <p class="result-move">{{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}</p>
           </div>
           <div class="result-center">
             <span class="dmg-range">0</span>
@@ -1186,7 +1186,7 @@ onMounted(async () => {
         <div class="result-top">
           <div class="result-left">
             <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">{{ moveLabel(selectedMove) }} · Lv.50</p>
+            <p class="result-move">{{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}</p>
           </div>
           <div class="result-center">
             <span class="dmg-range">{{ damagePreview.min }} — {{ damagePreview.max }}</span>
@@ -1197,7 +1197,7 @@ onMounted(async () => {
             <div v-if="damageBar" class="damage-bar-wrap">
               <div class="damage-bar-top">
                 <span class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
-                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">💥 {{ damageBar.overflow }}% over</span>
+                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">{{ t('damageCalc.overflowPct', { pct: damageBar.overflow }) }}</span>
               </div>
               <div class="damage-bar-track" :aria-label="t('damageCalc.hpPercent', { min: damageBar.min, max: damageBar.max })">
                 <!-- 0% → min: 保證最小傷害（實心） -->

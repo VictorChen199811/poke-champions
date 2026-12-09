@@ -474,7 +474,7 @@
     "atkAbilityRefrigerate": "フリーズスキン（ノーマル→こおり）×1.2",
     "atkAbilityAerilate": "スカイスキン（ノーマル→ひこう）×1.2",
     "atkAbilityGalvanize": "エレキスキン（ノーマル→でんき）×1.2",
-    "atkAbilityDragonize": "Dragonize（ノーマル→ドラゴン）×1.2",
+    "atkAbilityDragonize": "ドラゴンスキン（ノーマル→ドラゴン）×1.2",
     "abilityCondContact": "適用：この技は接触技",
     "abilityCondSecondary": "適用：この技に追加効果あり",
     "abilityCondHint": "この技は技データに登録されていないため自動判定できません。確認して切り替えてください。",
@@ -518,6 +518,9 @@
     "koChance": "乱数{n}発（{pct}%）",
     "koBeyond": "{n}発以上",
     "koAfterStealthRock": "（ステルスロック込み）",
+    "megaSuffix": "（メガ）",
+    "levelTag": "Lv.{level}",
+    "overflowPct": "💥 {pct}% オーバー",
     "metaHelpingHand": "てだすけ",
     "metaFriendGuard": "フレンドガード",
     "weatherTitle": "天候",
@@ -686,7 +689,7 @@
       },
       "damageCalc": {
         "title": "ダメージ計算",
-        "desc": "Lv.50 攻防のダメージ幅を、性格・努力値・タイプ相性・STAB で試算（MVP）"
+        "desc": "Lv.50 攻防のダメージ幅と確定数を、特性・持ち物・天候・フィールド・ダブル条件込みで計算"
       },
       "teamBuilder": {
         "title": "チーム編成",
@@ -2031,7 +2034,7 @@
     },
     "damageCalc": {
       "title": "ダメージ計算 — Poké Champions",
-      "description": "チャンピオンズ Lv.50 の攻防ダメージを、性格・努力値・タイプ相性・STAB で推定（MVP）。"
+      "description": "チャンピオンズ Lv.50 のダメージ計算機：能力ポイント・性格・特性・持ち物・天候・フィールド・壁・ダブル条件からダメージ幅と確定数を計算。"
     },
     "teamBuilder": {
       "title": "チーム編成 — Poké Champions",
