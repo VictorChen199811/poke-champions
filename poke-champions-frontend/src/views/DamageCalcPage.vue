@@ -17,10 +17,10 @@ import { useAuth } from '../composables/useAuth'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
-  calcDamageRange, isStatusLikeMove, computeModifiers, rankMultiplier,
-  stealthRockDamage,
+  calculateDamage, isStatusLikeMove, applyTypeChangeAbility, findAtkAbility,
+  stealthRockDamage, SPECIAL_VS_DEFENSE_MOVES,
   ATK_ABILITIES, DEF_ABILITIES, TERRAINS, WEATHERS, SCREENS,
-  ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS,
+  ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS, ATTACKER_STATUS_CONDITIONS,
 } from '../utils/damageCalc'
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import ItemIcon from '../components/ItemIcon.vue'
@@ -67,21 +67,29 @@ const teamImportCollapsed = ref(
   typeof window !== 'undefined' && window.matchMedia('(max-width: 768px)').matches,
 )
 
+const ALL_STAT_KEYS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
+
 function freshStatPoints() {
   return { hp: 0, attack: 0, defense: 0, specialAttack: 0, specialDefense: 0, speed: 0 }
+}
+/** 攻守兩邊都保存四項性格加減，交換攻守時才能完整帶過去 */
+function freshNatureBoost() {
+  return { attack: 0, defense: 0, specialAttack: 0, specialDefense: 0 }
 }
 
 const attacker = reactive({
   pokemon: null, types: [],
-  natureBoost: { attack: 0, specialAttack: 0 },
+  natureBoost: freshNatureBoost(),
   statPoints: freshStatPoints(),
   ability: null, item: null, rank: 0,
+  /** 硬爪（接觸類）、強行（追加效果）的套用條件，由使用者確認 */
+  abilityCondition: true,
   weather: null, terrain: null, crit: false, status: null,
 })
 
 const defender = reactive({
   pokemon: null, types: [],
-  natureBoost: { defense: 0, specialDefense: 0 },
+  natureBoost: freshNatureBoost(),
   statPoints: freshStatPoints(),
   ability: null, item: null, rank: 0,
   screen: null, doubleScreen: false, spread: false, stealthRock: false, status: null,
@@ -104,10 +112,17 @@ const selectedMoveIsPhysical = computed(() => {
   return String(m.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
 })
 const selectedMoveIsLastRespects = computed(() => isMove(selectedMove.value, 'last-respects'))
+/** 物理招式，或精神衝擊這類「特殊招式打物防」 */
+const selectedMoveUsesDefense = computed(() => {
+  const m = selectedMove.value
+  if (!m) return null
+  return selectedMoveIsPhysical.value || SPECIAL_VS_DEFENSE_MOVES.includes(moveSlug(m))
+})
+const attackerAbilityCondition = computed(() => findAtkAbility(attacker.ability)?.condition || null)
 
 const activeDefKey = computed(() => {
-  if (selectedMoveIsPhysical.value === null) return 'defense'
-  return selectedMoveIsPhysical.value ? 'defense' : 'specialDefense'
+  if (selectedMoveUsesDefense.value === null) return 'defense'
+  return selectedMoveUsesDefense.value ? 'defense' : 'specialDefense'
 })
 
 const defenderEvKeys = computed(() => ['hp', activeDefKey.value])
@@ -180,6 +195,7 @@ watch(
 
 watch(selectedMove, (move) => {
   if (!isMove(move, 'last-respects')) lastRespectsBoostCount.value = 0
+  attacker.abilityCondition = true
 })
 
 function normalizeTypesFromPokemon(p) {
@@ -241,21 +257,41 @@ function clearSide(side) {
   box.ability = null
   box.item = null
   box.rank = 0
+  box.natureBoost = freshNatureBoost()
   if (side === 'attacker') {
-    box.natureBoost = { attack: 0, specialAttack: 0 }
+    box.abilityCondition = true
     box.weather = null; box.terrain = null; box.crit = false; box.status = null
     selectedMove.value = null
   } else {
-    box.natureBoost = { defense: 0, specialDefense: 0 }
     box.screen = null; box.doubleScreen = false; box.spread = false; box.stealthRock = false; box.status = null
   }
 }
 
+/** 交換攻守：寶可夢連同能力點數、性格、能力等級、狀態一起交換；
+ *  特性與道具兩邊的選項不同，只有另一邊也有的才保留。
+ *  場地類設定（天候、場地、壁）不動；招式因可學招式不同而清空。 */
 function swapSides() {
-  const aPoke = attacker.pokemon, aTypes = [...attacker.types]
-  const dPoke = defender.pokemon, dTypes = [...defender.types]
-  attacker.pokemon = dPoke; attacker.types = dTypes
-  defender.pokemon = aPoke; defender.types = aTypes
+  const keep = (list, id) => (id && list.some((x) => x.id === id) ? id : null)
+  const a = {
+    pokemon: attacker.pokemon, types: [...attacker.types],
+    statPoints: { ...attacker.statPoints }, natureBoost: { ...attacker.natureBoost },
+    ability: attacker.ability, item: attacker.item, rank: attacker.rank, status: attacker.status,
+  }
+  const d = {
+    pokemon: defender.pokemon, types: [...defender.types],
+    statPoints: { ...defender.statPoints }, natureBoost: { ...defender.natureBoost },
+    ability: defender.ability, item: defender.item, rank: defender.rank, status: defender.status,
+  }
+  Object.assign(attacker, {
+    pokemon: d.pokemon, types: d.types, statPoints: d.statPoints, natureBoost: d.natureBoost,
+    ability: keep(ATK_ABILITIES, d.ability), item: keep(ATK_ITEMS, d.item), rank: d.rank,
+    status: keep(ATTACKER_STATUS_CONDITIONS, d.status),
+  })
+  Object.assign(defender, {
+    pokemon: a.pokemon, types: a.types, statPoints: a.statPoints, natureBoost: a.natureBoost,
+    ability: keep(DEF_ABILITIES, a.ability), item: keep(DEF_ITEMS, a.item), rank: a.rank,
+    status: a.status,
+  })
   selectedMove.value = null
 }
 
@@ -289,13 +325,20 @@ function computeStat(pokemon, key, statPoints, side) {
   return Math.floor((base + 20 + (statPoints[key] || 0)) * natureMultiplier(side, key))
 }
 
-function usedEV(box, keys) {
-  return keys.reduce((s, k) => s + (box.statPoints[k] || 0), 0)
+/** 能力點數一律以全部 6 項計算 66 點上限（含畫面上沒顯示、從隊伍匯入的點數） */
+function usedEV(box) {
+  return ALL_STAT_KEYS.reduce((s, k) => s + (box.statPoints[k] || 0), 0)
 }
 
-function setEV(box, key, val, allowedKeys) {
-  const others = allowedKeys.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
-  box.statPoints[key] = Math.min(val, MAX_PER, TOTAL_EV - others)
+/** 畫面上沒顯示、但已分配的點數 */
+function hiddenEV(box, visibleKeys) {
+  return ALL_STAT_KEYS.filter((k) => !visibleKeys.includes(k))
+    .reduce((s, k) => s + (box.statPoints[k] || 0), 0)
+}
+
+function setEV(box, key, val) {
+  const others = ALL_STAT_KEYS.filter((k) => k !== key).reduce((s, k) => s + (box.statPoints[k] || 0), 0)
+  box.statPoints[key] = Math.max(0, Math.min(val, MAX_PER, TOTAL_EV - others))
 }
 
 function toggleRadio(obj, field, value) { obj[field] = obj[field] === value ? null : value }
@@ -377,13 +420,11 @@ async function importFromTeamMember(side, member) {
 
   const box = side === 'attacker' ? attacker : defender
   box.statPoints = cloneStatPoints(member?.statPoints)
-
-  if (side === 'attacker') {
-    box.natureBoost.attack = natureBoostValue(member?.nature, 'attack')
-    box.natureBoost.specialAttack = natureBoostValue(member?.nature, 'specialAttack')
-  } else {
-    box.natureBoost.defense = natureBoostValue(member?.nature, 'defense')
-    box.natureBoost.specialDefense = natureBoostValue(member?.nature, 'specialDefense')
+  box.natureBoost = {
+    attack: natureBoostValue(member?.nature, 'attack'),
+    defense: natureBoostValue(member?.nature, 'defense'),
+    specialAttack: natureBoostValue(member?.nature, 'specialAttack'),
+    specialDefense: natureBoostValue(member?.nature, 'specialDefense'),
   }
 }
 function moveTypeName(m) {
@@ -425,66 +466,68 @@ const damagePreview = computed(() => {
   if (!Number.isFinite(pw) || pw < 1) return null
   const cat = String(m.category || 'PHYSICAL').toUpperCase()
   const isPhysical = cat === 'PHYSICAL'
+  const usesDefense = isPhysical || SPECIAL_VS_DEFENSE_MOVES.includes(moveSlug(m))
   const atkKey = isPhysical ? 'attack' : 'specialAttack'
-  const defKey = isPhysical ? 'defense' : 'specialDefense'
+  const defKey = usesDefense ? 'defense' : 'specialDefense'
 
-  let A = computeStat(ap, atkKey, attacker.statPoints, 'attacker')
-  let D = computeStat(dp, defKey, defender.statPoints, 'defender')
+  const rawA = computeStat(ap, atkKey, attacker.statPoints, 'attacker')
+  const rawD = computeStat(dp, defKey, defender.statPoints, 'defender')
   const hp = computeStat(dp, 'hp', defender.statPoints, 'defender')
-  const moveType = effectiveMoveType(m, attacker.weather)
-  if (!moveType) return null
+  const baseType = effectiveMoveType(m, attacker.weather)
+  if (!baseType) return null
+  const { type: moveType, ateBoost } = applyTypeChangeAbility(baseType, attacker.ability)
 
-  const multMap = getDefenseMultipliers(defender.types.length ? defender.types : ['normal'])
-  const typeMult = multMap[moveType] ?? 1
   const atkTypes = attacker.types.length ? attacker.types : normalizeTypesFromPokemon(ap)
+  const defenderTypes = defender.types.length ? defender.types : normalizeTypesFromPokemon(dp)
+  const multMap = getDefenseMultipliers(defenderTypes.length ? defenderTypes : ['normal'])
+  const typeMult = multMap[moveType] ?? 1
   const isStab = attacker.ability === 'protean' || atkTypes.includes(moveType)
-  let stab = isStab ? 1.5 : 1
 
-  const { mod: otherMod, stabOverride, effectiveAtkRank, effectiveDefRank } = computeModifiers({
+  const result = calculateDamage({
+    level: 50,
+    power: pw,
+    attack: rawA,
+    defense: rawD,
+    moveType,
+    moveSlug: moveSlug(m),
+    typeMult,
+    isStab,
+    isPhysical,
+    usesDefense,
     atkAbility: attacker.ability,
+    abilityConditionMet: attacker.abilityCondition,
+    ateBoost,
     defAbility: defender.ability,
-    terrain: attacker.terrain,
-    weather: attacker.weather,
-    screen: defender.screen,
-    doubleScreen: defender.doubleScreen,
     atkItem: attacker.item,
     defItem: defender.item,
     atkRank: attacker.rank,
     defRank: defender.rank,
     crit: attacker.crit,
-    status: attacker.status,
+    burned: attacker.status === 'burn',
+    weather: attacker.weather,
+    terrain: attacker.terrain,
+    screen: defender.screen,
+    doubleScreen: defender.doubleScreen,
     spread: defender.spread,
-    isPhysical, moveType, typeMult, isStab,
-    movePower: pw,
+    // 飛行屬性或飄浮不在地面上，不受場地影響
+    attackerGrounded: !atkTypes.includes('flying'),
+    defenderGrounded: !defenderTypes.includes('flying') && defender.ability !== 'levitate',
+    defenderTypes,
   })
-  if (stabOverride && isStab) stab = stabOverride
+  if (!result) return null
 
-  A = Math.max(1, Math.floor(A * rankMultiplier(effectiveAtkRank)))
-  D = Math.max(1, Math.floor(D * rankMultiplier(effectiveDefRank)))
-  const defenderTypes = defender.types.length ? defender.types : normalizeTypesFromPokemon(dp)
-  if (isPhysical && attacker.weather === 'snow' && defenderTypes.includes('ice')) {
-    D = Math.max(1, Math.floor(D * 1.5))
-  }
-
-  const range = calcDamageRange({
-    level: 50, power: pw, attack: A, defense: D,
-    stab, typeMultiplier: typeMult, otherMultiplier: otherMod,
-  })
-  if (!range) return null
-
-  const pctMin = hp > 0 ? Math.round((range.min / hp) * 1000) / 10 : 0
-  const pctMax = hp > 0 ? Math.round((range.max / hp) * 1000) / 10 : 0
+  const pctMin = hp > 0 ? Math.round((result.min / hp) * 1000) / 10 : 0
+  const pctMax = hp > 0 ? Math.round((result.max / hp) * 1000) / 10 : 0
 
   let srDmg = null, srPct = null
   if (defender.stealthRock && hp > 0) {
-    const dTypes = defender.types.length ? defender.types : ['normal']
-    srDmg = stealthRockDamage(hp, dTypes)
+    srDmg = stealthRockDamage(hp, defenderTypes.length ? defenderTypes : ['normal'])
     srPct = Math.round((srDmg / hp) * 1000) / 10
   }
 
   return {
-    ...range, A, D, hp, typeMult, stab, atkKey, defKey,
-    pctMin, pctMax, otherMod, srDmg, srPct, power: pw, moveType,
+    ...result, hp, typeMult: result.immune ? 0 : typeMult, atkKey, defKey,
+    pctMin, pctMax, srDmg, srPct, moveType,
   }
 })
 
@@ -663,6 +706,20 @@ onMounted(async () => {
                 <option :value="null">--</option>
                 <option v-for="a in ATK_ABILITIES" :key="a.id" :value="a.id">{{ t('damageCalc.' + a.label) }}</option>
               </select>
+              <template v-if="attackerAbilityCondition">
+                <div class="toggle-chips sub">
+                  <button
+                    type="button"
+                    class="toggle-chip small"
+                    :class="{ active: attacker.abilityCondition }"
+                    :aria-pressed="attacker.abilityCondition"
+                    @click="attacker.abilityCondition = !attacker.abilityCondition"
+                  >
+                    {{ t(attackerAbilityCondition === 'contact' ? 'damageCalc.abilityCondContact' : 'damageCalc.abilityCondSecondary') }}
+                  </button>
+                </div>
+                <p class="hint-muted small">{{ t('damageCalc.abilityCondHint') }}</p>
+              </template>
             </div>
 
             <!-- 道具 -->
@@ -679,7 +736,8 @@ onMounted(async () => {
 
             <!-- EV -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(attacker, ATTACKER_EV_KEYS), total: TOTAL_EV }) }}</label>
+              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(attacker), total: TOTAL_EV }) }}</label>
+              <p v-if="hiddenEV(attacker, ATTACKER_EV_KEYS) > 0" class="hint-muted small">{{ t('damageCalc.hiddenEvNote', { n: hiddenEV(attacker, ATTACKER_EV_KEYS) }) }}</p>
               <div class="stat-rows">
                 <div v-for="key in ATTACKER_EV_KEYS" :key="'a-' + key" class="stat-row">
                   <span class="stat-label">{{ t('pokemon.stats.' + key) }}</span>
@@ -698,7 +756,7 @@ onMounted(async () => {
                     <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
                   <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" @click="setEV(attacker, key, ev, ATTACKER_EV_KEYS)">{{ ev }}</button>
+                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: attacker.statPoints[key] === ev }" @click="setEV(attacker, key, ev)">{{ ev }}</button>
                   </div>
                   <span class="stat-val">{{ computeStat(attacker.pokemon, key, attacker.statPoints, 'attacker') }}</span>
                 </div>
@@ -785,7 +843,7 @@ onMounted(async () => {
               <label class="field-label">{{ t('damageCalc.statusTitle') }}</label>
               <div class="toggle-chips">
                 <button type="button" class="toggle-chip" :class="{ active: !attacker.status }" @click="attacker.status = null">{{ t('damageCalc.statusNone') }}</button>
-                <button v-for="s in STATUS_CONDITIONS" :key="s.id" type="button" class="toggle-chip" :class="{ active: attacker.status === s.id }" @click="toggleRadio(attacker, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
+                <button v-for="s in ATTACKER_STATUS_CONDITIONS" :key="s.id" type="button" class="toggle-chip" :class="{ active: attacker.status === s.id }" @click="toggleRadio(attacker, 'status', s.id)">{{ t('damageCalc.' + s.label) }}</button>
               </div>
             </div>
           </template>
@@ -871,7 +929,8 @@ onMounted(async () => {
 
             <!-- EV -->
             <div class="field-block">
-              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(defender, defenderEvKeys), total: TOTAL_EV }) }}</label>
+              <label class="field-label">{{ t('damageCalc.evPoints', { used: usedEV(defender), total: TOTAL_EV }) }}</label>
+              <p v-if="hiddenEV(defender, defenderEvKeys) > 0" class="hint-muted small">{{ t('damageCalc.hiddenEvNote', { n: hiddenEV(defender, defenderEvKeys) }) }}</p>
               <p class="hint-muted small def-ev-hint">{{ t('damageCalc.defEvHint', { stat: t('pokemon.stats.' + activeDefKey) }) }}</p>
               <div class="stat-rows">
                 <div v-for="key in defenderEvKeys" :key="'d-' + key" class="stat-row">
@@ -898,7 +957,7 @@ onMounted(async () => {
                     <span class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
                   <div class="ev-presets">
-                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" @click="setEV(defender, key, ev, defenderEvKeys)">{{ ev }}</button>
+                    <button v-for="ev in EV_PRESETS" :key="ev" type="button" class="ev-btn" :class="{ active: defender.statPoints[key] === ev }" @click="setEV(defender, key, ev)">{{ ev }}</button>
                   </div>
                   <span class="stat-val">{{ computeStat(defender.pokemon, key, defender.statPoints, 'defender') }}</span>
                 </div>
@@ -997,7 +1056,6 @@ onMounted(async () => {
           <div><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
           <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
           <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
-          <div v-if="damagePreview.otherMod !== 1"><dt>{{ t('damageCalc.metaOther') }}</dt><dd>×{{ Math.round(damagePreview.otherMod * 1000) / 1000 }}</dd></div>
           <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
           <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>
           <div><dt>{{ t('damageCalc.metaHp') }}</dt><dd>{{ damagePreview.hp }}</dd></div>

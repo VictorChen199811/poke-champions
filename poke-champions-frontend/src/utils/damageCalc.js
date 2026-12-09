@@ -1,41 +1,13 @@
 /**
  * Lv.50 冠軍賽傷害計算核心。
  *
- * 支援：STAB、屬性倍率、隨機亂數 0.85–1.0、
- *       特性（攻／防）、場地、天候、壁（含雙打壁）、
- *       道具（攻／防）、能力等級 Rank、擊中要害、燒傷、
- *       全體技、隱形岩。
+ * 依遊戲實際順序逐步取整（與 Pokémon Showdown 的實作一致）：
+ *   威力修正 → 攻擊／防禦能力值修正 → 基礎傷害
+ *   → 全體技 → 天候 → 擊中要害 → 亂數（16 段）→ STAB → 屬性 → 燒傷 → 最終修正
+ * 所有倍率都以 4096 為基準，套用時五捨六入。
  */
 
-/* ═══ 基礎公式 ═══ */
-
-export function damageBase(level, power, attack, defense) {
-  const L = Number(level) || 50
-  const P = Number(power) || 0
-  const A = Number(attack) || 0
-  const D = Math.max(1, Number(defense) || 1)
-  if (P < 1) return 0
-  const t = Math.floor((2 * L) / 5 + 2)
-  const u = Math.floor((t * P * A) / D)
-  return Math.floor(u / 50) + 2
-}
-
-export function calcDamageRange({
-  level = 50, power, attack, defense,
-  stab = 1, typeMultiplier = 1,
-  otherMultiplier = 1,
-}) {
-  const P = Number(power)
-  if (!P || P < 1) return null
-  const base = damageBase(level, P, attack, defense)
-  if (base < 1) return null
-  const mod = stab * typeMultiplier * otherMultiplier
-  // 屬性免疫（×0）或特性免疫（如飄浮對地面）時，傷害為 0，不套用「最少 1 點」規則
-  if (!(mod > 0)) return { min: 0, max: 0, base, immune: true }
-  const min = Math.max(1, Math.floor(base * mod * 0.85))
-  const max = Math.max(1, Math.floor(base * mod * 1.0))
-  return { min, max, base }
-}
+/* ═══ 基礎工具 ═══ */
 
 export function isStatusLikeMove(move) {
   if (!move) return true
@@ -47,43 +19,87 @@ export function isStatusLikeMove(move) {
   return !Number.isFinite(n) || n < 1
 }
 
-/* ═══ 能力等級 Rank ═══ */
-
-const RANK_TABLE = {
-  '-6': 2 / 8, '-5': 2 / 7, '-4': 2 / 6, '-3': 2 / 5,
-  '-2': 2 / 4, '-1': 2 / 3, '0': 1,
-  '1': 3 / 2, '2': 4 / 2, '3': 5 / 2,
-  '4': 6 / 2, '5': 7 / 2, '6': 8 / 2,
+/** 遊戲的「五捨六入」：小數部分 > 0.5 才進位 */
+export function pokeRound(n) {
+  return n % 1 > 0.5 ? Math.ceil(n) : Math.floor(n)
 }
 
-export function rankMultiplier(rank) {
-  return RANK_TABLE[String(rank)] ?? 1
+/** 以 4096 為基準的倍率套用（遊戲內所有修正都是這樣取整） */
+export function applyMod(value, mod4096) {
+  return pokeRound((value * mod4096) / 4096)
+}
+
+/** 多個修正串接成一個 4096 基準的倍率（遊戲內的 chain modifier） */
+export function chainMods(mods) {
+  let r = 4096
+  for (const m of mods) r = Math.floor((r * m + 2048) / 4096)
+  return r
+}
+
+/* ═══ 能力等級 Rank ═══ */
+
+const BOOST_TABLE = [1, 1.5, 2, 2.5, 3, 3.5, 4]
+
+/** 依能力等級調整能力值：正等級乘、負等級除，結果無條件捨去 */
+export function applyRank(stat, rank) {
+  const r = Math.max(-6, Math.min(6, Math.trunc(Number(rank) || 0)))
+  if (r >= 0) return Math.floor(stat * BOOST_TABLE[r])
+  return Math.floor(stat / BOOST_TABLE[-r])
 }
 
 /* ═══ 攻擊方特性 ═══ */
 
 export const ATK_ABILITIES = [
-  { id: 'hugePower',    mult: 2,    physical: true,  label: 'atkAbilityHugePower' },
-  { id: 'adaptability', stab: 2,                     label: 'atkAbilityAdaptability' },
-  /** 變換自如：使用招式屬性視為本系，一般 STAB ×1.5（由 isStab 在頁面強制成立）。mult 僅避免 computeModifiers 誤乘 undefined。 */
-  { id: 'protean',      mult: 1,                  label: 'atkAbilityProtean' },
-  { id: 'technician',   mult: 1.5, maxPower: 60,     label: 'atkAbilityTechnician' },
-  { id: 'toughClaws',   mult: 1.3,                   label: 'atkAbilityToughClaws' },
-  { id: 'sheerForce',   mult: 1.3,                   label: 'atkAbilitySheerForce' },
-  { id: 'ateAbility',   mult: 1.2,                   label: 'atkAbilityAte' },
+  { id: 'hugePower',    statMod: 8192, physical: true, label: 'atkAbilityHugePower' },
+  { id: 'adaptability', stab: 8192,                    label: 'atkAbilityAdaptability' },
+  /** 變換自如：招式屬性視為本系（由頁面把 isStab 設為成立） */
+  { id: 'protean',                                     label: 'atkAbilityProtean' },
+  { id: 'technician',   powerMod: 6144, maxPower: 60,  label: 'atkAbilityTechnician' },
+  /** 硬爪只對接觸類招式有效；招式資料尚無接觸旗標，由使用者確認 */
+  { id: 'toughClaws',   powerMod: 5325, condition: 'contact',   label: 'atkAbilityToughClaws' },
+  /** 強行只對帶追加效果的招式有效；招式資料尚無此旗標，由使用者確認 */
+  { id: 'sheerForce',   powerMod: 5325, condition: 'secondary', label: 'atkAbilitySheerForce' },
+  /** ~皮膚系：一般屬性招式改成指定屬性，威力 ×1.2 */
+  { id: 'pixilate',     ate: 'fairy',    label: 'atkAbilityPixilate' },
+  { id: 'refrigerate',  ate: 'ice',      label: 'atkAbilityRefrigerate' },
+  { id: 'aerilate',     ate: 'flying',   label: 'atkAbilityAerilate' },
+  { id: 'galvanize',    ate: 'electric', label: 'atkAbilityGalvanize' },
+  { id: 'dragonize',    ate: 'dragon',   label: 'atkAbilityDragonize' },
 ]
+
+const ATE_POWER_MOD = 4915
+
+export function findAtkAbility(id) {
+  return ATK_ABILITIES.find((a) => a.id === id) || null
+}
+
+/**
+ * ~皮膚系特性的屬性轉換：只有一般屬性招式會被改成該屬性並獲得 ×1.2。
+ * @returns {{ type: string, ateBoost: boolean }}
+ */
+export function applyTypeChangeAbility(moveType, atkAbility) {
+  const def = findAtkAbility(atkAbility)
+  if (def?.ate && moveType === 'normal') return { type: def.ate, ateBoost: true }
+  return { type: moveType, ateBoost: false }
+}
 
 /* ═══ 防禦方特性 ═══ */
 
 export const DEF_ABILITIES = [
-  { id: 'multiscale',  mult: 0.5,                     label: 'defAbilityMultiscale' },
-  { id: 'furCoat',     mult: 0.5, physical: true,     label: 'defAbilityFurCoat' },
-  { id: 'iceScales',   mult: 0.5, special: true,      label: 'defAbilityIceScales' },
-  { id: 'solidRock',   mult: 0.75, superEffective: true, label: 'defAbilitySolidRock' },
-  { id: 'thickFat',    mult: 0.5, types: ['fire', 'ice'], label: 'defAbilityThickFat' },
-  /** 飄浮：地面招式無效 */
-  { id: 'levitate',    mult: 0, types: ['ground'],    label: 'defAbilityLevitate' },
+  { id: 'multiscale',  label: 'defAbilityMultiscale' },
+  { id: 'furCoat',     label: 'defAbilityFurCoat' },
+  { id: 'iceScales',   label: 'defAbilityIceScales' },
+  { id: 'solidRock',   label: 'defAbilitySolidRock' },
+  { id: 'thickFat',    label: 'defAbilityThickFat' },
+  /** 飄浮：地面招式無效，也不受場地影響 */
+  { id: 'levitate',    label: 'defAbilityLevitate' },
 ]
+
+/** 用物攻計算、卻打對手物防的特殊招式 */
+export const SPECIAL_VS_DEFENSE_MOVES = ['psyshock', 'psystrike', 'secret-sword']
+
+/** 青草場地下威力減半的地面招式 */
+const GRASSY_HALVED_MOVES = ['earthquake', 'bulldoze', 'magnitude']
 
 /* ═══ 天候 ═══ */
 
@@ -94,54 +110,47 @@ export const WEATHERS = [
   { id: 'snow', label: 'weatherSnow' },
 ]
 
-function weatherMultiplier(weatherId, moveType) {
-  if (!weatherId || !moveType) return 1
-  if (weatherId === 'sun') {
-    if (moveType === 'fire') return 1.5
-    if (moveType === 'water') return 0.5
-  }
-  if (weatherId === 'rain') {
-    if (moveType === 'water') return 1.5
-    if (moveType === 'fire') return 0.5
-  }
-  return 1
-}
-
 /* ═══ 場地 ═══ */
 
 export const TERRAINS = [
-  { id: 'electric', boostType: 'electric', mult: 1.3, label: 'terrainElectric' },
-  { id: 'grassy',   boostType: 'grass',    mult: 1.3, label: 'terrainGrassy' },
-  { id: 'psychic',  boostType: 'psychic',  mult: 1.3, label: 'terrainPsychic' },
-  { id: 'misty',    boostType: 'dragon',   mult: 0.5, label: 'terrainMisty' },
+  { id: 'electric', boostType: 'electric', label: 'terrainElectric' },
+  { id: 'grassy',   boostType: 'grass',    label: 'terrainGrassy' },
+  { id: 'psychic',  boostType: 'psychic',  label: 'terrainPsychic' },
+  { id: 'misty',                           label: 'terrainMisty' },
 ]
 
 /* ═══ 壁 ═══ */
 
 export const SCREENS = [
-  { id: 'reflect',     mult: 0.5, physical: true,  label: 'screenReflect' },
-  { id: 'lightScreen', mult: 0.5, special: true,   label: 'screenLightScreen' },
-  { id: 'auroraVeil',  mult: 0.5,                  label: 'screenAuroraVeil' },
+  { id: 'reflect',     physical: true,  label: 'screenReflect' },
+  { id: 'lightScreen', special: true,   label: 'screenLightScreen' },
+  { id: 'auroraVeil',                   label: 'screenAuroraVeil' },
 ]
 
 /* ═══ 攻擊方道具 ═══ */
 
 export const ATK_ITEMS = [
-  { id: 'lifeOrb',     mult: 1.3,                        label: 'itemLifeOrb' },
-  { id: 'choiceBand',  mult: 1.5, physical: true,        label: 'itemChoiceBand' },
-  { id: 'choiceSpecs', mult: 1.5, special: true,         label: 'itemChoiceSpecs' },
-  { id: 'expertBelt',  mult: 1.2, superEffective: true,  label: 'itemExpertBelt' },
+  { id: 'lifeOrb',     label: 'itemLifeOrb' },
+  { id: 'choiceBand',  label: 'itemChoiceBand' },
+  { id: 'choiceSpecs', label: 'itemChoiceSpecs' },
+  { id: 'expertBelt',  label: 'itemExpertBelt' },
 ]
 
 /* ═══ 防禦方道具 ═══ */
 
 export const DEF_ITEMS = [
-  { id: 'assaultVest', mult: 1.5, special: true,    label: 'defItemAssaultVest' },
-  { id: 'eviolite',    mult: 1.5,                   label: 'defItemEviolite' },
+  { id: 'assaultVest', label: 'defItemAssaultVest' },
+  { id: 'eviolite',    label: 'defItemEviolite' },
 ]
 
 /* ═══ 狀態異常 ═══ */
 
+/** 攻擊方目前只有燒傷會影響傷害（毅力、硬撐尚未支援） */
+export const ATTACKER_STATUS_CONDITIONS = [
+  { id: 'burn',     label: 'statusBurn' },
+]
+
+/** 防禦方的異常狀態（影響禍不單行等招式威力） */
 export const STATUS_CONDITIONS = [
   { id: 'burn',     label: 'statusBurn' },
   { id: 'poison',   label: 'statusPoison' },
@@ -167,116 +176,143 @@ export function stealthRockDamage(hp, defenderTypes) {
   return Math.max(1, Math.floor(hp * mult / 8))
 }
 
+/* ═══ 主計算 ═══ */
+
 /**
- * 根據所有啟用 toggle 計算最終乘數。
+ * 計算一次攻擊的 16 段亂數傷害。
+ *
+ * @param {object} p
+ * @param {number} p.power      招式威力（已含禍不單行、掃墓等招式自身的威力變化）
+ * @param {number} p.attack     攻擊方使用的能力值（含性格、能力點數，不含等級與道具特性）
+ * @param {number} p.defense    防禦方對應的能力值（同上）
+ * @param {string} p.moveType   最終招式屬性（已含氣象球、~皮膚系轉換）
+ * @param {number} p.typeMult   最終屬性相剋倍率（0、0.25 … 4）
+ * @param {boolean} p.isStab
+ * @param {boolean} p.isPhysical 招式是否為物理招式（決定燒傷、壁、道具）
+ * @param {boolean} p.usesDefense 是否打物防（物理招式，或精神衝擊類）
+ * @returns {{ rolls: number[], min: number, max: number, immune?: boolean,
+ *             base: number, power: number, A: number, D: number, stab: number }}
  */
-export function computeModifiers({
+export function calculateDamage({
+  level = 50,
+  power,
+  attack,
+  defense,
+  moveType = '',
+  moveSlug = '',
+  typeMult = 1,
+  isStab = false,
+  isPhysical = true,
+  usesDefense = isPhysical,
   atkAbility = null,
+  abilityConditionMet = true,
+  ateBoost = false,
   defAbility = null,
-  terrain = null,
-  weather = null,
-  screen = null,
-  doubleScreen = false,
   atkItem = null,
   defItem = null,
   atkRank = 0,
   defRank = 0,
   crit = false,
-  status = null,
+  burned = false,
+  weather = null,
+  terrain = null,
+  screen = null,
+  doubleScreen = false,
   spread = false,
-  isPhysical = true,
-  moveType = '',
-  typeMult = 1,
-  isStab = false,
-  movePower = 0,
+  attackerGrounded = true,
+  defenderGrounded = true,
+  defenderTypes = [],
 }) {
-  let mod = 1
-  let stabOverride = null
-  let effectiveAtkRank = Number(atkRank) || 0
-  let effectiveDefRank = Number(defRank) || 0
+  const P = Number(power)
+  if (!Number.isFinite(P) || P < 1) return null
 
-  if (crit) {
-    mod *= 1.5
-    if (effectiveAtkRank < 0) effectiveAtkRank = 0
-    if (effectiveDefRank > 0) effectiveDefRank = 0
+  const atkDef = findAtkAbility(atkAbility)
+  const stabMod = isStab ? (atkDef?.stab || 6144) : 4096
+  const stab = stabMod / 4096
+
+  const immune = !(typeMult > 0) || (defAbility === 'levitate' && moveType === 'ground')
+
+  /* ── 威力修正 ── */
+  const powerMods = []
+  if (atkDef?.powerMod) {
+    const okPower = !atkDef.maxPower || P <= atkDef.maxPower
+    const okCond = !atkDef.condition || abilityConditionMet
+    if (okPower && okCond) powerMods.push(atkDef.powerMod)
   }
-
-  if (atkAbility) {
-    const def = ATK_ABILITIES.find((a) => a.id === atkAbility)
-    if (def) {
-      if (def.stab) {
-        stabOverride = def.stab
-      } else if (def.physical && !isPhysical) {
-        /* Huge Power physical only */
-      } else if (def.maxPower && movePower > def.maxPower) {
-        /* Technician: only ≤ maxPower */
-      } else {
-        mod *= def.mult
-      }
-    }
-  }
-
-  if (defAbility) {
-    const def = DEF_ABILITIES.find((a) => a.id === defAbility)
-    if (def) {
-      let applies = true
-      if (def.physical && !isPhysical) applies = false
-      if (def.special && isPhysical) applies = false
-      if (def.superEffective && typeMult <= 1) applies = false
-      if (def.types && !def.types.includes(moveType)) applies = false
-      if (applies) mod *= def.mult
-    }
-  }
-
-  mod *= weatherMultiplier(weather, moveType)
-
+  if (ateBoost) powerMods.push(ATE_POWER_MOD)
   if (terrain) {
-    const def = TERRAINS.find((t) => t.id === terrain)
-    if (def && def.boostType === moveType) mod *= def.mult
+    const tr = TERRAINS.find((x) => x.id === terrain)
+    if (tr?.boostType && tr.boostType === moveType && attackerGrounded) powerMods.push(5325)
+    if (terrain === 'misty' && moveType === 'dragon' && defenderGrounded) powerMods.push(2048)
+    if (terrain === 'grassy' && GRASSY_HALVED_MOVES.includes(moveSlug) && defenderGrounded) powerMods.push(2048)
+  }
+  const bp = Math.max(1, applyMod(P, chainMods(powerMods)))
+
+  /* ── 攻擊能力值 ── */
+  let atkRankEff = Number(atkRank) || 0
+  if (crit && atkRankEff < 0) atkRankEff = 0
+  let A = applyRank(Number(attack) || 0, atkRankEff)
+  const atkMods = []
+  if (atkDef?.statMod && (!atkDef.physical || isPhysical)) atkMods.push(atkDef.statMod)
+  if (atkItem === 'choiceBand' && isPhysical) atkMods.push(6144)
+  if (atkItem === 'choiceSpecs' && !isPhysical) atkMods.push(6144)
+  if (defAbility === 'thickFat' && (moveType === 'fire' || moveType === 'ice')) atkMods.push(2048)
+  A = Math.max(1, applyMod(A, chainMods(atkMods)))
+
+  /* ── 防禦能力值 ── */
+  let defRankEff = Number(defRank) || 0
+  if (crit && defRankEff > 0) defRankEff = 0
+  let D = applyRank(Number(defense) || 0, defRankEff)
+  const defMods = []
+  if (defItem === 'eviolite') defMods.push(6144)
+  if (defItem === 'assaultVest' && !usesDefense) defMods.push(6144)
+  if (defAbility === 'furCoat' && usesDefense) defMods.push(8192)
+  if (weather === 'sand' && !usesDefense && defenderTypes.includes('rock')) defMods.push(6144)
+  if (weather === 'snow' && usesDefense && defenderTypes.includes('ice')) defMods.push(6144)
+  D = Math.max(1, applyMod(D, chainMods(defMods)))
+
+  /* ── 基礎傷害 ── */
+  const L = Number(level) || 50
+  let base = Math.floor(Math.floor(Math.floor((Math.floor((2 * L) / 5 + 2) * bp * A) / D) / 50)) + 2
+
+  const meta = { base, power: bp, A, D, stab }
+  if (immune) {
+    return { ...meta, rolls: Array(16).fill(0), min: 0, max: 0, immune: true }
   }
 
-  // 擊中要害無視反射壁、光牆、極光幕
+  if (spread) base = applyMod(base, 3072)
+  if (weather === 'sun') {
+    if (moveType === 'fire') base = applyMod(base, 6144)
+    else if (moveType === 'water') base = applyMod(base, 2048)
+  } else if (weather === 'rain') {
+    if (moveType === 'water') base = applyMod(base, 6144)
+    else if (moveType === 'fire') base = applyMod(base, 2048)
+  }
+  if (crit) base = Math.floor(base * 1.5)
+
+  /* ── 最終修正（壁、特性、道具） ── */
+  const finalMods = []
   if (screen && !crit) {
-    const def = SCREENS.find((s) => s.id === screen)
-    if (def) {
-      let applies = true
-      if (def.physical && !isPhysical) applies = false
-      if (def.special && isPhysical) applies = false
-      if (applies) {
-        mod *= doubleScreen ? (2 / 3) : def.mult
-      }
+    const sc = SCREENS.find((s) => s.id === screen)
+    if (sc && !(sc.physical && !isPhysical) && !(sc.special && isPhysical)) {
+      finalMods.push(doubleScreen ? 2732 : 2048)
     }
   }
+  if (defAbility === 'multiscale') finalMods.push(2048)
+  if (defAbility === 'iceScales' && !isPhysical) finalMods.push(2048)
+  if (defAbility === 'solidRock' && typeMult > 1) finalMods.push(3072)
+  if (atkItem === 'expertBelt' && typeMult > 1) finalMods.push(4915)
+  if (atkItem === 'lifeOrb') finalMods.push(5324)
+  const finalMod = chainMods(finalMods)
 
-  if (atkItem) {
-    const def = ATK_ITEMS.find((i) => i.id === atkItem)
-    if (def) {
-      let applies = true
-      if (def.physical && !isPhysical) applies = false
-      if (def.special && isPhysical) applies = false
-      if (def.superEffective && typeMult <= 1) applies = false
-      if (applies) mod *= def.mult
-    }
+  const rolls = []
+  for (let r = 85; r <= 100; r++) {
+    let d = Math.floor((base * r) / 100)
+    d = applyMod(d, stabMod)
+    d = Math.floor(d * typeMult)
+    if (burned && isPhysical) d = applyMod(d, 2048)
+    d = applyMod(d, finalMod)
+    rolls.push(Math.max(1, d))
   }
-
-  if (defItem) {
-    const def = DEF_ITEMS.find((i) => i.id === defItem)
-    if (def) {
-      let applies = true
-      if (def.special && isPhysical) applies = false
-      if (applies) {
-        mod /= def.mult
-      }
-    }
-  }
-
-  if (status === 'burn' && isPhysical) {
-    mod *= 0.5
-  }
-
-  if (spread) {
-    mod *= 0.75
-  }
-
-  return { mod, stabOverride, effectiveAtkRank, effectiveDefRank }
+  return { ...meta, rolls, min: rolls[0], max: rolls[15] }
 }
