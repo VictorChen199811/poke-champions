@@ -33,7 +33,7 @@ describe('calculateDamage：取整順序', () => {
     // 基礎：floor(floor(22×90×182 / 120) / 50) + 2 = 62
     // 亂數 85：floor(62×0.85)=52 → 本系 78 → ×2 = 156 → 寶珠 156×5324/4096=202.77 → 203
     // 亂數 100：62 → 93 → 186 → 241.76 → 242
-    const r = calculateDamage({ ...phys, isStab: true, typeMult: 2, atkItem: 'lifeOrb' })
+    const r = calculateDamage({ ...phys, isStab: true, typeMult: 2, atkItem: 'life-orb' })
     expect(r.base).toBe(62)
     expect(r.rolls).toHaveLength(16)
     expect(r.min).toBe(203)
@@ -101,17 +101,17 @@ describe('~皮膚系特性', () => {
 
 describe('條件式特性', () => {
   it('強行、硬爪只在條件成立時加成', () => {
-    expect(calculateDamage({ ...phys, atkAbility: 'sheerForce', abilityConditionMet: true }).power).toBe(117)
-    expect(calculateDamage({ ...phys, atkAbility: 'sheerForce', abilityConditionMet: false }).power).toBe(90)
-    expect(calculateDamage({ ...phys, atkAbility: 'toughClaws', abilityConditionMet: false }).power).toBe(90)
+    expect(calculateDamage({ ...phys, atkAbility: 'sheer-force', abilityConditionMet: true }).power).toBe(117)
+    expect(calculateDamage({ ...phys, atkAbility: 'sheer-force', abilityConditionMet: false }).power).toBe(90)
+    expect(calculateDamage({ ...phys, atkAbility: 'tough-claws', abilityConditionMet: false }).power).toBe(90)
   })
   it('技術高手只對威力 60 以下有效', () => {
     expect(calculateDamage({ ...phys, power: 60, atkAbility: 'technician' }).power).toBe(90)
     expect(calculateDamage({ ...phys, power: 65, atkAbility: 'technician' }).power).toBe(65)
   })
   it('大力士只加物理攻擊', () => {
-    expect(calculateDamage({ ...phys, atkAbility: 'hugePower' }).A).toBe(364)
-    expect(calculateDamage({ ...phys, isPhysical: false, usesDefense: false, atkAbility: 'hugePower' }).A).toBe(182)
+    expect(calculateDamage({ ...phys, atkAbility: 'huge-power' }).A).toBe(364)
+    expect(calculateDamage({ ...phys, isPhysical: false, usesDefense: false, atkAbility: 'huge-power' }).A).toBe(182)
   })
 })
 
@@ -155,8 +155,8 @@ describe('精神衝擊類與燒傷', () => {
   })
   it('特殊招式打物防時，突擊背心不加成、毛皮大衣加成', () => {
     const psy = { ...phys, isPhysical: false, usesDefense: true }
-    expect(calculateDamage({ ...psy, defItem: 'assaultVest' }).D).toBe(120)
-    expect(calculateDamage({ ...psy, defAbility: 'furCoat' }).D).toBe(240)
+    expect(calculateDamage({ ...psy, defItem: 'assault-vest' }).D).toBe(120)
+    expect(calculateDamage({ ...psy, defAbility: 'fur-coat' }).D).toBe(240)
   })
   it('燒傷只讓物理招式減半', () => {
     const plain = calculateDamage(phys)

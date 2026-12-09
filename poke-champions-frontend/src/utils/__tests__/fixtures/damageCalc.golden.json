@@ -142,8 +142,8 @@
           "rock",
           "dark"
         ],
-        "atkItem": "lifeOrb",
-        "defAbility": "solidRock",
+        "atkItem": "life-orb",
+        "defAbility": "solid-rock",
         "crit": true,
         "weather": "sun"
       },
@@ -428,9 +428,9 @@
           "dragon",
           "ground"
         ],
-        "atkItem": "expertBelt",
+        "atkItem": "expert-belt",
         "atkRank": 2,
-        "defAbility": "thickFat"
+        "defAbility": "thick-fat"
       },
       "rolls": [
         216,

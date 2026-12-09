@@ -1,15 +1,18 @@
 /**
- * 傷害計算核心（src/utils/damageCalc.js）與 Smogon 傷害計算機（@smogon/calc）的比對工具。
+ * 傷害計算（src/utils/damageScenario.js → damageCalc.js）與 Smogon 傷害計算機（@smogon/calc）冠軍賽規則的比對工具。
  *
  * 用法（在 poke-champions-frontend 目錄）：
  *   npm i --no-save @smogon/calc
- *   node scripts/compare-damage-calc.mjs                 # 冠軍賽規則隨機比對 20000 組
- *   GEN=9 N=5000 SEED=7 node scripts/compare-damage-calc.mjs   # 改用第九世代規則
- *   node scripts/compare-damage-calc.mjs --write-golden  # 重新產生黃金測試期望值
- *   node scripts/compare-damage-calc.mjs --print-move-flags > src/data/moveFlags.js  # 重新產生招式旗標表
+ *   node scripts/compare-damage-calc.mjs                 # 隨機比對 20000 組（全部冠軍賽攻擊招式）
+ *   N=5000 SEED=7 node scripts/compare-damage-calc.mjs
+ *   node scripts/compare-damage-calc.mjs --write-golden     # 重新產生 calculateDamage 的黃金測試期望值
+ *   node scripts/compare-damage-calc.mjs --write-scenarios  # 重新產生 calcScenario 的黃金測試（每招最多 2 組）
  *
- * 同樣的能力值分別交給兩邊計算，逐段比對 16 段亂數；
- * 已知差異（精神場地擋先制招式、進化奇石只對未完全進化者有效）會先排除。
+ * 同樣的寶可夢、特性、道具、場地分別交給兩邊計算，逐次命中、逐段比對 16 段亂數，並比對擊倒機率。
+ * 下列情境 Smogon 沒有實作或刻意與遊戲不同，會先排除：
+ *   報仇等「條件成立威力 ×2」的開關、憤怒之拳、殘影、超級牙（Smogon 不處理）；
+ *   親子愛搭配半減果（Smogon 讓第二擊也吃半減果）；回合結束效果（沙暴、青草場地、束縛、鹽醃）下的擊倒機率；
+ *   持有節拍器時的擊倒機率（Smogon 的 kochance 在設定連續使用次數時會回傳「無法擊倒」）。
  */
 import { createRequire } from 'module'
 import { writeFileSync } from 'fs'
@@ -20,50 +23,46 @@ try { S = require('@smogon/calc') } catch {
   console.error('找不到 @smogon/calc，請先執行：npm i --no-save @smogon/calc')
   process.exit(1)
 }
-const { calculateDamage, applyTypeChangeAbility, SPECIAL_VS_DEFENSE_MOVES, RESIST_BERRIES, TYPE_BOOST_ITEMS, koChance, stealthRockDamage } =
-  await import('../src/utils/damageCalc.js')
-const { isContactMove, hasSecondaryEffect, isSpreadMove } = await import('../src/data/moveFlags.js')
-const MOVE_FLAGS_HEADER = "/**\n * 攻擊招式的旗標（後端招式資料沒有這些欄位）。\n * 取自 Smogon 傷害計算機（@smogon/calc）的冠軍賽招式資料：\n *   c = 接觸類（flags.contact，硬爪）\n *   s = 有追加效果（secondaries，強行）\n *   p = 全體技（target 為 allAdjacent / allAdjacentFoes，雙打命中 2 個以上目標時 ×0.75）\n * 不在表內的招式代表資料未收錄，頁面會改由使用者確認。\n * 重新產生：node scripts/compare-damage-calc.mjs --print-move-flags > src/data/moveFlags.js\n */\n"
-const MOVE_FLAGS_FOOTER = "\n/** 招式是否收錄在旗標表內 */\nexport function hasMoveFlags(slug) {\n  return Object.prototype.hasOwnProperty.call(MOVE_FLAGS, slug)\n}\nexport function isContactMove(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('c')\n}\nexport function hasSecondaryEffect(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('s')\n}\nexport function isSpreadMove(slug) {\n  return hasMoveFlags(slug) && MOVE_FLAGS[slug].includes('p')\n}\n"
-const moveSlugOf = (name) => name.toLowerCase().replace(/['.]/g, '').replace(/ /g, '-')
-const gen = S.Generations.get(Number(process.env.GEN ?? 0))
-const CH = gen.num === 0
+const { RESIST_BERRIES, TYPE_BOOST_ITEMS, DAMAGE_ABILITIES, ABILITY_TOGGLES } = await import('../src/utils/damageCalc.js')
+const { calcScenario, MOVE_CONDITIONS } = await import('../src/utils/damageScenario.js')
+const gen = S.Generations.get(0)
+const slugOf = (name) => name.toLowerCase().replace(/['.]/g, '').replace(/ /g, '-')
+const nameOf = (slug) => slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')
+  .replace('Never Melt Ice', 'Never-Melt Ice')
 
 let seed = Number(process.env.SEED || 1)
-const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648)
+// mulberry32（32 位元整數運算，避免浮點數溢位造成短週期）
+const rnd = () => {
+  seed = (seed + 0x6d2b79f5) | 0
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed)
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+}
 const pick = (a) => a[Math.floor(rnd() * a.length)]
+const maybe = (a, p = 0.4) => (rnd() < p ? pick(a) : null)
 
-const SPECIES0 = ['Garchomp', 'Sylveon', 'Dragonite', 'Azumarill', 'Kingambit', 'Rillaboom', 'Incineroar',
+const SPECIES = ['Garchomp', 'Sylveon', 'Dragonite', 'Azumarill', 'Kingambit', 'Rillaboom', 'Incineroar',
   'Porygon2', 'Snorlax', 'Rotom-Wash', 'Tyranitar', 'Corviknight', 'Abomasnow', 'Talonflame', 'Gengar',
-  'Primarina', 'Excadrill', 'Chansey', 'Glimmora', 'Aerodactyl', 'Kommo-o', 'Hydreigon', 'Feraligatr-Mega', 'Meganium-Mega']
-const SPECIES = SPECIES0.filter((n) => gen.species.get(S.toID(n)))
-const MOVES = ['Earthquake', 'Rock Slide', 'Heat Wave', 'Hyper Voice', 'Body Slam', 'Extreme Speed',
-  'Psyshock', 'Moonblast', 'Close Combat', 'Flare Blitz', 'Draco Meteor', 'Thunderbolt', 'Energy Ball',
-  'Hydro Pump', 'Iron Head', 'Bullet Punch', 'Mach Punch', 'Ice Shard', 'Dazzling Gleam', 'Dragon Claw',
-  'Shadow Ball', 'Waterfall', 'Wood Hammer', 'Bulldoze', 'Ice Beam', 'Quick Attack',
-  'Blizzard', 'Surf', 'Discharge', 'Psychic', 'Outrage', 'Rock Blast'.replace('Rock Blast', 'Stone Edge'),
-  'Fake Out', 'Thunder Punch', 'Psystrike', 'Wild Charge', 'Aqua Jet', 'Leaf Blade'].filter((n) => gen.moves.get(S.toID(n)))
-const ATK_AB = { hugePower: 'Huge Power', adaptability: 'Adaptability', technician: 'Technician',
-  toughClaws: 'Tough Claws', sheerForce: 'Sheer Force', pixilate: 'Pixilate', refrigerate: 'Refrigerate',
-  aerilate: 'Aerilate', ...(CH ? { dragonize: 'Dragonize' } : {}) }
-const DEF_AB = { multiscale: 'Multiscale', furCoat: 'Fur Coat', solidRock: 'Solid Rock',
-  thickFat: 'Thick Fat', levitate: 'Levitate', ripen: 'Ripen', ...(CH ? {} : { iceScales: 'Ice Scales' }) }
-const slugToName = (slug) => (slug === 'never-melt-ice' ? 'Never-Melt Ice'
-  : slug.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' '))
-const TYPE_ITEMS = Object.fromEntries(TYPE_BOOST_ITEMS.map((i) => [i.id, slugToName(i.id)]))
-const ATK_IT = CH ? { lifeOrb: 'Life Orb', expertBelt: 'Expert Belt', ...TYPE_ITEMS } : { lifeOrb: 'Life Orb', choiceBand: 'Choice Band', choiceSpecs: 'Choice Specs', expertBelt: 'Expert Belt', ...TYPE_ITEMS }
-const BERRIES = Object.fromEntries(RESIST_BERRIES.map((b) => [b.id, b.id.split('-').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')]))
-const DEF_IT = CH ? BERRIES : { assaultVest: 'Assault Vest', eviolite: 'Eviolite', ...BERRIES }
+  'Primarina', 'Excadrill', 'Chansey', 'Glimmora', 'Aerodactyl', 'Kommo-o', 'Hydreigon', 'Feraligatr-Mega',
+  'Meganium-Mega', 'Pikachu', 'Kangaskhan-Mega', 'Gholdengo', 'Amoonguss', 'Whimsicott', 'Pelipper',
+  'Torkoal', 'Scizor', 'Lucario', 'Aegislash', 'Dragapult', 'Tauros-Paldea-Combat', 'Morpeko', 'Garganacl',
+].filter((n) => gen.species.get(S.toID(n)))
+const MOVES = [...gen.moves].filter((m) => m.category && m.category !== 'Status' && m.type && m.name !== '(No Move)' && m.basePower >= 0)
+  .map((m) => m.name)
+  .filter((n) => !['Rage Fist', 'Last Respects', 'Super Fang', 'Fling', 'Beat Up', 'Spit Up', 'Counter',
+    'Mirror Coat', 'Metal Burst', 'Comeuppance', 'Endeavor', 'Fissure', 'Sheer Cold', 'Guillotine', 'Horn Drill', 'Pain Split', 'Struggle', 'Natural Gift', 'Present'].includes(n))
+const ATK_AB = Object.keys(DAMAGE_ABILITIES).filter((k) => DAMAGE_ABILITIES[k] !== 'defender' && gen.abilities.get(S.toID(k)))
+const DEF_AB = Object.keys(DAMAGE_ABILITIES).filter((k) => DAMAGE_ABILITIES[k] !== 'attacker' && gen.abilities.get(S.toID(k)))
+const ATK_IT = ['life-orb', 'expert-belt', 'muscle-band', 'wise-glasses', 'normal-gem', 'metronome', 'light-ball',
+  ...TYPE_BOOST_ITEMS.map((i) => i.id), 'other-item']
+const DEF_IT = [...RESIST_BERRIES.map((b) => b.id), 'air-balloon', 'other-item']
+const STATUS = { burn: 'brn', poison: 'psn', paralyze: 'par', sleep: 'slp', freeze: 'frz' }
 const WEATHER = { sun: 'Sun', rain: 'Rain', sand: 'Sand', snow: 'Snow' }
 const TERRAIN = { electric: 'Electric', grassy: 'Grassy', psychic: 'Psychic', misty: 'Misty' }
 const SCREEN = { reflect: 'isReflect', lightScreen: 'isLightScreen', auroraVeil: 'isAuroraVeil' }
-const maybe = (obj, p = 0.4) => (rnd() < p && Object.keys(obj).length ? pick(Object.keys(obj)) : null)
-
-function typeEff(moveType, defTypes) {
-  let m = 1
-  for (const t of defTypes) m *= gen.types.get(S.toID(moveType)).effectiveness[t]
-  return m
-}
+const itemName = (id) => (id === 'other-item' ? 'Leftovers' : nameOf(id))
+const lower = (a) => a.map((t) => t.toLowerCase())
+const statsOf = (p) => ({ hp: p.maxHP(), atk: p.rawStats.atk, def: p.rawStats.def, spa: p.rawStats.spa, spd: p.rawStats.spd, spe: p.rawStats.spe })
 
 function writeGolden() {
   const g = S.Generations.get(0)
@@ -72,14 +71,14 @@ function writeGolden() {
     { name: '烈咬陸鯊 地震 → 熾焰咆哮虎（雙打全體技）', a: ['Garchomp', { evs: { atk: 32 } }], d: ['Incineroar', { evs: { hp: 32, def: 2 } }], m: 'Earthquake', f: { gameType: 'Doubles' }, x: { spread: true, doubleScreen: true } },
     { name: '仙子伊布 妖精皮膚巨聲 → 烈咬陸鯊', a: ['Sylveon', { ability: 'Pixilate', evs: { spa: 32 } }], d: ['Garchomp', {}], m: 'Hyper Voice', x: { atkAbility: 'pixilate' } },
     { name: 'Mega 大力鱷 Dragonize 泰山壓頂 → 烈咬陸鯊', a: ['Feraligatr-Mega', { ability: 'Dragonize', evs: { atk: 32 } }], d: ['Garchomp', { evs: { hp: 32 } }], m: 'Body Slam', x: { atkAbility: 'dragonize', abilityConditionMet: true } },
-    { name: '晴天 生命寶珠 熱風 擊中要害 → 堅硬岩石班基拉斯', a: ['Charizard', { item: 'Life Orb', evs: { spa: 32 } }], d: ['Tyranitar', { ability: 'Solid Rock' }], m: 'Heat Wave', crit: true, f: { weather: 'Sun' }, x: { atkItem: 'lifeOrb', defAbility: 'solidRock', crit: true, weather: 'sun' } },
+    { name: '晴天 生命寶珠 熱風 擊中要害 → 堅硬岩石班基拉斯', a: ['Charizard', { item: 'Life Orb', evs: { spa: 32 } }], d: ['Tyranitar', { ability: 'Solid Rock' }], m: 'Heat Wave', crit: true, f: { weather: 'Sun' }, x: { atkItem: 'life-orb', defAbility: 'solid-rock', crit: true, weather: 'sun' } },
     { name: '沙暴下岩石特防 ×1.5 水炮 → 班基拉斯', a: ['Primarina', { evs: { spa: 32 } }], d: ['Tyranitar', { evs: { hp: 32, spd: 32 } }], m: 'Hydro Pump', f: { weather: 'Sand' }, x: { weather: 'sand' } },
     { name: '精神衝擊打物防，吃反射壁 → 烈咬陸鯊', a: ['Gengar', { evs: { spa: 32 } }], d: ['Garchomp', { evs: { def: 32 } }], m: 'Psyshock', f: { defenderSide: { isReflect: true } }, x: { screen: 'reflect' } },
     { name: '燒傷 + 攻擊 -1 + 雙打反射壁 鐵頭 → 鋼鎧鴉', a: ['Kingambit', { status: 'brn', boosts: { atk: -1 }, evs: { atk: 32 } }], d: ['Corviknight', {}], m: 'Iron Head', f: { gameType: 'Doubles', defenderSide: { isReflect: true } }, x: { burned: true, atkRank: -1, screen: 'reflect', doubleScreen: true } },
     { name: '技術高手 子彈拳 → 多重鱗片快龍', a: ['Scizor', { ability: 'Technician', evs: { atk: 32 } }], d: ['Dragonite', { ability: 'Multiscale' }], m: 'Bullet Punch', x: { atkAbility: 'technician', defAbility: 'multiscale' } },
     { name: '青草場地 地震威力減半 → 轟擂金剛猩', a: ['Garchomp', { evs: { atk: 32 } }], d: ['Rillaboom', { evs: { hp: 32 } }], m: 'Earthquake', f: { terrain: 'Grassy' }, x: { terrain: 'grassy' } },
     { name: '電氣場地 飄浮的攻擊方不加成 → 鋼鎧鴉', a: ['Rotom-Wash', { evs: { spa: 32 } }], d: ['Corviknight', {}], m: 'Thunderbolt', f: { terrain: 'Electric' }, x: { terrain: 'electric' } },
-    { name: '特攻 +2 達人帶 冰凍光束 → 厚脂肪烈咬陸鯊（4 倍）', a: ['Primarina', { item: 'Expert Belt', boosts: { spa: 2 }, evs: { spa: 32 } }], d: ['Garchomp', { ability: 'Thick Fat', evs: { hp: 32, spd: 32 } }], m: 'Ice Beam', x: { atkItem: 'expertBelt', atkRank: 2, defAbility: 'thickFat' } },
+    { name: '特攻 +2 達人帶 冰凍光束 → 厚脂肪烈咬陸鯊（4 倍）', a: ['Primarina', { item: 'Expert Belt', boosts: { spa: 2 }, evs: { spa: 32 } }], d: ['Garchomp', { ability: 'Thick Fat', evs: { hp: 32, spd: 32 } }], m: 'Ice Beam', x: { atkItem: 'expert-belt', atkRank: 2, defAbility: 'thick-fat' } },
     { name: '半減果：巧可果擋效果絕佳的火招式 → 鋼鎧鴉', a: ['Charizard', { evs: { spa: 32 } }], d: ['Corviknight', { item: 'Occa Berry' }], m: 'Heat Wave', x: { defItem: 'occa-berry' } },
   { name: '半減果＋熟成 ×0.25 → 鋼鎧鴉', a: ['Charizard', { evs: { spa: 32 } }], d: ['Corviknight', { item: 'Occa Berry', ability: 'Ripen' }], m: 'Heat Wave', x: { defItem: 'occa-berry', defAbility: 'ripen' } },
   { name: '半減果：不是效果絕佳時不發動', a: ['Charizard', { evs: { spa: 32 } }], d: ['Garchomp', { item: 'Occa Berry' }], m: 'Heat Wave', x: { defItem: 'occa-berry' } },
@@ -127,50 +126,54 @@ function writeGolden() {
 }
 
 if (process.argv.includes('--write-golden')) { writeGolden(); process.exit(0) }
-if (process.argv.includes('--print-move-flags')) {
-  // 產生 src/data/moveFlags.js（c = 接觸類、s = 有追加效果、p = 全體技）
-  const moves = [...S.Generations.get(0).moves]
-    .filter((m) => m.category !== 'Status' && m.name !== '(No Move)')
-    .map((m) => {
-      let f = ''
-      if (m.flags?.contact) f += 'c'
-      if (m.secondaries) f += 's'
-      if (['allAdjacent', 'allAdjacentFoes'].includes(m.target)) f += 'p'
-      return [moveSlugOf(m.name), f]
-    })
-    .sort((x, y) => (x[0] < y[0] ? -1 : 1))
-  process.stdout.write(MOVE_FLAGS_HEADER + 'export const MOVE_FLAGS = {\n'
-    + moves.map(([k, f]) => `  '${k}': '${f}',`).join('\n') + '\n}\n' + MOVE_FLAGS_FOOTER)
-  process.exit(0)
-}
 
 const N = Number(process.env.N || 20000)
-let ok = 0
-let koChecked = 0
+// --write-scenarios：把一致的情境（每招最多 2 組）存成黃金測試，讓 vitest 不必安裝 Smogon 也能檢查招式規則
+const WRITE_SCENARIOS = process.argv.includes('--write-scenarios')
+const scenarioCases = []
+const perMove = {}
+let ok = 0, skipped = 0, koChecked = 0
 const koBad = []
 const bad = []
 for (let i = 0; i < N; i++) {
   const sc = {
     atk: pick(SPECIES), def: pick(SPECIES), move: pick(MOVES),
-    atkAbility: maybe(ATK_AB), defAbility: maybe(DEF_AB),
+    atkAbility: maybe(ATK_AB, 0.5), defAbility: maybe(DEF_AB, 0.5),
     atkItem: maybe(ATK_IT), defItem: maybe(DEF_IT),
-    weather: maybe(WEATHER), terrain: maybe(TERRAIN), screen: maybe(SCREEN, 0.3),
-    doubles: rnd() < 0.5, crit: rnd() < 0.2, burned: rnd() < 0.15,
+    weather: maybe(Object.keys(WEATHER)), terrain: maybe(Object.keys(TERRAIN)), screen: maybe(Object.keys(SCREEN), 0.3),
+    doubles: rnd() < 0.5, crit: rnd() < 0.15, atkStatus: maybe(Object.keys(STATUS), 0.2), defStatus: maybe(Object.keys(STATUS), 0.2),
     helpingHand: rnd() < 0.3, friendGuard: rnd() < 0.3, stealthRock: rnd() < 0.2,
     atkRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
     defRank: rnd() < 0.3 ? Math.floor(rnd() * 13) - 6 : 0,
-    evA: CH ? pick([0, 2, 17, 32]) : pick([0, 4, 252]), evD: CH ? pick([0, 5, 32]) : pick([0, 4, 252]), evH: CH ? pick([0, 32]) : pick([0, 252]),
+    atkHp: rnd() < 0.3 ? pick([10, 33, 34, 50, 75]) : 100, defHp: rnd() < 0.2 ? pick([20, 50, 90]) : 100,
+    abilityOn: rnd() < 0.5, alliesFainted: rnd() < 0.3 ? Math.floor(rnd() * 4) : 0,
+    metronome: Math.floor(rnd() * 6), hits: rnd() < 0.5 ? 2 + Math.floor(rnd() * 4) : 0,
+    evA: pick([0, 2, 17, 32]), evD: pick([0, 5, 32]), evH: pick([0, 32]), evS: pick([0, 32]),
   }
-  if (sc.defItem === 'eviolite' && !['Porygon2', 'Chansey'].includes(sc.def)) sc.def = pick(['Porygon2', 'Chansey'])
-  const A = new S.Pokemon(gen, sc.atk, {
-    level: 50, ability: sc.atkAbility ? ATK_AB[sc.atkAbility] : 'Pressure', item: sc.atkItem ? ATK_IT[sc.atkItem] : undefined,
-    evs: { atk: sc.evA, spa: sc.evA }, boosts: { atk: sc.atkRank, spa: sc.atkRank }, status: sc.burned ? 'brn' : '',
+  const mvData = gen.moves.get(S.toID(sc.move))
+  // 三旋擊：Smogon 允許超過 3 次，遊戲最多 3 次
+  if (sc.move === 'Triple Axel' && sc.hits > 3) sc.hits = 3
+  const slug = slugOf(sc.move)
+  // 親子愛＋半減果：Smogon 讓第二擊也吃半減果（遊戲中第一擊就吃掉了）
+  if (sc.atkAbility === 'parental-bond' && RESIST_BERRIES.some((b) => b.id === sc.defItem)) sc.defItem = null
+  // 親子愛＋流星光束／電光束：Smogon 讓第二擊再特攻 +1（重複計算蓄力）
+  if (sc.atkAbility === 'parental-bond' && ['Meteor Beam', 'Electro Shot'].includes(sc.move)) sc.atkAbility = null
+  const mkP = (name, side) => new S.Pokemon(gen, name, side === 'a' ? {
+    level: 50, ability: sc.atkAbility ? nameOf(sc.atkAbility) : 'Pressure', item: sc.atkItem ? itemName(sc.atkItem) : undefined,
+    evs: { atk: sc.evA, spa: sc.evA, def: sc.evA, spe: sc.evS }, boosts: { atk: sc.atkRank, spa: sc.atkRank, def: sc.atkRank },
+    status: sc.atkStatus ? STATUS[sc.atkStatus] : '', abilityOn: sc.abilityOn, alliesFainted: sc.alliesFainted,
+  } : {
+    level: 50, ability: sc.defAbility ? nameOf(sc.defAbility) : 'Pressure', item: sc.defItem ? itemName(sc.defItem) : undefined,
+    evs: { hp: sc.evH, def: sc.evD, spd: sc.evD, atk: sc.evD }, boosts: { def: sc.defRank, spd: sc.defRank },
+    status: sc.defStatus ? STATUS[sc.defStatus] : '',
   })
-  const D = new S.Pokemon(gen, sc.def, {
-    level: 50, ability: sc.defAbility ? DEF_AB[sc.defAbility] : 'Pressure', item: sc.defItem ? DEF_IT[sc.defItem] : undefined,
-    evs: { hp: sc.evH, def: sc.evD, spd: sc.evD }, boosts: { def: sc.defRank, spd: sc.defRank },
+  const A = mkP(sc.atk, 'a'), D = mkP(sc.def, 'd')
+  const atkCur = sc.atkHp >= 100 ? A.maxHP() : Math.max(1, Math.floor(A.maxHP() * sc.atkHp / 100))
+  const defCur = sc.defHp >= 100 ? D.maxHP() : Math.max(1, Math.floor(D.maxHP() * sc.defHp / 100))
+  A.originalCurHP = atkCur; D.originalCurHP = defCur
+  const mv = new S.Move(gen, sc.move, {
+    isCrit: sc.crit, ability: A.ability, hits: sc.hits || undefined, timesUsedWithMetronome: sc.atkItem === 'metronome' && sc.metronome ? sc.metronome : undefined,
   })
-  const mv = new S.Move(gen, sc.move, { isCrit: sc.crit })
   const field = new S.Field({
     gameType: sc.doubles ? 'Doubles' : 'Singles',
     weather: sc.weather ? WEATHER[sc.weather] : undefined,
@@ -178,59 +181,77 @@ for (let i = 0; i < N; i++) {
     attackerSide: { isHelpingHand: sc.doubles && sc.helpingHand },
     defenderSide: { ...(sc.screen ? { [SCREEN[sc.screen]]: true } : {}), isFriendGuard: sc.doubles && sc.friendGuard, isSR: sc.stealthRock },
   })
-  const rawMv = gen.moves.get(S.toID(sc.move))
-  if (sc.terrain === 'psychic' && rawMv.priority > 0) continue
   let ref
-  try { ref = S.calculate(gen, A, D, mv, field) } catch (e) { continue }
-  let refRolls = ref.damage
-  if (typeof refRolls === 'number') refRolls = Array(16).fill(refRolls)
+  try { ref = S.calculate(gen, A, D, mv, field) } catch (e) { skipped++; if (process.env.DEBUG) console.log("ERR", sc.move, e.message); continue }
+  // Smogon 的回傳：數字（固定傷害）、16 段陣列、或連續攻擊／親子愛的每次命中陣列
+  let refHits = ref.damage
+  if (typeof refHits === 'number') refHits = [Array(16).fill(refHits)]
+  else if (typeof refHits[0] === 'number' && refHits.length !== 16) refHits = refHits.map((d) => Array(16).fill(d))
+  else if (!Array.isArray(refHits[0])) refHits = [refHits]
+  const refZero = refHits.every((h) => h.every((x) => !x))
 
-  // ── 我們的計算 ──
-  const raw = gen.moves.get(S.toID(sc.move))
-  const isPhysical = raw.category === 'Physical'
-  const usesDefense = isPhysical || SPECIAL_VS_DEFENSE_MOVES.includes(raw.name.toLowerCase().replace(/ /g, '-'))
-  const atkKey = isPhysical ? 'atk' : 'spa'
-  const defKey = usesDefense ? 'def' : 'spd'
-  const { type: moveType, ateBoost } = applyTypeChangeAbility(raw.type.toLowerCase(), sc.atkAbility)
-  const atkTypes = A.types.map((t) => t.toLowerCase())
-  const defTypes = D.types.map((t) => t.toLowerCase())
-  // 與頁面相同：由 src/data/moveFlags.js 判斷接觸、追加效果、全體技
-  const slug = moveSlugOf(raw.name)
-  const cond = sc.atkAbility === 'toughClaws' ? isContactMove(slug) : sc.atkAbility === 'sheerForce' ? hasSecondaryEffect(slug) : true
-  const spreadMove = isSpreadMove(slug)
-  const mine = calculateDamage({
-    level: 50, power: raw.basePower, attack: A.rawStats[atkKey], defense: D.rawStats[defKey],
-    moveType, moveSlug: raw.name.toLowerCase().replace(/ /g, '-'), typeMult: typeEff(moveType, D.types),
-    isStab: atkTypes.includes(moveType), isPhysical, usesDefense,
-    atkAbility: sc.atkAbility, abilityConditionMet: cond, ateBoost,
-    defAbility: sc.defAbility, atkItem: sc.atkItem, defItem: sc.defItem,
-    atkRank: sc.atkRank, defRank: sc.defRank, crit: sc.crit, burned: sc.burned,
-    weather: sc.weather, terrain: sc.terrain, screen: sc.screen,
-    doubleScreen: sc.doubles, spread: sc.doubles && spreadMove,
-    helpingHand: sc.doubles && sc.helpingHand, friendGuard: sc.doubles && sc.friendGuard,
-    defenderFullHp: !sc.stealthRock,
-    attackerGrounded: !atkTypes.includes('flying'),
-    defenderGrounded: !defTypes.includes('flying') && sc.defAbility !== 'levitate',
-    defenderTypes: defTypes,
-  })
-  let same = mine && refRolls.length === 16 && mine.rolls.every((r, k) => r === refRolls[k])
-  // 擊倒判定：排除 Smogon 會計入回合結束效果的情境（沙暴傷害、青草場地回復）
-  if (same && !mine.immune && sc.weather !== 'sand' && sc.terrain !== 'grassy') {
-    const hp = D.maxHP() - (sc.stealthRock ? stealthRockDamage(D.maxHP(), defTypes) : 0)
-    const k = koChance(mine.rolls, mine.rolls, hp)
+  // 報仇：Smogon 依速度判斷先後；攻擊方速度較快才算先攻
+  const aSpe = ref.attacker.stats.spe, dSpe = ref.defender.stats.spe
+  const movesLast = !(aSpe > dSpe)
+  // 逆襲：Smogon 只計算正的能力等級，所以永遠不會加倍
+  const cond = slug === 'payback' ? movesLast : false
+  const scInput = {
+    level: 50, doubles: sc.doubles,
+    attacker: {
+      apiName: slugOf(sc.atk), types: lower(A.types), stats: statsOf(A), rank: sc.atkRank,
+      ability: sc.atkAbility, item: sc.atkItem, status: sc.atkStatus, hpPct: sc.atkHp, isMega: false,
+      crit: sc.crit,
+      // 分析：Smogon 在攻擊方較慢時自動成立
+      abilityOn: ABILITY_TOGGLES.includes(sc.atkAbility) && (sc.abilityOn || (sc.atkAbility === 'analytic' && movesLast)),
+      alliesFainted: sc.alliesFainted, boostCount: Math.max(0, sc.atkRank) * 3, metronomeUses: sc.atkItem === 'metronome' ? sc.metronome : 0,
+      weightKg: A.weightkg,
+    },
+    defender: {
+      apiName: slugOf(sc.def), types: lower(D.types), stats: statsOf(D), rank: sc.defRank,
+      ability: sc.defAbility, item: sc.defItem, status: sc.defStatus, hpPct: sc.defHp, isMega: false,
+      weightKg: D.weightkg,
+    },
+    move: { slug, type: mvData.type.toLowerCase(), category: mvData.category.toLowerCase(), power: mvData.basePower },
+    options: { hits: sc.hits || undefined, moveCondition: cond, atkSpeed: aSpe, defSpeed: dSpe },
+    field: { weather: sc.weather, terrain: sc.terrain, helpingHand: sc.helpingHand, screen: sc.screen, friendGuard: sc.friendGuard, stealthRock: sc.stealthRock },
+  }
+  const mine = calcScenario(scInput)
+  if (!mine) { skipped++; if (process.env.DEBUG) console.log("NULL", sc.move); continue }
+  const myHits = mine.immune ? [Array(16).fill(0)] : mine.hitRolls
+  let same = mine.immune ? refZero
+    : myHits.length === refHits.length && myHits.every((h, k) => h.every((r, j) => r === refHits[k][j]))
+  // 擊倒判定：排除 Smogon 會計入回合結束效果的情境（沙暴傷害、青草場地回復、異常狀態傷害、吃剩的東西）
+  const endOfTurn = sc.weather === 'sand' || sc.weather === 'snow' || sc.terrain === 'grassy' ||
+    ['burn', 'poison'].includes(sc.defStatus) || sc.defItem === 'other-item' || D.hasAbility('Dry Skin')
+  if (same && !mine.immune && !endOfTurn && mine.ko && refHits.length === 1 && mine.ko.hits <= 4) {
     const rk = ref.kochance(false)
+    // 節拍器：Smogon 的 kochance 在設定連續使用次數時會失效；束縛類招式會加上回合結束的束縛傷害
+    if (sc.atkItem === 'metronome' || /trapping|Salt Cure/.test(rk.text)) { if (same) ok++; continue }
     const refBeyond = !rk.n || rk.n > 4
-    const ok = k && (k.beyond ? refBeyond : (k.hits === rk.n && Math.abs(k.chance - rk.chance) < 1e-9))
-    koChecked++
-    if (!ok) { same = false; koBad.push({ sc, mine: k, ref: { n: rk.n, chance: rk.chance, text: rk.text } }) }
+    const k = mine.ko
+    const good = k.beyond ? refBeyond : (k.hits === rk.n && Math.abs(k.chance - rk.chance) < 1e-9)
+    // 半減果、多重鱗片：Smogon 第二擊之後仍套用，我們視為已吃掉／已失效
+    if (!mine.laterChanges) {
+      koChecked++
+      if (!good) { same = false; koBad.push({ sc, mine: k, ref: { n: rk.n, chance: rk.chance, text: rk.text } }) }
+    }
+  }
+  if (same && WRITE_SCENARIOS && (perMove[slug] = (perMove[slug] || 0) + 1) <= 2) {
+    scenarioCases.push({ name: `${sc.atk} ${sc.move} → ${sc.def}`, input: scInput, hits: refHits })
   }
   if (same) ok++
-  else bad.push({ sc, mine: mine?.rolls?.join(','), ref: refRolls.join(','), A: mine?.A, D: mine?.D, bp: mine?.power })
+  else bad.push({ sc, mine: mine.immune ? 'immune:' + mine.immuneReason : myHits.map((h) => h.join(',')).join(' | '), ref: refHits.map((h) => h.join(',')).join(' | '), A: mine.A, D: mine.D, bp: mine.power, desc: (() => { try { return ref.desc() } catch { return "" } })() })
 }
-console.log(`match ${ok}/${ok + bad.length}（擊倒判定比對 ${koChecked} 組，不一致 ${koBad.length} 組）`)
+console.log(`match ${ok}/${ok + bad.length}（略過 ${skipped} 組；擊倒判定比對 ${koChecked} 組，不一致 ${koBad.length} 組）`)
 for (const b of koBad.slice(0, 3)) console.log('KO', JSON.stringify(b))
-const tag = (b) => Object.entries(b.sc).filter(([k, v]) => v && !['atk', 'def', 'move', 'evA', 'evD', 'evH'].includes(k)).map(([k, v]) => `${k}=${v}`).join(' ')
+const tag = (b) => Object.entries(b.sc).filter(([k, v]) => v && !['atk', 'def', 'evA', 'evD', 'evH', 'evS', 'metronome', 'hits', 'atkHp', 'defHp', 'abilityOn', 'alliesFainted'].includes(k)).map(([k, v]) => `${k}=${v}`).join(' ')
 const counts = {}
 for (const b of bad) for (const t of tag(b).split(' ')) counts[t] = (counts[t] || 0) + 1
-console.log(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 25))
+console.log(Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 30))
 for (const b of bad.slice(0, Number(process.env.SHOW || 6))) console.log(JSON.stringify(b))
+if (WRITE_SCENARIOS) {
+  const file = fileURLToPath(new URL('../src/utils/__tests__/fixtures/damageScenario.golden.json', import.meta.url))
+  const body = { _comment: '由 @smogon/calc 的冠軍賽規則產生的每次命中 16 段亂數，用來比對 calcScenario。重新產生：node scripts/compare-damage-calc.mjs --write-scenarios', cases: scenarioCases }
+  writeFileSync(file, JSON.stringify(body) + '\n')
+  console.log(`已寫入 ${scenarioCases.length} 組到 ${file}`)
+}
