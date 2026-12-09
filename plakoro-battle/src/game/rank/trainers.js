@@ -75,17 +75,40 @@ export function coverTeam(candidates, rates, size, rng, top = 3) {
 }
 
 /**
- * 訓練家這一場派哪一隻上場：有 cover 的段位（大師球級以上）看玩家的寶可夢挑最相剋的一隻，其他隨機。
+ * 排位採三戰兩勝：雙方各交三隻，開場公開彼此的三隻寶可夢（不公開招式與骰子），
+ * 每局同時從還沒用過的隊伍裡選一隻。
+ * 訓練家這一局派哪一隻：有 cover 的段位（大師球級以上）挑「對玩家還沒用過的寶可夢平均勝率最高」的一隻，其他隨機。
+ * @param {object} trainer
+ * @param {{ used?: number[], foeLeft?: string[] }} state used：訓練家用過的位置；foeLeft：玩家還沒用過的寶可夢
  * @returns {number} 隊伍中的位置
  */
-export function pickMember(trainer, foePokemonId, rates, rng = Math.random) {
+export function pickMember(trainer, { used = [], foeLeft = [] } = {}, rates, rng = Math.random) {
   const tier = RANK_TIERS.find((t) => t.id === trainer.tier)
-  if (!tier?.cover || !foePokemonId) return Math.floor(rng() * trainer.team.length)
-  let best = 0
-  trainer.team.forEach((s, i) => {
-    if ((rates.rateOf(s.pokemonId, foePokemonId) ?? 0.5) > (rates.rateOf(trainer.team[best].pokemonId, foePokemonId) ?? 0.5)) best = i
-  })
-  return best
+  const left = trainer.team.map((_, i) => i).filter((i) => !used.includes(i))
+  if (!left.length) throw new Error('沒有可以派出的寶可夢')
+  if (!tier?.cover || !foeLeft.length) return left[Math.floor(rng() * left.length)]
+  const value = (i) => foeLeft.reduce((sum, foe) => sum + (rates.rateOf(trainer.team[i].pokemonId, foe) ?? 0.5), 0) / foeLeft.length
+  return left.reduce((best, i) => (value(i) > value(best) ? i : best))
+}
+
+/**
+ * 模擬一場三戰兩勝（勝率實測用）：玩家方每局從沒用過的隊伍隨機挑一隻。
+ * @returns {0 | 1 | null} 贏的一方（0 = 訓練家）；有一局平手就回傳 null
+ */
+export function simulateMatch(trainer, foeTeam, rates, simulateGame, playerLevel, rng) {
+  const used = [[], []]
+  const wins = [0, 0]
+  for (let game = 0; wins[0] < 2 && wins[1] < 2; game++) {
+    const foeLeftIdx = foeTeam.map((_, i) => i).filter((i) => !used[1].includes(i))
+    const mine = pickMember(trainer, { used: used[0], foeLeft: foeLeftIdx.map((i) => foeTeam[i].pokemonId) }, rates, rng)
+    const theirs = foeLeftIdx[Math.floor(rng() * foeLeftIdx.length)]
+    used[0].push(mine)
+    used[1].push(theirs)
+    const { winner } = simulateGame([trainer.team[mine], foeTeam[theirs]], game % 2, [trainer.level, playerLevel], rng)
+    if (winner === null) return null
+    wins[winner]++
+  }
+  return wins[0] === 2 ? 0 : 1
 }
 
 /** 段位的寶可夢池：強度排行中 pool 範圍內的寶可夢，至少 TEAM_SIZE 隻 */

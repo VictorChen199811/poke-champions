@@ -5,7 +5,7 @@ import zhTW from '../../i18n/locales/zh-TW.json'
 import en from '../../i18n/locales/en.json'
 import ja from '../../i18n/locales/ja.json'
 import { createBattle, playablePokemon } from '../../engine/index.js'
-import { RANK_TIERS, TEAM_SIZE, CLASS_GENDER, buildTrainers, pickMember, coverScore, tierPool } from '../rank/trainers.js'
+import { RANK_TIERS, TEAM_SIZE, CLASS_GENDER, buildTrainers, pickMember, simulateMatch, coverScore, tierPool } from '../rank/trainers.js'
 import { WIN_RATES } from '../winRates.js'
 
 describe('天梯電腦訓練家', () => {
@@ -65,14 +65,33 @@ describe('天梯電腦訓練家', () => {
     for (let i = 1; i < avgs.length; i++) expect(avgs[i]).toBeGreaterThan(avgs[i - 1])
   })
 
-  it('大師球級以上會派最相剋的寶可夢，其他級隨機', () => {
+  it('三戰兩勝：大師球級以上依玩家剩下的寶可夢派最相剋的一隻，用過的不再派', () => {
     const master = trainers.find((t) => t.tier === 'master')
-    const foe = 'chansey'
-    const i = pickMember(master, foe, WIN_RATES, () => 0)
-    const best = Math.max(...master.team.map((s) => WIN_RATES.rateOf(s.pokemonId, foe) ?? 0.5))
-    expect(WIN_RATES.rateOf(master.team[i].pokemonId, foe) ?? 0.5).toBe(best)
+    const foeLeft = ['chansey', 'lucario']
+    const i = pickMember(master, { foeLeft }, WIN_RATES, () => 0)
+    const value = (s) => foeLeft.reduce((sum, f) => sum + (WIN_RATES.rateOf(s.pokemonId, f) ?? 0.5), 0)
+    expect(value(master.team[i])).toBe(Math.max(...master.team.map(value)))
+    const j = pickMember(master, { used: [i], foeLeft }, WIN_RATES, () => 0)
+    expect(j).not.toBe(i)
+    expect(pickMember(master, { used: [0, 1], foeLeft }, WIN_RATES)).toBe(2)
+  })
+
+  it('三戰兩勝：精靈球級從沒用過的隊伍隨機挑', () => {
     const poke = trainers.find((t) => t.tier === 'poke')
-    expect(pickMember(poke, foe, WIN_RATES, () => 0.99)).toBe(TEAM_SIZE - 1)
+    expect(pickMember(poke, { used: [2] }, WIN_RATES, () => 0.99)).toBe(1)
+    expect(() => pickMember(poke, { used: [0, 1, 2] }, WIN_RATES)).toThrow()
+  })
+
+  it('模擬一場三戰兩勝會分出勝負，每隻最多上場一次', () => {
+    const t = trainers.find((x) => x.tier === 'great')
+    const foeTeam = trainers.find((x) => x.tier === 'poke').team
+    const calls = []
+    const fakeGame = (setups) => { calls.push(setups); return { winner: calls.length % 2 } }
+    const winner = simulateMatch(t, foeTeam, WIN_RATES, fakeGame, 'normal', () => 0.3)
+    expect([0, 1]).toContain(winner)
+    expect(calls).toHaveLength(3)
+    expect(new Set(calls.map((c) => c[0].pokemonId)).size).toBe(3)
+    expect(new Set(calls.map((c) => c[1].pokemonId)).size).toBe(3)
   })
 
   it('互補組隊的涵蓋分數不低於單隻最強', () => {
