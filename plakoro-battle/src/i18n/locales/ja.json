@@ -898,5 +898,29 @@
     "pick": "ポケモンを選ぶと、相手ごと・ワザごとの勝率が見られます。",
     "matrixHint": "行のポケモンが列のポケモンに勝った割合（%）。強さランキング順。",
     "tiers": "ランク：{list}、それ以外は D。"
+  },
+  "rankLadder": {
+    "tiers": {
+      "poke": "モンスターボール級",
+      "great": "スーパーボール級",
+      "ultra": "ハイパーボール級",
+      "master": "マスターボール級",
+      "champion": "チャンピオン級"
+    },
+    "classes": {
+      "youngster": "たんパンこぞう",
+      "lass": "ミニスカート",
+      "bugCatcher": "むしとりしょうねん",
+      "hiker": "やまおとこ",
+      "fisherman": "つりびと",
+      "picnicker": "ピクニックガール",
+      "blackBelt": "からておう",
+      "psychic": "サイキッカー",
+      "beauty": "おとなのおねえさん",
+      "gentleman": "ジェントルマン",
+      "aceTrainer": "エリートトレーナー",
+      "veteran": "ベテラントレーナー"
+    },
+    "trainerName": "{cls}の {name}"
   }
 }

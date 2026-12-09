@@ -1,6 +1,6 @@
 // 勝率模擬：讓兩隻寶可夢由電腦操作對打很多場，統計勝率。
 // 由 scripts/simulate-matchups.mjs 離線執行，結果存在 src/data/matchups.json，網頁只讀結果。
-import { createBattle, applyAction, createRoller } from '../engine/index.js'
+import { createBattle, applyAction, createRoller, deciderOf } from '../engine/index.js'
 import { chooseAiAction, randomSetupFor } from './ai.js'
 
 /** 一場最多走幾個動作，超過就當平手不計（正常一場不到 100 個） */
@@ -18,12 +18,16 @@ export function seededRng(seed) {
   }
 }
 
-/** 兩份配置打一場。回傳勝方（0／1，平手為 null）與回合數 */
+/**
+ * 兩份配置打一場。回傳勝方（0／1，平手為 null）與回合數。
+ * level 可以是一個難度（雙方相同），或 [玩家 0 的難度, 玩家 1 的難度]
+ */
 export function simulateGame(setups, firstPlayer, level, rng) {
   let state = createBattle({ players: setups, firstPlayer })
   const roller = createRoller(rng)
+  const levels = Array.isArray(level) ? level : [level, level]
   for (let i = 0; i < MAX_ACTIONS && state.phase !== 'finished'; i++) {
-    state = applyAction(state, chooseAiAction(state, level, rng), roller).state
+    state = applyAction(state, chooseAiAction(state, levels[deciderOf(state)], rng), roller).state
   }
   return { winner: state.phase === 'finished' ? state.winner : null, turns: state.turn }
 }

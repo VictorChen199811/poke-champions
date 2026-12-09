@@ -1,0 +1,9114 @@
+[
+ {
+  "id": "poke-01",
+  "tier": "poke",
+  "trainerClass": "youngster",
+  "name": {
+   "zh-TW": "正翰",
+   "en": "Leo",
+   "ja": "あつし"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 88,
+  "team": [
+   {
+    "pokemonId": "chansey",
+    "moves": [
+     "eb02-06-08",
+     "eb02-06-07",
+     "eb02-06-01",
+     "eb02-06-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-03",
+     "st04-01-02",
+     "st04-01-01",
+     "st04-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "eevee",
+    "moves": [
+     "st05-01-02",
+     "st05-01-05",
+     "st05-01-03",
+     "st05-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-02",
+  "tier": "poke",
+  "trainerClass": "lass",
+  "name": {
+   "zh-TW": "思妤",
+   "en": "Pia",
+   "ja": "あかり"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 13,
+  "team": [
+   {
+    "pokemonId": "chansey",
+    "moves": [
+     "eb02-06-07",
+     "eb02-06-04",
+     "eb02-06-09",
+     "eb02-06-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "dragonite",
+    "moves": [
+     "st11-01-02",
+     "st11-01-05",
+     "st11-01-04",
+     "st11-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "eevee",
+    "moves": [
+     "st05-01-04",
+     "st05-01-06",
+     "st05-01-01",
+     "st05-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-03",
+  "tier": "poke",
+  "trainerClass": "bugCatcher",
+  "name": {
+   "zh-TW": "建宏",
+   "en": "Max",
+   "ja": "はやと"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 58,
+  "team": [
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-07",
+     "eb01-05-05",
+     "eb01-05-09",
+     "eb01-05-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pinsir",
+    "moves": [
+     "eb01-03-08",
+     "eb01-03-06",
+     "eb01-03-05",
+     "eb01-03-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-05",
+     "eb02-04-01",
+     "eb02-04-10",
+     "eb02-04-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-04",
+  "tier": "poke",
+  "trainerClass": "youngster",
+  "name": {
+   "zh-TW": "阿傑",
+   "en": "Eli",
+   "ja": "そうた"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 78,
+  "team": [
+   {
+    "pokemonId": "sableye",
+    "moves": [
+     "eb02-03-05",
+     "eb02-03-07",
+     "eb02-03-09",
+     "eb02-03-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "water",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "water",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "water",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-04",
+     "eb02-04-01",
+     "eb02-04-02",
+     "eb02-04-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "chansey",
+    "moves": [
+     "eb02-06-10",
+     "eb02-06-01",
+     "eb02-06-02",
+     "eb02-06-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-05",
+  "tier": "poke",
+  "trainerClass": "lass",
+  "name": {
+   "zh-TW": "若瑜",
+   "en": "Maya",
+   "ja": "ほのか"
+  },
+  "level": "easy",
+  "subRank": 3,
+  "points": 70,
+  "team": [
+   {
+    "pokemonId": "eevee",
+    "moves": [
+     "st05-01-05",
+     "st05-01-01",
+     "st05-01-04",
+     "st05-01-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-03",
+     "eb02-04-04",
+     "eb02-04-02",
+     "eb02-04-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-08",
+     "eb01-05-03",
+     "eb01-05-07",
+     "eb01-05-10"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "flying"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-06",
+  "tier": "poke",
+  "trainerClass": "bugCatcher",
+  "name": {
+   "zh-TW": "浩宇",
+   "en": "Hugo",
+   "ja": "しゅん"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 84,
+  "team": [
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-06",
+     "st04-01-03",
+     "st04-01-04",
+     "st04-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "altaria",
+    "moves": [
+     "st10-01-04",
+     "st10-01-03",
+     "st10-01-01",
+     "st10-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pinsir",
+    "moves": [
+     "eb01-03-10",
+     "eb01-03-07",
+     "eb01-03-02",
+     "eb01-03-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-07",
+  "tier": "poke",
+  "trainerClass": "youngster",
+  "name": {
+   "zh-TW": "宥廷",
+   "en": "Uri",
+   "ja": "つばさ"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 38,
+  "team": [
+   {
+    "pokemonId": "articuno",
+    "moves": [
+     "eb01-04-07",
+     "eb01-04-03",
+     "eb01-04-02",
+     "eb01-04-10"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "chansey",
+    "moves": [
+     "eb02-06-07",
+     "eb02-06-08",
+     "eb02-06-03",
+     "eb02-06-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "psychic",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "eevee",
+    "moves": [
+     "st05-01-01",
+     "st05-01-04",
+     "st05-01-07",
+     "st05-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "dark",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "dark",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "dark",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "poke-08",
+  "tier": "poke",
+  "trainerClass": "lass",
+  "name": {
+   "zh-TW": "玟萱",
+   "en": "Lily",
+   "ja": "ももか"
+  },
+  "level": "easy",
+  "subRank": 2,
+  "points": 8,
+  "team": [
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-06",
+     "st04-01-01",
+     "st04-01-04",
+     "st04-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "sableye",
+    "moves": [
+     "eb02-03-01",
+     "eb02-03-04",
+     "eb02-03-08",
+     "eb02-03-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "chansey",
+    "moves": [
+     "eb02-06-04",
+     "eb02-06-08",
+     "eb02-06-07",
+     "eb02-06-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "flying"
+      ],
+      "single": [
+       "flying",
+       "flying"
+      ],
+      "double": [
+       [
+        "flying",
+        "flying"
+       ],
+       [
+        "flying",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-01",
+  "tier": "great",
+  "trainerClass": "hiker",
+  "name": {
+   "zh-TW": "立恆",
+   "en": "Jon",
+   "ja": "りょう"
+  },
+  "level": "normal",
+  "subRank": 2,
+  "points": 62,
+  "team": [
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-09",
+     "eb02-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-04",
+     "eb02-02-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "moltres",
+    "moves": [
+     "eb01-06-01",
+     "eb01-06-07",
+     "eb01-06-10",
+     "eb01-06-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-02",
+  "tier": "great",
+  "trainerClass": "fisherman",
+  "name": {
+   "zh-TW": "子傑",
+   "en": "Felix",
+   "ja": "そら"
+  },
+  "level": "normal",
+  "subRank": 1,
+  "points": 86,
+  "team": [
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-09",
+     "eb02-04-03",
+     "eb02-04-04",
+     "eb02-04-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "moltres",
+    "moves": [
+     "eb01-06-01",
+     "eb01-06-07",
+     "eb01-06-05",
+     "eb01-06-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "flying"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "rayquaza",
+    "moves": [
+     "eb02-05-02",
+     "eb02-05-05",
+     "eb02-05-04",
+     "eb02-05-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-03",
+  "tier": "great",
+  "trainerClass": "picnicker",
+  "name": {
+   "zh-TW": "欣妤",
+   "en": "Zoe",
+   "ja": "まほ"
+  },
+  "level": "normal",
+  "subRank": 2,
+  "points": 8,
+  "team": [
+   {
+    "pokemonId": "dragonite",
+    "moves": [
+     "st11-01-06",
+     "st11-01-02",
+     "st11-01-04",
+     "st11-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-06",
+     "st04-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "gengar",
+    "moves": [
+     "st07-01-05",
+     "st07-01-02",
+     "st07-01-01",
+     "st07-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "psychic",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "psychic",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "psychic",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-04",
+  "tier": "great",
+  "trainerClass": "hiker",
+  "name": {
+   "zh-TW": "冠廷",
+   "en": "Miles",
+   "ja": "あきら"
+  },
+  "level": "normal",
+  "subRank": 1,
+  "points": 30,
+  "team": [
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-07",
+     "st04-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-08",
+     "eb01-05-01",
+     "eb01-05-07",
+     "eb01-05-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "bulbasaur",
+    "moves": [
+     "st01-01-02",
+     "es01-01-03",
+     "st01-01-07",
+     "es01-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-05",
+  "tier": "great",
+  "trainerClass": "fisherman",
+  "name": {
+   "zh-TW": "承恩",
+   "en": "Sam",
+   "ja": "こうき"
+  },
+  "level": "normal",
+  "subRank": 3,
+  "points": 89,
+  "team": [
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-04",
+     "eb02-01-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "psychic"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "grass",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-07",
+     "st02-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-01",
+     "st04-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-06",
+  "tier": "great",
+  "trainerClass": "picnicker",
+  "name": {
+   "zh-TW": "語彤",
+   "en": "Eva",
+   "ja": "ちひろ"
+  },
+  "level": "normal",
+  "subRank": 1,
+  "points": 6,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "st02-01-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "dragonite",
+    "moves": [
+     "st11-01-06",
+     "st11-01-02",
+     "st11-01-07",
+     "st11-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "rayquaza",
+    "moves": [
+     "eb02-05-02",
+     "eb02-05-05",
+     "eb02-05-03",
+     "eb02-05-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-07",
+  "tier": "great",
+  "trainerClass": "hiker",
+  "name": {
+   "zh-TW": "聖凱",
+   "en": "Theo",
+   "ja": "いつき"
+  },
+  "level": "normal",
+  "subRank": 1,
+  "points": 53,
+  "team": [
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-09",
+     "eb02-04-03",
+     "eb02-04-05",
+     "eb02-04-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "fighting",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-02",
+     "st04-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "articuno",
+    "moves": [
+     "eb01-04-07",
+     "eb01-04-04",
+     "eb01-04-10",
+     "eb01-04-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "great-08",
+  "tier": "great",
+  "trainerClass": "fisherman",
+  "name": {
+   "zh-TW": "文彬",
+   "en": "Rory",
+   "ja": "けいすけ"
+  },
+  "level": "normal",
+  "subRank": 1,
+  "points": 99,
+  "team": [
+   {
+    "pokemonId": "articuno",
+    "moves": [
+     "eb01-04-07",
+     "eb01-04-04",
+     "eb01-04-01",
+     "eb01-04-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "flying"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "flying"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "aggron",
+    "moves": [
+     "eb02-04-09",
+     "eb02-04-03",
+     "eb02-04-10",
+     "eb02-04-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "water",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "water",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "fighting"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "water",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "dragonite",
+    "moves": [
+     "st11-01-06",
+     "st11-01-02",
+     "st11-01-07",
+     "st11-01-05"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-01",
+  "tier": "ultra",
+  "trainerClass": "blackBelt",
+  "name": {
+   "zh-TW": "大山",
+   "en": "Chris",
+   "ja": "はると"
+  },
+  "level": "hard",
+  "subRank": 1,
+  "points": 72,
+  "team": [
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-02",
+     "st04-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-07",
+     "eb02-02-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-02",
+  "tier": "ultra",
+  "trainerClass": "psychic",
+  "name": {
+   "zh-TW": "佳穎",
+   "en": "Fiona",
+   "ja": "ひな"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 75,
+  "team": [
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-08",
+     "eb01-05-01",
+     "eb01-05-07",
+     "eb01-05-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "pikachu",
+    "moves": [
+     "st04-01-04",
+     "st04-01-03",
+     "st04-01-02",
+     "st04-01-01"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "dragonite",
+    "moves": [
+     "st11-01-06",
+     "st11-01-02",
+     "st11-01-07",
+     "st11-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "water",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-03",
+  "tier": "ultra",
+  "trainerClass": "beauty",
+  "name": {
+   "zh-TW": "曉琪",
+   "en": "Mia",
+   "ja": "まどか"
+  },
+  "level": "hard",
+  "subRank": 1,
+  "points": 52,
+  "team": [
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-08",
+     "eb01-05-01",
+     "eb01-05-07",
+     "eb01-05-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-03",
+     "eb02-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-04",
+  "tier": "ultra",
+  "trainerClass": "blackBelt",
+  "name": {
+   "zh-TW": "家豪",
+   "en": "Kai",
+   "ja": "りく"
+  },
+  "level": "hard",
+  "subRank": 1,
+  "points": 94,
+  "team": [
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-03",
+     "eb02-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-07",
+     "eb02-02-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-05",
+  "tier": "ultra",
+  "trainerClass": "psychic",
+  "name": {
+   "zh-TW": "晏均",
+   "en": "Kira",
+   "ja": "かえで"
+  },
+  "level": "hard",
+  "subRank": 3,
+  "points": 93,
+  "team": [
+   {
+    "pokemonId": "sableye",
+    "moves": [
+     "eb02-03-03",
+     "eb02-03-02",
+     "eb02-03-08",
+     "eb02-03-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-07",
+     "eb02-02-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "gengar",
+    "moves": [
+     "st07-01-05",
+     "st07-01-02",
+     "st07-01-01",
+     "st07-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-06",
+  "tier": "ultra",
+  "trainerClass": "beauty",
+  "name": {
+   "zh-TW": "詩涵",
+   "en": "Vera",
+   "ja": "りこ"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 13,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "zapdos",
+    "moves": [
+     "eb01-05-08",
+     "eb01-05-01",
+     "eb01-05-07",
+     "eb01-05-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "electric",
+       "dark"
+      ],
+      "single": [
+       "electric",
+       "electric"
+      ],
+      "double": [
+       [
+        "electric",
+        "electric"
+       ],
+       [
+        "electric",
+        "electric"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "gengar",
+    "moves": [
+     "st07-01-05",
+     "st07-01-02",
+     "st07-01-01",
+     "st07-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-07",
+  "tier": "ultra",
+  "trainerClass": "blackBelt",
+  "name": {
+   "zh-TW": "柏翰",
+   "en": "Quinn",
+   "ja": "だいち"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 85,
+  "team": [
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-03",
+     "eb02-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ultra-08",
+  "tier": "ultra",
+  "trainerClass": "psychic",
+  "name": {
+   "zh-TW": "怡君",
+   "en": "Hana",
+   "ja": "ゆい"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 81,
+  "team": [
+   {
+    "pokemonId": "bulbasaur",
+    "moves": [
+     "st01-01-02",
+     "es01-01-03",
+     "st01-01-04",
+     "es01-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "moltres",
+    "moves": [
+     "eb01-06-01",
+     "eb01-06-07",
+     "eb01-06-02",
+     "eb01-06-06"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "greninja",
+    "moves": [
+     "eb02-01-01",
+     "eb02-01-07",
+     "eb02-01-03",
+     "eb02-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-01",
+  "tier": "master",
+  "trainerClass": "gentleman",
+  "name": {
+   "zh-TW": "明哲",
+   "en": "Oscar",
+   "ja": "りゅうせい"
+  },
+  "level": "hard",
+  "subRank": 3,
+  "points": 24,
+  "team": [
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-07",
+     "eb02-02-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-02",
+  "tier": "master",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "郁婷",
+   "en": "Ivy",
+   "ja": "かなで"
+  },
+  "level": "hard",
+  "subRank": 1,
+  "points": 2,
+  "team": [
+   {
+    "pokemonId": "tinkatink",
+    "moves": [
+     "eb02-02-03",
+     "eb02-02-02",
+     "eb02-02-07",
+     "eb02-02-08"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-03",
+  "tier": "master",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "子晴",
+   "en": "Tess",
+   "ja": "ななみ"
+  },
+  "level": "hard",
+  "subRank": 3,
+  "points": 63,
+  "team": [
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-04",
+  "tier": "master",
+  "trainerClass": "gentleman",
+  "name": {
+   "zh-TW": "阿明",
+   "en": "Alex",
+   "ja": "ゆうと"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 33,
+  "team": [
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "mew",
+    "moves": [
+     "st06-01-05",
+     "st06-01-06",
+     "st06-01-02",
+     "st06-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-05",
+  "tier": "master",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "雅婷",
+   "en": "Jade",
+   "ja": "めい"
+  },
+  "level": "hard",
+  "subRank": 3,
+  "points": 18,
+  "team": [
+   {
+    "pokemonId": "gengar",
+    "moves": [
+     "st07-01-05",
+     "st07-01-02",
+     "st07-01-01",
+     "st07-01-04"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "dark",
+       "dark"
+      ],
+      "double": [
+       [
+        "dark",
+        "dark"
+       ],
+       [
+        "dark",
+        "dark"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "mew",
+    "moves": [
+     "st06-01-05",
+     "st06-01-06",
+     "st06-01-02",
+     "st06-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-06",
+  "tier": "master",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "小美",
+   "en": "Bella",
+   "ja": "さくら"
+  },
+  "level": "hard",
+  "subRank": 1,
+  "points": 41,
+  "team": [
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-07",
+  "tier": "master",
+  "trainerClass": "gentleman",
+  "name": {
+   "zh-TW": "育誠",
+   "en": "Noah",
+   "ja": "なおき"
+  },
+  "level": "hard",
+  "subRank": 2,
+  "points": 2,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "master-08",
+  "tier": "master",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "小雯",
+   "en": "Dana",
+   "ja": "あおい"
+  },
+  "level": "hard",
+  "subRank": 3,
+  "points": 78,
+  "team": [
+   {
+    "pokemonId": "bulbasaur",
+    "moves": [
+     "st01-01-02",
+     "es01-01-03",
+     "st01-01-04",
+     "es01-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "dark"
+      ],
+      "single": [
+       "grass",
+       "grass"
+      ],
+      "double": [
+       [
+        "grass",
+        "grass"
+       ],
+       [
+        "grass",
+        "grass"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-01",
+  "tier": "champion",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "筱涵",
+   "en": "Gwen",
+   "ja": "えみ"
+  },
+  "level": "hard",
+  "rating": 1546,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "mew",
+    "moves": [
+     "st06-01-05",
+     "st06-01-06",
+     "st06-01-02",
+     "st06-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-02",
+  "tier": "champion",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "珮琪",
+   "en": "Ruby",
+   "ja": "すずか"
+  },
+  "level": "hard",
+  "rating": 1521,
+  "team": [
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-03",
+  "tier": "champion",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "哲瑋",
+   "en": "Drew",
+   "ja": "まさと"
+  },
+  "level": "hard",
+  "rating": 1544,
+  "team": [
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-04",
+  "tier": "champion",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "亭妤",
+   "en": "Ada",
+   "ja": "のぞみ"
+  },
+  "level": "hard",
+  "rating": 1565,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-05",
+  "tier": "champion",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "宇軒",
+   "en": "Yuri",
+   "ja": "けんた"
+  },
+  "level": "hard",
+  "rating": 1583,
+  "team": [
+   {
+    "pokemonId": "mew",
+    "moves": [
+     "st06-01-05",
+     "st06-01-06",
+     "st06-01-02",
+     "st06-01-07"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "psychic"
+      ],
+      "single": [
+       "psychic",
+       "psychic"
+      ],
+      "double": [
+       [
+        "psychic",
+        "psychic"
+       ],
+       [
+        "psychic",
+        "psychic"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-06",
+  "tier": "champion",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "芷若",
+   "en": "Cleo",
+   "ja": "さき"
+  },
+  "level": "hard",
+  "rating": 1442,
+  "team": [
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-07",
+  "tier": "champion",
+  "trainerClass": "aceTrainer",
+  "name": {
+   "zh-TW": "俊宏",
+   "en": "Ivan",
+   "ja": "かいと"
+  },
+  "level": "hard",
+  "rating": 1479,
+  "team": [
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "metagross",
+    "moves": [
+     "st08-01-04",
+     "st08-01-03",
+     "st08-01-05",
+     "st08-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "steel",
+       "dark"
+      ],
+      "single": [
+       "steel",
+       "steel"
+      ],
+      "double": [
+       [
+        "steel",
+        "steel"
+       ],
+       [
+        "steel",
+        "steel"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "onix",
+    "moves": [
+     "eb01-02-07",
+     "eb01-02-03",
+     "eb01-02-02",
+     "eb01-02-09"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "id": "champion-08",
+  "tier": "champion",
+  "trainerClass": "veteran",
+  "name": {
+   "zh-TW": "淑芬",
+   "en": "Luna",
+   "ja": "こはる"
+  },
+  "level": "hard",
+  "rating": 1438,
+  "team": [
+   {
+    "pokemonId": "lucario",
+    "moves": [
+     "st09-01-03",
+     "st09-01-04",
+     "st09-01-05",
+     "st09-01-02"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "grass",
+       "fighting"
+      ],
+      "single": [
+       "fighting",
+       "fighting"
+      ],
+      "double": [
+       [
+        "fighting",
+        "fighting"
+       ],
+       [
+        "fighting",
+        "fighting"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "charmander",
+    "moves": [
+     "st02-01-03",
+     "es02-01-02",
+     "st02-01-01",
+     "es02-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "fire",
+       "dark"
+      ],
+      "single": [
+       "fire",
+       "fire"
+      ],
+      "double": [
+       [
+        "fire",
+        "fire"
+       ],
+       [
+        "fire",
+        "fire"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "pokemonId": "squirtle",
+    "moves": [
+     "st03-01-03",
+     "st03-01-04",
+     "es03-01-02",
+     "es03-01-03"
+    ],
+    "dice": [
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     },
+     {
+      "fixed": [
+       "water",
+       "dark"
+      ],
+      "single": [
+       "water",
+       "water"
+      ],
+      "double": [
+       [
+        "water",
+        "water"
+       ],
+       [
+        "water",
+        "water"
+       ]
+      ]
+     }
+    ]
+   }
+  ]
+ }
+]
