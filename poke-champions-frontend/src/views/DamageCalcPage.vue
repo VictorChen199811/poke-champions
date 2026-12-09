@@ -89,6 +89,9 @@ function freshSide(extra) {
     status: null,
     /** 目前 HP（%）：影響猛火、噴火、多重鱗片、硬壓、擊倒判定 */
     hpPct: 100,
+    /** 從隊伍匯入時的招式；teamMovesFor 記錄是哪一隻寶可夢的，換寶可夢後自動失效 */
+    teamMoves: [],
+    teamMovesFor: null,
     ...extra,
   }
 }
@@ -295,6 +298,8 @@ const FIXED_POWERLESS = ['seismic-toss', 'night-shade', 'super-fang', 'final-gam
 
 /** 分享連結或重新整理時，等可學招式載入後再選招 */
 let pendingMove = null
+/** 從隊伍匯入後，等招式載入、推薦算好再自動選第一名（手動選招會取消） */
+let autoPickTopMove = false
 
 watch(
   () => attacker.pokemon?.apiName,
@@ -319,6 +324,7 @@ watch(
 )
 
 watch(selectedMove, (move) => {
+  if (move) autoPickTopMove = false
   if (moveSlug(move) !== 'last-respects') lastRespectsBoostCount.value = 0
   attacker.abilityCondition = true
   field.spreadHitsMultiple = true
@@ -411,7 +417,7 @@ function clearSide(side) {
   if (side === 'attacker') selectedMove.value = null
 }
 
-const SWAP_KEYS = ['pokemon', 'types', 'statPoints', 'natureBoost', 'abilityOptions', 'ability', 'item', 'rank', 'status', 'hpPct']
+const SWAP_KEYS = ['pokemon', 'types', 'statPoints', 'natureBoost', 'abilityOptions', 'ability', 'item', 'rank', 'status', 'hpPct', 'teamMoves', 'teamMovesFor']
 /** 交換攻守：寶可夢連同能力點數、性格、特性、道具、能力等級、狀態、HP 一起交換，
  *  雙方場上的狀態（幫助、壁、友情防守、隱形岩）也跟著交換；天候、場地不動。
  *  招式因可學招式不同而清空。 */
@@ -593,7 +599,8 @@ function normalizeImportedTeamMembers(snapshot) {
       statPoints: cloneStatPoints(raw.statPoints),
       nature: raw.nature || 'serious',
       ability: raw.ability || null,
-      item: raw.item || null,
+      item: raw.item || raw.heldItem || null,
+      moves: Array.isArray(raw.moves) ? raw.moves : [],
     }
   })
 }
@@ -647,9 +654,13 @@ async function importFromTeamMember(side, member) {
   for (const k of Object.keys(box.natureBoost)) box.natureBoost[k] = natureBoostValue(member?.nature, k)
   const ab = slugOfField(member?.ability)
   if (ab) box.ability = ab
-  const it = slugOfField(member?.item)
+  const it = slugOfField(member?.item || member?.heldItem)
   const list = side === 'attacker' ? ATK_ITEMS : DEF_ITEMS
   if (it && !isMega(pokemon)) box.item = list.some((x) => x.id === it) ? it : 'other-item'
+  box.teamMoves = (Array.isArray(member?.moves) ? member.moves : []).map(slugOfField).filter(Boolean)
+  box.teamMovesFor = box.teamMoves.length ? pokemon.apiName : null
+  // 匯入攻擊方：選好推薦的第一招；匯入防禦方：還沒選招時才自動選
+  if (side === 'attacker' || !selectedMove.value) autoPickTopMove = true
 }
 
 /* ═══ 計算 ═══ */
@@ -849,6 +860,12 @@ const comparisonRows = computed(() =>
 
 /* ── 出招推薦 ── */
 const RECOMMEND_COUNT = 4
+/** 只推薦隊伍配置裡的招式（有從隊伍匯入招式時才會顯示開關） */
+const recommendTeamOnly = ref(true)
+const attackerTeamMoves = computed(() =>
+  attacker.teamMovesFor && attacker.teamMovesFor === attacker.pokemon?.apiName ? attacker.teamMoves : [],
+)
+const recommendFromTeam = computed(() => recommendTeamOnly.value && attackerTeamMoves.value.length > 0)
 const SELF_FAINT_MOVES = ['explosion', 'self-destruct', 'misty-explosion', 'final-gambit', 'memento']
 const RECHARGE_MOVES = ['hyper-beam', 'giga-impact', 'blast-burn', 'hydro-cannon', 'frenzy-plant', 'rock-wrecker',
   'roar-of-time', 'eternabeam', 'prismatic-laser', 'meteor-assault']
@@ -874,8 +891,10 @@ function moveDrawbacks(slug) {
 /** 依目前條件計算所有可學招式，取擊倒最快、傷害最高的幾招 */
 const recommendations = computed(() => {
   if (!attacker.pokemon || !defender.pokemon) return []
+  const teamSet = recommendFromTeam.value ? new Set(attackerTeamMoves.value) : null
   const list = (learnableMoves.value || []).filter(
-    (m) => !isStatusLikeMove(m) || moveHitRange(moveSlug(m)) || FIXED_POWERLESS.includes(moveSlug(m)),
+    (m) => (!teamSet || teamSet.has(moveSlug(m))) &&
+      (!isStatusLikeMove(m) || moveHitRange(moveSlug(m)) || FIXED_POWERLESS.includes(moveSlug(m))),
   )
   const seen = new Set()
   const rows = []
@@ -907,6 +926,11 @@ const recommendations = computed(() => {
   rows.sort((a, b) =>
     (turns(a) - turns(b)) || (a.major - b.major) || (b.koChance - a.koChance) || (b.avg - a.avg))
   return rows.slice(0, RECOMMEND_COUNT)
+})
+watch(recommendations, (recs) => {
+  if (!autoPickTopMove || !recs.length) return
+  autoPickTopMove = false
+  selectedMove.value = recs[0].move
 })
 function compareRecommended() {
   pinnedMoves.value = recommendations.value.map((r) => r.move).slice(0, MAX_COMPARE)
@@ -1374,12 +1398,17 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
               <label class="field-label">{{ t('damageCalc.selectMove') }}</label>
               <p v-if="!learnableMoves.length" class="hint-muted small">{{ t('damageCalc.noLearnableMoves') }}</p>
               <template v-else>
-                <div v-if="recommendations.length" class="recommend-box">
+                <div v-if="recommendations.length || recommendFromTeam" class="recommend-box">
                   <div class="recommend-head">
                     <span class="recommend-title"><span class="material-symbols-rounded" aria-hidden="true">recommend</span>{{ t('damageCalc.recommendTitle') }}</span>
-                    <button type="button" class="linkish small" @click="compareRecommended">{{ t('damageCalc.recommendCompare') }}</button>
+                    <button v-if="recommendations.length" type="button" class="linkish small" @click="compareRecommended">{{ t('damageCalc.recommendCompare') }}</button>
                   </div>
                   <p class="hint-muted small recommend-hint">{{ t('damageCalc.recommendHint') }}</p>
+                  <label v-if="attackerTeamMoves.length" class="recommend-team-toggle">
+                    <input v-model="recommendTeamOnly" type="checkbox" />
+                    <span>{{ t('damageCalc.recommendTeamOnly', { n: attackerTeamMoves.length }) }}</span>
+                  </label>
+                  <p v-if="recommendFromTeam && !recommendations.length" class="hint-muted small">{{ t('damageCalc.recommendTeamEmpty') }}</p>
                   <ol class="recommend-list">
                     <li v-for="(rec, i) in recommendations" :key="rec.move.name">
                       <button
@@ -2532,6 +2561,8 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .recommend-title { display: inline-flex; align-items: center; gap: 4px; font-weight: 700; font-size: var(--fs-sm); }
 .recommend-title .material-symbols-rounded { font-size: 18px; color: var(--accent); }
 .recommend-hint { margin: 2px 0 8px; }
+.recommend-team-toggle { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 600; cursor: pointer; }
+.recommend-team-toggle input { accent-color: var(--accent); width: 16px; height: 16px; }
 .recommend-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .recommend-item {
   width: 100%; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 8px;
