@@ -111,8 +111,8 @@
 
 | 缺少的欄位 | 用途 | 建議來源 |
 |---|---|---|
-| `Move.target`（單體／全體／全場） | 自動套用全體技 ×0.75 | PokeAPI `move.target` | ✅ 前端以 `src/data/moveFlags.js` 暫代
-| `Move` 旗標：接觸、拳、咬、切割、聲音、波動、反作用力、追加效果 | 硬爪、鐵拳、強壯之顎、鋒銳、龐克搖滾、超級發射器、捨身、強行、Unseen Fist | PokeAPI `meta` 與 Showdown `moves.ts` 的 flags | ✅ 接觸、追加效果已由 `moveFlags.js` 暫代；拳、咬、切割等尚未收錄
+| `Move.target`（單體／全體／全場） | 自動套用全體技 ×0.75 | PokeAPI `move.target`（✅ 前端以 `src/data/moveFlags.js` 暫代） |
+| `Move` 旗標：接觸、拳、咬、切割、聲音、波動、反作用力、追加效果 | 硬爪、鐵拳、強壯之顎、鋒銳、龐克搖滾、超級發射器、捨身、強行、Unseen Fist | PokeAPI `meta` 與 Showdown `moves.ts` 的 flags（✅ 接觸、追加效果已由 `moveFlags.js` 暫代；拳、咬、切割等尚未收錄） |
 | `Move.priority`、連續攻擊次數 | 連續招式、先制招式的顯示 | PokeAPI `meta.min_hits/max_hits` |
 | `Pokemon.weight` | 打草結、踢倒、重磅衝撞、高溫重壓 | PokeAPI `pokemon.weight` |
 | 固定傷害、變動威力招式的規則表 | 目前威力是空值，會被過濾掉 | 前端寫死規則表即可 |
