@@ -894,9 +894,10 @@
     "worst": "Worst matchups",
     "moves": "Move win rates",
     "movesHint": "Win rate in games that included this move.",
-    "pick": "Pick a Pokémon to see its win rate against each opponent and with each move.",
     "matrixHint": "Win rate (%) of the row Pokémon against the column Pokémon, sorted by the tier list.",
-    "tiers": "Tiers: {list}, the rest are D."
+    "tiers": "Tiers: {list}, the rest are D.",
+    "overall": "Overall",
+    "toMoves": "Moves"
   },
   "rankLadder": {
     "tiers": {
