@@ -954,6 +954,10 @@ public class MoveSyncService {
 
     // ─── 更新工具 ────────────────────────────────────────────
 
+    static boolean isPlaceholder(String text) {
+        return text == null || text.strip().replaceAll("[—–\\-－?？無无]", "").isEmpty();
+    }
+
     private boolean applyMoveUpdates(Move move, String displayName, PokemonType type,
                                      MoveCategory category, Integer power, Integer accuracy, int pp,
                                      String desc, String game8Url) {
@@ -982,7 +986,8 @@ public class MoveSyncService {
             move.setPp(pp);
             changed = true;
         }
-        if (desc != null && !desc.equals(move.getDescription())) {
+        // Game8 部分招式只給「—」佔位，不要拿來蓋掉既有說明
+        if (desc != null && !isPlaceholder(desc) && !desc.equals(move.getDescription())) {
             move.setDescription(desc);
             changed = true;
         }
