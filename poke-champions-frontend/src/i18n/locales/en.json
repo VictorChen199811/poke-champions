@@ -95,6 +95,15 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v2.0.2",
+        "headline": "Recommend moves from your team set",
+        "date": "2026-12-09",
+        "items": [
+          "After importing the attacker from a team, move recommendations can be limited to the team set's moves (on by default; uncheck to see every learnable move)",
+          "Fixed held items not being brought over when importing from a team"
+        ]
+      },
+      {
         "version": "v2.0.1",
         "headline": "Damage calculator overhaul",
         "date": "2026-12-09",
@@ -697,7 +706,9 @@
       "firstTurn": "First turn only",
       "selfDrop": "Lowers own stats",
       "recoil": "Recoil"
-    }
+    },
+    "recommendTeamOnly": "Only recommend moves from the team set ({n})",
+    "recommendTeamEmpty": "None of the team set's moves can damage this Pokémon. Uncheck to see every learnable move."
   },
   "pokemon": {
     "types": {
