@@ -1,0 +1,42 @@
+/* 後台各頁共用的版面（以 <style scoped src> 引入） */
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--fs-xl);
+  color: var(--text-primary);
+  margin: 0 0 28px;
+}
+.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent); }
+.section { margin-bottom: 32px; }
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.section-head h2 { margin: 0; font-size: var(--fs-lg); color: var(--text-primary); }
+.link { color: var(--accent); font-size: var(--fs-sm); }
+.note { margin: 12px 0 0; color: var(--text-muted); font-size: var(--fs-sm); line-height: 1.6; }
+.error { margin: 0; color: var(--danger); font-size: var(--fs-sm); }
+.panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 4px 20px;
+  overflow-x: auto;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+}
+.row + .row { border-top: 1px solid var(--border); }
+.row .muted { color: var(--text-muted); }
+.ok { color: var(--success); }
+.warn { color: var(--warning); }
+.bad { color: var(--danger); }

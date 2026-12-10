@@ -16,6 +16,8 @@ alwaysApply: false
 | `AdminDashboard.vue` | `/admin` | 後台首頁（`AdminLayout` 預設子路由） |
 | `AdminTeams.vue` | `/admin/teams` | 管理被回報失效的分享隊伍 |
 | `AdminSchedule.vue` | `/admin/schedule` | Limitless／VGC 排程設定（唯讀）與立即執行；後端：`GET /api/admin/schedule`、`POST /api/admin/schedule/run` |
+| `AdminPlakoro.vue` | `/admin/plakoro` | PLAKORO 子站的玩家、天梯、好友房間統計；後端：`GET /api/admin/plakoro/stats`（唯讀 Realtime Database，只回傳加總數字） |
+| `AdminPlakoroData.vue` | `/admin/plakoro/data` | PLAKORO 官方資料同步狀態（GitHub 公開 API）與需要人工補的資料 |
 
 ## 登入驗證
 

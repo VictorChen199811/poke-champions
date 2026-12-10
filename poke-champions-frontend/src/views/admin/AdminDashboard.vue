@@ -1,120 +1,69 @@
 <script setup>
-import { ref, onMounted } from 'vue'
+import { computed, onMounted, reactive } from 'vue'
 import { adminApi } from '../../api/adminApi'
+import AdminStatCards from './AdminStatCards.vue'
 
-const stats = ref(null)
-const loading = ref(true)
+// 兩站分開讀取：其中一邊連不上時，另一邊照常顯示
+const main = reactive({ data: null, error: false })
+const plakoro = reactive({ data: null, error: false })
 
-const cards = [
-  { key: 'totalTeams',    label: '總隊伍數',    icon: 'groups',       color: '#3b82f6' },
-  { key: 'publicTeams',   label: '公開隊伍',    icon: 'public',       color: 'var(--success)' },
-  { key: 'reportedTeams', label: '被回報隊伍',  icon: 'flag',         color: 'var(--warning)' },
-  { key: 'expiredTeams',  label: '已標記失效',  icon: 'cancel',       color: 'var(--danger)' },
-  { key: 'totalViews',    label: '總瀏覽數',    icon: 'visibility',   color: '#8b5cf6' },
-]
+const mainCards = computed(() => [
+  { key: 'totalTeams', label: '總隊伍數', icon: 'groups', color: '#3b82f6' },
+  { key: 'publicTeams', label: '公開隊伍', icon: 'public', color: 'var(--success)' },
+  { key: 'reportedTeams', label: '被回報隊伍', icon: 'flag', color: 'var(--warning)' },
+  { key: 'expiredTeams', label: '已標記失效', icon: 'cancel', color: 'var(--danger)' },
+  { key: 'totalViews', label: '總瀏覽數', icon: 'visibility', color: '#8b5cf6' },
+].map((c) => ({ ...c, value: main.data[c.key] })))
 
-onMounted(async () => {
+const plakoroCards = computed(() => [
+  { key: 'players', label: '有存資料的登入玩家', icon: 'person', color: '#3b82f6', value: plakoro.data.players.total },
+  { key: 'ladder', label: '本季天梯玩家', icon: 'trophy', color: 'var(--warning)', value: plakoro.data.ladder.seasonPlayers },
+  { key: 'matches', label: '本季天梯場數', icon: 'swords', color: '#8b5cf6', value: plakoro.data.ladder.seasonMatches },
+  { key: 'rooms', label: '進行中的好友房間', icon: 'meeting_room', color: 'var(--success)', value: plakoro.data.rooms.active },
+])
+
+async function load(target, request) {
   try {
-    const { data } = await adminApi.getStats()
-    stats.value = data
+    target.data = (await request()).data
   } catch (e) {
     console.error('Failed to load stats', e)
-  } finally {
-    loading.value = false
+    target.error = true
   }
+}
+
+onMounted(() => {
+  load(main, adminApi.getStats)
+  load(plakoro, adminApi.getPlakoroStats)
 })
 </script>
 
 <template>
-  <div class="admin-dashboard">
+  <div>
     <h1 class="page-title">
       <span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
-      儀表板
+      總覽
     </h1>
 
-    <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-    </div>
-
-    <div v-else-if="stats" class="stats-grid">
-      <div v-for="c in cards" :key="c.key" class="stat-card">
-        <div class="stat-icon" :style="{ background: c.color + '22', color: c.color }">
-          <span class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
-        </div>
-        <div class="stat-body">
-          <span class="stat-value">{{ stats[c.key]?.toLocaleString() ?? '—' }}</span>
-          <span class="stat-label">{{ c.label }}</span>
-        </div>
+    <section class="section">
+      <div class="section-head">
+        <h2>Poké Champions</h2>
+        <router-link to="/admin/teams" class="link">隊伍管理</router-link>
       </div>
-    </div>
+      <p v-if="main.error" class="error" role="alert">讀取失敗，請重新整理；持續失敗請登出後再登入。</p>
+      <AdminStatCards v-else-if="main.data" :cards="mainCards" />
+      <p v-else class="note" role="status">讀取中…</p>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>PLAKORO</h2>
+        <router-link to="/admin/plakoro" class="link">玩家與天梯</router-link>
+      </div>
+      <p v-if="plakoro.error" class="error" role="alert">讀取失敗，請重新整理；持續失敗請登出後再登入。</p>
+      <AdminStatCards v-else-if="plakoro.data" :cards="plakoroCards" />
+      <p v-else class="note" role="status">讀取中…</p>
+    </section>
   </div>
 </template>
 
-<style scoped>
-.admin-dashboard { padding: 0; }
-
-.page-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--fs-xl);
-  color: var(--text-primary);
-  margin: 0 0 28px;
-}
-.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent); }
-
-.loading-state {
-  display: flex;
-  justify-content: center;
-  padding: 60px 0;
-}
-.loading-state .material-symbols-rounded { font-size: 32px; color: var(--accent); }
-
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-  gap: 16px;
-}
-
-.stat-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-}
-
-.stat-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--radius-md);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-.stat-icon .material-symbols-rounded { font-size: 24px; }
-
-.stat-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.stat-value {
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-  line-height: 1.2;
-}
-
-.stat-label {
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
-.spin { animation: spin 1s linear infinite; }
-</style>
+<style scoped src="./adminPage.css"></style>
