@@ -55,7 +55,7 @@ async function fetchPage(path, page) {
   return res.text()
 }
 
-function parseItems(html, category) {
+function parseItems(html, category, page) {
   return html
     .split('<li class="p-faq__listItem">')
     .slice(1)
@@ -71,6 +71,8 @@ function parseItems(html, category) {
         question,
         answer: toText(a[1]),
         // 「関連カード」的招式卡代碼，和 cards.json 的招式 id 相同
+        // 官方原文所在的分頁，讓每一題都能連回官方（官方沒有單題錨點）
+        url: `${BASE}${CATEGORIES[category]}?page=${page}`,
         cards: [...new Set([...block.matchAll(/<button[^>]*data-modal-id="([^"]+)"[^>]*p-faq__connectionLinkAnker/g)].map((m) => m[1]))],
       }
     })
@@ -80,10 +82,10 @@ const items = []
 for (const [category, path] of Object.entries(CATEGORIES)) {
   const first = await fetchPage(path, 1)
   const pages = Math.max(1, ...[...first.matchAll(/[?&]page=(\d+)/g)].map((m) => +m[1]))
-  items.push(...parseItems(first, category))
+  items.push(...parseItems(first, category, 1))
   for (let p = 2; p <= pages; p++) {
     await sleep(300)
-    items.push(...parseItems(await fetchPage(path, p), category))
+    items.push(...parseItems(await fetchPage(path, p), category, p))
   }
 }
 

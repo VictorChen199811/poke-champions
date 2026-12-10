@@ -70,7 +70,10 @@ function toggleAll() {
     <header>
       <h1 class="rules__title">{{ t('rules.title') }}</h1>
       <p class="rules__desc">{{ t('rules.desc') }}</p>
-      <a class="rules__jump" href="#rules-setup">↓ {{ t('rules.toSetup') }}</a>
+      <p class="rules__links">
+        <a class="rules__official" :href="FAQ_SOURCE" target="_blank" rel="noopener">{{ t('rules.officialFaqFull') }} ↗</a>
+        <a class="rules__jump" href="#rules-setup">↓ {{ t('rules.toSetup') }}</a>
+      </p>
     </header>
 
     <section class="rules__faq" aria-labelledby="rules-faq-title">
@@ -129,6 +132,9 @@ function toggleAll() {
                   {{ text.pokemonLabel(m.pokemon) }}・{{ text.moveLabel(m) }}
                 </RouterLink>
               </p>
+              <p class="qa__src">
+                <a :href="item.official" target="_blank" rel="noopener">{{ t('rules.viewOfficial') }} ↗</a>
+              </p>
             </div>
           </details>
         </li>
@@ -158,7 +164,10 @@ function toggleAll() {
 .rules { display: flex; flex-direction: column; gap: 20px; }
 .rules__title { font-size: var(--fs-title); }
 .rules__desc { margin-top: 4px; color: var(--text-secondary); }
-.rules__jump { display: inline-block; margin-top: 8px; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
+.rules__links { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; }
+.rules__official { font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
+.rules__official:hover { text-decoration: underline; }
+.rules__jump { display: inline-block; font-size: var(--fs-md); font-weight: 700; text-decoration: none; }
 .rules__jump:hover { text-decoration: underline; }
 
 .rules__faq { display: flex; flex-direction: column; gap: 12px; }
@@ -200,6 +209,9 @@ function toggleAll() {
 .qa__answer { display: flex; align-items: flex-start; gap: 10px; color: var(--text-secondary); }
 .qa__note { font-size: var(--fs-sm); color: var(--warning); }
 .qa__cards { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-left: calc(1.6rem + 10px); font-size: var(--fs-sm); }
+.qa__src { padding-left: calc(1.6rem + 10px); font-size: var(--fs-sm); }
+.qa__src a { color: var(--text-muted); }
+.qa__src a:hover { color: inherit; }
 .qa__cards-label { font-weight: 700; color: var(--text-muted); }
 .qa__card { padding: 2px 10px; text-decoration: none; border: 1px solid var(--border-light); border-radius: 999px; }
 .qa__card:hover { border-color: var(--accent); background: var(--accent-soft); }
