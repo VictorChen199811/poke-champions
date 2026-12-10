@@ -1,4 +1,5 @@
 <script setup>
+import { nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 
@@ -11,16 +12,38 @@ function logout() {
   router.replace('/admin/login')
 }
 
-const navItems = [
-  { path: '/admin', label: '儀表板', icon: 'dashboard', exact: true },
-  { path: '/admin/teams', label: '隊伍管理', icon: 'list_alt' },
-  { path: '/admin/schedule', labelKey: 'admin.nav.schedule', icon: 'schedule' },
+// 兩個站共用這個後台，依站分組
+const navGroups = [
+  { items: [{ path: '/admin', label: '總覽', icon: 'dashboard', exact: true }] },
+  {
+    title: 'Poké Champions',
+    items: [
+      { path: '/admin/teams', label: '隊伍管理', icon: 'list_alt' },
+      { path: '/admin/schedule', labelKey: 'admin.nav.schedule', icon: 'schedule' },
+    ],
+  },
+  {
+    title: 'PLAKORO',
+    items: [
+      { path: '/admin/plakoro', label: '玩家與天梯', icon: 'trophy', exact: true },
+      { path: '/admin/plakoro/data', label: '官方資料', icon: 'sync' },
+    ],
+  },
 ]
 
 function isActive(item) {
   if (item.exact) return route.path === item.path
   return route.path.startsWith(item.path)
 }
+
+// 手機版的導覽是橫向捲動的，換頁後把目前的項目捲進畫面
+const nav = ref(null)
+async function showActive() {
+  await nextTick()
+  nav.value?.querySelector('.nav-item.active')?.scrollIntoView({ block: 'nearest', inline: 'center' })
+}
+onMounted(showActive)
+watch(() => route.path, showActive)
 </script>
 
 <template>
@@ -31,16 +54,19 @@ function isActive(item) {
         <span class="brand-text">Admin</span>
       </div>
 
-      <nav class="sidebar-nav">
-        <router-link
-          v-for="item in navItems"
-          :key="item.path"
-          :to="item.path"
-          :class="['nav-item', { active: isActive(item) }]"
-        >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
-          {{ item.labelKey ? t(item.labelKey) : item.label }}
-        </router-link>
+      <nav ref="nav" class="sidebar-nav" aria-label="後台導覽">
+        <div v-for="(group, i) in navGroups" :key="i" class="nav-group">
+          <span v-if="group.title" class="nav-group-title">{{ group.title }}</span>
+          <router-link
+            v-for="item in group.items"
+            :key="item.path"
+            :to="item.path"
+            :class="['nav-item', { active: isActive(item) }]"
+          >
+            <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
+            {{ item.labelKey ? t(item.labelKey) : item.label }}
+          </router-link>
+        </div>
       </nav>
 
       <div class="sidebar-footer">
@@ -101,8 +127,16 @@ function isActive(item) {
 .sidebar-nav {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
   flex: 1;
+}
+.nav-group { display: flex; flex-direction: column; gap: 4px; }
+.nav-group-title {
+  padding: 0 12px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
 }
 
 .nav-item {
@@ -164,6 +198,8 @@ function isActive(item) {
   }
   .sidebar-brand { margin-bottom: 0; }
   .sidebar-nav { flex-direction: row; flex: unset; }
+  .nav-group { flex-direction: row; align-items: center; }
+  .nav-item { white-space: nowrap; }
   .sidebar-footer {
     flex-direction: row;
     border-top: none;

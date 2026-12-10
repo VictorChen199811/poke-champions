@@ -29,6 +29,8 @@ export const adminApi = {
   login: (username, password) => adminClient.post('/login', { username, password }),
 
   getStats: () => adminClient.get('/stats'),
+  /** PLAKORO 子站：玩家、天梯、好友房間的加總數字 */
+  getPlakoroStats: () => adminClient.get('/plakoro/stats', { timeout: 30_000 }),
 
   getTeams: (params = {}) => adminClient.get('/teams', { params }),
 

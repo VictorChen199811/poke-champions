@@ -259,6 +259,16 @@ const router = createRouter({
           name: 'admin-schedule',
           component: () => import('../views/admin/AdminSchedule.vue'),
         },
+        {
+          path: 'plakoro',
+          name: 'admin-plakoro',
+          component: () => import('../views/admin/AdminPlakoro.vue'),
+        },
+        {
+          path: 'plakoro/data',
+          name: 'admin-plakoro-data',
+          component: () => import('../views/admin/AdminPlakoroData.vue'),
+        },
       ],
     },
     {
