@@ -157,6 +157,7 @@ public class OfficialRosterScraperService {
                 if (zhName != null) {
                     pokemon.setChineseName(zhName);
                 }
+                fillJapaneseName(pokemon);
                 allPokemon.add(pokemonRepository.save(pokemon));
             }
 
@@ -181,6 +182,7 @@ public class OfficialRosterScraperService {
                 if (megaZh != null) {
                     mega.setChineseName(megaZh);
                 }
+                fillJapaneseName(mega);
                 allPokemon.add(pokemonRepository.save(mega));
             }
 
@@ -312,6 +314,13 @@ public class OfficialRosterScraperService {
         season.setEndDate(end);
         season.setSourceUrl(url);
         return seasonRepository.save(season);
+    }
+
+    /** 新加入名冊的寶可夢沒有日文名時，依圖鑑編號補上（不覆寫既有值）。 */
+    private static void fillJapaneseName(Pokemon pokemon) {
+        if (pokemon.getJapaneseName() != null && !pokemon.getJapaneseName().isBlank()) return;
+        String ja = com.pokechampions.backend.util.SpeciesJapaneseNames.forDex(pokemon.getNationalDexNumber());
+        if (ja != null) pokemon.setJapaneseName(ja);
     }
 
     private int guessDexFromMegaSlug(String megaSlug, List<Pokemon> allPokemon) {
