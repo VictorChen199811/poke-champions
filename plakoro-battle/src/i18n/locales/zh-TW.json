@@ -763,7 +763,27 @@
       "saved": "已儲存「{name}」",
       "limit": "最多只能存 {n} 組構築，請先刪除不用的。",
       "needComplete": "先把招式卡選滿才能儲存。",
-      "signInHint": "登入後可以把配置存成構築，下次直接選用。"
+      "signInHint": "登入後可以把配置存成構築，下次直接選用。",
+      "image": {
+        "export": "匯出圖片",
+        "title": "構築圖片",
+        "rendering": "圖片產生中…",
+        "failed": "圖片產生失敗，請再試一次。",
+        "download": "下載圖片",
+        "share": "分享",
+        "hint": "手機上也可以長按圖片存到相簿。",
+        "rateLabel": "能量檢定成功率",
+        "die": "能量骰 {n}",
+        "extraDie": "進化追加骰 {n}",
+        "typeText": "{type}屬性",
+        "weaknessTitle": "弱點 {type} +{n}",
+        "weaknessDesc": "受到{type}屬性招式攻擊時，傷害增加 {n}",
+        "convex": "凸面",
+        "concave": "凹面",
+        "single": "單能量 {n}",
+        "double": "雙能量 {n}",
+        "footer": "{site}・玩家自製非官方工具"
+      }
     },
     "record": {
       "title": "戰績",

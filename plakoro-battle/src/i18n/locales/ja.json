@@ -763,7 +763,27 @@
       "saved": "「{name}」を保存しました",
       "limit": "構築は{n}個まで保存できます。使わないものを先に削除してください。",
       "needComplete": "ワザカードをすべて選ぶと保存できます。",
-      "signInHint": "ログインすると、このセットを構築として保存して次回すぐに使えます。"
+      "signInHint": "ログインすると、このセットを構築として保存して次回すぐに使えます。",
+      "image": {
+        "export": "画像で書き出す",
+        "title": "構築画像",
+        "rendering": "画像を作成中…",
+        "failed": "画像を作成できませんでした。もう一度お試しください。",
+        "download": "ダウンロード",
+        "share": "共有",
+        "hint": "スマホでは画像を長押しして保存することもできます。",
+        "rateLabel": "エネコロ成功率",
+        "die": "エネコロ {n}",
+        "extraDie": "進化追加エネコロ {n}",
+        "typeText": "{type}タイプ",
+        "weaknessTitle": "弱点 {type} +{n}",
+        "weaknessDesc": "{type}タイプのワザを受けるとダメージ+{n}",
+        "convex": "凸面",
+        "concave": "凹面",
+        "single": "単エネ {n}",
+        "double": "2エネ {n}",
+        "footer": "{site}・ファン制作の非公式ツール"
+      }
     },
     "record": {
       "title": "戦績",
