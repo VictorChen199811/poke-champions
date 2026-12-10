@@ -195,6 +195,10 @@
   "question": "Do I have to show my opponent the energy dice I will add through evolution during setup?",
   "answer": "No. You do not have to show them during setup.\nShow your opponent the dice you want to add when you increase your energy dice.\nOnce added through evolution, those dice cannot be swapped for other energy dice during battle."
  },
+ "basic-e9f8a89e": {
+  "question": "Before rolling energy dice for a move, if I want to use a different move, can I take back the move card I was about to use this turn and play another one?",
+  "answer": "Yes.\nAs long as you haven't rolled the energy dice or other dice yet, you can play a different move card instead.\nIn this case, the move card you took back does not count as used."
+ },
  "moves-1f66cb02": {
   "question": "While Charmeleon's \"Hot Smokescreen\" character-die effect is active, my opponent chooses Bulbasaur's \"Evolution Chance!\"\nThe evolution-die check succeeds, and the character-die check shows {{face:front}}.\nCan Bulbasaur evolve into Ivysaur with \"Evolution Chance!\"?",
   "answer": "No."
@@ -237,7 +241,7 @@
  },
  "moves-a83af859": {
   "question": "While Altaria's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} character-die effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
-  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 1 character die on my next turn."
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 character dice on my next turn."
  },
  "moves-afd6636a": {
   "question": "Chansey's \"Chance Tackle\" character-die effect lets me reroll my character die next turn.\nCan I choose not to reroll it at all?",
@@ -381,7 +385,7 @@
  },
  "moves-11f2c23a": {
   "question": "While Moltres's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
-  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 1 character die on my next turn."
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 character dice on my next turn."
  },
  "moves-113ce626": {
   "question": "Bulbasaur succeeds at both checks for \"Leech Seed\".\nHow do I \"roll 1 more energy die on my next turn\"?",
