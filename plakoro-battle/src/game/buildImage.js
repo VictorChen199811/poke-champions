@@ -12,7 +12,7 @@ const ICONS = { evolution: evolutionIcon }
 
 // 圖片固定用網站的深色主題配色（和 style.css 的 :root 一致），不跟著使用者目前選的深淺色
 const C = {
-  bg: '#14161f',
+  bg: '#0f1118',
   card: '#1f2331',
   cardLine: 'rgba(255,255,255,0.09)',
   chip: '#2a3044',
@@ -228,245 +228,376 @@ async function loadAssets(data) {
 export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-serif' } = {}) {
   const assets = await loadAssets(data)
   const F = fontFamily
-  // 先畫在夠高的畫布上，最後依實際高度裁切
-  const MAX_H = 5000
+  const tint = typeColor(data.pokemon.type)
+  // 先算出招式卡的高度，才知道整張圖多高（背景的光暈與點陣要鋪滿全圖）
+  const scratch = document.createElement('canvas').getContext('2d')
+  const moveLayouts = data.moves.map((m) => moveLayout(scratch, F, m, INNER))
+  const perRow = 3
+  const tile = 86
+  const dieH = 86 + 3 * (tile + 18)
+  const diceRows = Math.ceil(data.dice.length / perRow)
+  const H = Math.ceil(
+    PAD + 118 + 36 + 390 + 56
+    + 66 + moveLayouts.reduce((n, l) => n + l.height + 16, 0) + 40
+    + 66 + diceRows * (dieH + GAP) + 30
+    + 190 + PAD,
+  )
+
   const canvas = document.createElement('canvas')
   canvas.width = IMAGE_WIDTH * scale
-  canvas.height = MAX_H * scale
+  canvas.height = H * scale
   const ctx = canvas.getContext('2d')
   ctx.scale(scale, scale)
-  ctx.fillStyle = C.bg
-  ctx.fillRect(0, 0, IMAGE_WIDTH, MAX_H)
   ctx.textBaseline = 'middle'
+  drawBackground(ctx, H, tint)
 
-  // ── 頁首色帶：站名小字、構築名稱大字 ──
-  const bandH = 230
-  const band = ctx.createLinearGradient(0, 0, IMAGE_WIDTH, bandH)
-  band.addColorStop(0, '#4a56d6')
-  band.addColorStop(1, '#2b2f7c')
-  ctx.fillStyle = band
-  ctx.fillRect(0, 0, IMAGE_WIDTH, bandH)
-  // 色帶右側淡淡的骰子點數裝飾
-  ctx.fillStyle = 'rgba(255,255,255,0.07)'
-  for (const [cx, cy] of [[0, 0], [1, 1], [2, 2], [0, 2], [2, 0]]) {
-    ctx.beginPath()
-    ctx.arc(IMAGE_WIDTH - 210 + cx * 70, 45 + cy * 70, 22, 0, Math.PI * 2)
-    ctx.fill()
-  }
+  // ── 頁首：Logo、站名，右上角標籤 ──
+  let y = PAD
   if (assets.logo) {
     ctx.save()
-    roundRect(ctx, PAD, 44, 64, 64, 16)
+    roundRect(ctx, PAD, y, 56, 56, 14)
     ctx.clip()
-    ctx.drawImage(assets.logo, PAD, 44, 64, 64)
+    ctx.drawImage(assets.logo, PAD, y, 56, 56)
     ctx.restore()
   }
-  ctx.font = font(F, 30, 800)
-  ctx.fillStyle = '#fff'
-  ctx.fillText(data.title, PAD + 82, 66)
-  ctx.font = font(F, 20, 600)
-  ctx.fillStyle = 'rgba(255,255,255,0.7)'
-  ctx.fillText(data.label, PAD + 82, 96)
-  fitFont(ctx, F, data.subtitle, INNER, 54, 30, 800)
-  ctx.fillStyle = '#fff'
-  ctx.fillText(data.subtitle, PAD, 168)
-  let y = bandH + 40
-
-  // ── 寶可夢：圓形照片（類型色光暈）＋名稱與 HP、類型、弱點標籤 ──
-  const r = 140
-  const ccx = PAD + r
-  const ccy = y + r
-  const tint = typeColor(data.pokemon.type)
-  const glow = ctx.createRadialGradient(ccx, ccy, r * 0.2, ccx, ccy, r)
-  glow.addColorStop(0, `${tint}88`)
-  glow.addColorStop(1, `${tint}22`)
-  ctx.beginPath()
-  ctx.arc(ccx, ccy, r, 0, Math.PI * 2)
-  ctx.fillStyle = glow
-  ctx.fill()
-  ctx.lineWidth = 4
-  ctx.strokeStyle = `${tint}cc`
-  ctx.stroke()
-  ctx.save()
-  ctx.beginPath()
-  ctx.arc(ccx, ccy, r - 14, 0, Math.PI * 2)
-  ctx.fillStyle = '#fff'
-  ctx.fill()
-  ctx.clip()
-  drawContain(ctx, assets.pokemon, ccx - r + 44, ccy - r + 44, r * 2 - 88, r * 2 - 88)
-  ctx.restore()
+  ctx.font = font(F, 26, 800)
+  ctx.fillStyle = C.text
+  ctx.fillText(data.title, PAD + 72, y + 28)
   {
-    const ix = PAD + r * 2 + 40
-    const iw = IMAGE_WIDTH - PAD - ix
-    fitFont(ctx, F, data.pokemon.name, iw, 58, 30, 800)
-    ctx.fillStyle = C.text
-    ctx.fillText(data.pokemon.name, ix, y + 62)
-    // 標籤：HP、類型、弱點
-    let py = y + 122
-    const pill = (px, icon, text, color) => {
-      ctx.font = font(F, 26, 700)
-      const tw = ctx.measureText(text).width
-      const w = (icon ? 40 + 12 : 0) + tw + 36
-      fillRound(ctx, px, py, w, 56, 28, C.chip)
-      let tx = px + 18
-      if (icon) {
-        drawEnergy(ctx, assets, [icon], px + 10, py + 8, 40)
-        tx = px + 10 + 40 + 12
-      }
+    ctx.font = font(F, 16, 800)
+    const tag = 'BUILD CARD'
+    const tw = spacedWidth(ctx, tag, 3)
+    const w = tw + 36
+    strokeRound(ctx, IMAGE_WIDTH - PAD - w, y + 10, w, 36, 18, 'rgba(255,255,255,0.28)', 1.5)
+    ctx.fillStyle = C.sub
+    spacedText(ctx, tag, IMAGE_WIDTH - PAD - w + 18, y + 29, 3)
+  }
+  y += 92
+  // 構築名稱：大標題，前面一條類型色的色條
+  fillRound(ctx, PAD, y - 4, 8, 64, 4, tint)
+  fitFont(ctx, F, data.subtitle, INNER - 30, 56, 30, 900)
+  ctx.fillStyle = C.text
+  ctx.fillText(data.subtitle, PAD + 28, y + 28)
+  y += 26 + 36 + 26
+
+  // ── 主視覺卡：類型色漸層＋斜紋，左邊傾斜的角色骰照片，右邊名稱與數值 ──
+  const heroH = 390
+  ctx.save()
+  roundRect(ctx, PAD, y, INNER, heroH, 32)
+  ctx.clip()
+  const hg = ctx.createLinearGradient(PAD, y, PAD + INNER, y + heroH)
+  hg.addColorStop(0, shade(tint, 0.55))
+  hg.addColorStop(0.55, shade(tint, 0.22))
+  hg.addColorStop(1, '#151826')
+  ctx.fillStyle = hg
+  ctx.fillRect(PAD, y, INNER, heroH)
+  // 斜紋
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)'
+  ctx.lineWidth = 14
+  for (let k = -heroH; k < INNER; k += 46) {
+    ctx.beginPath()
+    ctx.moveTo(PAD + k, y + heroH)
+    ctx.lineTo(PAD + k + heroH, y)
+    ctx.stroke()
+  }
+  // 大大的 HP 數字當浮水印
+  ctx.font = font(F, 260, 900)
+  ctx.fillStyle = 'rgba(255,255,255,0.06)'
+  ctx.textAlign = 'right'
+  ctx.fillText(String(data.pokemon.hp), PAD + INNER + 20, y + heroH - 70)
+  ctx.textAlign = 'left'
+  ctx.restore()
+  strokeRound(ctx, PAD, y, INNER, heroH, 32, 'rgba(255,255,255,0.14)', 1.5)
+
+  // 照片：白底圓角卡，稍微傾斜、帶陰影
+  {
+    const ps = 290
+    const pcx = PAD + 44 + ps / 2
+    const pcy = y + heroH / 2
+    ctx.save()
+    ctx.translate(pcx, pcy)
+    ctx.rotate(-0.06)
+    ctx.shadowColor = 'rgba(0,0,0,0.45)'
+    ctx.shadowBlur = 40
+    ctx.shadowOffsetY = 18
+    fillRound(ctx, -ps / 2, -ps / 2, ps, ps, 28, '#fff')
+    ctx.shadowColor = 'transparent'
+    drawContain(ctx, assets.pokemon, -ps / 2 + 20, -ps / 2 + 20, ps - 40, ps - 40)
+    // 左上角的類型徽章
+    ctx.shadowColor = 'rgba(0,0,0,0.3)'
+    ctx.shadowBlur = 12
+    fillRound(ctx, -ps / 2 - 16, -ps / 2 - 16, 64, 64, 18, '#fff')
+    ctx.shadowColor = 'transparent'
+    drawEnergy(ctx, assets, [data.pokemon.type], -ps / 2 - 10, -ps / 2 - 10, 52)
+    ctx.restore()
+  }
+  {
+    const ix = PAD + 44 + 290 + 56
+    const iw = PAD + INNER - 40 - ix
+    let iy = y + 58
+    ctx.font = font(F, 15, 800)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
+    spacedText(ctx, 'POKÉMON', ix, iy, 3)
+    iy += 50
+    fitFont(ctx, F, data.pokemon.name, iw, 66, 32, 900)
+    ctx.fillStyle = '#fff'
+    ctx.fillText(data.pokemon.name, ix, iy)
+    iy += 70
+    // HP：小字標籤＋大數字
+    ctx.font = font(F, 22, 800)
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'
+    ctx.fillText('HP', ix, iy + 8)
+    ctx.font = font(F, 58, 900)
+    ctx.fillStyle = '#fff'
+    ctx.fillText(String(data.pokemon.hp), ix + 42, iy)
+    iy += 62
+    // 類型與弱點：半透明玻璃標籤
+    const glass = (px, py, icon, text, color) => {
+      ctx.font = font(F, 23, 700)
+      const w = 38 + 10 + ctx.measureText(text).width + 30
+      fillRound(ctx, px, py, w, 50, 25, 'rgba(255,255,255,0.12)')
+      strokeRound(ctx, px, py, w, 50, 25, 'rgba(255,255,255,0.18)', 1.5)
+      drawEnergy(ctx, assets, [icon], px + 7, py + 7, 36)
       ctx.fillStyle = color
-      ctx.fillText(text, tx, py + 29)
+      ctx.fillText(text, px + 7 + 36 + 12, py + 26)
       return w
     }
-    const hpW = pill(ix, null, data.pokemon.hpText, C.text)
-    pill(ix + hpW + 12, data.pokemon.type, data.pokemon.typeText, C.text)
-    py += 72
-    pill(ix, data.pokemon.weakness, data.pokemon.weaknessTitle, C.damage)
-    fitFont(ctx, F, data.pokemon.weaknessDesc, iw, 21, 14, 500)
-    ctx.fillStyle = C.muted
-    ctx.fillText(data.pokemon.weaknessDesc, ix, py + 86)
+    glass(ix, iy, data.pokemon.type, data.pokemon.typeText, '#fff')
+    iy += 62
+    glass(ix, iy, data.pokemon.weakness, data.pokemon.weaknessTitle, C.damage)
+    iy += 70
+    fitFont(ctx, F, data.pokemon.weaknessDesc, iw, 19, 13, 500)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
+    ctx.fillText(data.pokemon.weaknessDesc, ix, iy)
   }
-  y += r * 2 + 48
+  y += heroH + 56
 
-  // ── 招式：一張一列，左邊是類型色條，下方是成功率長條 ──
-  y = sectionTitle(ctx, F, data.sectionMoves, y)
-  for (const move of data.moves) {
-    const l = moveLayout(ctx, F, move, INNER)
+  // ── 招式卡 ──
+  y = sectionTitle(ctx, F, '01', 'MOVES', data.sectionMoves, y)
+  data.moves.forEach((move, i) => {
+    const l = moveLayouts[i]
     drawMove(ctx, assets, F, move, l, PAD, y, INNER, l.height, data.rateLabel)
-    y += l.height + 14
-  }
-  y += 26
+    y += l.height + 16
+  })
+  y += 40
 
-  // ── 能量骰：每顆骰子一張小卡並排，2×3 排出六個面 ──
-  y = sectionTitle(ctx, F, data.sectionDice, y)
-  const perRow = 3
+  // ── 能量骰：每顆一張卡，2×3 排出六個面，角落是大大的編號 ──
+  y = sectionTitle(ctx, F, '02', 'ENERGY DICE', data.sectionDice, y)
   const dieW = (INNER - GAP * (perRow - 1)) / perRow
-  const tile = 88
-  const dieH = 64 + 3 * (tile + 16) + 8
   data.dice.forEach((die, i) => {
-    const col = i % perRow
-    const dx = PAD + col * (dieW + GAP)
+    const dx = PAD + (i % perRow) * (dieW + GAP)
     const dy = y + Math.floor(i / perRow) * (dieH + GAP)
-    fillRound(ctx, dx, dy, dieW, dieH, 20, C.card)
-    strokeRound(ctx, dx, dy, dieW, dieH, 20, C.cardLine, 2)
+    ctx.save()
+    roundRect(ctx, dx, dy, dieW, dieH, 24)
+    ctx.clip()
+    const g = ctx.createLinearGradient(dx, dy, dx, dy + dieH)
+    g.addColorStop(0, '#232838')
+    g.addColorStop(1, '#191c28')
+    ctx.fillStyle = g
+    ctx.fillRect(dx, dy, dieW, dieH)
+    ctx.font = font(F, 150, 900)
+    ctx.fillStyle = 'rgba(255,255,255,0.045)'
+    ctx.textAlign = 'right'
+    ctx.fillText(String(i + 1).padStart(2, '0'), dx + dieW + 6, dy + 70)
+    ctx.textAlign = 'left'
+    ctx.restore()
+    strokeRound(ctx, dx, dy, dieW, dieH, 24, 'rgba(255,255,255,0.1)', 1.5)
     fitFont(ctx, F, die.label, dieW - 40, 24, 14, 800)
     ctx.fillStyle = C.text
-    ctx.fillText(die.label, dx + 20, dy + 36)
+    ctx.fillText(die.label, dx + 22, dy + 42)
     const gx = dx + dieW - 22 - tile * 2 - 20
     for (let row = 0; row < 3; row++) {
-      const ty = dy + 64 + row * (tile + 16)
-      ctx.font = font(F, 17, 700)
+      const ty = dy + 86 + row * (tile + 18)
+      ctx.font = font(F, 16, 700)
       ctx.fillStyle = row === 0 ? C.accent : C.muted
       const lines = data.rows[row].split('\n')
-      lines.forEach((line, k) => ctx.fillText(line, dx + 20, ty + tile / 2 + (k - (lines.length - 1) / 2) * 22))
+      lines.forEach((line, k) => ctx.fillText(line, dx + 22, ty + tile / 2 + (k - (lines.length - 1) / 2) * 21))
       for (let k = 0; k < 2; k++) {
         const tx = gx + k * (tile + 20)
         // 固定面（凸、凹）跟著骰子本體，加一圈框和可換的晶片區分
         if (row === 0) strokeRound(ctx, tx - 6, ty - 6, tile + 12, tile + 12, 21, C.fixed, 3)
+        ctx.save()
+        ctx.shadowColor = 'rgba(0,0,0,0.35)'
+        ctx.shadowBlur = 10
+        ctx.shadowOffsetY = 4
+        fillRound(ctx, tx, ty, tile, tile, tile * 0.18, '#000')
+        ctx.restore()
         drawEnergy(ctx, assets, die.faces[row * 2 + k], tx, ty, tile)
       }
     }
   })
-  y += Math.ceil(data.dice.length / perRow) * (dieH + GAP) + 24
+  y += diceRows * (dieH + GAP) + 30
 
   // ── 頁尾：QR code 與網址 ──
-  const qr = 150
-  fillRound(ctx, PAD, y, INNER, qr + 40, 22, C.card)
-  fillRound(ctx, PAD + 20, y + 20, qr, qr, 12, '#fff')
-  drawQr(ctx, data.qrUrl, PAD + 26, y + 26, qr - 12)
   {
-    const tx = PAD + 20 + qr + 28
-    const tw = INNER - qr - 68
-    fitFont(ctx, F, data.scan, tw, 28, 18, 800)
-    ctx.fillStyle = C.text
-    ctx.fillText(data.scan, tx, y + 62)
+    const qr = 150
+    const fh = 190
+    ctx.save()
+    roundRect(ctx, PAD, y, INNER, fh, 28)
+    ctx.clip()
+    const g = ctx.createLinearGradient(PAD, y, PAD + INNER, y)
+    g.addColorStop(0, '#4a56d6')
+    g.addColorStop(1, '#2b2f7c')
+    ctx.fillStyle = g
+    ctx.fillRect(PAD, y, INNER, fh)
+    ctx.fillStyle = 'rgba(255,255,255,0.07)'
+    for (const [cx, cy] of [[0, 0], [1, 1], [2, 2], [0, 2], [2, 0]]) {
+      ctx.beginPath()
+      ctx.arc(PAD + INNER - 150 + cx * 52, y + 43 + cy * 52, 17, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    ctx.restore()
+    fillRound(ctx, PAD + 20, y + 20, qr, qr, 16, '#fff')
+    drawQr(ctx, data.qrUrl, PAD + 26, y + 26, qr - 12)
+    const tx = PAD + 20 + qr + 30
+    const tw = INNER - qr - 70 - 160
+    fitFont(ctx, F, data.scan, tw, 30, 18, 900)
+    ctx.fillStyle = '#fff'
+    ctx.fillText(data.scan, tx, y + 64)
     fitFont(ctx, F, data.url, tw, 24, 16, 700)
-    ctx.fillStyle = C.accent
-    ctx.fillText(data.url, tx, y + 102)
-    fitFont(ctx, F, data.footer, tw, 18, 13, 500)
-    ctx.fillStyle = C.muted
-    ctx.fillText(data.footer, tx, y + 140)
+    ctx.fillStyle = '#d6dbff'
+    ctx.fillText(data.url, tx, y + 104)
+    fitFont(ctx, F, data.footer, tw, 17, 11, 500)
+    ctx.fillStyle = 'rgba(255,255,255,0.6)'
+    ctx.fillText(data.footer, tx, y + 142)
   }
-  y += qr + 40 + PAD
-
-  const out = document.createElement('canvas')
-  out.width = IMAGE_WIDTH * scale
-  out.height = Math.ceil(y * scale)
-  out.getContext('2d').drawImage(canvas, 0, 0)
-  return out
+  return canvas
 }
 
-function sectionTitle(ctx, F, text, y) {
-  ctx.font = font(F, 22, 800)
+/** 深色底＋點陣，左上是類型色、右下是站台主色的柔和光暈 */
+function drawBackground(ctx, H, tint) {
+  ctx.fillStyle = C.bg
+  ctx.fillRect(0, 0, IMAGE_WIDTH, H)
+  const glow = (x, y, r, color) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r)
+    g.addColorStop(0, color)
+    g.addColorStop(1, 'rgba(0,0,0,0)')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, IMAGE_WIDTH, H)
+  }
+  glow(120, 260, 720, `${tint}40`)
+  glow(IMAGE_WIDTH - 60, H * 0.62, 760, 'rgba(74,86,214,0.28)')
+  glow(IMAGE_WIDTH * 0.3, H - 100, 520, `${tint}22`)
+  ctx.fillStyle = 'rgba(255,255,255,0.045)'
+  for (let y = 14; y < H; y += 28) for (let x = 14; x < IMAGE_WIDTH; x += 28) ctx.fillRect(x, y, 2, 2)
+}
+
+/** 把 #rrggbb 調暗：k 越小越暗 */
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16)
+  const c = (v) => Math.round(v * k).toString(16).padStart(2, '0')
+  return `#${c(n >> 16)}${c((n >> 8) & 255)}${c(n & 255)}`
+}
+
+function spacedWidth(ctx, text, sp) {
+  return [...text].reduce((w, ch) => w + ctx.measureText(ch).width + sp, -sp)
+}
+function spacedText(ctx, text, x, y, sp) {
+  for (const ch of text) {
+    ctx.fillText(ch, x, y)
+    x += ctx.measureText(ch).width + sp
+  }
+}
+
+/** 區塊標題：編號、英文小標、當地語言標題，右邊一條細線 */
+function sectionTitle(ctx, F, no, en, text, y) {
+  ctx.font = font(F, 34, 900)
   ctx.fillStyle = C.accent
-  ctx.fillText(text, PAD, y + 14)
-  const w = ctx.measureText(text).width
-  ctx.fillStyle = C.cardLine
-  ctx.fillRect(PAD + w + 16, y + 13, INNER - w - 16, 2)
-  return y + 46
+  ctx.fillText(no, PAD, y + 20)
+  const nw = ctx.measureText(no).width
+  ctx.font = font(F, 14, 800)
+  ctx.fillStyle = C.muted
+  spacedText(ctx, en, PAD + nw + 16, y + 8, 3)
+  ctx.font = font(F, 24, 800)
+  ctx.fillStyle = C.text
+  ctx.fillText(text, PAD + nw + 16, y + 32)
+  const tw = Math.max(ctx.measureText(text).width, spacedWidth(ctx, en, 3))
+  const lx = PAD + nw + 16 + tw + 24
+  const lg = ctx.createLinearGradient(lx, 0, PAD + INNER, 0)
+  lg.addColorStop(0, 'rgba(124,140,255,0.5)')
+  lg.addColorStop(1, 'rgba(124,140,255,0)')
+  ctx.fillStyle = lg
+  ctx.fillRect(lx, y + 20, PAD + INNER - lx, 2)
+  return y + 66
 }
 
-// 招式列內部的尺寸
-const M = { stripe: 10, pad: 24, head: 44, body: 21, line: 31, faceIcon: 32, bar: 14 }
+// 招式卡內部的尺寸：右邊留一欄給環形的成功率
+const M = { pad: 26, head: 46, body: 21, line: 31, faceIcon: 32, gauge: 116, gaugeCol: 150 }
 
 function moveLayout(ctx, F, move, width) {
-  const w = width - M.stripe - M.pad * 2
+  const w = width - M.pad * 2 - (move.rateText ? M.gaugeCol : 0)
   ctx.font = font(F, M.body, 500)
-  let h = M.head + 12
+  let h = M.head + 16
   const base = move.baseText ? layoutRich(ctx, move.baseText, w, M.body, M.line) : null
   if (base) h += base.height + 6
   const groups = move.groups.map((g) => {
     const facesW = g.faces.length * (M.faceIcon + 4)
-    const textW = w - facesW - 14
-    const text = layoutRich(ctx, g.text, textW, M.body, M.line)
+    const text = layoutRich(ctx, g.text, w - facesW - 14, M.body, M.line)
     const gh = Math.max(M.faceIcon + 4, text.height)
     h += gh + 6
     return { facesW, text, height: gh }
   })
-  const rateH = move.rateText ? 44 : 0
-  return { base, groups, height: h + rateH + M.pad * 2 - 6 }
+  const minH = move.rateText ? M.gauge + 20 : 0
+  return { base, groups, height: Math.max(h, minH) + M.pad * 2 - 6 }
 }
 
 function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
-  fillRound(ctx, x, y, width, h, 18, C.card)
+  const tc = typeColor(move.type ?? 'normal')
   ctx.save()
-  roundRect(ctx, x, y, width, h, 18)
+  roundRect(ctx, x, y, width, h, 24)
   ctx.clip()
-  ctx.fillStyle = typeColor(move.type ?? 'normal')
-  ctx.fillRect(x, y, M.stripe, h)
+  const g = ctx.createLinearGradient(x, y, x + width, y)
+  g.addColorStop(0, shade(tc, 0.3))
+  g.addColorStop(0.35, '#1d2130')
+  g.addColorStop(1, '#1a1d2a')
+  ctx.fillStyle = g
+  ctx.fillRect(x, y, width, h)
   ctx.restore()
-  const ix = x + M.stripe + M.pad
-  const iw = width - M.stripe - M.pad * 2
+  strokeRound(ctx, x, y, width, h, 24, 'rgba(255,255,255,0.1)', 1.5)
+
+  const ix = x + M.pad
+  const iw = width - M.pad * 2 - (move.rateText ? M.gaugeCol : 0)
   let cy = y + M.pad
 
-  // 標題列：招式名稱，右邊是能量消耗與傷害
-  ctx.font = font(F, 40, 800)
-  const dmgW = Math.max(ctx.measureText(move.damage).width, 50)
-  const costIcon = 34
-  const costW = move.cost.length * (costIcon + 6)
-  ctx.fillStyle = C.damage
-  ctx.textAlign = 'right'
-  ctx.fillText(move.damage, ix + iw, cy + M.head / 2)
+  // 標題列：類型、招式名稱，接著能量消耗；傷害放在名稱右邊的徽章裡
+  const icon = 40
+  if (move.type) drawEnergy(ctx, assets, [move.type], ix, cy + (M.head - icon) / 2, icon)
+  const nameX = ix + (move.type ? icon + 14 : 0)
+  ctx.font = font(F, 24, 900)
+  const dmg = move.damage
+  const dw = Math.max(ctx.measureText(dmg).width + 30, 62)
+  const costIcon = 30
+  const costW = move.cost.length * (costIcon + 5)
+  fitFont(ctx, F, move.name, ix + iw - nameX - costW - dw - 28, 32, 18, 900)
+  const nameW = ctx.measureText(move.name).width
+  ctx.fillStyle = C.text
+  ctx.fillText(move.name, nameX, cy + M.head / 2)
+  // 傷害徽章
+  const bx = ix + iw - dw
+  fillRound(ctx, bx, cy + 4, dw, M.head - 8, (M.head - 8) / 2, C.damage)
+  ctx.font = font(F, 24, 900)
+  ctx.fillStyle = '#1a1406'
+  ctx.textAlign = 'center'
+  ctx.fillText(dmg, bx + dw / 2, cy + M.head / 2 + 1)
   ctx.textAlign = 'left'
-  let cx = ix + iw - dmgW - 22 - costW
+  let cx = Math.max(nameX + nameW + 18, bx - 14 - costW)
   for (const c of move.cost) {
     drawEnergy(ctx, assets, [c], cx, cy + (M.head - costIcon) / 2, costIcon)
-    cx += costIcon + 6
+    cx += costIcon + 5
   }
-  fitFont(ctx, F, move.name, iw - dmgW - 40 - costW, 32, 18, 800)
-  ctx.fillStyle = C.text
-  ctx.fillText(move.name, ix, cy + M.head / 2)
-  cy += M.head + 12
+  cy += M.head + 16
 
   ctx.font = font(F, M.body, 500)
   if (layout.base) {
     drawRich(ctx, assets, layout.base, ix, cy, M.line, C.sub)
     cy += layout.base.height + 6
   }
-  move.groups.forEach((g, i) => {
+  move.groups.forEach((gr, i) => {
     const l = layout.groups[i]
-    g.faces.forEach((face, k) => {
+    gr.faces.forEach((face, k) => {
       const img = assets.faces[face]
       if (img) {
-        fillRound(ctx, ix + k * (M.faceIcon + 4), cy, M.faceIcon, M.faceIcon, 5, '#fff')
+        fillRound(ctx, ix + k * (M.faceIcon + 4), cy, M.faceIcon, M.faceIcon, 6, '#fff')
         ctx.drawImage(img, ix + k * (M.faceIcon + 4), cy, M.faceIcon, M.faceIcon)
       }
     })
@@ -475,23 +606,39 @@ function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
     cy += l.height + 6
   })
 
-  // 能量檢定成功率：長條＋百分比
+  // 能量檢定成功率：環形儀表
   if (move.rateText) {
     const color = move.rate >= 0.8 ? C.good : move.rate >= 0.5 ? C.mid : C.low
-    const by = y + h - M.pad - 14
-    ctx.font = font(F, 18, 600)
-    ctx.fillStyle = C.muted
-    const lw = ctx.measureText(rateLabel).width
-    ctx.fillText(rateLabel, ix, by)
-    ctx.font = font(F, 30, 800)
-    const pw = 120
+    const gx = x + width - M.pad - M.gaugeCol / 2 + 6
+    const gy = y + h / 2
+    const r = M.gauge / 2 - 6
+    // 左邊一條分隔線
+    ctx.fillStyle = 'rgba(255,255,255,0.08)'
+    ctx.fillRect(x + width - M.pad - M.gaugeCol, y + 22, 1.5, h - 44)
+    ctx.lineCap = 'round'
+    ctx.lineWidth = 11
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
+    ctx.beginPath()
+    ctx.arc(gx, gy - 8, r, 0, Math.PI * 2)
+    ctx.stroke()
+    if (move.rate > 0) {
+      ctx.strokeStyle = color
+      ctx.beginPath()
+      ctx.arc(gx, gy - 8, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * move.rate)
+      ctx.stroke()
+    }
+    ctx.lineCap = 'butt'
+    const pct = move.rateText.replace('%', '')
+    ctx.textAlign = 'center'
+    fitFont(ctx, F, pct, r * 1.5, 30, 16, 900)
     ctx.fillStyle = color
-    ctx.textAlign = 'right'
-    ctx.fillText(move.rateText, ix + iw, by)
+    ctx.fillText(pct, gx, gy - 12)
+    ctx.font = font(F, 14, 800)
+    ctx.fillStyle = C.muted
+    ctx.fillText('%', gx, gy + 14)
+    fitFont(ctx, F, rateLabel, M.gaugeCol - 10, 15, 11, 700)
+    ctx.fillStyle = C.muted
+    ctx.fillText(rateLabel, gx, gy + r + 18)
     ctx.textAlign = 'left'
-    const bx = ix + lw + 20
-    const bw = iw - lw - 20 - pw - 16
-    fillRound(ctx, bx, by - M.bar / 2, bw, M.bar, M.bar / 2, C.track)
-    if (move.rate > 0) fillRound(ctx, bx, by - M.bar / 2, Math.max(M.bar, bw * move.rate), M.bar, M.bar / 2, color)
   }
 }

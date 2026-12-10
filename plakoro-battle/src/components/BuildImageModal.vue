@@ -57,7 +57,7 @@ function imageData(build) {
     qrUrl: `${SITE_URL}${import.meta.env.BASE_URL}${locale.value}/`,
     pokemon: {
       name: pokemonLabel(p.id),
-      hpText: t('plakoro.hp', { n: p.hp }),
+      hp: p.hp,
       image: photo ? diceImage(photo) : pokemonDiceImage(p.id),
       type: p.type,
       typeText: tb('typeText', { type: typeLabel(p.type) }),
