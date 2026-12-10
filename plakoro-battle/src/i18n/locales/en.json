@@ -502,6 +502,8 @@
     "source": "Compiled from the official FAQ and play guide. Official announcements take precedence.",
     "officialFaq": "Official FAQ",
     "officialGuide": "Official play guide",
+    "officialFaqFull": "Official FAQ (Japanese)",
+    "viewOfficial": "Original on the official FAQ (Japanese)",
     "untranslated": "This question has not been translated yet. Showing the Japanese original."
   },
   "products": {

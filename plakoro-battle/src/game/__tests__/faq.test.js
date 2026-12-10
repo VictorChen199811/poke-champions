@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import faq from '../../data/faq.json'
 import cards from '../../data/cards.json'
 import setupJa from '../../data/rules-setup.ja.json'
-import { faqItems, setupText, tokenize, FAQ_CATEGORIES } from '../faq.js'
+import { faqItems, setupText, tokenize, officialFaqUrl, FAQ_CATEGORIES, FAQ_SOURCE } from '../faq.js'
 
 const tokens = (s) => [...s.matchAll(/\{\{[^}]*\}\}/g)].map((m) => m[0])
 const translations = import.meta.glob('../../data/faq.*.json', { eager: true, import: 'default' })
@@ -21,6 +21,21 @@ describe('規則 Q&A 資料', () => {
       for (const id of item.cards) expect(moveIds.has(id), `${item.id} → ${id}`).toBe(true)
       // 圖示標記只會是方向或能量
       for (const tok of tokens(item.question + item.answer)) expect(tok).toMatch(/^\{\{(face|type):[a-z]+\}\}$/)
+    }
+  })
+
+  it('每一題都連回官方原文：分頁加上日文題目的文字片段', () => {
+    const base = { category: 'basic', question: 'エネコロとはなんですか？', answer: '', cards: [] }
+    expect(officialFaqUrl({ ...base, url: `${FAQ_SOURCE}basic/?page=2` })).toBe(
+      `${FAQ_SOURCE}basic/?page=2#:~:text=${encodeURIComponent('エネコロとはなんですか？')}`,
+    )
+    // 舊資料沒有分頁時退回分類首頁；題目開頭是圖示、純文字太短時不加片段
+    expect(officialFaqUrl({ ...base, category: 'moves', question: '{{face:stand}}の時' })).toBe(FAQ_SOURCE)
+    // 翻譯後的題目也用日文原文找官方位置
+    const ja = new Map(faq.items.map((i) => [i.id, i]))
+    for (const item of faqItems('zh-TW')) {
+      expect(item.official, item.id).toBe(officialFaqUrl(ja.get(item.id)))
+      expect(item.official.startsWith(FAQ_SOURCE), item.id).toBe(true)
     }
   })
 

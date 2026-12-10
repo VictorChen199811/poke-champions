@@ -38,10 +38,12 @@ function diffById(before, after, describe) {
   return {
     added: after.filter((x) => !prev.has(x.id)).map(describe),
     removed: before.filter((x) => !next.has(x.id)).map(describe),
-    changed: after.filter((x) => prev.has(x.id) && !same(prev.get(x.id), x)).map((x) => `${describe(x)}：${changedFields(prev.get(x.id), x).join('、')}`),
+    changed: after.filter((x) => prev.has(x.id) && changedFields(prev.get(x.id), x).length).map((x) => `${describe(x)}：${changedFields(prev.get(x.id), x).join('、')}`),
   }
 }
-const changedFields = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !same(a[k], b[k]))
+// FAQ 的 url 是官方分頁位置：前面新增一題，後面的題目就會整批換頁，不算內容變動（另外統計）
+const IGNORED_FIELDS = new Set(['url'])
+const changedFields = (a, b) => [...new Set([...Object.keys(a), ...Object.keys(b)])].filter((k) => !IGNORED_FIELDS.has(k) && !same(a[k], b[k]))
 
 const DESCRIBE = {
   'src/data/products.json': (d) => ({ list: d.products, name: (p) => `${p.id} ${p.nameJa.replace(/\s+/g, ' ')}` }),
@@ -111,6 +113,9 @@ for (const { script, file, label } of IMPORTS) {
     const d = diffById(a, b, name)
     record(KIND[file], d, file === 'src/data/products.json' ? addedIds(a, b) : undefined)
     report.push(...section(label, [['新增', d.added], ['移除', d.removed], ['內容變動', d.changed]]))
+    const prevUrl = new Map(a.map((x) => [x.id, x.url]))
+    const moved = b.filter((x) => prevUrl.has(x.id) && prevUrl.get(x.id) !== x.url).length
+    if (moved) report.push(`- 官方原文連結（分頁位置）更新 ${moved} 題`, '')
   }
 }
 
