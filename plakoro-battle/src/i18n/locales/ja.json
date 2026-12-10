@@ -772,17 +772,20 @@
         "download": "ダウンロード",
         "share": "共有",
         "hint": "スマホでは画像を長押しして保存することもできます。",
-        "rateLabel": "エネコロ成功率",
+        "rateLabel": "成功率",
         "die": "エネコロ {n}",
         "extraDie": "進化追加エネコロ {n}",
         "typeText": "{type}タイプ",
         "weaknessTitle": "弱点 {type} +{n}",
         "weaknessDesc": "{type}タイプのワザを受けるとダメージ+{n}",
-        "convex": "凸面",
-        "concave": "凹面",
-        "single": "単エネ {n}",
-        "double": "2エネ {n}",
-        "footer": "{site}・ファン制作の非公式ツール"
+        "footer": "ファン制作の非公式ツールです。BANDAI・株式会社ポケモンとは関係ありません",
+        "label": "プラコロ構築",
+        "sectionMoves": "ワザカード",
+        "sectionDice": "エネコロ",
+        "rowFixed": "固定面",
+        "rowSingle": "単エネ\nチップ",
+        "rowDouble": "2エネ\nチップ",
+        "scan": "QRコードを読み取って対戦しよう"
       }
     },
     "record": {

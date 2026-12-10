@@ -67,9 +67,14 @@ function imageData(build) {
     },
     moves,
     dice,
-    columns: [tb('convex'), tb('concave'), tb('single', { n: 1 }), tb('single', { n: 2 }), tb('double', { n: 1 }), tb('double', { n: 2 })],
+    label: tb('label'),
+    sectionMoves: tb('sectionMoves'),
+    sectionDice: tb('sectionDice'),
+    rows: [tb('rowFixed'), tb('rowSingle'), tb('rowDouble')],
     rateLabel: tb('rateLabel'),
-    footer: tb('footer', { site: host }),
+    scan: tb('scan'),
+    url: host,
+    footer: tb('footer'),
   }
 }
 

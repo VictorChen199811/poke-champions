@@ -772,17 +772,20 @@
         "download": "Download",
         "share": "Share",
         "hint": "On a phone you can also long-press the image to save it.",
-        "rateLabel": "Energy check success",
+        "rateLabel": "Success",
         "die": "Energy die {n}",
         "extraDie": "Evolution die {n}",
         "typeText": "{type} type",
         "weaknessTitle": "Weakness {type} +{n}",
         "weaknessDesc": "Takes {n} more damage from {type} moves",
-        "convex": "Convex",
-        "concave": "Concave",
-        "single": "Single {n}",
-        "double": "Double {n}",
-        "footer": "{site} · Unofficial fan-made tool"
+        "footer": "Unofficial fan-made tool, not affiliated with BANDAI or The Pokémon Company",
+        "label": "PLAKORO build",
+        "sectionMoves": "Move cards",
+        "sectionDice": "Energy dice",
+        "rowFixed": "Fixed",
+        "rowSingle": "Single\nchips",
+        "rowDouble": "Double\nchips",
+        "scan": "Scan to battle on Poké PLAKORO"
       }
     },
     "record": {
