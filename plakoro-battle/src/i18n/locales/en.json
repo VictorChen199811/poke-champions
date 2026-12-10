@@ -763,7 +763,30 @@
       "saved": "Saved \"{name}\"",
       "limit": "You can save up to {n} builds. Delete one you no longer use first.",
       "needComplete": "Choose all your move cards before saving.",
-      "signInHint": "Sign in to save this setup as a build and reuse it next time."
+      "signInHint": "Sign in to save this setup as a build and reuse it next time.",
+      "image": {
+        "export": "Export image",
+        "title": "Build image",
+        "rendering": "Creating image…",
+        "failed": "Couldn't create the image. Please try again.",
+        "download": "Download",
+        "share": "Share",
+        "hint": "On a phone you can also long-press the image to save it.",
+        "rateLabel": "Success",
+        "die": "Energy die {n}",
+        "extraDie": "Evolution die {n}",
+        "typeText": "{type} type",
+        "weaknessTitle": "Weakness {type} +{n}",
+        "weaknessDesc": "Takes {n} more damage from {type} moves",
+        "footer": "Unofficial fan-made tool, not affiliated with BANDAI or The Pokémon Company",
+        "label": "PLAKORO build",
+        "sectionMoves": "Move cards",
+        "sectionDice": "Energy dice",
+        "rowFixed": "Fixed",
+        "rowSingle": "Single\nchips",
+        "rowDouble": "Double\nchips",
+        "scan": "Scan to battle on Poké PLAKORO"
+      }
     },
     "record": {
       "title": "Battle record",

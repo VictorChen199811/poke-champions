@@ -6,6 +6,7 @@ import PkButton from '../components/ui/PkButton.vue'
 import EnergyPip from '../components/EnergyPip.vue'
 import PlakoroSetup from '../components/PlakoroSetup.vue'
 import BattleRecord from '../components/BattleRecord.vue'
+import BuildImageModal from '../components/BuildImageModal.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { useProductName } from '../game/useProductName.js'
 import { db, dieFaces } from '../engine/index.js'
@@ -77,6 +78,8 @@ async function saveEdited(config) {
   const ok = await run(() => saveBuild({ id: editing.value.id ?? undefined, name, setup: setupFromPlayer(config.player) }))
   if (ok) editing.value = null
 }
+// 匯出成分享圖的構築
+const exporting = ref(null)
 const deleting = ref('')
 async function remove(id) {
   await run(() => deleteBuild(id))
@@ -164,6 +167,7 @@ async function remove(id) {
                 </template>
                 <template v-else>
                   <PkButton size="sm" @click="edit(b)">{{ t('account.builds.edit') }}</PkButton>
+                  <PkButton size="sm" :aria-label="`${t('account.builds.image.export')}：${b.name}`" @click="exporting = b">{{ t('account.builds.image.export') }}</PkButton>
                   <PkButton size="sm" variant="ghost" :aria-label="`${t('account.builds.delete')}：${b.name}`" @click="deleting = b.id">{{ t('account.builds.delete') }}</PkButton>
                 </template>
               </div>
@@ -178,6 +182,8 @@ async function remove(id) {
     </template>
 
     <!-- 戰績：沒登入也看得到（存在這台裝置），登入後看帳號裡的 -->
+    <BuildImageModal :build="exporting" @close="exporting = null" />
+
     <BattleRecord v-if="account.ready && !editing && (!account.user || userData.loaded)" />
   </div>
 </template>

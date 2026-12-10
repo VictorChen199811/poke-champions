@@ -19,6 +19,7 @@
   },
   "dependencies": {
     "firebase": "^13.4.0",
+    "qrcode-generator": "^2.0.4",
     "vue": "^3.4.35",
     "vue-i18n": "^11.3.2",
     "vue-router": "^4.6.4"
