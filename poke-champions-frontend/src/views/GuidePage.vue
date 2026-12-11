@@ -78,7 +78,7 @@ watch(
   <div class="guide-page container">
     <aside class="guide-nav" :aria-label="t('guides.navLabel')">
       <router-link :to="localePath('/guide')" class="guide-nav-index">
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
         {{ t('guides.index.backToIndex') }}
       </router-link>
       <router-link
@@ -119,7 +119,7 @@ watch(
         <div class="guide-related-links">
           <router-link v-for="r in related" :key="r.path" :to="r.path" class="guide-related-link">
             {{ r.label }}
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
           </router-link>
         </div>
       </section>

@@ -37,7 +37,7 @@ const siteSections = computed(() => {
   <div class="about-page container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="material-symbols-rounded" aria-hidden="true">person</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">person</span>
       </div>
       <h1>{{ t('about.title') }}</h1>
       <p class="hero-subtitle">{{ t('about.subtitle') }}</p>
@@ -45,7 +45,7 @@ const siteSections = computed(() => {
 
     <section class="creator-card">
       <div class="creator-avatar">
-        <span class="material-symbols-rounded" aria-hidden="true">face</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">face</span>
       </div>
       <div class="creator-info">
         <h2>{{ creator.name }}</h2>
@@ -63,7 +63,7 @@ const siteSections = computed(() => {
             rel="noopener noreferrer"
             class="creator-link"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">{{ link.icon }}</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ link.icon }}</span>
             {{ link.label }}
           </a>
         </div>
@@ -72,7 +72,7 @@ const siteSections = computed(() => {
 
     <section class="site-story-section">
       <h2 class="section-title">
-        <span class="material-symbols-rounded" aria-hidden="true">travel_explore</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">travel_explore</span>
         {{ t('about.siteIntroTitle') }}
       </h2>
       <article v-for="section in siteSections" :key="section.title" class="story-card">
@@ -83,13 +83,13 @@ const siteSections = computed(() => {
 
     <section class="milestones-section">
       <h2 class="section-title">
-        <span class="material-symbols-rounded" aria-hidden="true">timeline</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">timeline</span>
         {{ t('about.milestones') }}
       </h2>
       <div class="milestones-grid">
         <div v-for="(m, i) in milestones" :key="i" class="milestone-card">
           <div class="milestone-icon">
-            <span class="material-symbols-rounded" aria-hidden="true">{{ m.icon }}</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ m.icon }}</span>
           </div>
           <h3>{{ m.title }}</h3>
           <p>{{ m.desc }}</p>
@@ -99,7 +99,7 @@ const siteSections = computed(() => {
 
     <section class="thanks-section">
       <div class="thanks-card">
-        <span class="material-symbols-rounded thanks-icon" aria-hidden="true">favorite</span>
+        <span translate="no" class="material-symbols-rounded thanks-icon" aria-hidden="true">favorite</span>
         <h2>{{ t('about.thanks') }}</h2>
         <p>{{ t('about.thanksText') }}</p>
         <p class="disclaimer">{{ t('about.disclaimer') }}</p>

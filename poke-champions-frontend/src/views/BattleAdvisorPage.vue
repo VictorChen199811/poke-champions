@@ -415,7 +415,7 @@ onMounted(async () => {
     </PageHeader>
 
     <div v-if="loading" class="state-card">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+      <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       {{ t('common.loading') }}
     </div>
 
@@ -430,7 +430,7 @@ onMounted(async () => {
               </option>
             </select>
             <button :disabled="importLoading" @click="importSelectedTeam">
-              <span v-if="importLoading" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+              <span v-if="importLoading" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
               {{ t('battleAdvisor.importTeam') }}
             </button>
           </div>
@@ -465,7 +465,7 @@ onMounted(async () => {
           <span class="count-pill">{{ opponentCount }}/6</span>
         </div>
         <p v-if="metaLoading" class="hint">
-          <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+          <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
           {{ t('battleAdvisor.loadingMeta') }}
         </p>
         <p v-if="metaError" class="error-text">{{ metaError }}</p>
@@ -492,7 +492,7 @@ onMounted(async () => {
                 @click.stop="clearOpponent(idx)"
                 @keydown.stop
               >
-                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
               <img :src="getPokemonImageUrl(member.pokemon)" :alt="pokemonLabel(member.pokemon)" />
               <div>
@@ -508,7 +508,7 @@ onMounted(async () => {
               </div>
             </template>
             <span v-else>
-              <span class="material-symbols-rounded" aria-hidden="true">add</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">add</span>
               {{ t('battleAdvisor.pickOpponent', { n: idx + 1 }) }}
             </span>
           </article>

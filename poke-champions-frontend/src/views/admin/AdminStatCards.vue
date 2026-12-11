@@ -9,7 +9,7 @@ defineProps({
   <div class="stats-grid">
     <div v-for="c in cards" :key="c.key" class="stat-card">
       <div class="stat-icon" :style="{ background: `color-mix(in srgb, ${c.color} 14%, transparent)`, color: c.color }">
-        <span class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
       </div>
       <div class="stat-body">
         <span class="stat-value">{{ c.value?.toLocaleString() ?? '—' }}</span>

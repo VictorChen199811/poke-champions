@@ -114,7 +114,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 
     <p class="sr-only" role="status" aria-live="polite">{{ statusMsg }}</p>
     <p v-if="statusMsg" class="status-msg">
-      <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
       {{ statusMsg }}
     </p>
 
@@ -151,7 +151,7 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
               {{ team.battleFormat === 'doubles' ? t('myTeams.doubles') : t('myTeams.singles') }}
             </span>
             <span v-if="!team.isPublic" class="badge badge-private">
-              <span class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">lock</span>
+              <span translate="no" class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">lock</span>
             </span>
           </div>
         </div>
@@ -168,21 +168,21 @@ watch([authReady, isLoggedIn], ([ready]) => { if (ready) fetchTeams() }, { immed
 
         <div class="card-meta">
           <span class="meta-item">
-            <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">visibility</span>
             {{ team.viewCount }}
           </span>
           <span class="meta-item">
-            <span class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">calendar_today</span>
             {{ formatDate(team.createdAt) }}
           </span>
         </div>
 
         <div class="card-actions" @click.stop>
           <button type="button" class="action-btn btn-view" :aria-label="t('myTeams.viewNamed', { title: team.title })" :title="t('myTeams.view')" @click="goToTeam(team.shareCode)">
-            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
           </button>
           <button type="button" class="action-btn btn-delete" :aria-label="t('myTeams.deleteNamed', { title: team.title })" :title="t('myTeams.delete')" @click="confirmDelete(team)">
-            <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">delete</span>
           </button>
         </div>
       </div>

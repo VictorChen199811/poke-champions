@@ -190,7 +190,7 @@ onMounted(load)
       <div class="mover-grid">
         <section v-for="col in moverColumns" :key="col.key" class="meta-block mover-card" :class="col.key">
           <h2 class="mover-title">
-            <span class="material-symbols-rounded mover-title-icon" aria-hidden="true">{{ col.icon }}</span>
+            <span translate="no" class="material-symbols-rounded mover-title-icon" aria-hidden="true">{{ col.icon }}</span>
             {{ col.title }}
           </h2>
           <ol v-if="col.rows.length" class="mover-list">
@@ -211,7 +211,7 @@ onMounted(load)
                   <span class="mover-ranks">{{ t('metaTrendsPage.rankMove', { prev: row.prevRank, rank: row.rank }) }}</span>
                 </span>
                 <span class="mover-change">
-                  <span class="material-symbols-rounded" aria-hidden="true">{{ row.change > 0 ? 'arrow_upward' : 'arrow_downward' }}</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ row.change > 0 ? 'arrow_upward' : 'arrow_downward' }}</span>
                   {{ formatRankChange(row.change) }}
                 </span>
               </router-link>

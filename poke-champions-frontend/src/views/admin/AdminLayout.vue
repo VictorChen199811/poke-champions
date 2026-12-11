@@ -50,7 +50,7 @@ watch(() => route.path, showActive)
   <div class="admin-layout">
     <aside class="admin-sidebar">
       <div class="sidebar-brand">
-        <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
         <span class="brand-text">Admin</span>
       </div>
 
@@ -63,7 +63,7 @@ watch(() => route.path, showActive)
             :to="item.path"
             :class="['nav-item', { active: isActive(item) }]"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ item.icon }}</span>
             {{ item.labelKey ? t(item.labelKey) : item.label }}
           </router-link>
         </div>
@@ -71,11 +71,11 @@ watch(() => route.path, showActive)
 
       <div class="sidebar-footer">
         <router-link to="/" class="nav-item">
-          <span class="material-symbols-rounded" aria-hidden="true">home</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">home</span>
           返回前台
         </router-link>
         <button class="nav-item logout-btn" @click="logout">
-          <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">logout</span>
           登出
         </button>
       </div>

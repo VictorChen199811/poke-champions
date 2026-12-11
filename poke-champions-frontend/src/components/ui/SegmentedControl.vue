@@ -31,7 +31,7 @@ function select(value, current) {
       :aria-pressed="opt.value === modelValue"
       @click="select(opt.value, modelValue)"
     >
-      <span v-if="opt.icon" class="material-symbols-rounded" aria-hidden="true">{{ opt.icon }}</span>
+      <span v-if="opt.icon" translate="no" class="material-symbols-rounded" aria-hidden="true">{{ opt.icon }}</span>
       <span>{{ opt.label }}</span>
     </button>
   </div>

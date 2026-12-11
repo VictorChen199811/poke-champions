@@ -113,7 +113,7 @@ watch(latestVersionId, () => {
       aria-haspopup="true"
       @click.stop="togglePanel"
     >
-      <span class="material-symbols-rounded bell-icon" aria-hidden="true">notifications</span>
+      <span translate="no" class="material-symbols-rounded bell-icon" aria-hidden="true">notifications</span>
       <span v-if="hasUnread" class="bell-dot" aria-hidden="true" />
     </button>
 
@@ -127,7 +127,7 @@ watch(latestVersionId, () => {
         <div class="panel-header">
           <h2 class="panel-title">{{ t('changelog.title') }}</h2>
           <button type="button" class="panel-close" :aria-label="t('common.close')" @click="closePanel">
-            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </div>
         <!-- <p class="panel-sub">{{ t('changelog.panelHint') }}</p> -->
@@ -147,7 +147,7 @@ watch(latestVersionId, () => {
               }"
               aria-hidden="true"
             >
-              <span class="material-symbols-rounded" aria-hidden="true">{{ avatarIcon(ver.avatarKind) }}</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ avatarIcon(ver.avatarKind) }}</span>
             </div>
             <div class="notif-body">
               <div class="notif-top">

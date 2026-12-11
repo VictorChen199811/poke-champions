@@ -39,6 +39,7 @@ function tryNextImage() {
   <span
     v-else-if="imageUrls.length"
     :style="iconStyle"
+    translate="no"
     class="material-symbols-rounded item-icon-fallback"
     aria-hidden="true"
   >inventory_2</span>

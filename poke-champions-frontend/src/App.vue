@@ -272,16 +272,16 @@ onUnmounted(() => {
               <div class="pokeball-center"></div>
             </div>
             <span class="logo-text">Poké Champions</span>
-            <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
+            <span translate="no" class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
           </button>
           <div v-show="siteMenuOpen" class="nav-dropdown-panel site-panel">
             <router-link :to="localePath('/')" class="nav-dropdown-link site-link site-link--on" aria-current="true" @click="afterNavClick">
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">home</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">home</span>
               <span>Champions</span>
             </router-link>
             <!-- PLAKORO 是獨立建置的站（掛在 /plakoro/），用一般連結整頁切換 -->
             <a class="nav-dropdown-link site-link" :href="`/plakoro/${locale}`" @click="afterNavClick">
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">casino</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">casino</span>
               <span>PLAKORO</span>
             </a>
           </div>
@@ -303,7 +303,7 @@ onUnmounted(() => {
                 : { 'router-link-active': isActive }"
               @click.prevent="navigate(); afterNavClick()"
             >
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ link.icon }}</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ link.icon }}</span>
               <span>{{ link.name }}</span>
             </a>
           </router-link>
@@ -315,9 +315,9 @@ onUnmounted(() => {
               :class="{ active: isContentNavActive, open: contentMenuOpen }"
               @click.stop="toggleContentMenu"
             >
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">insights</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">insights</span>
               <span>{{ t('nav.contentMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
+              <span translate="no" class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="contentMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -327,7 +327,7 @@ onUnmounted(() => {
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
+                <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -340,9 +340,9 @@ onUnmounted(() => {
               :class="{ active: isTeamNavActive, open: teamMenuOpen }"
               @click.stop="toggleTeamMenu"
             >
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">groups</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">groups</span>
               <span>{{ t('nav.teamMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
+              <span translate="no" class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="teamMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -352,7 +352,7 @@ onUnmounted(() => {
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
+                <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -365,9 +365,9 @@ onUnmounted(() => {
               :class="{ active: isToolsNavActive, open: toolsMenuOpen }"
               @click.stop="toggleToolsMenu"
             >
-              <span class="material-symbols-rounded nav-icon" aria-hidden="true">construction</span>
+              <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">construction</span>
               <span>{{ t('nav.toolsMenu') }}</span>
-              <span class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
+              <span translate="no" class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
             </button>
             <div v-show="toolsMenuOpen" class="nav-dropdown-panel">
               <router-link
@@ -377,7 +377,7 @@ onUnmounted(() => {
                 class="nav-dropdown-link"
                 @click="afterNavClick"
               >
-                <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
+                <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ c.icon }}</span>
                 <span>{{ c.name }}</span>
               </router-link>
             </div>
@@ -393,11 +393,11 @@ onUnmounted(() => {
             aria-haspopup="dialog"
             @click="openSearch"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">search</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">search</span>
           </button>
           <ChangelogBell @panel-open="closeMenus" />
           <button type="button" class="theme-toggle pref-desktop" :title="themeLabel" :aria-label="themeLabel" @click="cycleTheme">
-            <span class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
           </button>
           <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select pref-desktop" :aria-label="t('nav.language')">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
@@ -405,7 +405,7 @@ onUnmounted(() => {
 
           <div v-if="!authLoading" class="user-area">
             <button v-if="!isLoggedIn" type="button" class="login-btn" :aria-label="t('auth.login')" @click="handleGoogleLogin">
-              <span class="material-symbols-rounded" aria-hidden="true">login</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">login</span>
               <span class="login-btn-text">{{ t('auth.login') }}</span>
             </button>
 
@@ -418,7 +418,7 @@ onUnmounted(() => {
                   class="user-avatar"
                   referrerpolicy="no-referrer"
                 />
-                <span v-else class="material-symbols-rounded user-avatar-fallback" aria-hidden="true">account_circle</span>
+                <span v-else translate="no" class="material-symbols-rounded user-avatar-fallback" aria-hidden="true">account_circle</span>
               </button>
               <div v-show="userMenuOpen" class="nav-dropdown-panel user-panel">
                 <div class="user-info">
@@ -426,11 +426,11 @@ onUnmounted(() => {
                   <span class="user-email">{{ authUser?.email }}</span>
                 </div>
                 <router-link :to="localePath('/my-teams')" class="nav-dropdown-link" @click="afterNavClick">
-                  <span class="material-symbols-rounded nav-icon" aria-hidden="true">folder_shared</span>
+                  <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">folder_shared</span>
                   <span>{{ t('nav.myTeams') }}</span>
                 </router-link>
                 <button type="button" class="nav-dropdown-link logout-link" @click="handleLogout">
-                  <span class="material-symbols-rounded nav-icon" aria-hidden="true">logout</span>
+                  <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">logout</span>
                   <span>{{ t('auth.logout') }}</span>
                 </button>
               </div>
@@ -467,7 +467,7 @@ onUnmounted(() => {
         <!-- 主題與語言放在「更多」分頁 -->
         <div v-if="tab.id === 'more'" class="nav-prefs">
           <button type="button" class="nav-pref-btn" @click="cycleTheme">
-            <span class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
+            <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
             <span>{{ themeLabel }}</span>
           </button>
           <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">

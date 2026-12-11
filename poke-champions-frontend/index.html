@@ -66,7 +66,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet" />
+    <!-- 圖示字型用連字（ligature）把 "home"、"expand_more" 這類文字畫成圖示。
+         display=block：字型還沒下載完時先不顯示文字，避免網路慢的人看到一排英文字。
+         只要網站用到的軸（opsz 24、GRAD 0），檔案小很多、下載更快。 -->
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,100..700,0..1,0&display=block" rel="stylesheet" />
+    <script>
+      // 圖示字型真的下載好之後才顯示圖示；載入失敗（被擋、網路斷）時保持空白，不露出 "expand_more" 這類名稱
+      (function () {
+        var root = document.documentElement;
+        function ready() { root.classList.add('icons-ready'); }
+        if (!document.fonts || !document.fonts.load) return ready();
+        document.fonts.load('24px "Material Symbols Rounded"', 'home').then(function (faces) {
+          if (faces.length) ready();
+        }, function () {});
+      })();
+    </script>
     <script>
       (function(){
         var t=localStorage.getItem('poke-theme')||'system';

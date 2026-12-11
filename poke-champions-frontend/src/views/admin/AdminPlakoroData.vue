@@ -40,7 +40,7 @@ const runs = computed(() => sync.value.runs.map((r) => ({
 <template>
   <div>
     <h1 class="page-title">
-      <span class="material-symbols-rounded" aria-hidden="true">sync</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">sync</span>
       PLAKORO 官方資料
     </h1>
 

@@ -35,7 +35,7 @@ async function onSubmit() {
   <div class="admin-login-page">
     <form class="login-card" @submit.prevent="onSubmit">
       <div class="login-icon">
-        <span class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">admin_panel_settings</span>
       </div>
       <h1>Poké Champions Admin</h1>
 
@@ -61,8 +61,8 @@ async function onSubmit() {
       </label>
 
       <button type="submit" class="login-btn" :disabled="loading || !username.trim() || !password.trim()">
-        <span v-if="loading" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-        <span v-else class="material-symbols-rounded" aria-hidden="true">login</span>
+        <span v-if="loading" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+        <span v-else translate="no" class="material-symbols-rounded" aria-hidden="true">login</span>
         登入
       </button>
     </form>

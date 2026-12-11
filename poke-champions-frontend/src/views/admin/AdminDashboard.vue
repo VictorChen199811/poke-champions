@@ -40,7 +40,7 @@ onMounted(() => {
 <template>
   <div>
     <h1 class="page-title">
-      <span class="material-symbols-rounded" aria-hidden="true">dashboard</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">dashboard</span>
       總覽
     </h1>
 

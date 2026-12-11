@@ -77,7 +77,7 @@ const related = computed(() => {
       <span class="related-label">{{ t('toolInfo.headings.related') }}</span>
       <router-link v-for="r in related" :key="r.path" :to="r.path" class="related-link">
         {{ r.label }}
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
       </router-link>
     </div>
   </section>

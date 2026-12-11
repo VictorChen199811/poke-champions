@@ -779,7 +779,7 @@ onMounted(async () => {
         </span>
         </span>
         <span v-if="snapshot.lowSampleWarning" class="summary-warn">
-          <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
           {{ t('vgcMetaPage.lowSample') }}
         </span>
       </div>
@@ -794,7 +794,7 @@ onMounted(async () => {
           :class="{ active: activeTab === tab.id }"
           @click="activeTab = tab.id"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
           <span>{{ tab.label }}</span>
         </button>
       </div>
@@ -802,7 +802,7 @@ onMounted(async () => {
       <!-- Tab: Usage -->
       <section v-show="activeTab === 'usage'" class="tab-content">
         <div class="search-bar">
-          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
+          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
             v-model="searchQuery"
             type="text"
@@ -813,7 +813,7 @@ onMounted(async () => {
 
         <div v-if="showTournamentRate" class="tournament-rate-bar">
           <p class="tournament-rate-note">
-            <span class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
             {{
               t('vgcMetaPage.tournamentRateNote', {
                 days: tournamentWindowDays ?? '—',
@@ -877,7 +877,7 @@ onMounted(async () => {
                   :class="{ up: row.rankChange > 0, down: row.rankChange < 0 }"
                   :title="rankChangeLabel(row.rankChange)"
                 >
-                  <span class="material-symbols-rounded" aria-hidden="true">{{ rankChangeIcon(row.rankChange) }}</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ rankChangeIcon(row.rankChange) }}</span>
                   <span aria-hidden="true">{{ Math.abs(row.rankChange) || '' }}</span>
                   <span class="sr-only">{{ rankChangeLabel(row.rankChange) }}</span>
                 </span>
@@ -913,7 +913,7 @@ onMounted(async () => {
       <!-- Tab: Moves -->
       <section v-show="activeTab === 'moves'" class="tab-content">
         <div v-if="rankedSource" class="smogon-source">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
           <span>
             {{ smogonSummary || t('vgcMetaPage.smogonNote') }}
             <a
@@ -927,7 +927,7 @@ onMounted(async () => {
         <AsyncState v-if="rankedSource && smogonLoading" compact />
         <p v-else-if="rankedSource && smogonError" class="smogon-error">{{ smogonError }}</p>
         <div class="search-bar">
-          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
+          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
             v-model="moveSearchQuery"
             type="text"
@@ -1021,7 +1021,7 @@ onMounted(async () => {
                       <p class="move-detail-desc">{{ moveDescription(row.moveName) || t('movesPage.noData') }}</p>
                       <div class="move-learners-block">
                         <h4 class="move-learners-title">
-                          <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+                          <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
                           {{ t('movesPage.learners') }}
                         </h4>
                         <AsyncState v-if="learnersLoading" compact />
@@ -1120,12 +1120,12 @@ onMounted(async () => {
                   :to="localePath('/pokemon/' + speciesPokemon(selectedSpeciesId).apiName)"
                   class="detail-link"
                 >
-                  <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
                   {{ t('vgcMetaPage.pokemonDetailLink') }}
                 </router-link>
               </div>
               <button type="button" class="detail-close" :aria-label="t('common.close')" @click="closeModal">
-                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
             </div>
 
@@ -1147,10 +1147,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('abilities')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+                      <span translate="no" class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
                       {{ t('vgcMetaPage.abilitiesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
+                    <span translate="no" class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.abilities ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1185,10 +1185,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('moves')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded" aria-hidden="true">bolt</span>
+                      <span translate="no" class="material-symbols-rounded" aria-hidden="true">bolt</span>
                       {{ t('vgcMetaPage.movesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
+                    <span translate="no" class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.moves ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1223,10 +1223,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('items')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded" aria-hidden="true">backpack</span>
+                      <span translate="no" class="material-symbols-rounded" aria-hidden="true">backpack</span>
                       {{ t('vgcMetaPage.itemsTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
+                    <span translate="no" class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.items ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>
@@ -1264,10 +1264,10 @@ onMounted(async () => {
                     @click="toggleDetailSection('teammates')"
                   >
                     <span class="detail-section-title">
-                      <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+                      <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
                       {{ t('vgcMetaPage.teammatesTitle') }}
                     </span>
-                    <span class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
+                    <span translate="no" class="material-symbols-rounded detail-section-chevron" aria-hidden="true">
                       {{ detailSectionsOpen.teammates ? 'expand_less' : 'expand_more' }}
                     </span>
                   </button>

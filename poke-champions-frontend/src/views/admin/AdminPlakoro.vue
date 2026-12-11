@@ -48,7 +48,7 @@ onMounted(load)
 <template>
   <div>
     <h1 class="page-title">
-      <span class="material-symbols-rounded" aria-hidden="true">trophy</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">trophy</span>
       PLAKORO 玩家與天梯
     </h1>
 

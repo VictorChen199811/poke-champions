@@ -10,9 +10,9 @@ defineProps({
 <template>
   <details class="cc" :open="open">
     <summary class="cc-summary">
-      <span class="material-symbols-rounded cc-icon" aria-hidden="true">{{ icon }}</span>
+      <span translate="no" class="material-symbols-rounded cc-icon" aria-hidden="true">{{ icon }}</span>
       <span class="cc-title">{{ title }}</span>
-      <span class="material-symbols-rounded cc-chevron" aria-hidden="true">expand_more</span>
+      <span translate="no" class="material-symbols-rounded cc-chevron" aria-hidden="true">expand_more</span>
     </summary>
     <div class="cc-body">
       <slot />

@@ -1509,7 +1509,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
             :class="`save-status-${saveStatus}`"
             role="status"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">
               {{ saveStatus === 'error' ? 'error' : saveStatus === 'saving' ? 'sync' : 'cloud_done' }}
             </span>
             {{
@@ -1560,7 +1560,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
             :class="missingBySlot[idx].length ? 'is-incomplete' : 'is-complete'"
             :title="missingBySlot[idx].join('、') || t('teamBuilder.memberComplete')"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[idx].length ? 'error' : 'check_circle' }}</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[idx].length ? 'error' : 'check_circle' }}</span>
             {{ missingBySlot[idx].length ? t('teamBuilder.incompleteBadge', { count: missingBySlot[idx].length }) : t('teamBuilder.memberComplete') }}
           </span>
           <button
@@ -1570,38 +1570,38 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
             :aria-label="t('teamBuilder.removeMember', { name: pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon) })"
             @click.stop="removeMember(idx)"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </template>
         <template v-else>
-          <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
+          <span translate="no" class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
           <span class="slot-label">{{ t('teamBuilder.position', { n: idx + 1 }) }}</span>
         </template>
       </div>
     </section>
 
     <p v-for="slots in duplicateSlotGroups" :key="slots.join('-')" class="duplicate-warning" role="status">
-      <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
       {{ t('teamBuilder.duplicateWarning', { slots: slots.join('、') }) }}
     </p>
 
     <!-- ═══ 隊伍摘要（編輯時常駐，不用捲到下方就能看到調整的影響） ═══ -->
     <section v-if="filledCount" class="summary-bar" :aria-label="t('teamBuilder.summaryBar.label')">
       <button type="button" class="summary-chip" @click="openSynergy('attack')">
-        <span class="material-symbols-rounded" aria-hidden="true">swords</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">swords</span>
         {{ attackCoverageSummary }}
       </button>
       <button type="button" class="summary-chip" @click="openSynergy('defense')">
-        <span class="material-symbols-rounded" aria-hidden="true">shield</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">shield</span>
         {{ defenseAnalysisSummary }}
       </button>
       <span class="summary-chip summary-chip-static" :class="{ 'is-warn': incompleteCount }">
-        <span class="material-symbols-rounded" aria-hidden="true">{{ incompleteCount ? 'error' : 'task_alt' }}</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ incompleteCount ? 'error' : 'task_alt' }}</span>
         {{ incompleteCount ? t('teamBuilder.summaryBar.incomplete', { count: incompleteCount }) : t('teamBuilder.summaryBar.allComplete') }}
       </span>
       <button type="button" class="summary-details" @click="openSynergy('meta')">
         {{ t('teamBuilder.summaryBar.details') }}
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_downward</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_downward</span>
       </button>
     </section>
 
@@ -1625,7 +1625,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span v-for="tp in activeResolvedTypes" :key="tp" :class="typeBadgeClasses(tp)">{{ t('pokemon.types.' + tp) }}</span>
               </div>
               <p class="editor-checklist" :class="missingBySlot[activeSlot].length ? 'is-incomplete' : 'is-complete'">
-                <span class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[activeSlot].length ? 'error' : 'check_circle' }}</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[activeSlot].length ? 'error' : 'check_circle' }}</span>
                 {{
                   missingBySlot[activeSlot].length
                     ? t('teamBuilder.memberIncomplete', { items: missingBySlot[activeSlot].join('、') })
@@ -1719,7 +1719,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               :aria-selected="editTab === tab.id"
               @click="editTab = tab.id"
             >
-              <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
               {{ tab.label }}
             </button>
           </nav>
@@ -1732,7 +1732,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span class="nature-toggle-label">{{ t('teamBuilder.nature') }}</span>
                 <span class="nature-current-tag">{{ currentNatureLabelZh }}</span>
                 <span class="nature-effect-tag">{{ natureEffectSummary }}</span>
-                <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
+                <span translate="no" class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
               </button>
               <div v-show="natureExpanded" class="nature-body">
                 <NatureGridSelector v-model="active.nature" />
@@ -1761,10 +1761,10 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <span class="stat-label-wrap">
                   <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
                   <span v-if="row.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                    <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                    <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_up</span>
                   </span>
                   <span v-else-if="row.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                    <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
+                    <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_down</span>
                   </span>
                 </span>
                 <span class="stat-base" :title="t('teamBuilder.statHead.base')">{{ row.base }}</span>
@@ -1823,11 +1823,11 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                     </span>
                   </div>
                   <button type="button" class="move-slot-clear" :aria-label="t('common.remove')" @click.stop="clearMove(mi)">
-                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                    <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
                   </button>
                 </template>
                 <template v-else>
-                  <span class="material-symbols-rounded move-slot-empty-icon" aria-hidden="true">add</span>
+                  <span translate="no" class="material-symbols-rounded move-slot-empty-icon" aria-hidden="true">add</span>
                   <span class="move-slot-empty-text">{{ t('teamBuilder.moveSlot', { n: mi + 1 }) }}</span>
                 </template>
               </div>
@@ -1845,13 +1845,13 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 <p class="item-current-effect">{{ localizedEffect(active.heldItem) }}</p>
               </div>
               <button type="button" class="item-clear-btn" :aria-label="t('common.remove')" @click="clearItem">
-                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">delete</span>
               </button>
             </div>
             <div v-else class="item-none">{{ t('teamBuilder.noItem') }}</div>
 
             <button class="btn-pick-item" @click="itemPickerOpen = true">
-              <span class="material-symbols-rounded" aria-hidden="true">search</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">search</span>
               {{ active.heldItem ? t('teamBuilder.changeItem') : t('teamBuilder.selectItem') }}
             </button>
 
@@ -1862,7 +1862,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
         <template v-else>
           <div class="empty-editor">
             <button class="btn-add-pokemon" @click="pokemonPickerOpen = true">
-              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('teamBuilder.selectPokemon') }}
             </button>
           </div>
@@ -1878,12 +1878,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.attack)"
           @click="toggleSynergySection('attack')"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">swords</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">swords</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.attackCoverage') }}</span>
             <span class="synergy-summary-line">{{ attackCoverageSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.attack }" aria-hidden="true">expand_more</span>
+          <span translate="no" class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.attack }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.attack">
           <template v-if="teamAttackCoverage.memberCount === 0">
@@ -1902,7 +1902,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
             </p>
             <div v-else class="synergy-ok" style="margin-top:8px">
-              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamBuilder.fullCoverage') }}
             </div>
           </template>
@@ -1917,12 +1917,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.defense)"
           @click="toggleSynergySection('defense')"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">shield</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">shield</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.defenseAnalysis') }}</span>
             <span class="synergy-summary-line">{{ defenseAnalysisSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.defense }" aria-hidden="true">expand_more</span>
+          <span translate="no" class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.defense }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.defense">
           <template v-if="teamDefenseAnalysis.memberCount === 0">
@@ -1931,14 +1931,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <template v-else>
             <div v-if="teamDefenseAnalysis.warnings.length" class="synergy-warnings">
               <div v-for="w in teamDefenseAnalysis.warnings" :key="w.type" class="synergy-warn-item">
-                <span class="material-symbols-rounded warn-icon" aria-hidden="true">warning</span>
+                <span translate="no" class="material-symbols-rounded warn-icon" aria-hidden="true">warning</span>
                 <span>{{ t('teamBuilder.teamWeakness', { count: w.weakCount }) }}
                   <span :class="typeBadgeClasses(w.type)" class="warn-type-badge">{{ w.typeZh }}</span>
                 </span>
               </div>
             </div>
             <div v-else class="synergy-ok">
-              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamBuilder.noCommonWeakness') }}
             </div>
 
@@ -1973,12 +1973,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           :aria-expanded="Boolean(synergyOpen.meta)"
           @click="toggleSynergySection('meta')"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">insights</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">insights</span>
           <span class="synergy-title-text">
             <span>{{ t('teamBuilder.metaMatchup.title') }}</span>
             <span class="synergy-summary-line">{{ metaMatchupSummary }}</span>
           </span>
-          <span class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.meta }" aria-hidden="true">expand_more</span>
+          <span translate="no" class="material-symbols-rounded synergy-chevron" :class="{ open: synergyOpen.meta }" aria-hidden="true">expand_more</span>
         </button>
         <div v-show="synergyOpen.meta">
           <template v-if="teamMembersWithPokemon.length === 0">
@@ -2126,7 +2126,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <div class="picker-header">
             <h3 id="pokemon-picker-title">{{ t('teamBuilder.selectPokemon') }}</h3>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="pokemonPickerOpen = false">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input
@@ -2143,7 +2143,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
             @keydown="onPickerSearchKeydown($event, filteredPokemon, selectPokemon, (p) => inTeamSlot(p) >= 0)"
           />
           <p v-if="otherSlotBySpecies.size" class="picker-rule-hint">
-            <span class="material-symbols-rounded" aria-hidden="true">info</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
             {{ t('teamBuilder.speciesClauseHint') }}
           </p>
           <div
@@ -2196,7 +2196,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               <span class="picker-header-sub">{{ pokemonDisplayName(activeEffectivePokemon || active.pokemon) }}</span>
             </h3>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="movePickerSlot = -1">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <div class="picker-toolbar">
@@ -2268,7 +2268,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <div class="picker-header">
             <h3 id="item-picker-title">{{ t('teamBuilder.selectItemTitle') }}</h3>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="itemPickerOpen = false">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input
@@ -2324,14 +2324,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <div class="picker-header">
             <h3 id="import-title">{{ t('teamBuilder.import.title') }}</h3>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closeImport">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
 
           <div class="import-body">
             <template v-if="importWarnings.length">
               <p class="import-result-title">
-                <span class="material-symbols-rounded" aria-hidden="true">task_alt</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">task_alt</span>
                 {{ t('teamBuilder.import.resultTitle') }}
               </p>
               <ul class="import-notes">
@@ -2366,7 +2366,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                       class="import-row"
                       :class="{ skipped: !row.ok }"
                     >
-                      <span class="material-symbols-rounded import-row-icon" aria-hidden="true">
+                      <span translate="no" class="material-symbols-rounded import-row-icon" aria-hidden="true">
                         {{ row.ok ? (row.notes.length ? 'error' : 'check_circle') : 'block' }}
                       </span>
                       <div class="import-row-main">
@@ -2383,7 +2383,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               </div>
 
               <p v-if="filledCount && importPreview.importable.length" class="import-replace-note">
-                <span class="material-symbols-rounded" aria-hidden="true">info</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
                 {{ t('teamBuilder.import.replaceNote', { count: filledCount }) }}
               </p>
               <p v-if="importError" class="import-error" role="alert">{{ importError }}</p>

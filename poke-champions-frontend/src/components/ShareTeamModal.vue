@@ -139,7 +139,7 @@ function resetAndClose() {
           <!-- Success -->
           <template v-if="successCode">
             <div class="success-content">
-              <span class="material-symbols-rounded success-icon" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded success-icon" aria-hidden="true">check_circle</span>
               <p class="success-hint">{{ t('teamShare.shareModal.successHint') }}</p>
               <div class="share-link-row">
                 <input
@@ -171,12 +171,12 @@ function resetAndClose() {
           <template v-else>
 
             <div v-if="!hasTeam" class="no-team-warn">
-              <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
               {{ t('teamShare.shareModal.noTeamWarning') }}
             </div>
 
             <div v-else-if="!isLoggedIn" class="login-prompt">
-              <span class="material-symbols-rounded" aria-hidden="true">account_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">account_circle</span>
               <p>{{ t('teamShare.shareModal.loginRequired') }}</p>
               <BaseButton variant="primary" icon="login" @click="handleLogin">
                 {{ t('auth.loginWithGoogle') }}
@@ -237,7 +237,7 @@ function resetAndClose() {
               <div class="modal-actions">
                 <BaseButton variant="ghost" @click="resetAndClose">{{ t('common.close') }}</BaseButton>
                 <BaseButton variant="primary" type="submit" :disabled="!canSubmit">
-                  <span v-if="submitting" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+                  <span v-if="submitting" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
                   {{ submitting ? t('common.loading') : t('teamShare.shareModal.submit') }}
                 </BaseButton>
               </div>

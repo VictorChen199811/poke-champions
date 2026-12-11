@@ -94,7 +94,7 @@ function onSearchKeydown(e) {
       @keydown="onSearchKeydown"
     />
     <p v-if="hint" class="picker-rule-hint">
-      <span class="material-symbols-rounded" aria-hidden="true">info</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
       {{ hint }}
     </p>
     <div :id="listId" class="picker-list" role="listbox" :aria-label="title || t('common.selectPokemon')">

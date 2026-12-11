@@ -29,7 +29,7 @@ const tagAttrs = computed(() => {
     :class="[`btn-${variant}`, `btn-size-${size}`, { 'is-disabled': disabled }]"
     :aria-disabled="disabled && tag !== 'button' ? 'true' : undefined"
   >
-    <span v-if="icon" class="material-symbols-rounded btn-icon" aria-hidden="true">{{ icon }}</span>
+    <span v-if="icon" translate="no" class="material-symbols-rounded btn-icon" aria-hidden="true">{{ icon }}</span>
     <slot />
   </component>
 </template>

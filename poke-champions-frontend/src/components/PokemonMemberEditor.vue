@@ -302,7 +302,7 @@ function moveTypeStr(mv) {
           :class="{ active: editTab === tab.id }"
           @click="editTab = tab.id"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
           {{ tab.label }}
         </button>
       </nav>
@@ -313,7 +313,7 @@ function moveTypeStr(mv) {
           <button class="nature-toggle" @click="natureExpanded = !natureExpanded">
             <span class="nature-toggle-label">{{ t('teamBuilder.nature') }}</span>
             <span class="nature-tag">{{ t('pokemon.natures.' + currentNature) }}</span>
-            <span class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
+            <span translate="no" class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
           </button>
           <div v-show="natureExpanded" class="nature-body">
             <NatureGridSelector :modelValue="currentNature" @update:modelValue="setNature" />
@@ -356,11 +356,11 @@ function moveTypeStr(mv) {
                 </span>
               </div>
               <button type="button" class="move-slot-clear" :aria-label="t('common.remove')" @click.stop="clearMove(mi)">
-                <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
               </button>
             </template>
             <template v-else>
-              <span class="material-symbols-rounded move-slot-empty" aria-hidden="true">add</span>
+              <span translate="no" class="material-symbols-rounded move-slot-empty" aria-hidden="true">add</span>
               <span class="move-slot-empty-text">{{ t('teamBuilder.moveSlot', { n: mi + 1 }) }}</span>
             </template>
           </div>
@@ -370,7 +370,7 @@ function moveTypeStr(mv) {
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectMove', { n: movePickerSlot + 1 }) }}</h4>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="movePickerSlot = -1">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <div class="picker-toolbar">
@@ -401,13 +401,13 @@ function moveTypeStr(mv) {
             <p class="item-effect">{{ localizedEffect(member.heldItem) }}</p>
           </div>
           <button type="button" class="item-clear" :aria-label="t('common.remove')" @click="emitUpdate({ heldItem: null })">
-            <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">delete</span>
           </button>
         </div>
         <div v-else class="item-none">{{ t('teamBuilder.noItem') }}</div>
 
         <button class="btn-pick-item" @click="itemPickerOpen = true">
-          <span class="material-symbols-rounded" aria-hidden="true">search</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">search</span>
           {{ member.heldItem ? t('teamBuilder.changeItem') : t('teamBuilder.selectItem') }}
         </button>
 
@@ -415,7 +415,7 @@ function moveTypeStr(mv) {
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectItemTitle') }}</h4>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="itemPickerOpen = false">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input v-model="itemSearch" class="picker-search" :placeholder="t('teamBuilder.searchItem')" autofocus />
@@ -434,7 +434,7 @@ function moveTypeStr(mv) {
     <template v-else>
       <div class="empty-editor">
         <button class="btn-add" @click="pokemonPickerOpen = true">
-          <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>
           {{ t('teamBuilder.selectPokemon') }}
         </button>
       </div>
@@ -447,7 +447,7 @@ function moveTypeStr(mv) {
           <div class="picker-header">
             <h4>{{ t('teamBuilder.selectPokemon') }}</h4>
             <button type="button" class="picker-close" :aria-label="t('common.close')" @click="pokemonPickerOpen = false">
-              <span class="material-symbols-rounded" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
           <input v-model="pokemonSearch" class="picker-search" :placeholder="t('teamBuilder.searchPokemon')" autofocus />
@@ -466,7 +466,7 @@ function moveTypeStr(mv) {
     </Teleport>
   </div>
   <div v-else class="editor-loading">
-    <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+    <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
   </div>
 </template>
 
