@@ -169,6 +169,24 @@ function drawRich(ctx, assets, layout, x, y, lineHeight, color) {
 
 const font = (family, size, weight = 500) => `${weight} ${size}px ${family}`
 
+// 分享圖的字型：依圖片的語言把該語言的系統字型排在最前面。
+// 網站的字型清單把日文的 Hiragino Sans 排在繁中字型前面，Apple 裝置畫繁中時會先用日文字型，
+// 它沒有的字才換成別的字型，同一行字的大小、粗細、標點位置就會不一致（例如「鬥」畫成日文字形、逗號靠左下）。
+const FONT_STACKS = {
+  'zh-TW': "'PingFang TC', 'Noto Sans TC', 'Noto Sans CJK TC', 'Source Han Sans TC', 'Microsoft JhengHei', 'Heiti TC', sans-serif",
+  ja: "'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Noto Sans CJK JP', 'Source Han Sans JP', 'Yu Gothic', 'Meiryo', sans-serif",
+}
+
+/** 依語言選分享圖的字型清單；沒有專用清單的語言（英文）用 fallback */
+export function imageFontStack(locale, fallback = 'sans-serif') {
+  return FONT_STACKS[locale] ?? fallback
+}
+
+/** 告訴畫布文字的語言，支援的瀏覽器在缺字換字型時會選同語言的字型 */
+function setLang(ctx, lang) {
+  if (lang && 'lang' in ctx) ctx.lang = lang
+}
+
 /** 文字太長時縮小字級，直到放得下（最小 minSize） */
 function fitFont(ctx, family, text, maxWidth, size, minSize, weight) {
   let s = size
@@ -222,15 +240,16 @@ async function loadAssets(data) {
 /**
  * 畫出構築分享圖。
  * @param {object} data 由 BuildImageModal 準備好的內容（文字都已經是目前語言）
- * @param {{ scale?: number, fontFamily?: string }} options
+ * @param {{ scale?: number, fontFamily?: string, lang?: string }} options
  * @returns {Promise<HTMLCanvasElement>}
  */
-export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-serif' } = {}) {
+export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-serif', lang } = {}) {
   const assets = await loadAssets(data)
   const F = fontFamily
   const tint = typeColor(data.pokemon.type)
   // 先算出招式卡的高度，才知道整張圖多高（背景的光暈與點陣要鋪滿全圖）
   const scratch = document.createElement('canvas').getContext('2d')
+  setLang(scratch, lang)
   // 招式卡 2×2 排：每列兩張，同一列的卡片取較高的那張當高度
   const moveW = (INNER - GAP) / 2
   const moveLayouts = data.moves.map((m) => moveLayout(scratch, F, m, moveW))
@@ -252,6 +271,7 @@ export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-ser
   canvas.height = H * scale
   const ctx = canvas.getContext('2d')
   ctx.scale(scale, scale)
+  setLang(ctx, lang)
   ctx.textBaseline = 'middle'
   drawBackground(ctx, H, tint)
 

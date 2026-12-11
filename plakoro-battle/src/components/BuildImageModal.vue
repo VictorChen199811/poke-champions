@@ -8,7 +8,7 @@ import { usePlakoroText } from '../game/usePlakoroText.js'
 import { db, dieFaces, WEAKNESS_BONUS, isEvolutionMove } from '../engine/index.js'
 import { energySuccessRate } from '../game/probability.js'
 import { diceImage, pokemonDicePhotoFile, pokemonDiceImage } from '../game/dice.js'
-import { renderBuildImage } from '../game/buildImage.js'
+import { renderBuildImage, imageFontStack } from '../game/buildImage.js'
 import { SITE_URL } from '../links.js'
 
 const props = defineProps({
@@ -92,8 +92,9 @@ async function render(build) {
   const mine = ++token
   try {
     await document.fonts?.ready
-    const fontFamily = getComputedStyle(document.body).fontFamily || 'sans-serif'
-    const canvas = await renderBuildImage(imageData(build), { fontFamily })
+    const lang = locale.value
+    const fontFamily = imageFontStack(lang, getComputedStyle(document.body).fontFamily || 'sans-serif')
+    const canvas = await renderBuildImage(imageData(build), { fontFamily, lang })
     const out = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
     if (mine !== token) return
     if (!out) throw new Error('toBlob')
