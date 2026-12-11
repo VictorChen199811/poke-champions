@@ -124,7 +124,10 @@ defineExpose({ close })
   z-index: 250;
   display: flex;
   height: var(--tabbar-h);
+  /* 需要 index.html 的 viewport-fit=cover，env() 才會拿到 iPhone 底部 Home 條的高度 */
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: var(--bg-secondary);
   border-top: 1px solid var(--border);
 }

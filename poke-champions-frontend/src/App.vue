@@ -492,6 +492,10 @@ onUnmounted(() => {
   position: sticky;
   top: 0;
   z-index: 100;
+  /* viewport-fit=cover 時（iPhone 主畫面 App、瀏海機橫向）讓頂列避開狀態列與瀏海 */
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   background: var(--navbar-bg, rgba(15, 16, 35, 0.75));
   border-bottom: 1px solid var(--border);
   backdrop-filter: var(--glass-blur);
