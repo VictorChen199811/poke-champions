@@ -845,7 +845,7 @@ const pokemonImages = {
   "0663_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/27afea7ab82b9af67649e4e31db8d3c7.png",
   "0664_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/5311d2d068ba83c0bb918d89110a3dcc.png",
   "0665_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/fe3f2bbab0d53d086ea153b76862e28b.png",
-  "0666_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/a5634bbcc9f564c00a1fde7a095f64f9.png",
+  "0666_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/cecf23b80cb7523674f11cd44936d6d6.png",
   "0667_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/ac053be9fe32ec3a252af165c0ee5401.png",
   "0668_0": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/0757a58fb63691f75e65617e28f6f047.png",
   "0668_1": "https://zukan.pokemon.co.jp/zukan-api/up/images/index/2175a91f320bccb511eb25051b70bba2.png",
