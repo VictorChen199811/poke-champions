@@ -221,6 +221,8 @@ img {
   vertical-align: middle;
   /* 圖示字型載入失敗或太慢時，名稱文字（例如 expand_more）不要撐開版面或整串露出來 */
   display: inline-block;
+  /* 寬度只算圖示本身；元件另加的 padding 疊在外面，不會把圖示擠歪 */
+  box-sizing: content-box;
   width: 1em;
   overflow: hidden;
   white-space: nowrap;
