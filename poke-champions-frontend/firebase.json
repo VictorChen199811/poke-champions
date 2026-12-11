@@ -4,6 +4,11 @@
     "public": "dist",
     "cleanUrls": true,
     "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "redirects": [
+      { "source": "/zh-TW/moves", "destination": "/zh-TW/meta?tab=moves", "type": 301 },
+      { "source": "/en/moves", "destination": "/en/meta?tab=moves", "type": 301 },
+      { "source": "/ja/moves", "destination": "/ja/meta?tab=moves", "type": 301 }
+    ],
     "rewrites": [
       { "source": "/plakoro/**", "destination": "/plakoro/index.html" },
       { "source": "**", "destination": "/index.html" }
