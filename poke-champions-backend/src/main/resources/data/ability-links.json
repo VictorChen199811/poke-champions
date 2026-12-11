@@ -140,6 +140,22 @@
         "slot": 3,
         "hidden": true
       }
+    ],
+    "heatran-mega": [
+      {
+        "ability": "water-compaction",
+        "displayName": "Water Compaction",
+        "slot": 1,
+        "hidden": false
+      }
+    ],
+    "lucario-mega-z": [
+      {
+        "ability": "aura-guard",
+        "displayName": "Aura Guard",
+        "slot": 1,
+        "hidden": false
+      }
     ]
   }
 }
