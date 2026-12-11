@@ -39,6 +39,14 @@ const count = ref(0)
 <span>載入中</span>
 ```
 
+## 圖示（Material Symbols）
+
+- 圖示一律用 `<span translate="no" class="material-symbols-rounded" aria-hidden="true">圖示名稱</span>`；`translate="no"` 避免瀏覽器翻譯把圖示名稱翻掉。
+- 圖示字型只下載用到的圖示：`vite.config.js` 的 `materialIconsPlugin` 在建置時掃描 `src`，把引號字串或標籤文字中符合圖示名稱的字收進 `icon_names`（`scripts/materialIcons.mjs`）。
+- 圖示名稱寫在程式碼裡（template 文字或 `'home'` 這類字串）就會自動收錄，不用手動登記。
+- **圖示名稱若是用字串拼出來（例如 `'arrow_' + dir`）或來自後端／外部資料，掃描抓不到，必須把名稱加到 `scripts/materialIcons.mjs` 的 `EXTRA_ICONS`**，否則那個圖示會是空白。
+- 新增圖示後跑 `npm run build` 或 `npm run dev`，確認圖示有出現。
+
 ## API 呼叫
 
 - 所有 API 呼叫透過 `src/api/` 中的封裝模組，不直接使用 axios
