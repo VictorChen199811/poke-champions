@@ -1,9 +1,10 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { fetchSyncStatus, SYNC_WORKFLOW_URL } from '../../api/plakoroGithub'
+import { adminApi } from '../../api/adminApi'
 import { dataTodos } from '../../utils/plakoroDataStatus'
 import products from '../../../../plakoro-battle/src/data/products.json'
-import chips from '../../../../plakoro-battle/src/data/chips.json'
+import bundledChips from '../../../../plakoro-battle/src/data/chips.json'
 import dice from '../../../../plakoro-battle/src/data/dice.json'
 import faq from '../../../../plakoro-battle/src/data/faq.json'
 import faqZh from '../../../../plakoro-battle/src/data/faq.zh-TW.json'
@@ -15,7 +16,24 @@ const datasets = [
   { label: '角色骰', count: dice.dice.length, at: dice.fetchedAt },
   { label: '規則 Q&A', count: faq.items.length, at: faq.fetchedAt },
 ]
-const todos = dataTodos({ products, chips, faq, faqTranslations: { 'zh-TW': faqZh, en: faqEn } })
+// 晶片構成以資料庫為準；資料庫還沒有資料或讀不到時，才用網站打包的版本
+const chips = ref(bundledChips)
+const chipsSource = ref('loading') // loading | db | bundled | error
+const todos = computed(() => dataTodos({ products, chips: chips.value, faq, faqTranslations: { 'zh-TW': faqZh, en: faqEn } }))
+onMounted(async () => {
+  try {
+    const { data } = await adminApi.getPlakoroChips()
+    if (data?.empty) {
+      chipsSource.value = 'bundled'
+    } else {
+      chips.value = data
+      chipsSource.value = 'db'
+    }
+  } catch (e) {
+    console.error('Failed to load chips from DB', e)
+    chipsSource.value = 'error'
+  }
+})
 
 const sync = ref(null)
 const syncError = ref(false)
@@ -80,18 +98,25 @@ const runs = computed(() => sync.value.runs.map((r) => ({
       <div class="panel">
         <div class="row">
           <span>缺晶片構成的商品</span>
-          <span :class="todos.missingChips.length ? 'warn' : 'ok'">{{ todos.missingChips.map((p) => p.nameJa).join('、') || '沒有' }}</span>
+          <span v-if="chipsSource === 'loading'" class="muted">讀取中…</span>
+          <span v-else :class="todos.missingChips.length ? 'warn' : 'ok'">{{ todos.missingChips.map((p) => p.nameJa).join('、') || '沒有' }}</span>
         </div>
         <div class="row">
           <span>還沒確認的晶片</span>
-          <span :class="todos.unverifiedChips.length ? 'warn' : 'ok'">{{ todos.unverifiedChips.join('、') || '沒有' }}</span>
+          <span v-if="chipsSource === 'loading'" class="muted">讀取中…</span>
+          <span v-else :class="todos.unverifiedChips.length ? 'warn' : 'ok'">{{ todos.unverifiedChips.join('、') || '沒有' }}</span>
         </div>
         <div v-for="f in todos.missingFaq" :key="f.locale" class="row">
           <span>Q&A 缺{{ LOCALES[f.locale] }}翻譯</span>
           <span :class="f.count ? 'warn' : 'ok'">{{ f.count ? `${f.count} 題` : '沒有' }}</span>
         </div>
       </div>
-      <p class="note">晶片資料改存在資料庫，到 <RouterLink to="/admin/plakoro/chips" class="link">晶片構成</RouterLink> 頁補資料與確認。上面兩列是網站打包版本的狀態。</p>
+      <p class="note">
+        晶片資料存在資料庫，到 <RouterLink to="/admin/plakoro/chips" class="link">晶片構成</RouterLink> 頁補資料與確認。
+        <template v-if="chipsSource === 'db'">上面兩列是資料庫目前的狀態。</template>
+        <template v-else-if="chipsSource === 'bundled'">資料庫還沒有晶片資料，上面兩列是網站打包版本的狀態。</template>
+        <span v-else-if="chipsSource === 'error'" class="warn">讀不到資料庫，上面兩列暫時顯示網站打包版本的狀態。</span>
+      </p>
     </section>
 
     <section class="section">
