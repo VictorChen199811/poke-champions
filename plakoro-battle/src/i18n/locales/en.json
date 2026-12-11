@@ -93,6 +93,10 @@
     "hp": {
       "title": "HP Counter – Poké PLAKORO Dex",
       "description": "Keep track of both players' HP on your phone while playing PLAKORO with real dice: pick a Pokémon to set its max HP, tap to deal damage or heal, undo mistakes, and flip the top half to face your opponent."
+    },
+    "builder": {
+      "title": "Dice Builder – Poké PLAKORO Dex",
+      "description": "Put together a Pokémon, 4 move cards and the chips on your energy dice without starting a battle, check each move's success rate, save it as a build, or export it as a shareable image."
     }
   },
   "plakoro": {
@@ -431,7 +435,8 @@
       "battle": "Battle the computer",
       "pvp": "Battle a friend",
       "note": "No sign-in required. {total} Pokémon listed, {n} playable now.",
-      "hp": "HP counter for real games"
+      "hp": "HP counter for real games",
+      "builder": "Build dice"
     },
     "dataTitle": "Explore the data",
     "events": {
@@ -899,6 +904,12 @@
     "awakeOn": "Keep screen on: on",
     "awakeOff": "Keep screen on: off",
     "note": "Picking a Pokémon sets max HP from its character card. When it evolves, pick the evolved Pokémon: current HP is kept, then add the evolution's HP bonus with \"+\". Saved on this device."
+  },
+  "builder": {
+    "title": "Dice builder",
+    "desc": "Pick a Pokémon and move cards, then set the chips on your energy dice. Sign in to save it to My builds, or export it as an image to share without signing in.",
+    "imageName": "Image title (optional)",
+    "export": "Export image"
   },
   "winRate": {
     "title": "Win Rates",

@@ -46,6 +46,7 @@ const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
         <div class="home__cta">
           <RouterLink :to="{ name: 'battle', params: { locale } }" class="home__btn home__btn--primary">{{ t('home.cta.battle') }}</RouterLink>
           <RouterLink :to="{ name: 'pvp', params: { locale } }" class="home__btn">{{ t('home.cta.pvp') }}</RouterLink>
+          <RouterLink :to="{ name: 'builder', params: { locale } }" class="home__btn">{{ t('home.cta.builder') }}</RouterLink>
           <RouterLink :to="{ name: 'hp', params: { locale } }" class="home__btn">{{ t('home.cta.hp') }}</RouterLink>
         </div>
         <p class="home__cta-note">{{ t('home.cta.note', { n: DEX_STATS.playable, total: DEX_STATS.pokemon }) }}</p>
