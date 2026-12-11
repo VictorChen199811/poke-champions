@@ -31,6 +31,7 @@ const nav = computed(() => [
       { name: 'battle', label: t('site.nav.battle') },
       { name: 'pvp', label: t('site.nav.pvp'), also: ['pvp-room'] },
       { name: 'hp', label: t('site.nav.hp') },
+      { name: 'builder', label: t('site.nav.builder') },
       { name: 'rank', label: t('site.nav.rank') },
       // 站外連結：BANDAI 官方活動網站（另開分頁）
       { name: 'events', label: t('site.nav.events'), href: EVENTS_SITE },

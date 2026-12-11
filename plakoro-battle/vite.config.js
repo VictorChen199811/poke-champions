@@ -73,7 +73,7 @@ function sitemapPlugin() {
       const cards = JSON.parse(readFileSync(fileURLToPath(new URL('./src/data/cards.json', import.meta.url)), 'utf8'))
       const pages = [
         { path: '', priority: '0.8', changefreq: 'weekly' },
-        ...['moves', 'rules', 'products', 'dice', 'chips', 'dice-stats', 'battle', 'pvp', 'rank', 'hp'].map((path) => ({ path, priority: '0.7', changefreq: 'weekly' })),
+        ...['moves', 'rules', 'products', 'dice', 'chips', 'dice-stats', 'battle', 'pvp', 'rank', 'hp', 'builder'].map((path) => ({ path, priority: '0.7', changefreq: 'weekly' })),
         ...cards.pokemon.map((p) => ({ path: `moves/${p.id}`, priority: '0.5', changefreq: 'monthly' })),
       ]
       const url = (locale, path) => `${SITE}/plakoro/${locale}${path ? `/${path}` : ''}`

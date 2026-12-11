@@ -36,6 +36,8 @@ const router = createRouter({
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         // 實體對戰時放在桌上記雙方 HP
         { path: 'hp', name: 'hp', component: () => import('./pages/HpCounterPage.vue'), meta: { key: 'hp' } },
+        // 模擬組骰：只配寶可夢、招式卡和能量骰，存成構築或匯出分享圖
+        { path: 'builder', name: 'builder', component: () => import('./pages/BuilderPage.vue'), meta: { key: 'builder' } },
         // 天梯：和電腦訓練家打三戰兩勝
         { path: 'rank', name: 'rank', component: () => import('./pages/RankPage.vue'), meta: { key: 'rank' } },
         // 勝率：電腦互打的模擬結果
