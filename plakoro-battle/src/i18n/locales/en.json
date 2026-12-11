@@ -436,7 +436,7 @@
       "battle": "Battle the computer",
       "pvp": "Battle a friend",
       "note": "No sign-in required. {total} Pokémon listed, {n} playable now.",
-      "hp": "HP counter for real games",
+      "hp": "HP counter",
       "builder": "Build dice"
     },
     "dataTitle": "Explore the data",

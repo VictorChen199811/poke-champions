@@ -134,7 +134,7 @@ const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
 .home__cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
 .home__btn {
   display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
-  font-weight: 800; color: var(--text-primary); text-decoration: none;
+  font-weight: 800; line-height: 1.3; text-align: center; text-wrap: balance; color: var(--text-primary); text-decoration: none;
   background: var(--bg-card); border: 1px solid var(--border-light); border-radius: var(--radius-sm);
 }
 .home__btn:hover { background: var(--bg-card-hover); }
@@ -148,7 +148,8 @@ const heroDice = DEX.filter((p) => p.playable).slice(0, 4)
 @media (max-width: 720px) {
   .home__hero { padding: 20px 18px; }
   .home__hero-dice { display: none; }
-  .home__btn { flex: 1 1 140px; }
+  /* 手機上兩個一排：左右留白縮小，字太長換行時也置中 */
+  .home__btn { flex: 1 1 140px; padding: 6px 12px; }
 }
 
 .home__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; list-style: none; }
