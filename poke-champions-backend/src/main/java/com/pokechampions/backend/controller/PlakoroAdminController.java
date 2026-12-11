@@ -1,7 +1,6 @@
 package com.pokechampions.backend.controller;
 
 import com.pokechampions.backend.config.AdminTokenService;
-import com.fasterxml.jackson.databind.JsonNode;
 import com.pokechampions.backend.plakoro.PlakoroChipService;
 import com.pokechampions.backend.plakoro.PlakoroStatsService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -54,7 +53,7 @@ public class PlakoroAdminController {
     public ResponseEntity<?> chips(@RequestHeader(value = "Authorization", required = false) String auth) {
         ResponseEntity<?> d = denied(auth);
         if (d != null) return d;
-        return chipService.document()
+        return chipService.documentAsMap()
                 .<ResponseEntity<?>>map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.ok(Map.of("empty", true)));
     }
@@ -63,7 +62,7 @@ public class PlakoroAdminController {
     @Operation(summary = "存入晶片構成（整份資料，只新增或更新，不刪除）")
     public ResponseEntity<?> saveChips(@RequestHeader(value = "Authorization", required = false) String auth,
                                        @RequestParam(value = "expectedUpdatedAt", required = false) String expectedUpdatedAt,
-                                       @RequestBody JsonNode body) {
+                                       @RequestBody Map<String, Object> body) {
         ResponseEntity<?> d = denied(auth);
         if (d != null) return d;
         try {

@@ -67,6 +67,22 @@ public class PlakoroChipService {
         return Optional.of(doc);
     }
 
+    /**
+     * 給 controller 回傳用：轉成一般的 Map。
+     * Spring Boot 4 的 HTTP 轉換器是 Jackson 3，直接回傳 Jackson 2 的 ObjectNode 會被當成一般物件序列化。
+     */
+    @SuppressWarnings("unchecked")
+    @Transactional(readOnly = true)
+    public Optional<Map<String, Object>> documentAsMap() {
+        return document().map(doc -> objectMapper.convertValue(doc, LinkedHashMap.class));
+    }
+
+    /** 給 controller 用：請求本文以 Map 收（理由同上），轉成 Jackson 2 的樹再存 */
+    @Transactional
+    public SaveResult save(Map<String, Object> doc, Instant expectedUpdatedAt) {
+        return save((JsonNode) objectMapper.valueToTree(doc), expectedUpdatedAt);
+    }
+
     @Transactional(readOnly = true)
     public Optional<Instant> lastUpdated() {
         return repository.findAll().stream().map(PlakoroChipEntry::getUpdatedAt).filter(Objects::nonNull).max(Comparator.naturalOrder());

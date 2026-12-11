@@ -25,7 +25,7 @@ public class PlakoroPublicController {
     @GetMapping("/chips")
     @Operation(summary = "晶片構成（和 chips.json 同樣的形狀）；資料庫還沒有資料時回 204，PLAKORO 站改用打包的版本")
     public ResponseEntity<?> chips() {
-        return chipService.document()
+        return chipService.documentAsMap()
                 .<ResponseEntity<?>>map(doc -> ResponseEntity.ok()
                         .cacheControl(CacheControl.maxAge(Duration.ofMinutes(1)).cachePublic())
                         .body(doc))
