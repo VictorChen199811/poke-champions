@@ -25,6 +25,7 @@
       "diceStats": "Win Rates",
       "friends": "Friends",
       "hp": "HP Counter",
+      "builder": "Dice Builder",
       "events": "Official events"
     },
     "footer": {

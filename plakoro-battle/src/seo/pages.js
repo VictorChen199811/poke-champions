@@ -31,6 +31,7 @@ const SECTIONS = [
   { path: 'pvp', key: 'pvp' },
   { path: 'rank', key: 'rank' },
   { path: 'hp', key: 'hp' },
+  { path: 'builder', key: 'builder' },
   { path: 'moves', key: 'moves' },
   { path: 'dice', key: 'dice' },
   { path: 'chips', key: 'chips' },
@@ -93,7 +94,7 @@ export function seoPages(locale) {
   const homeCards = ['moves', 'dice', 'chips', 'products', 'rules']
   const home = page('', 'home', {}, wrap([
     header(t('home.title'), t('home.lead')),
-    `<p><a href="${href(locale, 'battle')}">${esc(t('home.cta.battle'))}</a> · <a href="${href(locale, 'pvp')}">${esc(t('home.cta.pvp'))}</a></p>`,
+    `<p><a href="${href(locale, 'battle')}">${esc(t('home.cta.battle'))}</a> · <a href="${href(locale, 'pvp')}">${esc(t('home.cta.pvp'))}</a> · <a href="${href(locale, 'builder')}">${esc(t('home.cta.builder'))}</a></p>`,
     `<h2>${esc(t('home.dataTitle'))}</h2><ul>`,
     ...homeCards.map((k) => `<li><a href="${href(locale, k)}">${esc(t(`home.cards.${k}.title`))}</a>${colon}${esc(t(`home.cards.${k}.desc`))}</li>`),
     '</ul>',
@@ -114,6 +115,7 @@ export function seoPages(locale) {
     pvp: header(t('site.nav.pvp'), t('meta.pvp.description')),
     rank: header(t('rankPage.title'), t('rankPage.desc')) + `<ul>${['format', 'points', 'loss', 'drop', 'champion', 'season'].map((k) => `<li>${esc(t(`rankPage.rules.${k}`, { win: 20, bonus: 5, max: 35, max2: 100, poke: 10, great: 15, ultra: 15, master: 20 }))}</li>`).join('')}</ul>`,
     hp: header(t('hp.title'), t('hp.desc')) + `<p>${esc(t('hp.note'))}</p>`,
+    builder: header(t('builder.title'), t('builder.desc')) + `<p>${esc(t('plakoro.disclaimer'))}</p>`,
     moves: header(t('dex.title'), t('dex.desc')) + `<ul>${pokemonList}</ul>`,
     dice: header(t('dice.title'), t('dice.desc')) + `<ul>${cards.pokemon.map((p) => {
       const n = diceData.dice.filter((d) => d.pokemon === p.id).length

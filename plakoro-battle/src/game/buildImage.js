@@ -241,7 +241,7 @@ export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-ser
   const dieH = 86 + 3 * (tile + 18)
   const diceRows = Math.ceil(data.dice.length / perRow)
   const H = Math.ceil(
-    PAD + 118 + 36 + 390 + 56
+    PAD + 92 + 26 + 36 + 26 + 390 + 56
     + 66 + moveRows.reduce((n, h) => n + h + GAP, 0) + 40
     + 66 + diceRows * (dieH + GAP) + 30
     + 190 + PAD,
