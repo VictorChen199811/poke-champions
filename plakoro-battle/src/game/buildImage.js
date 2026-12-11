@@ -231,14 +231,18 @@ export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-ser
   const tint = typeColor(data.pokemon.type)
   // 先算出招式卡的高度，才知道整張圖多高（背景的光暈與點陣要鋪滿全圖）
   const scratch = document.createElement('canvas').getContext('2d')
-  const moveLayouts = data.moves.map((m) => moveLayout(scratch, F, m, INNER))
+  // 招式卡 2×2 排：每列兩張，同一列的卡片取較高的那張當高度
+  const moveW = (INNER - GAP) / 2
+  const moveLayouts = data.moves.map((m) => moveLayout(scratch, F, m, moveW))
+  const moveRows = []
+  for (let i = 0; i < moveLayouts.length; i += 2) moveRows.push(Math.max(...moveLayouts.slice(i, i + 2).map((l) => l.height)))
   const perRow = 3
   const tile = 86
   const dieH = 86 + 3 * (tile + 18)
   const diceRows = Math.ceil(data.dice.length / perRow)
   const H = Math.ceil(
     PAD + 118 + 36 + 390 + 56
-    + 66 + moveLayouts.reduce((n, l) => n + l.height + 16, 0) + 40
+    + 66 + moveRows.reduce((n, h) => n + h + GAP, 0) + 40
     + 66 + diceRows * (dieH + GAP) + 30
     + 190 + PAD,
   )
@@ -375,11 +379,11 @@ export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-ser
   // ── 招式卡 ──
   y = sectionTitle(ctx, F, '01', 'MOVES', data.sectionMoves, y)
   data.moves.forEach((move, i) => {
-    const l = moveLayouts[i]
-    drawMove(ctx, assets, F, move, l, PAD, y, INNER, l.height, data.rateLabel)
-    y += l.height + 16
+    const row = Math.floor(i / 2)
+    const my = y + moveRows.slice(0, row).reduce((n, h) => n + h + GAP, 0)
+    drawMove(ctx, assets, F, move, moveLayouts[i], PAD + (i % 2) * (moveW + GAP), my, moveW, moveRows[row], data.rateLabel)
   })
-  y += 40
+  y += moveRows.reduce((n, h) => n + h + GAP, 0) + 40
 
   // ── 能量骰：每顆一張卡，2×3 排出六個面，角落是大大的編號 ──
   y = sectionTitle(ctx, F, '02', 'ENERGY DICE', data.sectionDice, y)
@@ -521,24 +525,24 @@ function sectionTitle(ctx, F, no, en, text, y) {
   return y + 66
 }
 
-// 招式卡內部的尺寸：右邊留一欄給環形的成功率
-const M = { pad: 26, head: 46, body: 21, line: 31, faceIcon: 32, gauge: 116, gaugeCol: 150 }
+// 招式卡內部的尺寸：兩張並排（2×2），成功率改成標題下方的小環形
+const M = { pad: 22, head: 44, meta: 36, body: 19, line: 28, faceIcon: 30, ring: 32 }
 
 function moveLayout(ctx, F, move, width) {
-  const w = width - M.pad * 2 - (move.rateText ? M.gaugeCol : 0)
+  const w = width - M.pad * 2
   ctx.font = font(F, M.body, 500)
-  let h = M.head + 16
+  let h = M.head + 12
+  if (move.cost.length || move.rateText) h += M.meta + 12
   const base = move.baseText ? layoutRich(ctx, move.baseText, w, M.body, M.line) : null
   if (base) h += base.height + 6
   const groups = move.groups.map((g) => {
     const facesW = g.faces.length * (M.faceIcon + 4)
-    const text = layoutRich(ctx, g.text, w - facesW - 14, M.body, M.line)
+    const text = layoutRich(ctx, g.text, w - facesW - 12, M.body, M.line)
     const gh = Math.max(M.faceIcon + 4, text.height)
     h += gh + 6
     return { facesW, text, height: gh }
   })
-  const minH = move.rateText ? M.gauge + 20 : 0
-  return { base, groups, height: Math.max(h, minH) + M.pad * 2 - 6 }
+  return { base, groups, height: h + M.pad * 2 - 6 }
 }
 
 function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
@@ -548,7 +552,7 @@ function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
   ctx.clip()
   const g = ctx.createLinearGradient(x, y, x + width, y)
   g.addColorStop(0, shade(tc, 0.3))
-  g.addColorStop(0.35, '#1d2130')
+  g.addColorStop(0.5, '#1d2130')
   g.addColorStop(1, '#1a1d2a')
   ctx.fillStyle = g
   ctx.fillRect(x, y, width, h)
@@ -556,23 +560,19 @@ function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
   strokeRound(ctx, x, y, width, h, 24, 'rgba(255,255,255,0.1)', 1.5)
 
   const ix = x + M.pad
-  const iw = width - M.pad * 2 - (move.rateText ? M.gaugeCol : 0)
+  const iw = width - M.pad * 2
   let cy = y + M.pad
 
-  // 標題列：類型、招式名稱，接著能量消耗；傷害放在名稱右邊的徽章裡
-  const icon = 40
+  // 標題列：類型、招式名稱，傷害放在右邊的徽章裡
+  const icon = 38
   if (move.type) drawEnergy(ctx, assets, [move.type], ix, cy + (M.head - icon) / 2, icon)
-  const nameX = ix + (move.type ? icon + 14 : 0)
+  const nameX = ix + (move.type ? icon + 12 : 0)
   ctx.font = font(F, 24, 900)
   const dmg = move.damage
-  const dw = Math.max(ctx.measureText(dmg).width + 30, 62)
-  const costIcon = 30
-  const costW = move.cost.length * (costIcon + 5)
-  fitFont(ctx, F, move.name, ix + iw - nameX - costW - dw - 28, 32, 18, 900)
-  const nameW = ctx.measureText(move.name).width
+  const dw = Math.max(ctx.measureText(dmg).width + 28, 58)
+  fitFont(ctx, F, move.name, ix + iw - nameX - dw - 14, 30, 16, 900)
   ctx.fillStyle = C.text
   ctx.fillText(move.name, nameX, cy + M.head / 2)
-  // 傷害徽章
   const bx = ix + iw - dw
   fillRound(ctx, bx, cy + 4, dw, M.head - 8, (M.head - 8) / 2, C.damage)
   ctx.font = font(F, 24, 900)
@@ -580,12 +580,47 @@ function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
   ctx.textAlign = 'center'
   ctx.fillText(dmg, bx + dw / 2, cy + M.head / 2 + 1)
   ctx.textAlign = 'left'
-  let cx = Math.max(nameX + nameW + 18, bx - 14 - costW)
-  for (const c of move.cost) {
-    drawEnergy(ctx, assets, [c], cx, cy + (M.head - costIcon) / 2, costIcon)
-    cx += costIcon + 5
+  cy += M.head + 12
+
+  // 第二列：左邊是能量消耗，右邊是能量檢定成功率（小環形＋百分比）
+  if (move.cost.length || move.rateText) {
+    const costIcon = 30
+    let cx = ix
+    for (const c of move.cost) {
+      drawEnergy(ctx, assets, [c], cx, cy + (M.meta - costIcon) / 2, costIcon)
+      cx += costIcon + 5
+    }
+    if (move.rateText) {
+      const color = move.rate >= 0.8 ? C.good : move.rate >= 0.5 ? C.mid : C.low
+      const r = M.ring / 2 - 3
+      const rx = ix + iw - r - 3
+      const ry = cy + M.meta / 2
+      ctx.lineCap = 'round'
+      ctx.lineWidth = 6
+      ctx.strokeStyle = 'rgba(255,255,255,0.1)'
+      ctx.beginPath()
+      ctx.arc(rx, ry, r, 0, Math.PI * 2)
+      ctx.stroke()
+      if (move.rate > 0) {
+        ctx.strokeStyle = color
+        ctx.beginPath()
+        ctx.arc(rx, ry, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * move.rate)
+        ctx.stroke()
+      }
+      ctx.lineCap = 'butt'
+      ctx.textAlign = 'right'
+      const px = rx - r - 14
+      ctx.font = font(F, 24, 900)
+      ctx.fillStyle = color
+      ctx.fillText(move.rateText, px, ry + 1)
+      const pw = ctx.measureText(move.rateText).width
+      fitFont(ctx, F, rateLabel, Math.max(px - pw - 10 - cx - 8, 40), 15, 11, 700)
+      ctx.fillStyle = C.muted
+      ctx.fillText(rateLabel, px - pw - 10, ry + 1)
+      ctx.textAlign = 'left'
+    }
+    cy += M.meta + 12
   }
-  cy += M.head + 16
 
   ctx.font = font(F, M.body, 500)
   if (layout.base) {
@@ -602,43 +637,7 @@ function drawMove(ctx, assets, F, move, layout, x, y, width, h, rateLabel) {
       }
     })
     ctx.font = font(F, M.body, 500)
-    drawRich(ctx, assets, l.text, ix + l.facesW + 14, cy + (M.faceIcon - M.line) / 2, M.line, C.sub)
+    drawRich(ctx, assets, l.text, ix + l.facesW + 12, cy + (M.faceIcon - M.line) / 2, M.line, C.sub)
     cy += l.height + 6
   })
-
-  // 能量檢定成功率：環形儀表
-  if (move.rateText) {
-    const color = move.rate >= 0.8 ? C.good : move.rate >= 0.5 ? C.mid : C.low
-    const gx = x + width - M.pad - M.gaugeCol / 2 + 6
-    const gy = y + h / 2
-    const r = M.gauge / 2 - 6
-    // 左邊一條分隔線
-    ctx.fillStyle = 'rgba(255,255,255,0.08)'
-    ctx.fillRect(x + width - M.pad - M.gaugeCol, y + 22, 1.5, h - 44)
-    ctx.lineCap = 'round'
-    ctx.lineWidth = 11
-    ctx.strokeStyle = 'rgba(255,255,255,0.08)'
-    ctx.beginPath()
-    ctx.arc(gx, gy - 8, r, 0, Math.PI * 2)
-    ctx.stroke()
-    if (move.rate > 0) {
-      ctx.strokeStyle = color
-      ctx.beginPath()
-      ctx.arc(gx, gy - 8, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * move.rate)
-      ctx.stroke()
-    }
-    ctx.lineCap = 'butt'
-    const pct = move.rateText.replace('%', '')
-    ctx.textAlign = 'center'
-    fitFont(ctx, F, pct, r * 1.5, 30, 16, 900)
-    ctx.fillStyle = color
-    ctx.fillText(pct, gx, gy - 12)
-    ctx.font = font(F, 14, 800)
-    ctx.fillStyle = C.muted
-    ctx.fillText('%', gx, gy + 14)
-    fitFont(ctx, F, rateLabel, M.gaugeCol - 10, 15, 11, 700)
-    ctx.fillStyle = C.muted
-    ctx.fillText(rateLabel, gx, gy + r + 18)
-    ctx.textAlign = 'left'
-  }
 }
