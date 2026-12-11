@@ -2,6 +2,7 @@ import { readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
+import { collectIconNames, iconFontUrl } from './scripts/materialIcons.mjs'
 
 const SITE = 'https://victorpoke-champions.com'
 const LOCALES = ['zh-TW', 'en', 'ja']
@@ -63,10 +64,24 @@ function pokemonSitemapPlugin(env) {
   }
 }
 
+/**
+ * 圖示字型只下載網站用到的圖示（見 scripts/materialIcons.mjs）。
+ * index.html 的 %MATERIAL_ICONS_URL% 在建置／開發時換成帶 icon_names 的網址。
+ */
+function materialIconsPlugin() {
+  return {
+    name: 'material-icons-subset',
+    transformIndexHtml(html) {
+      const url = iconFontUrl(collectIconNames([resolve('src')]))
+      return html.replace('%MATERIAL_ICONS_URL%', url.replace(/&/g, '&amp;'))
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
-    plugins: [vue(), pokemonSitemapPlugin(env)],
+    plugins: [vue(), materialIconsPlugin(), pokemonSitemapPlugin(env)],
     test: {
       setupFiles: ['./src/test/setup.js'],
     },

@@ -210,7 +210,7 @@ onMounted(async () => {
         :to="{ path: localePath('/tournaments'), query: listFormat ? { format: listFormat } : {} }"
         class="back-link"
       >
-        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
         {{ t('tournaments.detail.backToList') }}
       </router-link>
       <span v-if="tournament?.format" class="format-field">
@@ -234,21 +234,21 @@ onMounted(async () => {
             rel="noopener noreferrer"
             class="limitless-link"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             {{ t('tournaments.detail.viewOnLimitless') }}
           </a>
         </div>
         <div class="header-meta">
           <span class="meta-chip">
-            <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
             {{ formatDate(tournament.tournamentDate) }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
             {{ tournament.players ?? '-' }}
           </span>
           <span class="meta-chip">
-            <span class="material-symbols-rounded" aria-hidden="true">sell</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">sell</span>
             {{ tournament.format || '-' }}
           </span>
         </div>
@@ -306,7 +306,7 @@ onMounted(async () => {
                           <div class="mon-name-block">
                             <span class="mon-name">{{ displayMonName(mon) }}</span>
                             <span v-if="mon.tera" class="tera-badge">
-                              <span class="material-symbols-rounded tera-icon" aria-hidden="true">diamond</span>
+                              <span translate="no" class="material-symbols-rounded tera-icon" aria-hidden="true">diamond</span>
                               {{ mon.tera }}
                             </span>
                           </div>

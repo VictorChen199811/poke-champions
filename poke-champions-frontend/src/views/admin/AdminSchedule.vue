@@ -436,13 +436,13 @@ function requestSingleApply() {
 <template>
   <div class="admin-schedule">
     <h1 class="page-title">
-      <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
       {{ t('admin.schedule.title') }}
     </h1>
     <p class="page-sub">{{ t('admin.schedule.subtitle') }}</p>
 
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+      <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <template v-else>
@@ -487,7 +487,7 @@ function requestSingleApply() {
             :disabled="opggRunning"
             @click="runOpggNow"
           >
-            <span v-if="opggRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+            <span v-if="opggRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
           </button>
         </div>
@@ -514,7 +514,7 @@ function requestSingleApply() {
         </p>
         <div class="actions">
           <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
-            <span v-if="battleDataRunning" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+            <span v-if="battleDataRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
           </button>
         </div>
@@ -523,12 +523,12 @@ function requestSingleApply() {
       <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->
       <div class="card card-result-wrap">
         <h2 class="card-title result-heading">
-          <span class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
+          <span translate="no" class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
           {{ t('admin.schedule.resultTitle') }}
         </h2>
 
         <div v-if="running" class="result-state running">
-          <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+          <span translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           <span>{{ t('admin.schedule.resultRunningHint') }}</span>
         </div>
 
@@ -542,7 +542,7 @@ function requestSingleApply() {
 
         <template v-else-if="showSuccessDetail">
           <p class="result-success">
-            <span class="material-symbols-rounded ok-inline" aria-hidden="true">check_circle</span>
+            <span translate="no" class="material-symbols-rounded ok-inline" aria-hidden="true">check_circle</span>
             {{ t('admin.schedule.resultSuccess') }}
           </p>
 
@@ -624,7 +624,7 @@ function requestSingleApply() {
           :disabled="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'"
           @click="startMissingMoveSync"
         >
-          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'
             ? t('admin.schedule.rosterJobRunning')
             : t('admin.schedule.rosterJobStart') }}
@@ -680,7 +680,7 @@ function requestSingleApply() {
 
         <template v-if="officialJob">
           <p v-if="officialBusy" class="hint">
-            <span class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+            <span translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
             {{ t('admin.schedule.officialRunning') }}
           </p>
           <dl class="kv roster-job">
@@ -790,7 +790,7 @@ function requestSingleApply() {
           :disabled="running"
           @click="runNow"
         >
-          <span v-if="running" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+          <span v-if="running" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
           {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
         </button>
       </div>

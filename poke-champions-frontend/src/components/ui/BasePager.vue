@@ -18,11 +18,11 @@ function go(next) {
 <template>
   <nav v-if="totalPages > 1" class="pager" :aria-label="t('common.pagination')">
     <button type="button" class="pager-btn" :disabled="page <= 0" :aria-label="t('common.prevPage')" @click="go(page - 1)">
-      <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
     </button>
     <span class="pager-info" aria-live="polite">{{ page + 1 }} / {{ totalPages }}</span>
     <button type="button" class="pager-btn" :disabled="page >= totalPages - 1" :aria-label="t('common.nextPage')" @click="go(page + 1)">
-      <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
     </button>
   </nav>
 </template>

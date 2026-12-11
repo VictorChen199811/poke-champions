@@ -149,7 +149,7 @@ watch(locale, load)
         <p v-if="item.summary && item.summary !== item.category">{{ item.summary }}</p>
         <a :href="sourceHref(item)" target="_blank" rel="noopener noreferrer" class="news-link">
           {{ t('newsPage.readSource') }}
-          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
         </a>
       </article>
 

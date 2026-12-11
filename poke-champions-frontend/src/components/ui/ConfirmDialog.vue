@@ -59,7 +59,7 @@ function cancel() {
         <input v-model="typed" type="text" autocomplete="off" spellcheck="false" />
       </label>
       <p v-if="error" class="confirm-error" role="alert">
-        <span class="material-symbols-rounded" aria-hidden="true">error</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">error</span>
         {{ error }}
       </p>
     </div>
@@ -68,7 +68,7 @@ function cancel() {
         {{ cancelLabel || t('common.cancel') }}
       </BaseButton>
       <BaseButton :variant="danger ? 'danger' : 'primary'" :disabled="!canConfirm" :aria-busy="busy || undefined" @click="emit('confirm')">
-        <span v-if="busy" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+        <span v-if="busy" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
         {{ confirmLabel || t('common.confirm') }}
       </BaseButton>
     </template>

@@ -123,7 +123,7 @@ const features = computed(() => [
 
         <router-link :to="localePath('/pokemon')" class="hero-cta">
           <span>{{ t('home.cta') }}</span>
-          <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
         </router-link>
 
         <p class="hero-disclaimer">{{ t('home.unofficialNote') }}</p>
@@ -143,13 +143,13 @@ const features = computed(() => [
           :style="{ background: f.gradient }"
         >
           <div class="feature-icon-wrap">
-            <span class="material-symbols-rounded feature-icon" :style="{ color: f.iconColor }" aria-hidden="true">{{ f.icon }}</span>
+            <span translate="no" class="material-symbols-rounded feature-icon" :style="{ color: f.iconColor }" aria-hidden="true">{{ f.icon }}</span>
           </div>
           <div class="feature-body">
             <h3>{{ f.title }}</h3>
             <p>{{ f.desc }}</p>
           </div>
-          <span class="material-symbols-rounded feature-arrow" aria-hidden="true">chevron_right</span>
+          <span translate="no" class="material-symbols-rounded feature-arrow" aria-hidden="true">chevron_right</span>
         </router-link>
       </div>
     </section>

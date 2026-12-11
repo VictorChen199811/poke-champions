@@ -326,7 +326,7 @@ onMounted(() => {
 
     <template v-else-if="team">
       <div v-if="team.expired" class="expired-banner">
-        <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
         {{ t('teamShare.detailPage.expiredWarning') }}
       </div>
 
@@ -334,7 +334,7 @@ onMounted(() => {
       <div class="page-header">
         <div class="header-left">
           <router-link :to="localePath('/teams')" class="back-link">
-            <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
             {{ t('teamShare.detailPage.backToList') }}
           </router-link>
           <h1 class="page-title">
@@ -346,20 +346,20 @@ onMounted(() => {
               {{ team.battleFormat === 'doubles' ? t('teamShare.listPage.tagDoubles') : t('teamShare.listPage.tagSingles') }}
             </span>
             <span v-if="team.rentalCode" class="meta-badge rental-badge copyable" @click="copyCode" :title="t('teamShare.detailPage.copyId')">
-              <span class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>
               {{ team.rentalCode }}
-              <span class="material-symbols-rounded copy-icon" aria-hidden="true">{{ copied ? 'check' : 'content_copy' }}</span>
+              <span translate="no" class="material-symbols-rounded copy-icon" aria-hidden="true">{{ copied ? 'check' : 'content_copy' }}</span>
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">visibility</span>
               {{ team.viewCount }}
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ new Date(team.createdAt).toLocaleDateString() }}
             </span>
             <span v-if="team.ownerDisplayName" class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">person</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">person</span>
               {{ team.ownerDisplayName }}
             </span>
           </div>
@@ -381,8 +381,8 @@ onMounted(() => {
           </template>
           <template v-else>
             <BaseButton variant="primary" :disabled="saving || !editTitle.trim()" @click="saveEdit">
-              <span v-if="saving" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-              <span v-else class="material-symbols-rounded" aria-hidden="true">save</span>
+              <span v-if="saving" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+              <span v-else translate="no" class="material-symbols-rounded" aria-hidden="true">save</span>
               {{ t('teamShare.detailPage.save') }}
             </BaseButton>
             <BaseButton variant="danger" icon="delete" :aria-label="t('teamShare.detailPage.deleteBtn')" @click="deleteError = ''; deleteConfirm = true"></BaseButton>
@@ -450,7 +450,7 @@ onMounted(() => {
                   </h3>
                 </div>
                 <button type="button" class="btn-close-editor" :aria-label="t('common.close')" @click="editingMemberIdx = -1">
-                  <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
                 </button>
               </div>
               <div class="editor-modal-body">

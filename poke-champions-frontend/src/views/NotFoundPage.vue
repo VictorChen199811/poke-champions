@@ -21,7 +21,7 @@ const links = computed(() => [
     <p class="nf-desc">{{ t('notFound.desc') }}</p>
 
     <router-link :to="localePath('/')" class="nf-home">
-      <span class="material-symbols-rounded" aria-hidden="true">home</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">home</span>
       <span>{{ t('notFound.backHome') }}</span>
     </router-link>
 
@@ -29,7 +29,7 @@ const links = computed(() => [
       <p class="nf-links-title">{{ t('notFound.suggestions') }}</p>
       <div class="nf-link-row">
         <router-link v-for="l in links" :key="l.path" :to="l.path" class="nf-link">
-          <span class="material-symbols-rounded" aria-hidden="true">{{ l.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ l.icon }}</span>
           <span>{{ l.name }}</span>
         </router-link>
       </div>

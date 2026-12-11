@@ -178,7 +178,7 @@ const explainerSections = computed(() => {
       />
 
       <p v-if="mode !== 'chart'" class="hint">
-        <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">touch_app</span>
+        <span translate="no" class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">touch_app</span>
         {{ mode === 'attack' ? t('typesPage.hintAttack', { max: MAX_ATTACK_TYPES }) : t('typesPage.hint') }}
       </p>
 
@@ -204,7 +204,7 @@ const explainerSections = computed(() => {
         <div class="selected-types">
           <span :class="`type-badge ${selectedType1}`">{{ getChineseName(selectedType1) }}</span>
           <span v-if="selectedType2" class="type-sep">
-            <span class="material-symbols-rounded" aria-hidden="true">add</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">add</span>
           </span>
           <span v-if="selectedType2" :class="`type-badge ${selectedType2}`">
             {{ getChineseName(selectedType2) }}
@@ -212,7 +212,7 @@ const explainerSections = computed(() => {
         </div>
         <div class="selection-actions">
           <BaseButton size="sm" @click="clearSelection">
-            <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
             {{ t('common.clear') }}
           </BaseButton>
         </div>
@@ -220,7 +220,7 @@ const explainerSections = computed(() => {
 
       <div v-if="mode === 'defense' && matchup" class="matchup-result">
         <h2 class="result-title">
-          <span class="material-symbols-rounded result-icon" aria-hidden="true">shield</span>
+          <span translate="no" class="material-symbols-rounded result-icon" aria-hidden="true">shield</span>
           {{ getChineseName(selectedType1) }}
           <span v-if="selectedType2"> / {{ getChineseName(selectedType2) }}</span>
           {{ t('typesPage.defenseOf') }}
@@ -250,7 +250,7 @@ const explainerSections = computed(() => {
           </div>
           <div class="selection-actions">
             <BaseButton size="sm" @click="attackTypes = []">
-              <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
+              <span translate="no" class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">close</span>
               {{ t('common.clear') }}
             </BaseButton>
           </div>
@@ -258,7 +258,7 @@ const explainerSections = computed(() => {
 
         <div class="matchup-result">
           <h2 class="result-title">
-            <span class="material-symbols-rounded result-icon" aria-hidden="true">swords</span>
+            <span translate="no" class="material-symbols-rounded result-icon" aria-hidden="true">swords</span>
             {{ attackTypes.length === 1
               ? t('typesPage.attackOf', { type: getChineseName(attackTypes[0]) })
               : t('typesPage.coverageTitle') }}

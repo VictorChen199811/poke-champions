@@ -215,9 +215,9 @@ function downloadShowdownTxt() {
         <div class="page-header-actions overview-export-ignore">
           <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
             <summary class="btn-export-summary" @click="onExportSummaryClick">
-              <span class="material-symbols-rounded" aria-hidden="true">download</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">download</span>
               {{ t('teamOverview.export') }}
-              <span class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
+              <span translate="no" class="material-symbols-rounded export-dropdown-chevron" aria-hidden="true">expand_more</span>
             </summary>
             <div class="export-dropdown-panel">
               <button
@@ -226,7 +226,7 @@ function downloadShowdownTxt() {
                 :disabled="teamCount === 0 || downloading"
                 @click="downloadOverviewPng"
               >
-                <span class="material-symbols-rounded" aria-hidden="true">image</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">image</span>
                 {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
               </button>
               <button
@@ -235,7 +235,7 @@ function downloadShowdownTxt() {
                 :disabled="teamCount === 0"
                 @click="downloadShowdownTxt"
               >
-                <span class="material-symbols-rounded" aria-hidden="true">description</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">description</span>
                 {{ t('teamOverview.exportShowdown') }}
               </button>
             </div>
@@ -265,7 +265,7 @@ function downloadShowdownTxt() {
       <!-- ═══ 隊伍分析區 ═══ -->
       <section class="analysis-section overview-export-ignore">
         <h2 class="section-title">
-          <span class="material-symbols-rounded" aria-hidden="true">analytics</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">analytics</span>
           {{ t('teamOverview.analysis') }}
         </h2>
 
@@ -273,7 +273,7 @@ function downloadShowdownTxt() {
           <!-- 防禦弱點 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded" aria-hidden="true">shield</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">shield</span>
               {{ t('teamOverview.defenseWeakness') }}
             </h3>
             <div v-if="teamDefenseAnalysis.warnings.length" class="warn-list">
@@ -283,7 +283,7 @@ function downloadShowdownTxt() {
               </div>
             </div>
             <div v-else class="analysis-ok">
-              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.noMajorWeakness') }}
             </div>
           </div>
@@ -291,7 +291,7 @@ function downloadShowdownTxt() {
           <!-- 防禦無覆蓋 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded" aria-hidden="true">remove_moderator</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">remove_moderator</span>
               {{ t('teamOverview.noResistCoverage') }}
             </h3>
             <div v-if="teamDefenseAnalysis.uncovered.length" class="uncovered-list">
@@ -303,7 +303,7 @@ function downloadShowdownTxt() {
               >{{ entry.typeZh }}</span>
             </div>
             <div v-else class="analysis-ok">
-              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.fullResistCoverage') }}
             </div>
           </div>
@@ -311,7 +311,7 @@ function downloadShowdownTxt() {
           <!-- 攻擊覆蓋 -->
           <div class="analysis-card">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded" aria-hidden="true">swords</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">swords</span>
               {{ t('teamOverview.attackCoverage') }}
             </h3>
             <div class="coverage-grid">
@@ -326,7 +326,7 @@ function downloadShowdownTxt() {
               {{ t('teamOverview.missingAttack', { types: uncoveredAttackTypes.map(tp => tp.typeZh).join('、') }) }}
             </p>
             <div v-else class="analysis-ok" style="margin-top:8px">
-              <span class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
               {{ t('teamOverview.fullAttackCoverage') }}
             </div>
           </div>
@@ -334,7 +334,7 @@ function downloadShowdownTxt() {
           <!-- 完整相性表 -->
           <div class="analysis-card analysis-card-wide">
             <h3 class="analysis-card-title">
-              <span class="material-symbols-rounded" aria-hidden="true">grid_on</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">grid_on</span>
               {{ t('teamOverview.defenseTable') }}
             </h3>
             <div class="defense-full-grid">
@@ -367,7 +367,7 @@ function downloadShowdownTxt() {
 
   <Teleport to="body">
     <div v-if="exportOverlayVisible" class="export-overlay">
-      <span class="material-symbols-rounded export-overlay-spinner" aria-hidden="true">downloading</span>
+      <span translate="no" class="material-symbols-rounded export-overlay-spinner" aria-hidden="true">downloading</span>
       <span class="export-overlay-text">{{ t('teamOverview.exporting') }}</span>
     </div>
   </Teleport>

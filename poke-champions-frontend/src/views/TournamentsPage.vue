@@ -133,7 +133,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 
     <template v-else>
       <p v-if="fallbackFrom" class="fallback-note" role="status">
-        <span class="material-symbols-rounded" aria-hidden="true">info</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
         {{ t('tournaments.list.fallbackNote', { from: fallbackFrom, to: format }) }}
       </p>
       <div class="meta-line">
@@ -149,7 +149,7 @@ watch([page, format], fetchTournaments, { immediate: true })
         >
           <div class="card-top">
             <div class="card-title-block">
-              <span class="material-symbols-rounded trophy-icon" aria-hidden="true">emoji_events</span>
+              <span translate="no" class="material-symbols-rounded trophy-icon" aria-hidden="true">emoji_events</span>
               <h3 class="card-title">{{ row.name || '-' }}</h3>
             </div>
             <a
@@ -160,24 +160,24 @@ watch([page, format], fetchTournaments, { immediate: true })
               :title="t('tournaments.list.viewOnLimitless')"
               @click.stop
             >
-              <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             </a>
           </div>
 
           <div class="card-tags">
             <span class="tag format-tag">
-              <span class="material-symbols-rounded" aria-hidden="true">sell</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">sell</span>
               {{ row.format || '-' }}
             </span>
             <span class="tag players-tag">
-              <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
               {{ row.players ?? '-' }}
             </span>
           </div>
 
           <div class="card-meta">
             <span class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">calendar_month</span>
               {{ formatDate(row.tournamentDate) }}
             </span>
           </div>

@@ -284,7 +284,7 @@ onMounted(async () => {
                 <button type="button" class="slot-clear" :aria-label="t('common.remove')" @click.stop="clearSlot('ally', idx)">×</button>
               </template>
               <template v-else>
-                <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
+                <span translate="no" class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
                 <span class="slot-placeholder">{{ t('speedCompare.slotEmpty', { n: idx + 1 }) }}</span>
               </template>
             </div>
@@ -310,7 +310,7 @@ onMounted(async () => {
                 <button type="button" class="slot-clear" :aria-label="t('common.remove')" @click.stop="clearSlot('foe', idx)">×</button>
               </template>
               <template v-else>
-                <span class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
+                <span translate="no" class="material-symbols-rounded slot-plus" aria-hidden="true">add</span>
                 <span class="slot-placeholder">{{ t('speedCompare.slotEmpty', { n: idx + 1 }) }}</span>
               </template>
             </div>

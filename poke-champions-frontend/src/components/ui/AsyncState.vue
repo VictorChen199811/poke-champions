@@ -31,6 +31,7 @@ const role = computed(() => (props.state === 'error' ? 'alert' : props.state ===
 <template>
   <div class="async-state" :class="[`is-${state}`, { compact }]" :role="role">
     <span
+      translate="no"
       class="material-symbols-rounded async-icon"
       :class="{ spin: state === 'loading' }"
       aria-hidden="true"

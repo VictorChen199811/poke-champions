@@ -591,7 +591,7 @@ const matchupSections = computed(() => {
 <template>
   <div class="container page">
     <RouterLink :to="localePath('/pokemon')" class="back-link">
-      <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>{{ t('pokemonDetail.backToList') }}</span>
     </RouterLink>
 
@@ -620,7 +620,7 @@ const matchupSections = computed(() => {
           <div v-if="abilities.length" class="hero-abilities">
             <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-item">
               <div class="ability-head">
-                <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
                 <span class="ability-name">{{ localizedName(a) }}</span>
               </div>
               <p v-if="localizedDescription(a)" class="ability-desc">
@@ -643,7 +643,7 @@ const matchupSections = computed(() => {
           :aria-selected="tab === t.id"
           @click="tab = t.id"
         >
-          <span class="material-symbols-rounded tab-icon" aria-hidden="true">{{ t.icon }}</span>
+          <span translate="no" class="material-symbols-rounded tab-icon" aria-hidden="true">{{ t.icon }}</span>
           <span>{{ t.label }}</span>
         </button>
       </nav>
@@ -660,13 +660,13 @@ const matchupSections = computed(() => {
 
         <div class="nature-collapse">
           <button type="button" class="nature-toggle" @click="natureExpanded = !natureExpanded">
-            <span class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">psychology</span>
+            <span translate="no" class="material-symbols-rounded" style="font-size: 18px" aria-hidden="true">psychology</span>
             <span>{{ t('pokemonDetail.natureSelect') }}</span>
             <span class="nature-current-wrap">
               <span class="nature-current">{{ currentNatureLabel }}</span>
               <span v-if="!natureExpanded" class="nature-current-id">（{{ currentNature }}）</span>
             </span>
-            <span class="material-symbols-rounded toggle-arrow" :class="{ expanded: natureExpanded }" aria-hidden="true">expand_more</span>
+            <span translate="no" class="material-symbols-rounded toggle-arrow" :class="{ expanded: natureExpanded }" aria-hidden="true">expand_more</span>
           </button>
           <div v-show="natureExpanded" class="nature-body">
             <NatureGridSelector v-model="currentNature" />
@@ -694,10 +694,10 @@ const matchupSections = computed(() => {
               <span class="stat-label-wrap">
                 <span class="stat-label" :style="{ color: row.color }">{{ row.label }}</span>
                 <span v-if="row.natureTrend === 'up'" class="nature-trend nature-trend-up" :title="t('pokemonDetail.natureUp')">
-                  <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_up</span>
                 </span>
                 <span v-else-if="row.natureTrend === 'down'" class="nature-trend nature-trend-down" :title="t('pokemonDetail.natureDown')">
-                  <span class="material-symbols-rounded" aria-hidden="true">trending_down</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_down</span>
                 </span>
               </span>
               <span class="stat-base">{{ t('pokemonDetail.baseShort') }} {{ row.base }}</span>
@@ -721,7 +721,7 @@ const matchupSections = computed(() => {
                   @click="adjustStatPoint(row.key, -1)"
                   :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
                 >
-                  <span class="material-symbols-rounded" aria-hidden="true">remove</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">remove</span>
                 </button>
                 <span class="pts" aria-live="polite">{{ row.points }}</span>
                 <button
@@ -731,7 +731,7 @@ const matchupSections = computed(() => {
                   @click="adjustStatPoint(row.key, 1)"
                   :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
                 >
-                  <span class="material-symbols-rounded" aria-hidden="true">add</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">add</span>
                 </button>
                 <button
                   type="button"
@@ -770,7 +770,7 @@ const matchupSections = computed(() => {
         <!-- 速度線參考（資料驅動） -->
         <div v-if="speedBenchmarks" class="speed-ref">
           <h2 class="speed-ref-title">
-            <span class="material-symbols-rounded" aria-hidden="true">speed</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">speed</span>
             {{ t('pokemonDetail.speedRef.title') }}
           </h2>
           <div class="speed-ref-grid">
@@ -805,7 +805,7 @@ const matchupSections = computed(() => {
       <!-- Moves -->
       <section v-show="tab === 'moves'" class="panel">
         <p v-if="!learnedMoves.length" class="empty-hint">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
           {{ t('pokemonDetail.noMoveData') }}
         </p>
         <div v-else class="moves-table-wrap">
@@ -871,11 +871,11 @@ const matchupSections = computed(() => {
         <template v-if="matchupSections.length">
           <div v-if="matchupAbilityOptions.length" class="matchup-ability-note">
             <p v-if="matchupAbility">
-              <span class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
               {{ t('pokemonDetail.matchup.abilityApplied', { name: localizedName(matchupAbility) }) }}
             </p>
             <p v-else>
-              <span class="material-symbols-rounded" aria-hidden="true">info</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
               {{ t('pokemonDetail.matchup.abilityNotApplied') }}
             </p>
             <div v-if="(abilities || []).length > 1" class="matchup-ability-chips" role="group" :aria-label="t('pokemonDetail.matchup.abilityChooser')">
@@ -912,7 +912,7 @@ const matchupSections = computed(() => {
           <pre class="raw-json">{{ JSON.stringify(matchup, null, 2) }}</pre>
         </template>
         <p v-else class="empty-hint">
-          <span class="material-symbols-rounded" aria-hidden="true">info</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
           {{ t('pokemonDetail.noMatchupData') }}
         </p>
       </section>
@@ -929,14 +929,14 @@ const matchupSections = computed(() => {
           :aria-label="t('vgcMetaPage.battleModeLabel')"
         />
         <p v-if="vgcMetaLoading" class="empty-hint">
-          <span class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span>
           {{ t('pokemonDetail.vgcMeta.loading') }}
         </p>
         <AsyncState v-else-if="vgcMetaError" state="error" :message="vgcMetaError" />
         <template v-else-if="vgcMeta">
           <template v-if="vgcMeta.message">
             <p class="empty-hint">
-              <span class="material-symbols-rounded" aria-hidden="true">info</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
               {{ t('pokemonDetail.vgcMeta.noData') }}
             </p>
           </template>
@@ -947,7 +947,7 @@ const matchupSections = computed(() => {
               {{ t('pokemonDetail.vgcMeta.speciesKey', { id: vgcSpeciesIdLine }) }}
             </p> -->
             <p v-if="vgcMeta.lowSampleWarning" class="meta-warn">
-              <span class="material-symbols-rounded" aria-hidden="true">warning</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
               {{ t('pokemonDetail.vgcMeta.lowSample') }}
             </p>
 
@@ -1037,7 +1037,7 @@ const matchupSections = computed(() => {
               "
               class="empty-hint"
             >
-              <span class="material-symbols-rounded" aria-hidden="true">info</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
               {{ t('pokemonDetail.vgcMeta.noData') }}
             </p>
           </template>
@@ -1056,7 +1056,7 @@ const matchupSections = computed(() => {
       >
         <div class="move-detail-modal" @click.stop>
           <button type="button" class="move-detail-close" :aria-label="t('common.close')" @click="closeMoveDetail">
-            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
 
           <h2 id="move-detail-title" class="move-detail-title">

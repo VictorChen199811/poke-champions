@@ -1123,7 +1123,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                   :class="{ active: teamImportCollapsed }"
                   @click="teamImportCollapsed = !teamImportCollapsed"
                 >
-                  <span class="material-symbols-rounded" aria-hidden="true">{{ teamImportCollapsed ? 'expand_more' : 'expand_less' }}</span>
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ teamImportCollapsed ? 'expand_more' : 'expand_less' }}</span>
                   {{ teamImportCollapsed ? t('damageCalc.expandTeamRow') : t('damageCalc.collapseTeamRow') }}
                 </button>
               </div>
@@ -1235,7 +1235,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
           <div class="field-block">
             <label class="field-label">{{ t('damageCalc.selectPokemon') }}</label>
             <button v-if="!attacker.pokemon" type="button" class="btn-pick full" @click="openPokePicker('attacker')">
-              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('damageCalc.selectPokemon') }}
             </button>
             <div v-else class="poke-row">
@@ -1355,8 +1355,8 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                   >
                     <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
                     <span class="nature-ctrl-mul">{{ natureMulText(attacker.natureBoost[key]) }}</span>
-                    <span v-if="attacker.natureBoost[key] === 1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
-                    <span v-else-if="attacker.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
+                    <span v-if="attacker.natureBoost[key] === 1" translate="no" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
+                    <span v-else-if="attacker.natureBoost[key] === -1" translate="no" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
                     <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                   </button>
                   <div class="ev-controls">
@@ -1400,7 +1400,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
               <template v-else>
                 <div v-if="recommendations.length || recommendFromTeam" class="recommend-box">
                   <div class="recommend-head">
-                    <span class="recommend-title"><span class="material-symbols-rounded" aria-hidden="true">recommend</span>{{ t('damageCalc.recommendTitle') }}</span>
+                    <span class="recommend-title"><span translate="no" class="material-symbols-rounded" aria-hidden="true">recommend</span>{{ t('damageCalc.recommendTitle') }}</span>
                     <button v-if="recommendations.length" type="button" class="linkish small" @click="compareRecommended">{{ t('damageCalc.recommendCompare') }}</button>
                   </div>
                   <p class="hint-muted small recommend-hint">{{ t('damageCalc.recommendHint') }}</p>
@@ -1451,9 +1451,9 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                     @click="selectedMove = m"
                   >
                     <span class="move-type-dot" aria-hidden="true" />
-                    <span class="material-symbols-rounded move-cat" aria-hidden="true">{{ CATEGORY_ICONS[String(m.category || 'PHYSICAL').toUpperCase()] || 'swords' }}</span>
+                    <span translate="no" class="material-symbols-rounded move-cat" aria-hidden="true">{{ CATEGORY_ICONS[String(m.category || 'PHYSICAL').toUpperCase()] || 'swords' }}</span>
                     {{ moveLabel(m) }} <span class="move-pw">{{ m.power ?? '—' }}</span>
-                    <span v-if="isPinned(m)" class="material-symbols-rounded move-pin" aria-hidden="true">push_pin</span>
+                    <span v-if="isPinned(m)" translate="no" class="material-symbols-rounded move-pin" aria-hidden="true">push_pin</span>
                   </button>
                 </div>
               </template>
@@ -1571,7 +1571,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
           <div class="field-block">
             <label class="field-label">{{ t('damageCalc.selectPokemon') }}</label>
             <button v-if="!defender.pokemon" type="button" class="btn-pick full" @click="openPokePicker('defender')">
-              <span class="material-symbols-rounded" aria-hidden="true">add_circle</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('damageCalc.selectPokemon') }}
             </button>
             <div v-else class="poke-row">
@@ -1650,8 +1650,8 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                     >
                       <span class="nature-chip">{{ t('damageCalc.natureShort') }}</span>
                       <span class="nature-ctrl-mul">{{ natureMulText(defender.natureBoost[key]) }}</span>
-                      <span v-if="defender.natureBoost[key] === 1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
-                      <span v-else-if="defender.natureBoost[key] === -1" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
+                      <span v-if="defender.natureBoost[key] === 1" translate="no" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_up</span>
+                      <span v-else-if="defender.natureBoost[key] === -1" translate="no" class="material-symbols-rounded nature-ctrl-ico" aria-hidden="true">trending_down</span>
                       <span v-else class="nature-ctrl-ico nature-ctrl-ico--neutral" aria-hidden="true">—</span>
                     </button>
                   </template>
@@ -1756,7 +1756,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                 </template>
                 <td>
                   <button type="button" class="icon-btn" :aria-label="t('damageCalc.compareRemove')" @click="togglePin(row.move)">
-                    <span class="material-symbols-rounded" aria-hidden="true">close</span>
+                    <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
                   </button>
                 </td>
               </tr>
@@ -1796,11 +1796,11 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                 :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
                 @click="togglePin(selectedMove)"
               >
-                <span class="material-symbols-rounded" aria-hidden="true">push_pin</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">push_pin</span>
                 {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
               </button>
               <button type="button" class="toggle-chip small" @click="copyShareLink">
-                <span class="material-symbols-rounded" aria-hidden="true">link</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
                 {{ t('damageCalc.shareLink') }}
               </button>
               <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
@@ -1830,11 +1830,11 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                 :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
                 @click="togglePin(selectedMove)"
               >
-                <span class="material-symbols-rounded" aria-hidden="true">push_pin</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">push_pin</span>
                 {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
               </button>
               <button type="button" class="toggle-chip small" @click="copyShareLink">
-                <span class="material-symbols-rounded" aria-hidden="true">link</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
                 {{ t('damageCalc.shareLink') }}
               </button>
               <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
@@ -1873,7 +1873,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
           </div>
         </div>
         <div v-if="damagePreview.srDmg" class="sr-result">
-          <span class="material-symbols-rounded sr-icon" aria-hidden="true">landscape</span>
+          <span translate="no" class="material-symbols-rounded sr-icon" aria-hidden="true">landscape</span>
           <span>{{ t('damageCalc.srResult', { dmg: damagePreview.srDmg, pct: damagePreview.srPct }) }}</span>
         </div>
         <ul v-if="activeConditions.length" class="cond-chips" :aria-label="t('damageCalc.activeConditions')">

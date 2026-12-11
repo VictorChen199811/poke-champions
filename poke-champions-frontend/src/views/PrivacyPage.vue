@@ -18,7 +18,7 @@ const lastUpdated = computed(() =>
   <div class="privacy-page container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="material-symbols-rounded" aria-hidden="true">shield</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">shield</span>
       </div>
       <h1>{{ t('privacy.title') }}</h1>
       <p class="hero-subtitle">{{ t('privacy.lastUpdated', { date: lastUpdated }) }}</p>
@@ -26,12 +26,12 @@ const lastUpdated = computed(() =>
 
     <section class="policy-card">
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">info</span>{{ t('privacy.overview') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>{{ t('privacy.overview') }}</h2>
         <p>{{ t('privacy.overviewText', { siteName, siteUrl }) }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">storage</span>{{ t('privacy.dataCollection') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">storage</span>{{ t('privacy.dataCollection') }}</h2>
         <p>{{ t('privacy.dataCollectionText1') }}</p>
         <ul>
           <li>{{ t('privacy.dataItems.browser') }}</li>
@@ -45,7 +45,7 @@ const lastUpdated = computed(() =>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">public</span>{{ t('privacy.sharing') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">public</span>{{ t('privacy.sharing') }}</h2>
         <ul>
           <li>{{ t('privacy.sharingItems.public') }}</li>
           <li>{{ t('privacy.sharingItems.unlisted') }}</li>
@@ -54,13 +54,13 @@ const lastUpdated = computed(() =>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">cookie</span>{{ t('privacy.cookies') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">cookie</span>{{ t('privacy.cookies') }}</h2>
         <p>{{ t('privacy.cookiesText1') }}</p>
         <p>{{ t('privacy.cookiesText2') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">ads_click</span>{{ t('privacy.ads') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">ads_click</span>{{ t('privacy.ads') }}</h2>
         <p>{{ t('privacy.adsText1') }}</p>
         <ul>
           <li>{{ t('privacy.thirdPartyItems.ga') }}</li>
@@ -76,28 +76,28 @@ const lastUpdated = computed(() =>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">delete</span>{{ t('privacy.retention') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">delete</span>{{ t('privacy.retention') }}</h2>
         <p>{{ t('privacy.retentionTeams') }}</p>
         <p>{{ t('privacy.retentionAccount') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">link</span>{{ t('privacy.externalLinks') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>{{ t('privacy.externalLinks') }}</h2>
         <p>{{ t('privacy.externalLinksText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ t('privacy.children') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">child_care</span>{{ t('privacy.children') }}</h2>
         <p>{{ t('privacy.childrenText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">edit_note</span>{{ t('privacy.changes') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">edit_note</span>{{ t('privacy.changes') }}</h2>
         <p>{{ t('privacy.changesText') }}</p>
       </article>
 
       <article class="policy-section">
-        <h2><span class="material-symbols-rounded" aria-hidden="true">mail</span>{{ t('privacy.contact') }}</h2>
+        <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">mail</span>{{ t('privacy.contact') }}</h2>
         <p>{{ t('privacy.contactText') }} <a class="contact-link" :href="'mailto:' + contactEmail">{{ contactEmail }}</a></p>
       </article>
     </section>

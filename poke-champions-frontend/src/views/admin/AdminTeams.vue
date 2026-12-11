@@ -108,7 +108,7 @@ onMounted(fetchTeams)
 <template>
   <div class="admin-teams">
     <h1 class="page-title">
-      <span class="material-symbols-rounded" aria-hidden="true">list_alt</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">list_alt</span>
       隊伍管理
       <span class="title-count">{{ totalElements }} 筆</span>
     </h1>
@@ -116,7 +116,7 @@ onMounted(fetchTeams)
     <!-- Toolbar -->
     <div class="toolbar">
       <div class="search-box">
-        <span class="material-symbols-rounded" aria-hidden="true">search</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">search</span>
         <input
           v-model="search"
           @input="onSearchInput"
@@ -136,7 +136,7 @@ onMounted(fetchTeams)
           :class="['filter-tab', { active: filter === f.key }]"
           @click="setFilter(f.key)"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ f.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ f.icon }}</span>
           {{ f.label }}
         </button>
       </div>
@@ -157,7 +157,7 @@ onMounted(fetchTeams)
 
     <!-- Loading -->
     <div v-if="loading" class="loading-state">
-      <span class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+      <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
     </div>
 
     <!-- Table -->
@@ -196,10 +196,10 @@ onMounted(fetchTeams)
                 @click="toggleExpired(t)"
                 :title="t.expired ? '恢復' : '標記失效'"
               >
-                <span class="material-symbols-rounded" aria-hidden="true">{{ t.expired ? 'undo' : 'block' }}</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ t.expired ? 'undo' : 'block' }}</span>
               </button>
               <button class="action-btn btn-del" @click="confirmDelete(t)" title="刪除">
-                <span class="material-symbols-rounded" aria-hidden="true">delete</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">delete</span>
               </button>
             </td>
           </tr>
@@ -209,18 +209,18 @@ onMounted(fetchTeams)
 
     <!-- Empty -->
     <div v-else class="empty-state">
-      <span class="material-symbols-rounded" aria-hidden="true">inbox</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">inbox</span>
       <p>沒有找到符合條件的隊伍</p>
     </div>
 
     <!-- Pagination -->
     <div v-if="totalPages > 1" class="pagination">
       <button :disabled="page <= 0" aria-label="上一頁" @click="goPage(page - 1)" class="page-btn">
-        <span class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_left</span>
       </button>
       <span class="page-info">{{ page + 1 }} / {{ totalPages }}</span>
       <button aria-label="下一頁" :disabled="page >= totalPages - 1" @click="goPage(page + 1)" class="page-btn">
-        <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
       </button>
     </div>
 
@@ -236,7 +236,7 @@ onMounted(fetchTeams)
             <div class="modal-actions">
               <button class="btn-cancel" @click="deleteTarget = null">取消</button>
               <button class="btn-danger" :disabled="deleting" @click="doDelete">
-                <span v-if="deleting" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
+                <span v-if="deleting" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
                 確定刪除
               </button>
             </div>

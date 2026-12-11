@@ -38,7 +38,7 @@ const actions = computed(() =>
       :aria-label="compact ? a.label : undefined"
       @click="emit('navigate')"
     >
-      <span class="material-symbols-rounded" aria-hidden="true">{{ a.icon }}</span>
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ a.icon }}</span>
       <span v-if="!compact">{{ a.label }}</span>
     </router-link>
   </div>

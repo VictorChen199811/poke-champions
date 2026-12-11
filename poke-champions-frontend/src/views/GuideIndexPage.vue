@@ -39,7 +39,7 @@ const groups = computed(() => {
     <section v-for="g in groups" :key="g.id" class="guide-group" :aria-labelledby="`guide-group-${g.id}`">
       <header class="group-head">
         <h2 :id="`guide-group-${g.id}`" class="group-title">
-          <span class="material-symbols-rounded" aria-hidden="true">{{ g.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ g.icon }}</span>
           {{ g.title }}
         </h2>
         <p class="group-desc">{{ g.desc }}</p>
@@ -55,7 +55,7 @@ const groups = computed(() => {
               <span v-if="item.updated" class="card-updated">{{ t('guides.updatedLabel') }} {{ item.updated }}</span>
               <span class="card-read">
                 {{ t('guides.index.read') }}
-                <span class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
               </span>
             </span>
           </router-link>

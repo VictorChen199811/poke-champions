@@ -14,7 +14,7 @@ defineProps({
       <div class="ph-heading">
         <p v-if="eyebrow" class="ph-eyebrow">{{ eyebrow }}</p>
         <h1 class="ph-title">
-          <span v-if="icon" class="material-symbols-rounded ph-icon" aria-hidden="true">{{ icon }}</span>
+          <span v-if="icon" translate="no" class="material-symbols-rounded ph-icon" aria-hidden="true">{{ icon }}</span>
           <span class="ph-title-text"><slot name="title">{{ title }}</slot></span>
         </h1>
       </div>

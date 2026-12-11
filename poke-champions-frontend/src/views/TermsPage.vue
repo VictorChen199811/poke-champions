@@ -21,7 +21,7 @@ const sections = computed(() => {
   <div class="terms-page container">
     <section class="hero-section">
       <div class="hero-badge">
-        <span class="material-symbols-rounded" aria-hidden="true">contract</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">contract</span>
       </div>
       <h1>{{ t('terms.title') }}</h1>
       <p class="hero-subtitle">{{ t('terms.lastUpdated', { date: lastUpdated }) }}</p>
@@ -30,7 +30,7 @@ const sections = computed(() => {
     <section class="terms-card">
       <article v-for="section in sections" :key="section.title" class="terms-section">
         <h2>
-          <span class="material-symbols-rounded" aria-hidden="true">{{ section.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ section.icon }}</span>
           {{ section.title }}
         </h2>
         <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>

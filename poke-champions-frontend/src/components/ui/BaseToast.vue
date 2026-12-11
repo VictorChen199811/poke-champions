@@ -30,7 +30,7 @@ const { t } = useI18n()
       <span class="toast-msg">{{ message }}</span>
       <button v-if="actionLabel" type="button" class="toast-action" @click="emit('action')">{{ actionLabel }}</button>
       <button v-if="closable" type="button" class="toast-close" :aria-label="t('common.close')" @click="emit('close')">
-        <span class="material-symbols-rounded" aria-hidden="true">close</span>
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
       </button>
     </div>
   </Teleport>

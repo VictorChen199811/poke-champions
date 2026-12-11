@@ -182,7 +182,7 @@ watch(locale, loadNews)
     <article class="dash-card team-card">
       <div class="team-main">
         <h2 class="dash-title">
-          <span class="material-symbols-rounded" aria-hidden="true">groups</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
           {{ t('home.dashboard.team.title') }}
           <span v-if="teamCount" class="team-count">{{ teamCount }}/6</span>
         </h2>
@@ -207,12 +207,12 @@ watch(locale, loadNews)
     <article v-if="cutoffModes.length" class="dash-card cutoff-card">
       <header class="dash-head">
         <h2 class="dash-title">
-          <span class="material-symbols-rounded" aria-hidden="true">military_tech</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">military_tech</span>
           {{ t('home.dashboard.cutoffs.title') }}
         </h2>
         <a :href="cutoffSourceUrl" target="_blank" rel="noopener noreferrer" class="dash-more">
           {{ t('home.dashboard.cutoffs.source') }}: OP.GG
-          <span class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
         </a>
       </header>
       <div class="cutoff-grid">
@@ -240,13 +240,13 @@ watch(locale, loadNews)
       <article class="dash-card">
         <header class="dash-head">
           <h2 class="dash-title">
-            <span class="material-symbols-rounded" aria-hidden="true">leaderboard</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">leaderboard</span>
             {{ t('home.dashboard.meta.title', { n: TOP_N }) }}
           </h2>
           <router-link :to="localePath('/meta')" class="dash-more">
             {{ t('home.dashboard.more') }}
             <span class="sr-only">{{ t('nav.vgcMeta') }}</span>
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
           </router-link>
         </header>
         <p v-if="metaState === 'loading'" class="dash-state" role="status">{{ t('common.loading') }}</p>
@@ -261,7 +261,7 @@ watch(locale, loadNews)
               <span class="row-title">{{ s.name }}</span>
               <span v-if="s.isNew" class="chip accent">{{ t('vgcMetaPage.rankNew') }}</span>
               <span v-else-if="s.change !== null" class="chip" :class="{ up: s.change > 0, down: s.change < 0 }">
-                <span class="material-symbols-rounded" aria-hidden="true">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">
                   {{ s.change > 0 ? 'arrow_upward' : s.change < 0 ? 'arrow_downward' : 'remove' }}
                 </span>
                 <span aria-hidden="true">{{ Math.abs(s.change) || '' }}</span>
@@ -277,13 +277,13 @@ watch(locale, loadNews)
       <article class="dash-card">
         <header class="dash-head">
           <h2 class="dash-title">
-            <span class="material-symbols-rounded" aria-hidden="true">feed</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">feed</span>
             {{ t('home.dashboard.news.title') }}
           </h2>
           <router-link :to="localePath('/news')" class="dash-more">
             {{ t('home.dashboard.more') }}
             <span class="sr-only">{{ t('nav.news') }}</span>
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
           </router-link>
         </header>
         <p v-if="newsState === 'loading'" class="dash-state" role="status">{{ t('common.loading') }}</p>
@@ -303,13 +303,13 @@ watch(locale, loadNews)
       <article class="dash-card">
         <header class="dash-head">
           <h2 class="dash-title">
-            <span class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">emoji_events</span>
             {{ t('home.dashboard.tournaments.title') }}
           </h2>
           <router-link :to="localePath('/tournaments')" class="dash-more">
             {{ t('home.dashboard.more') }}
             <span class="sr-only">{{ t('nav.tournaments') }}</span>
-            <span class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">chevron_right</span>
           </router-link>
         </header>
         <p v-if="tournamentState === 'loading'" class="dash-state" role="status">{{ t('common.loading') }}</p>

@@ -187,7 +187,7 @@ function getTypeClass(typeName) {
     <div class="filters-sticky">
       <div class="filters-bar">
         <div class="search-box">
-          <span class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
+          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
           <input
             v-model="search"
             type="search"
@@ -196,7 +196,7 @@ function getTypeClass(typeName) {
             class="search-input"
           />
           <button v-if="search" type="button" class="search-clear" :aria-label="t('common.clear')" @click="search = ''">
-            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </div>
 
@@ -213,7 +213,7 @@ function getTypeClass(typeName) {
             :aria-pressed="showMegaOnly"
             @click="showMegaOnly = !showMegaOnly"
           >
-            <span class="material-symbols-rounded" style="font-size: 16px" aria-hidden="true">auto_awesome</span>
+            <span translate="no" class="material-symbols-rounded" style="font-size: 16px" aria-hidden="true">auto_awesome</span>
             <span>Mega</span>
           </button>
         </div>
@@ -224,7 +224,7 @@ function getTypeClass(typeName) {
           {{ t('pokemonList.showingCount', { shown: filtered.length, total: pokemonList.length }) }}
         </p>
         <button v-if="hasActiveFilters" type="button" class="reset-filters" @click="resetFilters">
-          <span class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
           {{ t('pokemonList.clearFilters') }}
         </button>
       </div>
@@ -243,7 +243,7 @@ function getTypeClass(typeName) {
         <span v-if="!newPokemonError" class="new-season-count">{{ newPokemon.length }}</span>
         <span class="new-season-action">
           {{ newSeasonExpanded ? t('pokemonList.collapse') : t('pokemonList.expand') }}
-          <span class="material-symbols-rounded toggle-arrow" aria-hidden="true">expand_more</span>
+          <span translate="no" class="material-symbols-rounded toggle-arrow" aria-hidden="true">expand_more</span>
         </span>
       </button>
       <div v-show="newSeasonExpanded" id="new-season-body" class="new-season-body">
@@ -277,7 +277,7 @@ function getTypeClass(typeName) {
         <div class="card-header">
           <span class="dex-num">#{{ String(p.nationalDexNumber).padStart(4, '0') }}</span>
           <span v-if="p.mega || p.isMega" class="mega-tag">
-            <span class="material-symbols-rounded" style="font-size: 12px" aria-hidden="true">auto_awesome</span>
+            <span translate="no" class="material-symbols-rounded" style="font-size: 12px" aria-hidden="true">auto_awesome</span>
             MEGA
           </span>
         </div>
@@ -312,7 +312,7 @@ function getTypeClass(typeName) {
           @click="search = ''"
         >
           「{{ search.trim() }}」
-          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
         </button>
         <button
           v-if="selectedType"
@@ -322,7 +322,7 @@ function getTypeClass(typeName) {
           @click="selectedType = ''"
         >
           {{ selectedTypeLabel }}
-          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
         </button>
         <button
           v-if="showMegaOnly"
@@ -332,7 +332,7 @@ function getTypeClass(typeName) {
           @click="showMegaOnly = false"
         >
           Mega
-          <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
         </button>
       </div>
 

@@ -144,7 +144,7 @@ function onKeydown(e) {
     @close="close"
   >
     <div class="gs-input-wrap">
-      <span class="material-symbols-rounded gs-input-icon" aria-hidden="true">search</span>
+      <span translate="no" class="material-symbols-rounded gs-input-icon" aria-hidden="true">search</span>
       <input
         v-model="query"
         class="gs-input"
@@ -180,7 +180,7 @@ function onKeydown(e) {
               </span>
             </template>
             <template v-else>
-              <span class="material-symbols-rounded gs-page-icon" aria-hidden="true">{{ row.page.icon }}</span>
+              <span translate="no" class="material-symbols-rounded gs-page-icon" aria-hidden="true">{{ row.page.icon }}</span>
               <span class="gs-name">{{ row.page.name }}</span>
             </template>
           </router-link>

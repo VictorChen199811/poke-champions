@@ -109,7 +109,7 @@ function moveTypeName(mv) {
             :title="linkName ? t('teamOverview.viewDetail') : undefined"
           >
             <span class="mc-name-text">{{ localizedName(m.pokemon) || m.pokemon.apiName }}</span>
-            <span v-if="linkName" class="material-symbols-rounded mc-name-chevron" aria-hidden="true">chevron_right</span>
+            <span v-if="linkName" translate="no" class="material-symbols-rounded mc-name-chevron" aria-hidden="true">chevron_right</span>
           </component>
         </div>
         <div class="mc-types">

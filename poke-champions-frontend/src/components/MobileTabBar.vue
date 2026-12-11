@@ -66,7 +66,7 @@ defineExpose({ close })
           class="sheet-link"
           @click="close"
         >
-          <span class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ c.icon }}</span>
           <span>{{ c.name }}</span>
         </router-link>
       </div>
@@ -84,7 +84,7 @@ defineExpose({ close })
           :aria-current="tab.active ? 'page' : undefined"
           @click="close"
         >
-          <span class="material-symbols-rounded tab-icon" aria-hidden="true">{{ tab.icon }}</span>
+          <span translate="no" class="material-symbols-rounded tab-icon" aria-hidden="true">{{ tab.icon }}</span>
           <span class="tab-label">{{ tab.label }}</span>
         </router-link>
         <button
@@ -97,7 +97,7 @@ defineExpose({ close })
           aria-controls="tabbar-sheet"
           @click="toggle(tab)"
         >
-          <span class="material-symbols-rounded tab-icon" aria-hidden="true">{{ tab.icon }}</span>
+          <span translate="no" class="material-symbols-rounded tab-icon" aria-hidden="true">{{ tab.icon }}</span>
           <span class="tab-label">{{ tab.label }}</span>
         </button>
       </template>

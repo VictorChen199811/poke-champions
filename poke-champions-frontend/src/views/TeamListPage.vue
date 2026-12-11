@@ -96,14 +96,14 @@ watch([sort, page], fetchTeams, { immediate: true })
               :class="['sort-tab', { active: sort === 'latest' }]"
               @click="changeSort('latest')"
             >
-              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ t('teamShare.listPage.sortLatest') }}
             </button>
             <button
               :class="['sort-tab', { active: sort === 'popular' }]"
               @click="changeSort('popular')"
             >
-              <span class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_up</span>
               {{ t('teamShare.listPage.sortPopular') }}
             </button>
           </div>
@@ -149,11 +149,11 @@ watch([sort, page], fetchTeams, { immediate: true })
           </div>
           <div class="team-card-meta">
             <span class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">visibility</span>
               {{ team.viewCount }}
             </span>
             <span class="meta-item">
-              <span class="material-symbols-rounded" aria-hidden="true">schedule</span>
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
               {{ new Date(team.createdAt).toLocaleDateString() }}
             </span>
           </div>

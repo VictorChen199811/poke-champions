@@ -129,7 +129,7 @@ defineExpose({ titleId })
             :disabled="persistent"
             @click="requestClose"
           >
-            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
         </header>
         <div class="base-modal-body">
