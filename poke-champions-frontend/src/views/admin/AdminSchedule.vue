@@ -431,15 +431,59 @@ function requestSingleApply() {
   if (singleToRemove.value) singleConfirm.value = true
   else runSingleLearnset(false)
 }
+
+// ─── 顯示用小工具 ─────────────────────────────────────
+const JOB_LABELS = {
+  limitlessVgcDaily: 'Limitless',
+  opggRankedDaily: 'OP.GG',
+  battleDataRankedDaily: 'Battle Data',
+}
+
+function historyJobLabel(row) {
+  const name = row?.result?.jobName
+  if (!name) return 'Limitless'
+  return JOB_LABELS[name] || name
+}
+
+function formatDuration(start, end) {
+  const a = new Date(start).getTime()
+  const b = new Date(end).getTime()
+  if (!Number.isFinite(a) || !Number.isFinite(b) || b < a) return '—'
+  const sec = Math.round((b - a) / 1000)
+  if (sec < 60) return `${sec}s`
+  const m = Math.floor(sec / 60)
+  const s = String(sec % 60).padStart(2, '0')
+  return `${m}m ${s}s`
+}
+
+/** 背景工作狀態 → 標籤顏色與文字 */
+const JOB_STATUS_TONE = { QUEUED: 'warn', RUNNING: 'run', SUCCEEDED: 'ok', FAILED: 'bad' }
+function jobStatusTone(status) {
+  return JOB_STATUS_TONE[status] || 'muted'
+}
+function jobStatusLabel(status) {
+  return JOB_STATUS_TONE[status] ? t(`admin.schedule.jobStatus${status}`) : (status || '—')
+}
+
+const rosterBusy = computed(() =>
+  rosterJobStarting.value || ['QUEUED', 'RUNNING'].includes(rosterJob.value?.status))
+
+const rosterProgressPct = computed(() => {
+  const j = rosterJob.value
+  if (!j?.total) return null
+  return Math.min(100, Math.round((j.completed / j.total) * 100))
+})
 </script>
 
 <template>
   <div class="admin-schedule">
-    <h1 class="page-title">
-      <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
-      {{ t('admin.schedule.title') }}
-    </h1>
-    <p class="page-sub">{{ t('admin.schedule.subtitle') }}</p>
+    <header class="page-head">
+      <h1 class="page-title">
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
+        {{ t('admin.schedule.title') }}
+      </h1>
+      <p class="page-sub">{{ t('admin.schedule.subtitle') }}</p>
+    </header>
 
     <div v-if="loading" class="loading-state">
       <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
@@ -448,688 +492,891 @@ function requestSingleApply() {
     <template v-else>
       <p v-if="error" class="msg msg-err">{{ error }}</p>
 
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.settingsSection') }}</h2>
-        <dl class="kv">
-          <dt>{{ t('admin.schedule.jobName') }}</dt>
-          <dd><code>{{ config.jobName }}</code></dd>
-          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
-          <dd>{{ config.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
-          <dt>{{ t('admin.schedule.syncCron') }}</dt>
-          <dd><code>{{ config.syncCron }}</code></dd>
-          <dt>{{ t('admin.schedule.activeFormat') }}</dt>
-          <dd><code>{{ config.activeVgcFormat }}</code></dd>
-          <dt>{{ t('admin.schedule.serverTimeZone') }}</dt>
-          <dd><code>{{ config.serverTimeZone }}</code></dd>
-        </dl>
-        <p class="hint">{{ t('admin.schedule.cronHint') }}</p>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.opggSection') }}</h2>
-        <dl class="kv">
-          <dt>{{ t('admin.schedule.jobName') }}</dt>
-          <dd><code>{{ opggConfig.jobName }}</code></dd>
-          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
-          <dd>{{ opggConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
-          <dt>{{ t('admin.schedule.syncCron') }}</dt>
-          <dd><code>{{ opggConfig.syncCron || '—' }}</code></dd>
-        </dl>
-        <p class="hint">{{ t('admin.schedule.opggHint') }}</p>
-        <p v-if="opggRunError" class="msg msg-err">{{ opggRunError }}</p>
-        <p v-else-if="opggLastResult" class="hint">
-          {{ opggLastResult.ok ? t('admin.schedule.resultSuccess') : (opggLastResult.message || t('admin.schedule.runError')) }}
-        </p>
-        <div class="actions">
-          <button
-            type="button"
-            class="btn-primary"
-            :disabled="opggRunning"
-            @click="runOpggNow"
-          >
-            <span v-if="opggRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-            {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
-          </button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.battleDataSection') }}</h2>
-        <dl class="kv">
-          <dt>{{ t('admin.schedule.jobName') }}</dt>
-          <dd><code>{{ battleDataConfig.jobName }}</code></dd>
-          <dt>{{ t('admin.schedule.syncEnabled') }}</dt>
-          <dd>{{ battleDataConfig.syncEnabled ? t('admin.schedule.yes') : t('admin.schedule.no') }}</dd>
-          <dt>{{ t('admin.schedule.syncCron') }}</dt>
-          <dd><code>{{ battleDataConfig.syncCron || '—' }}</code></dd>
-          <dt v-if="battleDataConfig.nextTriggerAt">{{ t('admin.schedule.battleDataNextRun') }}</dt>
-          <dd v-if="battleDataConfig.nextTriggerAt">{{ formatDt(battleDataConfig.nextTriggerAt) }}</dd>
-        </dl>
-        <p class="hint">{{ t('admin.schedule.battleDataHint') }}</p>
-        <p v-if="battleDataRunError" class="msg msg-err">{{ battleDataRunError }}</p>
-        <p v-else-if="battleDataLastResult" class="hint">
-          {{ battleDataLastResult.ok
-            ? t('admin.schedule.battleDataResult', { n: battleDataLastResult.requestsUsed ?? 0 })
-            : (battleDataLastResult.message || t('admin.schedule.runError')) }}
-        </p>
-        <div class="actions">
-          <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
-            <span v-if="battleDataRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-            {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
-          </button>
-        </div>
-      </div>
-
-      <!-- 執行結果固定顯示在按鈕上方，避免以為沒有區塊 -->
-      <div class="card card-result-wrap">
-        <h2 class="card-title result-heading">
-          <span translate="no" class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
-          {{ t('admin.schedule.resultTitle') }}
-        </h2>
-
-        <div v-if="running" class="result-state running">
-          <span translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-          <span>{{ t('admin.schedule.resultRunningHint') }}</span>
+      <!-- ─── 定時排程 ─── -->
+      <section class="section">
+        <div class="section-head">
+          <h2>{{ t('admin.schedule.scheduledSection') }}</h2>
+          <p class="section-sub">{{ t('admin.schedule.scheduledSectionHint') }}</p>
         </div>
 
-        <p v-else-if="runError" class="msg msg-err result-err">{{ runError }}</p>
-
-        <p v-else-if="!lastResult" class="result-empty">{{ t('admin.schedule.resultEmpty') }}</p>
-
-        <p v-else-if="lastResult.skipped === true" class="result-empty">
-          {{ t('admin.schedule.resultSkipped') }}
-        </p>
-
-        <template v-else-if="showSuccessDetail">
-          <p class="result-success">
-            <span translate="no" class="material-symbols-rounded ok-inline" aria-hidden="true">check_circle</span>
-            {{ t('admin.schedule.resultSuccess') }}
-          </p>
-
-          <dl class="kv">
-            <dt>{{ t('admin.schedule.finishedAt') }}</dt>
-            <dd>{{ formatDt(lastResult.finishedAt) }}</dd>
-          </dl>
-
-          <template v-if="syncReport">
-            <h3 class="sub-title">{{ t('admin.schedule.syncSection') }}</h3>
+        <div class="job-grid">
+          <!-- Limitless -->
+          <article class="card job-card">
+            <header class="job-head">
+              <h3 class="job-title">{{ t('admin.schedule.limitlessSection') }}</h3>
+              <span class="badge" :class="config.syncEnabled ? 'ok' : 'muted'">
+                {{ config.syncEnabled ? t('admin.schedule.statusEnabled') : t('admin.schedule.statusDisabled') }}
+              </span>
+            </header>
             <dl class="kv">
-              <dt>{{ t('admin.schedule.syncGame') }}</dt>
-              <dd><code>{{ syncReport.game }}</code></dd>
-              <dt>{{ t('admin.schedule.syncFormat') }}</dt>
-              <dd><code>{{ syncReport.format }}</code></dd>
-              <dt>{{ t('admin.schedule.pagesFetched') }}</dt>
-              <dd>{{ syncReport.pagesFetched }}</dd>
-              <dt>{{ t('admin.schedule.tournamentsTouched') }}</dt>
-              <dd>{{ syncReport.tournamentsTouched }}</dd>
-              <dt>{{ t('admin.schedule.skippedTournaments') }}</dt>
-              <dd>{{ syncReport.skipped }}</dd>
-              <dt>{{ t('admin.schedule.standingsRows') }}</dt>
-              <dd>{{ syncReport.standingsRows }}</dd>
-              <dt>{{ t('admin.schedule.syncErrors') }}</dt>
-              <dd :class="{ 'val-warn': hasSyncErrors }">{{ syncReport.errors }}</dd>
+              <dt>{{ t('admin.schedule.syncCron') }}</dt>
+              <dd><code>{{ config.syncCron || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.activeFormat') }}</dt>
+              <dd><code>{{ config.activeVgcFormat || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.serverTimeZone') }}</dt>
+              <dd><code>{{ config.serverTimeZone || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.jobName') }}</dt>
+              <dd><code class="muted-code">{{ config.jobName }}</code></dd>
             </dl>
-          </template>
+            <details class="more">
+              <summary>{{ t('admin.schedule.moreInfo') }}</summary>
+              <p>{{ t('admin.schedule.cronHint') }}</p>
+            </details>
+            <p v-if="runError" class="msg msg-err">{{ runError }}</p>
+            <div class="job-actions">
+              <button type="button" class="btn-primary" :disabled="running" @click="runNow">
+                <span v-if="running" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+                {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
+              </button>
+            </div>
+          </article>
 
-          <template v-if="snapshotInfo">
-            <h3 class="sub-title">{{ t('admin.schedule.snapshotSection') }}</h3>
+          <!-- Battle Data -->
+          <article class="card job-card">
+            <header class="job-head">
+              <h3 class="job-title">{{ t('admin.schedule.battleDataSection') }}</h3>
+              <span class="badge" :class="battleDataConfig.syncEnabled ? 'ok' : 'muted'">
+                {{ battleDataConfig.syncEnabled ? t('admin.schedule.statusEnabled') : t('admin.schedule.statusDisabled') }}
+              </span>
+            </header>
             <dl class="kv">
-              <dt>{{ t('admin.schedule.snapshotId') }}</dt>
-              <dd>{{ snapshotInfo.id }}</dd>
-              <dt>{{ t('admin.schedule.snapshotFormat') }}</dt>
-              <dd><code>{{ snapshotInfo.format }}</code></dd>
-              <dt>{{ t('admin.schedule.totalTeams') }}</dt>
-              <dd>{{ snapshotInfo.totalTeams }}</dd>
-              <dt>{{ t('admin.schedule.computedAt') }}</dt>
-              <dd>{{ formatDt(snapshotInfo.computedAt) }}</dd>
+              <dt>{{ t('admin.schedule.syncCron') }}</dt>
+              <dd><code>{{ battleDataConfig.syncCron || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.nextRun') }}</dt>
+              <dd>{{ battleDataConfig.nextTriggerAt ? formatDt(battleDataConfig.nextTriggerAt) : '—' }}</dd>
+              <dt>{{ t('admin.schedule.jobName') }}</dt>
+              <dd><code class="muted-code">{{ battleDataConfig.jobName }}</code></dd>
             </dl>
-          </template>
-
-          <details class="raw-wrap">
-            <summary>{{ t('admin.schedule.rawJson') }}</summary>
-            <pre class="json">{{ rawResultJson }}</pre>
-          </details>
-        </template>
-
-        <template v-else-if="lastResult">
-          <p class="result-warn">{{ t('admin.schedule.resultMalformed') }}</p>
-          <details class="raw-wrap" open>
-            <summary>{{ t('admin.schedule.rawJson') }}</summary>
-            <pre class="json">{{ rawResultJson }}</pre>
-          </details>
-        </template>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.rosterMoveTitle') }}</h2>
-        <p class="hint roster-hint">{{ t('admin.schedule.rosterMoveHint') }}</p>
-        <p v-if="rosterJobError" class="msg msg-err">{{ rosterJobError }}</p>
-        <dl v-if="rosterJob" class="kv roster-job">
-          <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
-          <dd><code>{{ rosterJob.status }}</code></dd>
-          <dt>{{ t('admin.schedule.rosterJobStartedAt') }}</dt>
-          <dd>{{ formatDt(rosterJob.startedAt) }}</dd>
-          <dt v-if="rosterJob.total">{{ t('admin.schedule.rosterJobProgress') }}</dt>
-          <dd v-if="rosterJob.total">{{ rosterJob.completed }} / {{ rosterJob.total }}</dd>
-          <dt v-if="rosterJob.finishedAt">{{ t('admin.schedule.finishedAt') }}</dt>
-          <dd v-if="rosterJob.finishedAt">{{ formatDt(rosterJob.finishedAt) }}</dd>
-          <dt v-if="rosterJob.result?.processed != null">{{ t('admin.schedule.rosterJobProcessed') }}</dt>
-          <dd v-if="rosterJob.result?.processed != null">{{ rosterJob.result.processed }}</dd>
-          <dt v-if="rosterJob.result?.linked != null">{{ t('admin.schedule.rosterJobLinked') }}</dt>
-          <dd v-if="rosterJob.result?.linked != null">{{ rosterJob.result.linked }}</dd>
-        </dl>
-        <button
-          type="button"
-          class="btn-primary"
-          :disabled="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'"
-          @click="startMissingMoveSync"
-        >
-          <span v-if="rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-          {{ rosterJobStarting || rosterJob?.status === 'QUEUED' || rosterJob?.status === 'RUNNING'
-            ? t('admin.schedule.rosterJobRunning')
-            : t('admin.schedule.rosterJobStart') }}
-        </button>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.officialTitle') }}</h2>
-        <p class="hint roster-hint">{{ t('admin.schedule.officialHint') }}</p>
-        <p v-if="officialError" class="msg msg-err">{{ officialError }}</p>
-
-        <div v-for="entry in OFFICIAL_KINDS" :key="entry.kind" class="official-row">
-          <span class="official-label">{{ t(entry.labelKey) }}</span>
-          <button type="button" class="btn-secondary" :disabled="officialBusy"
-                  @click="startOfficialSync(entry.kind, true)">
-            {{ t('admin.schedule.officialDryRun') }}
-          </button>
-          <button type="button" class="btn-primary" :disabled="officialBusy || !dryRunFor(entry.kind)"
-                  :aria-describedby="!dryRunFor(entry.kind) ? `need-dry-${entry.kind}` : undefined"
-                  @click="requestOfficialApply(entry.kind)">
-            {{ t('admin.schedule.officialApply') }}
-          </button>
-          <span v-if="!dryRunFor(entry.kind)" :id="`need-dry-${entry.kind}`" class="hint official-need-dry">
-            {{ t('admin.schedule.officialNeedDryRun') }}
-          </span>
-        </div>
-        <label class="official-prune">
-          <input v-model="officialPrune" type="checkbox" :disabled="officialBusy">
-          {{ t('admin.schedule.officialPrune') }}
-        </label>
-        <p class="hint official-prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
-
-        <ConfirmDialog
-          :open="!!applyConfirm"
-          :title="t('admin.schedule.officialApplyTitle', { kind: applyConfirm?.label || '' })"
-          :confirm-label="applyConfirm?.toRemove ? t('admin.schedule.officialApplyDelete', { n: applyConfirm.toRemove }) : t('admin.schedule.officialApply')"
-          :danger="!!applyConfirm?.toRemove"
-          :require-text="applyConfirm?.toRemove ? t('admin.schedule.officialDeleteWord') : ''"
-          :busy="officialStarting"
-          :error="applyError"
-          @confirm="confirmOfficialApply"
-          @cancel="applyConfirm = null"
-        >
-          <template v-if="applyConfirm">
-            <p>{{ t('admin.schedule.officialApplyBasedOn', { time: formatDt(applyConfirm.dryRunAt) }) }}</p>
-            <p v-if="applyConfirm.toAdd != null">{{ t('admin.schedule.officialApplyAdd', { n: applyConfirm.toAdd }) }}</p>
-            <p v-if="applyConfirm.toRemove">
-              <strong>{{ t('admin.schedule.officialApplyRemove', { n: applyConfirm.toRemove }) }}</strong>
+            <details class="more">
+              <summary>{{ t('admin.schedule.moreInfo') }}</summary>
+              <p>{{ t('admin.schedule.battleDataHint') }}</p>
+            </details>
+            <p v-if="battleDataRunError" class="msg msg-err">{{ battleDataRunError }}</p>
+            <p v-else-if="battleDataLastResult" class="inline-result" :class="battleDataLastResult.ok ? 'ok' : 'bad'">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ battleDataLastResult.ok ? 'check_circle' : 'error' }}</span>
+              {{ battleDataLastResult.ok
+                ? t('admin.schedule.battleDataResult', { n: battleDataLastResult.requestsUsed ?? 0 })
+                : (battleDataLastResult.message || t('admin.schedule.runError')) }}
             </p>
-            <p v-else-if="applyConfirm.kind === 'LEARNSETS'">{{ t('admin.schedule.officialApplyNoRemove') }}</p>
-          </template>
-        </ConfirmDialog>
+            <div class="job-actions">
+              <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
+                <span v-if="battleDataRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+                {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
+              </button>
+            </div>
+          </article>
 
-        <template v-if="officialJob">
-          <p v-if="officialBusy" class="hint">
-            <span translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-            {{ t('admin.schedule.officialRunning') }}
-          </p>
-          <dl class="kv roster-job">
-            <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
-            <dd><code>{{ officialKindLabel(officialJob.kind) }} · {{ officialJob.status }}</code></dd>
-            <dt>{{ t('admin.schedule.officialMode') }}</dt>
-            <dd>{{ officialJob.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}</dd>
-            <dt>{{ t('admin.schedule.rosterJobStartedAt') }}</dt>
-            <dd>{{ formatDt(officialJob.startedAt) }}</dd>
-            <dt v-if="officialJob.finishedAt">{{ t('admin.schedule.finishedAt') }}</dt>
-            <dd v-if="officialJob.finishedAt">{{ formatDt(officialJob.finishedAt) }}</dd>
-          </dl>
-          <p v-if="officialJob.error" class="msg msg-err">{{ officialJob.error }}</p>
-          <template v-if="officialSummary.length">
-            <h3 class="sub-title">{{ t('admin.schedule.officialSummary') }}</h3>
+          <!-- OP.GG -->
+          <article class="card job-card">
+            <header class="job-head">
+              <h3 class="job-title">{{ t('admin.schedule.opggSection') }}</h3>
+              <span class="badge" :class="opggConfig.syncEnabled ? 'ok' : 'muted'">
+                {{ opggConfig.syncEnabled ? t('admin.schedule.statusEnabled') : t('admin.schedule.statusDisabled') }}
+              </span>
+            </header>
             <dl class="kv">
-              <template v-for="[key, value] in officialSummary" :key="key">
-                <dt><code>{{ key }}</code></dt>
-                <dd>{{ value }}</dd>
-              </template>
+              <dt>{{ t('admin.schedule.syncCron') }}</dt>
+              <dd><code>{{ opggConfig.syncCron || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.nextRun') }}</dt>
+              <dd>{{ opggConfig.syncEnabled && opggConfig.nextTriggerAt ? formatDt(opggConfig.nextTriggerAt) : '—' }}</dd>
+              <dt>{{ t('admin.schedule.jobName') }}</dt>
+              <dd><code class="muted-code">{{ opggConfig.jobName }}</code></dd>
             </dl>
+            <details class="more">
+              <summary>{{ t('admin.schedule.moreInfo') }}</summary>
+              <p>{{ t('admin.schedule.opggHint') }}</p>
+            </details>
+            <p v-if="opggRunError" class="msg msg-err">{{ opggRunError }}</p>
+            <p v-else-if="opggLastResult" class="inline-result" :class="opggLastResult.ok ? 'ok' : 'bad'">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ opggLastResult.ok ? 'check_circle' : 'error' }}</span>
+              {{ opggLastResult.ok ? t('admin.schedule.resultSuccess') : (opggLastResult.message || t('admin.schedule.runError')) }}
+            </p>
+            <div class="job-actions">
+              <button type="button" class="btn-primary" :disabled="opggRunning" @click="runOpggNow">
+                <span v-if="opggRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+                {{ opggRunning ? t('admin.schedule.running') : t('admin.schedule.opggRunNow') }}
+              </button>
+            </div>
+          </article>
+        </div>
+
+        <!-- Limitless 執行結果 -->
+        <div class="card">
+          <h3 class="card-title result-heading">
+            <span translate="no" class="material-symbols-rounded section-icon" aria-hidden="true">fact_check</span>
+            {{ t('admin.schedule.limitlessResultTitle') }}
+            <span v-if="showSuccessDetail && !running" class="badge ok head-badge">{{ t('admin.schedule.resultSuccess') }}</span>
+            <span v-if="showSuccessDetail && !running" class="head-time">{{ formatDt(lastResult.finishedAt) }}</span>
+          </h3>
+
+          <div v-if="running" class="result-state running">
+            <span translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+            <span>{{ t('admin.schedule.resultRunningHint') }}</span>
+          </div>
+
+          <p v-else-if="runError" class="result-empty">{{ t('admin.schedule.runError') }}</p>
+
+          <p v-else-if="!lastResult" class="result-empty">{{ t('admin.schedule.resultEmpty') }}</p>
+
+          <p v-else-if="lastResult.skipped === true" class="result-empty">
+            {{ t('admin.schedule.resultSkipped') }}
+          </p>
+
+          <template v-else-if="showSuccessDetail">
+            <div class="result-cols">
+              <div v-if="syncReport">
+                <h4 class="sub-title">{{ t('admin.schedule.syncSection') }}</h4>
+                <div class="stat-grid">
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.tournamentsTouched') }}</span><span class="stat-val">{{ syncReport.tournamentsTouched }}</span></div>
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.standingsRows') }}</span><span class="stat-val">{{ syncReport.standingsRows }}</span></div>
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.pagesFetched') }}</span><span class="stat-val">{{ syncReport.pagesFetched }}</span></div>
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.skippedTournaments') }}</span><span class="stat-val">{{ syncReport.skipped }}</span></div>
+                  <div class="stat" :class="{ bad: hasSyncErrors }"><span class="stat-label">{{ t('admin.schedule.syncErrors') }}</span><span class="stat-val">{{ syncReport.errors }}</span></div>
+                </div>
+                <p class="meta-line"><code>{{ syncReport.game }}</code> · <code>{{ syncReport.format }}</code></p>
+              </div>
+              <div v-if="snapshotInfo">
+                <h4 class="sub-title">{{ t('admin.schedule.snapshotSection') }}</h4>
+                <div class="stat-grid">
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.totalTeams') }}</span><span class="stat-val">{{ snapshotInfo.totalTeams }}</span></div>
+                  <div class="stat"><span class="stat-label">{{ t('admin.schedule.snapshotId') }}</span><span class="stat-val">#{{ snapshotInfo.id }}</span></div>
+                </div>
+                <p class="meta-line"><code>{{ snapshotInfo.format }}</code> · {{ t('admin.schedule.computedAt') }} {{ formatDt(snapshotInfo.computedAt) }}</p>
+              </div>
+            </div>
+
             <details class="raw-wrap">
               <summary>{{ t('admin.schedule.rawJson') }}</summary>
-              <pre class="json">{{ officialRawJson }}</pre>
+              <pre class="json">{{ rawResultJson }}</pre>
             </details>
           </template>
-        </template>
-      </div>
 
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.singleTitle') }}</h2>
-        <p class="hint roster-hint">{{ t('admin.schedule.singleHint') }}</p>
-        <p v-if="singleError" class="msg msg-err">{{ singleError }}</p>
-
-        <div class="official-row">
-          <label class="official-label" for="single-api-name">{{ t('admin.schedule.singleApiName') }}</label>
-          <input id="single-api-name" v-model="singleApiName" class="single-input" type="text"
-                 placeholder="heatran" autocomplete="off" :disabled="singleBusy"
-                 @keydown.enter.prevent="runSingleLearnset(true)">
-          <button type="button" class="btn-secondary" :disabled="singleBusy || !singleApiName.trim()"
-                  @click="runSingleLearnset(true)">
-            {{ t('admin.schedule.officialDryRun') }}
-          </button>
-          <button type="button" class="btn-primary" :disabled="singleBusy || !singleCanApply"
-                  :aria-describedby="!singleCanApply ? 'single-need-dry' : undefined"
-                  @click="requestSingleApply">
-            {{ t('admin.schedule.officialApply') }}
-          </button>
-          <span v-if="!singleCanApply" id="single-need-dry" class="hint official-need-dry">
-            {{ t('admin.schedule.officialNeedDryRun') }}
-          </span>
+          <template v-else-if="lastResult">
+            <p class="result-warn">{{ t('admin.schedule.resultMalformed') }}</p>
+            <details class="raw-wrap" open>
+              <summary>{{ t('admin.schedule.rawJson') }}</summary>
+              <pre class="json">{{ rawResultJson }}</pre>
+            </details>
+          </template>
         </div>
-        <label class="official-prune">
-          <input v-model="singlePrune" type="checkbox" :disabled="singleBusy">
-          {{ t('admin.schedule.officialPrune') }}
-        </label>
-        <p class="hint official-prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
+      </section>
 
-        <ConfirmDialog
-          :open="singleConfirm"
-          :title="t('admin.schedule.singleApplyTitle', { name: singleResult?.apiName || '' })"
-          :confirm-label="t('admin.schedule.officialApplyDelete', { n: singleToRemove })"
-          danger
-          :require-text="t('admin.schedule.officialDeleteWord')"
-          :busy="singleBusy"
-          :error="singleError"
-          @confirm="runSingleLearnset(false)"
-          @cancel="singleConfirm = false"
-        >
-          <p v-if="singleDiff">{{ t('admin.schedule.officialApplyAdd', { n: singleDiff.missingInDb.length }) }}</p>
-          <p v-if="singleDiff">
-            <strong>{{ t('admin.schedule.officialApplyRemove', { n: singleToRemove }) }}</strong>
-            {{ singleDiff.notInShowdown.join(', ') }}
-          </p>
-        </ConfirmDialog>
+      <!-- ─── 資料維護工具 ─── -->
+      <section class="section">
+        <div class="section-head">
+          <h2>{{ t('admin.schedule.maintenanceSection') }}</h2>
+          <p class="section-sub">{{ t('admin.schedule.maintenanceSectionHint') }}</p>
+        </div>
 
-        <template v-if="singleResult">
-          <dl class="kv roster-job">
-            <dt>{{ t('admin.schedule.singleApiName') }}</dt>
-            <dd><code>{{ singleResult.apiName }}</code></dd>
-            <dt>{{ t('admin.schedule.officialMode') }}</dt>
-            <dd>{{ singleResult.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}</dd>
-            <template v-if="singleDiff">
-              <dt>{{ t('admin.schedule.singleMissing', { n: singleDiff.missingInDb.length }) }}</dt>
-              <dd>{{ singleDiff.missingInDb.join(', ') || '—' }}</dd>
-              <dt>{{ t('admin.schedule.singleExtra', { n: singleDiff.notInShowdown.length }) }}</dt>
-              <dd>{{ singleDiff.notInShowdown.join(', ') || '—' }}</dd>
+        <!-- 官方資料同步 -->
+        <div class="card">
+          <h3 class="card-title">{{ t('admin.schedule.officialTitle') }}</h3>
+          <p class="card-hint">{{ t('admin.schedule.officialHint') }}</p>
+          <p v-if="officialError" class="msg msg-err">{{ officialError }}</p>
+
+          <div class="kind-list">
+            <div v-for="entry in OFFICIAL_KINDS" :key="entry.kind" class="kind-row">
+              <div class="kind-info">
+                <span class="kind-label">{{ t(entry.labelKey) }}</span>
+                <span v-if="dryRunFor(entry.kind)" class="kind-state ok">
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
+                  {{ t('admin.schedule.dryRunDoneAt', { time: formatDt(dryRunFor(entry.kind).finishedAt) }) }}
+                </span>
+                <span v-else :id="`need-dry-${entry.kind}`" class="kind-state">
+                  {{ t('admin.schedule.officialNeedDryRun') }}
+                </span>
+              </div>
+              <div class="kind-actions">
+                <button type="button" class="btn-secondary" :disabled="officialBusy"
+                        @click="startOfficialSync(entry.kind, true)">
+                  {{ t('admin.schedule.officialDryRun') }}
+                </button>
+                <button type="button" class="btn-primary" :disabled="officialBusy || !dryRunFor(entry.kind)"
+                        :aria-describedby="!dryRunFor(entry.kind) ? `need-dry-${entry.kind}` : undefined"
+                        @click="requestOfficialApply(entry.kind)">
+                  {{ t('admin.schedule.officialApply') }}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="prune-box">
+            <label class="official-prune">
+              <input v-model="officialPrune" type="checkbox" :disabled="officialBusy">
+              {{ t('admin.schedule.officialPrune') }}
+            </label>
+            <p class="prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
+          </div>
+
+          <ConfirmDialog
+            :open="!!applyConfirm"
+            :title="t('admin.schedule.officialApplyTitle', { kind: applyConfirm?.label || '' })"
+            :confirm-label="applyConfirm?.toRemove ? t('admin.schedule.officialApplyDelete', { n: applyConfirm.toRemove }) : t('admin.schedule.officialApply')"
+            :danger="!!applyConfirm?.toRemove"
+            :require-text="applyConfirm?.toRemove ? t('admin.schedule.officialDeleteWord') : ''"
+            :busy="officialStarting"
+            :error="applyError"
+            @confirm="confirmOfficialApply"
+            @cancel="applyConfirm = null"
+          >
+            <template v-if="applyConfirm">
+              <p>{{ t('admin.schedule.officialApplyBasedOn', { time: formatDt(applyConfirm.dryRunAt) }) }}</p>
+              <p v-if="applyConfirm.toAdd != null">{{ t('admin.schedule.officialApplyAdd', { n: applyConfirm.toAdd }) }}</p>
+              <p v-if="applyConfirm.toRemove">
+                <strong>{{ t('admin.schedule.officialApplyRemove', { n: applyConfirm.toRemove }) }}</strong>
+              </p>
+              <p v-else-if="applyConfirm.kind === 'LEARNSETS'">{{ t('admin.schedule.officialApplyNoRemove') }}</p>
             </template>
-            <template v-else>
-              <dt>{{ t('admin.schedule.rosterJobStatus') }}</dt>
-              <dd>{{ singleResult.report?.unmatchedPokemon?.length
+          </ConfirmDialog>
+
+          <div v-if="officialJob" class="job-result">
+            <div class="job-result-head">
+              <span class="badge" :class="jobStatusTone(officialJob.status)">
+                <span v-if="officialBusy" translate="no" class="material-symbols-rounded spin xs" aria-hidden="true">progress_activity</span>
+                {{ jobStatusLabel(officialJob.status) }}
+              </span>
+              <strong>{{ officialKindLabel(officialJob.kind) }}</strong>
+              <span class="badge" :class="officialJob.dryRun ? 'muted' : 'warn'">
+                {{ officialJob.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}
+              </span>
+              <span class="head-time">
+                {{ formatDt(officialJob.startedAt) }}<template v-if="officialJob.finishedAt"> · {{ formatDuration(officialJob.startedAt, officialJob.finishedAt) }}</template>
+              </span>
+            </div>
+            <p v-if="officialBusy" class="card-hint">{{ t('admin.schedule.officialRunning') }}</p>
+            <p v-if="officialJob.error" class="msg msg-err">{{ officialJob.error }}</p>
+            <template v-if="officialSummary.length">
+              <div class="stat-grid">
+                <div v-for="[key, value] in officialSummary" :key="key" class="stat">
+                  <span class="stat-label"><code>{{ key }}</code></span>
+                  <span class="stat-val">{{ value }}</span>
+                </div>
+              </div>
+              <details class="raw-wrap">
+                <summary>{{ t('admin.schedule.rawJson') }}</summary>
+                <pre class="json">{{ officialRawJson }}</pre>
+              </details>
+            </template>
+          </div>
+        </div>
+
+        <!-- 單隻寶可夢 -->
+        <div class="card">
+          <h3 class="card-title">{{ t('admin.schedule.singleTitle') }}</h3>
+          <p class="card-hint">{{ t('admin.schedule.singleHint') }}</p>
+          <p v-if="singleError" class="msg msg-err">{{ singleError }}</p>
+
+          <label class="field-label" for="single-api-name">{{ t('admin.schedule.singleApiName') }}</label>
+          <div class="single-row">
+            <input id="single-api-name" v-model="singleApiName" class="single-input" type="text"
+                   placeholder="heatran" autocomplete="off" spellcheck="false" :disabled="singleBusy"
+                   @keydown.enter.prevent="runSingleLearnset(true)">
+            <div class="kind-actions">
+              <button type="button" class="btn-secondary" :disabled="singleBusy || !singleApiName.trim()"
+                      @click="runSingleLearnset(true)">
+                <span v-if="singleBusy" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+                {{ t('admin.schedule.officialDryRun') }}
+              </button>
+              <button type="button" class="btn-primary" :disabled="singleBusy || !singleCanApply"
+                      :aria-describedby="!singleCanApply ? 'single-need-dry' : undefined"
+                      @click="requestSingleApply">
+                {{ t('admin.schedule.officialApply') }}
+              </button>
+            </div>
+          </div>
+          <p v-if="!singleCanApply" id="single-need-dry" class="kind-state">{{ t('admin.schedule.officialNeedDryRun') }}</p>
+
+          <div class="prune-box">
+            <label class="official-prune">
+              <input v-model="singlePrune" type="checkbox" :disabled="singleBusy">
+              {{ t('admin.schedule.officialPrune') }}
+            </label>
+            <p class="prune-warn">{{ t('admin.schedule.officialPruneWarn') }}</p>
+          </div>
+
+          <ConfirmDialog
+            :open="singleConfirm"
+            :title="t('admin.schedule.singleApplyTitle', { name: singleResult?.apiName || '' })"
+            :confirm-label="t('admin.schedule.officialApplyDelete', { n: singleToRemove })"
+            danger
+            :require-text="t('admin.schedule.officialDeleteWord')"
+            :busy="singleBusy"
+            :error="singleError"
+            @confirm="runSingleLearnset(false)"
+            @cancel="singleConfirm = false"
+          >
+            <p v-if="singleDiff">{{ t('admin.schedule.officialApplyAdd', { n: singleDiff.missingInDb.length }) }}</p>
+            <p v-if="singleDiff">
+              <strong>{{ t('admin.schedule.officialApplyRemove', { n: singleToRemove }) }}</strong>
+              {{ singleDiff.notInShowdown.join(', ') }}
+            </p>
+          </ConfirmDialog>
+
+          <div v-if="singleResult" class="job-result">
+            <div class="job-result-head">
+              <strong><code>{{ singleResult.apiName }}</code></strong>
+              <span class="badge" :class="singleResult.dryRun ? 'muted' : 'warn'">
+                {{ singleResult.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}
+              </span>
+              <span v-if="!singleResult.dryRun" class="head-time">
+                {{ t('admin.schedule.singleRemoved') }} {{ singleResult.report?.linksRemoved ?? 0 }}
+              </span>
+            </div>
+            <template v-if="singleDiff">
+              <div class="diff-block">
+                <p class="diff-title add">{{ t('admin.schedule.singleMissing', { n: singleDiff.missingInDb.length }) }}</p>
+                <div v-if="singleDiff.missingInDb.length" class="chips">
+                  <code v-for="m in singleDiff.missingInDb" :key="m" class="chip add">{{ m }}</code>
+                </div>
+                <p v-else class="diff-empty">—</p>
+              </div>
+              <div class="diff-block">
+                <p class="diff-title remove">{{ t('admin.schedule.singleExtra', { n: singleDiff.notInShowdown.length }) }}</p>
+                <div v-if="singleDiff.notInShowdown.length" class="chips">
+                  <code v-for="m in singleDiff.notInShowdown" :key="m" class="chip remove">{{ m }}</code>
+                </div>
+                <p v-else class="diff-empty">—</p>
+              </div>
+            </template>
+            <p v-else class="inline-result ok">
+              {{ singleResult.report?.unmatchedPokemon?.length
                 ? t('admin.schedule.singleUnmatched')
                 : singleResult.report?.megaSkipped
                   ? t('admin.schedule.singleMega')
-                  : t('admin.schedule.singleIdentical') }}</dd>
-            </template>
-            <dt v-if="!singleResult.dryRun">{{ t('admin.schedule.singleRemoved') }}</dt>
-            <dd v-if="!singleResult.dryRun">{{ singleResult.report?.linksRemoved ?? 0 }}</dd>
-          </dl>
-        </template>
-      </div>
-
-      <div class="actions">
-        <button
-          type="button"
-          class="btn-primary"
-          :disabled="running"
-          @click="runNow"
-        >
-          <span v-if="running" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
-          {{ running ? t('admin.schedule.running') : t('admin.schedule.runNow') }}
-        </button>
-      </div>
-
-      <div class="card">
-        <h2 class="card-title">{{ t('admin.schedule.historyTitle') }}</h2>
-        <p class="hint history-hint">{{ t('admin.schedule.historyHint') }}</p>
-        <p v-if="historyLoading" class="result-empty">{{ t('common.loading') }}</p>
-        <p v-else-if="!historyRows.length" class="result-empty">{{ t('admin.schedule.historyEmpty') }}</p>
-        <div v-else class="history-list">
-          <article v-for="row in historyRows" :key="row.id" class="history-item">
-            <div class="history-head">
-              <span class="history-status" :class="(row.status || '').toLowerCase()">{{ statusLabel(row.status) }}</span>
-              <span class="history-trigger">{{ triggerLabel(row.triggerType) }}</span>
-            </div>
-            <dl class="kv history-kv">
-              <dt>{{ t('admin.schedule.historyStartedAt') }}</dt>
-              <dd>{{ formatDt(row.startedAt) }}</dd>
-              <dt>{{ t('admin.schedule.historyFinishedAt') }}</dt>
-              <dd>{{ formatDt(row.finishedAt) }}</dd>
-              <dt v-if="row.sync?.errors != null">{{ t('admin.schedule.syncErrors') }}</dt>
-              <dd v-if="row.sync?.errors != null" :class="{ 'val-warn': Number(row.sync.errors) > 0 }">{{ row.sync.errors }}</dd>
-              <dt v-if="row.message">{{ t('admin.schedule.historyMessage') }}</dt>
-              <dd v-if="row.message">{{ row.message }}</dd>
-            </dl>
-          </article>
+                  : t('admin.schedule.singleIdentical') }}
+            </p>
+          </div>
         </div>
-      </div>
+
+        <!-- 名冊招式增量同步 -->
+        <div class="card">
+          <h3 class="card-title">{{ t('admin.schedule.rosterMoveTitle') }}</h3>
+          <p class="card-hint">{{ t('admin.schedule.rosterMoveHint') }}</p>
+          <p v-if="rosterJobError" class="msg msg-err">{{ rosterJobError }}</p>
+          <div class="job-actions">
+            <button type="button" class="btn-primary" :disabled="rosterBusy" @click="startMissingMoveSync">
+              <span v-if="rosterBusy" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+              {{ rosterBusy ? t('admin.schedule.rosterJobRunning') : t('admin.schedule.rosterJobStart') }}
+            </button>
+          </div>
+          <div v-if="rosterJob" class="job-result">
+            <div class="job-result-head">
+              <span class="badge" :class="jobStatusTone(rosterJob.status)">{{ jobStatusLabel(rosterJob.status) }}</span>
+              <span class="head-time">
+                {{ formatDt(rosterJob.startedAt) }}<template v-if="rosterJob.finishedAt"> · {{ formatDuration(rosterJob.startedAt, rosterJob.finishedAt) }}</template>
+              </span>
+            </div>
+            <div v-if="rosterProgressPct != null" class="progress" role="progressbar"
+                 :aria-valuenow="rosterProgressPct" aria-valuemin="0" aria-valuemax="100">
+              <div class="progress-bar" :style="{ width: rosterProgressPct + '%' }"></div>
+              <span class="progress-text">{{ rosterJob.completed }} / {{ rosterJob.total }}</span>
+            </div>
+            <div v-if="rosterJob.result?.processed != null || rosterJob.result?.linked != null" class="stat-grid">
+              <div v-if="rosterJob.result?.processed != null" class="stat">
+                <span class="stat-label">{{ t('admin.schedule.rosterJobProcessed') }}</span>
+                <span class="stat-val">{{ rosterJob.result.processed }}</span>
+              </div>
+              <div v-if="rosterJob.result?.linked != null" class="stat">
+                <span class="stat-label">{{ t('admin.schedule.rosterJobLinked') }}</span>
+                <span class="stat-val">{{ rosterJob.result.linked }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ─── 執行歷史 ─── -->
+      <section class="section">
+        <div class="section-head">
+          <h2>{{ t('admin.schedule.historyTitle') }}</h2>
+          <p class="section-sub">{{ t('admin.schedule.historyHint') }}</p>
+        </div>
+        <div class="card history-card">
+          <p v-if="historyLoading && !historyRows.length" class="result-empty">{{ t('common.loading') }}</p>
+          <p v-else-if="!historyRows.length" class="result-empty">{{ t('admin.schedule.historyEmpty') }}</p>
+          <ul v-else class="history-list">
+            <li class="history-row history-header" aria-hidden="true">
+              <span>{{ t('admin.schedule.rosterJobStatus') }}</span>
+              <span>{{ t('admin.schedule.historyJob') }}</span>
+              <span>{{ t('admin.schedule.historyStartedAt') }}</span>
+              <span>{{ t('admin.schedule.historyDuration') }}</span>
+              <span>{{ t('admin.schedule.historyMessage') }}</span>
+            </li>
+            <li v-for="row in historyRows" :key="row.id" class="history-row">
+              <span><span class="badge" :class="{ success: 'ok', failed: 'bad', skipped: 'warn' }[(row.status || '').toLowerCase()] || 'muted'">{{ statusLabel(row.status) }}</span></span>
+              <span class="h-job">
+                <strong>{{ historyJobLabel(row) }}</strong>
+                <span class="h-trigger">{{ triggerLabel(row.triggerType) }}</span>
+              </span>
+              <span class="h-time">{{ formatDt(row.startedAt) }}</span>
+              <span class="h-dur">{{ formatDuration(row.startedAt, row.finishedAt) }}</span>
+              <span class="h-msg">
+                <span v-if="row.sync?.errors != null && Number(row.sync.errors) > 0" class="val-warn">
+                  {{ t('admin.schedule.syncErrors') }} {{ row.sync.errors }}
+                </span>
+                <span v-if="row.message">{{ row.message }}</span>
+                <span v-if="!row.message && !(Number(row.sync?.errors) > 0)" class="muted">—</span>
+              </span>
+            </li>
+          </ul>
+        </div>
+      </section>
     </template>
   </div>
 </template>
 
 <style scoped>
 .admin-schedule {
-  padding: 0;
-  max-width: 720px;
+  max-width: 1120px;
 }
 
+/* ── 頁首 ── */
+.page-head { margin-bottom: 28px; }
 .page-title {
   display: flex;
   align-items: center;
   gap: 10px;
   font-size: var(--fs-xl);
   color: var(--text-primary);
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
-.page-title .material-symbols-rounded {
-  font-size: 28px;
-  color: var(--accent);
-}
-
+.page-title .material-symbols-rounded { font-size: 28px; color: var(--accent); }
 .page-sub {
   color: var(--text-muted);
-  font-size: var(--fs-md);
-  margin: 0 0 24px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  margin: 0;
 }
 
-.loading-state {
-  display: flex;
-  justify-content: center;
-  padding: 48px 0;
+.section { margin-bottom: 36px; }
+.section-head { margin-bottom: 14px; }
+.section-head h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+  color: var(--text-primary);
 }
-.loading-state .material-symbols-rounded {
-  font-size: 32px;
-  color: var(--accent);
-}
-.spin {
-  animation: spin 0.9s linear infinite;
-}
-.sm {
-  font-size: 18px;
-  vertical-align: middle;
-  margin-right: 8px;
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.section-sub {
+  margin: 4px 0 0;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
 
+.loading-state { display: flex; justify-content: center; padding: 48px 0; }
+.loading-state .material-symbols-rounded { font-size: 32px; color: var(--accent); }
+.spin { animation: spin 0.9s linear infinite; }
+.sm { font-size: 18px; }
+.xs { font-size: 14px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── 卡片 ── */
 .card {
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   padding: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
+  min-width: 0;
 }
-
-.card-result-wrap {
-  border-color: var(--border-light);
-}
-
-.result-heading {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.section-icon {
-  font-size: 22px;
-  color: var(--accent);
-}
-
-.result-state.running {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.5;
-}
-
-.result-empty {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-  line-height: 1.55;
-}
-
-.result-success {
-  margin: 0 0 16px;
-  font-size: var(--fs-md);
-  color: var(--success);
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.ok-inline {
-  font-size: 20px;
-  color: var(--success);
-}
-
-.result-warn {
-  margin: 0 0 12px;
-  color: var(--warning);
-  font-size: var(--fs-sm);
-}
-
-.result-err {
-  margin: 0;
-}
-
-.sub-title {
-  font-size: var(--fs-md);
-  color: var(--text-secondary);
-  margin: 20px 0 10px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid var(--border);
-}
-
 .card-title {
   font-size: var(--fs-md);
-  color: var(--text-secondary);
-  margin: 0 0 12px;
+  color: var(--text-primary);
+  margin: 0 0 6px;
+}
+.card-hint {
+  margin: 0 0 16px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+  line-height: 1.6;
 }
 
-.history-hint {
-  margin-top: -4px;
-  margin-bottom: 14px;
+/* 定時排程卡片：桌機三欄、平板兩欄、手機一欄 */
+.job-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
 }
-
-.history-list {
+.job-card {
   display: flex;
   flex-direction: column;
+  margin-bottom: 0;
+}
+.job-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.job-title {
+  margin: 0;
+  font-size: var(--fs-md);
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+.job-actions {
+  margin-top: auto;
+  padding-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
   gap: 10px;
 }
+.job-card .msg { margin: 12px 0 0; }
 
-.history-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 12px;
-  background: rgba(15, 23, 42, 0.3);
+.more {
+  margin-top: 12px;
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
 }
+.more summary { cursor: pointer; user-select: none; width: fit-content; }
+.more p { margin: 8px 0 0; line-height: 1.6; }
 
-.history-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
-}
-
-.history-status {
+/* ── 標籤 ── */
+.badge {
   display: inline-flex;
   align-items: center;
-  padding: 2px 8px;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 2px 10px;
   border-radius: var(--radius-pill);
   font-size: var(--fs-xs);
   font-weight: 700;
+  white-space: nowrap;
+  line-height: 1.6;
 }
+.badge.ok { color: var(--success); background: color-mix(in srgb, var(--success) 14%, transparent); }
+.badge.bad { color: var(--danger); background: color-mix(in srgb, var(--danger) 14%, transparent); }
+.badge.warn { color: var(--warning); background: color-mix(in srgb, var(--warning) 16%, transparent); }
+.badge.run { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.badge.muted { color: var(--text-muted); background: var(--bg-glass); border: 1px solid var(--border); }
 
-.history-status.success {
-  color: var(--success);
-  background: color-mix(in srgb, var(--success) 12%, transparent);
+/* ── key/value ── */
+.kv {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  font-size: var(--fs-sm);
 }
-.history-status.failed {
-  color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+.kv dt { color: var(--text-muted); margin: 0; }
+.kv dd { margin: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+code {
+  font-size: var(--fs-xs);
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  padding: 1px 7px;
+  border-radius: var(--radius-xs);
+  color: var(--text-primary);
 }
-.history-status.skipped {
-  color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 12%, transparent);
-}
+.muted-code { color: var(--text-muted); }
 
-.history-trigger {
+.inline-result {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  font-size: var(--fs-sm);
+}
+.inline-result .material-symbols-rounded { font-size: 18px; }
+.inline-result.ok { color: var(--success); }
+.inline-result.bad { color: var(--danger); }
+
+/* ── Limitless 結果 ── */
+.result-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.section-icon { font-size: 22px; color: var(--accent); }
+.head-badge { margin-left: 4px; }
+.head-time { font-size: var(--fs-xs); color: var(--text-muted); font-weight: 400; }
+.result-state.running {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+.result-empty {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+.result-warn { margin: 0 0 12px; color: var(--warning); font-size: var(--fs-sm); }
+.result-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px 28px;
+}
+.sub-title {
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  margin: 0 0 10px;
+}
+.meta-line {
+  margin: 10px 0 0;
   font-size: var(--fs-xs);
   color: var(--text-muted);
 }
 
-.history-kv {
-  grid-template-columns: 100px 1fr;
-  font-size: var(--fs-sm);
-}
-
-.kv {
+.stat-grid {
   display: grid;
-  grid-template-columns: 160px 1fr;
-  gap: 8px 16px;
-  margin: 0;
-  font-size: var(--fs-md);
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
 }
-.kv dt {
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-glass);
+  min-width: 0;
+}
+.stat-label {
+  font-size: var(--fs-xs);
   color: var(--text-muted);
-  margin: 0;
+  overflow-wrap: anywhere;
 }
-.kv dd {
-  margin: 0;
+.stat-label code { background: none; border: none; padding: 0; color: inherit; }
+.stat-val {
+  font-size: var(--fs-lg);
+  font-weight: 700;
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
 }
-.kv dd.val-warn {
-  color: var(--danger);
-  font-weight: 600;
-}
-.kv code {
-  font-size: var(--fs-sm);
-  background: rgba(0, 0, 0, 0.25);
-  padding: 2px 8px;
-  border-radius: var(--radius-xs);
-}
+.stat.bad .stat-val { color: var(--danger); }
 
-.hint {
-  margin: 16px 0 0;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-  line-height: 1.5;
-}
-
-.actions {
-  margin-bottom: 20px;
-}
-
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border: none;
+/* ── 資料維護：每種資料一列 ── */
+.kind-list {
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 600;
-  cursor: pointer;
 }
-.btn-primary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--accent);
-  font-weight: 600;
-  cursor: pointer;
-}
-.btn-secondary:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.official-row {
+.kind-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+}
+.kind-row + .kind-row { border-top: 1px solid var(--border); }
+.kind-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.kind-label { font-weight: 700; color: var(--text-primary); }
+.kind-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+}
+.kind-state.ok { color: var(--success); }
+.kind-state .material-symbols-rounded { font-size: 14px; }
+.kind-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+.prune-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed color-mix(in srgb, var(--danger) 40%, var(--border));
+}
+.official-prune {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+  cursor: pointer;
+}
+.official-prune input { margin-top: 3px; }
+.prune-warn {
+  margin: 6px 0 0 24px;
+  font-size: var(--fs-xs);
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.field-label {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 6px;
+}
+.single-row {
+  display: flex;
   gap: 10px;
-  margin-bottom: 10px;
+  align-items: center;
+  margin-bottom: 6px;
 }
-.official-label {
-  min-width: 96px;
-  font-weight: 600;
-}
-.official-need-dry { font-size: var(--fs-xs); }
 .single-input {
-  min-width: 160px;
-  padding: 6px 10px;
-  border: 1px solid var(--border, #ccc);
-  border-radius: 8px;
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   font: inherit;
   background: transparent;
   color: inherit;
 }
-.official-prune-warn { margin-top: 4px; font-size: var(--fs-xs); }
-.official-prune {
+.single-input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* 工作結果區塊 */
+.job-result {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.job-result .card-hint, .job-result .msg { margin: 0; }
+.job-result-head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
-  margin: 4px 0 12px;
-  font-size: 0.9em;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
 }
 
+.diff-block { display: flex; flex-direction: column; gap: 6px; }
+.diff-title { margin: 0; font-size: var(--fs-sm); font-weight: 700; }
+.diff-title.add { color: var(--success); }
+.diff-title.remove { color: var(--danger); }
+.diff-empty { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip.add { border-color: color-mix(in srgb, var(--success) 40%, transparent); }
+.chip.remove { border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+
+.progress {
+  position: relative;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.progress-bar { height: 100%; background: color-mix(in srgb, var(--accent) 35%, transparent); transition: width 0.3s; }
+.progress-text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* ── 按鈕 ── */
+.btn-primary,
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.btn-primary { border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); }
+.btn-secondary { border: 1px solid var(--accent); background: transparent; color: var(--accent); }
+.btn-primary:disabled,
+.btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── 訊息 ── */
 .msg {
   margin: 0 0 16px;
-  padding: 12px 14px;
+  padding: 10px 14px;
   border-radius: var(--radius-sm);
   font-size: var(--fs-sm);
+  overflow-wrap: anywhere;
 }
 .msg-err {
-  background: color-mix(in srgb, var(--danger) 15%, transparent);
+  background: color-mix(in srgb, var(--danger) 12%, transparent);
   color: var(--danger);
   border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
 }
+.val-warn { color: var(--danger); font-weight: 600; }
+.muted { color: var(--text-muted); }
 
-.raw-wrap {
-  margin-top: 20px;
-  font-size: var(--fs-sm);
-  color: var(--text-muted);
-}
-.raw-wrap summary {
-  cursor: pointer;
-  user-select: none;
-}
+.raw-wrap { margin-top: 16px; font-size: var(--fs-sm); color: var(--text-muted); }
+.job-result .raw-wrap { margin-top: 0; }
+.raw-wrap summary { cursor: pointer; user-select: none; width: fit-content; }
 .json {
   margin: 10px 0 0;
   padding: 12px;
-  background: rgba(0, 0, 0, 0.35);
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   font-size: var(--fs-xs);
   overflow-x: auto;
+  max-height: 360px;
   color: var(--text-secondary);
+}
+
+/* ── 執行歷史：桌機為表格列，手機改為堆疊 ── */
+.history-card { padding: 4px 0; }
+.history-card .result-empty { padding: 16px 20px; }
+.history-list { list-style: none; margin: 0; padding: 0; }
+.history-row {
+  display: grid;
+  grid-template-columns: 72px 150px 190px 80px 1fr;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  font-size: var(--fs-sm);
+  color: var(--text-primary);
+}
+.history-row + .history-row { border-top: 1px solid var(--border); }
+.history-header {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--text-muted);
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.h-job { display: flex; flex-direction: column; gap: 1px; }
+.h-trigger { font-size: var(--fs-xs); color: var(--text-muted); }
+.h-time, .h-dur { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+.h-msg { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; color: var(--text-secondary); }
+
+@media (max-width: 860px) {
+  .history-header { display: none; }
+  .history-row {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas:
+      "status job dur"
+      "time time time"
+      "msg msg msg";
+    gap: 4px 10px;
+    padding: 12px 16px;
+  }
+  .history-row > :nth-child(1) { grid-area: status; }
+  .h-job { grid-area: job; flex-direction: row; align-items: baseline; gap: 8px; }
+  .h-time { grid-area: time; font-size: var(--fs-xs); color: var(--text-muted); }
+  .h-dur { grid-area: dur; font-size: var(--fs-xs); }
+  .h-msg { grid-area: msg; font-size: var(--fs-xs); }
+}
+
+@media (max-width: 600px) {
+  .card { padding: 16px; }
+  .kind-row { flex-direction: column; align-items: stretch; }
+  .kind-actions > button { flex: 1; }
+  .single-row { flex-direction: column; align-items: stretch; }
+  .single-input { max-width: none; }
+  .job-actions > button { flex: 1; }
+  .prune-warn { margin-left: 0; }
 }
 </style>

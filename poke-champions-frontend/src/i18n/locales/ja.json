@@ -2637,7 +2637,24 @@
       "officialApplyDelete": "書き込んで {n} 件削除",
       "officialDeleteWord": "削除",
       "officialApplyFailed": "書き込みに失敗しました。データは変更されていません。",
-      "sessionExpired": "管理画面のログインが期限切れです。再ログインしてからもう一度お試しください。"
+      "sessionExpired": "管理画面のログインが期限切れです。再ログインしてからもう一度お試しください。",
+      "scheduledSection": "定期ジョブ",
+      "scheduledSectionHint": "毎日自動で実行される同期ジョブです。ボタンで今すぐ実行もできます。",
+      "maintenanceSection": "データメンテナンス",
+      "maintenanceSectionHint": "必要なときに手動で実行します。DB に書き込む操作は先に試算が必要です。",
+      "limitlessSection": "Limitless 同期 + VGC 集計",
+      "limitlessResultTitle": "Limitless 前回の手動実行結果",
+      "statusEnabled": "有効",
+      "statusDisabled": "無効",
+      "nextRun": "次回実行",
+      "moreInfo": "説明",
+      "dryRunDoneAt": "試算済み（{time}）",
+      "historyJob": "ジョブ",
+      "historyDuration": "所要時間",
+      "jobStatusQUEUED": "待機中",
+      "jobStatusRUNNING": "実行中",
+      "jobStatusSUCCEEDED": "完了",
+      "jobStatusFAILED": "失敗"
     }
   },
   "langSwitcher": {
