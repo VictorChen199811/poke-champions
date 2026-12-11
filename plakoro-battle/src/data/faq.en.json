@@ -73,7 +73,7 @@
  },
  "basic-41a7672d": {
   "question": "Any tips for choosing moves?",
-  "answer": "Moves with lower energy costs are easier to use. If you are unsure, try a move with an energy cost of 1 or 2."
+  "answer": "Moves with lower energy costs are more likely to succeed. If you are unsure, try a move with an energy cost of 1 or 2."
  },
  "basic-f900be25": {
   "question": "If my move fails, can I still apply only the character-die effect?",
@@ -208,7 +208,7 @@
   "answer": "Yes."
  },
  "moves-10a57e9b": {
-  "question": "Venusaur's \"Poison Whip\" succeeds at both the energy check and character-die check.\nCan I make my opponent's Charmander choose \"Evolution Chance!\" so it cannot use another move?",
+  "question": "Venusaur's \"Poison Whip\" succeeds at both the energy check and character-die check.\nCan I choose my opponent's Charmander's \"Evolution Chance!\" so it cannot use that move on their next turn?",
   "answer": "Yes."
  },
  "moves-d129bb9e": {
@@ -241,7 +241,7 @@
  },
  "moves-a83af859": {
   "question": "While Altaria's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} character-die effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
-  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 character dice on my next turn."
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 energy dice on my next turn."
  },
  "moves-afd6636a": {
   "question": "Chansey's \"Chance Tackle\" character-die effect lets me reroll my character die next turn.\nCan I choose not to reroll it at all?",
@@ -316,11 +316,11 @@
   "answer": "On their next turn, your opponent rolls the character die, then sets it to {{face:handstand}}.\nEven if they roll it multiple times, every result becomes {{face:handstand}}."
  },
  "moves-662e79e9": {
-  "question": "Gengar's \"Upside Down\" succeeds at both checks.\nOn my opponent's next turn, their Zapdos succeeds at both checks for \"Double Thunder\".\nWhat orientation will their character die show on the following turn?",
+  "question": "Gengar's \"Upside Down\" succeeds at both checks.\nOn my opponent's next turn, their Zapdos uses \"Double Thunder\" and succeeds at the energy check.\nWhat orientation will their character die show on that turn?",
   "answer": "Every character-die result on that turn becomes {{face:handstand}}.\nTherefore, every \"Double Thunder\" character-die check fails."
  },
  "moves-dd4e8d22": {
-  "question": "Metagross succeeds at the energy check for \"Four Arithmetic Operations\" and rolls {{face:stand}} on the character die.\nOn my opponent's next turn, their Gengar succeeds at both checks for \"Upside Down\".\nWhat orientation will their character die show on the following turn?",
+  "question": "Metagross succeeds at the energy check for \"Four Arithmetic Operations\" and rolls {{face:stand}} on the character die.\nOn my opponent's next turn, their Gengar succeeds at both checks for \"Upside Down\".\nWhat orientation will my character die show on the following turn?",
   "answer": "The \"Upside Down\" character-die effect makes it {{face:handstand}}."
  },
  "moves-d9dd60e6": {
@@ -385,7 +385,7 @@
  },
  "moves-11f2c23a": {
   "question": "While Moltres's \"Fly\" {{face:stand}}{{face:left}}{{face:right}} effect is active, my opponent's Squirtle succeeds at both checks for \"Bubble Beam\".\nHow much damage do I take?\nHow many energy dice can I roll next turn?",
-  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 character dice on my next turn."
+  "answer": "0 damage.\nThe \"Fly\" effect prevents damage from that move.\nOther effects still apply, so I can roll 2 energy dice on my next turn."
  },
  "moves-113ce626": {
   "question": "Bulbasaur succeeds at both checks for \"Leech Seed\".\nHow do I \"roll 1 more energy die on my next turn\"?",
