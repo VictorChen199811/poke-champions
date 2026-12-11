@@ -75,6 +75,37 @@ function drawContain(ctx, img, x, y, w, h) {
   ctx.drawImage(img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh)
 }
 
+/**
+ * 從屬性方塊圖取出白色符號，做成透明底的白色圖案（浮水印用）。
+ * 每個屬性都有方塊圖，但不是每個屬性都有單獨的符號圖（龍、一般沒有），所以從方塊圖取。
+ */
+function typeMark(tile) {
+  if (!tile) return null
+  const w = tile.naturalWidth
+  const h = tile.naturalHeight
+  const m = Math.round(w * 0.1) // 裁掉外圈白邊與圓角
+  const cw = w - m * 2
+  const ch = h - m * 2
+  const c = document.createElement('canvas')
+  c.width = cw
+  c.height = ch
+  const g = c.getContext('2d')
+  g.drawImage(tile, m, m, cw, ch, 0, 0, cw, ch)
+  const img = g.getImageData(0, 0, cw, ch)
+  const px = img.data
+  // 底色取左上角附近；越接近白色的像素越不透明
+  const k = (Math.round(ch * 0.08) * cw + Math.round(cw * 0.08)) * 4
+  const base = Math.min(px[k], px[k + 1], px[k + 2])
+  const span = Math.max(1, 255 - base)
+  for (let i = 0; i < px.length; i += 4) {
+    const v = Math.min(px[i], px[i + 1], px[i + 2])
+    px[i + 3] = Math.round(Math.max(0, Math.min(1, (v - base) / span)) * px[i + 3])
+    px[i] = px[i + 1] = px[i + 2] = 255
+  }
+  g.putImageData(img, 0, 0)
+  return c
+}
+
 /** 能量的一個面：單能量用官方方塊圖；雙能量斜切兩色，左上、右下各一個白色符號（和網站上的 EnergyFace 一樣） */
 function drawEnergy(ctx, assets, energies, x, y, s) {
   const r = s * 0.18
@@ -304,12 +335,18 @@ export async function renderBuildImage(data, { scale = 2, fontFamily = 'sans-ser
     ctx.lineTo(PAD + k + heroH, y)
     ctx.stroke()
   }
-  // 大大的 HP 數字當浮水印
-  ctx.font = font(F, 260, 900)
-  ctx.fillStyle = 'rgba(255,255,255,0.06)'
-  ctx.textAlign = 'right'
-  ctx.fillText(String(data.pokemon.hp), PAD + INNER + 20, y + heroH - 70)
-  ctx.textAlign = 'left'
+  // 大大的屬性圖案當浮水印：右下角、稍微傾斜，超出卡片的部分裁掉
+  const mark = typeMark(assets.tiles[data.pokemon.type])
+  if (mark) {
+    const ms = 340
+    ctx.save()
+    ctx.globalAlpha = 0.12
+    ctx.imageSmoothingQuality = 'high'
+    ctx.translate(PAD + INNER - ms / 2 + 30, y + heroH - ms / 2 + 40)
+    ctx.rotate(-0.14)
+    ctx.drawImage(mark, -ms / 2, -ms / 2, ms, ms)
+    ctx.restore()
+  }
   ctx.restore()
   strokeRound(ctx, PAD, y, INNER, heroH, 32, 'rgba(255,255,255,0.14)', 1.5)
 
