@@ -2640,7 +2640,24 @@
       "officialApplyDelete": "Write and delete {n}",
       "officialDeleteWord": "DELETE",
       "officialApplyFailed": "Write failed; no data was changed.",
-      "sessionExpired": "Your admin session has expired. Log in again and retry."
+      "sessionExpired": "Your admin session has expired. Log in again and retry.",
+      "scheduledSection": "Scheduled jobs",
+      "scheduledSectionHint": "Sync jobs that run automatically every day. You can also run one now.",
+      "maintenanceSection": "Data maintenance",
+      "maintenanceSectionHint": "Run by hand when needed. Anything that writes to the database needs a dry run first.",
+      "limitlessSection": "Limitless sync + VGC aggregation",
+      "limitlessResultTitle": "Last manual Limitless run",
+      "statusEnabled": "Enabled",
+      "statusDisabled": "Disabled",
+      "nextRun": "Next run",
+      "moreInfo": "Details",
+      "dryRunDoneAt": "Dry run done ({time})",
+      "historyJob": "Job",
+      "historyDuration": "Duration",
+      "jobStatusQUEUED": "Queued",
+      "jobStatusRUNNING": "Running",
+      "jobStatusSUCCEEDED": "Done",
+      "jobStatusFAILED": "Failed"
     }
   },
   "langSwitcher": {

@@ -145,7 +145,7 @@ const body = [
         '### 合併前要檢查',
         '- 新的寶可夢或招式：`src/game/names.js` 要補中文與英文名稱，否則畫面會顯示日文原名。',
         '- 新的商品種類或內容物：`src/i18n/terms/products.*.json` 要補用詞（測試會擋下沒有對應用詞的項目）。',
-        '- 新的套組：晶片構成要另外從照片建檔（`src/data/chips.json`），並在本機的確認頁核對。',
+        '- 新的套組：晶片構成到後台「PLAKORO 晶片構成」頁建檔與確認（存在資料庫；`src/data/chips.json` 只是網站讀不到資料庫時的備援）。',
       ].join('\n')
     : null,
 ].filter((x) => x !== null).join('\n')

@@ -30,8 +30,6 @@ const router = createRouter({
         { path: 'products', name: 'products', component: () => import('./pages/ProductsPage.vue'), meta: { key: 'products' } },
         { path: 'dice', name: 'dice', component: () => import('./pages/DicePage.vue'), meta: { key: 'dice' } },
         { path: 'chips', name: 'chips', component: () => import('./pages/ChipsPage.vue'), meta: { key: 'chips' } },
-        // 晶片資料的人工確認頁：只在本機開發環境註冊，正式站沒有這個網址
-        ...(import.meta.env.DEV ? [{ path: 'review/chips', name: 'chip-review', component: () => import('./pages/ChipReviewPage.vue'), meta: { key: 'chips' } }] : []),
         { path: 'battle', name: 'battle', component: () => import('./pages/BattlePage.vue'), meta: { key: 'battle' } },
         { path: 'pvp', name: 'pvp', component: () => import('./pages/PvpPage.vue'), meta: { key: 'pvp' } },
         // 實體對戰時放在桌上記雙方 HP

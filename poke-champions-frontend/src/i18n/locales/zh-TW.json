@@ -2640,7 +2640,24 @@
       "officialApplyDelete": "寫入並刪除 {n} 筆",
       "officialDeleteWord": "刪除",
       "officialApplyFailed": "寫入失敗，資料沒有變更。",
-      "sessionExpired": "登入已過期，請重新登入後台再試一次。"
+      "sessionExpired": "登入已過期，請重新登入後台再試一次。",
+      "scheduledSection": "定時排程",
+      "scheduledSectionHint": "每天自動跑的同步工作；也可以按按鈕立即執行一次。",
+      "maintenanceSection": "資料維護工具",
+      "maintenanceSectionHint": "只在需要時手動執行；會寫入資料庫的動作都要先試算。",
+      "limitlessSection": "Limitless 賽事同步 + VGC 聚合",
+      "limitlessResultTitle": "Limitless 上次手動執行結果",
+      "statusEnabled": "排程啟用",
+      "statusDisabled": "排程停用",
+      "nextRun": "下次執行",
+      "moreInfo": "說明",
+      "dryRunDoneAt": "已試算（{time}）",
+      "historyJob": "工作",
+      "historyDuration": "耗時",
+      "jobStatusQUEUED": "排隊中",
+      "jobStatusRUNNING": "執行中",
+      "jobStatusSUCCEEDED": "完成",
+      "jobStatusFAILED": "失敗"
     }
   },
   "langSwitcher": {

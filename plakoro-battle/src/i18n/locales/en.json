@@ -604,7 +604,6 @@
     "random": "Random chips",
     "unknown": "Chip contents not on file",
     "source": "Chip contents are not published officially. They were transcribed by this site from official product photos, and entries marked \"not yet checked by hand\" may contain mistakes.",
-    "review": "Open review page (local development only)",
     "packRandom": "One random Pokémon per box ({n} possible); the chips depend on which you get. Open for each one.",
     "packDepends": "Depends on the Pokémon you get. These have this energy:"
   },

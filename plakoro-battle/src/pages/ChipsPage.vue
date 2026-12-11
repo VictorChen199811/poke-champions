@@ -17,7 +17,6 @@ const text = usePlakoroText()
 const { productName, terms } = useProductName()
 const route = useRoute()
 const router = useRouter()
-const isDev = import.meta.env.DEV
 
 const byId = new Map(PRODUCTS.map((p) => [p.id, p]))
 const entries = CHIP_ENTRIES.filter((e) => byId.has(e.productId)).map((e) => ({ ...e, product: byId.get(e.productId) }))
@@ -215,7 +214,6 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
     <ProductDetailModal :product-id="openedId" :finder-link="false" @close="closeDetail" />
 
     <p class="chips__source">{{ t('chips.source') }}</p>
-    <RouterLink v-if="isDev" :to="{ name: 'chip-review', params: { locale } }" class="chips__review">{{ t('chips.review') }} →</RouterLink>
   </div>
 </template>
 
@@ -281,6 +279,5 @@ const metaLine = (p) => [terms.value.categories[p.category], p.priceTaxIncluded 
 .chips__none { display: flex; flex-direction: column; gap: 6px; list-style: none; }
 .chips__none li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px; padding: 8px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-xs); }
 .chips__source { font-size: var(--fs-sm); line-height: 1.7; color: var(--text-muted); }
-.chips__review { align-self: flex-start; font-size: var(--fs-md); font-weight: 700; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 </style>

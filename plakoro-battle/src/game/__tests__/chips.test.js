@@ -101,3 +101,32 @@ describe('實際出過的雙能量晶片', () => {
     }
   })
 })
+
+describe('資料庫的晶片資料', () => {
+  const ok = (body) => async () => ({ status: 200, json: async () => body })
+
+  it('沒有 API 網址或資料庫還沒有資料時沿用打包的版本', async () => {
+    const chips = await import('../chips.js')
+    expect(await chips.loadRemoteChips({ baseUrl: '' })).toBe(false)
+    expect(await chips.loadRemoteChips({ baseUrl: 'https://api.test', fetchImpl: async () => ({ status: 204 }) })).toBe(false)
+    expect(await chips.loadRemoteChips({ baseUrl: 'https://api.test', fetchImpl: async () => { throw new Error('offline') } })).toBe(false)
+    expect(await chips.loadRemoteChips({ baseUrl: 'https://api.test', fetchImpl: ok({ products: { x: { fixed: {} } } }) })).toBe(false)
+    expect(chips.CHIP_SOURCE).toBe('bundled')
+  })
+
+  it('讀到資料庫的資料就換掉，匯入端看到的是新的值', async () => {
+    const chips = await import('../chips.js')
+    const data = (await import('../../data/chips.json')).default
+    const doc = structuredClone(data)
+    doc.randomPacks.eb99 = { contents: { pikachu: { verified: false, single: ['electric', 'electric'], double: [['electric', 'steel'], ['electric', 'electric']] } } }
+    let url = ''
+    const fetchImpl = async (u, init) => { url = u; expect(init.headers['X-Api-Key']).toBe('k'); return ok(doc)() }
+    expect(await chips.loadRemoteChips({ baseUrl: 'https://api.test/', apiKey: 'k', fetchImpl })).toBe(true)
+    expect(url).toBe('https://api.test/api/plakoro/chips')
+    expect(chips.CHIP_SOURCE).toBe('remote')
+    expect(chips.RANDOM_PACK_IDS).toContain('eb99')
+    expect(chips.CHIP_ENTRIES.some((e) => e.id === 'eb99:pikachu')).toBe(true)
+    expect(chips.isRealDoubleChip(['steel', 'electric'])).toBe(true)
+    chips.applyChipData(data, 'bundled')
+  })
+})
