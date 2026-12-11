@@ -27,6 +27,7 @@ const navGroups = [
     items: [
       { path: '/admin/plakoro', label: '玩家與天梯', icon: 'trophy', exact: true },
       { path: '/admin/plakoro/data', label: '官方資料', icon: 'sync' },
+      { path: '/admin/plakoro/chips', label: '晶片構成', icon: 'grid_view' },
     ],
   },
 ]

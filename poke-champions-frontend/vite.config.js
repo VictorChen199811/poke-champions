@@ -86,8 +86,8 @@ export default defineConfig(({ mode }) => {
       setupFiles: ['./src/test/setup.js'],
     },
     server: {
-      // 後台的 PLAKORO 資料頁會讀隔壁專案的 plakoro-battle/src/data
-      fs: { allow: ['.', '../plakoro-battle/src/data'] },
+      // 後台的 PLAKORO 資料頁會讀隔壁專案的 plakoro-battle/src/data（和寶可夢名稱表）
+      fs: { allow: ['.', '../plakoro-battle/src/data', '../plakoro-battle/src/game/names.js'] },
       proxy: {
         // PLAKORO 對戰站是另一個專案（plakoro-battle，port 5180）；開發時轉送過去，和正式環境一樣在同一個網域下切換
         '/plakoro': {

@@ -64,6 +64,10 @@ jobs:
       # PLAKORO 對戰站：獨立專案，建置結果輸出到 dist/plakoro，和主站一起部署到同一個網域
       - name: Build PLAKORO site
         working-directory: plakoro-battle
+        env:
+          # 晶片構成開網頁時向主站後端讀資料庫（讀不到就用打包的 chips.json）
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
         run: |
           npm ci
           npm test

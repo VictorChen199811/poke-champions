@@ -269,6 +269,11 @@ const router = createRouter({
           name: 'admin-plakoro-data',
           component: () => import('../views/admin/AdminPlakoroData.vue'),
         },
+        {
+          path: 'plakoro/chips',
+          name: 'admin-plakoro-chips',
+          component: () => import('../views/admin/AdminPlakoroChips.vue'),
+        },
       ],
     },
     {

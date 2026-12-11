@@ -31,6 +31,11 @@ export const adminApi = {
   getStats: () => adminClient.get('/stats'),
   /** PLAKORO 子站：玩家、天梯、好友房間的加總數字 */
   getPlakoroStats: () => adminClient.get('/plakoro/stats', { timeout: 30_000 }),
+  /** PLAKORO 晶片構成（資料庫）；還沒有資料時回 { empty: true } */
+  getPlakoroChips: () => adminClient.get('/plakoro/chips', { timeout: 30_000 }),
+  /** 存入整份晶片構成；expectedUpdatedAt 是讀取時的 updatedAt，資料庫比它新時回 409 */
+  savePlakoroChips: (doc, expectedUpdatedAt) =>
+    adminClient.put('/plakoro/chips', doc, { params: expectedUpdatedAt ? { expectedUpdatedAt } : {}, timeout: 30_000 }),
 
   getTeams: (params = {}) => adminClient.get('/teams', { params }),
 

@@ -91,7 +91,7 @@ const runs = computed(() => sync.value.runs.map((r) => ({
           <span :class="f.count ? 'warn' : 'ok'">{{ f.count ? `${f.count} 題` : '沒有' }}</span>
         </div>
       </div>
-      <p class="note">晶片資料存在程式碼裡，修改與確認仍在本機的晶片確認頁進行（啟動 plakoro-battle 開發伺服器後開啟 /plakoro/zh-TW/review/chips），再提交上線。</p>
+      <p class="note">晶片資料改存在資料庫，到 <RouterLink to="/admin/plakoro/chips" class="link">晶片構成</RouterLink> 頁補資料與確認。上面兩列是網站打包版本的狀態。</p>
     </section>
 
     <section class="section">
