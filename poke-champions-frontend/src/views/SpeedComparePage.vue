@@ -1,7 +1,8 @@
 <script setup>
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
-import { ref, computed, onMounted, watch } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { trackEvent, createSettledTracker } from '../utils/analytics'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
@@ -161,6 +162,26 @@ const comparisonRows = computed(() => {
   rows.sort((a, b) => (b[metric] || 0) - (a[metric] || 0) || b.base - a.base)
   return rows
 })
+
+/* GA4：我方、對手各至少一隻才算一次比較；陣容穩定 1.5 秒後送，同一陣容不重複送 */
+const compareTracker = createSettledTracker(1500)
+onUnmounted(() => compareTracker.cancel())
+watch(
+  () => {
+    const rows = comparisonRows.value
+    const keys = (side) => rows.filter((r) => r.side === side).map((r) => r.pokemon.apiName).sort().join(',')
+    const ally = keys('ally')
+    const foe = keys('foe')
+    return ally && foe ? `${ally}|${foe}` : ''
+  },
+  (key) => {
+    compareTracker.schedule(key, () => trackEvent('speed_compare', {
+      ally_count: comparisonRows.value.filter((r) => r.side === 'ally').length,
+      foe_count: comparisonRows.value.filter((r) => r.side === 'foe').length,
+      sort_metric: sortMetric.value,
+    }))
+  },
+)
 
 const maxForBars = computed(() => {
   const rows = comparisonRows.value

@@ -15,6 +15,7 @@ import { localizedName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
 import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced } from '../utils/advancedPokemonSearch'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -270,6 +271,63 @@ function getTypeClass(typeName) {
   const slug = String(typeName || '').toLowerCase().replace(/\s+/g, '-')
   return `type-badge ${slug}`
 }
+
+/* ── GA4 事件（docs/analytics-events.md）：條件停止變動 1 秒、結果算完後才送，只送代碼與數量 ── */
+const searchTracker = createSettledTracker(1000)
+const filterTracker = createSettledTracker(1000)
+onUnmounted(() => { searchTracker.cancel(); filterTracker.cancel() })
+// 進頁時網址就帶著條件（分享連結、重整）算 url，之後使用者動過條件算 ui
+let filtersTouched = false
+const resultsReady = computed(() => !loading.value && !error.value && !relationLoading.value)
+
+watch([() => filters.q.trim(), resultsReady], ([q, ready]) => {
+  if (!ready) return
+  searchTracker.schedule(q, () => trackEvent('pokemon_search', {
+    search_location: 'pokedex',
+    query_length: q.length,
+    query_script: queryScript(q),
+    result_count: filtered.value.length,
+  }))
+}, { immediate: true })
+
+/** 進階條件（名稱以外）。屬性、招式、特性只在後端查得到資料時才回報代碼，避免把網址上亂填的字串送出去 */
+function advancedFilterParams() {
+  const query = writePokemonFilters(filters)
+  const kinds = []
+  if (query.type) kinds.push('type')
+  if (query.type2) kinds.push('type2')
+  if (query.move) kinds.push('move')
+  if (query.ability) kinds.push('ability')
+  if (STAT_FIELDS.some((field) => query[`${field}Min`] || query[`${field}Max`])) kinds.push('stats')
+  if (query.mega) kinds.push('mega')
+  if (query.sort) kinds.push('sort')
+  if (!kinds.length) return null
+  const knownType = (name) => (types.value.some((type) => type.name === name) ? name : undefined)
+  return {
+    filter_types: kinds.join(','),
+    filter_count: kinds.length,
+    type: knownType(query.type),
+    type2: knownType(query.type2),
+    move: moveLearners.value?.size ? query.move : undefined,
+    ability: abilityPokemon.value?.size ? query.ability : undefined,
+    sort: query.sort,
+    result_count: filtered.value.length,
+    apply_source: filtersTouched ? 'ui' : 'url',
+  }
+}
+
+const advancedSignature = computed(() => {
+  const { q, ...rest } = writePokemonFilters(filters)
+  return Object.keys(rest).length ? JSON.stringify(rest) : ''
+})
+watch(advancedSignature, () => { filtersTouched = true })
+watch([advancedSignature, resultsReady], ([signature, ready]) => {
+  if (!ready) return
+  filterTracker.schedule(signature, () => {
+    const params = advancedFilterParams()
+    if (params) trackEvent('advanced_filter_apply', params)
+  })
+}, { immediate: true })
 </script>
 
 <template>

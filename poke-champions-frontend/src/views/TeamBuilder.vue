@@ -14,7 +14,7 @@ import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import {
-  useTeamStore, ALL_TYPES, TYPE_ZH,
+  useTeamStore, markTeamSource, ALL_TYPES, TYPE_ZH,
   STAT_KEYS, STAT_LABELS, STAT_COLORS, TOTAL_EV, MAX_PER, CATEGORY_LABELS,
   getAttackEffectiveness, getDefenseMultipliers, calcStat,
 } from '../composables/useTeamStore'
@@ -634,6 +634,7 @@ async function confirmImport() {
     // 先全部準備好再一次寫入，避免匯入到一半失敗留下半套隊伍
     const built = await Promise.all(rows.map(buildImportedMember))
     const before = teamMembers.map((m) => snapshotMember(m))
+    markTeamSource('showdown_import')
     teamMembers.forEach((_, i) => {
       Object.assign(teamMembers[i], emptyMember(), built[i]?.member || {})
     })

@@ -20,6 +20,7 @@ import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { useLocalePath } from '../composables/useLocalePath'
+import { trackEvent } from '../utils/analytics'
 import { limitlessSpeciesIdFromPokemon, buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { calcSpeeds, calcDoubled } from '../utils/speedTiersCalc'
 import { abilityDefenseModifier, abilityKey, applyAbilityToMatchupProfile } from '../utils/battleRules'
@@ -389,6 +390,12 @@ async function load() {
       }
     }
     pokemon.value = merged
+    // GA4：名冊裡確實有這隻才送（apiName 來自名冊，不是網址原字串）
+    trackEvent('pokemon_detail_view', {
+      pokemon: found.apiName,
+      is_mega: Boolean(found.isMega || found.mega),
+      tab: tab.value,
+    })
 
     if (matchupRes.status === 'fulfilled') {
       matchup.value = matchupRes.value.data

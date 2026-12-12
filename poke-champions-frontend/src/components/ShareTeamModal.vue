@@ -12,6 +12,7 @@ import { teamShareApi } from '../api/teamShareApi'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import BaseModal from './ui/BaseModal.vue'
 import { copyText } from '../utils/clipboard'
+import { trackEvent } from '../utils/analytics'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -39,6 +40,7 @@ const shareUrl = computed(() =>
 
 async function copyShareUrl() {
   linkCopied.value = await copyText(shareUrl.value)
+  if (linkCopied.value) trackEvent('team_share', { method: 'copy_link', member_count: filledMembers.value.length })
   if (linkCopied.value) setTimeout(() => { linkCopied.value = false }, 2500)
 }
 
@@ -101,6 +103,14 @@ async function onSubmit() {
     }
     const { data } = await teamShareApi.create(payload)
     successCode.value = data.shareCode
+    // GA4：只送數量與選項，不送標題、說明、租借代碼
+    trackEvent('team_save', {
+      method: 'create',
+      member_count: payload.previewPokemonIds.length,
+      battle_format: payload.battleFormat,
+      visibility: payload.isPublic ? 'public' : 'private',
+      has_rental_code: Boolean(payload.rentalCode),
+    })
   } catch (err) {
     const msg = err.response?.data?.error
     errorMsg.value = msg || t('teamShare.shareModal.genericError')

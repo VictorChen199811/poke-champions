@@ -12,6 +12,7 @@ import ConsentBanner from './components/ConsentBanner.vue'
 import GlobalSearch from './components/GlobalSearch.vue'
 import MobileTabBar from './components/MobileTabBar.vue'
 import { useConsent } from './composables/useConsent'
+import { trackEvent } from './utils/analytics'
 
 const { t, locale } = useI18n()
 const { openSettings: openConsentSettings } = useConsent()
@@ -61,6 +62,7 @@ watch(isLoggedIn, async (val) => {
 function switchLocale(newLocale) {
   const currentPath = route.path
   const stripped = currentPath.replace(/^\/(zh-TW|en|ja)/, '') || '/'
+  if (newLocale !== locale.value) trackEvent('language_switch', { from_locale: locale.value, to_locale: newLocale })
   setLocale(newLocale)
   router.push({
     path: `/${newLocale}${stripped === '/' ? '' : stripped}`,
