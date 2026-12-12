@@ -15,7 +15,7 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const route = useRoute()
 const router = useRouter()
@@ -23,7 +23,7 @@ const router = useRouter()
 const pokemonList = ref([])
 const types = ref([])
 const loading = ref(true)
-const error = ref(null)
+const error = ref(false)
 // 名冊有快取時幾毫秒就載完，延遲 150ms 才顯示「載入中」，避免切回圖鑑時閃一下
 const showLoading = ref(false)
 const loadingTimer = setTimeout(() => {
@@ -125,7 +125,7 @@ onMounted(async () => {
       newPokemonError.value = true
     }
   } catch (e) {
-    error.value = t('pokemonList.loadError')
+    error.value = true
   } finally {
     loading.value = false
     showLoading.value = false
@@ -183,6 +183,11 @@ function getTypeClass(typeName) {
 <template>
   <div class="container">
     <PageHeader icon="menu_book" :title="t('pokemonList.title')" />
+
+    <div v-if="locale === 'ja'" class="related-tools">
+      <router-link :to="localePath('/speed-compare')">{{ t('home.feature.speedCompare.title') }}</router-link>
+      <router-link :to="localePath('/team-builder')">{{ t('home.feature.teamBuilder.title') }}</router-link>
+    </div>
 
     <div class="filters-sticky">
       <div class="filters-bar">
@@ -265,7 +270,7 @@ function getTypeClass(typeName) {
     </section>
 
     <AsyncState v-if="loading" :class="{ 'loading-pending': !showLoading }" />
-    <AsyncState v-else-if="error" state="error" :message="error" />
+    <AsyncState v-else-if="error" state="error" :message="t('pokemonList.loadError')" />
 
     <div v-else class="pokemon-grid">
       <router-link
@@ -346,6 +351,20 @@ function getTypeClass(typeName) {
 </template>
 
 <style scoped>
+.related-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.related-tools a {
+  color: var(--accent-text);
+  line-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .new-season-section {
   margin-bottom: 24px;
   border: 1px solid var(--border-light);
