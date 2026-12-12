@@ -93,7 +93,7 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
           <RouterLink :to="{ name: 'pokemon-moves', params: { locale, pokemon: p.id } }" class="dex__mon">
             <img class="dex__img" :src="text.pokemonImage(p.id)" alt="" width="80" height="80" loading="lazy">
             <span class="dex__name"><EnergyPip :type="p.type" size="sm" />{{ text.pokemonLabel(p.id) }}</span>
-            <span class="dex__meta">HP {{ p.hp }} · {{ t('dex.sets', { n: p.sourceCount }) }} · {{ t('dex.cards', { n: p.moves.length }) }}</span>
+            <span class="dex__meta"><span class="dex__hp">HP {{ p.hp }}</span><span class="dex__sep"> · </span><span>{{ t('dex.sets', { n: p.sourceCount }) }} · {{ t('dex.cards', { n: p.moves.length }) }}</span></span>
             <span v-if="p.playable" class="dex__tag">{{ t('dex.playable') }}</span>
           </RouterLink>
         </li>
@@ -148,5 +148,20 @@ const swap = () => setQuery({ a: right.value.id, b: left.value.id })
 
 @media (max-width: 640px) {
   .cmp__cols { grid-template-columns: 1fr; }
+}
+
+/* Phones: three cards per row. Stats wrap to two lines and the playable tag sits on the card's top edge. */
+@media (max-width: 480px) {
+  .dex__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 8px; }
+  .dex__mon { gap: 4px; padding: 12px 4px 10px; }
+  .dex__img { width: 64px; height: 64px; border-radius: 10px; }
+  .dex__name { gap: 4px; max-width: 100%; font-size: var(--fs-sm); line-height: 1.25; }
+  .dex__name :deep(svg), .dex__name > :first-child { flex-shrink: 0; }
+  .dex__meta { display: flex; flex-direction: column; line-height: 1.35; font-size: 11px; }
+  .dex__sep { display: none; }
+  .dex__tag {
+    top: 0; right: 50%; transform: translate(50%, -50%); white-space: nowrap;
+    padding: 0 6px; font-size: 10px; line-height: 16px; background: var(--bg-card);
+  }
 }
 </style>
