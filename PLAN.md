@@ -16,7 +16,7 @@
 | Phase 1 | GA4、Search Console 串接 | 已完成 | ✅ 已完成 | 既有實作 | 能讀取基準數據 |
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
-| Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 開發中 | `feat/advanced-pokemon-search` | 多條件篩選可在手機使用 |
+| Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
 | Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | ⬜ 待開始 | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | ⬜ 待開始 | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ⬜ 待開始 | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
