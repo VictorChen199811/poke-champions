@@ -3146,5 +3146,37 @@
     "attack": "當攻擊方算傷害",
     "defend": "當防禦方算傷害",
     "speed": "比速度"
+  },
+  "seo": {
+    "pokemon": {
+      "title": "%name%的%parts%｜Poké Champions",
+      "titleFallback": "%name%｜Poké Champions",
+      "heading": "%name%的%parts%",
+      "partSep": "、",
+      "partStats": "種族值",
+      "partWeak": "弱點",
+      "partMoves": "可學招式",
+      "listSep": "、",
+      "quad": "%type%（4 倍）",
+      "descIntro": "%name%（%types%屬性）的對戰資料。",
+      "descIntroNoType": "%name%的對戰資料。",
+      "descStats": "種族值合計 %bst%，速度 %speed%。",
+      "descWeak": "弱點是%weak%。",
+      "descAbilities": "特性為%abilities%。",
+      "descMoves": "可學招式共 %count% 種。",
+      "rankSpeed": "速度種族值 %value%：%total% 隻中第 %rank% 名",
+      "rankTotal": "種族值合計 %value%：%total% 隻中第 %rank% 名",
+      "relatedTitle": "相關寶可夢",
+      "relatedSameType": "相同屬性的寶可夢",
+      "relatedNearSpeed": "速度相近的寶可夢",
+      "speedValue": "速度 %value%",
+      "sectionStats": "種族值",
+      "sectionMatchup": "屬性相剋",
+      "sectionAbilities": "特性",
+      "sectionSpeed": "速度實數值（Lv.50）",
+      "sectionMoves": "可學招式",
+      "sectionTools": "用這隻寶可夢開啟工具",
+      "hiddenAbility": "隱藏特性"
+    }
   }
 }
