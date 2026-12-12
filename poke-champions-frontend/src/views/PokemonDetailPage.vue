@@ -16,6 +16,7 @@ import {
 import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { pokemonTypesForDisplay, typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription } from '../utils/localizedName'
+import { setPageSeo } from '../seo/runtime'
 import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
@@ -45,6 +46,12 @@ const { localePath } = useLocalePath()
 const loading = ref(true)
 const error = ref('')
 const pokemon = ref(null)
+
+// 麵包屑最後一層顯示寶可夢名稱（資料載入前用路由預設名稱）
+watch(
+  () => [pokemon.value ? localizedName(pokemon.value) : '', route.path],
+  ([name]) => { if (name) setPageSeo({ crumbLabel: name }) },
+)
 /** 圖鑑名冊（load 時填入），供 VGC 隊友 slug → 多語名稱 */
 const pokemonRosterForVgc = ref([])
 const matchup = ref(null)

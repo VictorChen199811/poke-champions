@@ -57,6 +57,10 @@ jobs:
           test -n "${{ vars.VITE_API_BASE_URL }}" || { echo "::error::VITE_API_BASE_URL 未設定"; exit 1; }
           grep -rqF "${{ vars.VITE_API_BASE_URL }}" dist/assets || { echo "::error::建置結果找不到 API 網址"; exit 1; }
 
+      # 預渲染的 HTML（title、canonical、hreflang、JSON-LD）與 sitemap 不符合 src/seo/site.js 時不部署
+      - name: Check prerendered SEO output
+        run: npm run seo:check -- --all
+
       # sitemap 的寶可夢詳情頁是建置時向名冊 API 取名單產生的；取不到時不擋部署，只提醒
       - name: Check sitemap has Pokémon pages
         run: grep -q "/pokemon/" dist/sitemap.xml || echo "::warning::sitemap.xml 沒有寶可夢詳情頁（建置時取不到名冊 API）"

@@ -57,35 +57,20 @@ const related = computed(() => {
     : []
 })
 
-// GA4：停留 15 秒才算讀了一篇（page_view 已經記錄「開啟」）；換文章或離開就重新計時
+// GA4：停留 15 秒才算讀了一篇（page_view 已經記錄「開啟」）；換文章或離開就重新計時。預渲染時不計時
 const GUIDE_READ_MS = 15000
 let guideReadTimer = null
-watch(
-  slug,
-  (value) => {
-    clearTimeout(guideReadTimer)
-    guideReadTimer = setTimeout(() => trackEvent('guide_read', { guide_slug: value }), GUIDE_READ_MS)
-  },
-  { immediate: true },
-)
-onUnmounted(() => clearTimeout(guideReadTimer))
-
-// 每篇文章使用獨立的 title 與 meta description（覆蓋路由層級的通用值）
-watch(
-  guideKey,
-  (key) => {
-    const title = `${t(`guides.${key}.title`)} — Poké Champions`
-    const description = t(`guides.${key}.lead`).slice(0, 155)
-    document.title = title
-    const descEl = document.querySelector('meta[name="description"]')
-    if (descEl) descEl.setAttribute('content', description)
-    const ogTitle = document.querySelector('meta[property="og:title"]')
-    if (ogTitle) ogTitle.setAttribute('content', title)
-    const ogDesc = document.querySelector('meta[property="og:description"]')
-    if (ogDesc) ogDesc.setAttribute('content', description)
-  },
-  { immediate: true, flush: 'post' },
-)
+if (typeof window !== 'undefined') {
+  watch(
+    slug,
+    (value) => {
+      clearTimeout(guideReadTimer)
+      guideReadTimer = setTimeout(() => trackEvent('guide_read', { guide_slug: value }), GUIDE_READ_MS)
+    },
+    { immediate: true },
+  )
+  onUnmounted(() => clearTimeout(guideReadTimer))
+}
 </script>
 
 <template>

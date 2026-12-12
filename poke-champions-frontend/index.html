@@ -9,12 +9,14 @@
     <meta name="robots" content="index,follow,max-image-preview:large" />
     <title>Poké Champions — 寶可夢冠軍賽資料查詢與組隊工具</title>
     <meta name="description" content="查詢寶可夢冠軍賽可用寶可夢、屬性相剋、招式資訊，並在線上組建你的最強隊伍。" />
-    <!-- canonical + hreflang：先在首屏同步寫入，後續由 Vue Router afterEach 維護 -->
+    <!-- canonical + hreflang：固定頁面在建置時預渲染成靜態標籤（scripts/seoBuild.mjs 會把這段標記之間換掉）；
+         沒有預渲染的網址（寶可夢詳情等）先由下面的腳本在首屏寫入，之後由 src/seo/runtime.js 維護 -->
+    <!--seo:links-->
     <script>
       (function () {
         var origin = 'https://victorpoke-champions.com';
         var locales = ['zh-TW', 'en', 'ja'];
-        var path = window.location.pathname || '/';
+        var path = (window.location.pathname || '/').replace(/\/+$/, '') || '/';
         var localeRe = /^\/(zh-TW|en|ja)(\/.*)?$/;
         var matched = path.match(localeRe);
         var locale = matched ? matched[1] : 'en';
@@ -43,6 +45,15 @@
         appendHreflang('x-default', origin + '/en' + rest);
       })();
     </script>
+    <!--/seo:links-->
+    <style>
+      /* 預渲染頁面在 JavaScript 載入前顯示的內容（標題、說明、站內連結）；Vue 掛載後整塊換掉 */
+      .seo-shell { max-width: 1240px; margin: 0 auto; padding: 24px; line-height: 1.7; }
+      .seo-shell h1 { margin: 12px 0; font-size: 1.75rem; }
+      .seo-shell h2 { margin: 20px 0 8px; font-size: 1.2rem; }
+      .seo-shell ol, .seo-shell ul { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0; padding: 0; list-style: none; }
+      .seo-shell article ul, .seo-shell article ol { display: block; padding-left: 1.4em; list-style: revert; }
+    </style>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
@@ -65,7 +76,10 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" />
+    <!-- 文字字型的樣式表很大（Noto Sans TC 依字元範圍切成上百段 @font-face），不讓它擋住首次繪製：
+         先以 print 載入，下載完再套用；字型本身是 display=swap，套用前用系統字型顯示。 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;900&display=swap" rel="stylesheet" /></noscript>
     <!-- 圖示字型用連字（ligature）把 "home"、"expand_more" 這類文字畫成圖示。
          網址由 vite.config.js 的 materialIconsPlugin 產生：只下載原始碼裡用到的圖示（幾 KB），
          display=block 讓字型下載完前不顯示文字，避免看到一排英文字。 -->
@@ -123,7 +137,7 @@
     </script>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app"><!--seo:shell--></div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

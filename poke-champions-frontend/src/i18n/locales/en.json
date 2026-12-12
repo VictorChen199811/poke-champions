@@ -72,6 +72,7 @@
     "confirm": "Confirm",
     "typeToConfirm": "Type “{text}” to confirm",
     "skipToContent": "Skip to main content",
+    "breadcrumb": "Breadcrumb",
     "prevPage": "Previous page",
     "nextPage": "Next page",
     "pagination": "Pagination"
