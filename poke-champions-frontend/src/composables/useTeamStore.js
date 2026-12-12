@@ -1,6 +1,7 @@
 import { reactive, ref, toRaw, watch } from 'vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
 import { localizedName } from '../utils/localizedName'
+import { trackEvent } from '../utils/analytics'
 
 // ═══════════════════════════════════════════════════
 //  常數
@@ -206,6 +207,20 @@ watch(teamMembers, () => {
     }
   }, 300)
 }, { deep: true })
+
+// GA4 team_create：組隊建構器從空隊變成有成員時算開始一支新隊伍。
+// 進站時從 localStorage 還原的隊伍不算（那不是變動）。來源預設 manual，匯入前用 markTeamSource 標記。
+let nextTeamSource = 'manual'
+export function markTeamSource(method) {
+  nextTeamSource = method
+}
+watch(
+  () => teamMembers.filter((m) => m.pokemon).length,
+  (count, previous) => {
+    if (previous === 0 && count > 0) trackEvent('team_create', { method: nextTeamSource })
+    nextTeamSource = 'manual'
+  },
+)
 
 function deepClone(value) {
   try {

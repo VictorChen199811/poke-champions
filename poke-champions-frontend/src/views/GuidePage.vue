@@ -1,10 +1,11 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
 
 import { GUIDE_SLUGS } from '../constants/guides'
+import { trackEvent } from '../utils/analytics'
 
 const route = useRoute()
 const { t, tm, rt, te } = useI18n()
@@ -56,6 +57,20 @@ const related = computed(() => {
     : []
 })
 
+// GA4：停留 15 秒才算讀了一篇（page_view 已經記錄「開啟」）；換文章或離開就重新計時。預渲染時不計時
+const GUIDE_READ_MS = 15000
+let guideReadTimer = null
+if (typeof window !== 'undefined') {
+  watch(
+    slug,
+    (value) => {
+      clearTimeout(guideReadTimer)
+      guideReadTimer = setTimeout(() => trackEvent('guide_read', { guide_slug: value }), GUIDE_READ_MS)
+    },
+    { immediate: true },
+  )
+  onUnmounted(() => clearTimeout(guideReadTimer))
+}
 </script>
 
 <template>

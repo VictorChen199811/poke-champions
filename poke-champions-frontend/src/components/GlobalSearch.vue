@@ -15,6 +15,7 @@ import { localizedName } from '../utils/localizedName'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { normalizeSearchKeyword, searchMatchRank } from '../utils/searchNormalize'
 import { useLocalePath } from '../composables/useLocalePath'
+import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
 
 const MAX_POKEMON_RESULTS = 30
 
@@ -97,6 +98,17 @@ const rows = computed(() => [
   ...pageResults.value.map((p) => ({ kind: 'page', key: `page:${p.path}`, to: p.path, page: p })),
 ])
 const firstPageIndex = computed(() => pokemonResults.value.length)
+
+// GA4：輸入停 1 秒才送，只送長度、文字種類與結果數（docs/analytics-events.md）
+const searchTracker = createSettledTracker(1000)
+watch(() => (props.open ? query.value.trim() : ''), (q) => {
+  searchTracker.schedule(q, () => trackEvent('pokemon_search', {
+    search_location: 'global',
+    query_length: q.length,
+    query_script: queryScript(q),
+    result_count: pokemonResults.value.length,
+  }))
+})
 
 function close() {
   emit('close')

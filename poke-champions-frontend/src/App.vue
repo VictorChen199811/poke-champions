@@ -13,6 +13,7 @@ import GlobalSearch from './components/GlobalSearch.vue'
 import MobileTabBar from './components/MobileTabBar.vue'
 import AppBreadcrumb from './components/AppBreadcrumb.vue'
 import { useConsent } from './composables/useConsent'
+import { trackEvent } from './utils/analytics'
 
 const { t, locale } = useI18n()
 const { openSettings: openConsentSettings } = useConsent()
@@ -62,6 +63,7 @@ watch(isLoggedIn, async (val) => {
 async function switchLocale(newLocale) {
   const currentPath = route.path
   const stripped = currentPath.replace(/^\/(zh-TW|en|ja)/, '') || '/'
+  if (newLocale !== locale.value) trackEvent('language_switch', { from_locale: locale.value, to_locale: newLocale })
   // 先下載新語言的文字再切換，避免畫面露出翻譯 key
   await loadLocale(newLocale).catch(() => {})
   setLocale(newLocale)

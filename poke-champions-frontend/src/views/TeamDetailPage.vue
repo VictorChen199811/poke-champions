@@ -14,9 +14,10 @@ import { moveRosterApi } from '../api/moveRoster'
 import { itemRosterApi } from '../api/itemRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
-import { useTeamStore } from '../composables/useTeamStore'
+import { useTeamStore, markTeamSource } from '../composables/useTeamStore'
 import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { copyText } from '../utils/clipboard'
+import { trackEvent } from '../utils/analytics'
 import PokemonMemberEditor from '../components/PokemonMemberEditor.vue'
 import TeamMemberCard from '../components/TeamMemberCard.vue'
 import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
@@ -78,6 +79,7 @@ async function copyCode() {
   try {
     await navigator.clipboard.writeText(text)
     copied.value = true
+    trackEvent('team_share', { method: 'copy_code', member_count: filledMembers.value.length })
     clearTimeout(copiedTimer)
     copiedTimer = setTimeout(() => { copied.value = false }, 2000)
   } catch {}
@@ -105,6 +107,7 @@ function requestImportToBuilder() {
 
 function importToBuilder() {
   const snapshot = Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : []
+  markTeamSource('shared_team')
   for (let i = 0; i < builderMembers.length; i++) {
     restoreSlot(i, snapshot[i]?.pokemon ? snapshot[i] : {})
   }
@@ -114,6 +117,7 @@ function importToBuilder() {
 
 async function copyShowdown() {
   const ok = await copyText(teamToShowdownPaste(filledMembers.value))
+  if (ok) trackEvent('team_share', { method: 'showdown_text', member_count: filledMembers.value.length })
   flashAction(ok ? t('teamShare.detailPage.showdownCopied') : t('teamShare.detailPage.copyFailed'))
 }
 
@@ -255,6 +259,13 @@ async function saveEdit() {
       previewPokemonIds: getPreviewIds(snapshot),
     })
     team.value = data
+    trackEvent('team_save', {
+      method: 'update',
+      member_count: snapshot.filter((m) => m?.pokemon).length,
+      battle_format: data?.battleFormat,
+      visibility: data?.isPublic === false ? 'private' : 'public',
+      has_rental_code: Boolean(data?.rentalCode),
+    })
     isEditing.value = false
     editingMemberIdx.value = -1
     enrichSnapshot()

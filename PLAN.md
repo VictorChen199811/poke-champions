@@ -17,7 +17,7 @@
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
 | Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
-| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | ⬜ 待開始 | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
+| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 開發中（本機驗證完成，未合併；DebugView 待部署後核對） | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | 🟡 開發中（本機驗證完成，未合併） | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ⬜ 待開始 | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
@@ -62,6 +62,8 @@
 - [ ] 用 GA4 DebugView 核對觸發時機、重複事件、語言與來源參數；將成功儲存及完成分享評估為關鍵事件。
 
 **完成條件：** 每個事件的觸發時機和參數有文件可查，未同意分析時不送出；DebugView 可重現核心流程，且不傳個資。
+
+**實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
 ## Phase 5｜技術 SEO 與索引
 

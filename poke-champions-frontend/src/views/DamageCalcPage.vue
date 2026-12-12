@@ -2,7 +2,7 @@
 import AsyncState from '../components/ui/AsyncState.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
-import { ref, reactive, computed, onMounted, watch } from 'vue'
+import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
@@ -28,6 +28,7 @@ import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
 import { getAbilityCatalog } from '../utils/abilityCatalog'
 import { copyText } from '../utils/clipboard'
+import { trackEvent, createSettledTracker } from '../utils/analytics'
 import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove, moveFlagsOf, MOVE_SELF_DROPS } from '../data/moveFlags'
 import { speciesWeight } from '../data/speciesWeights'
 import ItemIcon from '../components/ItemIcon.vue'
@@ -769,6 +770,26 @@ const damagePreview = computed(() => {
   if (!sc) return null
   return withPercent(calcScenario(sc))
 })
+
+/* GA4：結果是即時算的，所以「攻擊方＋防禦方＋招式」的組合穩定 1.5 秒才算一次計算；
+   同一組合調整努力值、道具等不重複送（docs/analytics-events.md） */
+const calcTracker = createSettledTracker(1500)
+onUnmounted(() => calcTracker.cancel())
+watch(
+  () => (damagePreview.value && attacker.pokemon && defender.pokemon
+    ? `${attacker.pokemon.apiName}|${defender.pokemon.apiName}|${selSlug.value}`
+    : ''),
+  (key) => {
+    calcTracker.schedule(key, () => trackEvent('damage_calculate', {
+      attacker: attacker.pokemon?.apiName,
+      defender: defender.pokemon?.apiName,
+      move: selSlug.value,
+      battle_format: field.format,
+      is_immune: Boolean(damagePreview.value?.immune),
+      calc_source: route.query.calc ? 'share_link' : (route.query.attacker || route.query.defender ? 'handoff' : 'direct'),
+    }))
+  },
+)
 
 function koTextOf(r) {
   const ko = r?.ko

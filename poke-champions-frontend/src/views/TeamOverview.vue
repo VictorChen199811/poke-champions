@@ -14,6 +14,7 @@ import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { defenseMultipliers, isKnownStatusMove } from '../utils/battleRules'
 import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
+import { trackEvent } from '../utils/analytics'
 
 const { t } = useI18n()
 const { localePath } = useLocalePath()
@@ -179,6 +180,7 @@ async function downloadOverviewPng() {
     document.body.appendChild(link)
     link.click()
     setTimeout(() => document.body.removeChild(link), 200)
+    trackEvent('team_share', { method: 'image', member_count: teamCount.value })
   } catch (err) {
     console.error('overview export failed', err)
   } finally {
@@ -202,6 +204,7 @@ function downloadShowdownTxt() {
   link.href = url
   link.download = 'showdown.txt'
   link.click()
+  trackEvent('team_share', { method: 'showdown_text', member_count: teamCount.value })
   URL.revokeObjectURL(url)
   closeExportMenu()
 }
