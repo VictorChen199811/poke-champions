@@ -63,7 +63,7 @@
 
 **完成條件：** 每個事件的觸發時機和參數有文件可查，未同意分析時不送出；DebugView 可重現核心流程，且不傳個資。
 
-**實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過 `pokemon_search`、`advanced_filter_apply`、`pokemon_detail_view`、`damage_calculate`、`speed_compare`、`team_create`、`guide_read`、`language_switch` 與未同意不送；`team_save`、`team_share` 需登入，尚未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
+**實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
 ## Phase 5｜技術 SEO 與索引
 
