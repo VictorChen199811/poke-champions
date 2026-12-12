@@ -27,6 +27,8 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # 預渲染的 HTML（title、canonical、hreflang、JSON-LD）與 sitemap 是否符合 src/seo/site.js
+      - run: npm run seo:check -- --all
 
   plakoro:
     runs-on: ubuntu-latest

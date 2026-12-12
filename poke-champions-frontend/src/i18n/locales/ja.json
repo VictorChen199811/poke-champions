@@ -72,6 +72,7 @@
     "confirm": "決定",
     "typeToConfirm": "確認のため「{text}」と入力してください",
     "skipToContent": "本文へスキップ",
+    "breadcrumb": "パンくずリスト",
     "prevPage": "前のページ",
     "nextPage": "次のページ",
     "pagination": "ページ送り"

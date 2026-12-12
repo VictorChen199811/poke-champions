@@ -1,5 +1,5 @@
 <script setup>
-import { computed, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -56,22 +56,6 @@ const related = computed(() => {
     : []
 })
 
-// 每篇文章使用獨立的 title 與 meta description（覆蓋路由層級的通用值）
-watch(
-  guideKey,
-  (key) => {
-    const title = `${t(`guides.${key}.title`)} — Poké Champions`
-    const description = t(`guides.${key}.lead`).slice(0, 155)
-    document.title = title
-    const descEl = document.querySelector('meta[name="description"]')
-    if (descEl) descEl.setAttribute('content', description)
-    const ogTitle = document.querySelector('meta[property="og:title"]')
-    if (ogTitle) ogTitle.setAttribute('content', title)
-    const ogDesc = document.querySelector('meta[property="og:description"]')
-    if (ogDesc) ogDesc.setAttribute('content', description)
-  },
-  { immediate: true, flush: 'post' },
-)
 </script>
 
 <template>
