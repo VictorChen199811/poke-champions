@@ -13,6 +13,7 @@ import { getMoveLookupMap, localizedMoveLabelFromMeta } from '../utils/moveCatal
 import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
 import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abilityCatalog'
 import { localizedName } from '../utils/localizedName'
+import { setPageSeo } from '../seo/runtime'
 import ItemIcon from '../components/ItemIcon.vue'
 
 const route = useRoute()
@@ -198,6 +199,8 @@ function rowKey(row, idx) {
 }
 
 watch(tournamentId, fetchDetail)
+// 麵包屑最後一層顯示賽事名稱
+watch(() => [tournament.value?.name || '', route.path], ([name]) => { if (name) setPageSeo({ crumbLabel: name }) })
 onMounted(async () => {
   await Promise.all([fetchDetail(), loadCatalogs()])
 })

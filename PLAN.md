@@ -18,7 +18,7 @@
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
 | Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
 | Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | ⬜ 待開始 | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
-| Phase 5 | 技術 SEO 與索引 | P0 | ⬜ 待開始 | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
+| Phase 5 | 技術 SEO 與索引 | P0 | 🟡 開發中（本機驗證完成，未合併） | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ⬜ 待開始 | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
 | Phase 7A | 隊伍分享卡片 | P1 | ⬜ 待開始 | `feat/team-share-card` | 可下載適合分享到 X 的日文隊伍圖片 |
@@ -77,6 +77,50 @@
 - [ ] 定義篩選網址的索引策略，避免搜尋參數形成重複頁面。
 
 **完成條件：** 六個優先頁面的原始 HTML、預渲染、canonical、`hreflang`、結構化資料與 Sitemap 有可重複的檢查結果；正式環境與本機結果分開記錄。
+
+### 實作紀錄（2026-12-12，分支 `seo/ja-technical`，尚未合併）
+
+**做法**
+
+- 單一資料來源 `poke-champions-frontend/src/seo/site.js`：可索引的固定頁面清單（29 頁）、標題、麵包屑層級、JSON-LD、hreflang、篩選網址規則。瀏覽器端（`src/seo/runtime.js`）、建置端（`scripts/seoBuild.mjs`）、檢查腳本（`scripts/seo-check.mjs`）共用；單元測試會比對它和路由是否一致。
+- 預渲染：評估後不用無頭瀏覽器整頁渲染（頁面內容來自後端 API，建置機器與正式環境的產出不會相同）。改成建置時用 repo 內的翻譯檔，為 29 頁 × 3 語言各寫一份 HTML：該語言的 `<html lang>`、title、description、canonical、hreflang、Open Graph、JSON-LD，`#app` 內放標題、說明、麵包屑與站內連結（攻略文章放全文）。同一個 commit 在任何環境的產出相同。Firebase Hosting 的 `cleanUrls` 直接回這些檔案；寶可夢詳情等動態頁仍回 `index.html`，由 JavaScript 寫入標記。
+- Sitemap 改由同一份頁面清單在建置時產生（原本手寫的 `public/sitemap.xml` 已移除），寶可夢詳情頁照舊取自名冊 API。
+- JSON-LD：首頁 `WebSite`、工具頁 `WebApplication`、列表頁 `CollectionPage`、攻略 `Article`（含頁面上顯示的更新日期）、其餘 `WebPage`／`AboutPage`；首頁以外都有 `BreadcrumbList`。
+- 麵包屑：新增全站麵包屑（`AppBreadcrumb.vue`），例如「ホーム › 図鑑 › ガブリアス」「ホーム › 攻略ガイド › 文章標題」；和 JSON-LD 是同一份資料。
+- 篩選網址策略：canonical 一律不帶查詢參數，篩選／分頁／分頁籤收斂到同一頁；自由輸入或操作狀態類參數（`q`、`calc`、`attacker`、`defender`、`add`、`foe`、`highlight`）加 `noindex,follow`。Phase 4 新增的參數：一般篩選不用動，自由輸入類要加進 `NOINDEX_QUERY_PARAMS`。canonical 同時去掉結尾斜線。
+- 手機載入：頁面改為各自一個 chunk、語言檔只載入當前語言（預渲染頁加 `modulepreload`）、文字字型樣式表不再擋住首次繪製。
+
+**檢查方式（可重複）**
+
+- 本機：`npm run build` 後 `npm run seo:check -- --all`；CI 與部署流程在建置後都會跑，不通過不部署。
+- 正式環境：`npm run seo:check -- --base https://victorpoke-champions.com`（加 `--all` 檢查全部固定頁面）。
+
+**本機結果（2026-12-12，建置結果 + Firebase Hosting 模擬器）**
+
+| 項目 | 結果 |
+| --- | --- |
+| 原始 HTML（不執行 JavaScript） | 29 頁 × 3 語言共 87 頁全數通過：語言、title、description、canonical、hreflang（三語 + x-default 互指）、JSON-LD、`#app` 內有 h1 與站內連結 |
+| Hosting 回應 | `/ja`、`/ja/pokemon`、`/ja/guide/ev-training` 直接回預渲染檔（200，無轉址）；`/ja/pokemon/garchomp`、帶結尾斜線的網址回 `index.html` |
+| JavaScript 執行後 | `/ja/pokemon`、`/ja/pokemon/garchomp/`、`/ja/guide/ev-training`、`/en/damage-calc`（由日文切換）的 head 與麵包屑正確；`/ja/pokemon?q=…` 為 `noindex,follow` 且 canonical 指向 `/ja/pokemon` |
+| Sitemap | 1,215 個網址：固定頁面 87、寶可夢 376 隻 × 3 語言，無重複，每筆 4 個 hreflang |
+| 首頁載入的 JavaScript（gzip） | 408 KB → 218 KB（主程式 166 KB + 日文語言檔 52 KB）；主樣式表 35 KB → 9 KB |
+| CLS（手機尺寸 375×812，`/ja`） | 0（本機無節流，僅供比對前後；不是 Lighthouse 或實際使用者數據） |
+
+**正式環境結果（2026-12-12，本分支部署前的基準）**
+
+| 項目 | 結果 |
+| --- | --- |
+| 原始 HTML | 六個優先頁面 × 3 語言共 18 頁全數不符：每個網址都回同一份外殼（`lang="zh-Hant"`、繁中 title 與 description、沒有 canonical／hreflang／JSON-LD、`#app` 是空的），標記要等 JavaScript 執行後才寫入 |
+| 不存在的網址 | `/ja/does-not-exist` 回 200（soft 404，靠 JavaScript 加 noindex） |
+| Sitemap | 1,215 個網址（固定頁面 87、寶可夢 376 隻 × 3 語言），通過 |
+
+**尚未完成／需要人工確認**
+
+- 部署後重跑正式環境檢查並把結果補在上表下方。
+- 和 Google 實際索引、搜尋摘要比對：需要 Search Console 的網址審查，這次沒有做。
+- Core Web Vitals 只有本機的資源大小與 CLS 比對；Lighthouse／PageSpeed 的手機分數與實際使用者數據（CrUX）尚未取得。
+- Sitemap 不含賽事詳情頁（`/tournaments/:id`，可索引但未列入）；寶可夢詳情頁沒有預渲染，原始 HTML 仍是通用外殼（標題屬 Phase 6A）。
+- 不存在的網址仍回 200；要回真正的 404 需把 Hosting 的 rewrite 改成白名單，這次沒有動。
 
 ## Phase 6｜日文長尾內容
 
@@ -150,4 +194,4 @@
 - [ ] 涉及 SEO、分析或分享時，記錄正式環境驗證方式及部署後結果。
 - [ ] 合併後更新本檔狀態、PR 連結與 KPI 檢查日期。
 
-**下一步：** 從 Phase 4 的現有功能與後端資料盤點開始，列出可直接沿用的欄位與 API，再確定進階搜尋的介面與查詢方案。
+**下一步：** Phase 5 合併並部署後重跑正式環境檢查。Phase 4 從現有功能與後端資料盤點開始，列出可直接沿用的欄位與 API，再確定進階搜尋的介面與查詢方案。

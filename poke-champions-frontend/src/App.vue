@@ -2,7 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter, useRoute } from 'vue-router'
-import { setLocale, SUPPORTED_LOCALES } from './i18n'
+import { loadLocale, setLocale, SUPPORTED_LOCALES } from './i18n'
 import { useLocalePath } from './composables/useLocalePath'
 import { useTheme } from './composables/useTheme'
 import { useAuth } from './composables/useAuth'
@@ -11,6 +11,7 @@ import ChangelogBell from './components/ChangelogBell.vue'
 import ConsentBanner from './components/ConsentBanner.vue'
 import GlobalSearch from './components/GlobalSearch.vue'
 import MobileTabBar from './components/MobileTabBar.vue'
+import AppBreadcrumb from './components/AppBreadcrumb.vue'
 import { useConsent } from './composables/useConsent'
 
 const { t, locale } = useI18n()
@@ -58,9 +59,11 @@ watch(isLoggedIn, async (val) => {
   }
 })
 
-function switchLocale(newLocale) {
+async function switchLocale(newLocale) {
   const currentPath = route.path
   const stripped = currentPath.replace(/^\/(zh-TW|en|ja)/, '') || '/'
+  // 先下載新語言的文字再切換，避免畫面露出翻譯 key
+  await loadLocale(newLocale).catch(() => {})
   setLocale(newLocale)
   router.push({
     path: `/${newLocale}${stripped === '/' ? '' : stripped}`,
@@ -446,6 +449,7 @@ onUnmounted(() => {
     </header>
 
     <main id="main" tabindex="-1" :class="isAdminRoute ? '' : 'main-content'">
+      <AppBreadcrumb v-if="!isAdminRoute" />
       <router-view />
     </main>
 

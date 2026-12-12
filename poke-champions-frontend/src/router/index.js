@@ -1,28 +1,11 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
-import { SUPPORTED_LOCALES, detectLocale, setLocale } from '../i18n'
+import { SUPPORTED_LOCALES, detectLocale, loadLocale, setLocale } from '../i18n'
 import { useAuth } from '../composables/useAuth'
+import { applyAdminSeo, applyRouteSeo } from '../seo/runtime'
+// 首頁直接打包進主程式；其他頁面各自一個 chunk，進到該頁才下載（減少每一頁都要載入的 JavaScript）
 import HomePage from '../views/HomePage.vue'
-import PokemonListPage from '../views/PokemonListPage.vue'
-import PokemonDetailPage from '../views/PokemonDetailPage.vue'
-import TypesPage from '../views/TypesPage.vue'
-import SpeedTiersPage from '../views/SpeedTiersPage.vue'
-import SpeedComparePage from '../views/SpeedComparePage.vue'
-import DamageCalcPage from '../views/DamageCalcPage.vue'
-import TeamBuilder from '../views/TeamBuilder.vue'
-import TeamOverview from '../views/TeamOverview.vue'
-import BattleAdvisorPage from '../views/BattleAdvisorPage.vue'
-import TeamListPage from '../views/TeamListPage.vue'
-import TeamDetailPage from '../views/TeamDetailPage.vue'
-import VgcMetaPage from '../views/VgcMetaPage.vue'
-import TournamentsPage from '../views/TournamentsPage.vue'
-import TournamentDetailPage from '../views/TournamentDetailPage.vue'
-import AboutPage from '../views/AboutPage.vue'
-import PrivacyPage from '../views/PrivacyPage.vue'
 
-const SITE = 'Poké Champions'
-const ORIGIN = 'https://victorpoke-champions.com'
-const GA_MEASUREMENT_ID = 'G-MN3EEBL4Y1'
 const LOCALE_RE = SUPPORTED_LOCALES.map(l => l.replace('-', '\\-')).join('|')
 
 function waitForScrollable(position, timeout = 3000) {
@@ -66,13 +49,13 @@ const router = createRouter({
         {
           path: 'pokemon',
           name: 'pokemon-list',
-          component: PokemonListPage,
+          component: () => import('../views/PokemonListPage.vue'),
           meta: { titleKey: 'routes.pokemonList.title', descKey: 'routes.pokemonList.description' },
         },
         {
           path: 'pokemon/:apiName',
           name: 'pokemon-detail',
-          component: PokemonDetailPage,
+          component: () => import('../views/PokemonDetailPage.vue'),
           meta: { titleKey: 'routes.pokemonDetail.title', descKey: 'routes.pokemonDetail.description' },
         },
         {
@@ -87,55 +70,55 @@ const router = createRouter({
         {
           path: 'types',
           name: 'types',
-          component: TypesPage,
+          component: () => import('../views/TypesPage.vue'),
           meta: { titleKey: 'routes.types.title', descKey: 'routes.types.description' },
         },
         {
           path: 'speed-tiers',
           name: 'speed-tiers',
-          component: SpeedTiersPage,
+          component: () => import('../views/SpeedTiersPage.vue'),
           meta: { titleKey: 'routes.speedTiers.title', descKey: 'routes.speedTiers.description' },
         },
         {
           path: 'speed-compare',
           name: 'speed-compare',
-          component: SpeedComparePage,
+          component: () => import('../views/SpeedComparePage.vue'),
           meta: { titleKey: 'routes.speedCompare.title', descKey: 'routes.speedCompare.description' },
         },
         {
           path: 'damage-calc',
           name: 'damage-calc',
-          component: DamageCalcPage,
+          component: () => import('../views/DamageCalcPage.vue'),
           meta: { titleKey: 'routes.damageCalc.title', descKey: 'routes.damageCalc.description' },
         },
         {
           path: 'team-builder',
           name: 'team-builder',
-          component: TeamBuilder,
+          component: () => import('../views/TeamBuilder.vue'),
           meta: { titleKey: 'routes.teamBuilder.title', descKey: 'routes.teamBuilder.description' },
         },
         {
           path: 'team-overview',
           name: 'team-overview',
-          component: TeamOverview,
+          component: () => import('../views/TeamOverview.vue'),
           meta: { titleKey: 'routes.teamOverview.title', descKey: 'routes.teamOverview.description' },
         },
         {
           path: 'battle-advisor',
           name: 'battle-advisor',
-          component: BattleAdvisorPage,
+          component: () => import('../views/BattleAdvisorPage.vue'),
           meta: { titleKey: 'routes.battleAdvisor.title', descKey: 'routes.battleAdvisor.description' },
         },
         {
           path: 'teams',
           name: 'team-list',
-          component: TeamListPage,
+          component: () => import('../views/TeamListPage.vue'),
           meta: { titleKey: 'routes.teamList.title', descKey: 'routes.teamList.description' },
         },
         {
           path: 'teams/:shareCode',
           name: 'team-detail',
-          component: TeamDetailPage,
+          component: () => import('../views/TeamDetailPage.vue'),
           // UGC 動態頁：內容薄且可能失效，避免被大量索引
           meta: { titleKey: 'routes.teamDetail.title', descKey: 'routes.teamDetail.description', noindex: true },
         },
@@ -153,19 +136,19 @@ const router = createRouter({
         {
           path: 'meta',
           name: 'vgc-meta',
-          component: VgcMetaPage,
+          component: () => import('../views/VgcMetaPage.vue'),
           meta: { titleKey: 'routes.vgcMeta.title', descKey: 'routes.vgcMeta.description' },
         },
         {
           path: 'tournaments',
           name: 'tournament-list',
-          component: TournamentsPage,
+          component: () => import('../views/TournamentsPage.vue'),
           meta: { titleKey: 'routes.tournamentList.title', descKey: 'routes.tournamentList.description' },
         },
         {
           path: 'tournaments/:tournamentId',
           name: 'tournament-detail',
-          component: TournamentDetailPage,
+          component: () => import('../views/TournamentDetailPage.vue'),
           meta: { titleKey: 'routes.tournamentDetail.title', descKey: 'routes.tournamentDetail.description' },
         },
         {
@@ -183,7 +166,7 @@ const router = createRouter({
         {
           path: 'about',
           name: 'about',
-          component: AboutPage,
+          component: () => import('../views/AboutPage.vue'),
           meta: { titleKey: 'routes.about.title', descKey: 'routes.about.description' },
         },
         {
@@ -201,7 +184,7 @@ const router = createRouter({
         {
           path: 'privacy',
           name: 'privacy',
-          component: PrivacyPage,
+          component: () => import('../views/PrivacyPage.vue'),
           meta: { titleKey: 'routes.privacy.title', descKey: 'routes.privacy.description' },
         },
         {
@@ -288,6 +271,8 @@ router.beforeEach(async (to) => {
   if (to.path.startsWith('/admin')) return
   const locale = to.params.locale
   if (locale && SUPPORTED_LOCALES.includes(locale)) {
+    // 語言檔是分開下載的：先等它載入再切換，下載失敗就維持原本的語言繼續導覽
+    await loadLocale(locale).catch(() => {})
     if (i18n.global.locale.value !== locale) {
       setLocale(locale)
     }
@@ -302,74 +287,14 @@ router.beforeEach(async (to) => {
   }
 })
 
-function setMeta(name, content) {
-  let el = document.querySelector(`meta[name="${name}"]`)
-  if (!el) {
-    el = document.createElement('meta')
-    el.setAttribute('name', name)
-    document.head.appendChild(el)
-  }
-  el.setAttribute('content', content)
-}
-
-function setProperty(property, content) {
-  let el = document.querySelector(`meta[property="${property}"]`)
-  if (!el) {
-    el = document.createElement('meta')
-    el.setAttribute('property', property)
-    document.head.appendChild(el)
-  }
-  el.setAttribute('content', content)
-}
-
-function setCanonical(href) {
-  let el = document.querySelector('link[rel="canonical"]')
-  if (!el) {
-    el = document.createElement('link')
-    el.setAttribute('rel', 'canonical')
-    document.head.appendChild(el)
-  }
-  el.setAttribute('href', href)
-}
-
-const OG_LOCALE_MAP = { 'zh-TW': 'zh_TW', en: 'en_US', ja: 'ja_JP' }
-
-function updateHreflang(routePath) {
-  document.querySelectorAll('link[rel="alternate"][hreflang]').forEach((el) => el.remove())
-
-  const localePrefix = new RegExp(`^/(${SUPPORTED_LOCALES.map(l => l.replace('-', '\\-')).join('|')})`)
-  const pathWithoutLocale = routePath.replace(localePrefix, '') || '/'
-
-  SUPPORTED_LOCALES.forEach((loc) => {
-    const link = document.createElement('link')
-    link.rel = 'alternate'
-    link.hreflang = loc
-    link.href = `${ORIGIN}/${loc}${pathWithoutLocale === '/' ? '' : pathWithoutLocale}`
-    document.head.appendChild(link)
-  })
-
-  const xDefault = document.createElement('link')
-  xDefault.rel = 'alternate'
-  xDefault.hreflang = 'x-default'
-  xDefault.href = `${ORIGIN}/en${pathWithoutLocale === '/' ? '' : pathWithoutLocale}`
-  document.head.appendChild(xDefault)
-}
-
-router.afterEach((to) => {
+router.afterEach((to, from) => {
   if (to.path.startsWith('/admin')) {
-    document.title = 'Admin — Poké Champions'
-    setMeta('robots', 'noindex,nofollow')
+    applyAdminSeo()
     return
   }
 
-  // noindex：UGC 動態頁、需登入頁；其餘恢復預設 index
-  setMeta('robots', to.meta.noindex ? 'noindex,follow' : 'index,follow,max-image-preview:large')
-  const { t } = i18n.global
-  const title = to.meta.titleKey ? t(to.meta.titleKey) : SITE
-  const description = to.meta.descKey ? t(to.meta.descKey) : ''
-  const locale = to.params.locale || detectLocale()
-
-  document.documentElement.lang = locale
+  // title、description、robots、canonical、hreflang、Open Graph、JSON-LD 與麵包屑：見 src/seo/runtime.js
+  const title = applyRouteSeo(to, from)
 
   if (typeof window.gtag === 'function') {
     window.gtag('event', 'page_view', {
@@ -378,25 +303,6 @@ router.afterEach((to) => {
       page_location: `${window.location.origin}${to.fullPath}`,
     })
   }
-
-  document.title = title
-  setMeta('description', description)
-
-  setCanonical(`${ORIGIN}${to.path}`)
-
-  setProperty('og:title', title)
-  setProperty('og:description', description)
-  setProperty('og:url', `${ORIGIN}${to.path}`)
-  setProperty('og:locale', OG_LOCALE_MAP[locale] || locale)
-
-  SUPPORTED_LOCALES.filter((l) => l !== locale).forEach((alt) => {
-    setProperty('og:locale:alternate', OG_LOCALE_MAP[alt] || alt)
-  })
-
-  setMeta('twitter:title', title)
-  setMeta('twitter:description', description)
-
-  updateHreflang(to.path)
 })
 
 export default router
