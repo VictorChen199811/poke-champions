@@ -1,8 +1,11 @@
 package com.pokechampions.backend.repository;
 
+import com.pokechampions.backend.entity.Ability;
 import com.pokechampions.backend.entity.Pokemon;
 import com.pokechampions.backend.entity.PokemonAbility;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -13,6 +16,12 @@ public interface PokemonAbilityRepository extends JpaRepository<PokemonAbility, 
     List<PokemonAbility> findByPokemon(Pokemon pokemon);
 
     List<PokemonAbility> findByPokemonOrderBySlot(Pokemon pokemon);
+
+    @Query("select distinct pa.ability from PokemonAbility pa")
+    List<Ability> findAvailableAbilities();
+
+    @Query("select distinct pa.pokemon.apiName from PokemonAbility pa where pa.ability.name = :name")
+    List<String> findPokemonApiNamesByAbilityName(@Param("name") String name);
 
     void deleteByPokemon(Pokemon pokemon);
 }

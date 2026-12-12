@@ -1,18 +1,19 @@
 <script setup>
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
-import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, toRefs, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { seasonRosterApi } from '../api/seasonRoster'
 import { typeRosterApi } from '../api/typeRoster'
+import { moveRosterApi } from '../api/moveRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { pokemonTypesForDisplay } from '../utils/pokemonTypesDisplay'
-import { localizedName, localizedTypeName } from '../utils/localizedName'
+import { localizedName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
-import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
+import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced } from '../utils/advancedPokemonSearch'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const { t, locale } = useI18n()
@@ -31,45 +32,170 @@ const loadingTimer = setTimeout(() => {
 }, 150)
 onUnmounted(() => clearTimeout(loadingTimer))
 
-// 篩選條件以網址為準（?q=&type=&mega=1），返回、重新整理、分享連結都能還原
-function queryString(value) {
-  return typeof value === 'string' ? value : ''
-}
-const search = ref(queryString(route.query.q))
-const selectedType = ref(queryString(route.query.type))
-const showMegaOnly = ref(route.query.mega === '1')
+// URL 是篩選條件的分享來源；返回、重整及切換語言都能還原。
+const filters = reactive(readPokemonFilters(route.query))
+const { q: search, type: selectedType, mega: showMegaOnly } = toRefs(filters)
+const advancedOpen = ref(Boolean(filters.type2 || filters.move || filters.ability ||
+  STAT_FIELDS.some((field) => filters[`${field}Min`] || filters[`${field}Max`]) || filters.sort !== 'dex'))
 
-watch([search, selectedType, showMegaOnly], ([q, type, mega]) => {
-  const query = {}
-  if (q) query.q = q
-  if (type) query.type = type
-  if (mega) query.mega = '1'
-  const current = route.query
-  if (
-    queryString(current.q) === (query.q ?? '') &&
-    queryString(current.type) === (query.type ?? '') &&
-    (current.mega === '1') === Boolean(query.mega)
-  ) return
-  router.replace({ query })
+watch(() => filters.type, (type) => {
+  if (!type || type === filters.type2) filters.type2 = ''
 })
 
-// 同一頁內點導覽列「圖鑑」等情況，網址變了要回寫到畫面
+watch(filters, () => {
+  const query = writePokemonFilters(filters)
+  const keys = new Set([...Object.keys(route.query), ...Object.keys(query)])
+  if ([...keys].every((key) => String(route.query[key] ?? '') === String(query[key] ?? ''))) return
+  router.replace({ query })
+}, { deep: true })
+
 watch(
   () => route.query,
   (query) => {
     if (route.name !== 'pokemon-list') return
-    search.value = queryString(query.q)
-    selectedType.value = queryString(query.type)
-    showMegaOnly.value = query.mega === '1'
+    Object.assign(filters, readPokemonFilters(query))
   },
 )
 
-const hasActiveFilters = computed(() => Boolean(search.value || selectedType.value || showMegaOnly.value))
+const hasActiveFilters = computed(() => Object.keys(writePokemonFilters(filters)).length > 0)
 
 function resetFilters() {
-  search.value = ''
-  selectedType.value = ''
-  showMegaOnly.value = false
+  Object.assign(filters, readPokemonFilters())
+}
+
+const searchOptions = ref({ moves: [], abilities: [] })
+const optionsLoading = ref(false)
+const optionsError = ref(false)
+const moveLearners = ref(null)
+const abilityPokemon = ref(null)
+const moveError = ref(false)
+const abilityError = ref(false)
+const relationLoading = ref(false)
+const copyState = ref('')
+const FAVORITES_KEY = 'pokedex:advancedFavorites'
+function readFavorites() {
+  try {
+    const value = JSON.parse(localStorage.getItem(FAVORITES_KEY) || '[]')
+    return Array.isArray(value) ? value.filter((entry) => entry && typeof entry.query === 'object').slice(0, 10) : []
+  } catch {
+    return []
+  }
+}
+const favorites = ref(readFavorites())
+const selectedFavorite = ref('')
+const favoriteStatus = ref('')
+
+function persistFavorites(next) {
+  try {
+    localStorage.setItem(FAVORITES_KEY, JSON.stringify(next))
+    favorites.value = next
+    favoriteStatus.value = ''
+    return true
+  } catch {
+    favoriteStatus.value = 'favoriteFailed'
+    return false
+  }
+}
+
+function favoriteLabel(entry) {
+  const f = readPokemonFilters(entry.query)
+  const names = [
+    f.q,
+    f.type && typeLabel(types.value.find((type) => type.name === f.type)),
+    f.type2 && typeLabel(types.value.find((type) => type.name === f.type2)),
+    f.move && optionLabel(searchOptions.value.moves.find((move) => move.name === f.move) || { name: f.move }),
+    f.ability && optionLabel(searchOptions.value.abilities.find((ability) => ability.name === f.ability) || { name: f.ability }),
+    STAT_FIELDS.some((field) => f[`${field}Min`] || f[`${field}Max`]) && t('pokemonList.advanced.stats'),
+    f.mega && 'Mega',
+    f.sort !== 'dex' && t(`pokemonList.advanced.${f.sort === 'speed-desc' ? 'speedDesc' : 'speedAsc'}`),
+  ].filter(Boolean)
+  return names.slice(0, 3).join(' · ') || t('pokemonList.advanced.savedSearch')
+}
+
+function saveFavorite() {
+  const query = writePokemonFilters(filters)
+  if (!Object.keys(query).length) return
+  const id = JSON.stringify(query)
+  const next = [{ id, query }, ...favorites.value.filter((entry) => entry.id !== id)].slice(0, 10)
+  if (persistFavorites(next)) selectedFavorite.value = id
+}
+
+function loadFavorite() {
+  const entry = favorites.value.find((item) => item.id === selectedFavorite.value)
+  if (entry) Object.assign(filters, readPokemonFilters(entry.query))
+}
+
+function removeFavorite() {
+  persistFavorites(favorites.value.filter((entry) => entry.id !== selectedFavorite.value))
+  selectedFavorite.value = ''
+}
+async function ensureSearchOptions() {
+  if (optionsLoading.value || searchOptions.value.moves.length || searchOptions.value.abilities.length) return
+  optionsLoading.value = true
+  optionsError.value = false
+  try {
+    const { data } = await pokemonRosterApi.getSearchOptions()
+    searchOptions.value = {
+      moves: Array.isArray(data?.moves) ? data.moves : [],
+      abilities: Array.isArray(data?.abilities) ? data.abilities : [],
+    }
+  } catch {
+    optionsError.value = true
+  } finally {
+    optionsLoading.value = false
+  }
+}
+
+watch(advancedOpen, (open) => { if (open) ensureSearchOptions() }, { immediate: true })
+
+let relationRequestId = 0
+watch(() => [filters.move, filters.ability], async ([move, ability]) => {
+  const requestId = ++relationRequestId
+  moveLearners.value = null
+  abilityPokemon.value = null
+  moveError.value = false
+  abilityError.value = false
+  if (!move && !ability) { relationLoading.value = false; return }
+  relationLoading.value = true
+  const [moveResult, abilityResult] = await Promise.allSettled([
+    move ? moveRosterApi.getMoveLearners(move) : Promise.resolve(null),
+    ability ? pokemonRosterApi.getAbilityPokemon(ability) : Promise.resolve(null),
+  ])
+  if (requestId !== relationRequestId) return
+  if (move) {
+    if (moveResult.status === 'fulfilled') moveLearners.value = new Set(moveResult.value.data.map((p) => p.apiName))
+    else moveError.value = true
+  }
+  if (ability) {
+    if (abilityResult.status === 'fulfilled') abilityPokemon.value = new Set(abilityResult.value.data)
+    else abilityError.value = true
+  }
+  relationLoading.value = false
+}, { immediate: true })
+
+function optionLabel(option) {
+  if (locale.value === 'ja') return option.japaneseName || option.displayName || option.name
+  if (locale.value === 'zh-TW') return option.chineseName || option.displayName || option.name
+  return option.displayName || option.name
+}
+
+function typeLabel(type) {
+  return type ? t(`pokemon.types.${type.name}`) : ''
+}
+
+const moveOptions = computed(() => [...searchOptions.value.moves].sort((a, b) => optionLabel(a).localeCompare(optionLabel(b), locale.value)))
+const abilityOptions = computed(() => [...searchOptions.value.abilities].sort((a, b) => optionLabel(a).localeCompare(optionLabel(b), locale.value)))
+const optionsEmpty = computed(() => !optionsLoading.value && !optionsError.value && advancedOpen.value &&
+  !searchOptions.value.moves.length && !searchOptions.value.abilities.length)
+
+async function copySearchUrl() {
+  try {
+    const url = new URL(router.resolve({ path: route.path, query: writePokemonFilters(filters) }).href, window.location.origin)
+    await navigator.clipboard.writeText(url.href)
+    copyState.value = 'copied'
+  } catch {
+    copyState.value = 'copyFailed'
+  }
 }
 
 // 本期新增預設收合，展開狀態記在 localStorage
@@ -133,46 +259,12 @@ onMounted(async () => {
   }
 })
 
-// 關鍵字依空白切開，每個詞都要命中（AND）：「噴火龍 x」「mega 噴火龍」都找得到
-const searchTokens = computed(() =>
-  normalizeSearchKeyword(search.value).split(/\s+/).filter(Boolean),
-)
-
-function matchesToken(p, token) {
-  // 「#6」「0006」視為精確編號；純數字「25」則部分比對，方便邊打邊找
-  const exactDex = token.match(/^(?:#0*|0+)(\d+)$/)
-  if (exactDex) return Number(exactDex[1]) === Number(p.nationalDexNumber)
-  if (/^\d+$/.test(token) && String(p.nationalDexNumber ?? '').includes(token)) return true
-  return (
-    includesNormalized(p.displayName, token) ||
-    includesNormalized(p.chineseName, token) ||
-    includesNormalized(p.japaneseName, token) ||
-    includesNormalized(p.apiName, token)
-  )
-}
-
 const selectedTypeLabel = computed(() => {
   const tp = types.value.find((x) => x.name === selectedType.value)
-  return tp ? localizedTypeName(tp) : selectedType.value
+  return tp ? typeLabel(tp) : selectedType.value
 })
 
-const filtered = computed(() => {
-  let list = pokemonList.value
-
-  if (searchTokens.value.length) {
-    list = list.filter((p) => searchTokens.value.every((token) => matchesToken(p, token)))
-  }
-
-  if (selectedType.value) {
-    list = list.filter((p) => p.types && p.types.includes(selectedType.value))
-  }
-
-  if (showMegaOnly.value) {
-    list = list.filter((p) => p.mega === true || p.isMega === true)
-  }
-
-  return list
-})
+const filtered = computed(() => filterPokemonAdvanced(pokemonList.value, filters, moveLearners.value, abilityPokemon.value))
 
 function getTypeClass(typeName) {
   const slug = String(typeName || '').toLowerCase().replace(/\s+/g, '-')
@@ -206,9 +298,9 @@ function getTypeClass(typeName) {
         </div>
 
         <div class="filter-group">
-          <select v-model="selectedType" class="filter-select" :aria-label="t('common.allTypes')">
+          <select v-model="selectedType" class="filter-select" :aria-label="t('pokemonList.advanced.firstType')">
             <option value="">{{ t('common.allTypes') }}</option>
-            <option v-for="tp in types" :key="tp.name" :value="tp.name">{{ localizedTypeName(tp) }}</option>
+            <option v-for="tp in types" :key="tp.name" :value="tp.name">{{ typeLabel(tp) }}</option>
           </select>
 
           <button
@@ -222,9 +314,15 @@ function getTypeClass(typeName) {
             <span>Mega</span>
           </button>
         </div>
+
+        <button type="button" class="advanced-toggle" :aria-expanded="advancedOpen" aria-controls="advanced-pokemon-filters" @click="advancedOpen = !advancedOpen">
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">tune</span>
+          {{ t('pokemonList.advanced.toggle') }}
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">expand_more</span>
+        </button>
       </div>
 
-      <div v-if="!loading && !error" class="filters-meta">
+      <div v-if="!loading && !error && !relationLoading && !moveError && !abilityError" class="filters-meta">
         <p class="result-count" aria-live="polite">
           {{ t('pokemonList.showingCount', { shown: filtered.length, total: pokemonList.length }) }}
         </p>
@@ -234,6 +332,92 @@ function getTypeClass(typeName) {
         </button>
       </div>
     </div>
+
+    <section v-show="advancedOpen" id="advanced-pokemon-filters" class="advanced-panel" :aria-label="t('pokemonList.advanced.title')">
+      <div class="advanced-heading">
+        <h2>{{ t('pokemonList.advanced.title') }}</h2>
+        <p>{{ t('pokemonList.advanced.typeRule') }}</p>
+      </div>
+
+      <div class="advanced-fields">
+        <label class="advanced-field">
+          <span>{{ t('pokemonList.advanced.secondType') }}</span>
+          <select v-model="filters.type2" :disabled="!filters.type">
+            <option value="">{{ t('pokemonList.advanced.any') }}</option>
+            <option v-for="tp in types.filter((x) => x.name !== filters.type)" :key="tp.name" :value="tp.name">{{ typeLabel(tp) }}</option>
+          </select>
+        </label>
+
+        <label class="advanced-field">
+          <span>{{ t('pokemonList.advanced.move') }}</span>
+          <select v-model="filters.move" :disabled="optionsLoading || optionsError">
+            <option value="">{{ t('pokemonList.advanced.any') }}</option>
+            <option v-for="move in moveOptions" :key="move.name" :value="move.name">{{ optionLabel(move) }}</option>
+          </select>
+        </label>
+
+        <label class="advanced-field">
+          <span>{{ t('pokemonList.advanced.ability') }}</span>
+          <select v-model="filters.ability" :disabled="optionsLoading || optionsError">
+            <option value="">{{ t('pokemonList.advanced.any') }}</option>
+            <option v-for="ability in abilityOptions" :key="ability.name" :value="ability.name">{{ optionLabel(ability) }}</option>
+          </select>
+        </label>
+      </div>
+
+      <p v-if="optionsLoading" class="advanced-note">{{ t('pokemonList.advanced.optionsLoading') }}</p>
+      <p v-else-if="optionsEmpty" class="advanced-note">{{ t('pokemonList.advanced.noOptions') }}</p>
+      <p v-if="optionsError" class="advanced-note advanced-error">
+        {{ t('pokemonList.advanced.optionsError') }}
+        <button type="button" @click="ensureSearchOptions">{{ t('pokemonList.advanced.retry') }}</button>
+      </p>
+      <p class="advanced-note">{{ t('pokemonList.advanced.dataNote') }}</p>
+
+      <h3 class="advanced-subtitle">{{ t('pokemonList.advanced.stats') }}</h3>
+      <div class="stat-filter-grid">
+        <div v-for="field in STAT_FIELDS" :key="field" class="stat-filter">
+          <span>{{ t(`pokemon.stats.${field}`) }}</span>
+          <label>
+            <span class="sr-only">{{ t('pokemonList.advanced.minimum', { stat: t(`pokemon.stats.${field}`) }) }}</span>
+            <input v-model="filters[`${field}Min`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.min')" :aria-label="t('pokemonList.advanced.minimum', { stat: t(`pokemon.stats.${field}`) })" />
+          </label>
+          <span aria-hidden="true">–</span>
+          <label>
+            <span class="sr-only">{{ t('pokemonList.advanced.maximum', { stat: t(`pokemon.stats.${field}`) }) }}</span>
+            <input v-model="filters[`${field}Max`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.max')" :aria-label="t('pokemonList.advanced.maximum', { stat: t(`pokemon.stats.${field}`) })" />
+          </label>
+        </div>
+      </div>
+
+      <div class="advanced-actions">
+        <label class="advanced-field sort-field">
+          <span>{{ t('pokemonList.advanced.sort') }}</span>
+          <select v-model="filters.sort">
+            <option value="dex">{{ t('pokemonList.advanced.dexSort') }}</option>
+            <option value="speed-desc">{{ t('pokemonList.advanced.speedDesc') }}</option>
+            <option value="speed-asc">{{ t('pokemonList.advanced.speedAsc') }}</option>
+          </select>
+        </label>
+        <button type="button" class="advanced-action" @click="copySearchUrl">{{ t('pokemonList.advanced.share') }}</button>
+        <button type="button" class="advanced-action" @click="resetFilters">{{ t('pokemonList.clearFilters') }}</button>
+        <span class="advanced-note" role="status" aria-live="polite">{{ copyState ? t(`pokemonList.advanced.${copyState}`) : '' }}</span>
+      </div>
+
+      <div class="favorite-actions">
+        <label class="advanced-field">
+          <span>{{ t('pokemonList.advanced.favorites') }}</span>
+          <select v-model="selectedFavorite">
+            <option value="">{{ t('pokemonList.advanced.chooseFavorite') }}</option>
+            <option v-for="entry in favorites" :key="entry.id" :value="entry.id">{{ favoriteLabel(entry) }}</option>
+          </select>
+        </label>
+        <button type="button" class="advanced-action" :disabled="!hasActiveFilters" @click="saveFavorite">{{ t('pokemonList.advanced.saveFavorite') }}</button>
+        <button type="button" class="advanced-action" :disabled="!selectedFavorite" @click="loadFavorite">{{ t('pokemonList.advanced.loadFavorite') }}</button>
+        <button type="button" class="advanced-action" :disabled="!selectedFavorite" @click="removeFavorite">{{ t('pokemonList.advanced.removeFavorite') }}</button>
+      </div>
+      <p class="advanced-note">{{ t('pokemonList.advanced.favoriteNote') }}</p>
+      <p v-if="favoriteStatus" class="advanced-note advanced-error" role="status">{{ t(`pokemonList.advanced.${favoriteStatus}`) }}</p>
+    </section>
 
     <section v-if="!loading && !error" class="new-season-section" :class="{ expanded: newSeasonExpanded }">
       <button
@@ -269,8 +453,9 @@ function getTypeClass(typeName) {
       </div>
     </section>
 
-    <AsyncState v-if="loading" :class="{ 'loading-pending': !showLoading }" />
+    <AsyncState v-if="loading || relationLoading" :class="{ 'loading-pending': loading && !showLoading }" />
     <AsyncState v-else-if="error" state="error" :message="t('pokemonList.loadError')" />
+    <AsyncState v-else-if="moveError || abilityError" state="error" :message="t('pokemonList.advanced.relationError')" />
 
     <div v-else class="pokemon-grid">
       <router-link
@@ -304,7 +489,7 @@ function getTypeClass(typeName) {
       </router-link>
     </div>
 
-    <AsyncState v-if="!loading && !error && filtered.length === 0" state="empty" icon="search_off" :message="search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty')">
+    <AsyncState v-if="!loading && !relationLoading && !error && !moveError && !abilityError && filtered.length === 0" state="empty" icon="search_off" :message="search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty')">
       <p class="empty-tip">{{ t('pokemonList.emptyTip') }}</p>
 
       <div v-if="hasActiveFilters" class="empty-filters">
@@ -520,6 +705,94 @@ function getTypeClass(typeName) {
   gap: 8px;
   align-items: center;
 }
+
+.advanced-toggle,
+.advanced-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.advanced-toggle:hover,
+.advanced-action:hover,
+.advanced-toggle:focus-visible,
+.advanced-action:focus-visible {
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.advanced-toggle .material-symbols-rounded { font-size: 19px; }
+.advanced-toggle[aria-expanded="true"] .material-symbols-rounded:last-child { transform: rotate(180deg); }
+
+.advanced-panel {
+  margin: 0 0 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.advanced-heading h2,
+.advanced-subtitle {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--fs-md);
+}
+
+.advanced-heading p,
+.advanced-note {
+  margin: 5px 0 14px;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+}
+
+.advanced-error { color: var(--accent-text); }
+.advanced-error button { margin-left: 8px; color: inherit; text-decoration: underline; }
+
+.advanced-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 16px 0 20px;
+}
+
+.advanced-field { display: grid; gap: 6px; min-width: 0; color: var(--text-secondary); font-size: var(--fs-sm); font-weight: 650; }
+.advanced-field select,
+.stat-filter input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  font: inherit;
+}
+.advanced-field select:disabled { opacity: .55; }
+
+.advanced-subtitle { margin-bottom: 12px; }
+.stat-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
+.stat-filter { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(70px, 95px) auto minmax(70px, 95px); align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.stat-filter input { font-variant-numeric: tabular-nums; }
+.advanced-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.favorite-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.favorite-actions .advanced-field { min-width: 240px; flex: 1; }
+.favorite-actions + .advanced-note { margin: 10px 0 0; }
+.advanced-action:disabled { opacity: .5; cursor: not-allowed; }
+.sort-field { min-width: 200px; margin-right: auto; }
+.advanced-actions .advanced-note { margin: 0; align-self: center; }
 
 .filters-meta {
   display: flex;
@@ -882,6 +1155,16 @@ function getTypeClass(typeName) {
 }
 
 @media (max-width: 768px) {
+  .advanced-fields,
+  .stat-filter-grid { grid-template-columns: 1fr; }
+  .advanced-panel { padding: 16px; }
+  .advanced-toggle { width: 100%; }
+  .advanced-actions { align-items: stretch; }
+  .favorite-actions { align-items: stretch; }
+  .favorite-actions .advanced-field { width: 100%; }
+  .sort-field { width: 100%; }
+  .advanced-action { flex: 1; }
+
   .pokemon-grid {
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 12px;

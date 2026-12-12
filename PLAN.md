@@ -16,7 +16,7 @@
 | Phase 1 | GA4、Search Console 串接 | 已完成 | ✅ 已完成 | 既有實作 | 能讀取基準數據 |
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
-| Phase 4 | 進階寶可夢搜尋 | P0 | ⬜ 待開始 | `feat/advanced-pokemon-search` | 多條件篩選可在手機使用 |
+| Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
 | Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | ⬜ 待開始 | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | ⬜ 待開始 | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ⬜ 待開始 | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
@@ -29,6 +29,8 @@
 ## Phase 4｜進階寶可夢搜尋
 
 預估 3–5 天。先前 Search Console 數據顯示，六組搜尋與編成相關關鍵字有 1,617 次曝光、5 次點擊，故優先改善搜尋體驗。先盤點圖鑑既有名稱、單屬性與 Mega 篩選，確認後端是否已有「招式／特性 → 寶可夢」關聯及種族值欄位。既有能力優先接到同一套詳細搜尋。
+
+**盤點紀錄（2026-12-12）：** 圖鑑已有名稱、單屬性、Mega 篩選及網址還原；`GET /api/roster/pokemon` 包含六項種族值和 `statsSynced`。招式已有 `/moves/{name}/pokemon` 反查；特性僅有寶可夢個別查詢，需補特性反查。進階選項只載入有關聯的名稱；種族值未同步的寶可夢不參與範圍篩選，招式／特性關聯缺值須向使用者提示。圖鑑 canonical 已以路徑產生，不含篩選參數。
 
 ### P0 功能
 
