@@ -15,7 +15,7 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const route = useRoute()
 const router = useRouter()
@@ -184,6 +184,11 @@ function getTypeClass(typeName) {
   <div class="container">
     <PageHeader icon="menu_book" :title="t('pokemonList.title')" />
 
+    <div v-if="locale === 'ja'" class="related-tools">
+      <router-link :to="localePath('/speed-compare')">{{ t('home.feature.speedCompare.title') }}</router-link>
+      <router-link :to="localePath('/team-builder')">{{ t('home.feature.teamBuilder.title') }}</router-link>
+    </div>
+
     <div class="filters-sticky">
       <div class="filters-bar">
         <div class="search-box">
@@ -346,6 +351,20 @@ function getTypeClass(typeName) {
 </template>
 
 <style scoped>
+.related-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.related-tools a {
+  color: var(--accent-text);
+  line-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 .new-season-section {
   margin-bottom: 24px;
   border: 1px solid var(--border-light);
