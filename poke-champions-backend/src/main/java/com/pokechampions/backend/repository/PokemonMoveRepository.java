@@ -19,6 +19,9 @@ public interface PokemonMoveRepository extends JpaRepository<PokemonMove, Long> 
 
     List<PokemonMove> findByMove(Move move);
 
+    @Query("select distinct pm.move from PokemonMove pm")
+    List<Move> findLearnableMoves();
+
     @Query("select pm.pokemon.id, pm.move.id from PokemonMove pm")
     List<Object[]> findAllPokemonAndMoveIds();
 

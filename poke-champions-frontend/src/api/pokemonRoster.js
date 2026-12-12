@@ -82,4 +82,6 @@ export const pokemonRosterApi = {
   getPokemonMoves: (apiName) => rosterClient.get(`/pokemon/${apiName}/moves`),
   getPokemonAbilities: (apiName) => rosterClient.get(`/pokemon/${apiName}/abilities`),
   getNameMapping: () => rosterClient.get('/name-mapping'),
+  getSearchOptions: () => cachedRequest('roster:pokemon-search-options', () => rosterClient.get('/pokemon/search-options')),
+  getAbilityPokemon: (name) => cachedRequest(`roster:ability-pokemon:${name}`, () => rosterClient.get(`/abilities/${encodeURIComponent(name)}/pokemon`)),
 }
