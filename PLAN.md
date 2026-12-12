@@ -18,7 +18,7 @@
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
 | Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
 | Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 開發中（本機驗證完成，未合併；DebugView 待部署後核對） | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
-| Phase 5 | 技術 SEO 與索引 | P0 | 🟡 開發中（本機驗證完成，未合併） | `seo/ja-technical` | 主要日文頁可索引，標記與 Sitemap 正確 |
+| Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署（Core Web Vitals 待追蹤） | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ⬜ 待開始 | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
 | Phase 7A | 隊伍分享卡片 | P1 | ⬜ 待開始 | `feat/team-share-card` | 可下載適合分享到 X 的日文隊伍圖片 |
@@ -69,18 +69,18 @@
 
 預估 3–5 天。優先檢查 `/ja`、`/ja/pokemon`、`/ja/team-builder`、`/ja/damage-calc`、`/ja/speed-tiers`、`/ja/types`。
 
-- [ ] 比對爬蟲取得的原始 HTML、JavaScript 執行後內容與 Google 實際索引／搜尋摘要。
-- [ ] 評估並實作主要頁面的預渲染；確認建置與部署環境都能產生相同結果。
-- [ ] 驗證 canonical、`hreflang`、`x-default` 與三語互指。
-- [ ] 驗證正式環境 Sitemap，尤其寶可夢詳情頁；記錄頁數及缺漏原因。
-- [ ] 為適合的頁面加入與可見內容一致的 JSON-LD。
-- [ ] 優化日文麵包屑導覽，保持可點擊且符合頁面層級。
+- [x] 比對爬蟲取得的原始 HTML、JavaScript 執行後內容與 Google 實際索引／搜尋摘要。
+- [x] 評估並實作主要頁面的預渲染；確認建置與部署環境都能產生相同結果。
+- [x] 驗證 canonical、`hreflang`、`x-default` 與三語互指。
+- [x] 驗證正式環境 Sitemap，尤其寶可夢詳情頁；記錄頁數及缺漏原因。
+- [x] 為適合的頁面加入與可見內容一致的 JSON-LD。
+- [x] 優化日文麵包屑導覽，保持可點擊且符合頁面層級。
 - [ ] 檢查手機版 Core Web Vitals，先修影響最大的資源與版面位移。
-- [ ] 定義篩選網址的索引策略，避免搜尋參數形成重複頁面。
+- [x] 定義篩選網址的索引策略，避免搜尋參數形成重複頁面。
 
 **完成條件：** 六個優先頁面的原始 HTML、預渲染、canonical、`hreflang`、結構化資料與 Sitemap 有可重複的檢查結果；正式環境與本機結果分開記錄。
 
-### 實作紀錄（2026-12-12，分支 `seo/ja-technical`，尚未合併）
+### 實作紀錄（2026-12-12，PR #85 已合併）
 
 **做法**
 
@@ -116,11 +116,32 @@
 | 不存在的網址 | `/ja/does-not-exist` 回 200（soft 404，靠 JavaScript 加 noindex） |
 | Sitemap | 1,215 個網址（固定頁面 87、寶可夢 376 隻 × 3 語言），通過 |
 
-**尚未完成／需要人工確認**
+**正式環境結果（2026-12-12，PR #85 部署後）**
 
-- 部署後重跑正式環境檢查並把結果補在上表下方。
-- 和 Google 實際索引、搜尋摘要比對：需要 Search Console 的網址審查，這次沒有做。
-- Core Web Vitals 只有本機的資源大小與 CLS 比對；Lighthouse／PageSpeed 的手機分數與實際使用者數據（CrUX）尚未取得。
+| 項目 | 結果 |
+| --- | --- |
+| 原始 HTML | `npm run seo:check -- --base https://victorpoke-champions.com --all`：29 頁 × 3 語言共 87 頁全數通過（部署前 0/18） |
+| Sitemap | 1,215 個網址，通過；Search Console 已重新提交，狀態「成功」，上次讀取 2026-12-12，探索到 1,215 個網頁 |
+| Google 線上測試 `/ja` | 可編入索引；Google 取得的 HTML 為 `lang="ja"`、日文 title、canonical 指向 `/ja` |
+| Google 線上測試 `/ja/types` | 可編入索引；強化項目「導覽標記：偵測到 1 個有效的項目」（麵包屑 JSON-LD 被讀到） |
+
+**Search Console 網址審查（2026-12-12，部署後、Google 重新檢索前的索引狀態）**
+
+六頁都已按「要求建立索引」，全部顯示「已將網址加入優先檢索佇列」。
+
+| 網址 | 要求前的索引狀態 |
+| --- | --- |
+| `/ja` | 已編入索引 |
+| `/ja/pokemon` | 未編入索引：重複網頁，Google 所選的標準網址是 `/en/types`（上次檢索 2026-12-02，當時所有網址回同一份外殼） |
+| `/ja/team-builder` | 已編入索引 |
+| `/ja/damage-calc` | 已編入索引 |
+| `/ja/speed-tiers` | 已編入索引 |
+| `/ja/types` | 未編入索引：已檢索、目前尚未建立索引（上次檢索 2026-12-12 下午，部署前） |
+
+**後續追蹤**
+
+- 一到兩週後重新審查 `/ja/pokemon` 與 `/ja/types`，確認已編入索引、Google 所選的標準網址和宣告的相同；同時看「網頁」索引報表的重複網頁數量與「導覽標記」強化項目報表。
+- Core Web Vitals：只有本機的資源大小與 CLS 比對。Lighthouse／PageSpeed 的手機分數尚未取得；Search Console 的 Core Web Vitals 報表要累積約 28 天的實際使用者數據才會反映這次的改動。
 - Sitemap 不含賽事詳情頁（`/tournaments/:id`，可索引但未列入）；寶可夢詳情頁沒有預渲染，原始 HTML 仍是通用外殼（標題屬 Phase 6A）。
 - 不存在的網址仍回 200；要回真正的 404 需把 Hosting 的 rewrite 改成白名單，這次沒有動。
 
@@ -196,4 +217,4 @@
 - [ ] 涉及 SEO、分析或分享時，記錄正式環境驗證方式及部署後結果。
 - [ ] 合併後更新本檔狀態、PR 連結與 KPI 檢查日期。
 
-**下一步：** Phase 5 合併並部署後重跑正式環境檢查。Phase 4 從現有功能與後端資料盤點開始，列出可直接沿用的欄位與 API，再確定進階搜尋的介面與查詢方案。
+**下一步：** 一到兩週後回 Search Console 追蹤 Phase 5 的索引狀態。Phase 4 從現有功能與後端資料盤點開始，列出可直接沿用的欄位與 API，再確定進階搜尋的介面與查詢方案。
