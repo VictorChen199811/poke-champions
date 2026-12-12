@@ -13,7 +13,7 @@ import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
-import { normalizeSearchKeyword } from '../utils/searchNormalize'
+import { normalizeSearchKeyword, searchMatchRank } from '../utils/searchNormalize'
 import { useLocalePath } from '../composables/useLocalePath'
 
 const MAX_POKEMON_RESULTS = 30
@@ -64,25 +64,13 @@ watch(query, () => { activeIndex.value = 0 })
 
 const keyword = computed(() => normalizeSearchKeyword(query.value))
 
-/** 回傳比對位置：0 表示開頭相符，-1 表示不相符 */
-function matchRank(names, q) {
-  let best = -1
-  for (const name of names) {
-    const idx = normalizeSearchKeyword(name).indexOf(q)
-    if (idx < 0) continue
-    if (idx === 0) return 0
-    if (best < 0) best = 1
-  }
-  return best
-}
-
 const pageResults = computed(() => {
   const q = keyword.value
   // 同一路徑可能在清單中出現多次，只留第一個
   const seen = new Set()
   const unique = props.pages.filter((p) => !seen.has(p.path) && seen.add(p.path))
   if (!q) return unique
-  return unique.filter((p) => normalizeSearchKeyword(p.name).includes(q))
+  return unique.filter((p) => searchMatchRank([p.name], q) >= 0)
 })
 
 const pokemonResults = computed(() => {
@@ -91,7 +79,7 @@ const pokemonResults = computed(() => {
   const starts = []
   const contains = []
   for (const p of roster.value) {
-    const rank = matchRank([p.chineseName, p.displayName, p.japaneseName, p.apiName], q)
+    const rank = searchMatchRank([p.chineseName, p.displayName, p.japaneseName, p.apiName], q)
     if (rank === 0) starts.push(p)
     else if (rank > 0) contains.push(p)
   }

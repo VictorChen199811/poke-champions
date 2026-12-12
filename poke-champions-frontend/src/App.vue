@@ -62,7 +62,11 @@ function switchLocale(newLocale) {
   const currentPath = route.path
   const stripped = currentPath.replace(/^\/(zh-TW|en|ja)/, '') || '/'
   setLocale(newLocale)
-  router.push(`/${newLocale}${stripped === '/' ? '' : stripped}`)
+  router.push({
+    path: `/${newLocale}${stripped === '/' ? '' : stripped}`,
+    query: route.query,
+    hash: route.hash,
+  })
 }
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))

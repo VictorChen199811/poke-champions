@@ -23,7 +23,7 @@ const router = useRouter()
 const pokemonList = ref([])
 const types = ref([])
 const loading = ref(true)
-const error = ref(null)
+const error = ref(false)
 // 名冊有快取時幾毫秒就載完，延遲 150ms 才顯示「載入中」，避免切回圖鑑時閃一下
 const showLoading = ref(false)
 const loadingTimer = setTimeout(() => {
@@ -125,7 +125,7 @@ onMounted(async () => {
       newPokemonError.value = true
     }
   } catch (e) {
-    error.value = t('pokemonList.loadError')
+    error.value = true
   } finally {
     loading.value = false
     showLoading.value = false
@@ -270,7 +270,7 @@ function getTypeClass(typeName) {
     </section>
 
     <AsyncState v-if="loading" :class="{ 'loading-pending': !showLoading }" />
-    <AsyncState v-else-if="error" state="error" :message="error" />
+    <AsyncState v-else-if="error" state="error" :message="t('pokemonList.loadError')" />
 
     <div v-else class="pokemon-grid">
       <router-link
