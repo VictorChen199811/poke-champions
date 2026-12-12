@@ -5,7 +5,7 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 
 const features = computed(() => [
@@ -118,7 +118,7 @@ const features = computed(() => [
       </div>
       <div class="container hero-content">
         <div class="hero-badge">{{ t('home.badge') }}</div>
-        <h1 class="hero-title">Poké Champions</h1>
+        <h1 class="hero-title">{{ locale === 'ja' ? t('home.feature.pokedex.title') : 'Poké Champions' }}</h1>
         <p class="hero-desc">{{ t('home.desc') }}<br/>{{ t('home.descLine2') }}</p>
 
         <router-link :to="localePath('/pokemon')" class="hero-cta">
