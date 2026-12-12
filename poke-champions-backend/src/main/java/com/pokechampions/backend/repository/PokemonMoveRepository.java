@@ -25,6 +25,10 @@ public interface PokemonMoveRepository extends JpaRepository<PokemonMove, Long> 
     @Query("select pm.pokemon.id, pm.move.id from PokemonMove pm")
     List<Object[]> findAllPokemonAndMoveIds();
 
+    /** 全部可學招式關聯的精簡列：[寶可夢 id, 招式 slug, 來源, 是否驗證]，給批次端點用 */
+    @Query("select pm.pokemon.id, pm.move.name, pm.source, pm.verified from PokemonMove pm order by pm.id")
+    List<Object[]> findAllLearnableMoveRows();
+
     boolean existsByPokemon(Pokemon pokemon);
 
     Optional<PokemonMove> findByPokemonAndMove(Pokemon pokemon, Move move);

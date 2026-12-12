@@ -8,6 +8,7 @@ import ja from '../../i18n/locales/ja.json'
 import { LOCALES, ORIGIN, createTranslator } from '../site.js'
 import {
   describePokemonPage,
+  expandPokemonDetailsBatch,
   fill,
   pokemonNameFor,
   pokemonSeoText,
@@ -198,5 +199,47 @@ describe('詳情頁預渲染', () => {
     expect(html).not.toContain('<table>')
     expect(html).toContain('<h1>ガブリアス</h1>')
     expect(html).toContain(`<h2>${ja.seo.pokemon.sectionTools}</h2>`)
+  })
+})
+
+describe('批次端點回應', () => {
+  const batch = {
+    moves: {
+      earthquake: { name: 'earthquake', japaneseName: 'じしん', type: 'ground', category: 'PHYSICAL', power: 100 },
+      protect: { name: 'protect', japaneseName: 'まもる', type: 'normal', category: 'STATUS', power: null },
+    },
+    abilities: { 'rough-skin': { name: 'rough-skin', japaneseName: 'さめはだ' } },
+    pokemon: {
+      garchomp: {
+        matchup: { types: ['dragon', 'ground'], quadWeaknesses: [{ type: 'ice', multiplier: 4 }] },
+        moves: [
+          { name: 'earthquake', source: 'MANUAL', verified: true },
+          { name: 'protect', source: 'COMMUNITY', verified: false },
+          { name: 'not-in-dictionary', source: 'MANUAL', verified: true },
+        ],
+        abilities: [{ name: 'rough-skin', slot: 3, hidden: true }],
+      },
+      pikachu: { matchup: null, moves: [], abilities: [] },
+    },
+  }
+
+  it('展開後和逐隻端點的形狀相同', () => {
+    const garchomp = expandPokemonDetailsBatch(batch).get('garchomp')
+    expect(garchomp.matchup.quadWeaknesses[0].type).toBe('ice')
+    expect(garchomp.moves).toEqual([
+      { name: 'earthquake', japaneseName: 'じしん', type: 'ground', category: 'PHYSICAL', power: 100, source: 'MANUAL', verified: true },
+      { name: 'protect', japaneseName: 'まもる', type: 'normal', category: 'STATUS', power: null, source: 'COMMUNITY', verified: false },
+    ])
+    expect(garchomp.abilities).toEqual([{ name: 'rough-skin', japaneseName: 'さめはだ', slot: 3, hidden: true }])
+  })
+
+  it('沒有資料的寶可夢得到空陣列與 null，不會沿用別隻的資料', () => {
+    expect(expandPokemonDetailsBatch(batch).get('pikachu')).toEqual({ matchup: null, moves: [], abilities: [] })
+  })
+
+  it('回應形狀不對時丟出錯誤，讓建置退回逐隻請求', () => {
+    expect(() => expandPokemonDetailsBatch(null)).toThrow()
+    expect(() => expandPokemonDetailsBatch([])).toThrow()
+    expect(() => expandPokemonDetailsBatch({ moves: {} })).toThrow()
   })
 })

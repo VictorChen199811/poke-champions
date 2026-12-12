@@ -30,6 +30,7 @@ import {
   baseStatTotal,
   describePokemonPage,
   descriptionFor,
+  expandPokemonDetailsBatch,
   fill,
   hasStats,
   nameFor,
@@ -359,11 +360,38 @@ async function fetchRoster(get) {
 }
 
 /**
- * 逐隻取相性、招式、特性（同時最多 8 個請求）。單項取不到時該項是 null，頁面就不輸出那個區塊。
+ * 取每隻寶可夢的相性、招式、特性。先用批次端點（一個請求）；後端還沒有這個端點或請求失敗時，退回逐隻請求。
  * 回傳 Map(apiName → { pokemon, matchup, moves, abilities })
  */
 async function fetchPokemonDetails(get, names, roster) {
   const byName = new Map(roster.map((p) => [p.apiName, p]))
+  const wanted = names.filter((name) => byName.has(name))
+  try {
+    const expanded = expandPokemonDetailsBatch(await get('/pokemon/details', 60000))
+    const result = new Map()
+    const missing = []
+    for (const name of wanted) {
+      const entry = expanded.get(name)
+      if (entry) result.set(name, { pokemon: byName.get(name), ...entry })
+      else missing.push(name)
+    }
+    if (result.size > 0) {
+      // 名冊在兩次請求之間有變動時才會發生；缺的幾隻逐隻補
+      if (missing.length) {
+        const rest = await fetchPokemonDetailsOneByOne(get, missing, byName)
+        for (const [name, entry] of rest) result.set(name, entry)
+      }
+      return result
+    }
+    console.warn('[seo-prerender] 批次端點沒有回傳任何名冊內的寶可夢，改為逐隻請求')
+  } catch (err) {
+    console.warn(`[seo-prerender] 批次端點 /pokemon/details 取不到（${err.message}），改為逐隻請求`)
+  }
+  return fetchPokemonDetailsOneByOne(get, wanted, byName)
+}
+
+/** 逐隻取相性、招式、特性（同時最多 8 個請求）。單項取不到時該項是 null，頁面就不輸出那個區塊。 */
+async function fetchPokemonDetailsOneByOne(get, names, byName) {
   const result = new Map()
   let failed = 0
   const optional = async (path) => {
@@ -377,7 +405,7 @@ async function fetchPokemonDetails(get, names, roster) {
     failed += 1
     return null
   }
-  const queue = names.filter((name) => byName.has(name))
+  const queue = [...names]
   const worker = async () => {
     for (let name = queue.shift(); name; name = queue.shift()) {
       const encoded = encodeURIComponent(name)
