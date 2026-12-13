@@ -461,7 +461,8 @@
     "noSavedTeams": "尚未有已儲存隊伍，先到隊伍建立器分享一隊吧。",
     "loadTeamsError": "載入我的隊伍失敗，請稍後再試。",
     "loadSavedTeamError": "載入該隊伍內容失敗，請重新選擇或稍後再試。",
-    "importAppliedToAlly": "已匯入我方 {count}/6"
+    "importAppliedToAlly": "已匯入我方 {count}/6",
+    "shareText": "寶可夢冠軍賽速度比較"
   },
   "damageCalc": {
     "title": "傷害計算",
@@ -710,7 +711,10 @@
       "recoil": "有反作用力"
     },
     "recommendTeamOnly": "只推薦隊伍配置中的招式（{n} 招）",
-    "recommendTeamEmpty": "隊伍配置中的招式對這隻寶可夢都打不出傷害，可以取消勾選，改看所有可學招式。"
+    "recommendTeamEmpty": "隊伍配置中的招式對這隻寶可夢都打不出傷害，可以取消勾選，改看所有可學招式。",
+    "shareText": "{attacker}的{move} → {defender}：{min}～{max}%",
+    "shareTextImmune": "{attacker}的{move} → {defender}：沒有效果",
+    "shareTextFallback": "寶可夢冠軍賽傷害計算"
   },
   "pokemon": {
     "types": {
@@ -911,7 +915,8 @@
       "loadFavorite": "套用",
       "removeFavorite": "刪除",
       "favoriteNote": "僅儲存在這台裝置，最多 10 組。",
-      "favoriteFailed": "無法儲存在這台裝置。"
+      "favoriteFailed": "無法儲存在這台裝置。",
+      "shareText": "分享寶可夢冠軍賽圖鑑的搜尋條件"
     }
   },
   "pokemonDetail": {
@@ -2949,7 +2954,8 @@
       "showdownCopied": "已複製 Showdown 文字，可以貼到 Showdown 或組隊建構器的匯入。",
       "copyFailed": "複製失敗，請確認瀏覽器允許使用剪貼簿。",
       "importConfirmTitle": "取代目前的隊伍？",
-      "importConfirmMsg": "組隊建構器裡已經有隊伍，匯入後會被這支隊伍取代。"
+      "importConfirmMsg": "組隊建構器裡已經有隊伍，匯入後會被這支隊伍取代。",
+      "shareText": "{title}｜寶可夢冠軍賽隊伍"
     },
     "shareModal": {
       "title": "分享隊伍",
@@ -3007,6 +3013,14 @@
       "specialDefense": "特防",
       "speed": "速度"
     }
+  },
+  "share": {
+    "groupLabel": "分享",
+    "x": "分享到 X",
+    "copyLink": "複製連結",
+    "copied": "已複製",
+    "copyFailed": "複製失敗，請手動複製網址。",
+    "native": "其他分享方式"
   },
   "vgcMetaPage": {
     "title": "環境統計",

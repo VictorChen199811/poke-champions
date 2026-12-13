@@ -17,12 +17,15 @@ import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   LOCALES,
+  LOCALE_SHELLS,
   OG_LOCALE,
   ORIGIN,
   STATIC_PAGES,
   alternateLinks,
   createTranslator,
   describeStaticPage,
+  localeShellFile,
+  ogImageFor,
   stripSiteSuffix,
 } from '../src/seo/site.js'
 import {
@@ -135,6 +138,46 @@ export function renderPage(template, page, locale, translator, options = {}) {
   return renderHtml(template, seo, shellHtml(page, seo, translator), options)
 }
 
+/** 分享預覽用的標記：標題、說明、語言、預覽圖（og:url 由呼叫端處理） */
+function localizeSocialMeta(html, { title, description }, locale) {
+  html = metaContent(html, 'property', 'og:title', title)
+  html = metaContent(html, 'property', 'og:description', description)
+  html = metaContent(html, 'property', 'og:image', ogImageFor(locale))
+  html = metaContent(html, 'property', 'og:locale', OG_LOCALE[locale])
+  html = metaContent(html, 'name', 'twitter:title', title)
+  html = metaContent(html, 'name', 'twitter:description', description)
+  html = metaContent(html, 'name', 'twitter:image', ogImageFor(locale))
+
+  // og:locale:alternate 有兩個：整組換成另外兩個語言
+  const altPattern = /(?:<meta property="og:locale:alternate" content="[^"]*"\s*\/?>\s*)+/
+  const altTags = LOCALES.filter((l) => l !== locale)
+    .map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`)
+    .join('\n    ')
+  return replaceOnce(html, altPattern, `${altTags}\n\n    `, 'og:locale:alternate')
+}
+
+/**
+ * 動態網址的語系外殼（見 src/seo/site.js 的 LOCALE_SHELLS）。只換語言、標題、說明與分享預覽標記：
+ * - 同一份檔案會回應許多不同的網址，所以拿掉 og:url（社群平台改用實際被分享的網址）；
+ * - canonical／hreflang 沿用 index.html 的首屏腳本，依實際網址寫入；#app 維持空的。
+ */
+export function renderLocaleShell(template, shell, locale, { t }, { localeChunk = '' } = {}) {
+  const seo = {
+    title: t(`routes.${shell.routeKey}.title`),
+    description: t(`routes.${shell.routeKey}.description`),
+  }
+  let html = template
+  html = replaceOnce(html, /<html lang="[^"]*">/, `<html lang="${locale}">`, '<html lang>')
+  html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, '<title>')
+  html = metaContent(html, 'name', 'description', seo.description)
+  html = localizeSocialMeta(html, seo, locale)
+  html = replaceOnce(html, /[ \t]*<meta property="og:url" content="[^"]*"\s*\/?>\n?/, '', 'og:url')
+  if (localeChunk) {
+    html = replaceOnce(html, /<!--seo:links-->/, `<link rel="modulepreload" crossorigin href="${localeChunk}" />\n    <!--seo:links-->`, 'seo:links 標記')
+  }
+  return html
+}
+
 /** 把一份 SEO 資料（describeStaticPage／describePokemonPage 的回傳值）和 #app 的內容套進 dist/index.html */
 export function renderHtml(template, seo, shell, { localeChunk = '' } = {}) {
   const { locale } = seo
@@ -148,15 +191,7 @@ export function renderHtml(template, seo, shell, { localeChunk = '' } = {}) {
   html = metaContent(html, 'property', 'og:description', seo.description)
   html = metaContent(html, 'property', 'og:url', seo.url)
   html = metaContent(html, 'property', 'og:locale', OG_LOCALE[locale])
-  html = metaContent(html, 'name', 'twitter:title', seo.title)
-  html = metaContent(html, 'name', 'twitter:description', seo.description)
-
-  // og:locale:alternate 有兩個：整組換成另外兩個語言
-  const altPattern = /(?:<meta property="og:locale:alternate" content="[^"]*"\s*\/?>\s*)+/
-  const altTags = LOCALES.filter((l) => l !== locale)
-    .map((l) => `<meta property="og:locale:alternate" content="${OG_LOCALE[l]}" />`)
-    .join('\n    ')
-  html = replaceOnce(html, altPattern, `${altTags}\n\n    `, 'og:locale:alternate')
+  html = localizeSocialMeta(html, seo, locale)
 
   const links = [
     // 語言檔是獨立的 chunk：預先下載，不用等主程式執行後才開始抓
@@ -458,6 +493,14 @@ export function seoBuildPlugin(env) {
           count += 1
         }
       }
+      for (const locale of LOCALES) {
+        for (const shell of LOCALE_SHELLS) {
+          const file = resolve(outDir, localeShellFile(locale, shell))
+          await mkdir(dirname(file), { recursive: true })
+          await writeFile(file, renderLocaleShell(template, shell, locale, translators[locale], { localeChunk: localeChunks[locale] }))
+        }
+      }
+      console.log(`[seo-prerender] 動態網址的語系外殼 ${LOCALE_SHELLS.length} 份 × ${LOCALES.length} 種語言`)
       const missing = LOCALES.filter((l) => !localeChunks[l])
       if (missing.length) console.warn(`[seo-prerender] 找不到語言檔的 chunk（${missing.join(', ')}），這些語言不加 modulepreload`)
       console.log(`[seo-prerender] 預渲染 ${STATIC_PAGES.length} 個頁面 × ${LOCALES.length} 種語言，共 ${count} 個檔案`)

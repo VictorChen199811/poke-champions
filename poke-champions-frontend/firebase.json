@@ -11,6 +11,15 @@
     ],
     "rewrites": [
       { "source": "/plakoro/**", "destination": "/plakoro/index.html" },
+      { "source": "/zh-TW/teams/**", "destination": "/zh-TW/_shell/team-detail.html" },
+      { "source": "/zh-TW/tournaments/**", "destination": "/zh-TW/_shell/tournament-detail.html" },
+      { "source": "/zh-TW/**", "destination": "/zh-TW/_shell/app.html" },
+      { "source": "/en/teams/**", "destination": "/en/_shell/team-detail.html" },
+      { "source": "/en/tournaments/**", "destination": "/en/_shell/tournament-detail.html" },
+      { "source": "/en/**", "destination": "/en/_shell/app.html" },
+      { "source": "/ja/teams/**", "destination": "/ja/_shell/team-detail.html" },
+      { "source": "/ja/tournaments/**", "destination": "/ja/_shell/tournament-detail.html" },
+      { "source": "/ja/**", "destination": "/ja/_shell/app.html" },
       { "source": "**", "destination": "/index.html" }
     ],
     "headers": [

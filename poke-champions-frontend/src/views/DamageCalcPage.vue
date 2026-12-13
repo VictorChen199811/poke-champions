@@ -28,6 +28,7 @@ import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
 import { getAbilityCatalog } from '../utils/abilityCatalog'
 import { copyText } from '../utils/clipboard'
+import { withShareSource, xIntentUrl, shareHashtags } from '../utils/share'
 import { trackEvent, createSettledTracker } from '../utils/analytics'
 import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove, moveFlagsOf, MOVE_SELF_DROPS } from '../data/moveFlags'
 import { speciesWeight } from '../data/speciesWeights'
@@ -995,13 +996,34 @@ function fromBase64Url(s) {
   const bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'))
   return new TextDecoder().decode(Uint8Array.from(bin, (c) => c.charCodeAt(0)))
 }
-async function copyShareLink() {
+function calcShareUrl() {
   const state = toBase64Url(JSON.stringify(buildShareState()))
   const href = router.resolve({ name: route.name, query: { calc: state } }).href
-  const url = new URL(href, window.location.origin).toString()
-  const ok = await copyText(url)
+  return new URL(href, window.location.origin).toString()
+}
+async function copyShareLink() {
+  const ok = await copyText(withShareSource(calcShareUrl(), 'copy_link', 'damage_calc'))
+  if (ok) trackEvent('content_share', { content_type: 'damage_calc', method: 'copy_link' })
   shareStatus.value = ok ? t('damageCalc.shareCopied') : t('damageCalc.shareFailed')
   setTimeout(() => { shareStatus.value = '' }, 2500)
+}
+/** X 投稿的預設文字：「攻擊方の招式 → 防禦方：最小〜最大%（確定數）」；沒有結果時只放頁面名稱 */
+function calcShareText() {
+  const r = damagePreview.value
+  if (!attacker.pokemon || !defender.pokemon || !selectedMove.value || !r) return t('damageCalc.shareTextFallback')
+  const names = { attacker: pokeLabel(attacker.pokemon), defender: pokeLabel(defender.pokemon), move: moveLabel(selectedMove.value) }
+  if (r.immune) return t('damageCalc.shareTextImmune', names)
+  const base = t('damageCalc.shareText', { ...names, min: r.pctMin, max: r.pctMax })
+  return koText.value ? `${base}（${koText.value.text}）` : base
+}
+function shareCalcOnX() {
+  const intent = xIntentUrl({
+    text: calcShareText(),
+    url: withShareSource(calcShareUrl(), 'x', 'damage_calc'),
+    hashtags: shareHashtags(locale.value),
+  })
+  window.open(intent, '_blank', 'noopener,noreferrer')
+  trackEvent('content_share', { content_type: 'damage_calc', method: 'x' })
 }
 async function applySide(side, s, extraKeys) {
   if (!s?.p) return
@@ -1824,6 +1846,10 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                 <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
                 {{ t('damageCalc.shareLink') }}
               </button>
+              <button type="button" class="toggle-chip small" @click="shareCalcOnX">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">send</span>
+                {{ t('share.x') }}
+              </button>
               <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
             </div>
           </div>
@@ -1857,6 +1883,10 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
               <button type="button" class="toggle-chip small" @click="copyShareLink">
                 <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
                 {{ t('damageCalc.shareLink') }}
+              </button>
+              <button type="button" class="toggle-chip small" @click="shareCalcOnX">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">send</span>
+                {{ t('share.x') }}
               </button>
               <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
             </div>

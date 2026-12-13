@@ -461,7 +461,8 @@
     "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
     "loadTeamsError": "Failed to load your team list. Please try again later.",
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
-    "importAppliedToAlly": "Imported to your side: {count}/6"
+    "importAppliedToAlly": "Imported to your side: {count}/6",
+    "shareText": "Pokémon Champions speed comparison"
   },
   "damageCalc": {
     "title": "Damage Calculator",
@@ -710,7 +711,10 @@
       "recoil": "Recoil"
     },
     "recommendTeamOnly": "Only recommend moves from the team set ({n})",
-    "recommendTeamEmpty": "None of the team set's moves can damage this Pokémon. Uncheck to see every learnable move."
+    "recommendTeamEmpty": "None of the team set's moves can damage this Pokémon. Uncheck to see every learnable move.",
+    "shareText": "{attacker}'s {move} → {defender}: {min}–{max}%",
+    "shareTextImmune": "{attacker}'s {move} → {defender}: no effect",
+    "shareTextFallback": "Pokémon Champions damage calculator"
   },
   "pokemon": {
     "types": {
@@ -911,7 +915,8 @@
       "loadFavorite": "Apply",
       "removeFavorite": "Delete",
       "favoriteNote": "Saved on this device only, up to 10 searches.",
-      "favoriteFailed": "Could not save on this device."
+      "favoriteFailed": "Could not save on this device.",
+      "shareText": "Pokémon Champions Pokédex search"
     }
   },
   "pokemonDetail": {
@@ -2949,7 +2954,8 @@
       "showdownCopied": "Showdown text copied. Paste it into Showdown or the Team Builder import.",
       "copyFailed": "Could not copy. Check that the browser allows clipboard access.",
       "importConfirmTitle": "Replace your current team?",
-      "importConfirmMsg": "The Team Builder already has a team. Importing will replace it with this one."
+      "importConfirmMsg": "The Team Builder already has a team. Importing will replace it with this one.",
+      "shareText": "{title} | Pokémon Champions team"
     },
     "shareModal": {
       "title": "Share Team",
@@ -3007,6 +3013,14 @@
       "specialDefense": "SpD",
       "speed": "Spe"
     }
+  },
+  "share": {
+    "groupLabel": "Share",
+    "x": "Share on X",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy. Copy the URL manually.",
+    "native": "More ways to share"
   },
   "vgcMetaPage": {
     "title": "Usage Stats",

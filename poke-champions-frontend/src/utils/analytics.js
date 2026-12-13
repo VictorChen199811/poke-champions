@@ -21,6 +21,7 @@ export const EVENT_PARAMS = Object.freeze({
   team_create: ['method'],
   team_save: ['method', 'member_count', 'battle_format', 'visibility', 'has_rental_code'],
   team_share: ['method', 'member_count'],
+  content_share: ['content_type', 'method'],
   guide_read: ['guide_slug'],
   language_switch: ['from_locale', 'to_locale'],
 })
