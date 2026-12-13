@@ -16,9 +16,9 @@
 | Phase 1 | GA4、Search Console 串接 | 已完成 | ✅ 已完成 | 既有實作 | 能讀取基準數據 |
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
-| Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署（手機面板、收藏條件、繁中／英文待完整驗證） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
-| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署（DebugView 尚未核對） | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
-| Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署（Core Web Vitals 待追蹤） | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
+| Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署，2026-12-13 驗收通過（資料載入失敗的回饋未在正式站驗證） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
+| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署，2026-12-13 驗收：8 個事件通過；`team_save`、`team_share` 未驗，GA4 後台設定未做 | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
+| Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署，2026-12-13 驗收：SEO 檢查通過；手機版 Core Web Vitals 實際使用者資料不及格（CLS 0.4），待修 | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
 | Phase 7A | 隊伍分享卡片 | P1 | ⬜ 待開始 | `feat/team-share-card` | 可下載適合分享到 X 的日文隊伍圖片 |
@@ -45,8 +45,8 @@
 ### P1／P2 功能
 
 - [x] P1：條件寫入網址，重整、上一頁、分享連結後可還原；搜尋參數須與 Phase 5 的 canonical 策略一致。
-- [ ] P1：手機版「絞り込み」面板可操作全部條件，選中狀態與結果數清楚可見。
-- [ ] P2：常用搜尋條件收藏；先確定儲存位置、跨裝置需求與清除方式。
+- [x] P1：手機版「絞り込み」面板可操作全部條件，選中狀態與結果數清楚可見。
+- [x] P2：常用搜尋條件收藏；先確定儲存位置、跨裝置需求與清除方式。
 
 **完成條件：** 常見日文搜尋情境（名稱／雙屬性／招式／特性／速度）有正確結果；交叉條件、空結果與資料載入失敗有明確回饋；繁中、英文、日文文字及手機操作均驗證。不要把使用者自由輸入傳到分析事件。
 
@@ -60,22 +60,63 @@
 | 帶條件的網址 | canonical 指向 `/ja/pokemon`；主控台沒有錯誤 |
 | 手機寬度 375px | 「絞り込み・詳細検索」面板可展開、沒有橫向溢出 |
 
-未涵蓋：沒有逐一用點擊操作各個欄位（只用網址帶入）；手機面板沒有逐項操作；收藏條件只確認介面存在，沒有測儲存與套用；繁中、英文介面與資料載入失敗的回饋沒有在正式站核對。因此 P1 手機面板與 P2 收藏條件保留未勾。
+**驗收（2026-12-13，正式站，實際操作介面）**
+
+| 項目 | 結果 |
+| --- | --- |
+| 名稱搜尋 | 輸入「ガブ」「garchomp」各得 3 件（ガブリアス三種型態） |
+| 雙屬性、招式、特性 | ドラゴン＋じめん 3 件；再加じしん 3 件；再加さめはだ 1 件 |
+| 種族值範圍 | すばやさ下限 100 生效；HP 下限 150 得 3 件（含剛好 150 的ヘイラッシャ，邊界值包含在內） |
+| 速度排序 | 升冪、降冪皆正確；同速時依圖鑑編號排序 |
+| 結果正確性 | 另外從正式站 376 個日文詳情頁算出預期名單：「ドラゴン＋じしん＋すばやさ 100 以上」12 隻，與畫面的名單和順序完全相同；ドラゴン／じめん 3 隻、ほのお／ひこう 3 隻也相同 |
+| 清除與收藏條件 | 「条件をすべてクリア」清空所有欄位與網址參數；收藏條件可儲存、套用（還原成同一組條件與結果）、刪除 |
+| 空結果 | 顯示「条件に一致するポケモンが見つかりません」 |
+| 繁中、英文 | 切換語言後條件保留，面板標籤全部有翻譯，沒有未翻譯的鍵值 |
+| 手機寬度 375px | 面板內逐項操作屬性、第二屬性、招式、速度下限、排序皆可用；沒有橫向溢出，沒有高度低於 40px 的控制項；結果數固定在上方可見 |
+| 分析事件 | 只送長度、文字種類與代碼，沒有送出搜尋字串 |
+
+發現的問題與未涵蓋：
+
+- 種族值下限大於上限時（例如 HP 150–100）只顯示一般的空結果訊息，沒有提示範圍填反。
+- 「資料載入失敗有明確回饋」沒有在正式站驗證（無法在正式站製造失敗）。
+- 驗收時存了一筆測試用的收藏條件，已刪除。
 
 ## Phase 8A｜GA4 核心功能事件
 
 與 Phase 4 同步進行，避免進階搜尋上線後無法衡量使用情況。先盤點現有 GA4 初始化、同意狀態與事件封裝；只在適當同意狀態下送出事件。
 
-- [ ] 建立共用事件函式與事件名稱、參數表；事件不得包含姓名、隊伍私密內容或未處理的自由輸入。
-- [ ] 搜尋：`pokemon_search`、`advanced_filter_apply`、`pokemon_detail_view`。
-- [ ] 工具：`damage_calculate`、`speed_compare`。
+- [x] 建立共用事件函式與事件名稱、參數表；事件不得包含姓名、隊伍私密內容或未處理的自由輸入。
+- [x] 搜尋：`pokemon_search`、`advanced_filter_apply`、`pokemon_detail_view`。
+- [x] 工具：`damage_calculate`、`speed_compare`。
 - [ ] 隊伍：`team_create`、`team_save`、`team_share`。
-- [ ] 內容與語言：`guide_read`、`language_switch`。
+- [x] 內容與語言：`guide_read`、`language_switch`。
 - [ ] 用 GA4 DebugView 核對觸發時機、重複事件、語言與來源參數；將成功儲存及完成分享評估為關鍵事件。
 
 **完成條件：** 每個事件的觸發時機和參數有文件可查，未同意分析時不送出；DebugView 可重現核心流程，且不傳個資。
 
-**狀態（2026-12-13）：** [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) 已於 2026-12-12 合併並部署。上列項目尚未在正式站或 GA4 DebugView 核對，依文件規則保留未勾。
+**狀態（2026-12-13）：** [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) 已於 2026-12-12 合併並部署。驗收結果見下表；「隊伍」與「DebugView／關鍵事件」兩項還有未完成的部分，保留未勾。
+
+**驗收（2026-12-13，正式站）：** 在已同意分析的瀏覽器操作各流程，讀取頁面送進 `dataLayer` 的事件與參數。
+
+| 事件 | 結果 |
+| --- | --- |
+| `pokemon_search` | 通過：`search_location=pokedex`、`query_length`、`query_script`（kana／latin）、`result_count`；沒有搜尋字串 |
+| `advanced_filter_apply` | 通過：`filter_types`、`filter_count`、各條件代碼、`apply_source=ui`；每組條件一筆 |
+| `pokemon_detail_view` | 通過：`pokemon=talonflame`、`is_mega=false`、`tab=stats` |
+| `damage_calculate` | 通過：`attacker`、`defender`、`move=stone-edge`、`calc_source=handoff`；之後切換天候沒有再送 |
+| `speed_compare` | 通過：`ally_count=5`、`foe_count=1`、`sort_metric` |
+| `team_create` | 通過：空隊加入第一隻時送出 `method=manual` |
+| `guide_read` | 通過：攻略頁停留 15 秒後送出 `guide_slug=ev-training` |
+| `language_switch` | 通過：`from_locale`、`to_locale` 正確（`site_locale` 是切換前的語言） |
+| `team_save`、`team_share` | 未驗：需要在正式站實際建立或分享隊伍，會寫入正式資料 |
+| 未同意時 | 通過：同意狀態改為拒絕後操作搜尋，沒有任何核心事件；只有 Consent Mode 的無 Cookie `page_view` |
+| DebugView | 部分通過：GA4 DebugView 收到帶除錯標記的 `guide_read`、`team_create` 各一筆 |
+
+發現的問題：
+
+- `?ga_debug=1` 在圖鑑頁不會生效：除錯旗標是在送出事件時才從網址讀取，而圖鑑頁一操作就改寫網址參數，旗標還沒記下就消失。`docs/analytics-events.md` 舉的例子正是 `/ja/pokemon?ga_debug=1`。在攻略頁開啟則正常。應改成進站時就讀取。
+- GA4 後台的自訂維度是 0 個，也沒有關鍵事件：文件列的後台人工設定還沒做，事件參數目前無法在報表中使用。
+- 因為上一點的除錯旗標問題，驗收時在圖鑑、詳情、傷害計算、速度比較頁送出的十來筆事件沒有除錯標記，已進入 GA4 正式資料。
 
 **實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
@@ -93,6 +134,25 @@
 - [x] 定義篩選網址的索引策略，避免搜尋參數形成重複頁面。
 
 **完成條件：** 六個優先頁面的原始 HTML、預渲染、canonical、`hreflang`、結構化資料與 Sitemap 有可重複的檢查結果；正式環境與本機結果分開記錄。
+
+### 驗收（2026-12-13，正式站）
+
+| 項目 | 結果 |
+| --- | --- |
+| `npm run seo:check -- --base https://victorpoke-champions.com --all --pokemon all` | 固定頁面 87/87、sitemap 1,215 個網址、詳情頁 1,128/1,128 通過 |
+| 六個優先日文頁的原始 HTML | 皆為 200；`lang=ja`、canonical 指向自己、hreflang 4 筆、有 h1；JSON-LD：`/ja` 為 WebSite，`/ja/pokemon` 為 CollectionPage＋BreadcrumbList，其餘四頁為 WebApplication＋BreadcrumbList |
+| 篩選網址 | `/ja/pokemon?type=…` 的 canonical 指向 `/ja/pokemon`；`/ja/damage-calc?attacker=…`、`/ja/speed-compare?foe=…` 為 `noindex,follow` |
+| 麵包屑 | 圖鑑、詳情頁（ホーム › 図鑑 › ファイアロー）顯示正確且可點擊 |
+| Search Console 收錄 | `/ja/pokemon`（12/12 為重複網頁、未收錄）與 `/ja/types`（12/12 為已檢索未收錄）現在都是「網頁已編入索引」，導覽標記各偵測到 1 個有效項目。索引涵蓋範圍報表的資料停在 12/7（已收錄 378、未收錄 164），還沒反映 Phase 5 |
+| 手機版 Core Web Vitals（PageSpeed Insights，`/ja`） | 實際使用者資料（近 28 天）評估為**不及格**：LCP 1.7 秒（良好）、INP 237 毫秒（需改善；良好為 200 以下）、CLS 0.4（不良；良好為 0.1 以下，超過 0.25 為不良）。實驗室：效能 74、FCP 1.6 秒、LCP 15.2 秒、TBT 20 毫秒、CLS 0.001 |
+
+Core Web Vitals 的說明與待辦（該項保留未勾）：
+
+- 實際使用者資料的 28 天區間大部分在 Phase 5 部署（12/12）之前，尚未反映這次的改動；PageSpeed 畫面上無法確認該數據是單一網址還是整個網站的。
+- 實際使用者的 CLS 0.4 與實驗室的 0.001 差距很大，表示位移發生在實驗室沒有重現的情況（例如已登入、有資料載入後的版面變化），需要另外找出來源。
+- 實驗室的 LCP 元素是同意橫幅的說明文字，15.2 秒是橫幅較晚出現造成的。
+- 首頁的寶可夢圖示直接載入官方圖鑑的 570×570 原圖卻只顯示 70×70，5 張共約 840 KiB，且沒有快取標頭。
+- 字型樣式表仍被判定為阻斷算繪（約 780 毫秒）。
 
 ### 實作紀錄（2026-12-12，PR #85 已合併）
 
