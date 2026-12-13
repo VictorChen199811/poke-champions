@@ -7,6 +7,11 @@
 -- Idempotent: only touches the listed rows, and only when a value differs.
 -- Tested 2026-12-13 against PostgreSQL 16 seeded with the production catalogue (152 rows):
 --   first run UPDATE 23, second run UPDATE 0, the other 129 rows unchanged.
+-- Applied to production (poke-champions-pg, database postgres) on 2026-12-13 with
+--   gcloud sql import sql, after on-demand backup 1797164826444
+--   ("pre-held-item-ja-names-patch-2026-12-13"). A before/after export of held_items showed
+--   exactly these 23 rows changed, japanese_name only; 0 items without a Japanese name afterwards.
+--   The 26 missing items were not in the table yet, so the second statement updated nothing.
 -- Note: POST /api/roster/sync-item-chinese-names?forceRefresh=true takes Japanese names
 -- from PokeAPI and can overwrite the 8 corrected names; re-run this patch afterwards.
 
