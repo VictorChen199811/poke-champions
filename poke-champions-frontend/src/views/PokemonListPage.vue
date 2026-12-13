@@ -13,7 +13,7 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { pokemonTypesForDisplay } from '../utils/pokemonTypesDisplay'
 import { localizedName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
-import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced, invalidStatRanges } from '../utils/advancedPokemonSearch'
+import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced, invalidStatRanges, pokemonNameKeys } from '../utils/advancedPokemonSearch'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
 
@@ -265,7 +265,15 @@ const selectedTypeLabel = computed(() => {
   return tp ? typeLabel(tp) : selectedType.value
 })
 
-const filtered = computed(() => filterPokemonAdvanced(pokemonList.value, filters, moveLearners.value, abilityPokemon.value))
+const nameKeys = computed(() => new Map(pokemonList.value.map((p) => [p, pokemonNameKeys(p)])))
+const deferredSearch = ref(filters.q)
+let searchTimer
+watch(search, (value) => {
+  clearTimeout(searchTimer)
+  searchTimer = setTimeout(() => { deferredSearch.value = value }, 100)
+})
+onUnmounted(() => clearTimeout(searchTimer))
+const filtered = computed(() => filterPokemonAdvanced(pokemonList.value, { ...filters, q: deferredSearch.value }, moveLearners.value, abilityPokemon.value, nameKeys.value))
 const reversedStats = computed(() => invalidStatRanges(filters))
 
 function getTypeClass(typeName) {

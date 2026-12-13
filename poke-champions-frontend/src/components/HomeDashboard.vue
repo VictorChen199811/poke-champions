@@ -256,7 +256,7 @@ watch(locale, loadNews)
           <li v-for="s in topSpecies" :key="s.key">
             <router-link :to="s.to" class="dash-row species-row">
               <span class="species-rank">{{ s.rank }}</span>
-              <img v-if="s.sprite" :src="s.sprite" alt="" class="species-sprite" loading="lazy" />
+              <img v-if="s.sprite" :src="s.sprite" alt="" class="species-sprite" width="40" height="40" loading="lazy" decoding="async" />
               <span v-else class="species-sprite" aria-hidden="true"></span>
               <span class="row-title">{{ s.name }}</span>
               <span v-if="s.isNew" class="chip accent">{{ t('vgcMetaPage.rankNew') }}</span>

@@ -13,7 +13,7 @@ function materialIconsPlugin() {
     name: 'material-icons-subset',
     transformIndexHtml(html) {
       const url = iconFontUrl(collectIconNames([resolve('src')]))
-      return html.replace('%MATERIAL_ICONS_URL%', url.replace(/&/g, '&amp;'))
+      return html.replaceAll('%MATERIAL_ICONS_URL%', url.replace(/&/g, '&amp;'))
     },
   }
 }
