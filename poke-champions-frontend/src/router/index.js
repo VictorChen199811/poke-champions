@@ -177,7 +177,7 @@ const router = createRouter({
           meta: { titleKey: 'routes.guideIndex.title', descKey: 'routes.guideIndex.description' },
         },
         {
-          path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes)',
+          path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes|damage-calc-usage|ko-chance|type-chart-basics|check-weaknesses|doubles-selection|tailwind-trick-room-counter)',
           name: 'guide',
           component: () => import('../views/GuidePage.vue'),
           meta: { titleKey: 'routes.guide.title', descKey: 'routes.guide.description' },

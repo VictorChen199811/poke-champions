@@ -325,6 +325,8 @@ if (typeof window !== 'undefined') {
 
   .guide-nav {
     position: static;
+    /* 單欄時把文章清單排到文章後面：清單有十幾篇，放在前面會把標題與內文推到一個畫面以外 */
+    order: 2;
   }
 
   .guide-article {
