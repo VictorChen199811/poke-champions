@@ -29,13 +29,15 @@ const JA_FORM_SUFFIX = [
   ['-dusk', 'たそがれのすがた'],
   ['-amped', 'ハイなすがた'],
   ['-low-key', 'ローなすがた'],
-  ['-family-of-four', '4ひきかぞく'],
-  ['-family-of-three', '3びきかぞく'],
+  ['-family-of-four', '４ひきかぞく'],
+  ['-family-of-three', '３びきかぞく'],
   ['-green-plumage', 'グリーンフェザー'],
   ['-yellow-plumage', 'イエローフェザー'],
   ['-curly', 'そったすがた'],
   ['-droopy', 'たれたすがた'],
   ['-stretchy', 'のびたすがた'],
+  ['-zero', 'ナイーブフォルム'],
+  ['-hero', 'マイティフォルム'],
 ]
 
 /** 日文：整個名稱不同的型態 */
@@ -45,6 +47,7 @@ const JA_FULL_NAME = {
   'rotom-frost': 'フロストロトム',
   'rotom-fan': 'スピンロトム',
   'rotom-mow': 'カットロトム',
+  'floette-eternal': 'フラエッテ（えいえんのはな）',
 }
 
 /** 中文、英文：名冊裡名稱重複的少數型態 */
@@ -52,8 +55,8 @@ const OTHER_FORM_SUFFIX = {
   'zh-TW': [
     ['-family-of-four', '四隻家庭'],
     ['-family-of-three', '三隻家庭'],
-    ['-green-plumage', '綠色羽毛'],
-    ['-yellow-plumage', '黃色羽毛'],
+    ['-green-plumage', '綠羽毛'],
+    ['-yellow-plumage', '黃羽毛'],
   ],
   en: [
     ['-family-of-four', 'Family of Four'],
@@ -72,12 +75,13 @@ export function withFormLabel(apiName, baseName, locale) {
 
   if (locale === 'ja') {
     if (JA_FULL_NAME[api]) return JA_FULL_NAME[api]
-    // メガシンカ：メガ＋原名，X／Y／Z 接在後面（メガリザードンX）
+    // メガシンカ：メガ＋原名，Ｘ／Ｙ／Ｚ 接在後面（メガリザードンＸ）
     const mega = api.match(/-mega(?:-([a-z]))?$/)
     if (mega) {
       // 名冊之後若已經帶「メガ」就不重複加；メガニウム本身以メガ開頭，要另外處理
       const alreadyMega = baseName.startsWith('メガ') && !api.startsWith('meganium')
-      return alreadyMega ? baseName : `メガ${baseName}${(mega[1] || '').toUpperCase()}`
+      const letter = mega[1] ? String.fromCharCode(mega[1].toUpperCase().charCodeAt(0) + 0xfee0) : ''
+      return alreadyMega ? baseName : `メガ${baseName}${letter}`
     }
     const form = JA_FORM_SUFFIX.find(([suffix]) => api.endsWith(suffix))
     return form && !baseName.includes('（') ? `${baseName}（${form[1]}）` : baseName
