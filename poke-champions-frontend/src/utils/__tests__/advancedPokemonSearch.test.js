@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { filterPokemonAdvanced, invalidStatRanges, readPokemonFilters, writePokemonFilters } from '../advancedPokemonSearch'
+import { filterPokemonAdvanced, invalidStatRanges, pokemonNameKeys, readPokemonFilters, writePokemonFilters } from '../advancedPokemonSearch'
 
 it('detects each reversed valid stat range without changing the bounds', () => {
   const filters = readPokemonFilters({ hpMin: '150', hpMax: '100', speedMin: '100', speedMax: '100', attackMin: '90' })
@@ -49,4 +49,13 @@ it('keeps name and dex searches while filtering unset stats', () => {
   expect(filterPokemonAdvanced(roster, readPokemonFilters({ q: '#006' })).map((p) => p.apiName)).toEqual(['charizard'])
   expect(filterPokemonAdvanced(roster, readPokemonFilters({ hpMin: '0' })).map((p) => p.apiName))
     .toEqual(['charizard', 'talonflame', 'arcanine'])
+})
+
+it('precomputed multilingual names preserve search results and order', () => {
+  const keys = new Map(roster.map((pokemon) => [pokemon, pokemonNameKeys(pokemon)]))
+  for (const q of ['ふぁいあろー', 'CHAR', '663', '#006', 'fire flying', 'unknown']) {
+    const filters = readPokemonFilters({ q })
+    expect(filterPokemonAdvanced(roster, filters, null, null, keys))
+      .toEqual(filterPokemonAdvanced(roster, filters))
+  }
 })

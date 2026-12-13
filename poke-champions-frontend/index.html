@@ -83,16 +83,20 @@
     <!-- 圖示字型用連字（ligature）把 "home"、"expand_more" 這類文字畫成圖示。
          網址由 vite.config.js 的 materialIconsPlugin 產生：只下載原始碼裡用到的圖示（幾 KB），
          display=block 讓字型下載完前不顯示文字，避免看到一排英文字。 -->
-    <link href="%MATERIAL_ICONS_URL%" rel="stylesheet" />
+    <link id="material-icons-stylesheet" href="%MATERIAL_ICONS_URL%" rel="stylesheet" media="print" onload="this.media='all';window.loadMaterialIcons?.()" />
+    <noscript><link href="%MATERIAL_ICONS_URL%" rel="stylesheet" /></noscript>
     <script>
       // 圖示字型真的下載好之後才顯示圖示；載入失敗（被擋、網路斷）時保持空白，不露出 "expand_more" 這類名稱
       (function () {
         var root = document.documentElement;
         function ready() { root.classList.add('icons-ready'); }
-        if (!document.fonts || !document.fonts.load) return ready();
-        document.fonts.load('24px "Material Symbols Rounded"', 'home').then(function (faces) {
-          if (faces.length) ready();
-        }, function () {});
+        window.loadMaterialIcons = function () {
+          if (!document.fonts || !document.fonts.load) return;
+          document.fonts.load('24px "Material Symbols Rounded"', 'home').then(function (faces) {
+            if (faces.length) ready();
+          }, function () {});
+        };
+        if (document.getElementById('material-icons-stylesheet').sheet) window.loadMaterialIcons();
       })();
     </script>
     <script>

@@ -1,4 +1,4 @@
-import { normalizeSearchKeyword, includesNormalized } from './searchNormalize'
+import { normalizeSearchKeyword } from './searchNormalize'
 import { comparePokemonByFormId } from './pokemonSort'
 
 export const STAT_FIELDS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
@@ -60,19 +60,23 @@ export function writePokemonFilters(filters) {
   return query
 }
 
-function matchesName(pokemon, token) {
+export function pokemonNameKeys(pokemon) {
+  return [pokemon.displayName, pokemon.chineseName, pokemon.japaneseName, pokemon.apiName]
+    .map(normalizeSearchKeyword)
+}
+
+function matchesName(pokemon, token, nameKeys) {
   const exactDex = token.match(/^(?:#0*|0+)(\d+)$/)
   if (exactDex) return Number(exactDex[1]) === Number(pokemon.nationalDexNumber)
   if (/^\d+$/.test(token) && String(pokemon.nationalDexNumber ?? '').includes(token)) return true
-  return [pokemon.displayName, pokemon.chineseName, pokemon.japaneseName, pokemon.apiName]
-    .some((name) => includesNormalized(name, token))
+  return (nameKeys?.get(pokemon) || pokemonNameKeys(pokemon)).some((name) => name.includes(token))
 }
 
-export function filterPokemonAdvanced(pokemon, filters, moveLearners = null, abilityPokemon = null) {
+export function filterPokemonAdvanced(pokemon, filters, moveLearners = null, abilityPokemon = null, nameKeys = null) {
   const tokens = normalizeSearchKeyword(filters.q).split(/\s+/).filter(Boolean)
   const needsStats = STAT_FIELDS.some((field) => filters[`${field}Min`] !== '' || filters[`${field}Max`] !== '')
   const filtered = pokemon.filter((p) => {
-    if (tokens.length && !tokens.every((token) => matchesName(p, token))) return false
+    if (tokens.length && !tokens.every((token) => matchesName(p, token, nameKeys))) return false
     if (filters.type && !p.types?.includes(filters.type)) return false
     if (filters.type2 && !p.types?.includes(filters.type2)) return false
     if (filters.mega && !p.mega && !p.isMega) return false

@@ -247,18 +247,6 @@ const speedBenchmarks = computed(() => {
   }
 })
 
-const actualStats = computed(() => {
-  const p = pokemon.value
-  if (!p) return null
-  const pts = statPoints.value
-  const n = currentNature.value
-  const out = {}
-  for (const key of STAT_KEYS) {
-    out[key] = actualStatForPoints(p, pts, n, key)
-  }
-  return out
-})
-
 const STAT_BAR_POINTS_COLOR = 'var(--points)'
 
 const currentNatureLabel = computed(() => {
@@ -297,10 +285,9 @@ const baseStatTotal = computed(() => {
   return STAT_KEYS.reduce((sum, key) => sum + Number(p[key] ?? 0), 0)
 })
 
-const statRows = computed(() => {
+const baseStatRows = computed(() => {
   const p = pokemon.value
-  const act = actualStats.value
-  if (!p || !act) return []
+  if (!p) return []
   const BAR = {
     hp: 500,
     attack: 320,
@@ -310,27 +297,39 @@ const statRows = computed(() => {
     speed: 320,
   }
   const n = currentNature.value
-  const pts = statPoints.value
-  const natureTrend = (key) => natureTrendForStat(n, key)
+  const zeroPoints = emptyPoints()
   return STAT_KEYS.map((key) => {
     const base = Number(p[key] ?? 0)
-    const actual = act[key]
-    const ptsNoRow = { ...pts, [key]: 0 }
-    const actualNoPoints = actualStatForPoints(p, ptsNoRow, n, key)
     const barMax = BAR[key] || 300
-    const barPct = Math.min(100, (actual / barMax) * 100)
-    const barPctBase = Math.min(100, (actualNoPoints / barMax) * 100)
-    const barPctPoints = Math.max(0, barPct - barPctBase)
-    const flexBase = barPctPoints > 0 ? Math.max(barPctBase, 0.0001) : Math.max(barPctBase, 0.0001)
-    const flexPoints = Math.max(barPctPoints, 0)
+    const actualNoPoints = actualStatForPoints(p, zeroPoints, n, key)
     return {
       key,
       label: t('pokemon.stats.' + key),
       color: STAT_COLORS[key],
       pointsBarColor: STAT_BAR_POINTS_COLOR,
-      natureTrend: natureTrend(key),
+      natureTrend: natureTrendForStat(n, key),
       base,
-      points: pts[key] || 0,
+      barMax,
+      barPctBase: Math.min(100, (actualNoPoints / barMax) * 100),
+    }
+  })
+})
+
+const statRows = computed(() => {
+  const p = pokemon.value
+  if (!p) return []
+  const pts = statPoints.value
+  const n = currentNature.value
+  return baseStatRows.value.map((row) => {
+    const actual = actualStatForPoints(p, pts, n, row.key)
+    const barPct = Math.min(100, (actual / row.barMax) * 100)
+    const barPctBase = row.barPctBase
+    const barPctPoints = Math.max(0, barPct - barPctBase)
+    const flexBase = barPctPoints > 0 ? Math.max(barPctBase, 0.0001) : Math.max(barPctBase, 0.0001)
+    const flexPoints = Math.max(barPctPoints, 0)
+    return {
+      ...row,
+      points: pts[row.key] || 0,
       actual,
       barPct,
       barPctBase,
@@ -375,6 +374,7 @@ async function load() {
       sameApi[0]
     if (!found) {
       error.value = t('pokemonDetail.notFound')
+      setPageSeo({ noindex: true })
       return
     }
 

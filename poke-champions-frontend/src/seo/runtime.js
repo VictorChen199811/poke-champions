@@ -93,7 +93,7 @@ function apply() {
     t,
     label: pageOverride.crumbLabel || '',
   })
-  const noindex = Boolean(to.meta.noindex)
+  const noindex = Boolean(to.meta.noindex || pageOverride.noindex)
 
   document.documentElement.lang = locale
   document.title = title

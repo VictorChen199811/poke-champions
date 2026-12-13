@@ -71,9 +71,11 @@ async function fetchDetail() {
     if (id !== detailReqId) return
     tournament.value = data?.tournament || null
     standings.value = Array.isArray(data?.standings) ? data.standings : []
+    if (tournament.value) setPageSeo({ noindex: false })
     if (!tournament.value) {
       notFound.value = true
       error.value = t('tournaments.detail.notFound')
+      setPageSeo({ noindex: true })
     }
   } catch (e) {
     if (id !== detailReqId) return
@@ -81,6 +83,7 @@ async function fetchDetail() {
     standings.value = []
     notFound.value = e?.response?.status === 404
     error.value = notFound.value ? t('tournaments.detail.notFound') : t('tournaments.detail.loadError')
+    if (notFound.value) setPageSeo({ noindex: true })
   } finally {
     if (id === detailReqId) loading.value = false
   }
