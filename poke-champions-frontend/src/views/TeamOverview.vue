@@ -2,14 +2,16 @@
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
-import { computed, ref, nextTick } from 'vue'
-import { useTheme } from '../composables/useTheme'
+import { computed, ref } from 'vue'
+// import { nextTick } from 'vue'
+// import { useTheme } from '../composables/useTheme'
 import { useI18n } from 'vue-i18n'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { useTeamStore, ALL_TYPES } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
+import ShareCardModal from '../components/ShareCardModal.vue'
 import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { defenseMultipliers, isKnownStatusMove } from '../utils/battleRules'
@@ -19,9 +21,9 @@ import { trackEvent } from '../utils/analytics'
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { teamMembers } = useTeamStore()
-const { resolvedTheme } = useTheme()
+// const { resolvedTheme } = useTheme()
 
-const { effectiveTypesOf } = useMegaEffectiveTypes(() => teamMembers)
+const { effectiveTypesOf, effectivePokemonOf } = useMegaEffectiveTypes(() => teamMembers)
 
 const filledMembers = computed(() =>
   teamMembers
@@ -31,6 +33,11 @@ const filledMembers = computed(() =>
 )
 
 const teamCount = computed(() => filledMembers.value.length)
+
+// 分享卡片：持有 Mega 石的成員以 Mega 後的樣子顯示
+const shareCardMembers = computed(() =>
+  filledMembers.value.map(m => ({ ...m, displayPokemon: effectivePokemonOf(m) }))
+)
 
 // ═══════════════════════════════════════════════════
 //  隊伍整體分析
@@ -76,10 +83,17 @@ const uncoveredAttackTypes = computed(() =>
 )
 
 const overviewRoot = ref(null)
-const downloading = ref(false)
-const exportOverlayVisible = ref(false)
+// const downloading = ref(false)
+// const exportOverlayVisible = ref(false)
 const exportMenu = ref(null)
 const shareModalVisible = ref(false)
+const shareCardVisible = ref(false)
+
+function openShareCard() {
+  if (teamCount.value === 0) return
+  closeExportMenu()
+  shareCardVisible.value = true
+}
 
 function closeExportMenu() {
   const el = exportMenu.value
@@ -90,109 +104,113 @@ function onExportSummaryClick(e) {
   if (teamCount.value === 0) e.preventDefault()
 }
 
-// 1×1 透明 PNG，最終備援，避免 canvas 被污染
-const TRANSPARENT_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
-
-async function tryFetchDataUrl(src) {
-  try {
-    const res = await fetch(src, { mode: 'cors' })
-    if (!res.ok) return null
-    const blob = await res.blob()
-    return new Promise((resolve) => {
-      const reader = new FileReader()
-      reader.onload = () => resolve(reader.result)
-      reader.onerror = () => resolve(null)
-      reader.readAsDataURL(blob)
-    })
-  } catch {
-    return null
-  }
-}
-
-async function imgToDataUrl(dexNumber, apiName) {
-  // PokeAPI JSON → 取得正確形態的 sprite URL
-  if (apiName) {
-    try {
-      const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${apiName}`)
-      if (res.ok) {
-        const data = await res.json()
-        const spriteUrl = data.sprites?.front_default
-        if (spriteUrl) {
-          const sprite = await tryFetchDataUrl(spriteUrl)
-          if (sprite) return sprite
-        }
-      }
-    } catch { /* ignore */ }
-  }
-  // 備援：僅用圖鑑號碼（apiName 查不到時）
-  if (dexNumber) {
-    const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexNumber}.png`
-    const secondary = await tryFetchDataUrl(fallback)
-    if (secondary) return secondary
-  }
-  return null
-}
-
-async function downloadOverviewPng() {
-  if (teamCount.value === 0 || !overviewRoot.value) return
-  downloading.value = true
-  exportOverlayVisible.value = true
-  await nextTick()
-
-  const EXPORT_WIDTH = 1280
-  const el = overviewRoot.value
-  const prevMinWidth = el.style.minWidth
-  const prevWidth = el.style.width
-  el.style.minWidth = EXPORT_WIDTH + 'px'
-  el.style.width = EXPORT_WIDTH + 'px'
-
-  const avatarImgs = Array.from(el.querySelectorAll('.mc-avatar'))
-  const originalSrcs = avatarImgs.map(img => img.src)
-  await Promise.all(avatarImgs.map(async (img) => {
-    const dex = img.dataset.dex
-    const apiName = img.dataset.apiname
-    const dataUrl = await imgToDataUrl(dex, apiName)
-    img.src = dataUrl ?? TRANSPARENT_PNG
-  }))
-  const itemImgs = Array.from(el.querySelectorAll('.item-sprite'))
-  const itemOriginalSrcs = itemImgs.map(img => img.src)
-  await Promise.all(itemImgs.map(async (img) => {
-    const dataUrl = await tryFetchDataUrl(img.src)
-    img.src = dataUrl ?? TRANSPARENT_PNG
-  }))
-  await nextTick()
-
-  try {
-    const { default: html2canvas } = await import('html2canvas')
-    const canvas = await html2canvas(el, {
-      scale: 2,
-      useCORS: false,
-      windowWidth: EXPORT_WIDTH,
-      backgroundColor: resolvedTheme.value === 'light' ? '#f0f1f8' : '#0f1023',
-      logging: false,
-      ignoreElements: el => !!el.closest?.('.overview-export-ignore'),
-    })
-    const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
-    const dataUrl = canvas.toDataURL('image/png')
-    const link = document.createElement('a')
-    link.download = `poke-champions-team-overview-${stamp}.png`
-    link.href = dataUrl
-    document.body.appendChild(link)
-    link.click()
-    setTimeout(() => document.body.removeChild(link), 200)
-    trackEvent('team_share', { method: 'image', member_count: teamCount.value })
-  } catch (err) {
-    console.error('overview export failed', err)
-  } finally {
-    avatarImgs.forEach((img, i) => { img.src = originalSrcs[i] })
-    itemImgs.forEach((img, i) => { img.src = itemOriginalSrcs[i] })
-    el.style.minWidth = prevMinWidth
-    el.style.width = prevWidth
-    downloading.value = false
-    exportOverlayVisible.value = false
-    closeExportMenu()
-  }
-}
+// ── 整頁 PNG 匯出（已停用）────────────────────────────────
+// 由分享卡片（ShareCardModal）取代。要恢復時：取消這一段、上方 useTheme／nextTick／
+// downloading／exportOverlayVisible，以及 template 裡選單按鈕與載入遮罩的註解。
+//
+// // 1×1 透明 PNG，最終備援，避免 canvas 被污染
+// const TRANSPARENT_PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='
+//
+// async function tryFetchDataUrl(src) {
+//   try {
+//     const res = await fetch(src, { mode: 'cors' })
+//     if (!res.ok) return null
+//     const blob = await res.blob()
+//     return new Promise((resolve) => {
+//       const reader = new FileReader()
+//       reader.onload = () => resolve(reader.result)
+//       reader.onerror = () => resolve(null)
+//       reader.readAsDataURL(blob)
+//     })
+//   } catch {
+//     return null
+//   }
+// }
+//
+// async function imgToDataUrl(dexNumber, apiName) {
+//   // PokeAPI JSON → 取得正確形態的 sprite URL
+//   if (apiName) {
+//     try {
+//       const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${apiName}`)
+//       if (res.ok) {
+//         const data = await res.json()
+//         const spriteUrl = data.sprites?.front_default
+//         if (spriteUrl) {
+//           const sprite = await tryFetchDataUrl(spriteUrl)
+//           if (sprite) return sprite
+//         }
+//       }
+//     } catch { /* ignore */ }
+//   }
+//   // 備援：僅用圖鑑號碼（apiName 查不到時）
+//   if (dexNumber) {
+//     const fallback = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${dexNumber}.png`
+//     const secondary = await tryFetchDataUrl(fallback)
+//     if (secondary) return secondary
+//   }
+//   return null
+// }
+//
+// async function downloadOverviewPng() {
+//   if (teamCount.value === 0 || !overviewRoot.value) return
+//   downloading.value = true
+//   exportOverlayVisible.value = true
+//   await nextTick()
+//
+//   const EXPORT_WIDTH = 1280
+//   const el = overviewRoot.value
+//   const prevMinWidth = el.style.minWidth
+//   const prevWidth = el.style.width
+//   el.style.minWidth = EXPORT_WIDTH + 'px'
+//   el.style.width = EXPORT_WIDTH + 'px'
+//
+//   const avatarImgs = Array.from(el.querySelectorAll('.mc-avatar'))
+//   const originalSrcs = avatarImgs.map(img => img.src)
+//   await Promise.all(avatarImgs.map(async (img) => {
+//     const dex = img.dataset.dex
+//     const apiName = img.dataset.apiname
+//     const dataUrl = await imgToDataUrl(dex, apiName)
+//     img.src = dataUrl ?? TRANSPARENT_PNG
+//   }))
+//   const itemImgs = Array.from(el.querySelectorAll('.item-sprite'))
+//   const itemOriginalSrcs = itemImgs.map(img => img.src)
+//   await Promise.all(itemImgs.map(async (img) => {
+//     const dataUrl = await tryFetchDataUrl(img.src)
+//     img.src = dataUrl ?? TRANSPARENT_PNG
+//   }))
+//   await nextTick()
+//
+//   try {
+//     const { default: html2canvas } = await import('html2canvas')
+//     const canvas = await html2canvas(el, {
+//       scale: 2,
+//       useCORS: false,
+//       windowWidth: EXPORT_WIDTH,
+//       backgroundColor: resolvedTheme.value === 'light' ? '#f0f1f8' : '#0f1023',
+//       logging: false,
+//       ignoreElements: el => !!el.closest?.('.overview-export-ignore'),
+//     })
+//     const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
+//     const dataUrl = canvas.toDataURL('image/png')
+//     const link = document.createElement('a')
+//     link.download = `poke-champions-team-overview-${stamp}.png`
+//     link.href = dataUrl
+//     document.body.appendChild(link)
+//     link.click()
+//     setTimeout(() => document.body.removeChild(link), 200)
+//     trackEvent('team_share', { method: 'image', member_count: teamCount.value })
+//   } catch (err) {
+//     console.error('overview export failed', err)
+//   } finally {
+//     avatarImgs.forEach((img, i) => { img.src = originalSrcs[i] })
+//     itemImgs.forEach((img, i) => { img.src = itemOriginalSrcs[i] })
+//     el.style.minWidth = prevMinWidth
+//     el.style.width = prevWidth
+//     downloading.value = false
+//     exportOverlayVisible.value = false
+//     closeExportMenu()
+//   }
+// }
 
 function downloadShowdownTxt() {
   if (teamCount.value === 0) return
@@ -226,12 +244,23 @@ function downloadShowdownTxt() {
               <button
                 type="button"
                 class="export-dropdown-item"
+                :disabled="teamCount === 0"
+                @click="openShareCard"
+              >
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">photo_library</span>
+                {{ t('teamShareCard.open') }}
+              </button>
+              <!-- 整頁 PNG 匯出已停用，改用上面的分享卡片；要恢復時連同 script 裡的 downloadOverviewPng 一起取消註解
+              <button
+                type="button"
+                class="export-dropdown-item"
                 :disabled="teamCount === 0 || downloading"
                 @click="downloadOverviewPng"
               >
                 <span translate="no" class="material-symbols-rounded" aria-hidden="true">image</span>
                 {{ downloading ? t('teamOverview.exporting') : t('teamOverview.downloadPng') }}
               </button>
+              -->
               <button
                 type="button"
                 class="export-dropdown-item"
@@ -363,17 +392,23 @@ function downloadShowdownTxt() {
       </section>
     </template>
 
-    <ToolInfoPanel section-key="teamOverview" />
+    <!-- 說明區不放進匯出的圖片 -->
+    <div class="overview-export-ignore">
+      <ToolInfoPanel section-key="teamOverview" />
+    </div>
 
     <ShareTeamModal :visible="shareModalVisible" @close="shareModalVisible = false" />
+    <ShareCardModal :open="shareCardVisible" :members="shareCardMembers" @close="shareCardVisible = false" />
   </div>
 
+  <!-- 整頁 PNG 匯出的載入遮罩（功能已停用，見上方 script 的說明）
   <Teleport to="body">
     <div v-if="exportOverlayVisible" class="export-overlay">
       <span translate="no" class="material-symbols-rounded export-overlay-spinner" aria-hidden="true">downloading</span>
       <span class="export-overlay-text">{{ t('teamOverview.exporting') }}</span>
     </div>
   </Teleport>
+  -->
 </template>
 
 <style scoped>
@@ -446,7 +481,8 @@ function downloadShowdownTxt() {
   top: calc(100% + 6px);
   min-width: 220px;
   padding: 6px;
-  background: var(--bg-card);
+  /* 不透明底色：半透明的 --bg-card 會透出後面的成員卡片，選單文字難讀 */
+  background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -677,7 +713,7 @@ function downloadShowdownTxt() {
   }
 
   .members-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -688,8 +724,14 @@ function downloadShowdownTxt() {
     flex-wrap: wrap;
   }
 
+  /* 手機上匯出按鈕靠左，選單比按鈕寬；靠右對齊會超出畫面左側 */
+  .export-dropdown-panel {
+    right: auto;
+    left: 0;
+  }
+
   .members-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .defense-full-grid {

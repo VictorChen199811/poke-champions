@@ -21,7 +21,7 @@
 | Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署，2026-12-13 驗收：SEO 檢查通過；手機版版面位移已修正（PR #95），實際使用者資料待 28 天後確認；INP 待處理 | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | 🟡 開發中（本機驗證完成，未合併；日文待母語者審校） | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
-| Phase 7A | 隊伍分享卡片 | P1 | ⬜ 待開始 | `feat/team-share-card` | 可下載適合分享到 X 的日文隊伍圖片 |
+| Phase 7A | 隊伍分享卡片 | P1 | 🔄 PR 審查中（真機分享面板與 X 上的顯示待確認） | [PR #102](https://github.com/VictorChen199811/poke-champions/pull/102) | 可下載適合分享到 X 的日文隊伍圖片 |
 | Phase 7B | 社群分享 | P1 | ⬜ 待開始 | `feat/social-sharing` | 分享網址、預覽及來源追蹤可用 |
 | Phase 7C | 玩家公開隊伍與收藏 | 後續評估 | ⬜ 未排期 | `feat/community-teams` | 需求、管理與資料權限先確認 |
 | Phase 8B | 留存分析 | P1 | ⬜ 待開始 | 待定 | 能按語言與來源檢視回訪及功能使用 |

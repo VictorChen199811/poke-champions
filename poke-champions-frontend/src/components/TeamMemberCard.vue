@@ -397,11 +397,13 @@ function moveTypeName(mv) {
 .mc-moves {
   margin-top: auto;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* minmax(0, …)：欄寬不被招式名稱撐開，名稱太長時以 … 截斷，卡片才不會比畫面寬 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 6px;
 }
 
 .mc-move-chip {
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -436,4 +438,13 @@ function moveTypeName(mv) {
 
 .mc-move-cat { font-size: var(--fs-2xs); color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
 .mc-move-empty { color: var(--text-muted); }
+
+/* 手機：兩欄放不下「招式名 + 分類・威力」，改成一欄 */
+@media (max-width: 480px) {
+  .mc-moves { grid-template-columns: minmax(0, 1fr); }
+  /* 頭部空間不夠：頭像縮小、圖鑑編號與名稱分兩行，四個字的名稱才不會被截成「ゲン…」 */
+  .mc-header { gap: 10px; }
+  .mc-avatar { width: 56px; height: 56px; }
+  .mc-title { flex-wrap: wrap; gap: 0 10px; }
+}
 </style>

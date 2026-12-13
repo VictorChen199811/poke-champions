@@ -3,6 +3,7 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import BaseToast from '../components/ui/BaseToast.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import ShareCardModal from '../components/ShareCardModal.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -64,13 +65,19 @@ const reported = ref(false)
 const isOwner = computed(() => team.value?.isOwner === true)
 
 const snapshotMembers = () => (Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : [])
-const { effectiveTypesOf } = useMegaEffectiveTypes(snapshotMembers)
+const { effectiveTypesOf, effectivePokemonOf } = useMegaEffectiveTypes(snapshotMembers)
 
 const filledMembers = computed(() =>
   snapshotMembers()
     .map((m, idx) => ({ ...m, slotIdx: idx }))
     .filter(m => m.pokemon)
     .map(m => ({ ...m, types: effectiveTypesOf(m) })),
+)
+
+// 分享卡片：持有 Mega 石的成員以 Mega 後的樣子顯示
+const shareCardVisible = ref(false)
+const shareCardMembers = computed(() =>
+  filledMembers.value.map(m => ({ ...m, displayPokemon: effectivePokemonOf(m) })),
 )
 
 async function copyCode() {
@@ -380,6 +387,9 @@ onMounted(() => {
             <BaseButton variant="primary" icon="construction" :disabled="!filledMembers.length" @click="requestImportToBuilder">
               {{ t('teamShare.detailPage.importToBuilder') }}
             </BaseButton>
+            <BaseButton icon="photo_library" :disabled="!filledMembers.length" @click="shareCardVisible = true">
+              {{ t('teamShareCard.open') }}
+            </BaseButton>
             <BaseButton icon="content_copy" :disabled="!filledMembers.length" @click="copyShowdown">
               {{ t('teamShare.detailPage.copyShowdown') }}
             </BaseButton>
@@ -511,6 +521,16 @@ onMounted(() => {
       @confirm="submitReport"
       @cancel="reportConfirmVisible = false"
     />
+
+    <ShareCardModal
+      v-if="team"
+      :open="shareCardVisible"
+      :members="shareCardMembers"
+      :initial-title="team.title || ''"
+      :initial-team-id="team.rentalCode || ''"
+      :battle-format="team.battleFormat || ''"
+      @close="shareCardVisible = false"
+    />
   </div>
 </template>
 
@@ -593,9 +613,9 @@ onMounted(() => {
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
 
-@media (max-width: 1024px) { .members-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1024px) { .members-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) {
-  .members-grid { grid-template-columns: 1fr; }
+  .members-grid { grid-template-columns: minmax(0, 1fr); }
   .page-header { flex-direction: column; }
   .header-actions { width: 100%; }
   .editor-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }

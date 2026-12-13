@@ -59,5 +59,10 @@ export function useMegaEffectiveTypes(getMembers) {
     { immediate: true },
   )
 
-  return { effectiveTypesOf }
+  /** 持有對應 Mega 石時回傳 Mega 後的寶可夢，否則回傳原本的 */
+  function effectivePokemonOf(member) {
+    return member?.pokemon ? effectiveOf(member) : null
+  }
+
+  return { effectiveTypesOf, effectivePokemonOf }
 }

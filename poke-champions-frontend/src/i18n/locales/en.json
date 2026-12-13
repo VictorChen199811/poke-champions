@@ -2984,6 +2984,30 @@
       "ownerVisible": "The team page shows your Google name and profile picture."
     }
   },
+  "teamShareCard": {
+    "open": "Share card (image)",
+    "modalTitle": "Team share card",
+    "titleLabel": "Team name",
+    "teamIdLabel": "Team ID (optional)",
+    "defaultTitle": "My team",
+    "generating": "Creating image…",
+    "error": "Couldn't create the image. Try again.",
+    "retry": "Retry",
+    "save": "Save image",
+    "hint": "A 16:9 image ready to post on X. On a phone you can also long-press the image to save it.",
+    "previewAlt": "Share card for “{title}”",
+    "cardTeamId": "Team ID",
+    "cardWeakness": "Shared weaknesses",
+    "cardNoWeakness": "No shared weaknesses",
+    "statShort": {
+      "hp": "HP",
+      "attack": "Atk",
+      "defense": "Def",
+      "specialAttack": "SpA",
+      "specialDefense": "SpD",
+      "speed": "Spe"
+    }
+  },
   "vgcMetaPage": {
     "title": "Usage Stats",
     "formatLabel": "Format",
