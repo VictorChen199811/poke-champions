@@ -33,6 +33,15 @@ token 24 小時內有效。Cloud Scheduler 走 `/api/internal/scheduler/**`，�
 
 若 Cloud Run 被 Game8 阻擋或長時間同步失敗，使用本機已驗收資料產生以 `ON CONFLICT` 保護的增量 SQL patch，透過 Cloud SQL Auth Proxy 匯入正式環境。
 
+### 持有物的日文名稱（2026-12 起）
+
+`sync-item-chinese-names` 的日文名稱來自 PokeAPI：新的 Mega 進化石 PokeAPI 沒有資料（日文名稱會是空的，日文頁面退回顯示中文），另有幾顆和官方名稱不同（官方會省略寶可夢名稱結尾的長音或「ン」，例如 ピクシナイト、カイリュナイト）。
+
+- 執行第 5 步之後，接著套用 `scripts/patch-held-item-japanese-names-2026-12-13.sql`。這支 patch 可重複執行，只更新列出的道具。
+- `sync-item-chinese-names?forceRefresh=true` 會把修正過的名稱蓋回 PokeAPI 的版本，之後要再套用一次。
+- patch 最後的查詢應該回傳 0 筆（沒有任何道具缺日文名稱）。有新道具時，以官方的使用可能道具名單（日文版與英文版逐項對照）補進 patch。
+- 前端 `poke-champions-frontend/src/data/itemNameOverrides.js` 有同一份名稱，作為後端資料修正前的後備；後端修正並確認後可以刪掉對應項目。
+
 ## 驗收
 
 - 當季 `season_pokemon` 與官方名冊數量相符，且 Mega 數量正確。
