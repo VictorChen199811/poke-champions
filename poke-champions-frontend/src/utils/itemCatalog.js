@@ -1,6 +1,7 @@
 import { itemRosterApi } from '../api/itemRoster'
 import { localizedName } from './localizedName'
 import { moveNameToSlug, metaStringLookupKeys } from './moveCatalog'
+import { ITEM_DISPLAY_FALLBACKS } from '../data/itemNameOverrides'
 
 let cachedCatalog = null
 let inflight = null
@@ -29,7 +30,8 @@ export async function getItemCatalog() {
 export function buildItemLookupMap(catalog) {
   const map = new Map()
   if (!Array.isArray(catalog)) return map
-  for (const it of catalog) {
+  // 圖鑑裡沒有的道具排在最後：同一個代碼圖鑑有資料時，下面的 map.has 會保留圖鑑的那一筆
+  for (const it of [...catalog, ...ITEM_DISPLAY_FALLBACKS]) {
     if (!it?.name) continue
     const keys = new Set()
     const nameLc = String(it.name).toLowerCase()
