@@ -16,10 +16,10 @@
 | Phase 1 | GA4、Search Console 串接 | 已完成 | ✅ 已完成 | 既有實作 | 能讀取基準數據 |
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
-| Phase 4 | 進階寶可夢搜尋 | P0 | 🟡 待審查 | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
-| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 開發中（本機驗證完成，未合併；DebugView 待部署後核對） | `feat/analytics-events` | 事件可在 DebugView 核對且不含個資 |
+| Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署（手機面板、收藏條件、繁中／英文待完整驗證） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
+| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署（DebugView 尚未核對） | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署（Core Web Vitals 待追蹤） | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
-| Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | `seo/pokemon-detail` | 詳情頁有資料對應的日文標題與內容 |
+| Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
 | Phase 7A | 隊伍分享卡片 | P1 | ⬜ 待開始 | `feat/team-share-card` | 可下載適合分享到 X 的日文隊伍圖片 |
 | Phase 7B | 社群分享 | P1 | ⬜ 待開始 | `feat/social-sharing` | 分享網址、預覽及來源追蹤可用 |
@@ -34,21 +34,33 @@
 
 ### P0 功能
 
-- [ ] 盤點圖鑑前端、名冊 API、招式與特性資料的完整度；記錄缺值、查詢成本及目前反查能力。
-- [ ] 複合屬性篩選（タイプ検索）：可選兩個屬性，明確顯示「同時符合」的規則。
-- [ ] 招式反查（覚える技から検索）：依可學招式縮小寶可夢清單。
-- [ ] 特性反查（特性から検索）：依一般或隱藏特性縮小清單，資料不足時顯示清楚狀態。
-- [ ] 種族值範圍篩選（種族値検索）：HP、攻擊、防禦、特攻、特防、速度分別設定範圍。
-- [ ] 速度排序（素早さ順）：至少支援升冪、降冪，並定義同速時的穩定次序。
-- [ ] 多條件交叉搜尋（詳細検索）：名稱、屬性、招式、特性、種族值可一起使用；重設可一次清除條件。
+- [x] 盤點圖鑑前端、名冊 API、招式與特性資料的完整度；記錄缺值、查詢成本及目前反查能力。
+- [x] 複合屬性篩選（タイプ検索）：可選兩個屬性，明確顯示「同時符合」的規則。
+- [x] 招式反查（覚える技から検索）：依可學招式縮小寶可夢清單。
+- [x] 特性反查（特性から検索）：依一般或隱藏特性縮小清單，資料不足時顯示清楚狀態。
+- [x] 種族值範圍篩選（種族値検索）：HP、攻擊、防禦、特攻、特防、速度分別設定範圍。
+- [x] 速度排序（素早さ順）：至少支援升冪、降冪，並定義同速時的穩定次序。
+- [x] 多條件交叉搜尋（詳細検索）：名稱、屬性、招式、特性、種族值可一起使用；重設可一次清除條件。
 
 ### P1／P2 功能
 
-- [ ] P1：條件寫入網址，重整、上一頁、分享連結後可還原；搜尋參數須與 Phase 5 的 canonical 策略一致。
+- [x] P1：條件寫入網址，重整、上一頁、分享連結後可還原；搜尋參數須與 Phase 5 的 canonical 策略一致。
 - [ ] P1：手機版「絞り込み」面板可操作全部條件，選中狀態與結果數清楚可見。
 - [ ] P2：常用搜尋條件收藏；先確定儲存位置、跨裝置需求與清除方式。
 
 **完成條件：** 常見日文搜尋情境（名稱／雙屬性／招式／特性／速度）有正確結果；交叉條件、空結果與資料載入失敗有明確回饋；繁中、英文、日文文字及手機操作均驗證。不要把使用者自由輸入傳到分析事件。
+
+**正式環境抽查（2026-12-13，PR #84 已合併並部署）：** 以網址帶條件的方式在 `/ja/pokemon` 核對。
+
+| 情境 | 結果 |
+| --- | --- |
+| `type=dragon&type2=ground&move=earthquake&ability=rough-skin&speedMin=100&sort=speed-desc` | 377 件中 1 件（ガブリアス）；重新載入後各欄位依網址還原 |
+| `type=fire&type2=flying&sort=speed-asc` | 3 件，依速度由低到高（リザードン、メガリザードンY、ファイアロー） |
+| `type=fire&type2=water&hpMin=250` | 顯示「条件に一致するポケモンが見つかりません」 |
+| 帶條件的網址 | canonical 指向 `/ja/pokemon`；主控台沒有錯誤 |
+| 手機寬度 375px | 「絞り込み・詳細検索」面板可展開、沒有橫向溢出 |
+
+未涵蓋：沒有逐一用點擊操作各個欄位（只用網址帶入）；手機面板沒有逐項操作；收藏條件只確認介面存在，沒有測儲存與套用；繁中、英文介面與資料載入失敗的回饋沒有在正式站核對。因此 P1 手機面板與 P2 收藏條件保留未勾。
 
 ## Phase 8A｜GA4 核心功能事件
 
@@ -62,6 +74,8 @@
 - [ ] 用 GA4 DebugView 核對觸發時機、重複事件、語言與來源參數；將成功儲存及完成分享評估為關鍵事件。
 
 **完成條件：** 每個事件的觸發時機和參數有文件可查，未同意分析時不送出；DebugView 可重現核心流程，且不傳個資。
+
+**狀態（2026-12-13）：** [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) 已於 2026-12-12 合併並部署。上列項目尚未在正式站或 GA4 DebugView 核對，依文件規則保留未勾。
 
 **實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
