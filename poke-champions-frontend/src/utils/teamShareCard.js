@@ -115,11 +115,14 @@ export function teamWeaknesses(cardMembers, limit = 4) {
 
 /**
  * 卡片上的寶可夢名稱。名冊裡 Mega 的日文名沒有「メガ」與 X／Y／Z（例如 charizard-mega-y 是「リザードン」），
- * 日文卡片在這裡補上，變成「メガリザードンY」。其他語言的名稱本身已含 Mega。
+ * 日文卡片在這裡補上，變成「メガリザードンY」。其他語言的名稱本身已含 Mega，只把結尾的 x／y／z 改大寫。
  */
 export function cardPokemonName(pokemon, localized, locale) {
   const name = localized || pokemon?.displayName || pokemon?.apiName || ''
-  if (locale !== 'ja' || !isMegaPokemon(pokemon) || !name || name.startsWith('メガ')) return name
+  if (!isMegaPokemon(pokemon) || !name) return name
+  // 名冊的英文名是「Mega Charizard y」，結尾的型態字母改成大寫
+  if (locale !== 'ja') return name.replace(/ ([xyz])$/, (_, v) => ` ${v.toUpperCase()}`)
+  if (name.startsWith('メガ')) return name
   const variant = /-mega-([xyz])$/.exec(String(pokemon.apiName || '').toLowerCase())
   return `メガ${name}${variant ? variant[1].toUpperCase() : ''}`
 }

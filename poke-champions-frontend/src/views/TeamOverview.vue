@@ -472,7 +472,8 @@ function downloadShowdownTxt() {
   top: calc(100% + 6px);
   min-width: 220px;
   padding: 6px;
-  background: var(--bg-card);
+  /* 不透明底色：半透明的 --bg-card 會透出後面的成員卡片，選單文字難讀 */
+  background: var(--bg-secondary);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
@@ -712,6 +713,12 @@ function downloadShowdownTxt() {
   .page-header-actions {
     width: 100%;
     flex-wrap: wrap;
+  }
+
+  /* 手機上匯出按鈕靠左，選單比按鈕寬；靠右對齊會超出畫面左側 */
+  .export-dropdown-panel {
+    right: auto;
+    left: 0;
   }
 
   .members-grid {
