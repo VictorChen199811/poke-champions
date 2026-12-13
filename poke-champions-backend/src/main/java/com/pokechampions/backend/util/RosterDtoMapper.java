@@ -19,8 +19,15 @@ public final class RosterDtoMapper {
 
     /** {@code GET /api/roster/pokemon/{apiName}/moves} 的單筆格式 */
     public static Map<String, Object> learnableMove(PokemonMove pm) {
+        Map<String, Object> m = move(pm.getMove());
+        m.put("source", pm.getSource().name());
+        m.put("verified", pm.isVerified());
+        return m;
+    }
+
+    /** 招式本身的欄位（不含與寶可夢的關聯資訊）；批次端點的招式字典用這個格式 */
+    public static Map<String, Object> move(Move move) {
         Map<String, Object> m = new LinkedHashMap<>();
-        Move move = pm.getMove();
         m.put("name", move.getName());
         m.put("displayName", move.getDisplayName());
         m.put("chineseName", move.getChineseName());
@@ -35,15 +42,20 @@ public final class RosterDtoMapper {
         m.put("description", move.getDescription());
         m.put("chineseDescription", move.getChineseDescription());
         m.put("japaneseDescription", move.getJapaneseDescription());
-        m.put("source", pm.getSource().name());
-        m.put("verified", pm.isVerified());
         return m;
     }
 
     /** {@code GET /api/roster/pokemon/{apiName}/abilities} 的單筆格式 */
     public static Map<String, Object> pokemonAbility(PokemonAbility pa) {
+        Map<String, Object> m = ability(pa.getAbility());
+        m.put("slot", pa.getSlot());
+        m.put("hidden", pa.isHidden());
+        return m;
+    }
+
+    /** 特性本身的欄位（不含欄位與隱藏標記）；批次端點的特性字典用這個格式 */
+    public static Map<String, Object> ability(Ability a) {
         Map<String, Object> m = new LinkedHashMap<>();
-        Ability a = pa.getAbility();
         m.put("name", a.getName());
         m.put("displayName", a.getDisplayName());
         m.put("chineseName", a.getChineseName());
@@ -51,8 +63,6 @@ public final class RosterDtoMapper {
         m.put("description", a.getDescription());
         m.put("chineseDescription", a.getChineseDescription());
         m.put("japaneseDescription", a.getJapaneseDescription());
-        m.put("slot", pa.getSlot());
-        m.put("hidden", pa.isHidden());
         return m;
     }
 }

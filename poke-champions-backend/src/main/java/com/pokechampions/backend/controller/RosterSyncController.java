@@ -39,6 +39,7 @@ public class RosterSyncController {
     private final HeldItemRepository heldItemRepository;
     private final AbilityRepository abilityRepository;
     private final PokemonAbilityRepository pokemonAbilityRepository;
+    private final PokemonDetailsBatchService pokemonDetailsBatchService;
 
     public RosterSyncController(OfficialRosterScraperService scraperService,
                                 PokemonSyncService pokemonSyncService,
@@ -60,7 +61,8 @@ public class RosterSyncController {
                                 PokemonMoveRepository pokemonMoveRepository,
                                 HeldItemRepository heldItemRepository,
                                 AbilityRepository abilityRepository,
-                                PokemonAbilityRepository pokemonAbilityRepository) {
+                                PokemonAbilityRepository pokemonAbilityRepository,
+                                PokemonDetailsBatchService pokemonDetailsBatchService) {
         this.scraperService = scraperService;
         this.pokemonSyncService = pokemonSyncService;
         this.typeSyncService = typeSyncService;
@@ -82,6 +84,7 @@ public class RosterSyncController {
         this.heldItemRepository = heldItemRepository;
         this.abilityRepository = abilityRepository;
         this.pokemonAbilityRepository = pokemonAbilityRepository;
+        this.pokemonDetailsBatchService = pokemonDetailsBatchService;
     }
 
     @Operation(summary = "健康檢查", description = "確認後端服務是否正常回應。")
@@ -210,6 +213,15 @@ public class RosterSyncController {
     @GetMapping("/pokemon/mega")
     public ResponseEntity<List<Pokemon>> listMega() {
         return ResponseEntity.ok(pokemonRepository.findByIsMegaTrue());
+    }
+
+    @Operation(summary = "全部寶可夢的相性、招式、特性（批次）",
+            description = "一次回傳名冊內每隻寶可夢的防禦相性、可學招式與特性。招式與特性的完整欄位放在字典裡，"
+                    + "每隻寶可夢只列 slug 與關聯欄位；展開後與 /pokemon/{apiName}/matchup、/moves、/abilities 的內容相同。"
+                    + "給前端建置時預渲染詳情頁用，避免逐隻請求。")
+    @GetMapping("/pokemon/details")
+    public ResponseEntity<PokemonDetailsBatchService.Batch> allPokemonDetails() {
+        return ResponseEntity.ok(pokemonDetailsBatchService.loadAll());
     }
 
     @Operation(summary = "查詢寶可夢屬性", description = "依 PokeAPI 風格的 apiName（如 charizard）回傳該寶可夢的屬性槽位與中英文屬性名。")

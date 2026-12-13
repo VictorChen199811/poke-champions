@@ -3143,5 +3143,37 @@
     "attack": "攻撃側でダメージ計算",
     "defend": "防御側でダメージ計算",
     "speed": "素早さを比較"
+  },
+  "seo": {
+    "pokemon": {
+      "title": "%name%の%parts%｜ポケモンチャンピオンズ",
+      "titleFallback": "%name%｜ポケモンチャンピオンズ",
+      "heading": "%name%の%parts%",
+      "partSep": "・",
+      "partStats": "種族値",
+      "partWeak": "弱点",
+      "partMoves": "覚える技",
+      "listSep": "・",
+      "quad": "%type%（4倍）",
+      "descIntro": "%name%（%types%タイプ）の対戦データ。",
+      "descIntroNoType": "%name%の対戦データ。",
+      "descStats": "種族値合計%bst%、素早さ%speed%。",
+      "descWeak": "弱点は%weak%。",
+      "descAbilities": "特性は%abilities%。",
+      "descMoves": "覚える技は%count%種類。",
+      "rankSpeed": "素早さ種族値 %value%：%total%匹中 %rank%位",
+      "rankTotal": "種族値合計 %value%：%total%匹中 %rank%位",
+      "relatedTitle": "関連ポケモン",
+      "relatedSameType": "同じタイプのポケモン",
+      "relatedNearSpeed": "素早さが近いポケモン",
+      "speedValue": "素早さ %value%",
+      "sectionStats": "種族値",
+      "sectionMatchup": "タイプ相性",
+      "sectionAbilities": "特性",
+      "sectionSpeed": "素早さ実数値（Lv.50）",
+      "sectionMoves": "覚える技",
+      "sectionTools": "このポケモンで使えるツール",
+      "hiddenAbility": "隠れ特性"
+    }
   }
 }

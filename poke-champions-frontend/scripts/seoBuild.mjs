@@ -25,6 +25,24 @@ import {
   describeStaticPage,
   stripSiteSuffix,
 } from '../src/seo/site.js'
+import {
+  STAT_KEYS,
+  baseStatTotal,
+  describePokemonPage,
+  descriptionFor,
+  expandPokemonDetailsBatch,
+  fill,
+  hasStats,
+  nameFor,
+  pokemonNameFor,
+  relatedPokemon,
+  speedRank,
+  totalRank,
+  uniqueByApiName,
+} from '../src/seo/pokemon.js'
+import { applyPokemonListOverrides } from '../src/data/pokemonRosterOverrides.js'
+import { calcDoubled, calcSpeeds } from '../src/utils/speedTiersCalc.js'
+import { HANDOFF_ACTIONS } from '../src/utils/pokemonHandoff.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -83,15 +101,18 @@ function guideArticleHtml(page, messages) {
 }
 
 /** #app 裡的靜態內容：麵包屑、標題、說明、（攻略全文）、站內主要頁面連結 */
+function crumbsHtml(trail, t) {
+  if (trail.length < 2) return ''
+  return `<nav aria-label="${escapeHtml(t('common.breadcrumb'))}"><ol>${list(trail.map((item, index) => (
+    index === trail.length - 1
+      ? `<span aria-current="page">${escapeHtml(item.name)}</span>`
+      : `<a href="${item.path}">${escapeHtml(item.name)}</a>`
+  )))}</ol></nav>`
+}
+
 function shellHtml(page, seo, { t, messages }) {
   const { locale, trail } = seo
-  const crumbs = trail.length > 1
-    ? `<nav aria-label="${escapeHtml(t('common.breadcrumb'))}"><ol>${list(trail.map((item, index) => (
-        index === trail.length - 1
-          ? `<span aria-current="page">${escapeHtml(item.name)}</span>`
-          : `<a href="${item.path}">${escapeHtml(item.name)}</a>`
-      )))}</ol></nav>`
-    : ''
+  const crumbs = crumbsHtml(trail, t)
   const heading = page.guide ? t(page.crumbKey) : stripSiteSuffix(seo.title)
   const lead = page.guide ? t(`guides.${page.guide}.lead`) : seo.description
   const siteLinks = STATIC_PAGES
@@ -109,8 +130,14 @@ function shellHtml(page, seo, { t, messages }) {
 }
 
 /** 由 dist/index.html 產生某個頁面在某個語言的完整 HTML */
-export function renderPage(template, page, locale, translator, { localeChunk = '' } = {}) {
+export function renderPage(template, page, locale, translator, options = {}) {
   const seo = describeStaticPage(page, locale, translator.t)
+  return renderHtml(template, seo, shellHtml(page, seo, translator), options)
+}
+
+/** 把一份 SEO 資料（describeStaticPage／describePokemonPage 的回傳值）和 #app 的內容套進 dist/index.html */
+export function renderHtml(template, seo, shell, { localeChunk = '' } = {}) {
+  const { locale } = seo
   let html = template
 
   html = replaceOnce(html, /<html lang="[^"]*">/, `<html lang="${locale}">`, '<html lang>')
@@ -139,8 +166,130 @@ export function renderPage(template, page, locale, translator, { localeChunk = '
     ...seo.jsonLd.map((block) => `<script type="application/ld+json">${jsonForScript(block)}</script>`),
   ].join('\n    ')
   html = replaceOnce(html, /<!--seo:links-->[\s\S]*?<!--\/seo:links-->/, links, 'seo:links 標記')
-  html = replaceOnce(html, /<!--seo:shell-->/, shellHtml(page, seo, translator), 'seo:shell 標記')
+  html = replaceOnce(html, /<!--seo:shell-->/, shell, 'seo:shell 標記')
   return html
+}
+
+const MATCHUP_GROUPS = [
+  ['quadWeaknesses', 'quadWeak'],
+  ['weaknesses', 'weak'],
+  ['resistances', 'resist'],
+  ['quadResistances', 'quadResist'],
+  ['immunities', 'immune'],
+]
+
+function table(headers, rows) {
+  const cells = (tag, row) => row.map((cell) => `<${tag}>${escapeHtml(cell ?? '—')}</${tag}>`).join('')
+  return `<table><thead><tr>${cells('th', headers)}</tr></thead><tbody>${rows.map((row) => `<tr>${cells('td', row)}</tr>`).join('')}</tbody></table>`
+}
+
+/**
+ * 寶可夢詳情頁 #app 裡的靜態內容。每個區塊只在有資料時輸出，內容和詳情頁各分頁顯示的相同：
+ * 種族值與排名、Lv.50 速度實數值、屬性相剋、特性說明、可學招式、工具入口、相關寶可夢。
+ */
+function pokemonShellHtml({ pokemon, matchup, moves, abilities }, seo, { t }, roster) {
+  const { locale } = seo
+  const k = (key) => t(`seo.pokemon.${key}`)
+  const typeLabel = (slug) => t(`pokemon.types.${slug}`)
+  const link = (p) => `<a href="/${locale}/pokemon/${encodeURIComponent(p.apiName)}">${escapeHtml(pokemonNameFor(p, locale))}</a>`
+  const out = [
+    '<div class="seo-shell">',
+    crumbsHtml(seo.trail, t),
+    `<h1>${escapeHtml(seo.heading)}</h1>`,
+    `<p>${escapeHtml(seo.description)}</p>`,
+  ]
+
+  if (hasStats(pokemon)) {
+    const ranks = [['rankSpeed', speedRank(roster, pokemon)], ['rankTotal', totalRank(roster, pokemon)]]
+      .filter(([, rank]) => rank)
+      .map(([key, rank]) => `<li>${escapeHtml(fill(k(key), rank))}</li>`)
+    out.push(
+      `<h2>${escapeHtml(k('sectionStats'))}</h2>`,
+      table(
+        [...STAT_KEYS.map((key) => t(`pokemon.stats.${key}`)), t('pokemonDetail.baseTotal')],
+        [[...STAT_KEYS.map((key) => pokemon[key]), baseStatTotal(pokemon)]],
+      ),
+      ranks.length ? `<ul>${ranks.join('')}</ul>` : '',
+    )
+    const speeds = calcSpeeds(pokemon.speed)
+    const doubled = calcDoubled(pokemon.speed)
+    out.push(
+      `<h2>${escapeHtml(k('sectionSpeed'))}</h2>`,
+      table(
+        ['noEv', 'max', 'extreme', 'doubled', 'extremeDoubled'].map((key) => t(`pokemonDetail.speedRef.${key}`)),
+        [[speeds.noEv, speeds.maxSpd, speeds.extreme, doubled.maxDoubled, doubled.extremeDoubled]],
+      ),
+    )
+  }
+
+  const matchupRows = MATCHUP_GROUPS
+    .map(([field, labelKey]) => [labelKey, Array.isArray(matchup?.[field]) ? matchup[field] : []])
+    .filter(([, items]) => items.length)
+  if (matchupRows.length) {
+    out.push(
+      `<h2>${escapeHtml(k('sectionMatchup'))}</h2>`,
+      '<dl>',
+      ...matchupRows.map(([labelKey, items]) => (
+        `<dt>${escapeHtml(t(`pokemonDetail.matchup.${labelKey}`))}</dt><dd>${escapeHtml(items.map((i) => typeLabel(i.type)).join(k('listSep')))}</dd>`
+      )),
+      '</dl>',
+    )
+  }
+
+  if (abilities?.length) {
+    out.push(
+      `<h2>${escapeHtml(k('sectionAbilities'))}</h2>`,
+      '<dl>',
+      ...abilities.map((a) => {
+        const hidden = a.hidden ? `（${k('hiddenAbility')}）` : ''
+        return `<dt>${escapeHtml(nameFor(a, locale) + hidden)}</dt><dd>${escapeHtml(descriptionFor(a, locale))}</dd>`
+      }),
+      '</dl>',
+    )
+  }
+
+  if (moves?.length) {
+    out.push(
+      `<h2>${escapeHtml(k('sectionMoves'))}</h2>`,
+      table(
+        ['name', 'type', 'category', 'power', 'accuracy'].map((key) => t(`pokemonDetail.moveTable.${key}`)),
+        moves.map((m) => [
+          nameFor(m, locale) || m.name,
+          m.type ? typeLabel(m.type) : null,
+          m.category ? t(`pokemon.categories.${String(m.category).toUpperCase()}`) : null,
+          m.power,
+          m.accuracy,
+        ]),
+      ),
+    )
+  }
+
+  out.push(
+    `<h2>${escapeHtml(k('sectionTools'))}</h2>`,
+    `<ul>${list(HANDOFF_ACTIONS.map((a) => (
+      `<a href="/${locale}${a.path}?${a.param}=${encodeURIComponent(pokemon.apiName)}" rel="nofollow">${escapeHtml(t(`quickActions.${a.id}`))}</a>`
+    )))}</ul>`,
+  )
+
+  const related = relatedPokemon(roster, pokemon)
+  const groups = [['relatedSameType', related.sameType], ['relatedNearSpeed', related.nearSpeed]].filter(([, items]) => items.length)
+  if (groups.length) {
+    out.push(`<h2>${escapeHtml(k('relatedTitle'))}</h2>`)
+    groups.forEach(([key, items]) => out.push(`<h3>${escapeHtml(k(key))}</h3><ul>${list(items.map(link))}</ul>`))
+  }
+
+  out.push('</div>')
+  return out.join('')
+}
+
+/** 由 dist/index.html 產生某隻寶可夢在某個語言的完整 HTML；data = { pokemon, matchup, moves, abilities } */
+export function renderPokemonPage(template, data, locale, translator, { roster = [], ...options } = {}) {
+  const seo = describePokemonPage({ ...data, locale, t: translator.t })
+  return renderHtml(template, seo, pokemonShellHtml(data, seo, translator, roster), options)
+}
+
+export function pokemonOutputFile(locale, apiName) {
+  return `${locale}/pokemon/${apiName}.html`
 }
 
 /** 頁面路徑 → dist 裡的檔案（首頁是 <語言>.html，避免 /ja 被轉址成 /ja/） */
@@ -181,26 +330,101 @@ export function buildSitemap(pokemonNames = []) {
   ].join('\n')
 }
 
-async function fetchPokemonNames(env) {
+function apiClient(env) {
   const apiRoot = (env.VITE_API_BASE_URL || '').replace(/\/$/, '')
-  if (!apiRoot) {
-    console.warn('[seo-sitemap] 沒有 VITE_API_BASE_URL，sitemap 不加入寶可夢詳情頁')
-    return []
+  if (!apiRoot) return null
+  const headers = env.VITE_API_KEY ? { 'X-Api-Key': env.VITE_API_KEY } : {}
+  return async (path, timeout = 30000) => {
+    const res = await fetch(`${apiRoot}/api/roster${path}`, { headers, signal: AbortSignal.timeout(timeout) })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return res.json()
+  }
+}
+
+/** 名冊（每個 apiName 一筆，已套用前端的修正）；取不到時回傳空陣列並印警告 */
+async function fetchRoster(get) {
+  if (!get) {
+    console.warn('[seo-build] 沒有 VITE_API_BASE_URL：sitemap 不加入寶可夢詳情頁，也不預渲染詳情頁')
+    return { names: [], roster: [] }
   }
   try {
-    const res = await fetch(`${apiRoot}/api/roster/pokemon`, {
-      headers: env.VITE_API_KEY ? { 'X-Api-Key': env.VITE_API_KEY } : {},
-      signal: AbortSignal.timeout(30000),
-    })
-    if (!res.ok) throw new Error(`HTTP ${res.status}`)
-    const rows = await res.json()
+    const rows = await get('/pokemon')
+    // sitemap 與預渲染只處理後端名冊裡的寶可夢；前端補上的形態（刀刃形態等）只用來算排名
     const names = [...new Set(rows.map((p) => String(p?.apiName || '').trim()).filter(Boolean))]
-    if (names.length === 0) console.warn('[seo-sitemap] 寶可夢名單是空的，sitemap 不加入寶可夢詳情頁')
-    return names
+    if (names.length === 0) console.warn('[seo-build] 寶可夢名單是空的')
+    return { names, roster: uniqueByApiName(applyPokemonListOverrides(rows)) }
   } catch (err) {
-    console.warn(`[seo-sitemap] 取不到寶可夢名單（${err.message}），sitemap 不加入寶可夢詳情頁`)
-    return []
+    console.warn(`[seo-build] 取不到寶可夢名單（${err.message}）：sitemap 不加入寶可夢詳情頁，也不預渲染詳情頁`)
+    return { names: [], roster: [] }
   }
+}
+
+/**
+ * 取每隻寶可夢的相性、招式、特性。先用批次端點（一個請求）；後端還沒有這個端點或請求失敗時，退回逐隻請求。
+ * 回傳 Map(apiName → { pokemon, matchup, moves, abilities })
+ */
+async function fetchPokemonDetails(get, names, roster) {
+  const byName = new Map(roster.map((p) => [p.apiName, p]))
+  const wanted = names.filter((name) => byName.has(name))
+  try {
+    const expanded = expandPokemonDetailsBatch(await get('/pokemon/details', 60000))
+    const result = new Map()
+    const missing = []
+    for (const name of wanted) {
+      const entry = expanded.get(name)
+      if (entry) result.set(name, { pokemon: byName.get(name), ...entry })
+      else missing.push(name)
+    }
+    if (result.size > 0) {
+      // 名冊在兩次請求之間有變動時才會發生；缺的幾隻逐隻補
+      if (missing.length) {
+        const rest = await fetchPokemonDetailsOneByOne(get, missing, byName)
+        for (const [name, entry] of rest) result.set(name, entry)
+      }
+      return result
+    }
+    console.warn('[seo-prerender] 批次端點沒有回傳任何名冊內的寶可夢，改為逐隻請求')
+  } catch (err) {
+    console.warn(`[seo-prerender] 批次端點 /pokemon/details 取不到（${err.message}），改為逐隻請求`)
+  }
+  return fetchPokemonDetailsOneByOne(get, wanted, byName)
+}
+
+/** 逐隻取相性、招式、特性（同時最多 8 個請求）。單項取不到時該項是 null，頁面就不輸出那個區塊。 */
+async function fetchPokemonDetailsOneByOne(get, names, byName) {
+  const result = new Map()
+  let failed = 0
+  const optional = async (path) => {
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        return await get(path, 15000)
+      } catch {
+        /* 重試一次 */
+      }
+    }
+    failed += 1
+    return null
+  }
+  const queue = [...names]
+  const worker = async () => {
+    for (let name = queue.shift(); name; name = queue.shift()) {
+      const encoded = encodeURIComponent(name)
+      const [matchup, moves, abilities] = await Promise.all([
+        optional(`/pokemon/${encoded}/matchup`),
+        optional(`/pokemon/${encoded}/moves`),
+        optional(`/pokemon/${encoded}/abilities`),
+      ])
+      result.set(name, {
+        pokemon: byName.get(name),
+        matchup,
+        moves: Array.isArray(moves) ? moves : [],
+        abilities: Array.isArray(abilities) ? abilities : [],
+      })
+    }
+  }
+  await Promise.all(Array.from({ length: 8 }, worker))
+  if (failed) console.warn(`[seo-prerender] 有 ${failed} 個詳情資料請求失敗，對應的區塊不會出現在預渲染的 HTML 裡`)
+  return result
 }
 
 export function seoBuildPlugin(env) {
@@ -238,7 +462,30 @@ export function seoBuildPlugin(env) {
       if (missing.length) console.warn(`[seo-prerender] 找不到語言檔的 chunk（${missing.join(', ')}），這些語言不加 modulepreload`)
       console.log(`[seo-prerender] 預渲染 ${STATIC_PAGES.length} 個頁面 × ${LOCALES.length} 種語言，共 ${count} 個檔案`)
 
-      const names = await fetchPokemonNames(env)
+      const get = apiClient(env)
+      const { names, roster } = await fetchRoster(get)
+      if (names.length) {
+        const started = Date.now()
+        const details = await fetchPokemonDetails(get, names, roster)
+        for (const locale of LOCALES) {
+          await mkdir(resolve(outDir, locale, 'pokemon'), { recursive: true })
+          for (const [apiName, data] of details) {
+            const html = renderPokemonPage(template, data, locale, translators[locale], { roster, localeChunk: localeChunks[locale] })
+            await writeFile(resolve(outDir, pokemonOutputFile(locale, apiName)), html)
+          }
+        }
+        // 不同型態的頁面如果同名，標題就會重複：列出來提醒補 src/data/pokemonFormLabels.js
+        for (const locale of LOCALES) {
+          const seen = new Map()
+          for (const { pokemon } of details.values()) {
+            const name = pokemonNameFor(pokemon, locale)
+            seen.set(name, [...(seen.get(name) || []), pokemon.apiName])
+          }
+          const dup = [...seen].filter(([, apiNames]) => apiNames.length > 1)
+          if (dup.length) console.warn(`[seo-prerender] ${locale} 有 ${dup.length} 組名稱重複：${dup.slice(0, 5).map(([n, a]) => `${n}（${a.join(', ')}）`).join('；')}`)
+        }
+        console.log(`[seo-prerender] 寶可夢詳情頁 ${details.size} 隻 × ${LOCALES.length} 種語言（${((Date.now() - started) / 1000).toFixed(1)} 秒）`)
+      }
       await writeFile(resolve(outDir, 'sitemap.xml'), buildSitemap(names))
       console.log(`[seo-sitemap] 固定頁面 ${STATIC_PAGES.length} 個、寶可夢 ${names.length} 隻，× ${LOCALES.length} 種語言`)
     },
