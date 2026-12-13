@@ -410,6 +410,10 @@ Core Web Vitals 的說明與待辦：
 | `/ja/damage-calc` | 天候按鈕為 晴れ／雨／砂嵐／雪，沒有橫向溢出；頁面上找不到 せいかく、もちもの 等舊寫法 |
 | `/zh-TW/guide/ko-chance` | 標題與段落正確 |
 
+同日稍後（Phase 7A、7B 部署之後）重新檢查：十個主題對應的十篇日文攻略與六篇新文章的繁中、英文版（共 22 個網址）都回應 200，日文標題正確；sitemap 仍為 1,233 個網址。
+
+`scripts/check_i18n_parity.py` 會回報 `guides.speed_control_doubles`、`guides.team_analysis`、`guides.speed_tiers` 的結構不一致：這三篇的日文版各比繁中、英文多一節，是「既有文章的改寫只做日文版」的結果，不是缺漏。這支腳本不在 CI 內。
+
 完成條件中還沒達成的兩項：
 
 - **日文審校**：只有模型校對，沒有日本母語者的人工審校。
