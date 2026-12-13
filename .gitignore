@@ -5,3 +5,11 @@ node_modules/
 poke-champions-frontend/dist/
 poke-champions-backend/target/
 plakoro-battle/functions/lib/
+
+# Local secrets: never commit
+.env
+.env.local
+.env.*.local
+poke-champions-backend/src/main/resources/application-local.properties
+*service-account*.json
+*-credentials.json
