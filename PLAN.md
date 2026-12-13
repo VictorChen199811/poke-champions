@@ -17,7 +17,7 @@
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
 | Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署，2026-12-13 驗收通過（資料載入失敗的回饋未在正式站驗證） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
-| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署，2026-12-13 驗收：8 個事件通過；`team_save`、`team_share` 未驗，GA4 後台設定未做 | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
+| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署，2026-12-13 驗收：8 個事件通過；GA4 後台設定已完成；`team_save`、`team_share` 未在正式站觸發過；後續修正在 PR #97（未合併） | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署，2026-12-13 驗收：SEO 檢查通過；手機版版面位移已修正（PR #95），實際使用者資料待 28 天後確認；INP 待處理 | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
@@ -77,7 +77,7 @@
 
 發現的問題與未涵蓋：
 
-- 種族值下限大於上限時（例如 HP 150–100）只顯示一般的空結果訊息，沒有提示範圍填反。
+- 種族值下限大於上限時（例如 HP 150–100）只顯示一般的空結果訊息，沒有提示範圍填反。→ 修正在 [PR #97](https://github.com/VictorChen199811/poke-champions/pull/97)（2026-12-13 開立，尚未合併）：欄位旁與空結果區顯示提示（三語），不自動對調數值。本機 375px 寬驗證通過，正式站尚未驗證。
 - 「資料載入失敗有明確回饋」沒有在正式站驗證（無法在正式站製造失敗）。
 - 驗收時存了一筆測試用的收藏條件，已刪除。
 
@@ -117,6 +117,17 @@
 - `?ga_debug=1` 在圖鑑頁不會生效：除錯旗標是在送出事件時才從網址讀取，而圖鑑頁一操作就改寫網址參數，旗標還沒記下就消失。`docs/analytics-events.md` 舉的例子正是 `/ja/pokemon?ga_debug=1`。在攻略頁開啟則正常。應改成進站時就讀取。
 - GA4 後台的自訂維度是 0 個，也沒有關鍵事件：文件列的後台人工設定還沒做，事件參數目前無法在報表中使用。
 - 因為上一點的除錯旗標問題，驗收時在圖鑑、詳情、傷害計算、速度比較頁送出的十來筆事件沒有除錯標記，已進入 GA4 正式資料。
+
+**後續處理（2026-12-13）**
+
+| 項目 | 狀態 |
+| --- | --- |
+| GA4 自訂維度 | 已在 GA4 後台建立 13 個事件範圍的維度：`site_locale`、`search_location`、`query_script`、`filter_types`、`apply_source`、`method`、`battle_format`、`visibility`、`calc_source`、`guide_slug`、`from_locale`、`to_locale`、`pokemon`。只對建立之後收到的事件生效，報表約 24–48 小時後可用。數值參數沒有建立自訂指標 |
+| GA4 關鍵事件 | 已把 `team_save`、`team_share` 登記為重要事件（以「使用程式碼建立」登記名稱）；不設定預設金額，計算方式為每個事件一次 |
+| `?ga_debug=1` 在圖鑑頁不生效 | 修正在 [PR #97](https://github.com/VictorChen199811/poke-champions/pull/97)（尚未合併）：改成進站與每次導覽時讀取旗標。本機驗證通過，正式站尚未驗證 |
+| `team_save`、`team_share` | PR #97 對照文件檢查了呼叫處的觸發時機、`method` 值與參數，沒有發現不符，並補上參數白名單測試。仍未在正式站實際觸發過 |
+
+程式修正由 Codex 實作，經檢查與本機瀏覽器驗證後提交。
 
 **實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
@@ -175,7 +186,7 @@ Core Web Vitals 的說明與待辦：
 尚未完成：
 
 - 實際使用者資料是 28 天滾動的，要到 2027-01 中旬才會完全反映；屆時重看 PageSpeed 與 Search Console 的網站體驗核心指標報表。
-- INP 237 毫秒（需改善）沒有處理。
+- INP 237 毫秒（需改善）：PR #97（尚未合併）在圖鑑卡片加上 `v-memo`，是依程式碼推測的低風險改善，沒有效能剖析資料，成效要看之後的實際使用者資料。未實作的建議：名稱搜尋加上延遲計算、減少詳情頁的連鎖重算。
 - 內容很短的頁面現在要捲動才看得到頁尾。
 - 上方清單中的圖片尺寸與字型樣式表兩項尚未處理。
 
