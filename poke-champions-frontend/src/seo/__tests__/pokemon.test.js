@@ -107,12 +107,51 @@ describe('型態名稱', () => {
   it('日文補上メガ與型態，不同型態不會同名', () => {
     expect(name('garchomp', 'ガブリアス')).toBe('ガブリアス')
     expect(name('garchomp-mega', 'ガブリアス')).toBe('メガガブリアス')
-    expect(name('charizard-mega-x', 'リザードン')).toBe('メガリザードンX')
+    expect(name('charizard-mega-x', 'リザードン')).toBe('メガリザードンＸ')
+    expect(name('charizard-mega-y', 'リザードン')).toBe('メガリザードンＹ')
+    expect(name('garchomp-mega-z', 'ガブリアス')).toBe('メガガブリアスＺ')
     expect(name('meganium', 'メガニウム')).toBe('メガニウム')
     expect(name('meganium-mega', 'メガニウム')).toBe('メガメガニウム')
     expect(name('raichu-alola', 'ライチュウ')).toBe('ライチュウ（アローラのすがた）')
     expect(name('rotom-wash', 'ロトム')).toBe('ウォッシュロトム')
     expect(name('lycanroc-dusk', 'ルガルガン')).toBe('ルガルガン（たそがれのすがた）')
+  })
+
+  it('特殊なすがたの表記', () => {
+    const cases = [
+      ['greninja-battle-bond', 'ゲッコウガ', 'ゲッコウガ（きずなへんげ）'],
+      ['maushold-family-of-three', 'イッカネズミ', 'イッカネズミ（３びきかぞく）'],
+      ['maushold-family-of-four', 'イッカネズミ', 'イッカネズミ（４ひきかぞく）'],
+      // 名冊裡只有一種すがた的種族不加標籤，標題維持一般搜尋用的名稱
+      ['aegislash-shield', 'ギルガルド', 'ギルガルド'],
+      ['mimikyu-disguised', 'ミミッキュ', 'ミミッキュ'],
+      ['morpeko-full-belly', 'モルペコ', 'モルペコ'],
+      ['palafin-zero', 'イルカマン', 'イルカマン（ナイーブフォルム）'],
+      ['palafin-hero', 'イルカマン', 'イルカマン（マイティフォルム）'],
+      ['floette-eternal', 'フラエッテ', 'フラエッテ（えいえんのはな）'],
+      ['rotom-heat', 'ロトム', 'ヒートロトム'],
+      ['rotom-wash', 'ロトム', 'ウォッシュロトム'],
+      ['rotom-frost', 'ロトム', 'フロストロトム'],
+      ['rotom-fan', 'ロトム', 'スピンロトム'],
+      ['rotom-mow', 'ロトム', 'カットロトム'],
+    ]
+    for (const [apiName, base, expected] of cases) expect(name(apiName, base), apiName).toBe(expected)
+  })
+
+  it('同じ種族の各 apiName が異なる日本語表示名になる', () => {
+    const groups = [
+      ['ガブリアス', ['garchomp', 'garchomp-mega', 'garchomp-mega-z']],
+      ['リザードン', ['charizard-mega-x', 'charizard-mega-y']],
+      ['ロトム', ['rotom-heat', 'rotom-wash', 'rotom-frost', 'rotom-fan', 'rotom-mow']],
+      ['イッカネズミ', ['maushold-family-of-three', 'maushold-family-of-four']],
+      ['イルカマン', ['palafin-zero', 'palafin-hero']],
+      ['ルガルガン', ['lycanroc-midday', 'lycanroc-midnight', 'lycanroc-dusk']],
+      ['シャリタツ', ['tatsugiri-curly', 'tatsugiri-droopy', 'tatsugiri-stretchy', 'tatsugiri-mega']],
+    ]
+    for (const [base, apiNames] of groups) {
+      const labels = apiNames.map((apiName) => name(apiName, base))
+      expect(new Set(labels).size, base).toBe(apiNames.length)
+    }
   })
 
   it('名冊已經帶型態時不重複加', () => {
@@ -123,7 +162,13 @@ describe('型態名稱', () => {
 
   it('中英文只補名冊裡重複的型態', () => {
     expect(pokemonNameFor({ apiName: 'maushold-family-of-four', displayName: 'Maushold' }, 'en')).toBe('Maushold (Family of Four)')
-    expect(pokemonNameFor({ apiName: 'squawkabilly-green-plumage', chineseName: '怒鸚哥' }, 'zh-TW')).toBe('怒鸚哥（綠色羽毛）')
+    expect(pokemonNameFor({ apiName: 'maushold-family-of-three', displayName: 'Maushold' }, 'en')).toBe('Maushold (Family of Three)')
+    expect(pokemonNameFor({ apiName: 'maushold-family-of-four', chineseName: '一家鼠' }, 'zh-TW')).toBe('一家鼠（四隻家庭）')
+    expect(pokemonNameFor({ apiName: 'maushold-family-of-three', chineseName: '一家鼠' }, 'zh-TW')).toBe('一家鼠（三隻家庭）')
+    expect(pokemonNameFor({ apiName: 'squawkabilly-green-plumage', chineseName: '怒鸚哥' }, 'zh-TW')).toBe('怒鸚哥（綠羽毛）')
+    expect(pokemonNameFor({ apiName: 'squawkabilly-yellow-plumage', chineseName: '怒鸚哥' }, 'zh-TW')).toBe('怒鸚哥（黃羽毛）')
+    expect(pokemonNameFor({ apiName: 'squawkabilly-green-plumage', displayName: 'Squawkabilly' }, 'en')).toBe('Squawkabilly (Green Plumage)')
+    expect(pokemonNameFor({ apiName: 'squawkabilly-yellow-plumage', displayName: 'Squawkabilly' }, 'en')).toBe('Squawkabilly (Yellow Plumage)')
     expect(pokemonNameFor({ apiName: 'garchomp-mega', displayName: 'Mega Garchomp' }, 'en')).toBe('Mega Garchomp')
   })
 })
