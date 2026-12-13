@@ -64,15 +64,16 @@ router.afterEach((to, from, failure) => {
   const { t, locale } = i18n.global
   const key = to.meta.key ?? 'home'
   const pokemon = db.pokemon.get(to.params.pokemon)
-  // 找不到的寶可夢退回圖鑑的標題
-  const base = key === 'pokemon' && !pokemon ? 'moves' : key
+  const missingPokemon = key === 'pokemon' && !pokemon
+  const base = missingPokemon ? 'notFound' : key
   const counts = { rules: faq.items.length, products: productData.products.length, dice: diceData.dice.length, chips: Object.keys(chipData.products).length }
   const params = pokemon ? { name: pokemonName(pokemon.id, pokemon.nameJa, locale.value) } : { n: counts[base] ?? 0 }
   document.title = t(`meta.${base}.title`, params)
   document.querySelector('meta[name="description"]')?.setAttribute('content', t(`meta.${base}.description`, params))
   // 帳號頁是個人的內容、還沒做好的功能頁沒有內容，都不需要被收錄
-  setRobots(to.name === 'not-found' || to.name === 'me' || to.meta.key === 'friends' || !!to.meta.comingSoon)
-  setHeadLinks(to)
+  const noindex = missingPokemon || ['not-found', 'me', 'pvp-room'].includes(to.name) || to.meta.key === 'friends' || !!to.meta.comingSoon
+  setRobots(noindex)
+  setHeadLinks(to, noindex)
 })
 
 /** 找不到的頁面不要被搜尋引擎收錄 */
@@ -89,18 +90,16 @@ function setRobots(noindex) {
 
 const SITE = 'https://victorpoke-champions.com'
 /** 告訴搜尋引擎這一頁的正式網址，以及其他語言的版本在哪裡（和 sitemap.xml 一致） */
-function setHeadLinks(to) {
+function setHeadLinks(to, noindex) {
   document.head.querySelectorAll('link[data-plakoro-seo]').forEach((el) => el.remove())
-  if (!to.params.locale || to.name === 'not-found') return
+  if (!to.params.locale || noindex) return
   const add = (attrs) => {
     const link = document.createElement('link')
     link.dataset.plakoroSeo = ''
     for (const [k, v] of Object.entries(attrs)) link.setAttribute(k, v)
     document.head.appendChild(link)
   }
-  // 房間網址、加好友連結是私人的；查詢參數（篩選、搜尋）不算獨立的頁面
-  const privateOf = { 'pvp-room': 'pvp', 'friends-add': 'friends' }[to.name]
-  const path = privateOf ? router.resolve({ name: privateOf, params: { locale: to.params.locale } }).path : to.path
+  const path = to.path
   const base = import.meta.env.BASE_URL.replace(/\/$/, '')
   const href = (locale) => SITE + base + path.replace(`/${to.params.locale}`, `/${locale}`)
   add({ rel: 'canonical', href: href(to.params.locale) })
