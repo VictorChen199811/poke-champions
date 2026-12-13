@@ -704,7 +704,7 @@ function downloadShowdownTxt() {
   }
 
   .members-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -722,7 +722,7 @@ function downloadShowdownTxt() {
   }
 
   .members-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .defense-full-grid {

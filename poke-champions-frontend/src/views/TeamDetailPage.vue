@@ -613,9 +613,9 @@ onMounted(() => {
 .modal-enter-active, .modal-leave-active { transition: opacity 0.2s; }
 .modal-enter-from, .modal-leave-to { opacity: 0; }
 
-@media (max-width: 1024px) { .members-grid { grid-template-columns: 1fr; } }
+@media (max-width: 1024px) { .members-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 768px) {
-  .members-grid { grid-template-columns: 1fr; }
+  .members-grid { grid-template-columns: minmax(0, 1fr); }
   .page-header { flex-direction: column; }
   .header-actions { width: 100%; }
   .editor-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }
