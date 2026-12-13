@@ -26,7 +26,7 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | `speed_compare` | 我方與對手各至少一隻有速度資料，陣容維持 1.5 秒。同一陣容不重複。 | `ally_count`、`foe_count`、`sort_metric` | `SpeedComparePage.vue` |
 | `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`showdown_import`／`shared_team`） | `useTeamStore.js` |
 | `team_save` | 隊伍成功存到帳號：分享視窗送出成功（`create`）、隊伍頁編輯儲存成功（`update`）。建構器的本機自動儲存不算。 | `method`、`member_count`、`battle_format`、`visibility`（`public`／`private`）、`has_rental_code` | `ShareTeamModal.vue`、`TeamDetailPage.vue` |
-| `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
+| `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）、儲存或以系統分享面板送出分享卡片（`share_card`；取消分享面板不送）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`ShareCardModal.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
 | `guide_read` | 攻略文章停留 15 秒。換文章或離開重新計時。（「開啟」由 `page_view` 記錄。） | `guide_slug` | `GuidePage.vue` |
 | `language_switch` | 使用者從語言選單換成另一種語言。 | `from_locale`、`to_locale` | `App.vue` |
 

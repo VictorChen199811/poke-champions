@@ -3029,6 +3029,30 @@
       "ownerVisible": "チームページには、あなたのGoogle アカウントの表示名とプロフィール画像が表示されます。"
     }
   },
+  "teamShareCard": {
+    "open": "共有カード（画像）",
+    "modalTitle": "チーム共有カード",
+    "titleLabel": "チーム名",
+    "teamIdLabel": "チームID（任意）",
+    "defaultTitle": "マイチーム",
+    "generating": "画像を作成中…",
+    "error": "画像を作成できませんでした。もう一度お試しください。",
+    "retry": "再試行",
+    "save": "画像保存",
+    "hint": "Xにそのまま投稿できる 16:9 の画像です。スマホでは画像を長押しして保存することもできます。",
+    "previewAlt": "「{title}」の共有カード",
+    "cardTeamId": "チームID",
+    "cardWeakness": "重なる弱点",
+    "cardNoWeakness": "重なる弱点なし",
+    "statShort": {
+      "hp": "H",
+      "attack": "A",
+      "defense": "B",
+      "specialAttack": "C",
+      "specialDefense": "D",
+      "speed": "S"
+    }
+  },
   "vgcMetaPage": {
     "title": "環境統計",
     "formatLabel": "レギュレーション",

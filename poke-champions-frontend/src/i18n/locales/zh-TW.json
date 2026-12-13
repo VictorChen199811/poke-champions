@@ -2984,6 +2984,30 @@
       "ownerVisible": "隊伍頁面會顯示你的 Google 名稱與大頭貼。"
     }
   },
+  "teamShareCard": {
+    "open": "分享卡片（圖片）",
+    "modalTitle": "隊伍分享卡片",
+    "titleLabel": "隊伍名稱",
+    "teamIdLabel": "隊伍 ID（選填）",
+    "defaultTitle": "我的隊伍",
+    "generating": "正在產生圖片…",
+    "error": "圖片產生失敗，請再試一次。",
+    "retry": "重試",
+    "save": "儲存圖片",
+    "hint": "這是可直接貼到 X 的 16:9 圖片。手機上也可以長按圖片儲存。",
+    "previewAlt": "「{title}」的分享卡片",
+    "cardTeamId": "隊伍 ID",
+    "cardWeakness": "重疊弱點",
+    "cardNoWeakness": "沒有重疊弱點",
+    "statShort": {
+      "hp": "HP",
+      "attack": "攻擊",
+      "defense": "防禦",
+      "specialAttack": "特攻",
+      "specialDefense": "特防",
+      "speed": "速度"
+    }
+  },
   "vgcMetaPage": {
     "title": "環境統計",
     "formatLabel": "賽制",

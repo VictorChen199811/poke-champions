@@ -10,6 +10,7 @@ import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { useTeamStore, ALL_TYPES } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
+import ShareCardModal from '../components/ShareCardModal.vue'
 import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { defenseMultipliers, isKnownStatusMove } from '../utils/battleRules'
@@ -21,7 +22,7 @@ const { localePath } = useLocalePath()
 const { teamMembers } = useTeamStore()
 const { resolvedTheme } = useTheme()
 
-const { effectiveTypesOf } = useMegaEffectiveTypes(() => teamMembers)
+const { effectiveTypesOf, effectivePokemonOf } = useMegaEffectiveTypes(() => teamMembers)
 
 const filledMembers = computed(() =>
   teamMembers
@@ -31,6 +32,11 @@ const filledMembers = computed(() =>
 )
 
 const teamCount = computed(() => filledMembers.value.length)
+
+// 分享卡片：持有 Mega 石的成員以 Mega 後的樣子顯示
+const shareCardMembers = computed(() =>
+  filledMembers.value.map(m => ({ ...m, displayPokemon: effectivePokemonOf(m) }))
+)
 
 // ═══════════════════════════════════════════════════
 //  隊伍整體分析
@@ -80,6 +86,13 @@ const downloading = ref(false)
 const exportOverlayVisible = ref(false)
 const exportMenu = ref(null)
 const shareModalVisible = ref(false)
+const shareCardVisible = ref(false)
+
+function openShareCard() {
+  if (teamCount.value === 0) return
+  closeExportMenu()
+  shareCardVisible.value = true
+}
 
 function closeExportMenu() {
   const el = exportMenu.value
@@ -226,6 +239,15 @@ function downloadShowdownTxt() {
               <button
                 type="button"
                 class="export-dropdown-item"
+                :disabled="teamCount === 0"
+                @click="openShareCard"
+              >
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">photo_library</span>
+                {{ t('teamShareCard.open') }}
+              </button>
+              <button
+                type="button"
+                class="export-dropdown-item"
                 :disabled="teamCount === 0 || downloading"
                 @click="downloadOverviewPng"
               >
@@ -363,9 +385,13 @@ function downloadShowdownTxt() {
       </section>
     </template>
 
-    <ToolInfoPanel section-key="teamOverview" />
+    <!-- 說明區不放進匯出的圖片 -->
+    <div class="overview-export-ignore">
+      <ToolInfoPanel section-key="teamOverview" />
+    </div>
 
     <ShareTeamModal :visible="shareModalVisible" @close="shareModalVisible = false" />
+    <ShareCardModal :open="shareCardVisible" :members="shareCardMembers" @close="shareCardVisible = false" />
   </div>
 
   <Teleport to="body">
