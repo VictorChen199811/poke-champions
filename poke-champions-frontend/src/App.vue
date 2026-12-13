@@ -882,6 +882,9 @@ onUnmounted(() => {
 
 .main-content {
   flex: 1;
+  /* 資料載入前主內容很短，頁尾會先出現在畫面內，內容載入後再被推走（CLS）。
+     讓主內容至少佔滿一個畫面高度，頁尾一開始就在畫面外。 */
+  min-height: 100vh;
   padding: 40px 0;
   animation: fadeIn 0.4s ease;
 }
