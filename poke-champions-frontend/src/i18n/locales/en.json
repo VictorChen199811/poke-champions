@@ -894,6 +894,7 @@
       "stats": "Base stat ranges",
       "minimum": "Minimum {stat}",
       "maximum": "Maximum {stat}",
+      "minAboveMax": "Minimum is greater than maximum.",
       "min": "Min",
       "max": "Max",
       "sort": "Sort by",

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { EVENT_PARAMS, createSettledTracker, queryScript, sanitizeParams, trackEvent } from '../analytics'
+import { EVENT_PARAMS, captureGaDebug, createSettledTracker, queryScript, sanitizeParams, trackEvent } from '../analytics'
 import { CONSENT_STORAGE_KEY } from '../../composables/useConsent'
 
 function stubWindow({ pathname = '/ja/pokemon', search = '' } = {}) {
@@ -47,18 +47,41 @@ describe('trackEvent', () => {
 
   it('?ga_debug=1 之後的事件帶 debug_mode，直到 ?ga_debug=0', () => {
     const gtag = stubWindow({ search: '?ga_debug=1' })
+    captureGaDebug()
     trackEvent('language_switch', { from_locale: 'ja', to_locale: 'en' })
     expect(gtag.mock.calls[0][2].debug_mode).toBe(true)
     window.location.search = ''
     trackEvent('language_switch', { from_locale: 'en', to_locale: 'ja' })
     expect(gtag.mock.calls[1][2].debug_mode).toBe(true)
     window.location.search = '?ga_debug=0'
+    captureGaDebug()
     trackEvent('language_switch', { from_locale: 'ja', to_locale: 'en' })
     expect(gtag.mock.calls[2][2]).not.toHaveProperty('debug_mode')
+  })
+
+  it('事件前網址被篩選同步清掉，仍保留導覽時的除錯設定', () => {
+    const gtag = stubWindow({ search: '?ga_debug=1' })
+    captureGaDebug()
+    window.location.search = '?q=ガブ'
+    trackEvent('pokemon_search', { search_location: 'pokedex', query_length: 2 })
+    expect(gtag.mock.calls[0][2].debug_mode).toBe(true)
+    captureGaDebug('?ga_debug=0')
+    trackEvent('pokemon_search', { search_location: 'pokedex', query_length: 2 })
+    expect(gtag.mock.calls[1][2]).not.toHaveProperty('debug_mode')
   })
 })
 
 describe('sanitizeParams', () => {
+  it('team_save 與 team_share 只接受文件列出的參數，不送隊伍文字與代碼', () => {
+    expect(sanitizeParams('team_save', {
+      method: 'create', member_count: 6, battle_format: 'doubles', visibility: 'private', has_rental_code: true,
+      title: 'My Team', description: 'secret', rentalCode: '123456', shareCode: 'abc123',
+    })).toEqual({ method: 'create', member_count: 6, battle_format: 'doubles', visibility: 'private', has_rental_code: true })
+    expect(sanitizeParams('team_share', {
+      method: 'copy_link', member_count: 6, title: 'My Team', description: 'secret', rentalCode: '123456', shareCode: 'abc123',
+    })).toEqual({ method: 'copy_link', member_count: 6 })
+    expect(sanitizeParams('team_share', { method: 'my team name', member_count: 6 })).toEqual({ member_count: 6 })
+  })
   it('丟掉表外的參數', () => {
     expect(sanitizeParams('team_save', { method: 'create', member_count: 6, title: 'my-team', email: 'a' }))
       .toEqual({ method: 'create', member_count: 6 })

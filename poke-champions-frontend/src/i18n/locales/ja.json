@@ -895,6 +895,7 @@
       "stats": "種族値検索",
       "minimum": "{stat}の下限",
       "maximum": "{stat}の上限",
+      "minAboveMax": "下限が上限を超えています。",
       "min": "下限",
       "max": "上限",
       "sort": "並び順",

@@ -3,6 +3,7 @@ import i18n from '../i18n'
 import { SUPPORTED_LOCALES, detectLocale, loadLocale, setLocale } from '../i18n'
 import { useAuth } from '../composables/useAuth'
 import { applyAdminSeo, applyRouteSeo } from '../seo/runtime'
+import { captureGaDebug } from '../utils/analytics'
 // 首頁直接打包進主程式；其他頁面各自一個 chunk，進到該頁才下載（減少每一頁都要載入的 JavaScript）
 import HomePage from '../views/HomePage.vue'
 
@@ -268,6 +269,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
+  captureGaDebug(to.fullPath.split('?')[1]?.split('#')[0] || '')
   if (to.path.startsWith('/admin')) return
   const locale = to.params.locale
   if (locale && SUPPORTED_LOCALES.includes(locale)) {

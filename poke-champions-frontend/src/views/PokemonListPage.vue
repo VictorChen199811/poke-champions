@@ -13,7 +13,7 @@ import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { pokemonTypesForDisplay } from '../utils/pokemonTypesDisplay'
 import { localizedName } from '../utils/localizedName'
 import { useLocalePath } from '../composables/useLocalePath'
-import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced } from '../utils/advancedPokemonSearch'
+import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced, invalidStatRanges } from '../utils/advancedPokemonSearch'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
 
@@ -266,6 +266,7 @@ const selectedTypeLabel = computed(() => {
 })
 
 const filtered = computed(() => filterPokemonAdvanced(pokemonList.value, filters, moveLearners.value, abilityPokemon.value))
+const reversedStats = computed(() => invalidStatRanges(filters))
 
 function getTypeClass(typeName) {
   const slug = String(typeName || '').toLowerCase().replace(/\s+/g, '-')
@@ -437,13 +438,14 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
           <span>{{ t(`pokemon.stats.${field}`) }}</span>
           <label>
             <span class="sr-only">{{ t('pokemonList.advanced.minimum', { stat: t(`pokemon.stats.${field}`) }) }}</span>
-            <input v-model="filters[`${field}Min`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.min')" :aria-label="t('pokemonList.advanced.minimum', { stat: t(`pokemon.stats.${field}`) })" />
+            <input v-model="filters[`${field}Min`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.min')" :aria-label="t('pokemonList.advanced.minimum', { stat: t(`pokemon.stats.${field}`) })" :aria-invalid="reversedStats.includes(field)" :aria-describedby="reversedStats.includes(field) ? `stat-range-${field}` : undefined" />
           </label>
           <span aria-hidden="true">–</span>
           <label>
             <span class="sr-only">{{ t('pokemonList.advanced.maximum', { stat: t(`pokemon.stats.${field}`) }) }}</span>
-            <input v-model="filters[`${field}Max`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.max')" :aria-label="t('pokemonList.advanced.maximum', { stat: t(`pokemon.stats.${field}`) })" />
+            <input v-model="filters[`${field}Max`]" type="number" min="0" max="255" inputmode="numeric" :placeholder="t('pokemonList.advanced.max')" :aria-label="t('pokemonList.advanced.maximum', { stat: t(`pokemon.stats.${field}`) })" :aria-invalid="reversedStats.includes(field)" :aria-describedby="reversedStats.includes(field) ? `stat-range-${field}` : undefined" />
           </label>
+          <span v-if="reversedStats.includes(field)" :id="`stat-range-${field}`" class="stat-range-error" role="status">{{ t('pokemonList.advanced.minAboveMax') }}</span>
         </div>
       </div>
 
@@ -519,6 +521,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
       <router-link
         v-for="p in filtered"
         :key="p.id ?? `${p.apiName}-${p.formId}`"
+        v-memo="[p, locale]"
         :to="localePath(`/pokemon/${p.apiName}`)"
         class="pokemon-card"
       >
@@ -548,6 +551,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
     </div>
 
     <AsyncState v-if="!loading && !relationLoading && !error && !moveError && !abilityError && filtered.length === 0" state="empty" icon="search_off" :message="search.trim() ? t('pokemonList.emptyWithQuery', { query: search.trim() }) : t('pokemonList.empty')">
+      <p v-if="reversedStats.length" class="empty-tip" role="status">{{ t('pokemonList.advanced.minAboveMax') }}</p>
       <p class="empty-tip">{{ t('pokemonList.emptyTip') }}</p>
 
       <div v-if="hasActiveFilters" class="empty-filters">
@@ -849,6 +853,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 .stat-filter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 20px; }
 .stat-filter { display: grid; grid-template-columns: minmax(80px, 1fr) minmax(70px, 95px) auto minmax(70px, 95px); align-items: center; gap: 8px; color: var(--text-secondary); font-size: var(--fs-sm); }
 .stat-filter input { font-variant-numeric: tabular-nums; }
+.stat-range-error { grid-column: 1 / -1; color: var(--danger); min-width: 0; overflow-wrap: anywhere; }
 .advanced-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
 .favorite-actions { display: flex; align-items: end; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .favorite-actions .advanced-field { min-width: 240px; flex: 1; }

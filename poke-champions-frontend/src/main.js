@@ -3,6 +3,9 @@ import './style.css'
 import App from './App.vue'
 import router from './router'
 import i18n, { SUPPORTED_LOCALES, detectLocale, loadLocale } from './i18n'
+import { captureGaDebug } from './utils/analytics'
+
+captureGaDebug()
 
 // 先載入這次要顯示的語言再掛載（網址有語系就用網址的，否則用偵測結果），避免畫面先露出翻譯 key
 const urlLocale = window.location.pathname.split('/')[1]

@@ -44,7 +44,7 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 ## 用 DebugView 核對
 
 1. 開啟網站並在同意橫幅按「接受」。
-2. 在任一頁網址加上 `?ga_debug=1`（例如 `/ja/pokemon?ga_debug=1`）。之後這個分頁送出的核心事件都帶 `debug_mode: true`，直到關閉分頁或開啟 `?ga_debug=0`。
+2. 在任一頁網址加上 `?ga_debug=1`（例如 `/ja/pokemon?ga_debug=1`）。開頁與每次導覽時會先將此開關記在分頁的 sessionStorage，因此圖鑑篩選改寫網址後仍有效。之後這個分頁送出的核心事件都帶 `debug_mode: true`，直到關閉分頁或開啟 `?ga_debug=0`。
 3. GA4 → 管理 → DebugView，依下表操作並核對事件與參數。
 
 | 流程 | 預期事件 |

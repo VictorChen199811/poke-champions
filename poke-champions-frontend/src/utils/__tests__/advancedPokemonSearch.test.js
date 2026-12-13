@@ -1,5 +1,16 @@
 import { expect, it } from 'vitest'
-import { filterPokemonAdvanced, readPokemonFilters, writePokemonFilters } from '../advancedPokemonSearch'
+import { filterPokemonAdvanced, invalidStatRanges, readPokemonFilters, writePokemonFilters } from '../advancedPokemonSearch'
+
+it('detects each reversed valid stat range without changing the bounds', () => {
+  const filters = readPokemonFilters({ hpMin: '150', hpMax: '100', speedMin: '100', speedMax: '100', attackMin: '90' })
+  expect(invalidStatRanges(filters)).toEqual(['hp'])
+  expect(filters.hpMin).toBe('150')
+  expect(filters.hpMax).toBe('100')
+  filters.speedMin = 110
+  expect(invalidStatRanges(filters)).toEqual(['hp', 'speed'])
+  filters.hpMax = ''
+  expect(invalidStatRanges(filters)).toEqual(['speed'])
+})
 
 const roster = [
   { apiName: 'charizard', displayName: 'Charizard', japaneseName: 'リザードン', nationalDexNumber: 6, types: ['fire', 'flying'], speed: 100, hp: 78, statsSynced: true },
