@@ -2116,7 +2116,7 @@
     },
     "index": {
       "title": "Guides",
-      "desc": "Ten guides covering rules, builds and analysis. The numbers are the suggested reading order.",
+      "desc": "Sixteen guides covering rules, builds, battles and analysis. The numbers are the suggested reading order.",
       "read": "Read",
       "backToIndex": "All guides",
       "groups": {
@@ -2131,8 +2131,504 @@
         "analyze": {
           "title": "Analysis & tools",
           "desc": "Review your team, read meta data and take your team elsewhere."
+        },
+        "battle": {
+          "title": "Battle decisions",
+          "desc": "Type matchups, KO odds, team selection and speed control: knowledge for decisions in battle."
         }
       }
+    },
+    "damage_calc_usage": {
+      "title": "How to Use the Damage Calculator: Find KO Odds and Set Battle Conditions",
+      "lead": "The damage calculator shows a damage range and how many hits it takes to KO a target once you choose an attacker, defender, and move. This guide walks through your first calculation, adding battle conditions, comparing moves, and sharing results using this site’s Pokémon Champions calculator, which is set to Lv. 50.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "Run your first calculation",
+          "steps": [
+            "Open the Damage calculator and choose the Attacker and Defender. You can also open it from a Pokédex detail page with that Pokémon already selected.",
+            "Choose the move you want to check. Recommended moves shows up to four moves that can KO fastest with the current settings.",
+            "Read the damage range as a percentage of the defender’s HP, alongside the KO result."
+          ],
+          "body": [
+            "To calculate with a team you have built, use Import from my team to carry over its stat points and held items."
+          ]
+        },
+        {
+          "title": "Read the result",
+          "body": [
+            "Damage appears as a minimum–maximum range because the same attack can roll different damage even under identical conditions.",
+            "The result beside it, such as “Guaranteed 1-hit KO” or “87.5% chance to KO in 1 hit,” tells you the KO odds. A separate guide explains how to interpret them."
+          ],
+          "example": [
+            "Garchomp’s Stone Edge → Talonflame: 162.1–193.5%, Guaranteed 1-hit KO.",
+            "In the same matchup, Rock Tomb: 99.3–117.6%, 87.5% chance to KO in 1 hit.",
+            "Both results were calculated on December 13, 2026, with this site’s defaults (Doubles, stat points unchanged)."
+          ]
+        },
+        {
+          "title": "Add conditions that match the battle",
+          "body": [
+            "The default settings may give a different result from a real battle. Enter the conditions you know."
+          ],
+          "bullets": [
+            "Stat points and nature: the attacker’s Attack or Sp. Atk, and the defender’s HP, Defense, or Sp. Def.",
+            "Abilities and held items: damage-related options appear automatically. You can also choose resistance Berries and type-boosting items.",
+            "Format: switch between Singles and Doubles. Spread moves deal different damage in Doubles.",
+            "Field conditions: weather, terrain, Reflect, Light Screen, Helping Hand, Stealth Rock, and more.",
+            "Stat stages, critical hits, and status conditions such as burn."
+          ]
+        },
+        {
+          "title": "Compare moves and share the result",
+          "body": [
+            "Select Add to comparison to pin up to four moves and compare their damage and KO odds side by side. This helps when choosing a move for your set.",
+            "Copy share link saves all current settings in the URL. Anyone opening it can reproduce the calculation, so it is useful for team discussions or notes."
+          ]
+        },
+        {
+          "title": "Keep these limits in mind",
+          "bullets": [
+            "You often will not know the opponent’s stat points or item. Check both an uninvested and a fully invested defender.",
+            "KO odds do not include move accuracy, secondary effects, or the chance of a critical hit.",
+            "A calculation is one input to your decision. Team selection and predictions can change what happens in battle."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "This site’s damage formula and assumptions (Damage calculator explanation)",
+          "url": ""
+        },
+        {
+          "label": "Official Pokémon Champions site (rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        },
+        {
+          "label": "Article: Guaranteed vs. Chance KO: How to Read Damage Results",
+          "path": "/guide/ko-chance"
+        },
+        {
+          "label": "Article: How EVs, Natures & held items affect damage",
+          "path": "/guide/damage-factors"
+        }
+      ]
+    },
+    "ko_chance": {
+      "title": "Guaranteed vs. Chance KO: How to Read Damage Results",
+      "lead": "“Guaranteed 1-hit KO” means one hit always knocks the target out; a chance to KO in one hit means it depends on the damage roll. This guide explains KO counts and their percentages through real calculator results.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "Why damage has a range",
+          "body": [
+            "Even with identical conditions, a Pokémon’s attack deals slightly different damage each time. The final calculation applies one of 16 random multipliers from 0.85 to 1.00.",
+            "That is why the calculator shows a minimum–maximum range. It compares this range with the defender’s HP to determine the KO result."
+          ]
+        },
+        {
+          "title": "Guaranteed KOs and chance KOs",
+          "bullets": [
+            "Guaranteed 1-hit KO: even the minimum damage exceeds the target’s HP, so one hit always KOs.",
+            "X% chance to KO in 1 hit: the highest roll KOs, but the lowest does not. The percentage is the share of the 16 damage rolls that KO.",
+            "Guaranteed 2-hit KO: one hit cannot KO, but even two minimum-damage hits will.",
+            "X% chance to KO in 2 hits: whether two hits KO depends on the damage rolls."
+          ],
+          "body": [
+            "“Guaranteed” assumes the move hits. KO odds do not include accuracy, so a missed move is a separate risk."
+          ]
+        },
+        {
+          "title": "A real calculation",
+          "body": [
+            "Here are this site’s damage calculator results for Garchomp attacking Talonflame (default Doubles settings, December 13, 2026)."
+          ],
+          "example": [
+            "Stone Edge: 162.1–193.5% → Guaranteed 1-hit KO. Even the minimum exceeds 100%.",
+            "Rock Tomb: 99.3–117.6% → 87.5% chance to KO in 1 hit. It KOs on 14 of 16 rolls.",
+            "Rock Slide: 91.5–109.8% → 50% chance to KO in 1 hit. It is an even chance.",
+            "Power Gem: 88.9–107.2% → 31.3% chance to KO in 1 hit. It usually falls short."
+          ]
+        },
+        {
+          "title": "Use the percentage to plan your turn",
+          "body": [
+            "When relying on a chance to KO in one hit, ask what happens if the target survives. Even a high chance can be risky if the counterattack loses you the game."
+          ],
+          "bullets": [
+            "High chance (roughly 80% or more): likely to KO, but aim for a guarantee if a miss on the roll would cost the game.",
+            "Medium chance (around 50%): always prepare your next move if the target survives.",
+            "Low chance (roughly 30% or less): plan as though the target survives, and combine attacks with your partner."
+          ]
+        },
+        {
+          "title": "Turn a chance KO into a guaranteed KO",
+          "steps": [
+            "Add stat points to the attacker’s Attack or Sp. Atk and check whether minimum damage passes 100%.",
+            "Compare the result with a different nature or held item.",
+            "In Doubles, check whether Helping Hand or a partner’s attack secures the KO.",
+            "Add prior damage, such as Stealth Rock, to the conditions and calculate again."
+          ],
+          "body": [
+            "Apply the same idea on defense. If an opposing attack has a chance to KO in one hit, add stat points to HP or Defense and look for a guaranteed survival threshold."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "This site’s damage formula and assumptions (Damage calculator explanation)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Damage calculator",
+          "path": "/damage-calc"
+        },
+        {
+          "label": "Article: How to Use the Damage Calculator: Find KO Odds and Set Battle Conditions",
+          "path": "/guide/damage-calc-usage"
+        },
+        {
+          "label": "Article: EV planning under the 66-point Champions rule",
+          "path": "/guide/ev-training"
+        }
+      ]
+    },
+    "type_chart_basics": {
+      "title": "Type Matchups for Beginners: Learn All 18 Types Without Memorizing a Chart",
+      "lead": "There are 18 × 18 possible type matchups, so memorizing the whole chart at once can feel overwhelming. Start with a small set of intuitive matchups, learn the most important immunities, and check the rest with a tool. Here is a practical order for learning what you need in battle.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "The basic rules of type matchups",
+          "bullets": [
+            "Super effective: 2× damage.",
+            "Not very effective: 0.5× damage.",
+            "No effect: 0 damage (immunity).",
+            "For a dual-type Pokémon, multiply the two modifiers. Two weaknesses make 4×; an immunity makes the result 0.",
+            "A move that matches the user’s type gains a 1.5× same-type attack bonus (STAB)."
+          ]
+        },
+        {
+          "title": "Step 1: Start with matchups you can picture",
+          "body": [
+            "At first, it is enough to learn the relationships that feel intuitive."
+          ],
+          "bullets": [
+            "Fire → Grass → Water → Fire forms a simple cycle.",
+            "Water → Fire, Ground, and Rock. Water puts out fire and wears down earth and stone.",
+            "Electric → Water and Flying. Grass → Water, Ground, and Rock.",
+            "Ice → Grass, Ground, Flying, and Dragon.",
+            "Fighting → Normal, Rock, Steel, Ice, and Dark."
+          ]
+        },
+        {
+          "title": "Step 2: Learn the immunities",
+          "body": [
+            "There are fewer immunities, and they can decide a battle. An attack into an immunity wastes that turn."
+          ],
+          "bullets": [
+            "Normal and Fighting have no effect on Ghost. Ghost has no effect on Normal.",
+            "Electric has no effect on Ground. Ground has no effect on Flying.",
+            "Psychic has no effect on Dark. Poison has no effect on Steel. Dragon has no effect on Fairy."
+          ]
+        },
+        {
+          "title": "Step 3: Learn the weaknesses you will face most",
+          "body": [
+            "You do not need to learn every type equally. Start with your six Pokémon and the opponents you see most often."
+          ],
+          "example": [
+            "Garchomp (Dragon/Ground): 4× weak to Ice, 2× weak to Dragon and Fairy, and immune to Electric.",
+            "Dual types can have different weaknesses from either type alone, so check each Pokémon individually."
+          ],
+          "steps": [
+            "Open each of your Pokémon in the Pokédex and check its weaknesses and resistances.",
+            "Pick 5–10 frequently used Pokémon from Usage stats and check their weaknesses too.",
+            "Whenever a matchup is unclear in battle, look it up in the Type Matchup Checker."
+          ]
+        },
+        {
+          "title": "Check the rest with a tool",
+          "body": [
+            "In this site’s Type Matchup Checker, select one or two types to see how they take attacks from all 18 types. You can also view the full 18 × 18 type chart.",
+            "You can begin battling before memorizing everything. The matchups you use often will become familiar as you check them and play."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "This site’s type matchup data (Type Matchup Checker)",
+          "url": ""
+        },
+        {
+          "label": "Official Pokémon Champions site (rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        }
+      ],
+      "related": [
+        {
+          "label": "Type Matchup Checker",
+          "path": "/types"
+        },
+        {
+          "label": "Article: How to Check Pokémon Weaknesses: 4× Damage, Immunities, and Abilities",
+          "path": "/guide/check-weaknesses"
+        },
+        {
+          "label": "Pokédex",
+          "path": "/pokemon"
+        }
+      ]
+    },
+    "check_weaknesses": {
+      "title": "How to Check Pokémon Weaknesses: 4× Damage, Immunities, and Abilities",
+      "lead": "A dual-type Pokémon can take 4× damage or be immune to an attack, making its weaknesses harder to read from a single-type chart. Here is how to check one Pokémon, a type combination, or the shared weaknesses of your whole team on this site.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "Method 1: Check one Pokémon in the Pokédex",
+          "steps": [
+            "Open the Pokédex and search by name or Pokédex number.",
+            "Select the Pokémon to open its detail page.",
+            "In the type matchups section, check its 4× and 2× weaknesses, resistances, and immunities."
+          ],
+          "example": [
+            "Garchomp (Dragon/Ground): Ice is a 4× weakness; Dragon and Fairy are weaknesses; Electric has no effect.",
+            "Mega Evolutions and regional forms can change types, so check the page for the exact form."
+          ]
+        },
+        {
+          "title": "Method 2: Check a type combination",
+          "body": [
+            "For a Pokémon outside the Pokédex or a type combination in general, use the Type Matchup Checker. Select one or two types to see the damage multiplier for attacks of each of the 18 types.",
+            "The same page also shows offensive coverage by move type when you want to see which attacks hit the most targets well."
+          ]
+        },
+        {
+          "title": "Watch for abilities that change matchups",
+          "body": [
+            "Abilities can override the type chart. For example, Ground-type moves cannot hit a Pokémon with Levitate.",
+            "On a Pokédex detail page, you can switch to ability-adjusted matchups. If the opponent could have more than one ability, check both possibilities."
+          ]
+        },
+        {
+          "title": "Method 3: Check your whole team",
+          "body": [
+            "Once you know each Pokémon’s weaknesses, look at the whole team. Build it in Team Builder, then open Team Overview to see how many members share a weakness to each type."
+          ],
+          "bullets": [
+            "If three or more members are weak to one type, consider a teammate that resists or is immune to it.",
+            "For a Pokémon with a 4× weakness, plan selections that keep it away from opponents carrying that attack.",
+            "When you find a weakness, use the Damage calculator to check whether the Pokémon can actually survive the hit."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "This site’s type matchup data (Type Matchup Checker)",
+          "url": ""
+        },
+        {
+          "label": "This site’s move and Pokémon data (Regulation M-D, as of December 13, 2026)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Pokédex",
+          "path": "/pokemon"
+        },
+        {
+          "label": "Type Matchup Checker",
+          "path": "/types"
+        },
+        {
+          "label": "Article: Analyzing team weaknesses & offensive coverage",
+          "path": "/guide/team-analysis"
+        }
+      ]
+    },
+    "doubles_selection": {
+      "title": "Doubles Team Selection: How to Pick Four Pokémon from Six",
+      "lead": "In Pokémon Champions Doubles, you bring four of your six Pokémon into battle. Team selection is the first prediction game, before the battle even starts. Use these steps to read the opponent’s six and choose your two leads and two Pokémon in the back.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "What you decide at team preview",
+          "body": [
+            "You select four of six Pokémon for Doubles: two leads and two in the back. Two members will always sit out, so your full team is a set of options rather than a lineup that all fights together.",
+            "You have three decisions: whom to bring, whom to lead with, and how you plan to win."
+          ]
+        },
+        {
+          "title": "Step 1: Read the opponent’s core",
+          "bullets": [
+            "Which Pokémon might set Tailwind, Trick Room, or another form of speed control?",
+            "Is there a weather setter paired with an ability that benefits from it?",
+            "Which hard hitter is hardest for your team to stop?"
+          ],
+          "body": [
+            "You do not need an answer to all six opposing Pokémon. Focus on one or two likely cores."
+          ]
+        },
+        {
+          "title": "Step 2: Choose your win condition",
+          "body": [
+            "Decide how you will win in one sentence, such as “move first with this pair and take an early KO” or “set Trick Room so my slower attacker can sweep.”",
+            "Once the plan is clear, pick the two Pokémon that execute it and two that support them."
+          ]
+        },
+        {
+          "title": "Step 3: Split leads from the back",
+          "bullets": [
+            "Leads: two Pokémon that can do what you need on turn one, such as speed control, Fake Out, or a strong attack.",
+            "Back: two Pokémon that can enter after your leads fall and close out the game.",
+            "If both leads share a weakness, make sure you have a safe switch among your back two."
+          ],
+          "body": [
+            "Check the type coverage of the four you selected. Your full six may cover a weakness that your chosen four still share."
+          ]
+        },
+        {
+          "title": "Practice with the tools",
+          "steps": [
+            "Import your team into Battle Advisor.",
+            "Choose the opponent’s six Pokémon. A top team from a tournament page makes a useful practice opponent.",
+            "Review the picks and leads shown under “Doubles: pick 4,” then compare them with your own plan.",
+            "Use Speed compare to see which of your four and the opponent’s Pokémon move first."
+          ],
+          "body": [
+            "Battle Advisor offers suggestions, not certainty. The opponent’s moves and items are unknown, so read the reasons and use them to inform your own decision."
+          ]
+        },
+        {
+          "title": "Common mistakes",
+          "bullets": [
+            "Bringing the same four every game without adapting to the opponent’s team.",
+            "Planning turn-one speed control without a follow-up if Fake Out or Taunt stops it.",
+            "Choosing two Pokémon in the back that struggle against the same threats as the leads."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "Official Pokémon Champions site (rules)",
+          "url": "https://www.pokemonchampions.jp/"
+        },
+        {
+          "label": "This site’s Battle Advisor rules (Battle Advisor explanation)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Battle Advisor",
+          "path": "/battle-advisor"
+        },
+        {
+          "label": "Speed compare",
+          "path": "/speed-compare"
+        },
+        {
+          "label": "Article: Countering Tailwind and Trick Room: Speed Control in Doubles",
+          "path": "/guide/tailwind-trick-room-counter"
+        }
+      ]
+    },
+    "tailwind_trick_room_counter": {
+      "title": "Countering Tailwind and Trick Room: Speed Control in Doubles",
+      "lead": "Tailwind boosts your side’s Speed for four turns, while Trick Room lets slower Pokémon act first for five turns. Both can transform turn order in Doubles. Learn three ways to respond: prevent the setup, stall out its turns, or use speed control of your own.",
+      "updated": "2026-12-13",
+      "sections": [
+        {
+          "title": "How the two moves differ",
+          "bullets": [
+            "Tailwind (Flying-type status move): boosts the Speed of your whole side for four turns. Only the user’s side gets faster.",
+            "Trick Room (Psychic-type status move): slower Pokémon act first for five turns. It affects everyone on the field.",
+            "Trick Room itself acts last, so its user is vulnerable to attacks before it goes up."
+          ],
+          "body": [
+            "The durations follow this site’s move data (Regulation M-D, as of December 13, 2026). Count the turn the move is used as part of its duration."
+          ]
+        },
+        {
+          "title": "Counter 1: Stop the setup",
+          "bullets": [
+            "Taunt (100 accuracy): for a while, the target can use only damaging moves. This blocks both Tailwind and Trick Room because they are status moves.",
+            "Fake Out (40 power, 100 accuracy): flinches the target on the turn the user enters, preventing its move.",
+            "Double target: attack the likely setter with both Pokémon and KO it first.",
+            "Imprison: if you know the same move, prevent only the opponent from using it."
+          ],
+          "body": [
+            "The opponent may anticipate this and protect the setter with Protect, Follow Me, or Rage Powder. Decide what to do if your first answer fails."
+          ]
+        },
+        {
+          "title": "Counter 2: Stall out the turns",
+          "body": [
+            "Tailwind lasts four turns and Trick Room five. Protect and switching can limit the damage until the effect ends, then let you strike back.",
+            "Under Trick Room, your slower Pokémon move earlier. A bulky, slow teammate can turn the opponent’s Trick Room to your advantage."
+          ],
+          "bullets": [
+            "Count the remaining turns and be ready to attack when the effect expires.",
+            "Use Wide Guard against spread moves or Quick Guard against priority moves.",
+            "Switch a Pokémon you cannot afford to lose into the back."
+          ]
+        },
+        {
+          "title": "Counter 3: Change speed yourself",
+          "bullets": [
+            "Answer the opponent’s Tailwind with your own Tailwind to even the speed boost.",
+            "Lower opposing Speed with Icy Wind or Electroweb.",
+            "Use Trick Room again while it is active to cancel the effect.",
+            "Priority moves act ahead of ordinary moves regardless of Speed, making them useful under Trick Room too."
+          ]
+        },
+        {
+          "title": "Check turn order in Speed compare",
+          "steps": [
+            "Load your six Pokémon and a team that uses Tailwind or Trick Room into Speed compare.",
+            "Check the usual move order.",
+            "With the opponent’s Tailwind (their Speed doubled), check which of your Pokémon they now outspeed.",
+            "For Trick Room, reverse the order and identify which of your Pokémon would move first."
+          ],
+          "body": [
+            "Before the battle, decide who will stop the setup and who you will protect if it succeeds. That makes the in-game choice easier."
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "label": "This site’s move and Pokémon data (Regulation M-D, as of December 13, 2026)",
+          "url": ""
+        },
+        {
+          "label": "This site’s Speed formulas (Speed tiers explanation)",
+          "url": ""
+        }
+      ],
+      "related": [
+        {
+          "label": "Speed compare",
+          "path": "/speed-compare"
+        },
+        {
+          "label": "Article: Speed control in doubles, with worked examples",
+          "path": "/guide/speed-control-doubles"
+        },
+        {
+          "label": "Article: Doubles Team Selection: How to Pick Four Pokémon from Six",
+          "path": "/guide/doubles-selection"
+        }
+      ]
     }
   },
   "natureGrid": {
