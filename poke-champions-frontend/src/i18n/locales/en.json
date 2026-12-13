@@ -820,7 +820,7 @@
         "desc": "Official announcements gathered automatically, with links to the source"
       },
       "guide": {
-        "desc": "Ten beginner guides covering rules, stat points, and team building"
+        "desc": "Sixteen guides covering rules, stat points, team building, and battle decisions"
       }
     },
     "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
@@ -987,7 +987,7 @@
       "extreme": "Max + Speed Nature",
       "doubled": "Max ×2 (weather etc.)",
       "extremeDoubled": "Max + Nature ×2",
-      "note": "Doubled values apply while a Speed-doubling effect such as Swift Swim or Chlorophyll is active (×2 first, then the Nature modifier). To compare the speed distribution of every Pokémon, head to the",
+      "note": "Doubled values apply while a Speed-doubling effect such as Swift Swim or Chlorophyll is active (the Nature-adjusted stat is doubled). To compare the speed distribution of every Pokémon, head to the",
       "link": "speed tiers page"
     },
     "baseTotal": "Base stat total",
@@ -1621,7 +1621,7 @@
           "title": "Understand the format first: you're building a pick space, not just 6 Pokémon",
           "body": [
             "Champions singles is pick 3 of 6 and doubles is pick 4 of 6, and both sides get a 90-second Team Preview showing each other's full six. That means a team's value isn't how strong each of the six is individually — it's how many sensible 3- or 4-Pokémon combinations you can field against different opponents.",
-            "The other big difference from the main series is stat points: just 66 in total, capped at 32 per stat. You can't max out two stats like in the main series — every point invested is a trade-off, which is exactly why speed tiers and damage calculation matter so much in Champions."
+            "The other big difference from the main series is stat points: just 66 in total, capped at 32 per stat. Maxing two stats leaves only 2 points to spare, so every point invested is a trade-off, which is exactly why speed tiers and damage calculation matter so much in Champions."
           ],
           "bullets": [
             "Singles, pick 3 of 6: you should be able to form at least 2–3 pick combinations with different game plans.",
@@ -1728,7 +1728,7 @@
         {
           "title": "The real power of Tailwind, by the numbers",
           "body": [
-            "Our speed formula: max Speed = base Speed + 52, and doubling effects apply ×2 before the Nature modifier. The concrete numbers make it obvious:"
+            "Our speed formula: max Speed = base Speed + 52, and doubling effects double the stat after the Nature modifier is applied. The concrete numbers make it obvious:"
           ],
           "example": [
             "A base 70 Speed Pokémon reaches 122 at max Speed — normally outsped by most mid-to-fast Pokémon. During Tailwind (Speed ×2) it becomes 244.",
@@ -2747,7 +2747,7 @@
     },
     "guideIndex": {
       "title": "Guides — Poké Champions",
-      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — ten articles in suggested reading order."
+      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — sixteen articles in suggested reading order."
     }
   },
   "battleAdvisor": {
