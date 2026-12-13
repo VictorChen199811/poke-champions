@@ -894,6 +894,7 @@
       "stats": "種族值範圍",
       "minimum": "{stat} 下限",
       "maximum": "{stat} 上限",
+      "minAboveMax": "下限大於上限。",
       "min": "下限",
       "max": "上限",
       "sort": "排序",

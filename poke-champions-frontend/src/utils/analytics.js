@@ -44,17 +44,21 @@ function siteLocale() {
   return SITE_LOCALES.includes(fromPath) ? fromPath : undefined
 }
 
-/** 網址帶 ?ga_debug=1 開啟 DebugView 模式（記在 sessionStorage，關分頁即失效）；?ga_debug=0 關閉 */
-function isDebugMode() {
-  if (typeof window === 'undefined') return false
+/** 導覽時保存 DebugView 開關，避免頁面同步篩選網址時清掉查詢參數。 */
+export function captureGaDebug(search = typeof window === 'undefined' ? '' : window.location.search) {
   try {
-    const flag = new URLSearchParams(window.location.search).get('ga_debug')
+    const flag = new URLSearchParams(search).get('ga_debug')
     if (flag === '1') sessionStorage.setItem(DEBUG_KEY, '1')
     else if (flag === '0') sessionStorage.removeItem(DEBUG_KEY)
-    return sessionStorage.getItem(DEBUG_KEY) === '1'
   } catch {
-    return false
+    // 儲存空間無法使用時維持一般事件。
   }
+}
+
+function isDebugMode() {
+  try {
+    return sessionStorage.getItem(DEBUG_KEY) === '1'
+  } catch { return false }
 }
 
 /** 只留允許的參數；值不是布林、有限數字或代碼格式字串就丟掉 */

@@ -4,6 +4,14 @@ import { comparePokemonByFormId } from './pokemonSort'
 export const STAT_FIELDS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
 export const SORT_VALUES = ['dex', 'speed-desc', 'speed-asc']
 
+export function invalidStatRanges(filters) {
+  return STAT_FIELDS.filter((field) => {
+    const min = statBound(filters[`${field}Min`])
+    const max = statBound(filters[`${field}Max`])
+    return min !== '' && max !== '' && Number(min) > Number(max)
+  })
+}
+
 function queryString(value) {
   return typeof value === 'string' ? value : ''
 }
