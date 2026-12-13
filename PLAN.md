@@ -22,7 +22,7 @@
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | 🟡 開發中（本機驗證完成，未合併；日文待母語者審校） | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
 | Phase 7A | 隊伍分享卡片 | P1 | ✅ 已合併並部署，2026-12-13 正式站可產圖；真機分享面板與 X 上的顯示待確認 | [PR #102](https://github.com/VictorChen199811/poke-champions/pull/102) | 可下載適合分享到 X 的日文隊伍圖片 |
-| Phase 7B | 社群分享 | P1 | 🔄 第一段開發完成，待審查（分享按鈕、來源參數、各語言的靜態預覽）；隊伍專屬的動態預覽未做 | [PR #104](https://github.com/VictorChen199811/poke-champions/pull/104) | 分享網址、預覽及來源追蹤可用 |
+| Phase 7B | 社群分享 | P1 | ✅ 第一段已合併並部署，2026-12-13 正式站驗收（分享按鈕、來源參數、各語言的靜態預覽）；X 上的實際預覽與事件待確認；隊伍專屬的動態預覽未排期 | [PR #104](https://github.com/VictorChen199811/poke-champions/pull/104) | 分享網址、預覽及來源追蹤可用 |
 | Phase 7C | 玩家公開隊伍與收藏 | 後續評估 | ⬜ 未排期 | `feat/community-teams` | 需求、管理與資料權限先確認 |
 | Phase 8B | 留存分析 | P1 | ⬜ 待開始 | 待定 | 能按語言與來源檢視回訪及功能使用 |
 
@@ -462,9 +462,25 @@ Core Web Vitals 的說明與待辦：
 
 ### 分享與來源追蹤（`feat/social-sharing`）
 
-- [ ] X 分享、網址複製、傷害計算結果分享、速度比較結果分享、搜尋條件分享。
-- [ ] 日文 Open Graph 預覽與分享網址來源追蹤；避免把私密隊伍資料放入公開參數。
-- [ ] 驗證實際分享網址的預覽、開啟結果與 `team_share` 等事件。
+- [x] X 分享、網址複製、傷害計算結果分享、速度比較結果分享、搜尋條件分享。
+- [x] 日文 Open Graph 預覽與分享網址來源追蹤；避免把私密隊伍資料放入公開參數。（預覽是各語言共用的靜態版本，不含個別隊伍的內容）
+- [ ] 驗證實際分享網址的預覽、開啟結果與 `team_share` 等事件。（開啟結果已驗證；X 上的預覽與 DebugView 的事件待確認，見下方紀錄）
+
+#### 第一段實作與驗證紀錄（2026-12-13，[PR #104](https://github.com/VictorChen199811/poke-champions/pull/104) 已合併並部署）
+
+- 分享按鈕：隊伍詳情頁、分享隊伍成功畫面、速度比較用共用元件 `ShareActions.vue`（X 投稿、複製連結、觸控裝置的系統分享）；傷害計算與圖鑑搜尋各加一顆「Xで共有」。日文投稿帶 `#ポケモンチャンピオンズ`、`#ポケチャン`，不帶チームID。
+- 速度比較新增可分享的網址 `?ally=…&foes=…`（只放寶可夢代碼），兩個參數列入 noindex 清單。
+- 來源參數：分享出去的網址帶 `utm_source`／`utm_medium`／`utm_campaign`（`x`／`social`／`share_team` 等固定代碼，不含隊伍名稱或使用者輸入）。新事件 `content_share`；`team_share` 新增 `x`、`native`。細節在 `poke-champions-frontend/docs/analytics-events.md`。
+- 靜態預覽：建置時各語言輸出三份外殼（隊伍詳情、賽事詳情、其他未預渲染的路徑），由 `firebase.json` 的 rewrite 指過去；新增日文、英文預覽圖。
+- 正式站驗證（以 `Twitterbot` 的 User-Agent 取原始 HTML）：
+  - `/ja/teams/<code>`、`/en/teams/<code>`、`/zh-TW/teams/<code>?utm_…`、`/ja/tournaments/<id>`、`/ja/<不存在的路徑>` 都回傳對應語言的標題、說明與預覽圖（部署前 `/ja/teams/<code>` 回的是繁中預設標題）。
+  - 既有頁面不受影響：`/ja/damage-calc`、`/ja/pokemon/garchomp`、`/ja/teams`、`/ja`、`/`、`/plakoro/` 的標題與 `og:url` 與部署前相同；三張預覽圖、`sitemap.xml`、`robots.txt` 都是 200。
+  - 瀏覽器開啟 `/ja/teams/<code>`：六名成員正常顯示，「Xで共有」開啟的投稿連結帶正確的網址、來源參數與標籤；開啟帶 `utm_…` 的速度比較分享連結，陣容正確還原。主控台沒有錯誤。
+- 尚未驗證：
+  - X 上的實際卡片預覽與投稿畫面（需要登入 X 實際貼一次）。
+  - 手機的系統分享面板。
+  - GA4 DebugView 的 `content_share` 與 `team_share`（`x`、`native`），以及流量報表中的 `share_…` 廣告活動。
+- 未做：每支隊伍專屬的動態預覽（隊名、成員、隊伍圖），需要伺服器端依分享代碼產生 HTML 與圖片；待觀察 X 分享量後再評估。不公開的隊伍屆時必須回通用預覽。
 
 ### 玩家投稿（`feat/community-teams`，未排期）
 
