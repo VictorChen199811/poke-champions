@@ -113,7 +113,7 @@
     "weakness": "Weakness",
     "movesHint": "Choose 4 different move cards. Selected {n}/4",
     "movesFull": "4 cards selected. Deselect one to swap.",
-    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. Fixed faces are part of the die and cannot be changed; tap a chip to swap it. A double-energy chip is swapped as a whole, and only combinations that really exist can be chosen.",
+    "diceHint": "Each die has 2 fixed faces, 2 single-energy chips and 2 double-energy chips. A fixed face belongs to its half of the die; tap it to swap in another half (convex: Grass/Fire/Water/Lightning/Metal; concave: Darkness/Fighting/Psychic/Sky). Tap a chip to swap it. A double-energy chip is swapped as a whole, and only combinations that really exist can be chosen.",
     "autoDice": "Auto-build from moves",
     "die": "Die {n}",
     "fixed": "Fixed",
@@ -357,7 +357,8 @@
     "next": "Next",
     "stepsLabel": "Setup steps",
     "diceCount": "{n} dice",
-    "fixedLocked": "cannot be changed",
+    "fixedConvexOnly": "Swapping a fixed face means swapping the convex half: Grass, Fire, Water, Lightning or Metal only",
+    "fixedConcaveOnly": "Swapping a fixed face means swapping the concave half: Darkness, Fighting, Psychic or Sky only",
     "doubleRealOnly": "Only the {n} double-energy chips that really exist are listed",
     "firstRps": "Rock-paper-scissors",
     "rps": {

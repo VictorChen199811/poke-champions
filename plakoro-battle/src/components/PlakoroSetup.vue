@@ -9,7 +9,7 @@ import FaceIcon from './FaceIcon.vue'
 import PlakoroMoveCard from './PlakoroMoveCard.vue'
 import EnergyFace from './EnergyFace.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
-import { playablePokemon, dieFaces, validateDie, db, isEvolutionMove, isMoveSupported, EVOLVES_TO, ENERGY_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
+import { playablePokemon, dieFaces, validateDie, db, isEvolutionMove, isMoveSupported, EVOLVES_TO, ENERGY_TYPES, CONVEX_TYPES, CONCAVE_TYPES, FACES, MOVES_PER_BATTLE } from '../engine/index.js'
 import cards from '../data/cards.json'
 import { charWeights, weightTotal, resetWeights, adjustWeight } from '../game/settings.js'
 import { autoDice } from '../game/ai.js'
@@ -158,8 +158,9 @@ function toggleMove(id) {
 }
 
 // ── 能量骰編輯 ──
-// 固定面跟著骰子本體，不能換；能換的只有晶片：單能量任選一種，雙能量只能換成實際出過的那幾種。
-/** 目前選中的晶片：{ die, kind: 'single'|'double', index } */
+// 固定面跟著半顆骰本體：換固定面等於換一個半顆，凸面只能選草火水雷鋼、凹面只能選惡鬥超空。
+// 晶片：單能量任選一種，雙能量只能換成實際出過的那幾種。
+/** 目前選中的面：{ die, kind: 'fixed'|'single'|'double', index } */
 const slot = ref(null)
 const isSlot = (die, kind, index) => !!slot.value && slot.value.die === die && slot.value.kind === kind && slot.value.index === index
 const pickSlot = (die, kind, index) => {
@@ -169,6 +170,7 @@ const fixedLabel = (index) => t(index === 0 ? 'plakoro.fixedConvex' : 'plakoro.f
 const slotLabel = computed(() => {
   if (!slot.value) return ''
   const s = slot.value
+  if (s.kind === 'fixed') return `${t('plakoro.die', { n: s.die + 1 })} ${fixedLabel(s.index)}`
   return `${t('plakoro.die', { n: s.die + 1 })} ${t(`plakoro.${s.kind}`)} ${s.index + 1}`
 })
 const pairLabel = (pair) => pair.map(typeLabel).join(' + ')
@@ -178,13 +180,21 @@ const slotValue = computed(() => {
   const s = slot.value
   const die = s && allDice.value[s.die]
   if (!die) return null
-  return s.kind === 'double' ? doubleChipKey(die.double[s.index]) : die.single[s.index]
+  if (s.kind === 'double') return doubleChipKey(die.double[s.index])
+  return die[s.kind][s.index]
+})
+/** 單能量晶片可選全部類型；固定面只能選該半顆實際有的類型 */
+const paletteTypes = computed(() => {
+  const s = slot.value
+  if (s?.kind !== 'fixed') return ENERGY_TYPES
+  return s.index === 0 ? CONVEX_TYPES : CONCAVE_TYPES
 })
 
-function setSingle(type) {
+function setFace(type) {
   const s = slot.value
-  if (s?.kind !== 'single') return
-  allDice.value[s.die].single[s.index] = type
+  if (s?.kind !== 'single' && s?.kind !== 'fixed') return
+  if (!paletteTypes.value.includes(type)) return
+  allDice.value[s.die][s.kind][s.index] = type
   form.diceManual = true
 }
 function setDouble(chip) {
@@ -471,11 +481,20 @@ async function saveCurrent() {
         <div v-for="(die, d) in allDice" :key="d" class="pk-die">
           <h3 class="pk-die__title">{{ d < form.dice.length ? t('plakoro.die', { n: d + 1 }) : t('plakoro.extraDie', { n: d + 1 }) }}</h3>
           <div class="pk-die__faces">
-            <!-- 固定面：跟著骰子本體，只顯示、不能換 -->
-            <div v-for="i in [0, 1]" :key="'fixed' + i" class="pk-face pk-face--locked" role="img" :aria-label="`${t('plakoro.die', { n: d + 1 })} ${fixedLabel(i)}：${typeLabel(die.fixed[i])}（${t('plakoro.fixedLocked')}）`">
+            <!-- 固定面：換的是半顆骰本體，凸面只有草火水雷鋼、凹面只有惡鬥超空可選 -->
+            <button
+              v-for="i in [0, 1]"
+              :key="'fixed' + i"
+              type="button"
+              class="pk-face pk-face--fixed"
+              :class="{ 'pk-face--on': isSlot(d, 'fixed', i) }"
+              :aria-pressed="isSlot(d, 'fixed', i)"
+              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${fixedLabel(i)}：${typeLabel(die.fixed[i])}`"
+              @click="pickSlot(d, 'fixed', i)"
+            >
               <EnergyFace :energies="[die.fixed[i]]" size="lg" />
               <span class="pk-face__kind">{{ fixedLabel(i) }}</span>
-            </div>
+            </button>
             <button
               v-for="i in [0, 1]"
               :key="'single' + i"
@@ -512,17 +531,18 @@ async function saveCurrent() {
         <span class="pk-palette__label">
           {{ t('plakoro.selectedSlot', { slot: slotLabel }) }}
           <span v-if="slot.kind === 'double'" class="pk-palette__note">{{ t('plakoro.doubleRealOnly', { n: DOUBLE_CHIPS.length }) }}</span>
+          <span v-else-if="slot.kind === 'fixed'" class="pk-palette__note">{{ t(slot.index === 0 ? 'plakoro.fixedConvexOnly' : 'plakoro.fixedConcaveOnly') }}</span>
         </span>
-        <template v-if="slot.kind === 'single'">
+        <template v-if="slot.kind !== 'double'">
           <button
-            v-for="type in ENERGY_TYPES"
+            v-for="type in paletteTypes"
             :key="type"
             type="button"
             class="pk-palette__btn"
             :aria-label="typeLabel(type)"
             :aria-pressed="slotValue === type"
             :class="{ 'pk-palette__btn--on': slotValue === type }"
-            @click="setSingle(type)"
+            @click="setFace(type)"
           >
             <EnergyPip :type="type" size="lg" />
           </button>
@@ -716,7 +736,7 @@ button.pk-face { cursor: pointer; }
 button.pk-face:focus-visible, .pk-palette__btn:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .pk-face--on { border-color: var(--accent); background: var(--accent-soft); }
 /* 不能換的固定面：虛線框、淡一點，和可以點的晶片分開 */
-.pk-face--locked { border-style: dashed; background: var(--bg-glass); opacity: 0.75; }
+.pk-face--fixed:not(.pk-face--on) { border-style: dashed; }
 .pk-face__kind { font-size: var(--fs-xs); font-weight: 600; white-space: nowrap; }
 
 
