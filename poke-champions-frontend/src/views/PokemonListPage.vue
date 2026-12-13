@@ -511,7 +511,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
       </div>
     </section>
 
-    <AsyncState v-if="loading || relationLoading" :class="{ 'loading-pending': loading && !showLoading }" />
+    <AsyncState v-if="loading || relationLoading" class="results-loading" :class="{ 'loading-pending': loading && !showLoading }" />
     <AsyncState v-else-if="error" state="error" :message="t('pokemonList.loadError')" />
     <AsyncState v-else-if="moveError || abilityError" state="error" :message="t('pokemonList.advanced.relationError')" />
 
@@ -745,6 +745,11 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 /* 保留版面高度但先不顯示，避免快取命中時閃出「載入中」 */
 .loading-pending {
   visibility: hidden;
+}
+
+/* 清單載入前先佔一個畫面高度，下方的工具說明才不會先出現在畫面內、清單出現後再被推走（CLS） */
+.results-loading {
+  min-height: 100vh;
 }
 
 .filters-sticky {
