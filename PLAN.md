@@ -16,8 +16,8 @@
 | Phase 1 | GA4、Search Console 串接 | 已完成 | ✅ 已完成 | 既有實作 | 能讀取基準數據 |
 | Phase 2 | 日文 SEO、搜尋摘要、攻略優化 | 已完成 | ✅ 已合併 | [PR #81](https://github.com/VictorChen199811/poke-champions/pull/81) | 日文頁面文案與搜尋入口更新 |
 | Phase 3 | 日文假名搜尋、站內導覽 | 已完成 | ✅ 已合併 | [PR #82](https://github.com/VictorChen199811/poke-champions/pull/82) | 假名搜尋、跨語名稱搜尋與導覽捷徑 |
-| Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署，2026-12-13 驗收通過（資料載入失敗的回饋未在正式站驗證） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
-| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | 🟡 已合併並部署，2026-12-13 驗收：8 個事件通過；GA4 後台設定已完成；後續修正（PR #97）已部署並驗證；`team_save`、`team_share` 未在正式站觸發過 | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
+| Phase 4 | 進階寶可夢搜尋 | P0 | ✅ 已合併並部署，2026-12-13 驗收通過（資料載入失敗的回饋以元件測試驗證，見 PR #98） | [PR #84](https://github.com/VictorChen199811/poke-champions/pull/84) | 多條件篩選可在手機使用 |
+| Phase 8A | GA4 核心事件 | P0，與 Phase 4 同步 | ✅ 已合併並部署，2026-12-13 驗收通過：十個事件皆在正式站觸發並於 DebugView 核對；GA4 後台設定已完成 | [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) | 事件可在 DebugView 核對且不含個資 |
 | Phase 5 | 技術 SEO 與索引 | P0 | ✅ 已合併並部署，2026-12-13 驗收：SEO 檢查通過；手機版版面位移已修正（PR #95），實際使用者資料待 28 天後確認；INP 待處理 | [PR #85](https://github.com/VictorChen199811/poke-champions/pull/85) | 主要日文頁可索引，標記與 Sitemap 正確 |
 | Phase 6A | 寶可夢詳情頁長尾 SEO | P1 | ✅ 已合併並部署（Google 收錄待追蹤） | [PR #88](https://github.com/VictorChen199811/poke-champions/pull/88) | 詳情頁有資料對應的日文標題與內容 |
 | Phase 6B | 日文攻略 | P1 | ⬜ 待開始 | `feat/ja-guides` | 既有文章優化並補足未涵蓋主題 |
@@ -78,7 +78,7 @@
 發現的問題與未涵蓋：
 
 - 種族值下限大於上限時（例如 HP 150–100）只顯示一般的空結果訊息，沒有提示範圍填反。→ 已由 [PR #97](https://github.com/VictorChen199811/poke-champions/pull/97) 修正（2026-12-13 合併並部署）：欄位旁與空結果區顯示提示（三語），不自動對調數值。正式站 375px 寬驗證：HP 150–100 顯示「下限が上限を超えています。」，兩個輸入框標為 `aria-invalid`，沒有橫向溢出。
-- 「資料載入失敗有明確回饋」沒有在正式站驗證（無法在正式站製造失敗）。
+- 「資料載入失敗有明確回饋」沒有在正式站驗證（無法在正式站製造失敗）。→ [PR #98](https://github.com/VictorChen199811/poke-champions/pull/98)（尚未合併）補上元件測試：名冊、招式關聯、特性關聯載入失敗時都顯示錯誤訊息，不是空結果狀態；現有行為正確，沒有改程式。
 - 驗收時存了一筆測試用的收藏條件，已刪除。
 
 ## Phase 8A｜GA4 核心功能事件
@@ -88,13 +88,13 @@
 - [x] 建立共用事件函式與事件名稱、參數表；事件不得包含姓名、隊伍私密內容或未處理的自由輸入。
 - [x] 搜尋：`pokemon_search`、`advanced_filter_apply`、`pokemon_detail_view`。
 - [x] 工具：`damage_calculate`、`speed_compare`。
-- [ ] 隊伍：`team_create`、`team_save`、`team_share`。
+- [x] 隊伍：`team_create`、`team_save`、`team_share`。
 - [x] 內容與語言：`guide_read`、`language_switch`。
-- [ ] 用 GA4 DebugView 核對觸發時機、重複事件、語言與來源參數；將成功儲存及完成分享評估為關鍵事件。
+- [x] 用 GA4 DebugView 核對觸發時機、重複事件、語言與來源參數；將成功儲存及完成分享評估為關鍵事件。
 
 **完成條件：** 每個事件的觸發時機和參數有文件可查，未同意分析時不送出；DebugView 可重現核心流程，且不傳個資。
 
-**狀態（2026-12-13）：** [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) 已於 2026-12-12 合併並部署。驗收結果見下表；「隊伍」與「DebugView／關鍵事件」兩項還有未完成的部分，保留未勾。
+**狀態（2026-12-13）：** [PR #86](https://github.com/VictorChen199811/poke-champions/pull/86) 已於 2026-12-12 合併並部署。第一次驗收結果見下表；當時未完成的「隊伍」與「DebugView／關鍵事件」兩項，已在同日的「DebugView 完整核對」補完。
 
 **驗收（2026-12-13，正式站）：** 在已同意分析的瀏覽器操作各流程，讀取頁面送進 `dataLayer` 的事件與參數。
 
@@ -128,6 +128,24 @@
 | `team_save`、`team_share` | PR #97 對照文件檢查了呼叫處的觸發時機、`method` 值與參數，沒有發現不符，並補上參數白名單測試。仍未在正式站實際觸發過 |
 
 程式修正由 Codex 實作，經檢查與本機瀏覽器驗證後提交。
+
+**DebugView 完整核對（2026-12-13，除錯旗標修正部署後）：** 以 `?ga_debug=1` 在正式站依文件流程操作，十個事件全部帶 `debug_mode: true`，GA4 DebugView 過去 30 分鐘的事件清單全部出現。
+
+| 事件 | 核對到的內容 |
+| --- | --- |
+| `guide_read` | `guide_slug=ev-training` |
+| `pokemon_search` | `search_location=pokedex`、`query_length=2`、`query_script=kana`；沒有搜尋字串 |
+| `advanced_filter_apply` | `filter_types=type,type2,sort`、`apply_source=ui`，只有 1 筆 |
+| `pokemon_detail_view` | `pokemon=garchomp` |
+| `language_switch` | ja→en、en→ja 各 1 筆 |
+| `damage_calculate` | 選定招式後 1 筆；之後切換天候沒有再送 |
+| `speed_compare` | `ally_count=5`、`foe_count=1` |
+| `team_create` | `method=manual` |
+| `team_save` | `method=create`、`visibility=private`、`member_count=1`、`has_rental_code=false`；沒有隊伍名稱 |
+| `team_share` | `method=copy_link`、`member_count=1` |
+
+- `team_save`、`team_share` 在 DebugView 被計為 2 筆重要事件，關鍵事件設定已生效。
+- 測試用隊伍設為不公開，核對後已刪除（刪除後該網址顯示找不到隊伍）；瀏覽器端的組隊資料測試前備份、測試後還原。
 
 **實作紀錄（`feat/analytics-events`）：** 事件表、觸發時機、GA4 後台設定與 DebugView 核對步驟在 `poke-champions-frontend/docs/analytics-events.md`；共用函式為 `src/utils/analytics.js`（未同意不送、參數白名單、字串只收代碼格式）。本機以攔截 `gtag` 的方式核對過全部十個事件（含登入後的 `team_save` 建立／更新、`team_share` 複製連結／Showdown 文字，以及圖鑑與全站搜尋兩處的 `pokemon_search`）與未同意不送；`team_share` 的 `copy_code`、`image` 兩種方式未實測。自訂維度登記、關鍵事件設定與 DebugView 核對要在部署後於 GA4 後台進行。
 
@@ -188,7 +206,14 @@ Core Web Vitals 的說明與待辦：
 - 實際使用者資料是 28 天滾動的，要到 2027-01 中旬才會完全反映；屆時重看 PageSpeed 與 Search Console 的網站體驗核心指標報表。
 - INP 237 毫秒（需改善）：PR #97（2026-12-13 合併並部署）在圖鑑卡片加上 `v-memo`，是依程式碼推測的低風險改善，沒有效能剖析資料，成效要看之後的實際使用者資料。未實作的建議：名稱搜尋加上延遲計算、減少詳情頁的連鎖重算。
 - 內容很短的頁面現在要捲動才看得到頁尾。
-- 上方清單中的圖片尺寸與字型樣式表兩項尚未處理。
+- 驗收時列出的改善項目，處理狀況如下（[PR #98](https://github.com/VictorChen199811/poke-champions/pull/98)，2026-12-13 開立，尚未合併；由 Codex 實作，經檢查與本機瀏覽器驗證）：
+  - 圖鑑名稱搜尋：名稱正規化結果快取、卡片清單延後 100 毫秒更新。本機驗證搜尋結果與原本相同。
+  - 詳情頁能力值：調整能力點數時不再重算種族值與性格的部分。本機驗證數值與長條正確。
+  - 圖示字型樣式表：改為不阻斷算繪，字型載入前圖示維持隱藏。
+  - 首頁寶可夢圖示：加上尺寸屬性與非同步解碼。圖片仍是外部主機的 570×570 原圖，傳輸量沒有改善；需要有確認過的小尺寸來源才能解決。
+  - 找不到的寶可夢／賽事詳情頁：標為 `noindex,follow` 且不輸出 JSON-LD。HTTP 狀態仍是 200，要回傳真正的 404 需要調整 Hosting 規則，未處理。
+  - 同意橫幅較晚出現：原因是 App 要等語言檔載入才掛載。Codex 提出的把文字縮到 12px 沒有量測依據且降低可讀性，未採用；此項未解決。
+  - 賽事詳情頁加入 sitemap：已實作但沒有送出，留在本機分支 `feat/sitemap-tournaments`。正式資料下會加入 1,813 場賽事（5,439 個網址），而這些頁面的原始 HTML 與標題目前都是通用外殼（標題一律是「大会順位表 — Poké Champions」），是否在預渲染之前就列入 sitemap 尚待決定。
 
 ### 實作紀錄（2026-12-12，PR #85 已合併）
 
