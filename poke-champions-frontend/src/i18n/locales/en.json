@@ -3146,5 +3146,37 @@
     "attack": "Calc as attacker",
     "defend": "Calc as defender",
     "speed": "Compare speed"
+  },
+  "seo": {
+    "pokemon": {
+      "title": "%name% %parts% — Poké Champions",
+      "titleFallback": "%name% — Poké Champions",
+      "heading": "%name%: %parts%",
+      "partSep": ", ",
+      "partStats": "Base Stats",
+      "partWeak": "Weaknesses",
+      "partMoves": "Moves",
+      "listSep": ", ",
+      "quad": "%type% (4×)",
+      "descIntro": "Battle data for %name% (%types%).",
+      "descIntroNoType": "Battle data for %name%.",
+      "descStats": "Base stat total %bst%, Speed %speed%.",
+      "descWeak": "Weak to %weak%.",
+      "descAbilities": "Abilities: %abilities%.",
+      "descMoves": "Learns %count% moves.",
+      "rankSpeed": "Base Speed %value%: #%rank% of %total%",
+      "rankTotal": "Base stat total %value%: #%rank% of %total%",
+      "relatedTitle": "Related Pokémon",
+      "relatedSameType": "Same typing",
+      "relatedNearSpeed": "Similar Speed",
+      "speedValue": "Speed %value%",
+      "sectionStats": "Base stats",
+      "sectionMatchup": "Type matchups",
+      "sectionAbilities": "Abilities",
+      "sectionSpeed": "Speed at Lv. 50",
+      "sectionMoves": "Moves",
+      "sectionTools": "Use this Pokémon in a tool",
+      "hiddenAbility": "Hidden Ability"
+    }
   }
 }

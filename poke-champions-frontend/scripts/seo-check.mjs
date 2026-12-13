@@ -7,6 +7,10 @@
  *   加 --all 檢查全部固定頁面（預設只檢查 Phase 5 的六個優先頁面 × 三個語言）
  *   加 --json 輸出 JSON（方便存檔比對）
  *
+ * 寶可夢詳情頁（網址取自 sitemap）：本機檢查全部；正式環境預設抽 5 隻 × 三個語言，--pokemon <數量|all> 可調整。
+ * 詳情頁的文字來自後端資料，這裡不比對內容，只檢查結構：語言、canonical、hreflang、麵包屑 JSON-LD、
+ * 標題不是通用的「寶可夢詳情」、同語言內標題不重複、原始 HTML 有 h1。
+ *
  * 有任何一項不符合時結束碼是 1。
  */
 import { readFile } from 'node:fs/promises'
@@ -18,7 +22,8 @@ import {
   STATIC_PAGES,
   describeStaticPage,
 } from '../src/seo/site.js'
-import { loadTranslators, outputFile } from './seoBuild.mjs'
+import { alternateLinks, splitLocalePath } from '../src/seo/site.js'
+import { loadTranslators, outputFile, pokemonOutputFile } from './seoBuild.mjs'
 
 const args = process.argv.slice(2)
 const flag = (name) => args.includes(`--${name}`)
@@ -47,6 +52,40 @@ async function fetchRaw(locale, page) {
     // 沒有預渲染檔時，Hosting 的 rewrite 會回 index.html
     return { status: 200, html: await readFile(resolve(distDir, 'index.html'), 'utf8'), source: 'index.html' }
   }
+}
+
+/** 詳情頁的原始 HTML（url 是 sitemap 裡的完整網址） */
+async function fetchRawUrl(url) {
+  const { locale, pagePath } = splitLocalePath(new URL(url).pathname)
+  if (base) {
+    const res = await fetch(`${base.replace(/\/$/, '')}/${locale}${pagePath}`, { redirect: 'manual', headers: { 'User-Agent': 'seo-check' } })
+    return { status: res.status, html: res.status === 200 ? await res.text() : '' }
+  }
+  const apiName = decodeURIComponent(pagePath.replace('/pokemon/', ''))
+  const html = await readFile(resolve(distDir, pokemonOutputFile(locale, apiName)), 'utf8')
+    .catch(() => readFile(resolve(distDir, 'index.html'), 'utf8'))
+  return { status: 200, html }
+}
+
+function checkPokemonPage(url, raw, genericTitle) {
+  if (raw.status !== 200) return { problems: [`HTTP ${raw.status}`], title: null }
+  const { locale, pagePath } = splitLocalePath(new URL(url).pathname)
+  const head = parseHead(raw.html)
+  const problems = []
+  const expect = (label, actual, wanted) => {
+    if (!same(actual, wanted)) problems.push(`${label}：預期 ${JSON.stringify(wanted)}，實際 ${JSON.stringify(actual)}`)
+  }
+  expect('html lang', head.lang, locale)
+  expect('canonical', head.canonical, url)
+  expect('og:url', head.ogUrl, url)
+  expect('hreflang', head.alternates, alternateLinks(pagePath))
+  if (!head.title || head.title === genericTitle) problems.push(`title 是通用標題或空的：${JSON.stringify(head.title)}`)
+  if (!head.description) problems.push('沒有 description')
+  if (head.jsonLdErrors.length) problems.push(`JSON-LD 無法解析：${head.jsonLdErrors.join('; ')}`)
+  const crumbs = head.jsonLd.find((b) => b['@type'] === 'BreadcrumbList')?.itemListElement || []
+  if (crumbs.length !== 3 || crumbs.at(-1)?.item !== url) problems.push('JSON-LD 的麵包屑不是「首頁 › 圖鑑 › 這一頁」三層')
+  if (!head.h1) problems.push('原始 HTML 的 #app 裡沒有 <h1>（沒有預渲染內容）')
+  return { problems, title: head.title }
 }
 
 async function fetchSitemap() {
@@ -140,6 +179,7 @@ function checkSitemap(xml) {
   if (badAlternates) problems.push(`${badAlternates} 筆的 hreflang 不是 ${LOCALES.length + 1} 個`)
   const warnings = pokemon.length ? [] : ['沒有寶可夢詳情頁（建置時沒有 VITE_API_BASE_URL 或取不到名冊 API）']
   return {
+    pokemonUrls: pokemon,
     total: locs.length,
     staticCount: expected.length - missing.length,
     pokemonCount: pokemon.length / LOCALES.length,
@@ -158,10 +198,28 @@ for (const page of pages) {
   }
 }
 const sitemap = checkSitemap(await fetchSitemap())
-const failed = results.filter((r) => r.problems.length).length + (sitemap.problems.length ? 1 : 0)
+
+// 寶可夢詳情頁：依 apiName 取樣（同一隻的三個語言一起檢查）
+const pokemonOption = option('pokemon', base ? '5' : 'all')
+const allNames = [...new Set(sitemap.pokemonUrls.map((url) => url.split('/pokemon/')[1]))]
+const sampleNames = new Set(pokemonOption === 'all' ? allNames : allNames.slice(0, Number(pokemonOption) || 0))
+const pokemonUrls = sitemap.pokemonUrls.filter((url) => sampleNames.has(url.split('/pokemon/')[1]))
+const pokemonResults = []
+const titlesByLocale = new Map()
+for (const url of pokemonUrls) {
+  const { locale } = splitLocalePath(new URL(url).pathname)
+  const { problems, title } = checkPokemonPage(url, await fetchRawUrl(url), translators[locale].t('routes.pokemonDetail.title'))
+  const key = `${locale}|${title}`
+  if (title && titlesByLocale.has(key)) problems.push(`標題和 ${titlesByLocale.get(key)} 重複：${title}`)
+  else if (title) titlesByLocale.set(key, new URL(url).pathname)
+  pokemonResults.push({ path: new URL(url).pathname, problems })
+}
+delete sitemap.pokemonUrls
+const pokemonFailed = pokemonResults.filter((r) => r.problems.length)
+const failed = results.filter((r) => r.problems.length).length + (sitemap.problems.length ? 1 : 0) + pokemonFailed.length
 
 if (flag('json')) {
-  console.log(JSON.stringify({ target, checkedAt: new Date().toISOString(), pages: results, sitemap }, null, 2))
+  console.log(JSON.stringify({ target, checkedAt: new Date().toISOString(), pages: results, sitemap, pokemonPages: pokemonResults }, null, 2))
 } else {
   console.log(`SEO 檢查對象：${target}`)
   console.log(`頁面：${pages.length} 個 × ${LOCALES.length} 種語言（原始 HTML，不執行 JavaScript）\n`)
@@ -172,7 +230,16 @@ if (flag('json')) {
   console.log(`\n${sitemap.problems.length ? '✗' : '✓'} sitemap.xml：共 ${sitemap.total} 個網址（固定頁面 ${sitemap.staticCount}、寶可夢 ${sitemap.pokemonCount} 隻 × ${LOCALES.length} 種語言）`)
   sitemap.problems.forEach((p) => console.log(`    - ${p}`))
   sitemap.warnings.forEach((p) => console.log(`    ! ${p}`))
+  if (pokemonResults.length) {
+    console.log(`\n${pokemonFailed.length ? '✗' : '✓'} 寶可夢詳情頁：檢查 ${sampleNames.size} 隻 × ${LOCALES.length} 種語言（sitemap 共 ${allNames.length} 隻）`)
+    pokemonFailed.slice(0, 20).forEach((r) => {
+      console.log(`  ✗ ${r.path}`)
+      r.problems.forEach((p) => console.log(`      - ${p}`))
+    })
+    if (pokemonFailed.length > 20) console.log(`  …另有 ${pokemonFailed.length - 20} 頁未通過`)
+  }
   const ok = results.length - results.filter((r) => r.problems.length).length
-  console.log(`\n結果：頁面 ${ok}/${results.length} 通過，sitemap ${sitemap.problems.length ? '未通過' : '通過'}`)
+  const pokemonSummary = pokemonResults.length ? `，詳情頁 ${pokemonResults.length - pokemonFailed.length}/${pokemonResults.length} 通過` : ''
+  console.log(`\n結果：頁面 ${ok}/${results.length} 通過，sitemap ${sitemap.problems.length ? '未通過' : '通過'}${pokemonSummary}`)
 }
 process.exit(failed ? 1 : 0)

@@ -10,6 +10,7 @@ import com.pokechampions.backend.repository.TypeEffectivenessRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.function.ToDoubleBiFunction;
 
 @Service
 public class TypeMatchupService {
@@ -50,13 +51,47 @@ public class TypeMatchupService {
      * 回傳每種攻擊屬性對此寶可夢的實際倍率（含 4x, 0.25x, 0x 等複合結果）。
      */
     public DefensiveProfile getDefensiveProfile(Pokemon pokemon) {
-        List<PokemonType> defTypes = pokemon.getTypeSlots().stream()
+        return buildProfile(pokemon.getApiName(), pokemon.getDisplayName(), pokemon.getChineseName(),
+                defendingTypesOf(pokemon), typeRepository.findAll(), this::getSingleTypeMultiplier);
+    }
+
+    /**
+     * 一次算出多隻寶可夢的防禦相性。屬性與相剋表各只查一次，
+     * 給批次端點用（逐隻呼叫 {@link #getDefensiveProfile(Pokemon)} 會對每隻各查數十次資料庫）。
+     * 回傳順序與傳入順序相同。
+     */
+    public List<DefensiveProfile> getDefensiveProfiles(Collection<Pokemon> pokemonList) {
+        List<PokemonType> allTypes = typeRepository.findAll();
+        Map<String, Double> table = new HashMap<>();
+        for (TypeEffectiveness te : effectivenessRepository.findAll()) {
+            table.put(pairKey(te.getAttackingType(), te.getDefendingType()), te.getMultiplier());
+        }
+        ToDoubleBiFunction<PokemonType, PokemonType> lookup =
+                (attacking, defending) -> table.getOrDefault(pairKey(attacking, defending), 1.0);
+
+        List<DefensiveProfile> profiles = new ArrayList<>(pokemonList.size());
+        for (Pokemon pokemon : pokemonList) {
+            profiles.add(buildProfile(pokemon.getApiName(), pokemon.getDisplayName(), pokemon.getChineseName(),
+                    defendingTypesOf(pokemon), allTypes, lookup));
+        }
+        return profiles;
+    }
+
+    private static String pairKey(PokemonType attacking, PokemonType defending) {
+        return attacking.getId() + ":" + defending.getId();
+    }
+
+    private static List<PokemonType> defendingTypesOf(Pokemon pokemon) {
+        return pokemon.getTypeSlots().stream()
                 .sorted(Comparator.comparingInt(PokemonTypeSlot::getSlot))
                 .map(PokemonTypeSlot::getType)
                 .toList();
+    }
 
-        List<PokemonType> allTypes = typeRepository.findAll();
-
+    /** 依倍率把每個攻擊屬性分到無效／4 倍弱點／弱點／一般／抵抗／4 倍抵抗 */
+    private static DefensiveProfile buildProfile(String apiName, String displayName, String chineseName,
+                                                 List<PokemonType> defTypes, List<PokemonType> allTypes,
+                                                 ToDoubleBiFunction<PokemonType, PokemonType> singleMultiplier) {
         List<TypeMultiplier> immunities = new ArrayList<>();
         List<TypeMultiplier> quadWeaknesses = new ArrayList<>();
         List<TypeMultiplier> weaknesses = new ArrayList<>();
@@ -65,7 +100,10 @@ public class TypeMatchupService {
         List<TypeMultiplier> neutral = new ArrayList<>();
 
         for (PokemonType atkType : allTypes) {
-            double mult = calculateMultiplier(atkType, defTypes);
+            double mult = 1.0;
+            for (PokemonType defType : defTypes) {
+                mult *= singleMultiplier.applyAsDouble(atkType, defType);
+            }
             TypeMultiplier tm = new TypeMultiplier(atkType.getName(), atkType.getChineseName(), mult);
 
             if (mult == 0.0) {
@@ -83,15 +121,12 @@ public class TypeMatchupService {
             }
         }
 
-        List<String> typeNames = defTypes.stream().map(PokemonType::getName).toList();
-        List<String> typeChineseNames = defTypes.stream().map(PokemonType::getChineseName).toList();
-
         return new DefensiveProfile(
-                pokemon.getApiName(),
-                pokemon.getDisplayName(),
-                pokemon.getChineseName(),
-                typeNames,
-                typeChineseNames,
+                apiName,
+                displayName,
+                chineseName,
+                defTypes.stream().map(PokemonType::getName).toList(),
+                defTypes.stream().map(PokemonType::getChineseName).toList(),
                 immunities,
                 quadWeaknesses,
                 weaknesses,
@@ -123,50 +158,11 @@ public class TypeMatchupService {
             defTypes.add(t2.get());
         }
 
-        List<PokemonType> allTypes = typeRepository.findAll();
-
-        List<TypeMultiplier> immunities = new ArrayList<>();
-        List<TypeMultiplier> quadWeaknesses = new ArrayList<>();
-        List<TypeMultiplier> weaknesses = new ArrayList<>();
-        List<TypeMultiplier> resistances = new ArrayList<>();
-        List<TypeMultiplier> quadResistances = new ArrayList<>();
-        List<TypeMultiplier> neutral = new ArrayList<>();
-
-        for (PokemonType atkType : allTypes) {
-            double mult = calculateMultiplier(atkType, defTypes);
-            TypeMultiplier tm = new TypeMultiplier(atkType.getName(), atkType.getChineseName(), mult);
-
-            if (mult == 0.0) {
-                immunities.add(tm);
-            } else if (mult >= 4.0) {
-                quadWeaknesses.add(tm);
-            } else if (mult >= 2.0) {
-                weaknesses.add(tm);
-            } else if (mult <= 0.25) {
-                quadResistances.add(tm);
-            } else if (mult < 1.0) {
-                resistances.add(tm);
-            } else {
-                neutral.add(tm);
-            }
-        }
-
-        List<String> typeNames = defTypes.stream().map(PokemonType::getName).toList();
-        List<String> typeChineseNames = defTypes.stream().map(PokemonType::getChineseName).toList();
-
-        return Optional.of(new DefensiveProfile(
+        return Optional.of(buildProfile(
                 null,
                 type1Name + (type2Name != null ? "/" + type2Name : ""),
                 null,
-                typeNames,
-                typeChineseNames,
-                immunities,
-                quadWeaknesses,
-                weaknesses,
-                neutral,
-                resistances,
-                quadResistances
-        ));
+                defTypes, typeRepository.findAll(), this::getSingleTypeMultiplier));
     }
 
     // ─── DTO ────────────────────────────────────────────────────

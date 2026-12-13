@@ -17,6 +17,8 @@ import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from 
 import { pokemonTypesForDisplay, typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { localizedName, localizedTypeName, localizedDescription } from '../utils/localizedName'
 import { setPageSeo } from '../seo/runtime'
+import { fill, pokemonNameFor, pokemonSeoText, speedRank, totalRank } from '../seo/pokemon.js'
+import PokemonRelated from '../components/PokemonRelated.vue'
 import { sortMoves } from '../utils/moveSort'
 import NatureGridSelector from '../components/NatureGridSelector.vue'
 import { getNatureMultiplier, NATURE_DEFS } from '../constants/pokemonNatures'
@@ -47,11 +49,6 @@ const loading = ref(true)
 const error = ref('')
 const pokemon = ref(null)
 
-// 麵包屑最後一層顯示寶可夢名稱（資料載入前用路由預設名稱）
-watch(
-  () => [pokemon.value ? localizedName(pokemon.value) : '', route.path],
-  ([name]) => { if (name) setPageSeo({ crumbLabel: name }) },
-)
 /** 圖鑑名冊（load 時填入），供 VGC 隊友 slug → 多語名稱 */
 const pokemonRosterForVgc = ref([])
 const matchup = ref(null)
@@ -431,6 +428,36 @@ async function load() {
   }
 }
 
+// 資料載入完成後，依實際資料寫入標題、摘要與麵包屑名稱（沒有的資料不會出現在文字裡）；
+// 切換語言或換一隻寶可夢時重算。載入失敗或找不到時維持路由的通用標題。
+watch(
+  () => [loading.value, pokemon.value, locale.value, route.path],
+  () => {
+    if (loading.value || !pokemon.value) return
+    const text = pokemonSeoText({
+      pokemon: pokemon.value,
+      matchup: matchup.value,
+      moves: learnedMoves.value,
+      abilities: abilities.value,
+      locale: locale.value,
+      t,
+    })
+    setPageSeo({ crumbLabel: text.name, title: text.title, description: text.description })
+  },
+)
+
+/** 種族值排名（和名冊中能力值已同步的寶可夢比）；沒有能力值時不顯示 */
+const statRankLines = computed(() => {
+  if (!pokemon.value) return []
+  const roster = pokemonRosterForVgc.value
+  return [
+    ['rankSpeed', speedRank(roster, pokemon.value)],
+    ['rankTotal', totalRank(roster, pokemon.value)],
+  ]
+    .filter(([, rank]) => rank)
+    .map(([key, rank]) => fill(t(`seo.pokemon.${key}`), rank))
+})
+
 watch(
   () => route.params.apiName,
   () => {
@@ -620,7 +647,7 @@ const matchupSections = computed(() => {
         </div>
         <div class="hero-info">
           <span class="hero-dex">#{{ String(pokemon.nationalDexNumber).padStart(4, '0') }}</span>
-          <h1 class="hero-name">{{ localizedName(pokemon) }}</h1>
+          <h1 class="hero-name">{{ pokemonNameFor(pokemon, locale) }}</h1>
           <p class="hero-en">{{ pokemon.displayName }}</p>
           <div class="hero-types">
             <span
@@ -670,6 +697,9 @@ const matchupSections = computed(() => {
             <strong>{{ baseStatTotal }}</strong>
           </div>
           <p class="base-summary-note">{{ t('pokemonDetail.statsNote') }}</p>
+          <ul v-if="statRankLines.length" class="base-summary-ranks">
+            <li v-for="line in statRankLines" :key="line">{{ line }}</li>
+          </ul>
         </div>
 
         <div class="nature-collapse">
@@ -1057,6 +1087,8 @@ const matchupSections = computed(() => {
           </template>
         </template>
       </section>
+
+      <PokemonRelated :pokemon="pokemon" :roster="pokemonRosterForVgc" />
     </template>
 
     <Teleport to="body">
@@ -1551,6 +1583,19 @@ const matchupSections = computed(() => {
   color: var(--text-muted);
   font-size: var(--fs-sm);
   line-height: 1.5;
+}
+
+.base-summary-ranks {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: var(--fs-sm);
+  font-variant-numeric: tabular-nums;
 }
 
 .stepper-legend {
