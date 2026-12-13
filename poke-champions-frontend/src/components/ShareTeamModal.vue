@@ -13,6 +13,8 @@ import { pokemonRosterApi } from '../api/pokemonRoster'
 import BaseModal from './ui/BaseModal.vue'
 import { copyText } from '../utils/clipboard'
 import { trackEvent } from '../utils/analytics'
+import { withShareSource } from '../utils/share'
+import ShareActions from './ShareActions.vue'
 
 const { t } = useI18n()
 const router = useRouter()
@@ -39,7 +41,7 @@ const shareUrl = computed(() =>
 )
 
 async function copyShareUrl() {
-  linkCopied.value = await copyText(shareUrl.value)
+  linkCopied.value = await copyText(withShareSource(shareUrl.value, 'copy_link', 'team'))
   if (linkCopied.value) trackEvent('team_share', { method: 'copy_link', member_count: filledMembers.value.length })
   if (linkCopied.value) setTimeout(() => { linkCopied.value = false }, 2500)
 }
@@ -165,6 +167,15 @@ function resetAndClose() {
                 </BaseButton>
               </div>
               <p class="sr-only" aria-live="polite">{{ linkCopied ? t('teamShare.shareModal.linkCopied') : '' }}</p>
+              <ShareActions
+                class="success-share"
+                size="sm"
+                content-type="team"
+                hide-copy
+                :url="shareUrl"
+                :text="t('teamShare.detailPage.shareText', { title: title.trim() })"
+                :member-count="filledMembers.length"
+              />
               <p class="success-code-line">{{ t('teamShare.shareModal.shareCodeLabel') }}<code>{{ successCode }}</code></p>
               <div class="success-actions">
                 <BaseButton variant="primary" icon="open_in_new" @click="goToTeam">

@@ -4,7 +4,7 @@ import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { trackEvent, createSettledTracker } from '../utils/analytics'
 import { useI18n } from 'vue-i18n'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { teamShareApi } from '../api/teamShareApi'
@@ -17,9 +17,11 @@ import { useTeamStore } from '../composables/useTeamStore'
 import { useAuth } from '../composables/useAuth'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
+import ShareActions from '../components/ShareActions.vue'
 
 const { t } = useI18n()
 const route = useRoute()
+const router = useRouter()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
 const BUILDER_SOURCE_KEY = '__builder__'
@@ -232,12 +234,43 @@ watch(
   () => { if (allPokemon.value.length) applyHandoffFromQuery() },
 )
 
+/**
+ * 分享連結：?ally=a,b,c&foes=x,y（apiName，各最多 6 隻）。只放寶可夢代碼，不含隊伍名稱或代碼。
+ * 開啟分享連結時，網址裡的陣容取代原本匯入的我方隊伍；名冊裡找不到的名稱略過。
+ */
+function namesFromQuery(value) {
+  const seen = new Set()
+  return queryString(value)
+    .split(',')
+    .map((name) => findPokemonByApiName(allPokemon.value, name.trim()))
+    .filter((p) => p && !seen.has(p.apiName) && seen.add(p.apiName))
+    .slice(0, 6)
+}
+function applySharedLineupFromQuery() {
+  const allies = namesFromQuery(route.query.ally)
+  const foes = namesFromQuery(route.query.foes)
+  if (allies.length) allySlots.value = Array.from({ length: 6 }, (_, i) => ({ pokemon: allies[i] || null }))
+  if (foes.length) foeSlots.value = Array.from({ length: 6 }, (_, i) => ({ pokemon: foes[i] || null }))
+}
+function lineupNames(slots) {
+  return slots.map((s) => s.pokemon?.apiName).filter(Boolean)
+}
+function speedShareUrl() {
+  const query = {}
+  const allies = lineupNames(allySlots.value)
+  const foes = lineupNames(foeSlots.value)
+  if (allies.length) query.ally = allies.join(',')
+  if (foes.length) query.foes = foes.join(',')
+  return new URL(router.resolve({ path: route.path, query }).href, window.location.origin).href
+}
+
 onMounted(async () => {
   loading.value = true
   try {
     const { data } = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(data) ? data : []
     applyImportedMembersToAlly(teamMembers)
+    applySharedLineupFromQuery()
     applyHandoffFromQuery()
     await waitForInit()
     if (isLoggedIn.value) await fetchMyTeamsForImport()
@@ -351,6 +384,13 @@ onMounted(async () => {
               <option value="base">{{ t('speedCompare.sortBase') }}</option>
             </select>
           </label>
+          <ShareActions
+            class="result-share"
+            size="sm"
+            content-type="speed_compare"
+            :url="speedShareUrl"
+            :text="t('speedCompare.shareText')"
+          />
         </div>
         <div class="table-wrap">
           <table class="data-table">

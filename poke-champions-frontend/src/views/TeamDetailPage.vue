@@ -4,6 +4,7 @@ import BaseToast from '../components/ui/BaseToast.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
 import ShareCardModal from '../components/ShareCardModal.vue'
+import ShareActions from '../components/ShareActions.vue'
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useI18n } from 'vue-i18n'
@@ -73,6 +74,12 @@ const filledMembers = computed(() =>
     .filter(m => m.pokemon)
     .map(m => ({ ...m, types: effectiveTypesOf(m) })),
 )
+
+// 分享連結：不含查詢參數的隊伍網址（來源參數由 ShareActions 加上）
+const teamShareUrl = computed(() =>
+  shareCode.value ? `${window.location.origin}${localePath(`/teams/${shareCode.value}`)}` : '',
+)
+const teamShareText = computed(() => t('teamShare.detailPage.shareText', { title: team.value?.title || '' }))
 
 // 分享卡片：持有 Mega 石的成員以 Mega 後的樣子顯示
 const shareCardVisible = ref(false)
@@ -444,6 +451,16 @@ onMounted(() => {
       </div>
 
       <p v-if="saveError" class="save-error">{{ saveError }}</p>
+      <ShareActions
+        v-if="!isEditing && !team.expired"
+        class="team-share-actions"
+        size="sm"
+        content-type="team"
+        :url="teamShareUrl"
+        :text="teamShareText"
+        :member-count="filledMembers.length"
+      />
+
       <p v-if="!isEditing && team.description" class="team-description">{{ team.description }}</p>
 
       <!-- Members -->
@@ -529,6 +546,8 @@ onMounted(() => {
       :initial-title="team.title || ''"
       :initial-team-id="team.rentalCode || ''"
       :battle-format="team.battleFormat || ''"
+      :share-url="teamShareUrl"
+      :share-text="teamShareText"
       @close="shareCardVisible = false"
     />
   </div>
@@ -577,6 +596,7 @@ onMounted(() => {
 .edit-bf-option input[type="radio"] { width: 16px; height: 16px; accent-color: var(--accent); }
 
 .save-error { padding: 10px 14px; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); border-radius: var(--radius-sm); color: var(--danger); font-size: var(--fs-sm); margin-bottom: 20px; }
+.team-share-actions { margin-bottom: 20px; }
 .team-description { font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.6; margin-bottom: 24px; padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); }
 
 .members-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }

@@ -16,6 +16,8 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { STAT_FIELDS, readPokemonFilters, writePokemonFilters, filterPokemonAdvanced, invalidStatRanges, pokemonNameKeys } from '../utils/advancedPokemonSearch'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
+import { copyText } from '../utils/clipboard'
+import { withShareSource, xIntentUrl, shareHashtags } from '../utils/share'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
@@ -189,14 +191,22 @@ const abilityOptions = computed(() => [...searchOptions.value.abilities].sort((a
 const optionsEmpty = computed(() => !optionsLoading.value && !optionsError.value && advancedOpen.value &&
   !searchOptions.value.moves.length && !searchOptions.value.abilities.length)
 
+function searchShareUrl() {
+  return new URL(router.resolve({ path: route.path, query: writePokemonFilters(filters) }).href, window.location.origin).href
+}
 async function copySearchUrl() {
-  try {
-    const url = new URL(router.resolve({ path: route.path, query: writePokemonFilters(filters) }).href, window.location.origin)
-    await navigator.clipboard.writeText(url.href)
-    copyState.value = 'copied'
-  } catch {
-    copyState.value = 'copyFailed'
-  }
+  const ok = await copyText(withShareSource(searchShareUrl(), 'copy_link', 'pokemon_search'))
+  if (ok) trackEvent('content_share', { content_type: 'pokemon_search', method: 'copy_link' })
+  copyState.value = ok ? 'copied' : 'copyFailed'
+}
+function shareSearchOnX() {
+  const intent = xIntentUrl({
+    text: t('pokemonList.advanced.shareText'),
+    url: withShareSource(searchShareUrl(), 'x', 'pokemon_search'),
+    hashtags: shareHashtags(locale.value),
+  })
+  window.open(intent, '_blank', 'noopener,noreferrer')
+  trackEvent('content_share', { content_type: 'pokemon_search', method: 'x' })
 }
 
 // 本期新增預設收合，展開狀態記在 localStorage
@@ -467,6 +477,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
           </select>
         </label>
         <button type="button" class="advanced-action" @click="copySearchUrl">{{ t('pokemonList.advanced.share') }}</button>
+        <button type="button" class="advanced-action" @click="shareSearchOnX">{{ t('share.x') }}</button>
         <button type="button" class="advanced-action" @click="resetFilters">{{ t('pokemonList.clearFilters') }}</button>
         <span class="advanced-note" role="status" aria-live="polite">{{ copyState ? t(`pokemonList.advanced.${copyState}`) : '' }}</span>
       </div>

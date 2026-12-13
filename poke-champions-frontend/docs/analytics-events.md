@@ -26,7 +26,8 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | `speed_compare` | 我方與對手各至少一隻有速度資料，陣容維持 1.5 秒。同一陣容不重複。 | `ally_count`、`foe_count`、`sort_metric` | `SpeedComparePage.vue` |
 | `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`showdown_import`／`shared_team`） | `useTeamStore.js` |
 | `team_save` | 隊伍成功存到帳號：分享視窗送出成功（`create`）、隊伍頁編輯儲存成功（`update`）。建構器的本機自動儲存不算。 | `method`、`member_count`、`battle_format`、`visibility`（`public`／`private`）、`has_rental_code` | `ShareTeamModal.vue`、`TeamDetailPage.vue` |
-| `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）、儲存或以系統分享面板送出分享卡片（`share_card`；取消分享面板不送）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`ShareCardModal.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
+| `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）、儲存或以系統分享面板送出分享卡片（`share_card`；取消分享面板不送）、開啟 X 投稿畫面（`x`）、以系統分享面板分享連結（`native`；取消不送）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`ShareCardModal.vue`、`ShareActions.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
+| `content_share` | 分享隊伍以外的內容：複製連結成功（`copy_link`）、開啟 X 投稿畫面（`x`）、系統分享面板送出（`native`）。 | `content_type`（`damage_calc`／`speed_compare`／`pokemon_search`）、`method` | `DamageCalcPage.vue`、`PokemonListPage.vue`、`SpeedComparePage.vue`（經 `ShareActions.vue`） |
 | `guide_read` | 攻略文章停留 15 秒。換文章或離開重新計時。（「開啟」由 `page_view` 記錄。） | `guide_slug` | `GuidePage.vue` |
 | `language_switch` | 使用者從語言選單換成另一種語言。 | `from_locale`、`to_locale` | `App.vue` |
 
@@ -34,7 +35,21 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 
 - `team_create` 以「空隊 → 有成員」判定，所以清空隊伍後按復原也會算一次。
 - `team_save` 的 `create` 來自「分享隊伍」視窗；目前站上把隊伍存到帳號的唯一入口就是這個視窗，設為不公開時等同私人儲存。
-- 傷害計算頁的「複製計算連結」不算 `team_share`，本階段沒有另立事件。
+- 傷害計算頁的「複製計算連結」不算 `team_share`，由 `content_share`（`content_type=damage_calc`）記錄。
+- `method=x` 在開啟 X 的投稿畫面時送出；使用者是否真的發文無從得知。
+
+## 分享連結的來源參數（Phase 7B）
+
+分享出去的網址由 `src/utils/share.js` 的 `withShareSource` 加上三個固定參數，GA4 會自動記為流量來源，不需要另外設定：
+
+| 分享方式 | `utm_source` | `utm_medium` | `utm_campaign` |
+| --- | --- | --- | --- |
+| X 投稿 | `x` | `social` | `share_<內容類型>` |
+| 複製連結 | `copy_link` | `share` | `share_<內容類型>` |
+| 系統分享面板 | `native_share` | `share` | `share_<內容類型>` |
+
+內容類型是 `team`、`damage_calc`、`speed_compare`、`pokemon_search`。參數只有這些固定代碼，不含隊伍名稱、代碼或使用者輸入的內容。
+在 GA4 看分享帶來的流量：報表 → 獲客 → 流量開發，維度選「工作階段來源／媒介」或「工作階段廣告活動」，篩選 `share_`。
 
 ## GA4 後台設定（需人工操作）
 

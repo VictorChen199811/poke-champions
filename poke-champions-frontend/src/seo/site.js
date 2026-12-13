@@ -16,6 +16,30 @@ export const LOCALES = ['zh-TW', 'en', 'ja']
 export const X_DEFAULT_LOCALE = 'en'
 export const OG_LOCALE = { 'zh-TW': 'zh_TW', en: 'en_US', ja: 'ja_JP' }
 export const OG_IMAGE = `${ORIGIN}/og-image.png`
+/** 分享預覽圖：各語言一張（副標題的語言不同），實際尺寸都是 1376×768 */
+export const OG_IMAGES = {
+  'zh-TW': OG_IMAGE,
+  en: `${ORIGIN}/og-image-en.png`,
+  ja: `${ORIGIN}/og-image-ja.png`,
+}
+export function ogImageFor(locale) {
+  return OG_IMAGES[locale] || OG_IMAGE
+}
+
+/**
+ * 沒有預渲染的動態網址（隊伍詳情、賽事詳情等）用的語系外殼：建置時各語言輸出一份，
+ * 由 firebase.json 的 rewrite 指過去。X 等社群的爬蟲不執行 JavaScript，沒有這份外殼時
+ * 它們看到的是 index.html 的繁中預設標題。外殼只帶該語言的標題、說明與預覽圖，不含個別頁面的內容。
+ * file → dist/<locale>/_shell/<file>.html；routeKey → routes.<routeKey>.title / description。
+ */
+export const LOCALE_SHELLS = [
+  { file: 'team-detail', routeKey: 'teamDetail', source: '/teams/**' },
+  { file: 'tournament-detail', routeKey: 'tournamentDetail', source: '/tournaments/**' },
+  { file: 'app', routeKey: 'home', source: '/**' },
+]
+export function localeShellFile(locale, shell) {
+  return `${locale}/_shell/${shell.file}.html`
+}
 export const ROBOTS_INDEX = 'index,follow,max-image-preview:large'
 export const ROBOTS_NOINDEX = 'noindex,follow'
 
@@ -30,7 +54,7 @@ export const PRIORITY_PATHS = ['', '/pokemon', '/team-builder', '/damage-calc', 
  *    組合無限多、內容也不值得單獨收錄，帶有任何一個就加 noindex,follow。
  * 之後新增查詢參數時：一般篩選不用動；自由輸入或狀態類的參數要加進這個清單。
  */
-export const NOINDEX_QUERY_PARAMS = ['q', 'calc', 'attacker', 'defender', 'add', 'foe', 'highlight']
+export const NOINDEX_QUERY_PARAMS = ['q', 'calc', 'attacker', 'defender', 'add', 'foe', 'highlight', 'ally', 'foes']
 
 /**
  * 固定網址、可索引的頁面。name 對應路由名稱，path 是語系之後的路徑。

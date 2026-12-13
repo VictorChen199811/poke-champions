@@ -462,7 +462,8 @@
     "noSavedTeams": "保存済みチームがありません。先にチーム編成で作成・共有してください。",
     "loadTeamsError": "マイチーム一覧の読み込みに失敗しました。時間をおいて再試行してください。",
     "loadSavedTeamError": "このチーム内容の読み込みに失敗しました。別のチームを選ぶか再試行してください。",
-    "importAppliedToAlly": "自分側に読み込み済み：{count}/6"
+    "importAppliedToAlly": "自分側に読み込み済み：{count}/6",
+    "shareText": "ポケモンチャンピオンズの素早さ比較"
   },
   "damageCalc": {
     "title": "ダメージ計算",
@@ -711,7 +712,10 @@
       "recoil": "反動あり"
     },
     "recommendTeamOnly": "チームに設定した技だけからおすすめ（{n}個）",
-    "recommendTeamEmpty": "チームの技ではこのポケモンにダメージを与えられません。チェックを外すと覚える技すべてから探せます。"
+    "recommendTeamEmpty": "チームの技ではこのポケモンにダメージを与えられません。チェックを外すと覚える技すべてから探せます。",
+    "shareText": "{attacker}の{move} → {defender}：{min}〜{max}%",
+    "shareTextImmune": "{attacker}の{move} → {defender}：効果なし",
+    "shareTextFallback": "ポケモンチャンピオンズのダメージ計算"
   },
   "pokemon": {
     "types": {
@@ -912,7 +916,8 @@
       "loadFavorite": "適用",
       "removeFavorite": "削除",
       "favoriteNote": "この端末にのみ最大10件保存します。",
-      "favoriteFailed": "この端末に保存できませんでした。"
+      "favoriteFailed": "この端末に保存できませんでした。",
+      "shareText": "ポケモンチャンピオンズ図鑑の検索条件を共有します"
     }
   },
   "pokemonDetail": {
@@ -2998,7 +3003,8 @@
       "showdownCopied": "Showdown形式でコピーしました。Pokémon Showdownや、チーム編成の「Showdownから読み込む」に貼り付けられます。",
       "copyFailed": "コピーできませんでした。ブラウザでクリップボードの使用が許可されているか確認してください。",
       "importConfirmTitle": "今のチームを置き換えますか？",
-      "importConfirmMsg": "チーム編成にはすでにチームがあります。取り込むと、このチームに置き換わります。"
+      "importConfirmMsg": "チーム編成にはすでにチームがあります。取り込むと、このチームに置き換わります。",
+      "shareText": "{title}｜ポケモンチャンピオンズの構築"
     },
     "shareModal": {
       "title": "チームを共有",
@@ -3052,6 +3058,14 @@
       "specialDefense": "D",
       "speed": "S"
     }
+  },
+  "share": {
+    "groupLabel": "共有",
+    "x": "Xで共有",
+    "copyLink": "リンクをコピー",
+    "copied": "コピーしました",
+    "copyFailed": "コピーできませんでした。URLを手動でコピーしてください。",
+    "native": "その他の共有"
   },
   "vgcMetaPage": {
     "title": "環境統計",

@@ -141,13 +141,17 @@ function isTouchDevice() {
 /**
  * 儲存圖片。手機優先用系統分享面板（iOS Safari 與 App 內建瀏覽器的 <a download> 常常沒反應），
  * 其餘用下載連結。回傳 'shared' | 'downloaded' | 'cancelled'。
+ * text、url 有給的話會連同圖片交給分享面板（例如選 X 時自動帶入投稿文字與隊伍連結）。
  */
-export async function saveImageBlob(blob, fileName) {
+export async function saveImageBlob(blob, fileName, { text = '', url = '' } = {}) {
   if (isTouchDevice() && typeof File !== 'undefined' && navigator.canShare) {
     const file = new File([blob], fileName, { type: 'image/png' })
     if (navigator.canShare({ files: [file] })) {
       try {
-        await navigator.share({ files: [file] })
+        const data = { files: [file] }
+        if (text) data.text = text
+        if (url) data.url = url
+        await navigator.share(data)
         return 'shared'
       } catch (err) {
         if (err?.name === 'AbortError') return 'cancelled'
@@ -155,15 +159,15 @@ export async function saveImageBlob(blob, fileName) {
       }
     }
   }
-  const url = URL.createObjectURL(blob)
+  const objectUrl = URL.createObjectURL(blob)
   const link = document.createElement('a')
-  link.href = url
+  link.href = objectUrl
   link.download = fileName
   document.body.appendChild(link)
   link.click()
   setTimeout(() => {
     document.body.removeChild(link)
-    URL.revokeObjectURL(url)
+    URL.revokeObjectURL(objectUrl)
   }, 1000)
   return 'downloaded'
 }

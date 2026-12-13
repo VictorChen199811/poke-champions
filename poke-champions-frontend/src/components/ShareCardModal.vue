@@ -12,6 +12,7 @@ import TeamShareCard from './TeamShareCard.vue'
 import { buildCardMembers, teamWeaknesses, shareCardFileName } from '../utils/teamShareCard'
 import { loadCardArt, renderCardBlob, saveImageBlob } from '../utils/shareCardImage'
 import { trackEvent } from '../utils/analytics'
+import { withShareSource } from '../utils/share'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -23,6 +24,9 @@ const props = defineProps({
   initialTeamId: { type: String, default: '' },
   /** 'singles' | 'doubles' | ''（不知道就不顯示） */
   battleFormat: { type: String, default: '' },
+  /** 已分享隊伍的網址與投稿文字：手機的系統分享面板會連同圖片一起帶出去（本機隊伍沒有網址，留空） */
+  shareUrl: { type: String, default: '' },
+  shareText: { type: String, default: '' },
 })
 const emit = defineEmits(['close'])
 
@@ -114,7 +118,10 @@ async function save() {
   if (!blob || saving.value) return
   saving.value = true
   try {
-    const result = await saveImageBlob(blob, shareCardFileName())
+    const result = await saveImageBlob(blob, shareCardFileName(), {
+      text: props.shareText,
+      url: props.shareUrl ? withShareSource(props.shareUrl, 'native', 'team') : '',
+    })
     if (result !== 'cancelled') trackEvent('team_share', { method: 'share_card', member_count: memberCount.value })
   } catch (err) {
     console.error('share card save failed', err)

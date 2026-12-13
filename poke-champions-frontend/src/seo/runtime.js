@@ -16,6 +16,7 @@ import {
   findStaticPage,
   jsonLdFor,
   normalizePath,
+  ogImageFor,
   pageMeta,
   robotsContent,
   splitLocalePath,
@@ -107,6 +108,8 @@ function apply() {
   upsertMeta('property', 'og:description', description)
   upsertMeta('property', 'og:url', url)
   upsertMeta('property', 'og:locale', OG_LOCALE[locale] || locale)
+  upsertMeta('property', 'og:image', ogImageFor(locale))
+  upsertMeta('name', 'twitter:image', ogImageFor(locale))
   // og:locale:alternate 有兩個同名標籤，要整組重寫
   document.head.querySelectorAll('meta[property="og:locale:alternate"]').forEach((el) => el.remove())
   LOCALES.filter((l) => l !== locale).forEach((alt) => {
