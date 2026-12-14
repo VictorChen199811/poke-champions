@@ -141,6 +141,11 @@ public class DecklistCanonicalizationService {
             if (canon.endsWith("-male")) {
                 String genderlessSlug = canon.substring(0, canon.length() - 5); // 去掉 "-male"
                 putAlias(m, genderlessSlug, canon);
+                putAlias(m, genderlessSlug + "-m", canon);
+            }
+            // Limitless 雌性形態用 -f（indeedee-f → indeedee-female）
+            if (canon.endsWith("-female")) {
+                putAlias(m, canon.substring(0, canon.length() - 7) + "-f", canon);
             }
         }
         // 套用靜態別名表（僅對應到資料庫中實際存在的 slug）

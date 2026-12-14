@@ -31,6 +31,7 @@ public class VgcMetaAggregationService {
     private final VgcMetaSnapshotRepository snapshotRepository;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final EntityManager entityManager;
+    private final DecklistCanonicalizationService decklistCanonicalization;
 
     private final int statsWindowDays;
     private final int lowSampleThreshold;
@@ -39,11 +40,13 @@ public class VgcMetaAggregationService {
             LimitlessStandingRepository standingRepository,
             VgcMetaSnapshotRepository snapshotRepository,
             EntityManager entityManager,
+            DecklistCanonicalizationService decklistCanonicalization,
             @Value("${limitless.stats-window-days:14}") int statsWindowDays,
             @Value("${limitless.low-sample-team-threshold:20}") int lowSampleThreshold) {
         this.standingRepository = standingRepository;
         this.snapshotRepository = snapshotRepository;
         this.entityManager = entityManager;
+        this.decklistCanonicalization = decklistCanonicalization;
         this.statsWindowDays = statsWindowDays;
         this.lowSampleThreshold = lowSampleThreshold;
     }
@@ -99,6 +102,11 @@ public class VgcMetaAggregationService {
                 String sid = mon.path("id").asText("");
                 if (sid.isEmpty()) {
                     continue;
+                }
+                // 舊資料可能存的是無法對應的 Limitless 原始 id（如 indeedee-f），聚合前再對一次別名
+                String canon = decklistCanonicalization.normalizeSpeciesId(sid);
+                if (canon != null) {
+                    sid = canon;
                 }
                 distinctSpecies.add(sid);
                 speciesSamples.merge(sid, 1, Integer::sum);

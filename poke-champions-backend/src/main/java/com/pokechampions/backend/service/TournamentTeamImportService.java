@@ -432,6 +432,12 @@ public class TournamentTeamImportService {
             if (p == null) {
                 p = baseByApiName.get(slug);
             }
+            if (p == null) {
+                String expanded = LimitlessSpeciesSlug.expandGenderSuffix(slug);
+                if (expanded != null) {
+                    p = bySlug.get(expanded);
+                }
+            }
             if (p == null || !p.isMega()) {
                 return p;
             }

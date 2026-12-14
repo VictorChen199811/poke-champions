@@ -39,7 +39,9 @@ class DecklistCanonicalizationServiceTest {
         Pokemon incineroar = new Pokemon(0, "incineroar", "Incineroar", "incineroar", false);
         Pokemon basculegionMale = new Pokemon(0, "basculegion-male", "Basculegion (Male)", "basculegion-male", false);
         Pokemon floetteMega = new Pokemon(0, "floette-mega", "Mega Floette", "floette-mega", true);
-        when(pokemonRepo.findAll()).thenReturn(List.of(incineroar, basculegionMale, floetteMega));
+        Pokemon indeedeeMale = new Pokemon(0, "indeedee-male", "Indeedee (Male)", "indeedee-male", false);
+        Pokemon indeedeeFemale = new Pokemon(0, "indeedee-female", "Indeedee (Female)", "indeedee-female", false);
+        when(pokemonRepo.findAll()).thenReturn(List.of(incineroar, basculegionMale, floetteMega, indeedeeMale, indeedeeFemale));
 
         service = new DecklistCanonicalizationService(moveRepo, itemRepo, pokemonRepo);
         service.reloadAliasMaps();
@@ -105,5 +107,13 @@ class DecklistCanonicalizationServiceTest {
         );
         List<?> result = (List<?>) service.normalizeDecklist(team);
         assertEquals(6, result.size(), "所有 6 隻成員都應保留（未知物種保留原始 id）");
+    }
+
+    // ─── Limitless 雌性形態用 -f 短後綴：indeedee-f → indeedee-female ─
+    @Test
+    void short_gender_suffix_normalized() {
+        assertEquals("indeedee-female", service.normalizeSpeciesId("indeedee-f"));
+        assertEquals("indeedee-male", service.normalizeSpeciesId("indeedee-m"));
+        assertEquals("indeedee-male", service.normalizeSpeciesId("indeedee"));
     }
 }

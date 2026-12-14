@@ -10,6 +10,23 @@ public final class LimitlessSpeciesSlug {
     private LimitlessSpeciesSlug() {
     }
 
+    /**
+     * Limitless／Showdown 的性別形態用短後綴（indeedee-f、meowstic-f、basculegion-f、oinkologne-f），
+     * 本站 apiName 用 -female / -male。回傳展開後的 slug；不是短後綴時回傳 null。
+     */
+    public static String expandGenderSuffix(String slug) {
+        if (slug == null) {
+            return null;
+        }
+        if (slug.endsWith("-f")) {
+            return slug.substring(0, slug.length() - 2) + "-female";
+        }
+        if (slug.endsWith("-m")) {
+            return slug.substring(0, slug.length() - 2) + "-male";
+        }
+        return null;
+    }
+
     public static String fromPokemon(Pokemon p) {
         if (p == null || p.getApiName() == null || p.getApiName().isBlank()) {
             return "";

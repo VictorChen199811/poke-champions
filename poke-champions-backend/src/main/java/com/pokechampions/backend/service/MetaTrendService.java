@@ -1,5 +1,7 @@
 package com.pokechampions.backend.service;
 
+import com.pokechampions.backend.util.LimitlessSpeciesSlug;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pokechampions.backend.entity.MetaTrendDigest;
@@ -186,9 +188,14 @@ public class MetaTrendService {
         }
         String normalized = speciesId.replace('_', '-');
         if (!normalized.equals(speciesId)) {
-            return firstByApiName(normalized);
+            hit = firstByApiName(normalized);
+            if (hit != null) {
+                return hit;
+            }
         }
-        return null;
+        // 舊資料可能存的是 Limitless 原始 id（indeedee-f）
+        String expanded = LimitlessSpeciesSlug.expandGenderSuffix(normalized);
+        return expanded == null ? null : firstByApiName(expanded);
     }
 
     /**
