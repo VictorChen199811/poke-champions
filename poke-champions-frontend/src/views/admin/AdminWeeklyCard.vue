@@ -17,12 +17,42 @@ const frame = ref(null)
 const frameHeight = ref(1350)
 const PREVIEW_SCALE = 0.5
 
-const art = {
-  species: (s) => (s?.nationalDexNumber
-    ? loadPokemonArt({ nationalDexNumber: s.nationalDexNumber, formId: s.formId, apiName: s.speciesId, isMega: s.mega })
-    : Promise.resolve(null)),
-  item: (it) => (it?.id ? loadItemArt(it.id) : Promise.resolve(null)),
+/**
+ * 把圖縮到 max 像素內再轉回 data URL。官方立繪原圖一張數百 KB，
+ * 二十幾張塞進同一頁時 Safari 匯出會直接漏掉圖片，縮小後就穩定了。
+ */
+function shrink(dataUrl, max) {
+  if (!dataUrl) return Promise.resolve(null)
+  return new Promise((resolve) => {
+    const img = new Image()
+    img.onload = () => {
+      const ratio = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * ratio))
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * ratio))
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      try {
+        resolve(canvas.toDataURL('image/png'))
+      } catch {
+        resolve(dataUrl)
+      }
+    }
+    img.onerror = () => resolve(null)
+    img.src = dataUrl
+  })
 }
+
+const art = {
+  species: async (s) => (s?.nationalDexNumber
+    ? shrink(await loadPokemonArt({
+      nationalDexNumber: s.nationalDexNumber, formId: s.formId, apiName: s.speciesId, isMega: s.mega,
+    }), 192)
+    : null),
+  item: async (it) => (it?.id ? shrink(await loadItemArt(it.id), 96) : null),
+}
+
+// 內容實際高度（不用 scrollHeight：iframe 比內容高時會把多出的空白也算進去）
+const contentHeight = (doc) => Math.ceil(doc.body.getBoundingClientRect().height)
 
 const summary = computed(() => {
   const d = data.value
@@ -71,7 +101,7 @@ async function switchLang(l) {
 
 function onFrameLoad() {
   const doc = frame.value?.contentDocument
-  if (doc?.body) frameHeight.value = doc.documentElement.scrollHeight
+  if (doc?.body) frameHeight.value = contentHeight(doc)
 }
 
 async function download() {
@@ -82,7 +112,7 @@ async function download() {
   try {
     const doc = frame.value.contentDocument
     await doc.fonts?.ready
-    const height = doc.documentElement.scrollHeight
+    const height = contentHeight(doc)
     const { default: html2canvas } = await import('html2canvas')
     const shoot = (foreignObjectRendering) => html2canvas(doc.body, {
       scale: 1,
@@ -101,6 +131,9 @@ async function download() {
     })
     let blob
     try {
+      // Safari 第一次把 SVG（foreignObject）畫到 canvas 時常常還沒解碼裡面的圖，寶可夢圖會整排空白；
+      // 先畫一次暖機，第二次才拿來輸出
+      await shoot(true)
       blob = await toBlob(await shoot(true))
     } catch (e) {
       console.warn('foreignObject render failed, falling back', e)

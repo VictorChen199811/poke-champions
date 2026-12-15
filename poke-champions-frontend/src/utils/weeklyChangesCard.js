@@ -62,13 +62,21 @@ function fmtDate(iso, tz = 'Asia/Taipei') {
   return `${p.find((x) => x.type === 'month').value}/${p.find((x) => x.type === 'day').value}`
 }
 
+// 名稱太長時縮小字級，避免被右側數字欄切掉（日文道具名常有 8 字以上）
+function nameSize(label, withIcon) {
+  const len = [...String(label)].length + (withIcon ? 1.5 : 0)
+  if (len > 9.5) return 'xs'
+  if (len > 8) return 'sm'
+  return ''
+}
+
 async function changeRow(c, kind, lang, t, art) {
   const [simg, iimg] = await Promise.all([art.species(c.species), kind === 'item' ? art.item(c.item) : null])
   const label = nm(c[kind], lang)
   return `<div class="row ${c.delta > 0 ? 'up' : 'down'}">
     <div class="sp">${simg ? `<img src="${simg}">` : ''}</div>
     <div class="txt"><small>${esc(t.rank(c.species.rank))}・${esc(nm(c.species, lang))}</small>
-      <b>${iimg ? `<img class="ii" src="${iimg}">` : ''}${esc(label)}</b></div>
+      <b class="${nameSize(label, Boolean(iimg))}">${iimg ? `<img class="ii" src="${iimg}">` : ''}<span>${esc(label)}</span></b></div>
     <div class="num"><b>${sign(c.delta)}</b><small>${pct(c.before, t)} → ${pct(c.after, t)}</small></div>
   </div>`
 }
@@ -135,7 +143,9 @@ h2:before{content:'';width:10px;height:30px;border-radius:5px;background:#d9363e
 .txt{flex:1;min-width:0}
 .txt small{display:block;font-size:18px;color:#5d6375;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txt b{display:flex;align-items:center;gap:4px;font-size:24px;letter-spacing:-.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ii{width:34px;height:34px;image-rendering:pixelated}
+.txt b.sm{font-size:21px}.txt b.xs{font-size:18px}
+.txt b span{overflow:hidden;text-overflow:ellipsis}
+.ii{width:30px;height:30px;flex:none;image-rendering:pixelated}
 .num{text-align:right;flex:none}
 .num b{display:block;font-size:34px;font-weight:900;line-height:1.1}
 .num small{font-size:16px;color:#5d6375;font-weight:700}
