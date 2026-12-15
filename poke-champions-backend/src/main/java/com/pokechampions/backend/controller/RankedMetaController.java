@@ -6,6 +6,7 @@ import com.pokechampions.backend.service.OpggCutoffSyncService;
 import com.pokechampions.backend.service.OpggRankedQueryService;
 import com.pokechampions.backend.service.OpggRankedSyncService;
 import com.pokechampions.backend.service.OpggSyncJobService;
+import com.pokechampions.backend.service.RankedWeeklyChangesService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -31,12 +32,36 @@ public class RankedMetaController {
     private final OpggRankedQueryService queryService;
     private final OpggSyncJobService jobService;
     private final OpggCutoffSyncService cutoffService;
+    private final RankedWeeklyChangesService changesService;
 
     public RankedMetaController(OpggRankedQueryService queryService, OpggSyncJobService jobService,
-                                OpggCutoffSyncService cutoffService) {
+                                OpggCutoffSyncService cutoffService, RankedWeeklyChangesService changesService) {
         this.queryService = queryService;
         this.jobService = jobService;
         this.cutoffService = cutoffService;
+        this.changesService = changesService;
+    }
+
+    @GetMapping("/changes")
+    @Operation(summary = "排位配招變化（最新快照 vs N 天前）",
+            description = "比較 Battle Data 排位快照：TOP N 寶可夢的招式／道具採用率變化（百分點）與道具第 1 名更替。"
+                    + "快照只保留約 14 天，days 上限 13。給每週資訊圖產生器使用。")
+    public ResponseEntity<Map<String, Object>> getChanges(
+            @RequestParam(required = false, defaultValue = "double") String battleMode,
+            @RequestParam(required = false) Integer days,
+            @RequestParam(required = false) Integer top,
+            @RequestParam(required = false) Double threshold,
+            @RequestParam(required = false) Integer limit
+    ) {
+        OpggBattleMode mode = OpggBattleMode.from(battleMode);
+        return changesService.compute(mode, RankedWeeklyChangesService.Options.sanitize(days, top, threshold, limit))
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> {
+                    Map<String, Object> body = new LinkedHashMap<>();
+                    body.put("battleMode", mode.apiValue());
+                    body.put("message", "沒有可比較的 Battle Data 快照（最新或基準日的快照不存在）");
+                    return ResponseEntity.ok(body);
+                });
     }
 
     @GetMapping("/cutoffs")
