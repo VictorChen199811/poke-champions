@@ -96,6 +96,19 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v2.1.0",
+        "headline": "Battle Advisor overhaul",
+        "date": "2026-12-16",
+        "items": [
+          "Battle Advisor now uses real damage and Speed calculations, with a new matchup table showing damage, turn order and who is ahead for every pairing. Select a cell to see moves and hits to KO",
+          "Choose from balanced, safe and aggressive plans, each listing leads and back picks, who should handle the toughest opponents, and why the others were left out",
+          "Common ranked moves, items and abilities are applied to opponents automatically, with Intimidate and Fake Out included. Doubles also estimates how Tailwind, Trick Room and similar support helps allies",
+          "Add opponents one after another by name, or paste a whole list (Showdown format supported). The opponent team and format are kept in the URL for reloading and sharing",
+          "A more compact mobile layout gets you to the recommendations faster",
+          "Fixed the search box moving down when choosing Pokémon, moves or items and only a few results were left"
+        ]
+      },
+      {
         "version": "v2.0.2",
         "headline": "Recommend moves from your team set",
         "date": "2026-12-09",
