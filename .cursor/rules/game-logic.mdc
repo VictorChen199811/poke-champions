@@ -37,6 +37,7 @@ alwaysApply: true
 雙倍急速     = floor((b + 52) × 2 × 1.1)   ← 先×2 再算性格，與速度表一致
 ```
 
+- 「實際速度排序」檢視另有最慢 `floor((b + 20) × 0.9)`，能力階級套用在已捨去的能力值上再捨去一次（`applySpeedBoost`）
 - 速度線分組依**種族速度區間**，不依計算後的急速值（避免分組錯誤）
 - 資料來源：`GET /api/pokemon`（`pokemonRosterApi.getPokemonList()`）
 
