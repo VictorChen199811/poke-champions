@@ -2958,6 +2958,7 @@
     "formulaNoEv": "No EVs = base Speed + 20",
     "formulaMax": "Max Speed = base Speed + 52",
     "formulaExtreme": "+Speed nature = floor(Max Speed × 1.1) (round down)",
+    "formulaMin": "−Speed nature = floor(No-EV Speed × 0.9) (round down)",
     "formulaNote": "Matches common sheets: max Speed assumes 252 Speed EVs, 31 Speed IV, neutral nature; +Speed uses a boosting nature on Speed.",
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
     "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
@@ -2989,6 +2990,24 @@
     "shortNoEv": "No EV",
     "shortMax": "Max",
     "shortExtreme": "+Spe",
+    "viewLabel": "View",
+    "viewBase": "By base Speed",
+    "viewActual": "By actual Speed",
+    "actual": {
+      "desc": "Sorted by actual Speed, fastest first, with Speed ties grouped together. A +1 stage is ×1.5, +2 is ×2 (same as Tailwind or doubling Abilities such as Swift Swim), and −1 is ×2/3, all rounded down.",
+      "spreadLabel": "Spread",
+      "boostLabel": "Speed stage",
+      "boostNone": "±0",
+      "spreads": {
+        "extreme": "+Spe",
+        "max": "Max",
+        "noEv": "No EVs",
+        "min": "−Spe"
+      },
+      "base": "Base {n}",
+      "showMore": "Show more ({n} Speed values left)",
+      "empty": "Select at least one spread and one Speed stage."
+    },
     "tiers": {
       "t120": "Very fast (base Speed ≥ 120)",
       "t110_119": "Fast (base Speed 110–119)",
