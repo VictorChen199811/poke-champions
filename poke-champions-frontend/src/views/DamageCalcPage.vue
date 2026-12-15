@@ -27,10 +27,11 @@ import {
 import { getDamageCalcItemSpriteSlug } from '../utils/itemImage'
 import { getItemCatalog } from '../utils/itemCatalog'
 import { getAbilityCatalog } from '../utils/abilityCatalog'
+import { FIXED_POWERLESS, moveDrawbacks } from '../utils/moveTraits'
 import { copyText } from '../utils/clipboard'
 import { withShareSource, xIntentUrl, shareHashtags } from '../utils/share'
 import { trackEvent, createSettledTracker } from '../utils/analytics'
-import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove, moveFlagsOf, MOVE_SELF_DROPS } from '../data/moveFlags'
+import { hasMoveFlags, isContactMove, hasSecondaryEffect, isSpreadMove } from '../data/moveFlags'
 import { speciesWeight } from '../data/speciesWeights'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
@@ -293,11 +294,6 @@ const filteredMoves = computed(() => {
   const dir = moveSortKey.value === 'power' ? 'desc' : 'asc'
   return sortMoves(list, moveSortKey.value, dir)
 })
-/** 後端沒有威力、但可以計算的招式（固定傷害、依體重或速度決定威力） */
-const FIXED_POWERLESS = ['seismic-toss', 'night-shade', 'super-fang', 'final-gambit', 'endeavor',
-  'low-kick', 'grass-knot', 'heavy-slam', 'heat-crash', 'electro-ball', 'gyro-ball', 'eruption',
-  'water-spout', 'flail', 'reversal', 'stored-power', 'power-trip', 'hard-press', 'rage-fist']
-
 /** 分享連結或重新整理時，等可學招式載入後再選招 */
 let pendingMove = null
 /** 從隊伍匯入後，等招式載入、推薦算好再自動選第一名（手動選招會取消） */
@@ -888,28 +884,6 @@ const attackerTeamMoves = computed(() =>
   attacker.teamMovesFor && attacker.teamMovesFor === attacker.pokemon?.apiName ? attacker.teamMoves : [],
 )
 const recommendFromTeam = computed(() => recommendTeamOnly.value && attackerTeamMoves.value.length > 0)
-const SELF_FAINT_MOVES = ['explosion', 'self-destruct', 'misty-explosion', 'final-gambit', 'memento']
-const RECHARGE_MOVES = ['hyper-beam', 'giga-impact', 'blast-burn', 'hydro-cannon', 'frenzy-plant', 'rock-wrecker',
-  'roar-of-time', 'eternabeam', 'prismatic-laser', 'meteor-assault']
-const CHARGE_MOVES = ['solar-beam', 'solar-blade', 'meteor-beam', 'electro-shot', 'sky-attack', 'skull-bash',
-  'freeze-shock', 'ice-burn', 'razor-wind', 'dig', 'dive', 'fly', 'bounce', 'phantom-force', 'shadow-force']
-const FIRST_TURN_MOVES = ['fake-out', 'first-impression']
-
-/** 招式的代價：major 在排序時視為多花一回合 */
-function moveDrawbacks(slug) {
-  const sun = field.weather === 'sun' || attacker.ability === 'mega-sol'
-  const out = []
-  if (SELF_FAINT_MOVES.includes(slug)) out.push({ key: 'selfFaint', major: true })
-  if (RECHARGE_MOVES.includes(slug)) out.push({ key: 'recharge', major: true })
-  const charged = (slug === 'solar-beam' || slug === 'solar-blade') ? sun
-    : slug === 'electro-shot' ? field.weather === 'rain' : false
-  if (CHARGE_MOVES.includes(slug) && !charged && attacker.item !== 'power-herb') out.push({ key: 'charge', major: true })
-  if (FIRST_TURN_MOVES.includes(slug)) out.push({ key: 'firstTurn', major: true })
-  if (MOVE_SELF_DROPS[slug]) out.push({ key: 'selfDrop', major: false })
-  if (moveFlagsOf(slug).includes('r')) out.push({ key: 'recoil', major: false })
-  return out
-}
-
 /** 依目前條件計算所有可學招式，取擊倒最快、傷害最高的幾招 */
 const recommendations = computed(() => {
   if (!attacker.pokemon || !defender.pokemon) return []
@@ -931,7 +905,7 @@ const recommendations = computed(() => {
     if (!sc) continue
     const r = calcScenario(sc)
     if (!r || r.immune || !(r.max > 0)) continue
-    const drawbacks = moveDrawbacks(slug)
+    const drawbacks = moveDrawbacks(slug, { weather: field.weather, ability: attacker.ability, item: attacker.item })
     rows.push({
       move: m,
       result: withPercent(r),
