@@ -1,0 +1,45 @@
+{
+  "sample": true,
+  "source": "championsbattledata",
+  "sourceLabel": "Pokémon Champions Battle Data",
+  "battleMode": "double",
+  "current": { "season": "M9", "computedAt": "2026-12-14T05:40:00Z" },
+  "base": { "season": "M9", "computedAt": "2026-12-07T05:40:00Z" },
+  "top": 30,
+  "thresholdPoints": 5,
+  "topItemChanges": [
+    { "species": { "speciesId": "kingambit", "rank": 9, "zh": "仆刀將軍", "ja": "ドドゲザン", "en": "Kingambit", "nationalDexNumber": 983 },
+      "before": { "id": "black-glasses", "zh": "黑色眼鏡", "ja": "くろいメガネ" }, "beforeRate": 31.2,
+      "after": { "id": "life-orb", "zh": "生命寶珠", "ja": "いのちのたま" }, "afterRate": 33.8 }
+  ],
+  "moves": {
+    "up": [
+      { "species": { "rank": 4, "zh": "風妖精", "ja": "エルフーン", "nationalDexNumber": 547 }, "move": { "zh": "再來一次", "ja": "アンコール" }, "before": 38.4, "after": 50.9, "delta": 12.5 },
+      { "species": { "rank": 7, "zh": "幽尾玄魚", "ja": "イダイトウ", "nationalDexNumber": 902 }, "move": { "zh": "掃墓", "ja": "おはかまいり" }, "before": 61.0, "after": 70.7, "delta": 9.7 },
+      { "species": { "rank": 2, "zh": "大狃拉", "ja": "オオニューラ", "nationalDexNumber": 903 }, "move": { "zh": "擊掌奇襲", "ja": "ねこだまし" }, "before": 44.1, "after": 52.3, "delta": 8.2 },
+      { "species": { "rank": 11, "zh": "賽富豪", "ja": "サーフゴー", "nationalDexNumber": 1000 }, "move": { "zh": "戲法空間", "ja": "トリックルーム" }, "before": null, "after": 7.4, "delta": 7.4 },
+      { "species": { "rank": 1, "zh": "熾焰咆哮虎", "ja": "ガオガエン", "nationalDexNumber": 727 }, "move": { "zh": "拍落", "ja": "はたきおとす" }, "before": 55.6, "after": 62.4, "delta": 6.8 },
+      { "species": { "rank": 15, "zh": "快龍", "ja": "カイリュー", "nationalDexNumber": 149 }, "move": { "zh": "神速", "ja": "しんそく" }, "before": 70.2, "after": 75.8, "delta": 5.6 }
+    ],
+    "down": [
+      { "species": { "rank": 4, "zh": "風妖精", "ja": "エルフーン", "nationalDexNumber": 547 }, "move": { "zh": "月亮之力", "ja": "ムーンフォース" }, "before": 47.9, "after": 33.5, "delta": -14.4 },
+      { "species": { "rank": 2, "zh": "大狃拉", "ja": "オオニューラ", "nationalDexNumber": 903 }, "move": { "zh": "劍舞", "ja": "つるぎのまい" }, "before": 36.0, "after": 26.8, "delta": -9.2 },
+      { "species": { "rank": 1, "zh": "熾焰咆哮虎", "ja": "ガオガエン", "nationalDexNumber": 727 }, "move": { "zh": "熱風", "ja": "ねっぷう" }, "before": 41.3, "after": 33.9, "delta": -7.4 },
+      { "species": { "rank": 9, "zh": "仆刀將軍", "ja": "ドドゲザン", "nationalDexNumber": 983 }, "move": { "zh": "突襲", "ja": "ふいうち" }, "before": 88.0, "after": 81.5, "delta": -6.5 },
+      { "species": { "rank": 6, "zh": "噴火龍", "ja": "リザードン", "nationalDexNumber": 6 }, "move": { "zh": "氣象球", "ja": "ウェザーボール" }, "before": 80.4, "after": 74.6, "delta": -5.8 }
+    ],
+    "totalUp": 9, "totalDown": 5
+  },
+  "items": {
+    "up": [
+      { "species": { "rank": 9, "zh": "仆刀將軍", "ja": "ドドゲザン", "nationalDexNumber": 983 }, "item": { "id": "life-orb", "zh": "生命寶珠", "ja": "いのちのたま" }, "before": 24.7, "after": 33.8, "delta": 9.1 },
+      { "species": { "rank": 3, "zh": "烈咬陸鯊", "ja": "ガブリアス", "nationalDexNumber": 445 }, "item": { "id": "choice-scarf", "zh": "講究圍巾", "ja": "こだわりスカーフ" }, "before": 28.0, "after": 35.2, "delta": 7.2 },
+      { "species": { "rank": 4, "zh": "風妖精", "ja": "エルフーン", "nationalDexNumber": 547 }, "item": { "id": "mental-herb", "zh": "心靈香草", "ja": "メンタルハーブ" }, "before": 12.1, "after": 18.0, "delta": 5.9 }
+    ],
+    "down": [
+      { "species": { "rank": 11, "zh": "賽富豪", "ja": "サーフゴー", "nationalDexNumber": 1000 }, "item": { "id": "choice-specs", "zh": "講究眼鏡", "ja": "こだわりメガネ" }, "before": 46.2, "after": 39.9, "delta": -6.3 },
+      { "species": { "rank": 9, "zh": "仆刀將軍", "ja": "ドドゲザン", "nationalDexNumber": 983 }, "item": { "id": "black-glasses", "zh": "黑色眼鏡", "ja": "くろいメガネ" }, "before": 31.2, "after": 25.9, "delta": -5.3 }
+    ],
+    "totalUp": 3, "totalDown": 2
+  }
+}

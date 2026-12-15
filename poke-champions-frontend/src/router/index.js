@@ -244,6 +244,11 @@ const router = createRouter({
           component: () => import('../views/admin/AdminSchedule.vue'),
         },
         {
+          path: 'weekly-card',
+          name: 'admin-weekly-card',
+          component: () => import('../views/admin/AdminWeeklyCard.vue'),
+        },
+        {
           path: 'plakoro',
           name: 'admin-plakoro',
           component: () => import('../views/admin/AdminPlakoro.vue'),

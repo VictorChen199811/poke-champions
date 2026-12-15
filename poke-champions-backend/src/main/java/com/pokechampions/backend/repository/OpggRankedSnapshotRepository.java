@@ -18,6 +18,11 @@ public interface OpggRankedSnapshotRepository extends JpaRepository<OpggRankedSn
 
     Optional<OpggRankedSnapshot> findFirstByBattleModeOrderByComputedAtDesc(String battleMode);
 
+    /** 每週變化比較的基準快照：同模式、同來源、在指定時間（含）之前最新的一筆。 */
+    @EntityGraph(attributePaths = "species")
+    Optional<OpggRankedSnapshot> findFirstByBattleModeAndSourceAndComputedAtLessThanEqualOrderByComputedAtDesc(
+            String battleMode, String source, Instant cutoff);
+
     @Modifying(clearAutomatically = true, flushAutomatically = true)
     @Query("update OpggRankedSnapshot s set s.published = false where s.battleMode = :mode and s.published = true")
     int unpublishMode(@Param("mode") String mode);

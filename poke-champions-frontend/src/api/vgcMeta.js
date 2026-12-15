@@ -97,4 +97,13 @@ export const vgcMetaApi = {
 
   /** 單打／雙打最強訓練家分數線（來源 OP.GG；分數為顯示值 ×1000）。 */
   getRankedCutoffs: () => metaClient.get('/ranked/cutoffs'),
+
+  /**
+   * 排位配招變化：最新 Battle Data 快照 vs N 天前（後台每週資訊圖用）。
+   * @param {{ battleMode?: string, days?: number, top?: number, threshold?: number, limit?: number }} params
+   */
+  getRankedChanges: (params = {}) =>
+    metaClient.get('/ranked/changes', {
+      params: { ...params, battleMode: normalizeBattleMode(params.battleMode) },
+    }),
 }

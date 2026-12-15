@@ -20,6 +20,7 @@ const navGroups = [
     items: [
       { path: '/admin/teams', label: '隊伍管理', icon: 'list_alt' },
       { path: '/admin/schedule', labelKey: 'admin.nav.schedule', icon: 'schedule' },
+      { path: '/admin/weekly-card', label: '週報產圖', icon: 'image' },
     ],
   },
   {
