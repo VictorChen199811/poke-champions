@@ -2118,7 +2118,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     <Teleport to="body">
       <div v-if="pokemonPickerOpen" class="modal-backdrop" @click.self="pokemonPickerOpen = false">
         <div
-          class="modal-content pokemon-picker-modal"
+          class="modal-content picker-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="pokemon-picker-title"
@@ -2185,7 +2185,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     <Teleport to="body">
       <div v-if="movePickerSlot >= 0 && active.pokemon" class="modal-backdrop" @click.self="movePickerSlot = -1">
         <div
-          class="modal-content move-picker-modal"
+          class="modal-content picker-modal move-picker-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="move-picker-title"
@@ -2260,7 +2260,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     <Teleport to="body">
       <div v-if="itemPickerOpen && active.pokemon" class="modal-backdrop" @click.self="itemPickerOpen = false">
         <div
-          class="modal-content"
+          class="modal-content picker-modal"
           role="dialog"
           aria-modal="true"
           aria-labelledby="item-picker-title"
@@ -3609,7 +3609,9 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   box-shadow: var(--shadow-lg);
 }
 
-.pokemon-picker-list { max-height: 60vh; }
+/* 固定高度：彈窗垂直置中，若高度隨結果數縮短，搜尋框會跟著往下跳 */
+.picker-modal { height: 80vh; }
+.picker-modal > .picker-search { flex: none; }
 
 .pokemon-picker-item {
   gap: 12px;

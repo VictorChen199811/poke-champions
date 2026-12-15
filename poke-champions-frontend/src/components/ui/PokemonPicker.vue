@@ -149,9 +149,10 @@ function onSearchKeydown(e) {
 }
 .picker-rule-hint .material-symbols-rounded { font-size: 16px; }
 .picker-list {
-  flex: 1;
+  /* 固定高度：彈窗高度若隨結果數縮短，搜尋框會跟著往下跳 */
+  flex: 0 1 auto;
+  height: 60vh;
   min-height: 0;
-  max-height: 60vh;
   overflow-y: auto;
   padding: 4px 0;
 }
