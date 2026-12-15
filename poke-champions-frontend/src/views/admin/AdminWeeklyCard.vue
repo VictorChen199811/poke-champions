@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { vgcMetaApi } from '../../api/vgcMeta'
 import { loadItemArt, loadPokemonArt, saveImageBlob } from '../../utils/shareCardImage'
 import { buildWeeklyChangesHtml, WEEKLY_CHANGES_LANGS, WEEKLY_CHANGES_WIDTH } from '../../utils/weeklyChangesCard'
@@ -15,7 +15,25 @@ const rendering = ref(false)
 const error = ref('')
 const frame = ref(null)
 const frameHeight = ref(1350)
-const PREVIEW_SCALE = 0.5
+// 預覽依外框寬度等比例縮小（不超過原尺寸）；用 transform 縮放，畫面不會失真，下載的 PNG 仍是原尺寸
+const previewBox = ref(null)
+const previewScale = ref(0.5)
+let resizeObserver = null
+function updateScale() {
+  const w = previewBox.value?.clientWidth
+  if (w) previewScale.value = Math.min(1, w / WEEKLY_CHANGES_WIDTH)
+}
+onMounted(() => {
+  resizeObserver = new ResizeObserver(updateScale)
+  watch(previewBox, (el, old) => {
+    if (old) resizeObserver.unobserve(old)
+    if (el) {
+      resizeObserver.observe(el)
+      updateScale()
+    }
+  }, { immediate: true })
+})
+onBeforeUnmount(() => resizeObserver?.disconnect())
 
 /**
  * 把圖縮到 max 像素內再轉回 data URL。官方立繪原圖一張數百 KB，
@@ -195,12 +213,12 @@ async function download() {
         </div>
       </div>
       <p class="note">{{ summary }}</p>
-      <div class="preview" :style="{ width: `${WEEKLY_CHANGES_WIDTH * PREVIEW_SCALE}px`, height: `${frameHeight * PREVIEW_SCALE}px` }">
+      <div ref="previewBox" class="preview" :style="{ height: `${frameHeight * previewScale}px` }">
         <iframe
           ref="frame"
           :srcdoc="html"
           title="週報預覽"
-          :style="{ width: `${WEEKLY_CHANGES_WIDTH}px`, height: `${frameHeight}px`, transform: `scale(${PREVIEW_SCALE})` }"
+          :style="{ width: `${WEEKLY_CHANGES_WIDTH}px`, height: `${frameHeight}px`, transform: `scale(${previewScale})` }"
           @load="onFrameLoad"
         />
       </div>
@@ -223,6 +241,6 @@ async function download() {
 }
 .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
 .btn:disabled { opacity: .6; cursor: default; }
-.preview { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); max-width: 100%; }
+.preview { overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-md); width: 100%; max-width: 600px; box-sizing: border-box; }
 .preview iframe { border: 0; transform-origin: 0 0; display: block; }
 </style>
