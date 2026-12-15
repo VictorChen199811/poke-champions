@@ -1,10 +1,11 @@
 <script setup>
 /**
  * 選出推薦的對位表：列是我方、欄是對手，每格顯示雙方最佳招式的傷害與先後手。
- * 點一格在下方展開細節（招式、擊倒次數、速度範圍、對手假設）。
+ * 點一格用彈窗顯示細節（招式、擊倒次數、速度範圍、對手假設）。
  */
-import { computed, nextTick, ref, useId, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import BaseModal from './ui/BaseModal.vue'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { formatKoPercent } from '../utils/damageCalc'
@@ -16,7 +17,6 @@ const props = defineProps({
   picks: { type: Array, default: () => [] },
 })
 const { t, te } = useI18n()
-const detailId = `matchup-detail-${useId()}`
 
 const VERDICT_ICONS = {
   great: 'keyboard_double_arrow_up',
@@ -28,7 +28,6 @@ const VERDICT_ICONS = {
 const NATURES = { jolly: 'speed', timid: 'speed', adamant: 'attack', modest: 'attack' }
 
 const selected = ref(null)
-const detailEl = ref(null)
 // 隊伍變動後原本的格子可能不存在或換了人
 watch(
   () => [props.analysis.rows.map((r) => r.member.pokemon.apiName), props.analysis.opponents.map((o) => o.member.pokemon.apiName)].join('|'),
@@ -44,12 +43,9 @@ const detail = computed(() => {
   return duel && opponent ? { row, opponent, duel } : null
 })
 
-function toggle(row, col) {
-  const same = selected.value?.row === row && selected.value?.col === col
-  selected.value = same ? null : { row, col }
-  // 細節在表格下方，手機上可能在畫面外；捲到看得見的位置
-  if (!same) nextTick(() => detailEl.value?.scrollIntoView({ block: 'nearest' }))
-}
+const detailTitle = computed(() => (detail.value
+  ? t('battleAdvisor.detailTitle', { mine: nameOf(detail.value.row.member.pokemon), foe: nameOf(detail.value.opponent.member.pokemon) })
+  : ''))
 const isSelected = (row, col) => selected.value?.row === row && selected.value?.col === col
 
 const nameOf = (pokemon) => localizedName(pokemon) || pokemon?.displayName || pokemon?.apiName || ''
@@ -120,9 +116,8 @@ function spreadText(fighter) {
                 class="cell"
                 :class="[`is-${duel.verdict}`, { selected: isSelected(row.index, col) }]"
                 :aria-label="cellLabel(row, analysis.opponents[col], duel)"
-                :aria-expanded="isSelected(row.index, col)"
-                :aria-controls="detailId"
-                @click="toggle(row.index, col)"
+                aria-haspopup="dialog"
+                @click="selected = { row: row.index, col }"
               >
                 <span class="cell-verdict">
                   <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ VERDICT_ICONS[duel.verdict] }}</span>
@@ -138,10 +133,8 @@ function spreadText(fighter) {
       </table>
     </div>
 
-    <div :id="detailId" ref="detailEl" class="matchup-detail" aria-live="polite">
-      <p v-if="!detail" class="matchup-empty">{{ t('battleAdvisor.detailHint') }}</p>
-      <template v-else>
-        <h4>{{ t('battleAdvisor.detailTitle', { mine: nameOf(detail.row.member.pokemon), foe: nameOf(detail.opponent.member.pokemon) }) }}</h4>
+    <BaseModal :open="!!detail" :title="detailTitle" max-width="560px" @close="selected = null">
+      <div v-if="detail" class="matchup-detail">
         <dl>
           <div v-for="side in ['attack', 'threat']" :key="side">
             <dt>{{ t(side === 'attack' ? 'battleAdvisor.myBest' : 'battleAdvisor.foeBest') }}</dt>
@@ -184,14 +177,13 @@ function spreadText(fighter) {
             </dd>
           </div>
         </dl>
-      </template>
-    </div>
+      </div>
+    </BaseModal>
   </div>
 </template>
 
 <style scoped>
-.matchup-legend,
-.matchup-empty { margin: 0 0 10px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.matchup-legend { margin: 0 0 10px; color: var(--text-secondary); font-size: var(--fs-sm); }
 .matchup-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
 .matchup-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 table { width: 100%; border-collapse: separate; border-spacing: 0; }
@@ -236,10 +228,7 @@ tbody th, .corner { position: sticky; left: 0; z-index: 1; min-width: 88px; max-
 .cell-line i { font-style: normal; color: var(--text-secondary); }
 .cell-speed { color: var(--text-secondary); }
 
-/* 預留手機底部導覽列的高度 */
-.matchup-detail { scroll-margin-bottom: 96px; margin-top: 12px; padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg-glass); }
-.matchup-empty { margin: 0; }
-.matchup-detail h4 { margin: 0 0 10px; color: var(--text-primary); }
+.matchup-detail { padding: 16px; }
 .matchup-detail dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin: 0; }
 .matchup-detail dt { color: var(--text-secondary); font-size: var(--fs-xs); }
 .matchup-detail dd { margin: 2px 0 0; color: var(--text-primary); font-size: var(--fs-sm); line-height: 1.5; }
