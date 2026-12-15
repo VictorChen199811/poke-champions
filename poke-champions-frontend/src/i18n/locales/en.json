@@ -96,6 +96,19 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v2.1.0",
+        "headline": "Battle Advisor overhaul",
+        "date": "2026-12-16",
+        "items": [
+          "Battle Advisor now uses real damage and Speed calculations, with a new matchup table showing damage, turn order and who is ahead for every pairing. Select a cell to see moves and hits to KO",
+          "Choose from balanced, safe and aggressive plans, each listing leads and back picks, who should handle the toughest opponents, and why the others were left out",
+          "Common ranked moves, items and abilities are applied to opponents automatically, with Intimidate and Fake Out included. Doubles also estimates how Tailwind, Trick Room and similar support helps allies",
+          "Add opponents one after another by name, or paste a whole list (Showdown format supported). The opponent team and format are kept in the URL for reloading and sharing",
+          "A more compact mobile layout gets you to the recommendations faster",
+          "Fixed the search box moving down when choosing Pokémon, moves or items and only a few results were left"
+        ]
+      },
+      {
         "version": "v2.0.2",
         "headline": "Recommend moves from your team set",
         "date": "2026-12-09",
@@ -2758,7 +2771,7 @@
   "battleAdvisor": {
     "eyebrow": "Team Preview tool",
     "title": "Battle Advisor",
-    "subtitle": "Import your full team, choose the opponent’s six Pokémon, and get recommended picks and leads for the selected format.",
+    "subtitle": "Import your team, choose the opponent’s six Pokémon, and compare every matchup by actual damage and Speed to get recommended picks and leads.",
     "singles": "Singles: pick 3",
     "doubles": "Doubles: pick 4",
     "currentBuilder": "Current Team Builder team",
@@ -2771,37 +2784,115 @@
     "emptySlot": "Slot {n} is empty",
     "moveCount": "{n} moves set",
     "opponentTeam": "Opponent team",
-    "opponentHint": "Choose Pokémon only; the system applies the top 4 tournament usage moves automatically.",
+    "opponentHint": "Type a name and press Enter to keep adding, or paste a whole list. Common ranked moves, items and abilities are applied automatically.",
     "pickOpponent": "Pick opponent slot {n}",
-    "loadingMeta": "Loading common opponent moves...",
-    "metaError": "Common move data failed to load; falling back to type estimates.",
-    "metaMoveSource": "Top {n} common moves",
-    "typeFallback": "No move data, using type estimate",
+    "loadingMeta": "Loading common opponent sets...",
+    "metaError": "Common set data failed to load; falling back to type estimates.",
+    "typeFallback": "No set data; estimated with 80-power STAB moves",
     "resultTitle": "Recommendations",
-    "resultHint": "This format recommends {picks} picks and {leads} lead Pokémon.",
+    "resultHint": "This format recommends {picks} picks with {leads} leading.",
     "notReady": "Import at least {picks} of your Pokémon and choose at least 1 opponent Pokémon.",
-    "leads": "Lead suggestion",
-    "recommendedPicks": "Recommended picks",
-    "score": "Score {score}",
-    "sourceTitle": "Opponent data source",
-    "metaSource": "Tournament common moves",
-    "fallbackSource": "Type estimate",
-    "noMoveData": "No move data",
     "pickOpponentTitle": "Choose opponent Pokémon",
     "searchPokemon": "Search Pokémon...",
-    "hardMatchups": "Hard matchups",
-    "threatBy": "{move} ×{mult}",
-    "reasons": {
-      "coverage": "Threatens {value} opposing Pokémon effectively",
-      "safe": "Lower risk of being heavily punished",
-      "speed": "Clear speed-side advantage",
-      "risky": "Watch out: {value} high-risk matchups",
-      "balanced": "Balanced offense and defense, good flexible pick"
-    },
     "changeOpponent": "Opponent slot {n}: {name} (press Enter to change)",
     "clearOpponent": "Remove {name}",
     "alreadyPicked": "Already picked",
-    "speciesClauseHint": "Each species can only be picked once (Species Clause)."
+    "speciesClauseHint": "Each species can only be picked once (Species Clause).",
+    "metaConfig": "Common set applied",
+    "leadTag": "Lead",
+    "tally": "{good} ahead · {even} even · {bad} behind",
+    "beats": "Ahead against: ",
+    "fears": "Watch out for ",
+    "typedMove": "{type}-type move",
+    "statusNotCounted": "not counted: {names}",
+    "noAttackMoves": "No attacking moves set",
+    "benchTitle": "Not recommended",
+    "tableTitle": "Matchup table",
+    "tableCorner": "You \\ Opponent",
+    "tableHint": "“Deal” is your best move’s damage and “Take” is the most damaging common opponent move, both as a percentage of HP.",
+    "pickedTag": "Pick",
+    "deal": "Deal",
+    "take": "Take",
+    "verdict": {
+      "great": "Strong",
+      "good": "Slight +",
+      "even": "Even",
+      "bad": "Slight −",
+      "awful": "Weak"
+    },
+    "speed": {
+      "sure": "Moves first",
+      "likely": "Likely first",
+      "tie": "Speed tie",
+      "unlikely": "Likely second",
+      "never": "Moves second"
+    },
+    "noDamage": "No move that deals damage",
+    "cellAria": "{mine} vs {foe}: {verdict}. Deals {out}, takes {in}. {speed}",
+    "detailHint": "Select a cell to see moves, KO chances and Speed details.",
+    "detailTitle": "{mine} vs {foe}",
+    "myBest": "Your best move",
+    "foeBest": "Biggest threat",
+    "endured": "Survives the first hit thanks to an item or ability",
+    "moveRate": "Used by {pct}%",
+    "speedTitle": "Speed",
+    "speedDetail": "Yours {mine}; opponent est. {est} ({min}–{max})",
+    "byPriority": "Decided by a priority move",
+    "scarfPossible": "Range includes Choice Scarf",
+    "assumedTitle": "Assumed opponent set",
+    "assumedSpread": "32 stat points each in {stat} and {second}, {boost}-boosting nature",
+    "statAttack": "Attack",
+    "statSpAttack": "Sp. Atk",
+    "statSpeed": "Speed",
+    "statHp": "HP",
+    "assumptions": "Opponent stat points and natures are estimates. Matchups assume one-on-one at full HP and include Intimidate and Fake Out. Doubles also estimates how much Tailwind, Trick Room, screens and redirection help allies. Switching, other status moves and the opponent’s own support moves are not included.",
+    "sourceLink": "Data source: {name}",
+    "andMore": "{names} +{n} more",
+    "supportNote": "{effect} improves {n} ally matchup(s)",
+    "support": {
+      "tailwind": "Tailwind",
+      "trickRoom": "Trick Room",
+      "reflect": "Reflect",
+      "lightScreen": "Light Screen",
+      "auroraVeil": "Aurora Veil",
+      "cover": "Cover",
+      "intimidate": "Intimidate"
+    },
+    "afterFakeOut": "After Fake Out deals about {pct}%",
+    "intimidateApplied": "Intimidate included",
+    "quickAddLabel": "Add opponent Pokémon",
+    "quickAddPlaceholder": "Type a name, or paste a list (commas or new lines)",
+    "quickAddFull": "All 6 selected",
+    "popular": "Popular in this format",
+    "pasteAdded": "Added {n}.",
+    "pasteUnknown": "Not found: {names}",
+    "clearAll": "Clear all",
+    "copyLink": "Copy link",
+    "copied": "Copied",
+    "goBuilder": "Go to Team Builder",
+    "planLabel": "Selection plan",
+    "plans": {
+      "balanced": "Balanced",
+      "safe": "Safe",
+      "aggressive": "Aggressive"
+    },
+    "planDesc": {
+      "balanced": "Makes sure every opponent has an answer.",
+      "safe": "Avoids leaving an opponent nobody can handle, and favors sturdier picks.",
+      "aggressive": "Prioritizes moving first and KOing quickly."
+    },
+    "backTag": "Back",
+    "toughTitle": "Toughest opponents",
+    "answer": "best handled by {name} ({verdict})",
+    "friendlyFire": "{user}’s {move} also hits its lead partner {ally} for about {pct}%",
+    "benchReasons": {
+      "losing": "Behind in most matchups, especially against {names}",
+      "mega": "Another Mega Evolution is already picked",
+      "covered": "Other picks already handle the same opponents better",
+      "overall": "Lower overall team score"
+    },
+    "pasteFull": "Team is full; skipped {n}.",
+    "copyFailed": "Couldn’t copy automatically. Copy the link from the address bar instead."
   },
   "newsPage": {
     "title": "Official News",
@@ -3507,9 +3598,10 @@
         "Use it to rehearse against a specific opponent before an event, or to test your own pick instincts. It's a heuristic reference tool — it can't replace in-game reads or knowledge of your opponent's habits."
       ],
       "method": [
-        "Based on type matchups, it scores each of your members against each opposing member.",
-        "When metagame statistics are available, the opponent's common moves and builds are factored into the evaluation.",
-        "Scores are aggregated per format: 3 recommended picks for singles, 4 picks plus suggested leads for doubles.",
+        "Using the same formula as the Damage Calculator, it works out both sides’ best move, damage and number of hits to KO for every matchup.",
+        "Opponent moves, items and abilities come from common ranked sets; stat points and natures are estimates, and turn order is judged from the possible Speed range.",
+        "Each matchup is graded on five levels by who KOs first, and the combination that best handles the whole opposing team is recommended. Doubles also credits support moves for helping allies.",
+        "Offers balanced, safe and aggressive plans, each with leads, back picks, the toughest opponents, and why the others were left out.",
         "It doesn't account for in-game psychology, unconventional builds, or your own play style; treat the output as a reference only."
       ],
       "example": {
@@ -3519,12 +3611,12 @@
           "Add the opponent's six Pokémon from the list.",
           "Choose singles or doubles and review the recommended picks and their scores."
         ],
-        "result": "The page lists the suggested picks, the leads, and the matchup scores behind each recommendation.",
-        "interpretation": "Make your own pick decision first, then compare it with the recommendation. If they differ a lot, check which matchup drives the score. Understanding the difference is worth far more than copying the output."
+        "result": "The page lists the suggested picks and leads, who each of them beats or should avoid, and the full matchup table.",
+        "interpretation": "Make your own pick decision first, then compare it with the recommendation. If they differ a lot, open the matchup table to see which matchup is responsible. Understanding the difference is worth far more than copying the output."
       },
       "data": [
         "Type effectiveness multipliers: the publicly known main-series chart.",
-        "Opponent build references: public Limitless tournament statistics (when available).",
+        "Common opponent sets: ranked battle statistics, credited below the matchup table.",
         "Applicable rules: the current Pokémon Champions format (pick 3 of 6 in singles, 4 of 6 in doubles)."
       ],
       "related": [
