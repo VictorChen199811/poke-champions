@@ -38,3 +38,15 @@ describe('buildWeeklyChangesHtml', () => {
     expect(html).toContain('本週沒有變化超過 ±5 的項目')
   })
 })
+
+describe('speciesName', () => {
+  it('adds a short regional prefix in ja and zh', async () => {
+    const { speciesName } = await import('../weeklyChangesCard')
+    const s = { speciesId: 'ninetales-alola', ja: 'キュウコン', zh: '九尾 (阿羅拉的樣子)' }
+    expect(speciesName(s, 'ja')).toBe('アローラキュウコン')
+    expect(speciesName(s, 'zh')).toBe('阿羅拉九尾')
+    expect(speciesName({ speciesId: 'tauros-paldea-aqua-breed', ja: 'ケンタロス', zh: '肯泰羅' }, 'ja')).toBe('パルデアケンタロス')
+    expect(speciesName({ speciesId: 'kingambit', ja: 'ドドゲザン', zh: '仆刀將軍' }, 'ja')).toBe('ドドゲザン')
+    expect(speciesName({ speciesId: 'charizard-mega-y', ja: 'リザードン', zh: '超級噴火龍Y', mega: true }, 'ja')).toBe('メガリザードンY')
+  })
+})

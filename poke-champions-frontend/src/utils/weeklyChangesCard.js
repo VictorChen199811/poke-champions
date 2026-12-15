@@ -6,6 +6,14 @@ export const WEEKLY_CHANGES_WIDTH = 1080
 export const WEEKLY_CHANGES_LANGS = ['zh', 'ja']
 const SITE = 'victorpoke-champions.com'
 
+// 地區型態在卡片上用短的前綴寫法（アローラキュウコン／阿羅拉九尾），不用括號長名
+const REGION_PREFIX = [
+  ['-alola', 'アローラ', '阿羅拉'],
+  ['-galar', 'ガラル', '伽勒爾'],
+  ['-hisui', 'ヒスイ', '洗翠'],
+  ['-paldea', 'パルデア', '帕底亞'],
+]
+
 export const WEEKLY_CHANGES_TEXT = {
   zh: {
     font: "'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif",
@@ -53,6 +61,26 @@ export const WEEKLY_CHANGES_TEXT = {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const nm = (o, lang) => (lang === 'ja' ? o?.ja || o?.zh : o?.zh || o?.ja) || o?.en || ''
+
+/**
+ * 寶可夢名稱。名冊的日文名不帶型態（ninetales-alola 也是「キュウコン」），
+ * 中文名有時帶括號型態（「九尾 (阿羅拉的樣子)」），這裡統一補成短的寫法。
+ */
+export function speciesName(s, lang) {
+  const base = nm(s, lang)
+  const api = String(s?.speciesId || '').toLowerCase()
+  const region = REGION_PREFIX.find(([key]) => api.includes(`${key}`) && new RegExp(`${key}(-|$)`).test(api))
+  if (region && (lang === 'ja' || lang === 'zh')) {
+    const prefix = lang === 'ja' ? region[1] : region[2]
+    const plain = base.replace(/\s*[（(][^）)]*[）)]\s*$/, '').trim()
+    return plain.startsWith(prefix) ? plain : `${prefix}${plain}`
+  }
+  if (lang === 'ja' && s?.mega && !base.startsWith('メガ')) {
+    const letter = api.match(/-mega-([a-z])$/)?.[1]?.toUpperCase() || ''
+    return `メガ${base}${letter}`
+  }
+  return base
+}
 const pct = (v, t) => (v == null ? t.out : `${v.toFixed(1)}%`)
 const sign = (d) => (d > 0 ? `+${d.toFixed(1)}` : `−${Math.abs(d).toFixed(1)}`)
 
@@ -75,7 +103,7 @@ async function changeRow(c, kind, lang, t, art) {
   const label = nm(c[kind], lang)
   return `<div class="row ${c.delta > 0 ? 'up' : 'down'}">
     <div class="sp">${simg ? `<img src="${simg}">` : ''}</div>
-    <div class="txt"><small>${esc(t.rank(c.species.rank))}・${esc(nm(c.species, lang))}</small>
+    <div class="txt"><small>${esc(t.rank(c.species.rank))}・${esc(speciesName(c.species, lang))}</small>
       <b class="${nameSize(label, Boolean(iimg))}">${iimg ? `<img class="ii" src="${iimg}">` : ''}<span>${esc(label)}</span></b></div>
     <div class="num"><b>${sign(c.delta)}</b><small>${pct(c.before, t)} → ${pct(c.after, t)}</small></div>
   </div>`
@@ -102,7 +130,7 @@ async function topItems(list, lang, t, art) {
       const [simg, a, b] = await Promise.all([art.species(c.species), art.item(c.before), art.item(c.after)])
       return `<div class="swap">
         <div class="sp big">${simg ? `<img src="${simg}">` : ''}</div>
-        <div class="who"><small>${esc(t.rank(c.species.rank))}</small><b>${esc(nm(c.species, lang))}</b></div>
+        <div class="who"><small>${esc(t.rank(c.species.rank))}</small><b>${esc(speciesName(c.species, lang))}</b></div>
         <div class="it old">${a ? `<img src="${a}">` : ''}<div><b>${esc(nm(c.before, lang))}</b><small>${pct(c.beforeRate, t)}</small></div></div>
         <div class="arrow">→</div>
         <div class="it new">${b ? `<img src="${b}">` : ''}<div><b>${esc(nm(c.after, lang))}</b><small>${pct(c.afterRate, t)}・${esc(t.newTop)}</small></div></div>

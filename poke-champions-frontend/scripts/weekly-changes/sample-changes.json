@@ -297,9 +297,11 @@
       {
         "species": {
           "rank": 20,
-          "zh": "九尾",
+          "zh": "九尾 (阿羅拉的樣子)",
           "ja": "キュウコン",
-          "nationalDexNumber": 38
+          "nationalDexNumber": 38,
+          "speciesId": "ninetales-alola",
+          "formId": "0038-1"
         },
         "item": {
           "id": "assault-vest",
