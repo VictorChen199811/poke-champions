@@ -25,6 +25,7 @@ import { copyText } from '../utils/clipboard'
 import { useLocalePath } from '../composables/useLocalePath'
 import BattleMatchupTable from '../components/BattleMatchupTable.vue'
 import OpponentQuickAdd from '../components/OpponentQuickAdd.vue'
+import { recognizeScreenshot } from '../utils/screenshotImport'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
@@ -263,6 +264,7 @@ function placeOpponent(pokemon, index) {
 
 function selectOpponentPokemon(pokemon) {
   if (takenOpponentDex.value.has(Number(pokemon?.nationalDexNumber))) return
+  unsureSlots.value.delete(pickerIndex.value)
   placeOpponent(pokemon, pickerIndex.value)
   closePicker()
   scheduleOpponentMeta()
@@ -298,7 +300,52 @@ function pasteOpponents(text) {
   ].filter(Boolean).join(' ')
 }
 
+/* ── 從選出畫面截圖讀取對手 ── */
+const screenshotInput = ref(null)
+const screenshotBusy = ref(false)
+const unsureSlots = ref(new Set())
+async function importScreenshot(event) {
+  const file = event.target.files?.[0]
+  event.target.value = ''
+  if (!file || screenshotBusy.value) return
+  screenshotBusy.value = true
+  inputNotice.value = t('battleAdvisor.screenshotReading')
+  try {
+    const result = await recognizeScreenshot(file, allPokemon.value, rosterSorted.value, resolveTypes)
+    if (!result) {
+      inputNotice.value = t('battleAdvisor.screenshotNotFound')
+      return
+    }
+    // 截圖就是整隊，直接照順序覆蓋 6 格；認不出來或同種重複的格子留空
+    const next = Array.from({ length: MAX_OPPONENTS }, () => null)
+    const seen = new Set()
+    const unsure = new Set()
+    let found = 0
+    result.slots.forEach(({ pokemon, confident }, i) => {
+      if (!pokemon || seen.has(Number(pokemon.nationalDexNumber))) return
+      seen.add(Number(pokemon.nationalDexNumber))
+      next[i] = { pokemon, types: resolveTypes(pokemon), moves: [] }
+      found++
+      if (!confident) unsure.add(i)
+    })
+    opponentTeam.value = next
+    unsureSlots.value = unsure
+    inputNotice.value = [
+      t('battleAdvisor.screenshotDone', { n: found }),
+      found < MAX_OPPONENTS ? t('battleAdvisor.screenshotMissing', { n: MAX_OPPONENTS - found }) : '',
+      unsure.size ? t('battleAdvisor.screenshotUnsure', { slots: [...unsure].map((i) => i + 1).join('、') }) : '',
+    ].filter(Boolean).join(' ')
+    loadOpponentMeta()
+  } catch (err) {
+    console.error(err)
+    inputNotice.value = t('battleAdvisor.screenshotFailed')
+  } finally {
+    screenshotBusy.value = false
+  }
+}
+
 function clearAllOpponents() {
+  unsureSlots.value = new Set()
   opponentTeam.value = Array.from({ length: MAX_OPPONENTS }, () => null)
   inputNotice.value = ''
   loadOpponentMeta()
@@ -348,6 +395,7 @@ async function copyShareLink() {
 }
 
 function clearOpponent(index) {
+  unsureSlots.value.delete(index)
   opponentTeam.value[index] = null
   loadOpponentMeta()
 }
@@ -561,6 +609,11 @@ onMounted(async () => {
           </div>
           <div class="opponent-actions">
             <span class="count-pill">{{ opponentCount }}/6</span>
+            <button type="button" class="text-btn" :disabled="screenshotBusy" @click="screenshotInput?.click()">
+              <span translate="no" class="material-symbols-rounded" :class="{ spin: screenshotBusy }" aria-hidden="true">{{ screenshotBusy ? 'progress_activity' : 'add_photo_alternate' }}</span>
+              <span>{{ t('battleAdvisor.screenshotButton') }}</span>
+            </button>
+            <input ref="screenshotInput" type="file" accept="image/*" hidden @change="importScreenshot">
             <button v-if="opponentCount" type="button" class="text-btn" @click="copyShareLink">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ copied ? 'check' : 'link' }}</span>
               <span aria-live="polite">{{ t(copied ? 'battleAdvisor.copied' : 'battleAdvisor.copyLink') }}</span>
@@ -587,7 +640,7 @@ onMounted(async () => {
             v-for="(member, idx) in opponentTeam"
             :key="`opp-${idx}`"
             class="pokemon-card picker-card"
-            :class="{ empty: !member?.pokemon }"
+            :class="{ empty: !member?.pokemon, unsure: member?.pokemon && unsureSlots.has(idx) }"
             role="button"
             tabindex="0"
             :aria-label="member?.pokemon
@@ -844,6 +897,12 @@ onMounted(async () => {
 
 .picker-card {
   cursor: pointer;
+}
+
+/* 截圖辨識沒把握的格子：提醒使用者點開確認 */
+.pokemon-card.unsure {
+  border-color: var(--warning, #e0a106);
+  border-style: dashed;
 }
 
 .pokemon-card img,
