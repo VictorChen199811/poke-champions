@@ -324,13 +324,14 @@ export function iconFeature(icon, size = FEATURE_SIZE) {
 
 /* ═══ 屬性標記 ═══ */
 
-/** 選出畫面上屬性標記的底色（從實際截圖取樣；冰、岩石目前沒有樣本，為估計值） */
+// 官方屬性圖示的主色（WikiDex 的 Pokémon HOME 3.0 / 傳說 Z-A 圖示取中位數，
+// 和 Champions 截圖實測的 16 種屬性誤差都在 20 以內）。
 const TYPE_COLORS = {
-  normal: [160, 160, 160], fire: [232, 40, 40], water: [40, 128, 240], grass: [64, 160, 40],
-  electric: [250, 192, 0], ice: [64, 208, 224], fighting: [255, 134, 13], poison: [144, 64, 204],
-  ground: [144, 80, 32], flying: [128, 184, 240], psychic: [240, 64, 120], bug: [149, 164, 33],
-  rock: [176, 168, 128], ghost: [112, 64, 112], dragon: [80, 96, 224], dark: [80, 64, 64],
-  steel: [100, 162, 186], fairy: [240, 112, 240],
+  normal: [159, 161, 159], fire: [230, 40, 41], water: [41, 128, 239], grass: [63, 161, 41],
+  electric: [250, 192, 0], ice: [63, 216, 255], fighting: [255, 128, 0], poison: [145, 65, 203],
+  ground: [145, 81, 33], flying: [129, 185, 239], psychic: [239, 65, 121], bug: [145, 161, 25],
+  rock: [175, 169, 129], ghost: [112, 65, 112], dragon: [80, 96, 225], dark: [80, 65, 63],
+  steel: [96, 161, 184], fairy: [239, 112, 239],
 }
 const TYPE_DISTANCE = 60
 
