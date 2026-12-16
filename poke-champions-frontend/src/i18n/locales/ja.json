@@ -3404,7 +3404,12 @@
       "jobStatusQUEUED": "待機中",
       "jobStatusRUNNING": "実行中",
       "jobStatusSUCCEEDED": "完了",
-      "jobStatusFAILED": "失敗"
+      "jobStatusFAILED": "失敗",
+      "metaRollSection": "ダブル対面相性の同期（MetaRoll）",
+      "metaRollHint": "6 時間ごとに metaroll.app の all.json を取得し、ダブルの対面相性・性格・能力ポイント配分を保存します（ポケモン詳細のダブル統計で使用）。商用・長期保存可、出典表示が必要。データ未更新ならスキップ、失敗時は既存データを保持します。",
+      "metaRollRunNow": "今すぐ MetaRoll を同期",
+      "metaRollRunning": "同期中…",
+      "metaRollData": "現在のデータ"
     }
   },
   "langSwitcher": {
