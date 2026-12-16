@@ -42,6 +42,15 @@ function rankedParams(params = {}) {
   }
 }
 
+/** MetaRoll（metaroll.app）雙打：性格、能力點配置、對戰相性。無資料時回傳含 message 的物件。 */
+export function fetchMetaRollSpecies(speciesId) {
+  return metaClient
+    .get(`/metaroll/species/${encodeURIComponent(speciesId)}`)
+    .then((r) => r.data)
+}
+
+export const METAROLL_SOURCE = { label: 'MetaRoll', url: 'https://metaroll.app' }
+
 export const vgcMetaApi = {
   /**
    * @param {{ format?: string, battleMode?: string, speciesId?: string, compact?: boolean }} params

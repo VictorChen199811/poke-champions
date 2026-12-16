@@ -1014,7 +1014,21 @@
     "stepperLegend": "−− 歸零　− 減 1　+ 加 1　++ 加滿（每項上限 {max} 點）",
     "stepAria": "{stat}：{action}",
     "stepDec": "減 1 點",
-    "stepInc": "加 1 點"
+    "stepInc": "加 1 點",
+    "metaRoll": {
+      "title": "雙打對戰相性與配置",
+      "summary": "來源 MetaRoll · 雙打 · 賽季 {season} · 擷取於 {updated}",
+      "beats": "最常打贏",
+      "losesTo": "最常輸給",
+      "games": "{n} 場",
+      "beatsWith": "擊倒對手時用的招式",
+      "beatenBy": "被擊倒時對手用的招式",
+      "movesNote": "百分比是佔勝場（或敗場）擊倒數的比例，不是勝率。",
+      "natures": "性格",
+      "spreads": "能力點配置",
+      "spreadsNote": "能力點（Stat Points）每項 0–32、合計 66，不是努力值；配置與性格分開統計。",
+      "providedBy": "對戰相性、性格與能力點資料："
+    }
   },
   "movesPage": {
     "title": "招式查詢",
@@ -3734,6 +3748,11 @@
           "desc": "積分對戰（單打／雙打）的排名，以及前 50 名寶可夢的招式、道具、特性、隊友使用率。本站透過其公開 API 每日同步，依其 API 使用規則標示出處，僅保留近期快照。",
           "url": "https://championsbattledata.com/",
           "license": "API Usage Rules: https://championsbattledata.com/api-rules/"
+        },
+        {
+          "name": "MetaRoll",
+          "desc": "雙打排位的對戰相性、性格與能力點配置，取自遊戲內 Battle Data，每小時擷取。獨立粉絲專案，非官方。",
+          "url": "https://metaroll.app"
         },
         {
           "name": "OP.GG Pokémon Champions",
