@@ -57,4 +57,6 @@ export const adminApi = {
     adminClient.post('/schedule/opgg/run', null, { timeout: 600_000 }),
   runBattleDataSchedule: () =>
     adminClient.post('/schedule/battle-data/run', null, { timeout: 600_000 }),
+  runMetaRollSchedule: () =>
+    adminClient.post('/schedule/metaroll/run', null, { timeout: 120_000 }),
 }

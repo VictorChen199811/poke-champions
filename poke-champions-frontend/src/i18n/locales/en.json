@@ -3359,7 +3359,12 @@
       "jobStatusQUEUED": "Queued",
       "jobStatusRUNNING": "Running",
       "jobStatusSUCCEEDED": "Done",
-      "jobStatusFAILED": "Failed"
+      "jobStatusFAILED": "Failed",
+      "metaRollSection": "Doubles matchups sync (MetaRoll)",
+      "metaRollHint": "Every 6 hours, fetches metaroll.app all.json and stores doubles matchups, natures and Stat Point spreads (used on the Pokémon page doubles meta section). Commercial use and long-term storage allowed with credit. Skips when unchanged; keeps existing data on failure.",
+      "metaRollRunNow": "Sync MetaRoll now",
+      "metaRollRunning": "Syncing…",
+      "metaRollData": "Current data"
     }
   },
   "langSwitcher": {

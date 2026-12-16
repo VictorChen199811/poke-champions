@@ -43,6 +43,10 @@ const battleDataConfig = ref({ jobName: '', syncEnabled: false, syncCron: '', ne
 const battleDataRunning = ref(false)
 const battleDataRunError = ref('')
 const battleDataLastResult = ref(null)
+const metaRollConfig = ref({ jobName: '', syncEnabled: false, syncCron: '', nextTriggerAt: '', season: '', capturedAt: '' })
+const metaRollRunning = ref(false)
+const metaRollRunError = ref('')
+const metaRollLastResult = ref(null)
 
 const syncReport = computed(() => lastResult.value?.sync ?? null)
 const snapshotInfo = computed(() => lastResult.value?.snapshot ?? null)
@@ -114,6 +118,15 @@ async function loadSchedule() {
       syncEnabled: !!bd.syncEnabled,
       syncCron: bd.syncCron ?? '',
       nextTriggerAt: bd.nextTriggerAt ?? '',
+    }
+    const mr = data.metaRoll && typeof data.metaRoll === 'object' ? data.metaRoll : {}
+    metaRollConfig.value = {
+      jobName: mr.jobName ?? 'metaRollSync',
+      syncEnabled: !!mr.syncEnabled,
+      syncCron: mr.syncCron ?? '',
+      nextTriggerAt: mr.nextTriggerAt ?? '',
+      season: mr.season ?? '',
+      capturedAt: mr.capturedAt ?? '',
     }
   } catch (e) {
     console.error(e)
@@ -432,11 +445,30 @@ function requestSingleApply() {
   else runSingleLearnset(false)
 }
 
+async function runMetaRollNow() {
+  metaRollRunning.value = true
+  metaRollRunError.value = ''
+  try {
+    const { data } = await adminApi.runMetaRollSchedule()
+    metaRollLastResult.value = data
+  } catch (e) {
+    console.error(e)
+    const d = e.response?.data
+    const msg = typeof d === 'string' ? d : (d?.error ?? d?.message ?? e.message)
+    metaRollRunError.value = msg ? `${t('admin.schedule.runError')}: ${msg}` : t('admin.schedule.runError')
+  } finally {
+    metaRollRunning.value = false
+    loadSchedule()
+    loadHistory()
+  }
+}
+
 // ─── 顯示用小工具 ─────────────────────────────────────
 const JOB_LABELS = {
   limitlessVgcDaily: 'Limitless',
   opggRankedDaily: 'OP.GG',
   battleDataRankedDaily: 'Battle Data',
+  metaRollSync: 'MetaRoll',
 }
 
 function historyJobLabel(row) {
@@ -562,6 +594,41 @@ const rosterProgressPct = computed(() => {
               <button type="button" class="btn-primary" :disabled="battleDataRunning" @click="runBattleDataNow">
                 <span v-if="battleDataRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
                 {{ battleDataRunning ? t('admin.schedule.battleDataRunning') : t('admin.schedule.battleDataRunNow') }}
+              </button>
+            </div>
+          </article>
+
+          <!-- MetaRoll -->
+          <article class="card job-card">
+            <header class="job-head">
+              <h3 class="job-title">{{ t('admin.schedule.metaRollSection') }}</h3>
+              <span class="badge" :class="metaRollConfig.syncEnabled ? 'ok' : 'muted'">
+                {{ metaRollConfig.syncEnabled ? t('admin.schedule.statusEnabled') : t('admin.schedule.statusDisabled') }}
+              </span>
+            </header>
+            <dl class="kv">
+              <dt>{{ t('admin.schedule.syncCron') }}</dt>
+              <dd><code>{{ metaRollConfig.syncCron || '—' }}</code></dd>
+              <dt>{{ t('admin.schedule.nextRun') }}</dt>
+              <dd>{{ metaRollConfig.nextTriggerAt ? formatDt(metaRollConfig.nextTriggerAt) : '—' }}</dd>
+              <dt>{{ t('admin.schedule.metaRollData') }}</dt>
+              <dd>{{ metaRollConfig.season ? `${metaRollConfig.season} · ${formatDt(metaRollConfig.capturedAt)}` : '—' }}</dd>
+              <dt>{{ t('admin.schedule.jobName') }}</dt>
+              <dd><code class="muted-code">{{ metaRollConfig.jobName }}</code></dd>
+            </dl>
+            <details class="more">
+              <summary>{{ t('admin.schedule.moreInfo') }}</summary>
+              <p>{{ t('admin.schedule.metaRollHint') }}</p>
+            </details>
+            <p v-if="metaRollRunError" class="msg msg-err">{{ metaRollRunError }}</p>
+            <p v-else-if="metaRollLastResult" class="inline-result" :class="metaRollLastResult.ok ? 'ok' : 'bad'">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ metaRollLastResult.ok ? 'check_circle' : 'error' }}</span>
+              {{ metaRollLastResult.message || (metaRollLastResult.ok ? '' : t('admin.schedule.runError')) }}
+            </p>
+            <div class="job-actions">
+              <button type="button" class="btn-primary" :disabled="metaRollRunning" @click="runMetaRollNow">
+                <span v-if="metaRollRunning" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+                {{ metaRollRunning ? t('admin.schedule.metaRollRunning') : t('admin.schedule.metaRollRunNow') }}
               </button>
             </div>
           </article>

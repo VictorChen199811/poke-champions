@@ -3359,7 +3359,12 @@
       "jobStatusQUEUED": "排隊中",
       "jobStatusRUNNING": "執行中",
       "jobStatusSUCCEEDED": "完成",
-      "jobStatusFAILED": "失敗"
+      "jobStatusFAILED": "失敗",
+      "metaRollSection": "雙打相性同步（MetaRoll）",
+      "metaRollHint": "每 6 小時抓一次 metaroll.app 的 all.json，存雙打的對戰相性、性格、能力點配置（寶可夢頁賽場統計雙打區塊使用）。可商用、可長期保存，需標示出處。資料沒更新會略過；失敗時保留既有資料。",
+      "metaRollRunNow": "立即同步 MetaRoll",
+      "metaRollRunning": "同步中…",
+      "metaRollData": "目前資料"
     }
   },
   "langSwitcher": {
