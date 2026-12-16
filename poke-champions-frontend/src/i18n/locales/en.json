@@ -1014,7 +1014,21 @@
     "stepperLegend": "−− reset · − minus 1 · + plus 1 · ++ max (up to {max} per stat)",
     "stepAria": "{stat}: {action}",
     "stepDec": "minus 1 point",
-    "stepInc": "plus 1 point"
+    "stepInc": "plus 1 point",
+    "metaRoll": {
+      "title": "Doubles matchups & builds",
+      "summary": "Source MetaRoll · Doubles · Season {season} · captured {updated}",
+      "beats": "Wins most against",
+      "losesTo": "Loses most to",
+      "games": "{n} games",
+      "beatsWith": "Moves it KOs with",
+      "beatenBy": "Moves that KO it",
+      "movesNote": "Percentages are shares of KOs in wins (or losses), not win rates.",
+      "natures": "Natures",
+      "spreads": "Stat Point spreads",
+      "spreadsNote": "Stat Points are 0–32 per stat, 66 total — not EVs. Spreads and natures are counted separately.",
+      "providedBy": "Matchup, nature and Stat Point data: "
+    }
   },
   "movesPage": {
     "title": "Move Lookup",
@@ -3734,6 +3748,11 @@
           "desc": "Ranked (Singles/Doubles) standings and move, item, ability and teammate usage for the top 50 Pokémon. Synced daily through its public API, credited per its API usage rules; only recent snapshots are kept.",
           "url": "https://championsbattledata.com/",
           "license": "API Usage Rules: https://championsbattledata.com/api-rules/"
+        },
+        {
+          "name": "MetaRoll",
+          "desc": "Ranked doubles matchups, natures and Stat Point spreads, read hourly from the game's own Battle Data. Independent fan project, not official.",
+          "url": "https://metaroll.app"
         },
         {
           "name": "OP.GG Pokémon Champions",

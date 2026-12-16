@@ -31,6 +31,7 @@ import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import ItemIcon from '../components/ItemIcon.vue'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
+import MetaRollPanel from '../components/MetaRollPanel.vue'
 
 const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
@@ -1086,6 +1087,11 @@ const matchupSections = computed(() => {
             </p>
           </template>
         </template>
+        <MetaRollPanel
+          v-if="tab === 'meta' && (!rankedSource || vgcBattleMode === 'double')"
+          :species-id="vgcSpeciesIdLine"
+          :roster="pokemonRosterForVgc"
+        />
       </section>
 
       <PokemonRelated :pokemon="pokemon" :roster="pokemonRosterForVgc" />

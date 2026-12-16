@@ -1015,7 +1015,21 @@
     "stepperLegend": "−− 0に　− 1減らす　+ 1増やす　++ 最大（各{max}まで）",
     "stepAria": "{stat}：{action}",
     "stepDec": "1ポイント減らす",
-    "stepInc": "1ポイント増やす"
+    "stepInc": "1ポイント増やす",
+    "metaRoll": {
+      "title": "ダブル 対面相性と調整",
+      "summary": "出典 MetaRoll · ダブル · シーズン {season} · 取得 {updated}",
+      "beats": "よく勝つ相手",
+      "losesTo": "よく負ける相手",
+      "games": "{n} 戦",
+      "beatsWith": "相手を倒した技",
+      "beatenBy": "倒された相手の技",
+      "movesNote": "割合は勝ち（負け）での撃破に占める比率で、勝率ではありません。",
+      "natures": "性格",
+      "spreads": "能力ポイント配分",
+      "spreadsNote": "能力ポイント（Stat Points）は各 0–32・合計 66 で、努力値ではありません。配分と性格は別集計です。",
+      "providedBy": "対面相性・性格・能力ポイントのデータ："
+    }
   },
   "movesPage": {
     "title": "技検索",
@@ -3779,6 +3793,11 @@
           "desc": "ランクバトル（シングル／ダブル）の順位と、上位50匹の技・持ち物・特性・一緒に採用されるポケモンの使用率。公開APIから毎日同期し、APIの利用規約に従って出典を表示しています。直近のスナップショットのみ保持します。",
           "url": "https://championsbattledata.com/",
           "license": "API Usage Rules: https://championsbattledata.com/api-rules/"
+        },
+        {
+          "name": "MetaRoll",
+          "desc": "ランクバトル（ダブル）の対面相性・性格・能力ポイント配分。ゲーム内バトルデータを毎時取得。非公式のファンプロジェクトです。",
+          "url": "https://metaroll.app"
         },
         {
           "name": "OP.GG Pokémon Champions",

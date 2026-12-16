@@ -5,6 +5,8 @@ import com.pokechampions.backend.config.AdminTokenService;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.repository.SharedTeamRepository;
 import com.pokechampions.backend.service.BattleDataSyncJobService;
+import com.pokechampions.backend.service.MetaRollSyncScheduler;
+import com.pokechampions.backend.service.MetaRollSyncService;
 import com.pokechampions.backend.service.LimitlessSyncJobService;
 import com.pokechampions.backend.service.OpggRankedSyncService;
 import com.pokechampions.backend.service.OpggSyncJobService;
@@ -34,6 +36,7 @@ public class AdminController {
     private final LimitlessSyncJobService limitlessSyncJobService;
     private final OpggSyncJobService opggSyncJobService;
     private final BattleDataSyncJobService battleDataSyncJobService;
+    private final MetaRollSyncService metaRollSyncService;
     private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final TournamentTeamImportService tournamentTeamImportService;
     private final String activeVgcFormat;
@@ -45,6 +48,7 @@ public class AdminController {
                            LimitlessSyncJobService limitlessSyncJobService,
                            OpggSyncJobService opggSyncJobService,
                            BattleDataSyncJobService battleDataSyncJobService,
+                           MetaRollSyncService metaRollSyncService,
                            ScheduleRunHistoryService scheduleRunHistoryService,
                            TournamentTeamImportService tournamentTeamImportService,
                            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat,
@@ -55,6 +59,7 @@ public class AdminController {
         this.limitlessSyncJobService = limitlessSyncJobService;
         this.opggSyncJobService = opggSyncJobService;
         this.battleDataSyncJobService = battleDataSyncJobService;
+        this.metaRollSyncService = metaRollSyncService;
         this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.tournamentTeamImportService = tournamentTeamImportService;
         this.activeVgcFormat = activeVgcFormat;
@@ -107,6 +112,7 @@ public class AdminController {
         body.put("limitless", limitlessSyncJobService.scheduleConfigForAdmin());
         body.put("opgg", opggSyncJobService.scheduleConfigForAdmin());
         body.put("battleData", battleDataSyncJobService.scheduleConfigForAdmin());
+        body.put("metaRoll", metaRollSyncService.scheduleConfigForAdmin());
         body.put("serverTimeZone", TimeZone.getDefault().getID());
         // 向後相容：舊管理頁仍讀頂層 Limitless 欄位
         body.putAll(limitlessSyncJobService.scheduleConfigForAdmin());
@@ -231,6 +237,23 @@ public class AdminController {
             return ResponseEntity.status(500)
                     .body(Map.of("error", e.getMessage() != null ? e.getMessage() : "Battle Data run failed"));
         }
+    }
+
+    @PostMapping("/schedule/metaroll/run")
+    @Operation(summary = "立即執行 MetaRoll 雙打同步（性格／能力點／對戰相性；失敗時保留舊資料）")
+    public ResponseEntity<?> runMetaRollSchedule(@RequestHeader("Authorization") String auth) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        Instant startedAt = Instant.now();
+        Map<String, Object> body = new LinkedHashMap<>(metaRollSyncService.run(false));
+        Instant finishedAt = Instant.now();
+        body.put("finishedAt", finishedAt.toString());
+        scheduleRunHistoryService.record(ScheduleRunHistoryService.TRIGGER_MANUAL,
+                MetaRollSyncScheduler.statusOf(body), startedAt, finishedAt,
+                String.valueOf(body.get("message")), body);
+        return ResponseEntity.ok(body);
     }
 
     @GetMapping("/schedule/history")
