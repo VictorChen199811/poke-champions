@@ -24,8 +24,8 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | `pokemon_detail_view` | 詳情頁資料載入成功（名冊裡有這隻）。同頁切換寶可夢會再送。 | `pokemon`（apiName）、`is_mega`、`tab` | `PokemonDetailPage.vue` |
 | `damage_calculate` | 傷害結果出現，且「攻擊方＋防禦方＋招式」組合維持 1.5 秒。同一組合調整努力值、道具、場地不重複送。 | `attacker`、`defender`、`move`（代碼）、`battle_format`（`singles`／`doubles`）、`is_immune`、`calc_source`（進入計算機的方式，依網址判斷：`direct`／`handoff`＝其他工具帶入攻擊方或防禦方／`share_link`＝計算分享連結） | `DamageCalcPage.vue` |
 | `speed_compare` | 我方與對手各至少一隻有速度資料，陣容維持 1.5 秒。同一陣容不重複。 | `ally_count`、`foe_count`、`sort_metric` | `SpeedComparePage.vue` |
-| `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`showdown_import`／`shared_team`） | `useTeamStore.js` |
-| `team_save` | 隊伍成功存到帳號：分享視窗送出成功（`create`）、隊伍頁編輯儲存成功（`update`）。建構器的本機自動儲存不算。 | `method`、`member_count`、`battle_format`、`visibility`（`public`／`private`）、`has_rental_code` | `ShareTeamModal.vue`、`TeamDetailPage.vue` |
+| `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`showdown_import`／`shared_team`／`local_team`（從這台裝置的隊伍開啟）／`saved_set`（從育成論加入）／`screenshot`（從截圖讀取）） | `useTeamStore.js` |
+| `team_save` | 隊伍成功儲存：分享視窗送出成功（`create`）、隊伍頁編輯儲存成功（`update`）、未登入時存到這台裝置（`local`）、我的隊伍頁把本機隊伍上傳到帳號（`upload_local`）。建構器的本機自動儲存不算。 | `method`、`member_count`、`battle_format`、`visibility`（`public`／`private`）、`has_rental_code` | `ShareTeamModal.vue`、`TeamDetailPage.vue`、`MyTeamsPage.vue` |
 | `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）、儲存或以系統分享面板送出分享卡片（`share_card`；取消分享面板不送）、開啟 X 投稿畫面（`x`）、以系統分享面板分享連結（`native`；取消不送）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`ShareCardModal.vue`、`ShareActions.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
 | `content_share` | 分享隊伍以外的內容：複製連結成功（`copy_link`）、開啟 X 投稿畫面（`x`）、系統分享面板送出（`native`）。 | `content_type`（`damage_calc`／`speed_compare`／`pokemon_search`）、`method` | `DamageCalcPage.vue`、`PokemonListPage.vue`、`SpeedComparePage.vue`（經 `ShareActions.vue`） |
 | `guide_read` | 攻略文章停留 15 秒。換文章或離開重新計時。（「開啟」由 `page_view` 記錄。） | `guide_slug` | `GuidePage.vue` |

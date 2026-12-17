@@ -3,7 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
-import { decodeFeature, detectOpponentCards, encodeFeature, readCardTypes, recognizeOpponentTeam } from '../screenshotTeam'
+import { decodeFeature, detectOpponentCards, detectOwnCards, encodeFeature, readCardTypes, recognizeOpponentTeam, recognizeOwnTeam } from '../screenshotTeam'
 import { iconNameToApiName } from '../../../scripts/build-icon-features.mjs'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -13,6 +13,8 @@ const readPng = (file) => {
 }
 // 實際的選出畫面截圖（雙打，iPhone 截圖縮到 1920 寬後只裁對手那一欄）
 const screenshot = readPng(path.join(here, 'fixtures/team-preview-opponents.png'))
+// 同一種選出畫面，裁自己那一欄（藍紫色卡片、圖示在右側）
+const ownScreenshot = readPng(path.join(here, 'fixtures/team-preview-own.png'))
 const featureFile = JSON.parse(fs.readFileSync(path.join(here, '../../../public/data/champions-icon-features.json'), 'utf8'))
 const library = featureFile.items.map(([id, near, red]) => ({
   id,
@@ -77,5 +79,21 @@ describe('iconNameToApiName', () => {
     ['Kommo-o.png', 'kommo-o'],
   ])('%s → %s', (file, apiName) => {
     expect(iconNameToApiName(file)).toBe(apiName)
+  })
+
+  it('finds six own cards including the icon on the right edge', () => {
+    const boxes = detectOwnCards(ownScreenshot)
+    expect(boxes).toHaveLength(6)
+    // 卡片約 4.8 倍寬於高；右緣要包含圖示那一段
+    expect(boxes[0].width / boxes[0].height).toBeGreaterThan(4.3)
+  })
+
+  it('recognizes own team members from the icon library', () => {
+    const result = recognizeOwnTeam(ownScreenshot, library)
+    expect(result.picks.map((p) => p.id)).toEqual(['latias', 'basculegion-male', 'tyranitar', 'kingambit', 'sneasler', 'meganium'])
+  })
+
+  it('does not mistake the opponent column for own cards', () => {
+    expect(recognizeOwnTeam(screenshot, library)).toBeNull()
   })
 })

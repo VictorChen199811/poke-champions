@@ -11,6 +11,7 @@ import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { useTeamStore, ALL_TYPES } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import ShareTeamModal from '../components/ShareTeamModal.vue'
+import { useAuth } from '../composables/useAuth'
 import ShareCardModal from '../components/ShareCardModal.vue'
 import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
@@ -87,6 +88,7 @@ const overviewRoot = ref(null)
 // const exportOverlayVisible = ref(false)
 const exportMenu = ref(null)
 const shareModalVisible = ref(false)
+const { isLoggedIn } = useAuth()
 const shareCardVisible = ref(false)
 
 function openShareCard() {
@@ -272,8 +274,8 @@ function downloadShowdownTxt() {
               </button>
             </div>
           </details>
-          <BaseButton variant="primary" icon="share" :disabled="teamCount === 0" @click="shareModalVisible = true">
-            {{ t('teamShare.shareModal.title') }}
+          <BaseButton variant="primary" :icon="isLoggedIn ? 'share' : 'save'" :disabled="teamCount === 0" @click="shareModalVisible = true">
+            {{ isLoggedIn ? t('teamShare.shareModal.title') : t('localTeams.saveTitle') }}
           </BaseButton>
           <BaseButton icon="edit" :to="localePath('/team-builder')">
             {{ t('teamOverview.editTeam') }}
