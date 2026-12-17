@@ -1,9 +1,11 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, markRaw, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from './ui/BaseModal.vue'
 import BaseButton from './ui/BaseButton.vue'
 import { readTeamScreens, releaseOcr } from '../utils/teamScreenImport'
+import { readImageFile } from '../utils/screenshotImport'
+import { detectTeamCards } from '../utils/teamScreen'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
@@ -11,6 +13,7 @@ import { useSavedSets } from '../composables/useSavedSets'
 
 /**
  * 從遊戲「隊伍」畫面截圖（能力、能力值兩個分頁）讀出 6 隻的配置。圖片只在瀏覽器裡處理。
+ * 兩個分頁各一格上傳；選圖當下先確認是不是隊伍畫面、是哪個分頁，放錯格會自動換過去。
  * 讀完先讓使用者確認（沒把握的格子可以從候補改選），確定後交給組隊建構器填入。
  */
 const props = defineProps({
@@ -26,7 +29,6 @@ const GAME_LANGS = ['ja', 'zh-TW', 'en']
 
 const { t, locale } = useI18n()
 const { latestFor } = useSavedSets()
-const fileInput = ref(null)
 const reading = ref(false)
 const progress = ref(0)
 const error = ref('')
@@ -48,34 +50,101 @@ watch(gameLang, (lang) => {
   try { localStorage.setItem(LANG_KEY, lang) } catch { /* 存不了就算了 */ }
 })
 
+/** 兩格：ability（能力分頁）、status（能力值分頁）。{ file, url, image, state: 'checking'|'ok'|'moved'|'bad' } */
+const SHOTS = ['ability', 'status']
+const shots = ref({ ability: null, status: null })
+const inputs = { ability: ref(null), status: ref(null) }
+const dragOver = ref('')
+let pickToken = 0
+
+function dropShot(key) {
+  const shot = shots.value[key]
+  if (shot?.url) URL.revokeObjectURL(shot.url)
+  shots.value = { ...shots.value, [key]: null }
+}
+
+function resetShots() {
+  SHOTS.forEach(dropShot)
+}
+
 watch(() => props.open, (open) => {
   if (open) {
     slots.value = []
     screens.value = []
     error.value = ''
     useSets.value = true
+    resetShots()
   } else if (!reading.value) {
     void releaseOcr()
   }
 })
-onBeforeUnmount(() => { void releaseOcr() })
+onBeforeUnmount(() => {
+  resetShots()
+  void releaseOcr()
+})
 
 async function listOf(fn, apiName) {
   const res = await fn(apiName)
   return Array.isArray(res?.data) ? res.data : []
 }
 
-async function onFiles(event) {
-  const files = [...(event.target.files || [])].slice(0, 2)
+/** 放進某一格：先看是不是隊伍畫面、是哪個分頁；放錯格且另一格空著就換過去 */
+async function setShot(key, file) {
+  if (!file || reading.value) return
+  if (!file.type.startsWith('image/')) return
+  error.value = ''
+  slots.value = []
+  dropShot(key)
+  const token = ++pickToken
+  const shot = { file, url: URL.createObjectURL(file), image: null, state: 'checking', token }
+  shots.value = { ...shots.value, [key]: shot }
+  let detected = null
+  try {
+    shot.image = markRaw(await readImageFile(file))
+    detected = detectTeamCards(shot.image)
+  } catch (e) {
+    console.error('讀取截圖失敗', e)
+  }
+  if (shots.value[key]?.token !== token) return // 等待中又換了別張
+  if (!detected) {
+    shots.value = { ...shots.value, [key]: { ...shot, state: 'bad' } }
+    return
+  }
+  const other = SHOTS.find((k) => k !== key)
+  if (detected.screen === other) {
+    const next = { ...shots.value, [key]: null }
+    if (next[other]?.url) URL.revokeObjectURL(next[other].url)
+    next[other] = { ...shot, state: 'moved' }
+    shots.value = next
+    return
+  }
+  shots.value = { ...shots.value, [key]: { ...shot, state: 'ok' } }
+}
+
+function onPick(key, event) {
+  const file = event.target.files?.[0]
   event.target.value = ''
-  if (!files.length || reading.value) return
+  void setShot(key, file)
+}
+
+function onDrop(key, event) {
+  dragOver.value = ''
+  const file = [...(event.dataTransfer?.files || [])].find((f) => f.type.startsWith('image/'))
+  void setShot(key, file)
+}
+
+const usableShots = computed(() => SHOTS.map((k) => shots.value[k]).filter((s) => s && (s.state === 'ok' || s.state === 'moved')))
+const checking = computed(() => SHOTS.some((k) => shots.value[k]?.state === 'checking'))
+
+async function startReading() {
+  if (reading.value || !usableShots.value.length) return
   reading.value = true
   progress.value = 0
   error.value = ''
   slots.value = []
   screens.value = []
   try {
-    const result = await readTeamScreens(files, {
+    const result = await readTeamScreens(usableShots.value.map((s) => s.image), {
       allPokemon: props.allPokemon,
       allItems: props.allItems,
       gameLang: gameLang.value,
@@ -162,10 +231,32 @@ function confirm() {
           <option value="en">English</option>
         </select>
       </label>
-      <BaseButton icon="add_photo_alternate" :disabled="reading || busy" @click="fileInput?.click()">
-        {{ reading ? t('screenshotTeam.reading', { n: progress }) : slots.length ? t('screenshotTeam.pickAnother') : t('screenshotTeam.pick') }}
+      <div class="shot-slots">
+        <div
+          v-for="(key, n) in SHOTS"
+          :key="key"
+          class="shot-slot"
+          :class="[shots[key]?.state, { over: dragOver === key }]"
+          @dragover.prevent="dragOver = key"
+          @dragleave="dragOver = ''"
+          @drop.prevent="onDrop(key, $event)"
+        >
+          <button type="button" class="shot-slot-btn" :disabled="reading || busy" @click="inputs[key].value?.click()">
+            <img v-if="shots[key]" :src="shots[key].url" alt="" class="shot-thumb" />
+            <span v-else class="material-symbols-rounded shot-slot-icon" aria-hidden="true">add_photo_alternate</span>
+            <span class="shot-slot-title">{{ n + 1 }}. {{ t(`screenshotTeam.${key}Tab`) }}</span>
+            <span class="shot-slot-sub">{{ t(`screenshotTeam.${key}Reads`) }}</span>
+          </button>
+          <p v-if="shots[key]" class="shot-slot-state" role="status">{{ t(`screenshotTeam.state.${shots[key].state}`) }}</p>
+          <button v-if="shots[key] && !reading" type="button" class="shot-slot-remove" :aria-label="t('common.remove')" @click="dropShot(key)">
+            <span class="material-symbols-rounded" aria-hidden="true">close</span>
+          </button>
+          <input :ref="(el) => { inputs[key].value = el }" type="file" accept="image/*" hidden @change="onPick(key, $event)" />
+        </div>
+      </div>
+      <BaseButton icon="document_scanner" variant="primary" :disabled="!usableShots.length || checking || reading || busy" @click="startReading">
+        {{ reading ? t('screenshotTeam.reading', { n: progress }) : t('screenshotTeam.start', { n: usableShots.length }) }}
       </BaseButton>
-      <input ref="fileInput" type="file" accept="image/*" multiple hidden @change="onFiles" />
       <p class="shot-privacy">{{ t('screenshotTeam.privacy') }}</p>
       <p v-if="error" class="shot-error" role="alert">{{ error }}</p>
 
@@ -200,7 +291,7 @@ function confirm() {
 
       <div class="modal-actions">
         <BaseButton variant="ghost" :disabled="busy || reading" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>
-        <BaseButton variant="primary" :disabled="!foundCount || busy || reading" @click="confirm">
+        <BaseButton v-if="slots.length" variant="primary" :disabled="!foundCount || busy || reading" @click="confirm">
           {{ busy ? t('common.loading') : t('screenshotTeam.confirm', { n: foundCount }) }}
         </BaseButton>
       </div>
@@ -215,6 +306,21 @@ function confirm() {
 .shot-error { margin: 0; font-size: var(--fs-sm); color: var(--danger); }
 .shot-lang { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); }
 .shot-lang select, .shot-main select { min-height: 40px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-glass); color: var(--text-primary); font: inherit; font-size: var(--fs-sm); }
+.shot-slots { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; width: 100%; }
+.shot-slot { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.shot-slot-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 120px; padding: 10px; border: 2px dashed var(--border); border-radius: var(--radius-sm); background: var(--bg-glass); color: var(--text-primary); font: inherit; cursor: pointer; text-align: center; }
+.shot-slot-btn:disabled { cursor: default; opacity: 0.7; }
+.shot-slot.over .shot-slot-btn, .shot-slot-btn:hover:not(:disabled) { border-color: var(--accent); }
+.shot-slot.ok .shot-slot-btn, .shot-slot.moved .shot-slot-btn { border-style: solid; border-color: var(--success, var(--accent)); }
+.shot-slot.bad .shot-slot-btn { border-style: solid; border-color: var(--danger); }
+.shot-slot-icon { font-size: 28px; color: var(--text-muted); }
+.shot-thumb { width: 100%; max-height: 72px; object-fit: contain; border-radius: 4px; }
+.shot-slot-title { font-size: var(--fs-sm); font-weight: 700; }
+.shot-slot-sub { font-size: var(--fs-xs); color: var(--text-muted); line-height: 1.4; }
+.shot-slot-state { margin: 0; font-size: var(--fs-xs); color: var(--text-secondary); line-height: 1.4; }
+.shot-slot.bad .shot-slot-state { color: var(--danger); }
+.shot-slot-remove { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
+.shot-slot-remove .material-symbols-rounded { font-size: 18px; }
 .shot-result { margin: 4px 0 0; font-weight: 600; color: var(--text-primary); }
 .shot-list { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .shot-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); }

@@ -108,10 +108,8 @@
   "screenshotTeam": {
     "button": "Read from screenshot",
     "title": "Read your team from screenshots",
-    "hint": "On the in-game Team screen, take one screenshot of the \"Abilities\" tab and one of the \"Stats\" tab, then pick both. The Abilities tab gives ability, item and moves; the Stats tab tells which Pokémon it is, its nature and stat points. One screenshot also works.",
+    "hint": "On the in-game Team screen, take one screenshot of each tab below and drop it into the matching box. One screenshot also works.",
     "gameLang": "Game language in the screenshot",
-    "pick": "Choose screenshots (up to 2)",
-    "pickAnother": "Choose other screenshots",
     "reading": "Reading… {n}%",
     "privacy": "Images are processed only in your browser and never uploaded. The first use downloads text-recognition data (about 2–3 MB), which is cached afterwards.",
     "notFound": "Couldn't find the 6 cards of the Team screen. Try a full screenshot of the Team screen's Abilities or Stats tab.",
@@ -126,7 +124,18 @@
     "useSets": "For the {n} without a build read, use your latest saved set (moves, item, stat points)",
     "note": "Text recognition can make mistakes. Check moves and items again after adding them.",
     "confirm": "Add to team ({n})",
-    "applied": "Added {n} from the screenshot ({sets} using saved sets). Your previous team was replaced"
+    "applied": "Added {n} from the screenshot ({sets} using saved sets). Your previous team was replaced",
+    "abilityTab": "\"Abilities\" tab",
+    "abilityReads": "Reads ability, item and moves",
+    "statusTab": "\"Stats\" tab",
+    "statusReads": "Reads Pokémon, nature and stat points",
+    "start": "Read screenshots ({n})",
+    "state": {
+      "checking": "Checking…",
+      "ok": "Ready to read",
+      "moved": "This was the other tab, so it was moved here",
+      "bad": "This doesn't look like the Team screen. Try another image"
+    }
   },
   "common": {
     "loading": "Loading",
