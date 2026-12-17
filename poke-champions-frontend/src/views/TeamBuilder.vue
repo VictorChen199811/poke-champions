@@ -28,6 +28,12 @@ import { buildItemLookupMap, localizedItemLabelFromMeta } from '../utils/itemCat
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import ItemIcon from '../components/ItemIcon.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
+import SaveSetModal from '../components/SaveSetModal.vue'
+import SavedSetsPicker from '../components/SavedSetsPicker.vue'
+import { useSavedSets } from '../composables/useSavedSets'
+import ShareTeamModal from '../components/ShareTeamModal.vue'
+import ScreenshotTeamImport from '../components/ScreenshotTeamImport.vue'
+import { useAuth } from '../composables/useAuth'
 import {
   parseShowdownPaste,
   evsToStatPoints,
@@ -527,6 +533,129 @@ function removeMember(idx) {
     restoreSlot(target, snapshot)
     activeSlot.value = target
   })
+}
+
+// ═══════════════════════════════════════════════════
+//  育成論：把目前這隻存起來，或套用存好的配置
+// ═══════════════════════════════════════════════════
+const { savedSets, latestFor } = useSavedSets()
+const { isLoggedIn } = useAuth()
+const saveTeamOpen = ref(false)
+const saveSetOpen = ref(false)
+const setPickerOpen = ref(false)
+
+/** 套用後補齊招式清單與特性清單（和從瀏覽器還原隊伍時一樣） */
+async function hydrateMember(member) {
+  if (!member?.pokemon) return
+  try {
+    const movRes = await pokemonRosterApi.getPokemonMoves(member.pokemon.apiName)
+    member._learnableMoves = Array.isArray(movRes.data) ? movRes.data : []
+  } catch (e) {
+    member._learnableMoves = []
+    console.error('補齊隊伍成員招式失敗', e)
+  }
+  await syncMemberAbilities(member)
+}
+
+async function applySetToSlot(idx, set) {
+  const fresh = allPokemon.value.find((p) => p.apiName === set.member.pokemon.apiName)
+  const data = JSON.parse(JSON.stringify(set.member))
+  if (fresh) data.pokemon = { ...data.pokemon, ...fresh }
+  restoreSlot(idx, data)
+  await hydrateMember(teamMembers[idx])
+}
+
+async function pickSavedSet(set) {
+  if (inTeamSlot(set.member.pokemon) >= 0) return
+  setPickerOpen.value = false
+  const idx = activeSlot.value
+  const before = snapshotMember(teamMembers[idx])
+  const hadPokemon = Boolean(before.pokemon)
+  markTeamSource('saved_set')
+  await applySetToSlot(idx, set)
+  const name = set.name || pokemonDisplayName(set.member.pokemon)
+  showUndo(t('savedSets.applied', { name, slot: idx + 1 }), () => {
+    if (hadPokemon) restoreSlot(idx, before)
+    else clearSlot(idx)
+  })
+}
+
+function onSetSaved({ title }) {
+  showUndo(t('savedSets.saved', { name: title }))
+}
+
+// ═══════════════════════════════════════════════════
+//  從隊伍畫面截圖讀自己的隊伍
+// ═══════════════════════════════════════════════════
+const screenshotOpen = ref(false)
+const screenshotApplying = ref(false)
+
+async function fillBareSlot(idx, pokemon) {
+  restoreSlot(idx, { pokemon })
+  const member = teamMembers[idx]
+  try {
+    const res = await pokemonRosterApi.getPokemonTypes(pokemon.apiName)
+    member.types = resolveTypesFromPayload(res?.data)
+  } catch {
+    member.types = []
+  }
+  await hydrateMember(member)
+  // 和手動選一樣，預設第一個特性
+  if (!member.ability && member._availableAbilities?.length) member.ability = member._availableAbilities[0]
+}
+
+async function fillDetailedSlot(idx, pokemon, d) {
+  await fillBareSlot(idx, pokemon)
+  const member = teamMembers[idx]
+  if (d.ability) {
+    const ability = member._availableAbilities?.find((a) => a.name === d.ability.name) || d.ability
+    member.ability = ability
+    member.baseAbility = ability
+  }
+  if (d.statPoints) member.statPoints = { ...member.statPoints, ...d.statPoints }
+  if (d.nature) member.nature = d.nature
+  const moves = (d.moves || []).filter(Boolean)
+  if (moves.length) member.moves = [...moves, null, null, null, null].slice(0, 4)
+  if (d.item) {
+    member.heldItem = d.item
+    // 超級石會換特性清單，和匯入 Showdown 一樣重新同步
+    await syncMemberAbilities(member)
+  }
+}
+
+async function confirmScreenshot({ slots, useSets }) {
+  if (screenshotApplying.value) return
+  screenshotApplying.value = true
+  try {
+    const before = teamMembers.map((m) => snapshotMember(m))
+    markTeamSource('screenshot')
+    let fromSets = 0
+    await Promise.all(teamMembers.map(async (_, i) => {
+      const slot = slots[i]
+      if (!slot?.pokemon) {
+        clearSlot(i)
+        return
+      }
+      if (slot.details) {
+        await fillDetailedSlot(i, slot.pokemon, slot.details)
+        return
+      }
+      const set = useSets ? latestFor(slot.pokemon) : null
+      if (set) {
+        fromSets++
+        await applySetToSlot(i, set)
+      } else {
+        await fillBareSlot(i, slot.pokemon)
+      }
+    }))
+    activeSlot.value = 0
+    screenshotOpen.value = false
+    showUndo(t('screenshotTeam.applied', { n: slots.filter(Boolean).length, sets: fromSets }), () => {
+      before.forEach((snap, i) => restoreSlot(i, snap))
+    })
+  } finally {
+    screenshotApplying.value = false
+  }
 }
 
 // ═══════════════════════════════════════════════════
@@ -1524,6 +1653,12 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
           <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
             {{ t('teamBuilder.import.button') }}
           </BaseButton>
+          <BaseButton icon="add_photo_alternate" :disabled="dataLoading" @click="screenshotOpen = true">
+            {{ t('screenshotTeam.button') }}
+          </BaseButton>
+          <BaseButton v-if="filledCount" :icon="isLoggedIn ? 'share' : 'save'" @click="saveTeamOpen = true">
+            {{ isLoggedIn ? t('teamShare.shareModal.title') : t('localTeams.saveTitle') }}
+          </BaseButton>
           <BaseButton v-if="filledCount" variant="primary" icon="summarize" :to="localePath('/team-overview')">
             {{ t('teamBuilder.viewOverview') }}
           </BaseButton>
@@ -1634,9 +1769,17 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                 }}
               </p>
             </div>
-            <BaseButton size="sm" icon="swap_horiz" @click="pokemonPickerOpen = true">
-              {{ t('common.change') }}
-            </BaseButton>
+            <div class="editor-header-actions">
+              <BaseButton size="sm" icon="swap_horiz" @click="pokemonPickerOpen = true">
+                {{ t('common.change') }}
+              </BaseButton>
+              <BaseButton size="sm" icon="bookmark_add" @click="saveSetOpen = true">
+                {{ t('savedSets.saveButton') }}
+              </BaseButton>
+              <BaseButton v-if="savedSets.length" size="sm" icon="bookmarks" @click="setPickerOpen = true">
+                {{ t('savedSets.applyButton') }}
+              </BaseButton>
+            </div>
           </div>
 
           <div class="vgc-meta-compact">
@@ -1866,6 +2009,9 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>
               {{ t('teamBuilder.selectPokemon') }}
             </button>
+            <BaseButton v-if="savedSets.length" icon="bookmarks" @click="setPickerOpen = true">
+              {{ t('savedSets.addFromSet') }}
+            </BaseButton>
           </div>
         </template>
       </section>
@@ -2417,6 +2563,24 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
       @resume="resumeUndo"
     />
 
+    <ShareTeamModal :visible="saveTeamOpen" @close="saveTeamOpen = false" />
+    <ScreenshotTeamImport
+      :open="screenshotOpen"
+      :all-pokemon="allPokemon"
+      :all-items="allItems"
+      :busy="screenshotApplying"
+      @close="screenshotOpen = false"
+      @confirm="confirmScreenshot"
+    />
+    <SaveSetModal :open="saveSetOpen" :member="active" @close="saveSetOpen = false" @saved="onSetSaved" />
+    <SavedSetsPicker
+      :open="setPickerOpen"
+      :pokemon="active.pokemon"
+      :is-blocked="(p) => inTeamSlot(p) >= 0"
+      @close="setPickerOpen = false"
+      @pick="pickSavedSet"
+    />
+
     <ToolInfoPanel section-key="teamBuilder" />
   </div>
 </template>
@@ -2784,6 +2948,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .editor-header {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 16px;
   margin-bottom: 20px;
@@ -3632,9 +3797,19 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 /* ═══ 空位編輯 ═══ */
 .empty-editor {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 12px;
   min-height: 300px;
+}
+
+.editor-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
 }
 
 .btn-add-pokemon {

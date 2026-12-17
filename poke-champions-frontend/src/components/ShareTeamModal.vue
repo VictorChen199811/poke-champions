@@ -1,6 +1,6 @@
 <script setup>
 import BaseButton from './ui/BaseButton.vue'
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { useTeamStore } from '../composables/useTeamStore'
@@ -15,12 +15,14 @@ import { copyText } from '../utils/clipboard'
 import { trackEvent } from '../utils/analytics'
 import { withShareSource } from '../utils/share'
 import ShareActions from './ShareActions.vue'
+import { useLocalTeams } from '../composables/useLocalTeams'
 
 const { t } = useI18n()
 const router = useRouter()
 const { localePath } = useLocalePath()
 const { teamMembers, refreshMemberData } = useTeamStore()
 const { isLoggedIn, signInWithGoogle } = useAuth()
+const { saveTeam, getTeam, activeLocalTeamId, setActiveLocalTeam } = useLocalTeams()
 
 const props = defineProps({ visible: Boolean })
 const emit = defineEmits(['close'])
@@ -34,6 +36,23 @@ const submitting = ref(false)
 const errorMsg = ref('')
 const successCode = ref('')
 const linkCopied = ref(false)
+/** 未登入時存到這台裝置；成功後顯示「已存到這台裝置」 */
+const localSavedTitle = ref('')
+const overwriteLocal = ref(true)
+const activeLocalTeam = computed(() => (activeLocalTeamId.value ? getTeam(activeLocalTeamId.value) : null))
+
+// 打開時，如果組隊建構器是從本機隊伍載入的，預先帶入它的名稱與設定
+watch(() => props.visible, (open) => {
+  if (!open) return
+  const local = activeLocalTeam.value
+  if (local && !title.value) {
+    title.value = local.title
+    description.value = local.description || ''
+    rentalCode.value = local.rentalCode || ''
+    battleFormat.value = local.battleFormat === 'doubles' ? 'doubles' : 'singles'
+  }
+  overwriteLocal.value = Boolean(local)
+})
 
 /** 分享成功後的完整網址（含語系），可以直接貼給別人 */
 const shareUrl = computed(() =>
@@ -52,9 +71,37 @@ const hasTeam = computed(() => filledMembers.value.length > 0)
 const canSubmit = computed(() =>
   title.value.trim() &&
   hasTeam.value &&
-  isLoggedIn.value &&
   !submitting.value
 )
+
+function saveLocally() {
+  const id = saveTeam(
+    {
+      id: overwriteLocal.value ? activeLocalTeamId.value : null,
+      title: title.value,
+      description: description.value,
+      rentalCode: rentalCode.value,
+      battleFormat: battleFormat.value,
+    },
+    teamMembers,
+  )
+  if (!id) {
+    errorMsg.value = t('localTeams.saveFailed')
+    return
+  }
+  setActiveLocalTeam(id)
+  localSavedTitle.value = title.value.trim()
+  trackEvent('team_save', {
+    method: 'local',
+    member_count: filledMembers.value.length,
+    battle_format: battleFormat.value,
+  })
+}
+
+function goToMyTeams() {
+  resetAndClose()
+  router.push(localePath('/my-teams'))
+}
 
 function serializeTeam() {
   return teamMembers.map(m => ({
@@ -87,8 +134,12 @@ async function handleLogin() {
 
 async function onSubmit() {
   if (!canSubmit.value) return
-  submitting.value = true
   errorMsg.value = ''
+  if (!isLoggedIn.value) {
+    saveLocally()
+    return
+  }
+  submitting.value = true
 
   try {
     const pokRes = await pokemonRosterApi.getPokemonList()
@@ -134,6 +185,7 @@ function resetAndClose() {
   battleFormat.value = 'singles'
   errorMsg.value = ''
   successCode.value = ''
+  localSavedTitle.value = ''
   linkCopied.value = false
   emit('close')
 }
@@ -142,7 +194,7 @@ function resetAndClose() {
 <template>
   <BaseModal
     :open="visible"
-    :title="successCode ? t('teamShare.shareModal.successTitle') : t('teamShare.shareModal.title')"
+    :title="successCode ? t('teamShare.shareModal.successTitle') : localSavedTitle ? t('localTeams.savedTitle') : isLoggedIn ? t('teamShare.shareModal.title') : t('localTeams.saveTitle')"
     :persistent="submitting"
     max-width="520px"
     @close="resetAndClose"
@@ -188,6 +240,23 @@ function resetAndClose() {
             </div>
           </template>
 
+          <!-- 未登入：已存到這台裝置 -->
+          <template v-else-if="localSavedTitle">
+            <div class="success-content">
+              <span translate="no" class="material-symbols-rounded success-icon" aria-hidden="true">check_circle</span>
+              <p class="success-hint" role="status">{{ t('localTeams.savedHint', { title: localSavedTitle }) }}</p>
+              <p class="success-hint">{{ t('localTeams.savedLoginHint') }}</p>
+              <div class="success-actions">
+                <BaseButton variant="primary" icon="folder_open" @click="goToMyTeams">
+                  {{ t('localTeams.viewMyTeams') }}
+                </BaseButton>
+                <BaseButton variant="ghost" @click="resetAndClose">
+                  {{ t('common.close') }}
+                </BaseButton>
+              </div>
+            </div>
+          </template>
+
           <!-- Form -->
           <template v-else>
 
@@ -196,15 +265,16 @@ function resetAndClose() {
               {{ t('teamShare.shareModal.noTeamWarning') }}
             </div>
 
-            <div v-else-if="!isLoggedIn" class="login-prompt">
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">account_circle</span>
-              <p>{{ t('teamShare.shareModal.loginRequired') }}</p>
-              <BaseButton variant="primary" icon="login" @click="handleLogin">
-                {{ t('auth.loginWithGoogle') }}
-              </BaseButton>
-            </div>
-
             <form v-else class="share-form" @submit.prevent="onSubmit">
+              <div v-if="!isLoggedIn" class="guest-note">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">smartphone</span>
+                <div>
+                  <p>{{ t('localTeams.guestNote') }}</p>
+                  <BaseButton size="sm" icon="login" @click="handleLogin">
+                    {{ t('auth.loginWithGoogle') }}
+                  </BaseButton>
+                </div>
+              </div>
               <div class="share-preview">
                 <span class="form-section-label">{{ t('teamShare.shareModal.previewLabel', { n: filledMembers.length }) }}</span>
                 <ul class="share-preview-list">
@@ -244,14 +314,20 @@ function resetAndClose() {
                 </div>
               </div>
 
-              <label class="form-check">
-                <input v-model="isPublic" type="checkbox" aria-describedby="share-public-help" />
-                <span>{{ t('teamShare.shareModal.publicLabel') }}</span>
+              <template v-if="isLoggedIn">
+                <label class="form-check">
+                  <input v-model="isPublic" type="checkbox" aria-describedby="share-public-help" />
+                  <span>{{ t('teamShare.shareModal.publicLabel') }}</span>
+                </label>
+                <p id="share-public-help" class="public-help">
+                  {{ isPublic ? t('teamShare.shareModal.publicHelpOn') : t('teamShare.shareModal.publicHelpOff') }}
+                  {{ t('teamShare.shareModal.ownerVisible') }}
+                </p>
+              </template>
+              <label v-else-if="activeLocalTeam" class="form-check">
+                <input v-model="overwriteLocal" type="checkbox" />
+                <span>{{ t('localTeams.overwrite', { title: activeLocalTeam.title }) }}</span>
               </label>
-              <p id="share-public-help" class="public-help">
-                {{ isPublic ? t('teamShare.shareModal.publicHelpOn') : t('teamShare.shareModal.publicHelpOff') }}
-                {{ t('teamShare.shareModal.ownerVisible') }}
-              </p>
 
               <p v-if="errorMsg" class="form-error">{{ errorMsg }}</p>
 
@@ -259,7 +335,7 @@ function resetAndClose() {
                 <BaseButton variant="ghost" @click="resetAndClose">{{ t('common.close') }}</BaseButton>
                 <BaseButton variant="primary" type="submit" :disabled="!canSubmit">
                   <span v-if="submitting" translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
-                  {{ submitting ? t('common.loading') : t('teamShare.shareModal.submit') }}
+                  {{ submitting ? t('common.loading') : isLoggedIn ? t('teamShare.shareModal.submit') : t('localTeams.saveSubmit') }}
                 </BaseButton>
               </div>
             </form>
@@ -278,6 +354,9 @@ function resetAndClose() {
 
 .no-team-warn { display: flex; align-items: center; gap: 8px; padding: 16px; background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: var(--radius-sm); color: var(--warning); font-size: var(--fs-sm); }
 
+.guest-note { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-glass); font-size: var(--fs-sm); color: var(--text-secondary); }
+.guest-note .material-symbols-rounded { font-size: 22px; color: var(--accent-text); flex-shrink: 0; }
+.guest-note p { margin: 0 0 8px; line-height: 1.5; }
 .login-prompt { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 24px 0; text-align: center; }
 .login-prompt .material-symbols-rounded { font-size: 48px; color: var(--text-muted); }
 .login-prompt p { color: var(--text-secondary); font-size: var(--fs-sm); }
