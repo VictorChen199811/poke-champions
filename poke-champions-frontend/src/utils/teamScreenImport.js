@@ -70,7 +70,7 @@ function baseRoster(allPokemon) {
 }
 
 /**
- * @param {File[]} files 1～2 張截圖（順序不拘，會自己判斷是哪個分頁）
+ * @param {(File|ImageData)[]} files 1～2 張截圖或已解碼的圖（依能力、能力值的順序；頁籤顏色會再確認一次）
  * @param {object} ctx
  *   allPokemon：完整名冊（含種族值）
  *   allItems：道具清單
@@ -81,7 +81,7 @@ function baseRoster(allPokemon) {
  */
 export async function readTeamScreens(files, ctx) {
   const { allPokemon, allItems, gameLang = 'ja', getMoves, getAbilities, onProgress = () => {} } = ctx
-  const images = await Promise.all(files.map((f) => readImageFile(f)))
+  const images = await Promise.all(files.map((f) => (f instanceof Blob ? readImageFile(f) : f)))
   const found = images
     .map((image) => ({ image, detected: detectTeamCards(image) }))
     .filter((x) => x.detected)
