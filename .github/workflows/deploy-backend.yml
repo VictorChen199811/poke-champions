@@ -51,6 +51,13 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      # 快取 mvnw 下載的 Maven 本體（setup-java 的 maven 快取不含 ~/.m2/wrapper）。
+      # 在 main 上存的快取，PR 的 CI 也能讀到。
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('poke-champions-backend/.mvn/wrapper/maven-wrapper.properties') }}
       - name: Download Maven and dependencies (retry on network errors)
         run: |
           for i in 1 2 3; do

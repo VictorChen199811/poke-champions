@@ -75,6 +75,13 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: maven
+      # setup-java 的 maven 快取只包含 ~/.m2/repository，不含 mvnw 下載的 Maven 本體
+      # （~/.m2/wrapper），所以每次都會重新從 Maven Central 下載 zip，偶爾連不上就失敗。
+      - name: Cache Maven wrapper distribution
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ runner.os }}-${{ hashFiles('poke-champions-backend/.mvn/wrapper/maven-wrapper.properties') }}
       - name: Download Maven and dependencies (retry on network errors)
         run: |
           for i in 1 2 3; do
