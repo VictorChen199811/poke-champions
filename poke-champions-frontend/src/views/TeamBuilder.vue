@@ -585,7 +585,7 @@ function onSetSaved({ title }) {
 }
 
 // ═══════════════════════════════════════════════════
-//  從選出畫面截圖讀自己的隊伍
+//  從隊伍畫面截圖讀自己的隊伍
 // ═══════════════════════════════════════════════════
 const screenshotOpen = ref(false)
 const screenshotApplying = ref(false)
@@ -604,7 +604,26 @@ async function fillBareSlot(idx, pokemon) {
   if (!member.ability && member._availableAbilities?.length) member.ability = member._availableAbilities[0]
 }
 
-async function confirmScreenshot({ pokemon, useSets }) {
+async function fillDetailedSlot(idx, pokemon, d) {
+  await fillBareSlot(idx, pokemon)
+  const member = teamMembers[idx]
+  if (d.ability) {
+    const ability = member._availableAbilities?.find((a) => a.name === d.ability.name) || d.ability
+    member.ability = ability
+    member.baseAbility = ability
+  }
+  if (d.statPoints) member.statPoints = { ...member.statPoints, ...d.statPoints }
+  if (d.nature) member.nature = d.nature
+  const moves = (d.moves || []).filter(Boolean)
+  if (moves.length) member.moves = [...moves, null, null, null, null].slice(0, 4)
+  if (d.item) {
+    member.heldItem = d.item
+    // 超級石會換特性清單，和匯入 Showdown 一樣重新同步
+    await syncMemberAbilities(member)
+  }
+}
+
+async function confirmScreenshot({ slots, useSets }) {
   if (screenshotApplying.value) return
   screenshotApplying.value = true
   try {
@@ -612,22 +631,26 @@ async function confirmScreenshot({ pokemon, useSets }) {
     markTeamSource('screenshot')
     let fromSets = 0
     await Promise.all(teamMembers.map(async (_, i) => {
-      const p = pokemon[i]
-      if (!p) {
+      const slot = slots[i]
+      if (!slot?.pokemon) {
         clearSlot(i)
         return
       }
-      const set = useSets ? latestFor(p) : null
+      if (slot.details) {
+        await fillDetailedSlot(i, slot.pokemon, slot.details)
+        return
+      }
+      const set = useSets ? latestFor(slot.pokemon) : null
       if (set) {
         fromSets++
         await applySetToSlot(i, set)
       } else {
-        await fillBareSlot(i, p)
+        await fillBareSlot(i, slot.pokemon)
       }
     }))
     activeSlot.value = 0
     screenshotOpen.value = false
-    showUndo(t('screenshotTeam.applied', { n: pokemon.filter(Boolean).length, sets: fromSets }), () => {
+    showUndo(t('screenshotTeam.applied', { n: slots.filter(Boolean).length, sets: fromSets }), () => {
       before.forEach((snap, i) => restoreSlot(i, snap))
     })
   } finally {
@@ -2544,6 +2567,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
     <ScreenshotTeamImport
       :open="screenshotOpen"
       :all-pokemon="allPokemon"
+      :all-items="allItems"
       :busy="screenshotApplying"
       @close="screenshotOpen = false"
       @confirm="confirmScreenshot"

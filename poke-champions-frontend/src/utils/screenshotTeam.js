@@ -63,52 +63,6 @@ function mergeRuns(runs, gap) {
  * @returns {{ left: number, top: number, width: number, height: number }[] | null}
  */
 export function detectOpponentCards(image) {
-  return detectCardColumn(image, { isCard: isCardRed, aspect: CARD_ASPECT, fill: CARD_FILL, side: 'right' })
-}
-
-/* 自己的卡（左側一直欄）：藍紫色底、淡紫色外框，圖示在卡片右側 */
-const OWN_CARD_ASPECT = 0.21
-const OWN_CARD_FILL = 0.85
-function isOwnCard(r, g, b) {
-  return b > 160 && b - r > 70 && b - g > 85 && r > 50 && g > 40
-}
-/** 去背用：卡片底色的漸層、外框與道具那條較深的底 */
-function isOwnCardBackground(r, g, b) {
-  return b > 110 && b - r > 55 && b - g > 65
-}
-
-/**
- * 找出自己 6 張卡的位置（選出畫面左側那一欄）。
- * @returns {{ left: number, top: number, width: number, height: number }[] | null}
- */
-export function detectOwnCards(image) {
-  const boxes = detectCardColumn(image, { isCard: isOwnCard, aspect: OWN_CARD_ASPECT, fill: OWN_CARD_FILL, side: 'left' })
-  if (!boxes) return null
-  // 圖示壓在卡片右側，那幾欄的底色比例不夠，上面找到的欄位會少掉右邊一截。
-  // 每一列找最右邊的卡片底色（外框），取中位數當作卡片右緣。
-  return boxes.map((box) => {
-    const limit = Math.min(image.width - 1, box.left + Math.round(box.width * 1.6))
-    const ends = []
-    for (let y = box.top; y < box.top + box.height && y < image.height; y++) {
-      for (let x = limit; x >= box.left + box.width - 1; x--) {
-        const i = (y * image.width + x) * 4
-        if (isOwnCard(image.data[i], image.data[i + 1], image.data[i + 2])) {
-          ends.push(x)
-          break
-        }
-      }
-    }
-    if (!ends.length) return box
-    ends.sort((a, b) => a - b)
-    const right = ends[ends.length >> 1]
-    return { ...box, width: Math.max(box.width, right - box.left + 1) }
-  })
-}
-
-function detectCardColumn(image, { isCard, aspect, fill, side }) {
-  const CARD_ASPECT = aspect
-  const CARD_FILL = fill
-  const isCardRed = isCard
   const { width: W, height: H, data } = image
   const red = new Uint8Array(W * H)
   const colCount = new Int32Array(W)
@@ -122,12 +76,11 @@ function detectCardColumn(image, { isCard, aspect, fill, side }) {
     }
   }
 
-  // 卡片底色占整欄 3 成以上的連續欄位；有好幾段時取最長的（同長時對手取最右邊、自己取最左邊）
+  // 桃紅色占整欄 3 成以上的連續欄位；有好幾段時取最長的（同長取最右邊，對手在右側）
   const colRuns = mergeRuns(runsOf(colCount, (c) => c > 0.3 * H), Math.max(2, Math.round(H * 0.03)))
   if (!colRuns.length) return null
   const longest = Math.max(...colRuns.map((r) => r.end - r.start))
-  const wide = colRuns.filter((r) => r.end - r.start >= 0.7 * longest)
-  let band = side === 'left' ? wide[0] : wide.pop()
+  let band = colRuns.filter((r) => r.end - r.start >= 0.7 * longest).pop()
 
   const rowsIn = (b) => {
     const width = b.end - b.start + 1
@@ -354,26 +307,6 @@ export function cardFeature(image, box, size = FEATURE_SIZE) {
   return a && b ? { near: a, red: b } : null
 }
 
-/** 自己的卡 → 圖示特徵。圖示在卡片右端、約一個卡片高的正方形裡；去掉藍紫色底與外框 */
-export function ownCardFeature(image, box, size = FEATURE_SIZE) {
-  const h = box.height
-  const right = box.left + box.width
-  const sprite = crop(image, {
-    left: right - Math.round(h * 1.0),
-    top: box.top + Math.round(h * 0.04),
-    width: Math.round(h * 0.97),
-    height: Math.round(h * 0.92),
-  })
-  const { width: w, height: sh, data } = sprite
-  const mask = new Uint8Array(w * sh)
-  for (let i = 0; i < w * sh; i++) {
-    const r = data[i * 4], g = data[i * 4 + 1], b = data[i * 4 + 2]
-    mask[i] = isOwnCardBackground(r, g, b) || isLaser(r, g, b) ? 0 : 1
-  }
-  const iterations = Math.max(1, Math.round(h / 64))
-  return normalizeSprite(sprite, cleanMask(mask, w, sh, iterations), size)
-}
-
 /** 圖示庫的圖（透明背景 RGBA）→ 特徵，同樣分成 near／red 兩種 */
 export function iconFeature(icon, size = FEATURE_SIZE) {
   const { width: w, height: h, data } = icon
@@ -463,31 +396,6 @@ export function similarity(a, b) {
   }
   if (!inter) return -1
   return inter / union - 1.5 * (diff / inter / 3 / 255)
-}
-
-/**
- * 從選出畫面讀出自己的 6 隻（左側那一欄）。自己的卡沒有屬性標記，只比對圖示形狀與顏色。
- * @returns {{ boxes: object[], picks: { id: string|null, score: number, confident: boolean, candidates: object[] }[] } | null}
- */
-export function recognizeOwnTeam(image, library, { allowedIds = null } = {}) {
-  const boxes = detectOwnCards(image)
-  if (!boxes) return null
-  const refs = allowedIds ? library.filter((x) => allowedIds.has(x.id)) : library
-  const picks = boxes.map((box) => {
-    const feature = ownCardFeature(image, box)
-    if (!feature) return { id: null, score: 0, confident: false, candidates: [] }
-    const best = new Map()
-    for (const ref of refs) {
-      const score = similarity(feature, ref.feature.near)
-      if (!best.has(ref.id) || best.get(ref.id) < score) best.set(ref.id, score)
-    }
-    const candidates = [...best].map(([id, score]) => ({ id, score })).sort((a, b) => b.score - a.score).slice(0, 5)
-    const [top, second] = candidates
-    const score = top?.score ?? 0
-    const confident = score >= 0.45 && score - (second?.score ?? -1) >= 0.1
-    return { id: top && score >= MIN_SCORE ? top.id : null, score, confident, candidates }
-  })
-  return { boxes, picks }
 }
 
 /* ═══ 特徵檔的編碼（建置腳本產生、瀏覽器讀取） ═══ */
