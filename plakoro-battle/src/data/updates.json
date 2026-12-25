@@ -2,6 +2,20 @@
  "note": "首頁「最新更新」的記錄。每日同步（scripts/sync-official.mjs）發現官方資料有變動時會自動加一筆；也可以手動加。",
  "entries": [
   {
+   "date": "2026-12-25",
+   "changes": [
+    {
+     "kind": "products",
+     "added": 1,
+     "changed": 0,
+     "removed": 0,
+     "ids": [
+      "eb03"
+     ]
+    }
+   ]
+  },
+  {
    "date": "2026-12-10",
    "changes": [
     {
