@@ -1,7 +1,55 @@
 {
  "source": "https://bandai-hobby.net/site/pokemon/plakoro/products/",
- "fetchedAt": "2026-12-06",
+ "fetchedAt": "2026-12-25",
  "products": [
+  {
+   "id": "eb03",
+   "nameJa": "プラコロ たんけんボックス 03",
+   "category": "explore",
+   "tagsJa": [],
+   "release": {
+    "raw": "2027年1月発売予定",
+    "date": "2027-01",
+    "precision": "month"
+   },
+   "priceTaxIncluded": 385,
+   "image": "eb03.webp",
+   "contents": [
+    {
+     "item": "charDie",
+     "nameJa": "キャラコロ",
+     "count": 1
+    },
+    {
+     "item": "chip",
+     "nameJa": "カスタムチップ",
+     "count": 4
+    },
+    {
+     "item": "charCard",
+     "nameJa": "キャラカード",
+     "count": 1
+    },
+    {
+     "item": "moveCard",
+     "nameJa": "ワザカード",
+     "count": 5
+    },
+    {
+     "item": "manual",
+     "nameJa": "取扱説明書",
+     "count": 1
+    }
+   ],
+   "moveIds": [],
+   "diceImages": [],
+   "officialUrl": "https://bandai-hobby.net/site/pokemon/plakoro/products/eb03/",
+   "hobbyUrl": "https://bandai-hobby.net/item/01_7319/",
+   "no": "03",
+   "deluxe": false,
+   "featured": [],
+   "pokemon": []
+  },
   {
    "id": "goods09",
    "nameJa": "プラコロ DXケース(レッド)",
