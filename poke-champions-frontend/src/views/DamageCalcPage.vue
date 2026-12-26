@@ -1,10 +1,15 @@
 <script setup>
+import {
+  makeDamageScenario, withPercent, describeKo, moveTypeName, moveSlug,
+  isMega, isPhysicalMove, normalizeTypesFromPokemon, speedOf, computeStat,
+} from '../utils/damageInputs'
+import QuickDamagePanel from '../components/QuickDamagePanel.vue'
 import SectionJumps from '../components/ui/SectionJumps.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import AsyncState from '../components/ui/AsyncState.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
-import { ref, reactive, computed, onMounted, onUnmounted, watch } from 'vue'
+import { ref, reactive, computed, nextTick, onMounted, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { findPokemonByApiName, queryString } from '../utils/pokemonHandoff'
@@ -19,7 +24,7 @@ import { useAuth } from '../composables/useAuth'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { normalizeSearchKeyword, includesNormalized } from '../utils/searchNormalize'
 import {
-  formatKoPercent, isStatusLikeMove, abilityAffects, DAMAGE_ABILITIES, ABILITY_TOGGLES,
+  isStatusLikeMove, abilityAffects, DAMAGE_ABILITIES, ABILITY_TOGGLES,
   SPECIAL_VS_DEFENSE_MOVES, TERRAINS, WEATHERS, SCREENS, ATK_ITEMS, DEF_ITEMS, STATUS_CONDITIONS,
 } from '../utils/damageCalc'
 import {
@@ -141,6 +146,23 @@ function freshField() {
   }
 }
 const field = reactive(freshField())
+if (['singles', 'doubles'].includes(route.query.format)) field.format = route.query.format
+const modes = ['quick', 'batch', 'advanced']
+const modeIcons = { quick: 'bolt', batch: 'groups', advanced: 'tune' }
+const calcMode = ref(route.query.calc ? 'advanced' : modes.includes(route.query.mode) ? route.query.mode : 'quick')
+const advanced = computed(() => calcMode.value === 'advanced')
+const fieldOpen = ref(false)
+const modeBar = ref(null)
+const quickPanel = ref(null)
+const advancedVisited = ref(advanced.value)
+function switchMode(mode) {
+  if (mode === 'advanced' && !advancedVisited.value) {
+    advancedVisited.value = true
+    if (quickPanel.value?.openSelection()) return
+  }
+  calcMode.value = mode
+}
+const handoff = ref(0)
 const isDoubles = computed(() => field.format === 'doubles')
 /** 已倒下的同伴數：單打帶 3 隻最多 2，雙打帶 4 隻最多 3 */
 const faintedOptions = computed(() => (isDoubles.value ? [0, 1, 2, 3] : [0, 1, 2]))
@@ -149,6 +171,11 @@ watch(isDoubles, (d) => {
   attacker.alliesFainted = Math.min(attacker.alliesFainted, 2)
   lastRespectsBoostCount.value = Math.min(lastRespectsBoostCount.value, 2)
 })
+const activeField = computed(() => [
+  field.weather, field.terrain, field.sides.defender.screen, field.sides.defender.stealthRock,
+  isDoubles.value && field.sides.attacker.helpingHand, isDoubles.value && field.sides.defender.friendGuard,
+  isDoubles.value && !field.spreadHitsMultiple,
+].filter(Boolean).length)
 const atkField = computed(() => field.sides.attacker)
 const defField = computed(() => field.sides.defender)
 function resetField() {
@@ -175,21 +202,6 @@ const shareStatus = ref('')
 const baseForms = computed(() =>
   allPokemon.value.filter((p) => !p.mega && !p.isMega).sort(comparePokemonByFormId),
 )
-
-function moveTypeName(m) {
-  const tp = m?.type
-  if (!tp) return ''
-  return typeof tp === 'string' ? tp.toLowerCase() : String(tp.name || '').toLowerCase()
-}
-function moveSlug(m) {
-  return String(m?.name || m?.apiName || '').toLowerCase()
-}
-function isMega(p) {
-  return !!(p && (p.mega || p.isMega))
-}
-function isPhysicalMove(m) {
-  return String(m?.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
-}
 
 const selSlug = computed(() => moveSlug(selectedMove.value))
 /** 物理招式，或精神衝擊這類「特殊招式打物防」 */
@@ -299,6 +311,54 @@ const filteredMoves = computed(() => {
 })
 /** 分享連結或重新整理時，等可學招式載入後再選招 */
 let pendingMove = null
+let quickLearnset = null
+// Snapshot only the attacker's custom values. Per-target speed and weight belong to each defender.
+const advancedSource = computed(() => {
+  if (!attacker.pokemon || !selectedMove.value) return null
+  const options = { ...moveOpts, defWeight: null, defSpeed: null }
+  return {
+    pokemon: attacker.pokemon, nature: natureIdOf(attacker), ability: attacker.ability,
+    heldItem: attacker.item, statPoints: { ...attacker.statPoints },
+    moves: [selectedMove.value],
+    custom: {
+      box: { ...attacker, statPoints: { ...attacker.statPoints }, natureBoost: { ...attacker.natureBoost } },
+      options, move: moveSlug(selectedMove.value), lastRespects: lastRespectsBoostCount.value,
+    },
+  }
+})
+
+// After the first visit, only an explicit edit action replaces the advanced setup.
+async function editQuickResult({ attack, target, move, learnset, custom }) {
+  const same = attacker.pokemon?.apiName === attack.pokemon.apiName
+  const spread = field.spreadHitsMultiple
+  pendingMove = null
+  autoPickTopMove = false
+  if (!same) quickLearnset = learnset
+  for (const [side, box, data] of [['attacker', attacker, attack], ['defender', defender, target]]) {
+    clearSide(side)
+    Object.assign(box, data, { statPoints: { ...data.statPoints }, natureBoost: { ...data.natureBoost } })
+    pokemonRosterApi.getPokemonAbilities(data.pokemon.apiName).then(res => {
+      if (box.pokemon?.apiName === data.pokemon.apiName && Array.isArray(res.data)) box.abilityOptions = res.data
+    }).catch(() => {})
+  }
+  pinnedMoves.value = []
+  moveSearch.value = ''
+  learnableMoves.value = learnset
+  advancedVisited.value = true
+  calcMode.value = 'advanced'
+  await nextTick()
+  selectedMove.value = move
+  await nextTick()
+  field.spreadHitsMultiple = spread
+  if (custom) {
+    Object.assign(moveOpts, custom.options)
+    lastRespectsBoostCount.value = custom.lastRespects
+    attacker.abilityCondition = custom.box.abilityCondition
+  }
+  modeBar.value?.querySelector('[aria-pressed=true]')?.focus({ preventScroll: true })
+  modeBar.value?.scrollIntoView({ block: 'start' })
+}
+
 /** 從隊伍匯入後，等招式載入、推薦算好再自動選第一名（手動選招會取消） */
 let autoPickTopMove = false
 
@@ -310,11 +370,19 @@ watch(
     pinnedMoves.value = []
     moveSearch.value = ''
     if (!apiName) return
+    if (quickLearnset) {
+      learnableMoves.value = quickLearnset
+      quickLearnset = null
+      return
+    }
     try {
       const { data } = await pokemonRosterApi.getPokemonMoves(apiName)
       if (attacker.pokemon?.apiName !== apiName) return
       learnableMoves.value = Array.isArray(data) ? data : []
-    } catch { learnableMoves.value = [] }
+    } catch {
+      if (attacker.pokemon?.apiName !== apiName) return
+      learnableMoves.value = []
+    }
     if (pendingMove) {
       const m = learnableMoves.value.find((x) => moveSlug(x) === pendingMove.slug)
       if (m) selectedMove.value = m
@@ -338,17 +406,6 @@ watch(selectedMove, (move) => {
     pendingMove = null
   }
 })
-
-function normalizeTypesFromPokemon(p) {
-  if (!p) return []
-  if (Array.isArray(p.types) && p.types.length && typeof p.types[0] === 'string')
-    return p.types.map((x) => String(x).toLowerCase()).filter(Boolean)
-  const info = p.typesInfo
-  if (Array.isArray(info))
-    return info.map((x) => (typeof x === 'string' ? x : x?.type?.name || x?.name || ''))
-      .map((x) => String(x).toLowerCase()).filter(Boolean)
-  return []
-}
 
 /** 依寶可夢載入可用特性，並自動選擇第一個對這一邊有傷害效果的特性 */
 async function loadAbilities(side, p) {
@@ -459,26 +516,11 @@ function setNature(side, id) {
   for (const k of Object.keys(box.natureBoost)) box.natureBoost[k] = natureBoostValue(id, k)
 }
 
-function natureMultiplier(side, key) {
-  const box = side === 'attacker' ? attacker : defender
-  const v = box.natureBoost[key] || 0
-  if (v === 1) return 1.1
-  if (v === -1) return 0.9
-  return 1
-}
-
 function natureMulText(natureVal) {
   const v = natureVal || 0
   if (v === 1) return t('damageCalc.natureMultUp')
   if (v === -1) return t('damageCalc.natureMultDown')
   return t('damageCalc.natureMultNeutral')
-}
-
-function computeStat(pokemon, key, statPoints, side) {
-  if (!pokemon) return 0
-  const base = Number(pokemon[key] ?? 0)
-  if (key === 'hp') return base + 75 + (statPoints.hp || 0)
-  return Math.floor((base + 20 + (statPoints[key] || 0)) * natureMultiplier(side, key))
 }
 
 /** 能力點數一律以全部 6 項計算 66 點上限（含畫面上沒顯示、從隊伍匯入的點數） */
@@ -666,99 +708,11 @@ async function importFromTeamMember(side, member) {
 
 /* ═══ 計算 ═══ */
 
-function speedOf(box, side) {
-  const s = computeStat(box.pokemon, 'speed', box.statPoints, side)
-  return box.status === 'paralyze' ? Math.floor(s / 2) : s
-}
-function statsOf(box, side) {
-  const p = box.pokemon
-  return {
-    hp: computeStat(p, 'hp', box.statPoints, side),
-    atk: computeStat(p, 'attack', box.statPoints, side),
-    def: computeStat(p, 'defense', box.statPoints, side),
-    spa: computeStat(p, 'specialAttack', box.statPoints, side),
-    spd: computeStat(p, 'specialDefense', box.statPoints, side),
-    spe: speedOf(box, side),
-  }
-}
 const atkWeightAuto = computed(() => speciesWeight(attacker.pokemon?.apiName))
 const defWeightAuto = computed(() => speciesWeight(defender.pokemon?.apiName))
 
-/** 組出一個招式的計算情境；opts 為招式專屬選項（比較表的其他招式用預設值） */
 function buildScenario(m, opts = freshMoveOpts(), extra = {}) {
-  const ap = attacker.pokemon
-  const dp = defender.pokemon
-  if (!m || !ap || !dp) return null
-  const slug = moveSlug(m)
-  const type = moveTypeName(m)
-  if (!type) return null
-  const power = Number(m.power)
-  if ((!Number.isFinite(power) || power < 1) && !FIXED_POWERLESS.includes(slug)) return null
-  return {
-    level: 50,
-    doubles: isDoubles.value,
-    attacker: {
-      apiName: ap.apiName,
-      types: attacker.types.length ? attacker.types : normalizeTypesFromPokemon(ap),
-      stats: statsOf(attacker, 'attacker'),
-      rank: attacker.rank,
-      ability: attacker.ability,
-      item: isMega(ap) ? null : attacker.item,
-      isMega: isMega(ap),
-      status: attacker.status,
-      hpPct: attacker.hpPct,
-      crit: attacker.crit,
-      abilityOn: attacker.abilityOn,
-      alliesFainted: attacker.alliesFainted,
-      boostCount: attacker.boostCount,
-      metronomeUses: attacker.metronomeUses,
-      weightKg: opts.atkWeight ?? atkWeightAuto.value ?? 0,
-    },
-    defender: {
-      apiName: dp.apiName,
-      types: defender.types.length ? defender.types : normalizeTypesFromPokemon(dp),
-      stats: statsOf(defender, 'defender'),
-      rank: defender.rank,
-      atkRank: defender.atkRank,
-      ability: defender.ability,
-      item: isMega(dp) ? null : defender.item,
-      isMega: isMega(dp),
-      status: defender.status,
-      hpPct: defender.hpPct,
-      weightKg: opts.defWeight ?? defWeightAuto.value ?? 0,
-    },
-    move: { slug, type, category: isPhysicalMove(m) ? 'physical' : 'special', power: Number.isFinite(power) ? power : 0 },
-    options: {
-      hits: opts.hits,
-      moveCondition: opts.moveCondition,
-      rageFistHits: opts.rageFistHits,
-      lastRespectsFainted: extra.lastRespects ?? 0,
-      abilityCondition: extra.abilityCondition ?? true,
-      spreadHitsMultiple: extra.spreadHitsMultiple ?? true,
-      atkSpeed: opts.atkSpeed ?? undefined,
-      defSpeed: opts.defSpeed ?? undefined,
-    },
-    field: {
-      weather: field.weather,
-      terrain: field.terrain,
-      helpingHand: atkField.value.helpingHand,
-      screen: defField.value.screen,
-      friendGuard: defField.value.friendGuard,
-      stealthRock: defField.value.stealthRock,
-    },
-  }
-}
-
-function withPercent(r) {
-  if (!r) return null
-  const hp = r.hp
-  const pct = (v) => (hp > 0 ? Math.round((v / hp) * 1000) / 10 : 0)
-  return {
-    ...r,
-    pctMin: pct(r.min),
-    pctMax: pct(r.max),
-    srPct: r.srDmg ? pct(r.srDmg) : null,
-  }
+  return makeDamageScenario(attacker, defender, field, m, opts, extra)
 }
 
 const damagePreview = computed(() => {
@@ -791,17 +745,7 @@ watch(
   },
 )
 
-function koTextOf(r) {
-  const ko = r?.ko
-  if (!ko) return null
-  const sr = r.srDmg ? t('damageCalc.koAfterStealthRock') : ''
-  if (ko.beyond) return { level: 'none', text: t('damageCalc.koBeyond', { n: ko.hits }) + sr }
-  if (ko.chance >= 1) return { level: 'sure', text: t('damageCalc.koGuaranteed', { n: ko.hits }) + sr }
-  return {
-    level: 'chance',
-    text: t('damageCalc.koChance', { n: ko.hits, pct: formatKoPercent(ko.chance) }) + sr,
-  }
-}
+const koTextOf = (result) => describeKo(result, t)
 const koText = computed(() => koTextOf(damagePreview.value))
 
 /** 無效的原因：屬性、特性、道具、精神場地、招式失敗 */
@@ -1083,8 +1027,13 @@ async function applyHandoffFromQuery() {
 }
 
 watch(
-  () => [route.query.attacker, route.query.defender],
-  () => { if (allPokemon.value.length) applyHandoffFromQuery() },
+  () => [route.query.attacker, route.query.defender, route.query.format],
+  async () => {
+    if (!allPokemon.value.length || route.query.calc) return
+    if (['singles', 'doubles'].includes(route.query.format)) field.format = route.query.format
+    await applyHandoffFromQuery()
+    handoff.value++
+  },
 )
 
 onMounted(async () => {
@@ -1128,18 +1077,24 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 </script>
 
 <template>
-  <div class="container arena-page damage-calc-page">
+  <div class="container arena-page damage-calc-page" :class="{ compact: !advanced }">
     <PageHeader icon="calculate" :title="t('damageCalc.title')" />
 
     <AsyncState v-if="loading" />
 
     <template v-else>
-      <SectionJumps class="calc-jumps" :items="[
+      <div ref="modeBar" class="calc-modes" role="group" :aria-label="t('quickCalc.mode')">
+        <button v-for="mode in modes" :key="mode" type="button" :aria-pressed="calcMode === mode" @click="switchMode(mode)">
+          <span class="material-symbols-rounded" aria-hidden="true" translate="no">{{ modeIcons[mode] }}</span>
+          {{ t('quickCalc.' + mode) }}
+        </button>
+      </div>
+      <SectionJumps v-if="advanced" class="calc-jumps" :items="[
         { id: 'calc-field', label: t('damageCalc.fieldTitle'), icon: 'stadium' },
         { id: 'calc-atk', label: t('damageCalc.attacker'), icon: 'swords' },
         { id: 'calc-def', label: t('damageCalc.defender'), icon: 'shield' },
       ]" />
-      <section class="team-import-card arena-strip" :class="{ collapsed: teamImportCollapsed }">
+      <section v-if="advanced" class="team-import-card arena-strip" :class="{ collapsed: teamImportCollapsed }">
         <div class="team-import-head">
           <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
           <div class="team-import-tools">
@@ -1203,7 +1158,12 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
       <!-- ═══════════ 場地 ═══════════ -->
       <section id="calc-field" tabindex="-1" class="side-card field-card" :aria-label="t('damageCalc.fieldTitle')">
         <div class="field-card-head">
-          <h2 class="side-title field">{{ t('damageCalc.fieldTitle') }}</h2>
+          <h2 v-if="advanced" class="side-title field">{{ t('damageCalc.fieldTitle') }}</h2>
+          <button v-else type="button" class="field-toggle" :aria-expanded="fieldOpen" aria-controls="field-controls" @click="fieldOpen = !fieldOpen">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">stadium</span>
+            {{ t('damageCalc.fieldTitle') }}<b v-if="activeField">{{ activeField }}</b>
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ fieldOpen ? 'expand_less' : 'expand_more' }}</span>
+          </button>
           <div class="format-switch" role="group" :aria-label="t('damageCalc.formatTitle')">
             <button
               v-for="f in ['doubles', 'singles']"
@@ -1215,9 +1175,9 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
               @click="field.format = f"
             >{{ t(f === 'doubles' ? 'damageCalc.formatDoubles' : 'damageCalc.formatSingles') }}</button>
           </div>
-          <button type="button" class="linkish" @click="resetField">{{ t('damageCalc.resetField') }}</button>
+          <button v-if="advanced || fieldOpen" type="button" class="linkish" @click="resetField">{{ t('damageCalc.resetField') }}</button>
         </div>
-        <div class="field-grid">
+        <div v-show="advanced || fieldOpen" id="field-controls" class="field-grid">
           <div class="field-block">
             <label class="field-label">{{ t('damageCalc.weatherTitle') }}</label>
             <div class="toggle-chips">
@@ -1235,7 +1195,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
             <div class="toggle-chips">
               <button v-if="isDoubles" type="button" class="toggle-chip" :class="{ active: atkField.helpingHand }" :aria-pressed="atkField.helpingHand" @click="atkField.helpingHand = !atkField.helpingHand">{{ t('damageCalc.helpingHand') }}</button>
               <button
-                v-if="isDoubles && selectedMoveIsSpread"
+                v-if="isDoubles && (!advanced || selectedMoveIsSpread)"
                 type="button"
                 class="toggle-chip"
                 :class="{ active: field.spreadHitsMultiple }"
@@ -1258,7 +1218,14 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         </div>
       </section>
 
-      <div class="calc-grid">
+      <KeepAlive :max="1">
+        <QuickDamagePanel
+          v-if="!advanced" ref="quickPanel" :key="handoff" :batch="calcMode === 'batch'" :roster="allPokemon" :field="field"
+          :members="teamMembers" :advanced-source="advancedSource" :initial-attack="attacker.pokemon" :initial-target="defender.pokemon"
+          @edit="editQuickResult"
+        />
+      </KeepAlive>
+      <div v-if="advanced" class="calc-grid">
         <!-- ═══════════ 攻擊方 ═══════════ -->
         <section id="calc-atk" tabindex="-1" class="side-card">
           <h2 class="side-title atk">{{ t('damageCalc.attacker') }}</h2>
@@ -1408,7 +1375,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                       @blur="$event.target.value = attacker.statPoints[key]"
                     />
                   </div>
-                  <span class="stat-val">{{ computeStat(attacker.pokemon, key, attacker.statPoints, 'attacker') }}</span>
+                  <span class="stat-val">{{ computeStat(attacker, key) }}</span>
                 </div>
               </div>
             </div>
@@ -1549,7 +1516,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                 <p v-if="atkWeightAuto == null || defWeightAuto == null" class="hint-muted small">{{ t('damageCalc.weightUnknown') }}</p>
               </template>
               <template v-if="selectedNeedsSpeed">
-                <p class="hint-muted small">{{ t('damageCalc.speedHint', { atk: speedOf(attacker, 'attacker'), def: defender.pokemon ? speedOf(defender, 'defender') : '—' }) }}</p>
+                <p class="hint-muted small">{{ t('damageCalc.speedHint', { atk: speedOf(attacker), def: defender.pokemon ? speedOf(defender) : '—' }) }}</p>
               </template>
               <p v-if="selSlug === 'knock-off'" class="hint-muted small">{{ t(damagePreview?.knockOffBoost ? 'damageCalc.knockOffOn' : 'damageCalc.knockOffOff') }}</p>
               <p v-if="selSlug === 'poltergeist'" class="hint-muted small">{{ t('damageCalc.poltergeistHint') }}</p>
@@ -1709,7 +1676,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                       @blur="$event.target.value = defender.statPoints[key]"
                     />
                   </div>
-                  <span class="stat-val">{{ computeStat(defender.pokemon, key, defender.statPoints, 'defender') }}</span>
+                  <span class="stat-val">{{ computeStat(defender, key) }}</span>
                 </div>
               </div>
             </div>
@@ -1752,7 +1719,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
       </div>
 
       <!-- ═══════════ 招式比較 ═══════════ -->
-      <section v-if="pinnedMoves.length" class="side-card compare-card" :aria-label="t('damageCalc.compareTitle')">
+      <section v-if="advanced && pinnedMoves.length" class="side-card compare-card" :aria-label="t('damageCalc.compareTitle')">
         <div class="compare-head">
           <h2 class="side-title field">{{ t('damageCalc.compareTitle') }}</h2>
           <button type="button" class="linkish" @click="pinnedMoves = []">{{ t('damageCalc.compareClear') }}</button>
@@ -1812,7 +1779,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
     </template>
 
     <!-- ═══════════ 結果（sticky 底部）═══════════ -->
-    <div class="result-sticky">
+    <div v-if="advanced" class="result-sticky">
       <section v-if="damagePreview && damagePreview.immune" class="result-card result-immune" aria-live="polite">
         <div class="result-top">
           <div class="result-left">
@@ -1958,6 +1925,33 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 
 <style scoped>
 .damage-calc-page { padding-bottom: 200px; }
+.damage-calc-page.compact { padding-bottom: 28px; }
+.calc-modes {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px; padding: 4px; border-radius: var(--radius);
+  border: 1px solid var(--border-light); background: var(--arena-base); scroll-margin-top: 78px;
+}
+.calc-modes button, .field-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 44px; background: transparent; border-radius: 8px;
+  font-size: var(--fs-sm); font-weight: 800; color: var(--text-secondary);
+}
+.calc-modes button[aria-pressed=true] { color: white; background: var(--accent-strong); }
+.calc-modes button:hover:not([aria-pressed=true]) { background: var(--bg-glass); }
+.calc-modes:has(+ .calc-jumps) { margin-bottom: 16px; }
+.calc-modes .material-symbols-rounded, .field-toggle .material-symbols-rounded { font-size: 20px; }
+.compact .field-card { padding: 6px 0; margin-bottom: 4px; border: none; background: transparent; box-shadow: none; }
+.compact .field-card .field-card-head { margin-bottom: 0; gap: 6px; flex-wrap: wrap; }
+.compact .field-card .field-grid { padding: 10px 12px; background: var(--arena-surface); border-radius: var(--radius-md); margin-bottom: 8px; }
+.compact .format-switch { margin-left: auto; }
+.compact .field-card .toggle-chip { min-height: 44px; }
+.field-toggle b { color: var(--accent-text); }
+@media (max-width: 540px) {
+  .calc-modes button { font-size: var(--fs-sm); gap: 3px; }
+  .calc-modes .material-symbols-rounded { display: none; }
+  .compact .field-card .toggle-chip { padding-inline: 10px; }
+  .field-toggle { gap: 3px; }
+}
 
 .team-import-card {
   background: var(--bg-card);
@@ -2131,7 +2125,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 /* ── Grid: atk | swap | def ── */
 .calc-grid {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   gap: 0;
   align-items: start;
   margin-bottom: 28px;
@@ -2196,7 +2190,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
     min-width: 0;
   }
   .team-import-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .calc-grid { grid-template-columns: 1fr; }
+  .calc-grid { grid-template-columns: minmax(0, 1fr); }
   .guide-grid { grid-template-columns: 1fr; }
   .swap-col {
     justify-content: center; padding: 4px 0;
@@ -2263,6 +2257,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   color: var(--text-primary); font-size: var(--fs-sm); font-family: inherit;
 }
 
+.item-select-row select { min-width: 0; }
 .item-select-row {
   display: flex;
   align-items: center;
@@ -2273,7 +2268,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   display: flex; gap: 8px; margin-bottom: 8px; align-items: center;
 }
 .field-search {
-  flex: 1; padding: 7px 10px; border-radius: var(--radius-sm);
+  min-width: 0; flex: 1; padding: 7px 10px; border-radius: var(--radius-sm);
   border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary);
   font-size: var(--fs-sm);
 }

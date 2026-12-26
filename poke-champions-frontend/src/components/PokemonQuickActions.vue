@@ -10,6 +10,7 @@ import { HANDOFF_ACTIONS } from '../utils/pokemonHandoff'
 
 const props = defineProps({
   apiName: { type: String, required: true },
+  battleMode: { type: String, default: '' },
   compact: { type: Boolean, default: false },
 })
 const emit = defineEmits(['navigate'])
@@ -22,7 +23,13 @@ const actions = computed(() =>
     id: a.id,
     icon: a.icon,
     label: t(`quickActions.${a.id}`),
-    to: { path: localePath(a.path), query: { [a.param]: props.apiName } },
+    to: {
+      path: localePath(a.path),
+      query: {
+        [a.param]: props.apiName,
+        ...(a.path === '/damage-calc' && props.battleMode ? { format: props.battleMode + 's' } : {}),
+      },
+    },
   })),
 )
 </script>

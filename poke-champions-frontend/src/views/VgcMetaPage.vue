@@ -1151,6 +1151,7 @@ onMounted(async () => {
             <PokemonQuickActions
               v-if="speciesPokemon(selectedSpeciesId)"
               class="detail-actions"
+              :battle-mode="rankedSource ? battleMode : 'double'"
               :api-name="speciesPokemon(selectedSpeciesId).apiName"
             />
 
