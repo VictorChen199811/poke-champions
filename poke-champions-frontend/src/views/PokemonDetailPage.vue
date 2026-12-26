@@ -632,7 +632,7 @@ const matchupSections = computed(() => {
 </script>
 
 <template>
-  <div class="container page">
+  <div class="container arena-page page">
     <RouterLink :to="localePath('/pokemon')" class="back-link">
       <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
       <span>{{ t('pokemonDetail.backToList') }}</span>
@@ -649,8 +649,8 @@ const matchupSections = computed(() => {
         </div>
         <div class="hero-info">
           <span class="hero-dex">#{{ String(pokemon.nationalDexNumber).padStart(4, '0') }}</span>
-          <h1 class="hero-name">{{ pokemonNameFor(pokemon, locale) }}</h1>
-          <p class="hero-en">{{ pokemon.displayName }}</p>
+          <h1 class="hero-name race-title">{{ pokemonNameFor(pokemon, locale) }}</h1>
+          <p v-if="pokemon.displayName !== pokemonNameFor(pokemon, locale)" class="hero-en">{{ pokemon.displayName }}</p>
           <div class="hero-types">
             <span
               v-for="tp in pokemonTypesForDisplay(pokemon)"
@@ -660,19 +660,19 @@ const matchupSections = computed(() => {
               {{ t('pokemon.types.' + tp.name, tp.name) }}
             </span>
           </div>
-          <div v-if="abilities.length" class="hero-abilities">
-            <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-item">
-              <div class="ability-head">
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
-                <span class="ability-name">{{ localizedName(a) }}</span>
-              </div>
-              <p v-if="localizedDescription(a)" class="ability-desc">
-                {{ localizedDescription(a) }}
-              </p>
-            </div>
-          </div>
-          <PokemonQuickActions class="hero-actions" :api-name="pokemon.apiName" />
         </div>
+        <div v-if="abilities.length" class="hero-abilities">
+          <div v-for="a in abilities" :key="`${a.name}-${a.slot ?? ''}`" class="ability-item">
+            <div class="ability-head">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">auto_awesome</span>
+              <span class="ability-name">{{ localizedName(a) }}</span>
+            </div>
+            <p v-if="localizedDescription(a)" class="ability-desc">
+              {{ localizedDescription(a) }}
+            </p>
+          </div>
+        </div>
+        <PokemonQuickActions class="hero-actions" :api-name="pokemon.apiName" />
       </header>
 
       <nav class="tab-bar" role="tablist" :aria-label="localizedName(pokemon)">
@@ -1180,20 +1180,21 @@ const matchupSections = computed(() => {
 }
 
 .detail-hero {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 28px;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 14px 32px;
   align-items: center;
-  margin-bottom: 28px;
+  margin-bottom: 24px;
   padding: 32px;
-  background: var(--bg-card);
+  background: linear-gradient(115deg, var(--arena-base) 18%, transparent 18%), var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius);
   backdrop-filter: var(--glass-blur);
   animation: fadeIn 0.4s ease;
 }
 
 .hero-art-wrap {
+  grid-row: 1 / 4;
   position: relative;
   width: 140px;
   height: 140px;
@@ -1204,13 +1205,8 @@ const matchupSections = computed(() => {
   position: absolute;
   inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(230, 83, 79, 0.15), transparent 70%);
-  animation: float 6s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  border: 1px solid var(--border-light);
+  background: var(--arena-dots), var(--accent-soft);
 }
 
 .hero-art {
@@ -1223,14 +1219,13 @@ const matchupSections = computed(() => {
 }
 
 .hero-info {
-  flex: 1;
-  min-width: 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .hero-dex {
-  font-size: var(--fs-sm);
-  font-weight: 700;
-  color: var(--text-muted);
+  font: italic 900 24px/1.1 var(--arena-numbers);
+  color: var(--accent-text);
 }
 
 .hero-name {
@@ -1252,15 +1247,10 @@ const matchupSections = computed(() => {
   gap: 6px;
 }
 
-.hero-actions {
-  margin-top: var(--space-4);
-}
-
 .hero-abilities {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
   gap: 8px;
-  margin-top: 12px;
 }
 
 .ability-item {
@@ -1308,6 +1298,7 @@ const matchupSections = computed(() => {
 }
 
 .tab-btn {
+  min-height: var(--control-h);
   display: flex;
   align-items: center;
   gap: 6px;
@@ -2192,13 +2183,26 @@ const matchupSections = computed(() => {
 
 @media (max-width: 768px) {
   .detail-hero {
-    padding: 24px;
-    gap: 20px;
+    grid-template-columns: 86px minmax(0, 1fr);
+    padding: 16px;
+    gap: 14px 18px;
+    margin-bottom: 16px;
   }
 
-  .hero-art-wrap {
-    width: 100px;
-    height: 100px;
+  .hero-art-wrap { grid-row: auto; width: 86px; height: 86px; }
+  .hero-art-glow { inset: -6px; }
+  .hero-abilities, .hero-actions { grid-column: 1 / -1; }
+  .detail-hero .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hero-actions :deep(.quick-action) {
+    justify-content: center;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: center;
   }
 
   .hero-name {
@@ -2218,4 +2222,5 @@ const matchupSections = computed(() => {
     padding: 18px;
   }
 }
+
 </style>

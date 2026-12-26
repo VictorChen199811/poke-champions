@@ -710,21 +710,24 @@ watch(activeTab, async (tab) => {
   await router.replace({ query })
 })
 
+async function loadRoster() {
+  try {
+    const { data: roster } = await pokemonRosterApi.getPokemonList()
+    slugMap.value = buildPokemonByLimitlessSlugMap(Array.isArray(roster) ? roster : [])
+  } catch { /* non-critical */ }
+}
+
 onMounted(async () => {
   const [, moveMap, itemMap, abilityMap] = await Promise.all([
     loadGlobalSnapshot(),
     getMoveLookupMap(),
     getItemLookupMap(),
     getAbilityLookupMap(),
+    loadRoster(),
   ])
   moveLookup.value = moveMap
   itemLookup.value = itemMap
   abilityLookup.value = abilityMap
-
-  try {
-    const { data: roster } = await pokemonRosterApi.getPokemonList()
-    slugMap.value = buildPokemonByLimitlessSlugMap(Array.isArray(roster) ? roster : [])
-  } catch { /* non-critical */ }
 
   if (route.query.highlight && !rankedSource) {
     await toggleMoveDetails(String(route.query.highlight))
@@ -734,7 +737,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container meta-page">
+  <div class="container arena-page meta-page">
     <PageHeader icon="insights" :title="t('vgcMetaPage.title')">
       <template #actions>
         <div class="header-actions">
@@ -763,8 +766,7 @@ onMounted(async () => {
     <AsyncState v-else-if="snapshot?.message || !speciesBring.length" state="empty" icon="info" :message="t('vgcMetaPage.noData')" />
 
     <template v-else>
-      <div class="summary-bar">
-        <span class="summary-text">
+      <div class="summary-bar arena-strip">
         <span class="summary-text">
           {{
             rankedSource
@@ -777,7 +779,6 @@ onMounted(async () => {
                 })
               : t('vgcMetaPage.summary', { format: snapshot.format || format, end: windowEndFormatted, n: snapshot.totalTeams ?? 0 })
           }}
-        </span>
         </span>
         <span v-if="snapshot.lowSampleWarning" class="summary-warn">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
@@ -793,6 +794,7 @@ onMounted(async () => {
           :key="tab.id"
           class="sub-tab"
           :class="{ active: activeTab === tab.id }"
+          :aria-pressed="activeTab === tab.id"
           @click="activeTab = tab.id"
         >
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tab.icon }}</span>
@@ -841,16 +843,23 @@ onMounted(async () => {
           </div>
         </div>
 
+        <select v-model="usageTypeFilter" :disabled="!slugMap.size" class="type-select" :aria-label="t('common.allTypes')">
+          <option :value="null">{{ t('vgcMetaPage.allTypes') }}</option>
+          <option v-for="tp in ALL_TYPES" :key="tp" :value="tp">{{ localizedTypeName(tp) }}</option>
+        </select>
         <div class="type-filter-bar">
           <button
             class="type-filter-chip move-type-badge all-type-chip"
             :class="{ active: !usageTypeFilter }"
+            :aria-pressed="!usageTypeFilter"
             @click="usageTypeFilter = null"
           >{{ t('vgcMetaPage.allTypes') }}</button>
           <button
             v-for="tp in ALL_TYPES"
+            :disabled="!slugMap.size"
             :key="'usage-' + tp"
             :class="[...typeBadgeClasses(tp), 'type-filter-chip', 'move-type-badge', { active: usageTypeFilter === tp }]"
+            :aria-pressed="usageTypeFilter === tp"
             @click="usageTypeFilter = usageTypeFilter === tp ? null : tp"
           >{{ localizedTypeName(tp) }}</button>
         </div>
@@ -869,7 +878,7 @@ onMounted(async () => {
             @keydown.space.prevent="selectSpecies(row.speciesId)"
           >
             <div class="usage-card-top">
-              <span class="usage-rank">{{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}</span>
+              <span class="usage-rank" :data-rank="row.rank || idx + 1">{{ t('vgcMetaPage.rankValue', { rank: row.rank || idx + 1 }) }}</span>
               <template v-if="rankedSource">
                 <span v-if="row.isNew" class="rank-chip new">{{ t('vgcMetaPage.rankNew') }}</span>
                 <span
@@ -907,6 +916,9 @@ onMounted(async () => {
               <span class="tournament-rate-label">{{ t('vgcMetaPage.tournamentRateShort') }}</span>
               <span class="tournament-rate-value">{{ formatRate(tournamentRateFor(row.speciesId)) }}</span>
             </span>
+            <span v-if="showTournamentRate && tournamentRateFor(row.speciesId) != null" aria-hidden="true" class="rate-track">
+              <span :style="{ width: formatRateNum(tournamentRateFor(row.speciesId)) + '%' }"></span>
+            </span>
           </div>
         </div>
       </section>
@@ -937,16 +949,22 @@ onMounted(async () => {
           />
         </div>
 
+        <select v-model="moveTypeFilter" :disabled="!moveLookup" class="type-select" :aria-label="t('common.allTypes')">
+          <option :value="null">{{ t('vgcMetaPage.allTypes') }}</option>
+          <option v-for="tp in ALL_TYPES" :key="tp" :value="tp">{{ localizedTypeName(tp) }}</option>
+        </select>
         <div class="type-filter-bar">
           <button
             class="type-filter-chip move-type-badge all-type-chip"
             :class="{ active: !moveTypeFilter }"
+            :aria-pressed="!moveTypeFilter"
             @click="moveTypeFilter = null"
           >{{ t('vgcMetaPage.allTypes') }}</button>
           <button
             v-for="tp in ALL_TYPES"
             :key="tp"
             :class="[...typeBadgeClasses(tp), 'type-filter-chip', 'move-type-badge', { active: moveTypeFilter === tp }]"
+            :aria-pressed="moveTypeFilter === tp"
             @click="moveTypeFilter = moveTypeFilter === tp ? null : tp"
           >{{ localizedTypeName(tp) }}</button>
         </div>
@@ -2119,5 +2137,36 @@ onMounted(async () => {
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+.summary-bar { margin-bottom: 10px; }
+.format-select, .sub-tabs .sub-tab, .search-bar .search-input { min-height: var(--control-h); }
+.usage-card-top .usage-rank { font: italic 900 24px/1.1 var(--arena-numbers); color: var(--text-primary); }
+.usage-rank[data-rank="1"], .usage-rank[data-rank="2"], .usage-rank[data-rank="3"] {
+  background: #ffd365; color: #1a1c2e; padding: 1px 10px 3px 8px; border-radius: 5px;
+}
+.usage-rank[data-rank="2"] { background: #c1cee1; }
+.usage-rank[data-rank="3"] { background: #f4a76b; }
+.usage-row { min-width: 0; }
+.usage-row .tournament-rate { margin-top: auto; flex-wrap: wrap; justify-content: center; }
+.rate-track { width: 100%; height: 4px; border-radius: 2px; background: var(--border); overflow: hidden; }
+.rate-track span { display: block; height: 100%; background: var(--arena-track); }
+.usage-sort-btn { min-height: 36px; }
+.type-filter-bar .type-filter-chip.active { box-shadow: 0 0 0 2px var(--text-primary); }
+.type-select { display: none; }
+@media(max-width: 768px) {
+  .type-filter-bar { display: none; }
+  .type-select {
+    display: block; width: 100%; min-height: 44px; margin-bottom: 12px;
+    border: 1px solid var(--border-light); border-radius: 10px; padding: 6px 12px;
+    background: var(--arena-surface); color: var(--text-primary);
+  }
+  .usage-sort { width: 100%; }
+  .usage-sort-btn { flex: 1; min-height: 42px; }
+  .tournament-rate-note { flex-wrap: nowrap; }
+  .usage-list .usage-row { gap: 6px; padding: 10px; }
+  .usage-types .type-badge { font-size: var(--fs-2xs); padding-inline: 7px; }
+  .usage-row .usage-name { white-space: normal; overflow-wrap: anywhere; }
+  .summary-bar { padding: 10px 12px; }
 }
 </style>

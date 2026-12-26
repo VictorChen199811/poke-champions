@@ -84,7 +84,7 @@ watch([sort, page], fetchTeams, { immediate: true })
 </script>
 
 <template>
-  <div class="container team-list-page">
+  <div class="container arena-page team-list-page">
     <PageHeader icon="explore" :title="t('teamShare.listPage.title')">
       <template #actions>
         <div class="page-header-actions">
@@ -138,12 +138,13 @@ watch([sort, page], fetchTeams, { immediate: true })
             <span v-if="team.ownerDisplayName" class="team-card-owner">{{ team.ownerDisplayName }}</span>
           </div>
           <p v-if="team.description" class="team-card-desc">{{ team.description }}</p>
-          <div class="team-card-sprites">
+          <div class="team-card-sprites party-line">
             <img
               v-for="(poke, idx) in previewSprites(team)"
               :key="idx"
               :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke}.png`"
               class="team-sprite"
+              alt=""
               loading="lazy"
             />
           </div>
@@ -218,7 +219,8 @@ watch([sort, page], fetchTeams, { immediate: true })
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 20px;
+  min-width: 0;
+  padding: 16px;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -292,24 +294,17 @@ watch([sort, page], fetchTeams, { immediate: true })
 }
 
 .team-card-sprites {
-  display: flex;
-  gap: 2px;
+  margin-top: auto;
 }
 
 .team-sprite {
-  width: 40px;
-  height: 40px;
-  object-fit: contain;
   image-rendering: pixelated;
-  background: var(--bg-glass);
   border-radius: var(--radius-xs);
 }
 
 .team-card-meta {
   display: flex;
   gap: 14px;
-  padding-top: 8px;
-  border-top: 1px solid var(--border);
 }
 
 .meta-item {
@@ -328,5 +323,13 @@ watch([sort, page], fetchTeams, { immediate: true })
 
 @media (max-width: 640px) {
   .teams-grid { grid-template-columns: 1fr; }
+}
+
+.team-card .team-card-title { font-weight: 800; }
+.team-card .team-card-owner { max-width: 34%; overflow-wrap: anywhere; }
+.sort-tab { min-height: 40px; }
+@media (max-width: 640px) {
+  .team-list-page :deep(.ph-actions), .page-header-actions, .sort-tabs { width: 100%; }
+  .sort-tab { flex: 1; min-height: 44px; justify-content: center; }
 }
 </style>

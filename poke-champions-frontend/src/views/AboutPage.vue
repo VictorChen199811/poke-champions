@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -34,14 +35,8 @@ const siteSections = computed(() => {
 </script>
 
 <template>
-  <div class="about-page container">
-    <section class="hero-section">
-      <div class="hero-badge">
-        <span translate="no" class="material-symbols-rounded" aria-hidden="true">person</span>
-      </div>
-      <h1>{{ t('about.title') }}</h1>
-      <p class="hero-subtitle">{{ t('about.subtitle') }}</p>
-    </section>
+  <div class="about-page container arena-page">
+    <PageHeader icon="person" :title="t('about.title')" :desc="t('about.subtitle')" />
 
     <section class="creator-card">
       <div class="creator-avatar">
@@ -113,42 +108,10 @@ const siteSections = computed(() => {
   max-width: 800px;
   display: flex;
   flex-direction: column;
-  gap: 40px;
+  gap: var(--space-5);
 }
 
-.hero-section {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.hero-badge {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-xl);
-  background: var(--accent-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-badge .material-symbols-rounded {
-  font-size: 32px;
-  color: var(--accent-text);
-}
-
-.hero-section h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-subtitle {
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-}
+.ph { margin-bottom: 0; }
 
 .creator-card {
   display: flex;
@@ -400,10 +363,6 @@ const siteSections = computed(() => {
 
   .milestones-grid {
     grid-template-columns: 1fr;
-  }
-
-  .hero-section h1 {
-    font-size: var(--fs-2xl);
   }
 }
 </style>

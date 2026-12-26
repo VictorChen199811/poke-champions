@@ -147,24 +147,24 @@ onMounted(load)
 </script>
 
 <template>
-  <div class="meta-trends-page container">
+  <div class="meta-trends-page container arena-page">
     <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')">
-      <SegmentedControl
-        v-if="rankedSource"
+      <template v-if="rankedSource" #actions>
+        <SegmentedControl
         v-model="battleMode"
         size="sm"
         :options="battleModeOptions"
         :aria-label="t('vgcMetaPage.battleModeLabel')"
         @change="load()"
-      />
-    
+        />
+      </template>
     </PageHeader>
 
     <AsyncState v-if="loading" />
     <AsyncState v-else-if="error" state="error" :message="error" />
 
     <template v-else-if="rankedSource">
-      <div class="source-card">
+      <div class="source-card arena-strip">
         <p class="chart-hint">
           {{
             t('metaTrendsPage.rankedSummary', {
@@ -448,5 +448,14 @@ onMounted(load)
   .meta-block {
     padding: 16px;
   }
+}
+
+.mover-card.up { border-top: 3px solid var(--success); }
+.mover-card.down { border-top: 3px solid var(--danger); }
+.mover-card .mover-change { font: italic 900 24px/1 var(--arena-numbers); }
+.mover-row { min-height: 56px; }
+@media(max-width: 640px) {
+  .mover-grid .mover-card { min-width: 0; padding: 14px; }
+  .meta-trends-page :deep(.segment) { min-height: 44px; white-space: normal; }
 }
 </style>

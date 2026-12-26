@@ -42,6 +42,7 @@ defineProps({
 
 .ph-heading {
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .ph-eyebrow {
@@ -58,7 +59,7 @@ defineProps({
   align-items: center;
   gap: var(--space-3);
   font-size: var(--fs-2xl);
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1.25;
   letter-spacing: -0.02em;
   color: var(--text-primary);
@@ -66,11 +67,38 @@ defineProps({
 
 .ph-icon {
   flex: none;
-  font-size: var(--fs-2xl);
-  color: var(--accent-text);
+  width: 44px;
+  height: 38px;
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  isolation: isolate;
+  margin-right: 4px;
+  font-size: 24px;
+  color: var(--on-accent);
+}
+.ph-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0 2px;
+  z-index: -1;
+  background: var(--accent-strong);
+  border-radius: 5px;
+  transform: skew(-12deg);
+  box-shadow: 4px 0 var(--bg-primary), 7px 0 var(--arena-track);
+}
+.ph-title .ph-icon {
+  overflow: visible;
+  line-height: 1;
+}
+.ph-title-text {
+  min-width: 0;
+  text-wrap: balance;
 }
 
 .ph-actions {
+  min-width: 0;
+  max-width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -86,12 +114,15 @@ defineProps({
 }
 
 @media (max-width: 640px) {
+  .ph { margin-bottom: var(--space-4); }
   .ph-title {
     font-size: var(--fs-xl);
   }
 
   .ph-icon {
-    font-size: var(--fs-2xl);
+    width: 35px;
+    height: 32px;
+    font-size: 20px;
   }
 }
 </style>

@@ -210,7 +210,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container tournament-detail-page">
+  <div class="container arena-page tournament-detail-page">
     <div class="back-line">
       <router-link
         :to="{ path: localePath('/tournaments'), query: listFormat ? { format: listFormat } : {} }"
@@ -231,9 +231,9 @@ onMounted(async () => {
     </AsyncState>
 
     <template v-else-if="tournament">
-      <header class="header-card">
+      <header class="header-card arena-strip">
         <div class="header-top">
-          <h1 class="page-title">{{ tournament.name || '-' }}</h1>
+          <h1 class="page-title race-title">{{ tournament.name || '-' }}</h1>
           <a
             :href="limitlessUrl"
             target="_blank"
@@ -282,7 +282,7 @@ onMounted(async () => {
                   :class="{ expanded: isExpanded(rowKey(row, idx)) }"
                   @click="decklistMons(row).length > 0 && toggleRow(rowKey(row, idx))"
                 >
-                  <td class="col-placing">{{ row.placing ?? '-' }}</td>
+                  <td class="col-placing" :data-rank="row.placing">{{ row.placing ?? '-' }}</td>
                   <td class="col-player">{{ row.playerName || '-' }}</td>
                   <td class="col-record">{{ wltLabel(row) }}</td>
                   <td class="col-team">
@@ -664,5 +664,16 @@ onMounted(async () => {
 @media (max-width: 640px) {
   .team-grid { grid-template-columns: 1fr; }
   .header-top { flex-direction: column; }
+}
+
+.standings-table .standing-row td.col-placing { font: italic 900 23px/1 var(--arena-numbers); }
+.col-placing[data-rank="1"] { box-shadow: inset 4px 0 #efb32e; }
+.col-placing[data-rank="2"] { box-shadow: inset 4px 0 #97a6bf; }
+.col-placing[data-rank="3"] { box-shadow: inset 4px 0 #c47f4c; }
+.tournament-detail-page .header-card { overflow-wrap: anywhere; }
+.table-wrap { overflow-x: auto; overscroll-behavior-x: contain; }
+@media(max-width: 640px) {
+  .standings-table td, .standings-table th { padding-inline: 6px; }
+  .standings-table .col-placing { width: 44px; }
 }
 </style>

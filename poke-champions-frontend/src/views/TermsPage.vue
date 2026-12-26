@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -18,14 +19,8 @@ const sections = computed(() => {
 </script>
 
 <template>
-  <div class="terms-page container">
-    <section class="hero-section">
-      <div class="hero-badge">
-        <span translate="no" class="material-symbols-rounded" aria-hidden="true">contract</span>
-      </div>
-      <h1>{{ t('terms.title') }}</h1>
-      <p class="hero-subtitle">{{ t('terms.lastUpdated', { date: lastUpdated }) }}</p>
-    </section>
+  <div class="terms-page container arena-page">
+    <PageHeader icon="contract" :title="t('terms.title')" :desc="t('terms.lastUpdated', { date: lastUpdated })" />
 
     <section class="terms-card">
       <article v-for="section in sections" :key="section.title" class="terms-section">
@@ -44,42 +39,10 @@ const sections = computed(() => {
   max-width: 840px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--space-5);
 }
 
-.hero-section {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.hero-badge {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-xl);
-  background: var(--accent-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-badge .material-symbols-rounded {
-  font-size: 32px;
-  color: var(--accent-text);
-}
-
-.hero-section h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-subtitle {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
+.ph { margin-bottom: 0; }
 
 .terms-card {
   background: var(--bg-card);
@@ -118,10 +81,6 @@ const sections = computed(() => {
 @media (max-width: 768px) {
   .terms-card {
     padding: 24px;
-  }
-
-  .hero-section h1 {
-    font-size: var(--fs-2xl);
   }
 }
 </style>

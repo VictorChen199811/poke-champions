@@ -283,18 +283,18 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container speed-compare-page">
+  <div class="container arena-page speed-compare-page">
     <PageHeader icon="compare_arrows" :title="t('speedCompare.title')" />
 
     <AsyncState v-if="loading" />
 
     <template v-else>
-      <section class="team-import-card">
+      <section class="team-import-card arena-strip">
         <div class="team-import-head">
           <h2 class="team-import-title">{{ t('speedCompare.importTeamTitle') }}</h2>
           <div class="team-import-source">
-            <label class="field-label">{{ t('speedCompare.importSourceLabel') }}</label>
-            <select v-model="selectedImportSource" class="field-select team-source-select">
+            <label class="field-label" for="speed-source">{{ t('speedCompare.importSourceLabel') }}</label>
+            <select id="speed-source" v-model="selectedImportSource" class="field-select team-source-select">
               <option v-for="opt in importSourceOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
             </select>
           </div>
@@ -329,7 +329,8 @@ onMounted(async () => {
               class="slot-tile"
               :class="{ filled: slot.pokemon }"
               @click="openPicker('ally', idx)"
-              @keydown.enter.prevent="openPicker('ally', idx)"
+              @keydown.enter.self.prevent="openPicker('ally', idx)"
+              @keydown.space.self.prevent="openPicker('ally', idx)"
             >
               <template v-if="slot.pokemon">
                 <img :src="getPokemonImageUrl(slot.pokemon)" class="slot-img" alt="" />
@@ -355,7 +356,8 @@ onMounted(async () => {
               class="slot-tile"
               :class="{ filled: slot.pokemon }"
               @click="openPicker('foe', idx)"
-              @keydown.enter.prevent="openPicker('foe', idx)"
+              @keydown.enter.self.prevent="openPicker('foe', idx)"
+              @keydown.space.self.prevent="openPicker('foe', idx)"
             >
               <template v-if="slot.pokemon">
                 <img :src="getPokemonImageUrl(slot.pokemon)" class="slot-img" alt="" />
@@ -941,4 +943,17 @@ onMounted(async () => {
   margin: 0;
 }
 
+
+.slots-column { min-width: 0; --side: var(--side-ally-solid); }
+.slots-column + .slots-column { --side: var(--side-enemy-solid); }
+.slots-heading { border-bottom: 3px solid var(--side); }
+.slot-grid .slot-tile { background: linear-gradient(115deg, transparent 72%, color-mix(in srgb, var(--side) 14%, transparent) 72%), var(--arena-surface); }
+.slot-tile.filled .slot-spd { font: italic 900 22px/1 var(--arena-numbers); }
+.slot-tile:not(.filled) .slot-plus { color: var(--side); }
+.team-source-select { min-height: 44px; }
+@media (max-width: 768px) {
+  .slot-grid .slot-tile:not(.filled) { min-height: 68px; padding: 8px 4px; }
+  .slots-section { gap: 14px; }
+  .team-import-card { padding: 14px; }
+}
 </style>

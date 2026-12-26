@@ -139,6 +139,7 @@
     }
   },
   "common": {
+    "jumpTo": "Jump to section",
     "loading": "Loading",
     "noResults": "No results found",
     "search": "Search",
@@ -975,6 +976,7 @@
     }
   },
   "pokemonList": {
+    "showStats": "Base stats",
     "title": "Pokédex",
     "newThisSeason": "New this season",
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
@@ -1011,9 +1013,9 @@
       "min": "Min",
       "max": "Max",
       "sort": "Sort by",
-      "dexSort": "Pokédex number",
-      "speedDesc": "Speed: high to low",
-      "speedAsc": "Speed: low to high",
+      "dexSort": "Dex number",
+      "speedDesc": "Fastest first",
+      "speedAsc": "Slowest first",
       "share": "Copy search link",
       "copied": "Link copied",
       "copyFailed": "Copy failed; copy the URL from your browser",

@@ -139,6 +139,7 @@
     }
   },
   "common": {
+    "jumpTo": "セクションへ移動",
     "loading": "読み込み中",
     "noResults": "該当なし",
     "search": "検索",
@@ -976,6 +977,7 @@
     }
   },
   "pokemonList": {
+    "showStats": "種族値を表示",
     "title": "ポケモン検索・図鑑",
     "newThisSeason": "今期追加",
     "newThisSeasonError": "今期追加のポケモンを読み込めませんでした。",

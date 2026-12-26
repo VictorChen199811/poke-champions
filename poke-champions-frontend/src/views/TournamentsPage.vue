@@ -108,7 +108,7 @@ watch([page, format], fetchTournaments, { immediate: true })
 </script>
 
 <template>
-  <div class="container tournaments-page">
+  <div class="container arena-page tournaments-page">
     <PageHeader icon="emoji_events" :title="t('tournaments.list.title')" :desc="t('tournaments.list.subtitle')">
       <template #actions>
         <div class="header-actions">
@@ -141,16 +141,15 @@ watch([page, format], fetchTournaments, { immediate: true })
       </div>
 
       <div class="card-grid">
-        <router-link
-          v-for="row in tournaments"
-          :key="row.tournamentId"
-          :to="{ path: localePath('/tournaments/' + row.tournamentId), query: { format: row.format || format } }"
-          class="tournament-card"
-        >
+        <article v-for="row in tournaments" :key="row.tournamentId" class="tournament-card">
           <div class="card-top">
             <div class="card-title-block">
               <span translate="no" class="material-symbols-rounded trophy-icon" aria-hidden="true">emoji_events</span>
-              <h3 class="card-title">{{ row.name || '-' }}</h3>
+              <h2 class="card-title">
+                <router-link :to="{ path: localePath('/tournaments/' + row.tournamentId), query: { format: row.format || format } }">
+                  {{ row.name || '-' }}
+                </router-link>
+              </h2>
             </div>
             <a
               :href="limitlessUrl(row)"
@@ -158,7 +157,7 @@ watch([page, format], fetchTournaments, { immediate: true })
               rel="noopener noreferrer"
               class="ext-link"
               :title="t('tournaments.list.viewOnLimitless')"
-              @click.stop
+              :aria-label="t('tournaments.list.viewOnLimitless')"
             >
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">open_in_new</span>
             </a>
@@ -181,7 +180,7 @@ watch([page, format], fetchTournaments, { immediate: true })
               {{ formatDate(row.tournamentDate) }}
             </span>
           </div>
-        </router-link>
+        </article>
       </div>
 
       <BasePager :page="page" :total-pages="totalPages" @change="goPage" />
@@ -366,5 +365,19 @@ watch([page, format], fetchTournaments, { immediate: true })
 
 @media (max-width: 640px) {
   .card-grid { grid-template-columns: 1fr; }
+}
+
+.tournament-card { position: relative; min-width: 0; padding: 16px; gap: 8px; }
+.card-title a { color: var(--text-primary); }
+.card-title a::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius); }
+.card-title a:focus-visible::after { outline: 3px solid var(--focus-ring); }
+.tournament-card .ext-link { z-index: 1; position: relative; min-height: 44px; min-width: 44px; }
+.tournament-card .trophy-icon { color: var(--warning); }
+.tournament-card .card-tags { margin-top: auto; }
+.format-select { min-height: 44px; }
+.tournament-card .players-tag { font: italic 900 20px/1 var(--arena-numbers); }
+@media(max-width:640px) {
+  .tournament-card { padding: 12px; }
+  .tournament-card .card-title { -webkit-line-clamp: 3; }
 }
 </style>

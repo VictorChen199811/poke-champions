@@ -25,6 +25,12 @@ const route = useRoute()
 const router = useRouter()
 
 const pokemonList = ref([])
+const showStats = ref(false)
+const statColors = ['hp', 'attack', 'defense', 'special-attack', 'special-defense', 'speed']
+function primaryColor(p) {
+  const type = pokemonTypesForDisplay(p)[0]?.name?.toLowerCase()
+  return type ? 'var(--type-' + type + ', var(--arena-track))' : 'var(--arena-track)'
+}
 const types = ref([])
 const loading = ref(true)
 const error = ref(false)
@@ -39,7 +45,7 @@ onUnmounted(() => clearTimeout(loadingTimer))
 const filters = reactive(readPokemonFilters(route.query))
 const { q: search, type: selectedType, mega: showMegaOnly } = toRefs(filters)
 const advancedOpen = ref(Boolean(filters.type2 || filters.move || filters.ability ||
-  STAT_FIELDS.some((field) => filters[`${field}Min`] || filters[`${field}Max`]) || filters.sort !== 'dex'))
+  STAT_FIELDS.some((field) => filters[`${field}Min`] || filters[`${field}Max`])))
 
 watch(() => filters.type, (type) => {
   if (!type || type === filters.type2) filters.type2 = ''
@@ -350,8 +356,15 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 </script>
 
 <template>
-  <div class="container">
-    <PageHeader icon="menu_book" :title="t('pokemonList.title')" />
+  <div class="container arena-page">
+    <PageHeader icon="menu_book" :title="t('pokemonList.title')">
+      <template #actions>
+        <button type="button" class="stat-toggle" :aria-pressed="showStats" @click="showStats = !showStats">
+          <span class="material-symbols-rounded" translate="no" aria-hidden="true">bar_chart</span>
+          {{ t('pokemonList.showStats') }}
+        </button>
+      </template>
+    </PageHeader>
 
     <div v-if="locale === 'ja'" class="related-tools">
       <router-link :to="localePath('/speed-compare')">{{ t('home.feature.speedCompare.title') }}</router-link>
@@ -392,9 +405,9 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
           </button>
         </div>
 
-        <button type="button" class="advanced-toggle" :aria-expanded="advancedOpen" aria-controls="advanced-pokemon-filters" @click="advancedOpen = !advancedOpen">
+        <button type="button" class="advanced-toggle" :aria-label="t('pokemonList.advanced.toggle')" :title="t('pokemonList.advanced.toggle')" :aria-expanded="advancedOpen" aria-controls="advanced-pokemon-filters" @click="advancedOpen = !advancedOpen">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">tune</span>
-          {{ t('pokemonList.advanced.toggle') }}
+          <span class="toggle-label">{{ t('pokemonList.advanced.toggle') }}</span>
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">expand_more</span>
         </button>
       </div>
@@ -403,9 +416,17 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
         <p class="result-count" aria-live="polite">
           {{ t('pokemonList.showingCount', { shown: filtered.length, total: pokemonList.length }) }}
         </p>
-        <button v-if="hasActiveFilters" type="button" class="reset-filters" @click="resetFilters">
+        <label class="sort-field">
+          <span class="sr-only">{{ t('pokemonList.advanced.sort') }}</span>
+          <select v-model="filters.sort">
+            <option value="dex">{{ t('pokemonList.advanced.dexSort') }}</option>
+            <option value="speed-desc">{{ t('pokemonList.advanced.speedDesc') }}</option>
+            <option value="speed-asc">{{ t('pokemonList.advanced.speedAsc') }}</option>
+          </select>
+        </label>
+        <button v-if="hasActiveFilters" type="button" class="reset-filters" :aria-label="t('pokemonList.clearFilters')" :title="t('pokemonList.clearFilters')" @click="resetFilters">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
-          {{ t('pokemonList.clearFilters') }}
+          <span class="reset-label">{{ t('pokemonList.clearFilters') }}</span>
         </button>
       </div>
     </div>
@@ -468,14 +489,6 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
       </div>
 
       <div class="advanced-actions">
-        <label class="advanced-field sort-field">
-          <span>{{ t('pokemonList.advanced.sort') }}</span>
-          <select v-model="filters.sort">
-            <option value="dex">{{ t('pokemonList.advanced.dexSort') }}</option>
-            <option value="speed-desc">{{ t('pokemonList.advanced.speedDesc') }}</option>
-            <option value="speed-asc">{{ t('pokemonList.advanced.speedAsc') }}</option>
-          </select>
-        </label>
         <button type="button" class="advanced-action" @click="copySearchUrl">{{ t('pokemonList.advanced.share') }}</button>
         <button type="button" class="advanced-action" @click="shareSearchOnX">{{ t('share.x') }}</button>
         <button type="button" class="advanced-action" @click="resetFilters">{{ t('pokemonList.clearFilters') }}</button>
@@ -498,7 +511,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
       <p v-if="favoriteStatus" class="advanced-note advanced-error" role="status">{{ t(`pokemonList.advanced.${favoriteStatus}`) }}</p>
     </section>
 
-    <section v-if="!loading && !error" class="new-season-section" :class="{ expanded: newSeasonExpanded }">
+    <section v-if="!loading && !error" class="new-season-section arena-strip" :class="{ expanded: newSeasonExpanded }">
       <button
         type="button"
         class="new-season-toggle"
@@ -540,7 +553,8 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
       <router-link
         v-for="p in filtered"
         :key="p.id ?? `${p.apiName}-${p.formId}`"
-        v-memo="[p, locale]"
+        v-memo="[p, locale, showStats]"
+        :style="{ '--type-tone': primaryColor(p) }"
         :to="localePath(`/pokemon/${p.apiName}`)"
         class="pokemon-card"
       >
@@ -559,13 +573,22 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 
         <div class="card-info">
           <h3 class="poke-name">{{ localizedName(p) }}</h3>
-          <p v-if="p.chineseName" class="poke-name-en">{{ p.displayName }}</p>
+          <p v-if="p.displayName && localizedName(p) !== p.displayName" class="poke-name-en">{{ p.displayName }}</p>
           <div class="poke-types">
             <span v-for="tp in pokemonTypesForDisplay(p)" :key="tp.name" :class="getTypeClass(tp.name)">
               {{ t('pokemon.types.' + tp.name, tp.name) }}
             </span>
           </div>
         </div>
+        <dl v-if="showStats" class="base-stats">
+          <div v-for="(field, i) in STAT_FIELDS" :key="field">
+            <dt>{{ t('pokemon.stats.' + field) }}</dt>
+            <dd>
+              <i aria-hidden="true"><span :style="{ width: (p[field] || 0) / 255 * 100 + '%', background: 'var(--stat-' + statColors[i] + ')' }"></span></i>
+              <b>{{ p[field] ?? '—' }}</b>
+            </dd>
+          </div>
+        </dl>
       </router-link>
     </div>
 
@@ -632,7 +655,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 }
 
 .new-season-section {
-  margin-bottom: 24px;
+  margin-bottom: 14px;
   border: 1px solid var(--border-light);
   border-radius: var(--radius);
   background: var(--bg-card);
@@ -643,8 +666,8 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 56px;
-  padding: 8px 16px 8px 24px;
+  min-height: 48px;
+  padding: 6px 12px;
   border: none;
   border-radius: var(--radius);
   background: transparent;
@@ -779,7 +802,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   position: sticky;
   top: 64px; /* navbar 高度 */
   z-index: 20;
-  margin: 0 -8px 16px;
+  margin: 0 -8px 6px;
   padding: 8px;
   border-radius: 0 0 var(--radius) var(--radius);
   background: var(--bg-primary);
@@ -878,10 +901,31 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 .favorite-actions .advanced-field { min-width: 240px; flex: 1; }
 .favorite-actions + .advanced-note { margin: 10px 0 0; }
 .advanced-action:disabled { opacity: .5; cursor: not-allowed; }
-.sort-field { min-width: 200px; margin-right: auto; }
+.sort-field { margin-left: auto; max-width: 48%; }
+.sort-field select {
+  width: 100%; min-height: 44px; padding-inline: 8px; cursor: pointer;
+  color: var(--text-primary); background: var(--arena-surface); border-radius: 8px;
+  border: 1px solid var(--border-light); font-size: var(--fs-sm);
+}
+.stat-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 44px;
+  background: var(--arena-surface); color: var(--text-primary);
+  border-radius: 10px; border: 1px solid var(--border-light); font-weight: 700;
+  padding: 0 12px; font-size: var(--fs-sm);
+}
+.stat-toggle[aria-pressed=true] { background: var(--accent-strong); color: white; }
+.stat-toggle .material-symbols-rounded { font-size: 20px; }
+.base-stats { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+.base-stats div { display: grid; grid-template-columns: minmax(0, 1fr) 52%; gap: 4px; align-items: center; }
+.base-stats dt { text-align: left; color: var(--text-secondary); font-size: var(--fs-xs); }
+.base-stats dd { display: flex; gap: 4px; align-items: center; font-variant-numeric: tabular-nums; font-size: var(--fs-sm); }
+.base-stats i { flex: 1; height: 5px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.base-stats span { display: block; height: 100%; }
+.base-stats b { min-width: 3ch; text-align: right; }
 .advanced-actions .advanced-note { margin: 0; align-self: center; }
 
 .filters-meta {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1064,16 +1108,19 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
   gap: 16px;
-  animation: fadeIn 0.4s ease;
 }
 
 .pokemon-card {
+  min-width: 0;
+  position: relative;
+  background-image: linear-gradient(114deg, transparent 54%, color-mix(in srgb, var(--type-tone) 14%, transparent) 54%);
   display: flex;
   flex-direction: column;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-top: 3px solid var(--type-tone);
   border-radius: var(--radius);
-  padding: 16px;
+  padding: 12px;
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
   text-align: center;
   overflow: hidden;
@@ -1088,10 +1135,8 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 
 .pokemon-card:hover,
 .pokemon-card:focus-visible {
-  background: var(--bg-card-hover);
-  transform: translateY(-4px);
-  box-shadow: var(--shadow);
-  border-color: var(--border-light);
+  background-color: var(--bg-card-hover);
+  border-color: var(--type-tone);
 }
 
 .card-header {
@@ -1102,9 +1147,8 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 }
 
 .dex-num {
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  color: var(--text-muted);
+  font: italic 900 20px/1 var(--arena-numbers);
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1116,7 +1160,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   font-weight: 800;
   padding: 2px 8px;
   border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #ff6b6b, #ffa500);
+  background: #953f0d;
   color: var(--on-accent);
   letter-spacing: 0.5px;
 }
@@ -1133,16 +1177,17 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 
 .card-img-bg {
   position: absolute;
-  inset: -10px;
+  inset: 0;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 255, 255, 0.03), transparent 70%);
+  background: var(--arena-dots);
+  border: 1px solid var(--border-light);
 }
 
 .card-img-wrap img {
   max-width: 100%;
   max-height: 100%;
   image-rendering: auto;
-  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 4px 5px rgba(0, 0, 0, 0.18));
   position: relative;
   z-index: 1;
   transition: transform 0.3s ease;
@@ -1245,15 +1290,37 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   .advanced-fields,
   .stat-filter-grid { grid-template-columns: 1fr; }
   .advanced-panel { padding: 16px; }
-  .advanced-toggle { width: 100%; }
+  .filters-sticky { top: 56px; }
+  .stat-toggle { padding-inline: 8px; }
+  .stat-toggle .material-symbols-rounded { display: none; }
+  .filters-bar .filter-group { width: auto; flex: 1; flex-wrap: nowrap; min-width: 0; }
+  .filter-group .filter-select { min-width: 0; padding-inline: 5px; }
+  .filter-group .mega-btn { flex: none; padding: 0 8px; }
+  .filters-bar .advanced-toggle { padding-inline: 8px; }
+  .advanced-toggle .material-symbols-rounded:last-child { display: none; }
+  .filters-meta { margin-top: 4px; gap: 6px; }
+  .filters-meta .reset-filters { justify-content: center; width: 44px; height: 44px; padding: 0; }
+  .filters-meta .reset-filters .material-symbols-rounded { font-size: 20px; }
+  .reset-label { display: none; }
+  .filters-meta .result-count { flex: 1; }
+  .result-count { font-size: var(--fs-xs); }
+  .new-season-toggle { gap: 6px; padding: 6px 8px; }
+  .new-season-title { font-size: var(--fs-sm); }
+  .new-season-action { font-size: var(--fs-xs); }
+  .pokemon-grid .pokemon-card { padding: 10px 8px; }
+  .pokemon-card .card-img-wrap { width: 84px; height: 84px; margin: 4px auto; }
+  .poke-types .type-badge { font-size: var(--fs-2xs); padding: 3px 8px; }
+  .mega-tag { padding: 2px 6px; }
+  .base-stats dt { overflow-wrap: anywhere; }
+  .dex-num { font-size: 18px; }
   .advanced-actions { align-items: stretch; }
   .favorite-actions { align-items: stretch; }
   .favorite-actions .advanced-field { width: 100%; }
-  .sort-field { width: 100%; }
+
   .advanced-action { flex: 1; }
 
   .pokemon-grid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(145px, 45%), 1fr));
     gap: 12px;
   }
 
@@ -1273,5 +1340,15 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   .mega-btn {
     flex: 1;
   }
+}
+
+@media (max-width: 460px) {
+  .filter-group .mega-btn { min-height: 44px; }
+  .filter-group .filter-select { max-width: 100%; }
+  :lang(en) .advanced-toggle .toggle-label { display: none; }
+  .filters-bar .advanced-toggle { min-width: 44px; }
+}
+@media (max-width: 364px) {
+  .advanced-toggle .toggle-label { display: none; }
 }
 </style>

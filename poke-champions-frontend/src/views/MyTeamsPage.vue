@@ -257,7 +257,7 @@ async function onBackupFile(event) {
 </script>
 
 <template>
-  <div class="container my-teams-page">
+  <div class="container arena-page my-teams-page">
     <div class="page-header">
       <div class="header-left">
         <img
@@ -266,7 +266,7 @@ async function onBackupFile(event) {
           class="header-avatar"
           referrerpolicy="no-referrer"
         />
-        <h1 class="page-title">{{ t('myTeams.title') }}</h1>
+        <h1 class="page-title race-title">{{ t('myTeams.title') }}</h1>
       </div>
       <BaseButton variant="primary" icon="add" @click="goToBuilder">
         {{ t('myTeams.createNew') }}
@@ -322,7 +322,7 @@ async function onBackupFile(event) {
               </span>
             </div>
           </div>
-          <div class="card-preview">
+          <div class="card-preview party-line">
             <img
               v-for="(m, idx) in filledOf(team)"
               :key="idx"
@@ -410,7 +410,7 @@ async function onBackupFile(event) {
             </div>
           </div>
 
-          <div v-if="team.previewPokemonIds?.length" class="card-preview">
+          <div v-if="team.previewPokemonIds?.length" class="card-preview party-line">
             <img
               v-for="(poke, idx) in team.previewPokemonIds.slice(0, 6)"
               :key="idx"
@@ -615,14 +615,10 @@ async function onBackupFile(event) {
 .badge-private { background: rgba(245,158,11,0.12); color: var(--warning); }
 
 .card-preview {
-  display: flex;
-  gap: 4px;
   margin-bottom: 12px;
 }
 
 .preview-sprite {
-  width: 40px;
-  height: 40px;
   image-rendering: pixelated;
 }
 
@@ -742,5 +738,14 @@ async function onBackupFile(event) {
 @media (max-width: 640px) {
   .teams-grid { grid-template-columns: 1fr; }
   .page-header { flex-direction: column; align-items: flex-start; }
+}
+
+.my-teams-page .section-empty { padding-block: 24px; background: var(--arena-dots), var(--arena-base); }
+.teams-grid .team-card { min-width: 0; }
+.my-teams-page .card-title { font-weight: 800; }
+@media(max-width: 640px) {
+  .team-card .card-actions { flex-wrap: wrap; }
+  .team-card .card-actions > button { min-height: 44px; }
+  .my-teams-page .page-header { gap: 12px; flex-wrap: wrap; }
 }
 </style>

@@ -929,6 +929,11 @@ watch(
   (value) => { if (value && !dataLoading.value) applyAddFromQuery() },
 )
 
+function chooseSlot(idx) {
+  activeSlot.value = idx
+  if (!dataLoading.value && !teamMembers[idx].pokemon) pokemonPickerOpen.value = true
+}
+
 async function selectPokemon(p) {
   // 已在其他格的同種寶可夢不能再選（清單上也已標示為不可選）
   if (inTeamSlot(p) >= 0) return
@@ -1630,7 +1635,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 <template>
   <!-- 隊伍存在瀏覽器裡，不必等名冊載完：頁首、6 格與摘要先顯示，只有編輯區等待資料 -->
-  <div class="container team-builder">
+  <div class="container arena-page team-builder">
     <PageHeader icon="groups" :title="t('teamBuilder.title')">
       <template #actions>
         <div class="page-header-actions">
@@ -1674,8 +1679,10 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
         :key="idx"
         class="slot-card"
         :class="{ active: activeSlot === idx, empty: !member.pokemon }"
-        @click="activeSlot = idx"
       >
+        <button type="button" class="slot-select" :disabled="dataLoading"
+          :aria-label="[t('teamBuilder.position', { n: idx + 1 }), member.pokemon ? pokemonDisplayName(effectivePokemonBySlot[idx] || member.pokemon) : t('teamBuilder.selectPokemon')].join(' ')"
+          :aria-pressed="activeSlot === idx" @click="chooseSlot(idx)"></button>
         <template v-if="member.pokemon">
           <img
             :src="getPokemonImageUrl(effectivePokemonBySlot[idx] || member.pokemon)"
@@ -1751,7 +1758,7 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
     <div v-else class="builder-body">
       <!-- 左側 -->
-      <section class="editor-panel">
+      <section class="editor-panel" :class="{ vacant: !active.pokemon }">
         <template v-if="active.pokemon">
           <!-- 寶可夢基本資訊 -->
           <div class="editor-header">
@@ -2843,13 +2850,19 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
 .slot-card.active {
   border-color: var(--accent);
-  box-shadow: 0 0 20px var(--accent-glow);
+  box-shadow: inset 0 -4px var(--arena-track);
 }
 
-.slot-card.empty {
+.slot-card.empty:not(.active) {
   border-style: dashed;
   border-color: var(--border-light);
 }
+.slot-card { min-width: 0; overflow-wrap: anywhere; }
+.slot-card.active { background: linear-gradient(115deg, transparent 65%, var(--accent-soft) 65%), var(--arena-surface); }
+.slot-card.active .slot-plus, .slot-card.active .slot-label { color: var(--accent-text); }
+.slot-select { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; border-radius: inherit; background: none; }
+.slot-clear { z-index: 2; }
+.slot-types { flex-wrap: wrap; justify-content: center; }
 
 .slot-img {
   width: 52px;
@@ -3802,7 +3815,7 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   align-items: center;
   justify-content: center;
   gap: 12px;
-  min-height: 300px;
+  min-height: 196px;
 }
 
 .editor-header-actions {
@@ -4172,5 +4185,35 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   .meta-more-btn {
     width: 100%;
   }
+}
+
+.editor-panel.vacant {
+  min-height: 0;
+  background: linear-gradient(112deg, transparent 72%, var(--accent-soft) 72% 74%, transparent 74% 75%, var(--accent-soft) 75%),
+              var(--arena-dots), var(--arena-base);
+}
+.empty-editor { isolation: isolate; position: relative; }
+.empty-editor::before {
+  position: absolute; content: ''; width: 180px; height: 180px; border-radius: 50%;
+  border: 10px solid var(--border); z-index: -1;
+  background: radial-gradient(circle, var(--arena-base) 20%, var(--border) 21% 30%, transparent 31%),
+              linear-gradient(transparent 47%, var(--border) 47% 53%, transparent 53%);
+}
+.empty-editor .btn-add-pokemon { color: white; border: none; background: var(--accent-strong); }
+.empty-editor .btn-add-pokemon:hover { background: var(--danger-strong); }
+@media (max-width: 768px) {
+  .team-builder :deep(.ph-actions) { width: 100%; }
+  .page-header-actions { width: 100%; gap: 8px; }
+  .page-header-actions .btn { flex: 1 1 42%; white-space: normal; padding: 6px; }
+  .save-status { flex-basis: 100%; }
+  .team-slots { gap: 8px; margin-bottom: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .team-slots .slot-card { padding: 8px 4px; gap: 3px; }
+  .slot-card.empty { min-height: 76px; }
+  .editor-panel { min-width: 0; padding: 14px; }
+  .builder-body { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .empty-editor { min-height: 126px; }
+  .empty-editor::before { width: 120px; height: 120px; border-width: 6px; }
+  .slot-types .slot-type-badge { padding-inline: 5px; }
+  .slot-card .slot-name { max-width: 100%; white-space: normal; }
 }
 </style>

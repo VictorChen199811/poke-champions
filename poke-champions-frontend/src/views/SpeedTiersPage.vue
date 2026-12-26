@@ -236,8 +236,12 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container speed-tiers-page">
-    <PageHeader icon="speed" :title="t('speedTiers.title')" />
+  <div class="container arena-page speed-tiers-page">
+    <PageHeader icon="speed" :title="t('speedTiers.title')">
+      <template #actions>
+        <BaseButton icon="compare_arrows" :to="localePath('/speed-compare')">{{ t('nav.speedCompare') }}</BaseButton>
+      </template>
+    </PageHeader>
 
     <CollapsibleCard icon="function" :title="t('speedTiers.formulaTitle')">
       <ul class="formula-list">
@@ -264,7 +268,7 @@ onMounted(async () => {
       <section v-if="view === 'actual'" class="actual-section">
         <p class="section-desc">{{ t('speedTiers.actual.desc') }}</p>
 
-        <div class="actual-filters">
+        <div class="actual-filters arena-strip">
           <div class="filter-row" role="group" :aria-label="t('speedTiers.actual.spreadLabel')">
             <span class="filter-label">{{ t('speedTiers.actual.spreadLabel') }}</span>
             <button
@@ -446,6 +450,7 @@ onMounted(async () => {
 }
 
 .actual-filters {
+  padding: 14px;
   display: grid;
   gap: 12px;
   margin-bottom: 20px;
@@ -798,5 +803,16 @@ onMounted(async () => {
   .guide-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.actual-group .actual-speed { font: italic 900 28px/1.15 var(--arena-numbers); color: var(--accent-text); }
+.tier-section .tier-heading { padding-left: 12px; border-left: 4px solid var(--arena-track); }
+.actual-pokemon .actual-poke { min-height: 44px; }
+.actual-filters .toggle-chip { min-height: 40px; }
+@media(max-width: 640px) {
+  .actual-filters .toggle-chip { min-height: 44px; }
+  .actual-list .actual-group { gap: 8px; padding-inline: 10px; }
+  .actual-group .actual-speed { font-size: 24px; }
+  .speed-tiers-page :deep(.segment) { white-space: normal; min-height: 44px; }
 }
 </style>

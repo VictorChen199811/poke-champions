@@ -1,4 +1,5 @@
 <script setup>
+import SectionJumps from '../components/ui/SectionJumps.vue'
 import { computed, onUnmounted, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -74,7 +75,7 @@ if (typeof window !== 'undefined') {
 </script>
 
 <template>
-  <div class="guide-page container">
+  <div class="guide-page container arena-page">
     <aside class="guide-nav" :aria-label="t('guides.navLabel')">
       <router-link :to="localePath('/guide')" class="guide-nav-index">
         <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
@@ -93,12 +94,16 @@ if (typeof window !== 'undefined') {
 
     <article class="guide-article">
       <p class="eyebrow">{{ t('guides.eyebrow') }}</p>
-      <h1>{{ t(`guides.${guideKey}.title`) }}</h1>
+      <h1 class="race-title">{{ t(`guides.${guideKey}.title`) }}</h1>
       <p class="lead">{{ t(`guides.${guideKey}.lead`) }}</p>
 
       <p v-if="updated" class="guide-updated">{{ t('guides.updatedLabel') }}: {{ updated }}</p>
 
-      <section v-for="section in sections" :key="section.title" class="guide-section">
+      <details v-if="sections.length > 1" class="chapter-list">
+        <summary>{{ t('common.jumpTo') }}</summary>
+        <SectionJumps :items="sections.map((s, i) => ({ id: 'chapter-' + i, label: s.title }))" />
+      </details>
+      <section v-for="(section, i) in sections" :id="'chapter-' + i" :key="section.title" class="guide-section" tabindex="-1">
         <h2>{{ section.title }}</h2>
         <p v-for="paragraph in section.body" :key="paragraph">{{ paragraph }}</p>
         <ol v-if="section.steps.length" class="guide-steps">
@@ -332,5 +337,16 @@ if (typeof window !== 'undefined') {
   .guide-article {
     padding: 24px;
   }
+}
+
+.guide-article, .guide-nav { min-width: 0; }
+.guide-nav-link.active { box-shadow: inset 3px 0 var(--arena-track); }
+.chapter-list { margin-top: 16px; border-block: 1px solid var(--border-light); }
+.chapter-list summary { cursor: pointer; padding-block: 12px; font-weight: 700; color: var(--accent-text); }
+.chapter-list :deep(button) { justify-content: start; text-align: left; flex: 1 1 100%; }
+.guide-section { overflow-wrap: anywhere; }
+@media(max-width: 640px) {
+  .guide-page .guide-article { padding: 16px; }
+  .guide-article h1.race-title { font-size: var(--fs-xl); }
 }
 </style>

@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -30,14 +31,8 @@ const reportParas = computed(() => strArray('credits.report.body'))
 </script>
 
 <template>
-  <div class="credits-page container">
-    <section class="hero-section">
-      <div class="hero-badge">
-        <span translate="no" class="material-symbols-rounded" aria-hidden="true">copyright</span>
-      </div>
-      <h1>{{ t('credits.title') }}</h1>
-      <p class="hero-subtitle">{{ t('credits.subtitle') }}</p>
-    </section>
+  <div class="credits-page container arena-page">
+    <PageHeader icon="copyright" :title="t('credits.title')" :desc="t('credits.subtitle')" />
 
     <section class="credits-section">
       <h2>
@@ -115,43 +110,10 @@ const reportParas = computed(() => strArray('credits.report.body'))
   max-width: 800px;
   display: flex;
   flex-direction: column;
-  gap: 36px;
+  gap: var(--space-5);
 }
 
-.hero-section {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.hero-badge {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-xl);
-  background: var(--accent-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-badge .material-symbols-rounded {
-  font-size: 32px;
-  color: var(--accent-text);
-}
-
-.hero-section h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-subtitle {
-  color: var(--text-muted);
-  font-size: var(--fs-md);
-  max-width: 560px;
-}
+.ph { margin-bottom: 0; }
 
 .credits-section h2 {
   display: flex;

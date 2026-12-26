@@ -1,4 +1,5 @@
 <script setup>
+import SectionJumps from '../components/ui/SectionJumps.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import AsyncState from '../components/ui/AsyncState.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
@@ -1127,20 +1128,25 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 </script>
 
 <template>
-  <div class="container damage-calc-page">
+  <div class="container arena-page damage-calc-page">
     <PageHeader icon="calculate" :title="t('damageCalc.title')" />
 
     <AsyncState v-if="loading" />
 
     <template v-else>
-      <section class="team-import-card" :class="{ collapsed: teamImportCollapsed }">
+      <SectionJumps class="calc-jumps" :items="[
+        { id: 'calc-field', label: t('damageCalc.fieldTitle'), icon: 'stadium' },
+        { id: 'calc-atk', label: t('damageCalc.attacker'), icon: 'swords' },
+        { id: 'calc-def', label: t('damageCalc.defender'), icon: 'shield' },
+      ]" />
+      <section class="team-import-card arena-strip" :class="{ collapsed: teamImportCollapsed }">
         <div class="team-import-head">
           <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
           <div class="team-import-tools">
             <div class="team-import-source">
-              <label class="field-label">{{ t('damageCalc.importSourceLabel') }}</label>
+              <label for="calc-import" class="field-label">{{ t('damageCalc.importSourceLabel') }}</label>
               <div class="team-import-source-row">
-                <select v-model="selectedImportSource" class="field-select team-source-select">
+                <select id="calc-import" v-model="selectedImportSource" class="field-select team-source-select">
                   <option v-for="opt in importSourceOptions" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
                 </select>
                 <button
@@ -1195,7 +1201,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
       </section>
 
       <!-- ═══════════ 場地 ═══════════ -->
-      <section class="side-card field-card" :aria-label="t('damageCalc.fieldTitle')">
+      <section id="calc-field" tabindex="-1" class="side-card field-card" :aria-label="t('damageCalc.fieldTitle')">
         <div class="field-card-head">
           <h2 class="side-title field">{{ t('damageCalc.fieldTitle') }}</h2>
           <div class="format-switch" role="group" :aria-label="t('damageCalc.formatTitle')">
@@ -1254,7 +1260,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 
       <div class="calc-grid">
         <!-- ═══════════ 攻擊方 ═══════════ -->
-        <section class="side-card">
+        <section id="calc-atk" tabindex="-1" class="side-card">
           <h2 class="side-title atk">{{ t('damageCalc.attacker') }}</h2>
 
           <!-- 寶可夢 -->
@@ -1590,7 +1596,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         </div>
 
         <!-- ═══════════ 防禦方 ═══════════ -->
-        <section class="side-card">
+        <section id="calc-def" tabindex="-1" class="side-card">
           <h2 class="side-title def">{{ t('damageCalc.defender') }}</h2>
 
           <!-- 寶可夢 -->
@@ -2639,4 +2645,29 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .cond-chips li { font-size: var(--fs-2xs, 11px); padding: 2px 8px; border-radius: 999px; background: var(--bg-secondary, var(--accent-soft)); border: 1px solid var(--border); color: var(--text-secondary); }
 .damage-bar-lost { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(127,127,127,0.25) 4px 8px); }
 .per-hit { margin: 6px 0 0; }
+
+#calc-atk { border-top: 3px solid var(--side-enemy-solid); }
+#calc-def { border-top: 3px solid var(--side-ally-solid); }
+.calc-jumps { display: none; }
+.team-collapse-btn, .field-select, .field-search { min-height: var(--control-h); }
+.result-sticky .dmg-range { font: italic 900 32px/1.2 var(--arena-numbers); }
+@media(max-width: 1024px) {
+  .calc-jumps {
+    display: flex; position: sticky; top: 64px; z-index: 15;
+    background: var(--bg-primary); padding-block: 6px; margin-bottom: 8px;
+  }
+  .calc-jumps :deep(button) { flex: 1; padding-inline: 4px; }
+  .damage-calc-page .side-card[id] { scroll-margin-top: 136px; }
+  .field-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr)); }
+  .toggle-chips .toggle-chip, .move-chip, .field-card-head .toggle-chip { min-height: 40px; }
+  .side-card .toggle-chips { gap: 6px; }
+}
+@media(max-width: 768px) {
+  .calc-jumps { top: 56px; }
+  .team-import-card .team-import-hint { overflow-wrap: anywhere; }
+  .result-sticky .dmg-range { font-size: 26px; }
+}
+@media(max-width: 380px) {
+  .calc-jumps :deep(.material-symbols-rounded) { display: none; }
+}
 </style>

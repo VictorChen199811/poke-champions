@@ -139,6 +139,7 @@
     }
   },
   "common": {
+    "jumpTo": "跳至區段",
     "loading": "載入中",
     "noResults": "無符合結果",
     "search": "搜尋",
@@ -975,6 +976,7 @@
     }
   },
   "pokemonList": {
+    "showStats": "顯示種族值",
     "title": "寶可夢圖鑑",
     "newThisSeason": "本期新增",
     "newThisSeasonError": "暫時無法載入本期新增名單。",

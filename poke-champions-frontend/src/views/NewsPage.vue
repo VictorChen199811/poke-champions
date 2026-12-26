@@ -11,11 +11,16 @@ const { localePath } = useLocalePath()
 const loading = ref(false)
 const error = ref('')
 const items = ref([])
+const category = ref('')
+const visibleNews = computed(() => category.value
+  ? items.value.filter(item => categoryKey(item.category) === category.value)
+  : items.value)
 
 const localeMap = { 'zh-TW': 'tc', en: 'en', ja: 'ja' }
 const remoteLocale = computed(() => localeMap[locale.value] || 'en')
 
 async function load() {
+  category.value = ''
   loading.value = true
   error.value = ''
   try {
@@ -92,14 +97,14 @@ watch(locale, load)
 </script>
 
 <template>
-  <div class="news-page container">
+  <div class="news-page container arena-page">
     <PageHeader icon="feed" :title="t('newsPage.title')" />
 
     <AsyncState v-if="loading" />
     <AsyncState v-else-if="error" state="error" :message="error" />
 
     <section v-else class="news-list">
-      <section class="summary-card">
+      <section class="summary-card arena-strip">
         <h2>{{ t('newsPage.summaryTitle') }}</h2>
         <div class="summary-grid">
           <article class="summary-item">
@@ -122,10 +127,14 @@ watch(locale, load)
 
         <div class="category-list" v-if="categoryBreakdown.length">
           <span class="summary-label">{{ t('newsPage.categoryBreakdown') }}</span>
-          <div class="category-chips">
-            <span v-for="row in categoryBreakdown.slice(0, 6)" :key="row.name" class="chip">
+          <div class="category-chips" role="group" :aria-label="t('newsPage.categoryBreakdown')">
+            <button type="button" class="chip" :aria-pressed="!category" @click="category = ''">
+              {{ t('common.allCategories') }}
+            </button>
+            <button v-for="row in categoryBreakdown" :key="row.name" type="button" class="chip"
+              :aria-pressed="category === categoryKey(row.name)" @click="category = categoryKey(row.name)">
               {{ row.name }} · {{ row.count }}
-            </span>
+            </button>
           </div>
         </div>
 
@@ -139,7 +148,7 @@ watch(locale, load)
         </div>
       </section>
 
-      <article v-for="item in items" :key="item.id || item.sourceUrl" class="news-card">
+      <article v-for="item in visibleNews" :key="item.id || item.sourceUrl" class="news-card">
         <div class="news-head">
           <span class="news-date">{{ formatDate(item) }}</span>
           <span class="news-category">{{ normalizeCategory(item.category) }}</span>
@@ -189,9 +198,8 @@ watch(locale, load)
 }
 
 .summary-item {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 10px 12px;
+  border-left: 2px solid var(--border-light);
+  padding: 2px 12px;
 }
 
 .summary-label {
@@ -216,6 +224,9 @@ watch(locale, load)
 }
 
 .chip {
+  background: var(--arena-surface);
+  min-height: 40px;
+  font-weight: 700;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
   padding: 4px 10px;
@@ -291,5 +302,26 @@ watch(locale, load)
   text-align: center;
   color: var(--text-muted);
   padding: 24px;
+}
+
+.chip[aria-pressed=true] { background: var(--accent-strong); color: white; }
+.chip:hover { border-color: var(--accent-text); }
+.summary-item:not(:last-child) .summary-value { font: italic 900 30px/1.1 var(--arena-numbers); }
+.news-link { min-height: 44px; }
+.quick-link-row a { display: inline-flex; align-items: center; min-height: 40px; font-size: var(--fs-sm); }
+.news-list .news-card { gap: 6px; padding: 14px 18px; }
+@media(min-width: 769px) {
+  .news-list .news-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 20px; }
+  .news-card .news-head { justify-content: start; }
+  .news-card h2, .news-card p { grid-column: 1; }
+  .news-card .news-link { grid-column: 2; grid-row: 1 / 3; }
+}
+@media(max-width: 640px) {
+  .summary-card { padding: 12px; }
+  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .summary-item { padding-inline: 6px; }
+  .category-chips { flex-wrap: nowrap; overflow-x: auto; padding: 3px; }
+  .category-chips .chip { flex: none; min-height: 44px; }
+  .quick-link-row { margin-top: 0; gap: 0 12px; }
 }
 </style>

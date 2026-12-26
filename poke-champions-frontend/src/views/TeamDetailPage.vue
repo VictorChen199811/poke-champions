@@ -340,7 +340,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="container team-detail-page">
+  <div class="container arena-page team-detail-page">
     <AsyncState v-if="loading" />
 
     <AsyncState v-else-if="notFound" state="empty" icon="search_off" :message="t('teamShare.detailPage.notFound')">
@@ -362,7 +362,7 @@ onMounted(() => {
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
             {{ t('teamShare.detailPage.backToList') }}
           </router-link>
-          <h1 class="page-title">
+          <h1 class="page-title race-title">
             <template v-if="!isEditing">{{ team.title }}</template>
             <input v-else v-model="editTitle" class="edit-title-input" maxlength="100" />
           </h1>
@@ -639,5 +639,13 @@ onMounted(() => {
   .page-header { flex-direction: column; }
   .header-actions { width: 100%; }
   .editor-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }
+}
+
+.team-detail-page .page-header { padding-bottom: 16px; border-bottom: 1px solid var(--border-light); }
+.header-actions { max-width: 100%; }
+.team-detail-page .rental-badge { min-height: 44px; }
+@media(max-width: 640px) {
+  .page-header .header-left { flex-basis: 100%; }
+  .header-actions .btn { flex: 1 1 44%; white-space: normal; padding-inline: 8px; }
 }
 </style>

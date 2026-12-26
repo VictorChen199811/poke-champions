@@ -231,7 +231,7 @@ function downloadShowdownTxt() {
 </script>
 
 <template>
-  <div ref="overviewRoot" class="container team-overview">
+  <div ref="overviewRoot" class="container arena-page team-overview">
     <!-- 頁首 -->
     <PageHeader icon="summarize" :title="t('teamOverview.title')">
       <template #actions>
@@ -276,6 +276,9 @@ function downloadShowdownTxt() {
           </details>
           <BaseButton variant="primary" :icon="isLoggedIn ? 'share' : 'save'" :disabled="teamCount === 0" @click="shareModalVisible = true">
             {{ isLoggedIn ? t('teamShare.shareModal.title') : t('localTeams.saveTitle') }}
+          </BaseButton>
+          <BaseButton v-if="teamCount >= 3" icon="swords" :to="localePath('/battle-advisor')">
+            {{ t('nav.battleAdvisor') }}
           </BaseButton>
           <BaseButton icon="edit" :to="localePath('/team-builder')">
             {{ t('teamOverview.editTeam') }}
@@ -740,5 +743,13 @@ function downloadShowdownTxt() {
     grid-template-columns: repeat(3, 1fr);
   }
 
+}
+
+.analysis-card { border-top: 3px solid var(--border-light); }
+.analysis-card-title { font-weight: 800; }
+@media (max-width: 640px) {
+  .page-header-actions { width: 100%; justify-content: start; }
+  .page-header-actions > :is(.btn, details) { flex: 1 1 42%; min-width: 0; }
+  .page-header-actions .btn, .btn-export-summary { padding-inline: 8px; white-space: normal; min-height: 44px; justify-content: center; }
 }
 </style>

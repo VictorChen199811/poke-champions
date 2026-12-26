@@ -161,7 +161,7 @@ const explainerSections = computed(() => {
 </script>
 
 <template>
-  <div class="container">
+  <div class="container arena-page">
     <PageHeader icon="shield" :title="t('typesPage.title')" />
 
     <AsyncState v-if="loading" />
@@ -196,7 +196,8 @@ const explainerSections = computed(() => {
           @click="onTypeClick(tp.name)"
         >
           <span class="type-btn-name">{{ localizedTypeName(tp) }}</span>
-          <span class="type-btn-en">{{ tp.name }}</span>
+          <span v-if="localizedTypeName(tp).toLowerCase() !== tp.name.toLowerCase()" class="type-btn-en">{{ tp.name }}</span>
+          <span v-if="isSelected(tp.name)" class="type-check material-symbols-rounded" translate="no" aria-hidden="true">check</span>
         </button>
       </div>
 
@@ -522,12 +523,15 @@ const explainerSections = computed(() => {
 
 .type-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 10px;
   margin-bottom: 28px;
 }
 
 .type-btn {
+  position: relative;
+  min-height: 56px;
+  justify-content: center;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -538,7 +542,7 @@ const explainerSections = computed(() => {
   font-size: var(--fs-sm);
   border: 2px solid transparent;
   transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  opacity: 0.85;
+  opacity: 1;
 }
 
 .type-btn:hover {
@@ -763,5 +767,20 @@ const explainerSections = computed(() => {
   .guide-grid {
     grid-template-columns: 1fr;
   }
+}
+
+.type-btn.selected { border-color: var(--arena-base); box-shadow: 0 0 0 2px var(--text-primary); transform: none; }
+.type-check {
+  position: absolute; right: 2px; top: 2px; font-size: 14px; border-radius: 50%;
+  background: var(--text-primary); color: var(--bg-primary);
+}
+.type-grid .type-btn { border-radius: 8px; }
+.type-btn-name { text-transform: capitalize; }
+@media(max-width: 640px) {
+  .hint { margin-bottom: 14px; }
+  .type-grid { margin-bottom: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .type-grid .type-btn { min-height: 48px; padding: 6px 2px; gap: 0; }
+  .type-btn-en { font-size: 10px; }
+  .mode-tabs :deep(.segment) { padding-inline: 4px; min-height: 44px; }
 }
 </style>

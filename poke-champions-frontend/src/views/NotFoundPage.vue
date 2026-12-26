@@ -15,7 +15,7 @@ const links = computed(() => [
 </script>
 
 <template>
-  <div class="not-found container">
+  <div class="not-found container arena-page">
     <p class="nf-code" aria-hidden="true">404</p>
     <h1 class="nf-title">{{ t('notFound.title') }}</h1>
     <p class="nf-desc">{{ t('notFound.desc') }}</p>
@@ -46,11 +46,12 @@ const links = computed(() => [
 }
 
 .nf-code {
-  font-size: 5rem;
+  font: italic 900 clamp(88px, 17vw, 156px)/1 var(--arena-numbers);
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--accent-text);
+  text-shadow: 4px 5px var(--accent-soft);
   margin-bottom: 12px;
 }
 

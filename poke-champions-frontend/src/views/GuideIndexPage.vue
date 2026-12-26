@@ -1,4 +1,5 @@
 <script setup>
+import SectionJumps from '../components/ui/SectionJumps.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -33,12 +34,14 @@ const groups = computed(() => {
 </script>
 
 <template>
-  <div class="container guide-index">
+  <div class="container arena-page guide-index">
     <PageHeader icon="school" :title="t('guides.index.title')" :desc="t('guides.index.desc')" />
+
+    <SectionJumps :items="groups.map(g => ({ id: 'guide-group-' + g.id, label: g.title, icon: g.icon }))" />
 
     <section v-for="g in groups" :key="g.id" class="guide-group" :aria-labelledby="`guide-group-${g.id}`">
       <header class="group-head">
-        <h2 :id="`guide-group-${g.id}`" class="group-title">
+        <h2 :id="`guide-group-${g.id}`" class="group-title" tabindex="-1">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ g.icon }}</span>
           {{ g.title }}
         </h2>
@@ -100,7 +103,7 @@ const groups = computed(() => {
 .guide-cards {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -128,8 +131,7 @@ const groups = computed(() => {
 
 .card-order {
   color: var(--accent-text);
-  font-size: var(--fs-sm);
-  font-weight: 800;
+  font: italic 900 32px/1 var(--arena-numbers);
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
 }
@@ -177,4 +179,16 @@ const groups = computed(() => {
 }
 
 .card-read .material-symbols-rounded { font-size: 16px; }
+
+.guide-card { background: linear-gradient(125deg, var(--accent-soft) 52px, transparent 53px), var(--arena-surface); }
+.guide-card .card-title { margin-top: 10px; font-weight: 800; }
+@media (max-width: 920px) { .guide-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .guide-cards { grid-template-columns: 1fr; gap: 8px; }
+  .guide-card { display: grid; grid-template-columns: 36px 1fr; gap: 4px 10px; padding: 12px; }
+  .guide-card .card-title { margin: 0; align-self: center; }
+  .card-lead, .card-foot { grid-column: 2; margin: 0; }
+  .card-lead { -webkit-line-clamp: 2; }
+  .card-foot { flex-wrap: wrap; }
+}
 </style>

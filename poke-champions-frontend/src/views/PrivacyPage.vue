@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -15,14 +16,8 @@ const lastUpdated = computed(() =>
 </script>
 
 <template>
-  <div class="privacy-page container">
-    <section class="hero-section">
-      <div class="hero-badge">
-        <span translate="no" class="material-symbols-rounded" aria-hidden="true">shield</span>
-      </div>
-      <h1>{{ t('privacy.title') }}</h1>
-      <p class="hero-subtitle">{{ t('privacy.lastUpdated', { date: lastUpdated }) }}</p>
-    </section>
+  <div class="privacy-page container arena-page">
+    <PageHeader icon="shield" :title="t('privacy.title')" :desc="t('privacy.lastUpdated', { date: lastUpdated })" />
 
     <section class="policy-card">
       <article class="policy-section">
@@ -69,7 +64,7 @@ const lastUpdated = computed(() =>
           <li>{{ t('privacy.thirdPartyItems.firebase') }}</li>
           <li>{{ t('privacy.thirdPartyItems.gcp') }}</li>
         </ul>
-        <i18n-t keypath="privacy.adsText2" tag="p">
+        <i18n-t scope="global" keypath="privacy.adsText2" tag="p">
           <template #link>
             <a href="https://adssettings.google.com" target="_blank" rel="noopener noreferrer">{{ t('privacy.adsSettingsLink') }}</a>
           </template>
@@ -116,42 +111,10 @@ const lastUpdated = computed(() =>
   max-width: 800px;
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: var(--space-5);
 }
 
-.hero-section {
-  text-align: center;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-}
-
-.hero-badge {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-xl);
-  background: var(--accent-soft);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-badge .material-symbols-rounded {
-  font-size: 32px;
-  color: var(--accent-text);
-}
-
-.hero-section h1 {
-  font-size: var(--fs-2xl);
-  font-weight: 800;
-  letter-spacing: -0.03em;
-}
-
-.hero-subtitle {
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-}
+.ph { margin-bottom: 0; }
 
 .policy-card {
   background: var(--bg-glass);
@@ -208,10 +171,6 @@ const lastUpdated = computed(() =>
 @media (max-width: 768px) {
   .policy-card {
     padding: 24px;
-  }
-
-  .hero-section h1 {
-    font-size: var(--fs-2xl);
   }
 }
 </style>
