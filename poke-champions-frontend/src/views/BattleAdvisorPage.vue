@@ -1,4 +1,8 @@
 <script setup>
+import BattleEditor from '../components/BattleEditor.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
+import { newBattle } from '../utils/battleLog'
+import { useLocalTeams } from '../composables/useLocalTeams'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { buildMegaCandidatesByDex, isMegaPokemon, resolveEffectivePokemon, resolveTypesFromPayload as resolveTypes } from '../utils/battleRules'
@@ -51,6 +55,25 @@ const myTeam = ref(Array.from({ length: 6 }, () => null))
 const opponentTeam = ref(Array.from({ length: 6 }, () => null))
 const myTeams = ref([])
 const selectedSource = ref(BUILDER_SOURCE)
+const importedTitle = ref('')
+const { activeLocalTeamId, getTeam } = useLocalTeams()
+const editor = ref(null)
+const pending = ref(null)
+function startBattle() {
+  if (!plan.value || metaLoading.value || importLoading.value) return
+  editor.value = pending.value || newBattle({
+    format: format.value, myTeam: myTeam.value, opponentTeam: opponentTeam.value,
+    plan: plan.value, title: importedTitle.value,
+  })
+}
+function savedBattle(record) {
+  editor.value = null
+  pending.value = record.result === 'pending' ? record : null
+  if (!pending.value) router.push(localePath('/battle-log'))
+}
+function builderTitle() {
+  return getTeam(activeLocalTeamId.value)?.title || ''
+}
 const importLoading = ref(false)
 const importError = ref('')
 const metaLoading = ref(false)
@@ -216,6 +239,7 @@ async function importSelectedTeam() {
     if (selectedSource.value === BUILDER_SOURCE) {
       format.value = teamFormat.value
       await applyMembers(teamMembers)
+      importedTitle.value = builderTitle()
       return
     }
     const selected = myTeams.value.find((team) => team.shareCode === selectedSource.value)
@@ -232,6 +256,7 @@ async function importSelectedTeam() {
       }
     }
     await applyMembers(snapshot)
+    importedTitle.value = selected?.title || selectedSource.value
   } catch (e) {
     importError.value = t('battleAdvisor.importError')
     console.error('Battle advisor import failed', e)
@@ -376,10 +401,12 @@ const advisorQuery = computed(() => toAdvisorQuery({
   opponents: opponentTeam.value.map((m) => m?.basePokemon || m?.pokemon),
 }))
 watch(() => JSON.stringify(advisorQuery.value), () => {
+  pending.value = null
   if (!restored.value) return
   const { f: _f, opp: _opp, ...rest } = route.query
   router.replace({ query: { ...rest, ...advisorQuery.value }, hash: route.hash })
 })
+watch(myTeam, () => { pending.value = null })
 function restoreFromUrl() {
   const saved = fromAdvisorQuery(route.query, allPokemon.value)
   if (route.query.f || route.query.opp) format.value = saved.format
@@ -537,6 +564,7 @@ onMounted(async () => {
     restoreFromUrl()
     loadPopularity()
     await applyMembers(teamMembers)
+    importedTitle.value = builderTitle()
     await fetchMyTeams()
   } catch (e) {
     importError.value = t('battleAdvisor.loadError')
@@ -562,6 +590,12 @@ onMounted(async () => {
       </template>
     </PageHeader>
 
+    <div class="log-actions">
+      <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
+      <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
+    </div>
+    <p v-if="pending" class="hint" role="status">{{ t('log.pendingHint') }}</p>
+    <BattleEditor v-if="editor" :battle="editor" @close="editor = null" @saved="savedBattle" />
     <div v-if="loading" class="state-card">
       <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       {{ t('common.loading') }}
@@ -694,7 +728,11 @@ onMounted(async () => {
             <h2>{{ t('battleAdvisor.resultTitle') }}</h2>
             <p>{{ t('battleAdvisor.resultHint', { picks: requiredPickCount, leads: requiredLeadCount }) }}</p>
           </div>
-          <span class="count-pill">{{ selectedCount }}/6</span>
+          <BaseButton v-if="canAnalyze && plan" icon="sports_score" variant="primary"
+            :disabled="metaLoading || importLoading || screenshotBusy" class="record-btn" @click="startBattle">
+            {{ t(pending ? 'log.finish' : 'log.record') }}
+          </BaseButton>
+          <span v-else class="count-pill">{{ selectedCount }}/6</span>
         </div>
 
         <div v-if="!canAnalyze" class="state-card muted">
@@ -1055,6 +1093,12 @@ onMounted(async () => {
   to { transform: rotate(360deg); }
 }
 
+.log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 16px; }
+.log-actions + .hint { margin-bottom: 16px; }
+@media (max-width: 768px) {
+  .record-btn { width: 100%; }
+  .log-actions .btn { flex: 1; padding: 0 8px; white-space: normal; }
+}
 .empty-team {
   display: flex;
   justify-content: center;

@@ -102,6 +102,7 @@ export const DYNAMIC_PAGES = {
   'pokemon-detail': { parent: 'pokemon-list', routeKey: 'pokemonDetail' },
   'tournament-detail': { parent: 'tournament-list', routeKey: 'tournamentDetail' },
   'team-detail': { parent: 'team-list', routeKey: 'teamDetail' },
+  'battle-log': { routeKey: 'battleLog', crumbKey: 'nav.battleLog' },
   'my-teams': { routeKey: 'myTeams', crumbKey: 'nav.myTeams' },
 }
 

@@ -92,6 +92,12 @@ const groups = [
           <span class="material-symbols-rounded chevron" translate="no" aria-hidden="true">chevron_right</span>
         </router-link>
       </nav>
+      <router-link class="log-link" :to="localePath('/battle-log')">
+        <span class="material-symbols-rounded" translate="no" aria-hidden="true">sports_score</span>
+        <strong>{{ t('nav.battleLog') }}</strong>
+        <span>{{ t('log.analysis') }}</span>
+        <span class="material-symbols-rounded chevron" translate="no" aria-hidden="true">chevron_right</span>
+      </router-link>
       <ConsentBanner v-if="!choice" id="home-consent" />
     </section>
 
@@ -259,6 +265,18 @@ h1 span { display: block; color: var(--red); }
 .dex-6 { width: 62%; left: 14%; top: -3%; transform: rotate(-8deg); }
 .dex-94 { width: 45%; left: 52%; bottom: -4%; transform: rotate(10deg); }
 .dex-448 { width: 46%; left: 1%; bottom: -8%; transform: scaleX(-1) rotate(-6deg); }
+.log-link {
+  display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 12px 16px;
+  background: linear-gradient(110deg, var(--accent-soft), transparent 64%), var(--panel);
+  border: 1px solid var(--border-light); border-left: 4px solid var(--track);
+  border-radius: var(--radius-sm); color: var(--text-secondary); font-size: var(--fs-sm);
+}
+.log-link strong { color: var(--text-primary); }
+.log-link:hover { border-color: var(--track); }
+.log-link .material-symbols-rounded:first-child { color: var(--accent-text); }
+@media (max-width: 420px) {
+  .log-link { padding-inline: 10px; gap: 6px; font-size: var(--fs-xs); }
+}
 .heading {
   display: flex;
   align-items: center;

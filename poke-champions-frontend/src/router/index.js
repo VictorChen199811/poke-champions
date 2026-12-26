@@ -111,6 +111,12 @@ const router = createRouter({
           meta: { titleKey: 'routes.battleAdvisor.title', descKey: 'routes.battleAdvisor.description' },
         },
         {
+          path: 'battle-log',
+          name: 'battle-log',
+          component: () => import('../views/BattleLogPage.vue'),
+          meta: { titleKey: 'routes.battleLog.title', descKey: 'routes.battleLog.description', noindex: true },
+        },
+        {
           path: 'teams',
           name: 'team-list',
           component: () => import('../views/TeamListPage.vue'),

@@ -87,6 +87,7 @@ const isTeamNavActive = computed(() => {
     p.startsWith('/team-builder') ||
     p.startsWith('/team-overview') ||
     p.startsWith('/battle-advisor') ||
+    p.startsWith('/battle-log') ||
     p.startsWith('/teams') ||
     p.startsWith('/my-teams')
   )
@@ -130,6 +131,7 @@ const teamNavChildren = computed(() => {
   const items = [
     { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
     { name: t('nav.battleAdvisor'), path: localePath('/battle-advisor'), icon: 'psychology_alt' },
+    { name: t('nav.battleLog'), path: localePath('/battle-log'), icon: 'sports_score' },
     { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
   ]
   if (isLoggedIn.value) {
