@@ -47,7 +47,7 @@ export function speedOf(box) {
   const s = computeStat(box, 'speed')
   return box.status === 'paralyze' ? Math.floor(s / 2) : s
 }
-function statsOf(box) {
+export function statsOf(box) {
   return {
     hp: computeStat(box, 'hp'),
     atk: computeStat(box, 'attack'),

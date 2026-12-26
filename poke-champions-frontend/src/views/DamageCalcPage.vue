@@ -1,4 +1,8 @@
 <script setup>
+import { useBuildGoals } from '../composables/useBuildGoals'
+import { useLocalePath } from '../composables/useLocalePath'
+import { liveProfile, rivalSpeed } from '../utils/buildGoals'
+import { buildMegaCandidatesByDex, resolveEffectivePokemon } from '../utils/battleRules'
 import {
   makeDamageScenario, withPercent, describeKo, moveTypeName, moveSlug,
   isMega, isPhysicalMove, normalizeTypesFromPokemon, speedOf, computeStat,
@@ -715,12 +719,13 @@ function buildScenario(m, opts = freshMoveOpts(), extra = {}) {
   return makeDamageScenario(attacker, defender, field, m, opts, extra)
 }
 
+const goalScenario = computed(() => buildScenario(selectedMove.value, moveOpts, {
+  lastRespects: lastRespectsBoostCount.value,
+  abilityCondition: attacker.abilityCondition,
+  spreadHitsMultiple: field.spreadHitsMultiple,
+}))
 const damagePreview = computed(() => {
-  const sc = buildScenario(selectedMove.value, moveOpts, {
-    lastRespects: lastRespectsBoostCount.value,
-    abilityCondition: attacker.abilityCondition,
-    spreadHitsMultiple: field.spreadHitsMultiple,
-  })
+  const sc = goalScenario.value
   if (!sc) return null
   return withPercent(calcScenario(sc))
 })
@@ -1017,6 +1022,96 @@ watch(isLoggedIn, async (loggedIn) => {
   }
 })
 
+const { book, save, error: goalError } = useBuildGoals()
+const { localePath } = useLocalePath()
+const goalId = queryString(route.query.goal)
+const savedGoal = book.value.goals.find(g => g.id === goalId)
+const goalKind = ref((savedGoal?.kind || route.query.kind) === 'survive' ? 'survive' : 'ko')
+const rivalId = ref(savedGoal?.rival || queryString(route.query.rival))
+const goalMessage = ref('')
+const goalBox = computed(() => goalKind.value === 'ko' ? attacker : defender)
+const rivalBox = computed(() => goalKind.value === 'ko' ? defender : attacker)
+const rivalSide = computed(() => goalKind.value === 'ko' ? 'defender' : 'attacker')
+const megaForms = computed(() => buildMegaCandidatesByDex(allPokemon.value))
+const teamMatch = api => teamMembers.find(m => api && resolveEffectivePokemon(m, megaForms.value)?.apiName === api)
+const builderLink = computed(() => {
+  const api = goalBox.value.pokemon?.apiName
+  const existing = teamMatch(api)
+  return { path: localePath('/team-builder'), query: {
+    plan: 1, rival: rivalId.value, member: existing?.pokemon.apiName, add: existing ? undefined : api,
+  } }
+})
+watch([goalKind, goalScenario, rivalId], () => { goalMessage.value = '' }, { flush: 'sync' })
+function rivalLabel(r) {
+  const p = findPokemonByApiName(allPokemon.value, r.build.p)
+  return p ? (r.name || localizedName(p)) + ' · ' + rivalSpeed(p, r.build) : r.build.p
+}
+// A speed preset omits the calculator's default ability and incidental battle fields.
+// Reuse its identity while the loaded side is unchanged. Edits produce a separate variant.
+let loadedRival
+function rivalSnapshot() {
+  return encodeSide(rivalBox.value, rivalSide.value === 'attacker' ? ATK_EXTRA : DEF_EXTRA)
+}
+function rememberRival(id) {
+  loadedRival = { id, side: rivalSide.value, snapshot: JSON.stringify(rivalSnapshot()) }
+}
+function recordGoal(withGoal) {
+  const m = selectedMove.value
+  const goal = withGoal ? {
+    kind: goalKind.value, actor: goalBox.value.pokemon.apiName, state: buildShareState(),
+    scenario: goalScenario.value,
+    move: { displayName: m.displayName, chineseName: m.chineseName, japaneseName: m.japaneseName },
+  } : null
+  const build = rivalSnapshot()
+  const original = loadedRival?.side === rivalSide.value && loadedRival.snapshot === JSON.stringify(build)
+    ? book.value.rivals.find(r => r.id === loadedRival.id) : null
+  const id = save(original?.build || build, '', goal)
+  if (id) {
+    rivalId.value = id
+    rememberRival(id)
+    goalMessage.value = withGoal ? 'savedGoal' : 'savedRival'
+  }
+}
+async function loadRival() {
+  const r = book.value.rivals.find(r => r.id === rivalId.value)
+  if (!r) return
+  const side = rivalSide.value
+  clearSide(side)
+  await nextTick()
+  await applySide(side, r.build, side === 'attacker' ? ATK_EXTRA : DEF_EXTRA)
+  if (side === rivalSide.value && rivalBox.value.pokemon?.apiName === r.build.p) rememberRival(r.id)
+}
+async function openPlan() {
+  const attack = goalKind.value === 'ko'
+  const side = attack ? 'attacker' : 'defender'
+  const api = savedGoal?.actor || queryString(route.query.actor)
+  const member = teamMatch(api)
+  const pokemon = findPokemonByApiName(allPokemon.value, api)
+  const box = member && pokemon && liveProfile(member, pokemon, side)
+  if (savedGoal?.state) {
+    const state = JSON.parse(JSON.stringify(savedGoal.state))
+    if (box) {
+      const own = attack ? state.a : state.d
+      const { sp, n, ab, it } = encodeSide(box, [])
+      Object.assign(own, { sp, n, ab, it })
+      delete state.m.o[attack ? 'atkSpeed' : 'defSpeed']
+    }
+    const restored = await applyShareState(toBase64Url(JSON.stringify(state)))
+    if (restored) rememberRival(savedGoal.rival)
+    return restored
+  }
+  if (!api || !pokemon) return false
+  await loadRival()
+  if (box) {
+    await applySide(side, encodeSide(box, []), [])
+    goalBox.value.teamMoves = box.teamMoves
+    goalBox.value.teamMovesFor = box.teamMovesFor
+  } else await applyPokemon(side, pokemon)
+  autoPickTopMove = true
+  if (recommendations.value.length) selectedMove.value = recommendations.value[0].move
+  return true
+}
+
 /** 工具互通：從圖鑑、環境統計或全站搜尋帶入攻擊方／防禦方（?attacker=、?defender=） */
 async function applyHandoffFromQuery() {
   for (const side of ['attacker', 'defender']) {
@@ -1043,7 +1138,7 @@ onMounted(async () => {
     const pokRes = await pokemonRosterApi.getPokemonList()
     allPokemon.value = Array.isArray(pokRes.data) ? pokRes.data : []
     const shared = queryString(route.query.calc)
-    if (!(shared && await applyShareState(shared))) await applyHandoffFromQuery()
+    if (!(shared && await applyShareState(shared)) && !(advanced.value && await openPlan())) await applyHandoffFromQuery()
     await waitForInit()
     if (isLoggedIn.value) await fetchMyTeamsForImport()
   } catch (e) { console.error(e) }
@@ -1090,10 +1185,31 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         </button>
       </div>
       <SectionJumps v-if="advanced" class="calc-jumps" :items="[
+        { id: 'calc-goals', label: t('planner.goals'), icon: 'flag' },
         { id: 'calc-field', label: t('damageCalc.fieldTitle'), icon: 'stadium' },
         { id: 'calc-atk', label: t('damageCalc.attacker'), icon: 'swords' },
         { id: 'calc-def', label: t('damageCalc.defender'), icon: 'shield' },
       ]" />
+      <section v-if="advanced" class="capture arena-strip" id="calc-goals" tabindex="-1">
+        <div class="capture-row">
+          <strong>{{ t('planner.goals') }}</strong>
+          <button v-for="k in ['ko','survive']" :key="k" :aria-pressed="goalKind === k" @click="goalKind = k">{{ t('planner.'+k) }}</button>
+        </div>
+        <div v-if="book.rivals.length" class="capture-row">
+          <select v-model="rivalId" :aria-label="t('planner.rivals')">
+            <option value="">{{ t('planner.rivals') }}</option>
+            <option v-for="r in book.rivals" :key="r.id" :value="r.id">{{ rivalLabel(r) }}</option>
+          </select>
+          <button :disabled="!rivalId" class="load-rival" @click="loadRival">{{ t('planner.load') }} · {{ t('damageCalc.'+rivalSide) }}</button>
+        </div>
+        <p>{{ t('planner.' + (goalKind === 'ko' ? 'koHint' : 'surviveHint')) }}</p>
+        <div class="capture-row">
+          <button :disabled="!rivalBox.pokemon" @click="recordGoal(false)">{{ t('planner.keep') }} · {{ localizedName(rivalBox.pokemon) || '—' }}</button>
+          <button class="record-goal" :disabled="!damagePreview" @click="recordGoal(true)">{{ t('planner.record') }} · {{ localizedName(goalBox.pokemon) || '—' }}</button>
+          <RouterLink v-if="goalMessage === 'savedGoal'" :to="builderLink">{{ t('planner.team') }} ↗</RouterLink>
+        </div>
+        <p v-if="goalError || goalMessage" role="status">{{ t('planner.' + (goalError ? 'error' : goalMessage)) }}</p>
+      </section>
       <section v-if="advanced" class="team-import-card arena-strip" :class="{ collapsed: teamImportCollapsed }">
         <div class="team-import-head">
           <h2 class="team-import-title">{{ t('damageCalc.importTeamTitle') }}</h2>
@@ -1924,6 +2040,26 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 </template>
 
 <style scoped>
+.capture {
+  display: grid; gap: 10px; margin-bottom: 16px; padding: 14px;
+  background: var(--arena-surface); border: 1px solid var(--border); border-left: 4px solid var(--arena-track);
+  border-radius: var(--radius-md); scroll-margin-top: 136px; font-size: var(--fs-sm);
+}
+.capture-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; min-width: 0 }
+.capture-row :is(button,a,select) {
+  display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 7px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--arena-base);
+  color: var(--text-primary); font-weight: 650; text-decoration: none; overflow-wrap: anywhere;
+}
+.capture-row select { flex: 1 1 120px; min-width: 0; max-width: 350px; font-size: 16px }
+.capture-row button[aria-pressed=true], .capture-row .record-goal { background: var(--accent-strong); color: white }
+.capture-row button:disabled { opacity: .55; cursor: default }
+.capture-row a { color: var(--accent-text) }
+.capture p { margin: 0; font-size: 13px; color: var(--text-secondary) }
+@media(max-width:600px) {
+  .capture-row :is(button,a) { flex: 1 1 auto; padding: 6px 8px }
+}
+
 .damage-calc-page { padding-bottom: 200px; }
 .damage-calc-page.compact { padding-bottom: 28px; }
 .calc-modes {
@@ -2662,7 +2798,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   .team-import-card .team-import-hint { overflow-wrap: anywhere; }
   .result-sticky .dmg-range { font-size: 26px; }
 }
-@media(max-width: 380px) {
+@media(max-width: 560px) {
   .calc-jumps :deep(.material-symbols-rounded) { display: none; }
 }
 </style>

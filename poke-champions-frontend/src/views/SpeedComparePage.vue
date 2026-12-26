@@ -1,4 +1,5 @@
 <script setup>
+import BuildPlanner from '../components/BuildPlanner.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
@@ -71,6 +72,11 @@ function selectPokemon(p) {
   const slots = pickerSide.value === 'ally' ? allySlots.value : foeSlots.value
   slots[pickerIndex.value].pokemon = p
   closePicker()
+}
+
+function compareRival(pokemon) {
+  const open = foeSlots.value.find(s => !s.pokemon)
+  if (open) open.pokemon = pokemon
 }
 
 function clearSlot(side, index) {
@@ -289,6 +295,8 @@ onMounted(async () => {
     <AsyncState v-if="loading" />
 
     <template v-else>
+      <BuildPlanner :roster="rosterSorted" :allies="allySlots.map(s => s.pokemon).filter(Boolean)"
+        :foes="foeSlots.map(s => s.pokemon).filter(Boolean)" @compare="compareRival" />
       <section class="team-import-card arena-strip">
         <div class="team-import-head">
           <h2 class="team-import-title">{{ t('speedCompare.importTeamTitle') }}</h2>

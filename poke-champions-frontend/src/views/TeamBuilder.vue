@@ -1,4 +1,5 @@
 <script setup>
+import BuildPlanner from '../components/BuildPlanner.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import BaseToast from '../components/ui/BaseToast.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -229,6 +230,8 @@ onMounted(async () => {
     dataLoading.value = false
   }
   await applyAddFromQuery()
+  const planned = teamMembers.findIndex(m => m.pokemon?.apiName === route.query.member)
+  if (route.query.plan && route.query.member && planned >= 0) activeSlot.value = planned
 })
 
 // ═══════════════════════════════════════════════════
@@ -1036,7 +1039,7 @@ function natureTrendForStat(natureId, statKey) {
 }
 
 const statRows = computed(() => {
-  const p = active.value.pokemon
+  const p = activeEffectivePokemon.value
   if (!p) return []
   const pts = active.value.statPoints
   const nature = active.value.nature
@@ -1858,6 +1861,8 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
               {{ localizedDescription(active.ability) }}
             </p>
           </div>
+
+          <BuildPlanner :member="active" :roster="allPokemon" />
 
           <!-- 編輯分頁 -->
           <nav class="edit-tabs" role="tablist" :aria-label="pokemonDisplayName(activeEffectivePokemon || active.pokemon)">
