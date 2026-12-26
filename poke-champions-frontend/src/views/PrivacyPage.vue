@@ -8,7 +8,7 @@ const siteName = 'Poké Champions'
 const siteUrl = 'https://victorpoke-champions.com'
 const contactEmail = 'lujiang.scout@gmail.com'
 // ISO 日期，依網站語系格式化（原本寫死中文，英文、日文頁也顯示中文）
-const LAST_UPDATED = '2026-12-04'
+const LAST_UPDATED = '2026-12-27'
 const lastUpdated = computed(() =>
   new Intl.DateTimeFormat(locale.value, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(`${LAST_UPDATED}T00:00:00Z`)),
 )
@@ -41,6 +41,7 @@ const lastUpdated = computed(() =>
         </ul>
         <p>{{ t('privacy.dataCollectionLogin') }}</p>
         <p>{{ t('privacy.dataCollectionShare') }}</p>
+        <p>{{ t('privacy.dataCollectionBattles') }}</p>
         <p>{{ t('privacy.dataCollectionText2') }}</p>
       </article>
 

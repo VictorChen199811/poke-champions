@@ -39,7 +39,7 @@ const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const BUILDER_SOURCE = '__builder__'
 
 const { t } = useI18n()
-const { isLoggedIn, waitForInit } = useAuth()
+const { user, isLoggedIn, waitForInit } = useAuth()
 const { teamMembers } = useTeamStore()
 const { fetchSnapshot, fetchSpeciesBatch } = useVgcMetaCached()
 const route = useRoute()
@@ -222,13 +222,14 @@ async function ensureMemberTypes(member) {
   return member
 }
 
-async function applyMembers(members) {
+async function applyMembers(members, owner) {
   const normalized = Array.from({ length: 6 }, (_, idx) => normalizeMember(members?.[idx]))
   await Promise.all(normalized.filter(Boolean).map(async (member) => {
     await ensureMemberTypes(member)
     // 分享或舊存檔的隊伍可能只記錄進化前的特性
     if (member.pokemon !== member.basePokemon) member.ability = (await megaAbility(member.pokemon.apiName)) || member.ability
   }))
+  if (owner && user.value?.uid !== owner) return
   myTeam.value = normalized
 }
 
@@ -242,6 +243,8 @@ async function importSelectedTeam() {
       importedTitle.value = builderTitle()
       return
     }
+    const owner = user.value?.uid
+    if (!owner) return
     const selected = myTeams.value.find((team) => team.shareCode === selectedSource.value)
     if (selected?.battleFormat === 'doubles' || selected?.battleFormat === 'singles') {
       format.value = selected.battleFormat
@@ -249,13 +252,15 @@ async function importSelectedTeam() {
     let snapshot = snapshotCache.get(selectedSource.value)
     if (!snapshot) {
       const { data } = await teamShareApi.getByShareCode(selectedSource.value)
+      if (user.value?.uid !== owner) return
       snapshot = data?.teamSnapshot || []
       snapshotCache.set(selectedSource.value, snapshot)
       if (data?.battleFormat === 'doubles' || data?.battleFormat === 'singles') {
         format.value = data.battleFormat
       }
     }
-    await applyMembers(snapshot)
+    await applyMembers(snapshot, owner)
+    if (user.value?.uid !== owner) return
     importedTitle.value = selected?.title || selectedSource.value
   } catch (e) {
     importError.value = t('battleAdvisor.importError')
@@ -268,7 +273,9 @@ async function importSelectedTeam() {
 async function fetchMyTeams() {
   if (!isLoggedIn.value) return
   try {
+    const uid = user.value.uid
     const { data } = await teamShareApi.getMyTeams()
+    if (uid !== user.value?.uid) return
     myTeams.value = Array.isArray(data) ? data : []
   } catch (e) {
     importError.value = t('battleAdvisor.loadTeamsError')
@@ -543,9 +550,19 @@ watch(format, () => {
   loadPopularity()
 })
 
-watch(isLoggedIn, (value) => {
-  if (value) fetchMyTeams()
-})
+watch(() => user.value?.uid, (uid, previous) => {
+  editor.value = null
+  pending.value = null
+  myTeams.value = []
+  snapshotCache.clear()
+  selectedSource.value = BUILDER_SOURCE
+  if (previous) {
+    myTeam.value = []
+    importedTitle.value = builderTitle()
+    applyMembers(teamMembers)
+  }
+  if (uid && !loading.value) fetchMyTeams()
+}, { flush: 'sync' })
 
 onMounted(async () => {
   try {
@@ -595,7 +612,7 @@ onMounted(async () => {
       <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
     </div>
     <p v-if="pending" class="hint" role="status">{{ t('log.pendingHint') }}</p>
-    <BattleEditor v-if="editor" :battle="editor" @close="editor = null" @saved="savedBattle" />
+    <BattleEditor v-if="editor" :uid="user?.uid || ''" :battle="editor" @close="editor = null" @saved="savedBattle" />
     <div v-if="loading" class="state-card">
       <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
       {{ t('common.loading') }}

@@ -19,6 +19,7 @@ const props = defineProps({
   /** 要求使用者輸入這段文字才能確認（高風險操作） */
   requireText: { type: String, default: '' },
   busy: { type: Boolean, default: false },
+  confirmDisabled: { type: Boolean, default: false },
   error: { type: String, default: '' },
 })
 const emit = defineEmits(['confirm', 'cancel', 'update:open'])
@@ -29,7 +30,7 @@ const messageId = `confirm-msg-${uid}`
 const typed = ref('')
 watch(() => props.open, (open) => { if (open) typed.value = '' })
 
-const canConfirm = computed(() => !props.busy && (!props.requireText || typed.value.trim() === props.requireText))
+const canConfirm = computed(() => !props.busy && !props.confirmDisabled && (!props.requireText || typed.value.trim() === props.requireText))
 
 function cancel() {
   if (props.busy) return

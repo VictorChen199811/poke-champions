@@ -113,7 +113,7 @@ const router = createRouter({
         {
           path: 'battle-log',
           name: 'battle-log',
-          component: () => import('../views/BattleLogPage.vue'),
+          component: () => import('../views/BattleLogRoute.vue'),
           meta: { titleKey: 'routes.battleLog.title', descKey: 'routes.battleLog.description', noindex: true },
         },
         {

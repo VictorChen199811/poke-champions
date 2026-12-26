@@ -1,13 +1,15 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from './ui/BaseModal.vue'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { pickCount, leadCount, statKeys } from '../utils/battleLog'
+import { battleApi, battleError } from '../api/battleApi'
 import { saveBattle } from '../utils/battleDatabase'
 
-const props = defineProps({ battle: { type: Object, required: true } })
+const props = defineProps({ uid: { type: String, required: true }, battle: { type: Object, required: true } })
+const persist = props.uid ? battleApi(props.uid).save : saveBattle
 const emit = defineEmits(['close', 'saved'])
 const { t, te } = useI18n()
 const entry = ref(JSON.parse(JSON.stringify(props.battle)))
@@ -15,6 +17,7 @@ const limit = pickCount(entry.value.format)
 const front = leadCount(entry.value.format)
 const busy = ref(false)
 const error = ref('')
+const errorMessage = ref(null)
 const own = entry.value.team.map(m => m.pokemon)
 const sides = [{ key: 'picks', roster: own }, { key: 'seen', roster: entry.value.opponents }]
 const label = item => localizedName(item) || item?.name || item?.apiName
@@ -38,13 +41,15 @@ async function submit(result) {
   error.value = ''
   try {
     const b = entry.value
-    const saved = await saveBattle({
+    const saved = await persist({
       ...b, result, title: b.title.trim(), note: b.note.trim(), season: b.season.trim(),
       playedAt: dateString(b.playedAt) === played.value ? b.playedAt : Date.parse(played.value),
     })
     emit('saved', saved)
   } catch (err) {
-    error.value = t(err.message === 'conflict' ? 'log.conflict' : 'log.storageError')
+    error.value = t(battleError(err, props.uid))
+    await nextTick()
+    errorMessage.value?.focus()
   } finally {
     busy.value = false
   }
@@ -103,13 +108,13 @@ async function submit(result) {
           <p>{{ m.moves.map(label).join(' · ') }}</p>
         </div>
       </details>
-      <p class="hint">{{ t('log.local') }}</p>
+      <p class="hint">{{ t(uid ? 'log.cloudHint' : 'log.local') }}</p>
     </div>
     <template #footer>
       <div class="save">
-        <p v-if="error" role="alert">{{ error }}</p>
+        <p v-if="error" ref="errorMessage" role="alert" tabindex="-1">{{ error }}</p>
         <p v-else-if="!ready" role="status">{{ t('log.incomplete', { n: limit }) }}</p>
-        <p v-else>{{ t('log.saveHint') }}</p>
+        <p v-else>{{ t(uid ? 'log.saveCloud' : 'log.saveHint') }}</p>
         <div class="results">
           <button v-for="result in ['pending', 'loss', 'win']" :key="result" type="button" :class="result"
             :disabled="busy || !ready" @click="submit(result)">

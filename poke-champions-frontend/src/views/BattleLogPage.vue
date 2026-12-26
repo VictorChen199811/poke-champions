@@ -2,6 +2,9 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
+import { battleApi, battleError } from '../api/battleApi'
+import { useAuth } from '../composables/useAuth'
+import { createBattleSync } from '../utils/battleSync'
 import { listBattles, deleteBattle, restoreBattles } from '../utils/battleDatabase'
 import { summarizeBattles, winRate, teamKey, leadCount, followedPlan, parseBattleBackup } from '../utils/battleLog'
 import { toAdvisorQuery } from '../utils/opponentInput'
@@ -16,9 +19,24 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
+const props = defineProps({ uid: { type: String, required: true } })
+const { user, signInWithGoogle } = useAuth()
+const account = computed(() => user.value?.email || user.value?.displayName || props.uid)
+const cloud = props.uid ? createBattleSync(battleApi(props.uid)) : null
+const signingIn = ref(false)
+const syncedAt = ref('')
+const candidates = shallowRef([])
+const localCount = ref(0)
+const importing = shallowRef(null)
+const importError = ref('')
+const selectedIds = ref(new Set())
+const selectedImports = computed(() => importing.value?.items.filter(b => selectedIds.value.has(b.id)) || [])
+function selectImports(all) {
+  selectedIds.value = new Set(all ? importing.value.items.map(b => b.id) : [])
+}
 const records = shallowRef([])
 const busy = ref(false)
-const loadError = ref(false)
+const loadError = ref('')
 const notice = ref('')
 const editing = ref(null)
 const deleting = ref(null)
@@ -78,28 +96,73 @@ watch([format, season, team, tab, pendingOnly], () => {
   expanded.value = {}
 })
 
-async function reload() {
+async function reload(background = false) {
+  if (busy.value) return
   busy.value = true
   try {
-    records.value = await listBattles()
-    if (!seasons.value.includes(season.value)) season.value = ''
-    if (!versions.value.has(team.value)) team.value = ''
-    page.value = Math.min(page.value, Math.max(0, totalPages.value - 1))
-    loadError.value = false
-  } catch {
-    loadError.value = true
+    const next = cloud ? await cloud.pull() : await listBattles()
+    if (next) {
+      records.value = next
+      if (!seasons.value.includes(season.value)) season.value = ''
+      if (!versions.value.has(team.value)) team.value = ''
+      page.value = Math.min(page.value, Math.max(0, totalPages.value - 1))
+    }
+    if (cloud) {
+      syncedAt.value = new Date().toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' })
+      if (background === true && !next) {
+        loadError.value = ''
+        return
+      }
+      // Unavailable IndexedDB should never prevent access to the account.
+      try {
+        const local = await listBattles()
+        candidates.value = cloud.missing(local)
+        localCount.value = local.length
+      } catch {
+        candidates.value = []
+        localCount.value = null
+      }
+    }
+    loadError.value = ''
+  } catch (e) {
+    loadError.value = t(battleError(e, props.uid))
   } finally {
     busy.value = false
   }
 }
+
 function refresh() {
-  if (!busy.value && !editing.value && !deleting.value) reload()
+  if (!document.hidden && !editing.value && !deleting.value && !importing.value) reload()
 }
+let timer
 onMounted(() => {
   reload()
   window.addEventListener('focus', refresh)
+  document.addEventListener('visibilitychange', refresh)
+  if (cloud) {
+    timer = setInterval(() => {
+      if (!document.hidden && !editing.value && !deleting.value && !importing.value) reload(true)
+    }, 30000)
+    window.addEventListener('online', refresh)
+  }
 })
-onUnmounted(() => window.removeEventListener('focus', refresh))
+onUnmounted(() => {
+  clearInterval(timer)
+  window.removeEventListener('focus', refresh)
+  window.removeEventListener('online', refresh)
+  document.removeEventListener('visibilitychange', refresh)
+})
+
+async function login() {
+  signingIn.value = true
+  try {
+    await signInWithGoogle()
+  } catch {
+    notice.value = t('log.loginError')
+  } finally {
+    signingIn.value = false
+  }
+}
 
 async function saved() {
   editing.value = null
@@ -110,19 +173,42 @@ async function remove() {
   if (busy.value) return
   busy.value = true
   try {
-    await deleteBattle(deleting.value)
+    await (cloud ? cloud.remove(deleting.value) : deleteBattle(deleting.value))
     deleting.value = null
     notice.value = t('log.removed')
-    await reload()
   } catch (e) {
-    deleteError.value = t(e.message === 'conflict' ? 'log.conflict' : 'log.storageError')
+    deleteError.value = t(battleError(e, props.uid))
   } finally {
     busy.value = false
   }
+  await reload()
 }
 function backup() {
   downloadJson({ app: 'poke-champions-battles', version: 1, records: records.value },
     'battles-' + new Date().toISOString().slice(0, 10) + '.json')
+}
+function askImport(items, fromBackup) {
+  importError.value = ''
+  notice.value = ''
+  importing.value = { items, fromBackup }
+  selectImports(true)
+}
+async function importToCloud() {
+  if (busy.value || !importing.value) return
+  const items = selectedImports.value
+  const { fromBackup } = importing.value
+  if (!items.length) return
+  busy.value = true
+  try {
+    const added = await cloud.merge(items, fromBackup)
+    notice.value = t('log.imported', { n: added, skipped: items.length - added })
+    importing.value = null
+  } catch (e) {
+    importError.value = t(battleError(e, props.uid)) + ' ' + t('log.importRetry')
+  } finally {
+    busy.value = false
+  }
+  await reload()
 }
 async function restore(event) {
   const file = event.target.files[0]
@@ -131,14 +217,18 @@ async function restore(event) {
   busy.value = true
   try {
     const incoming = parseBattleBackup(await file.text())
+    if (cloud) {
+      askImport(incoming, true)
+      return
+    }
     const n = await restoreBattles(incoming)
     notice.value = t('log.restored', { n })
-    await reload()
   } catch (e) {
     notice.value = t(e instanceof SyntaxError || e.message === 'invalid' ? 'log.invalid' : 'log.storageError')
   } finally {
     busy.value = false
   }
+  await reload()
 }
 function matchup(b) {
   return { path: localePath('/battle-advisor'), query: toAdvisorQuery({ format: b.format, opponents: b.opponents }) }
@@ -151,14 +241,60 @@ function matchup(b) {
       <h1>{{ t('nav.battleLog') }}</h1>
       <BaseButton class="new-battle" variant="primary" icon="add" :to="localePath('/battle-advisor')">{{ t('log.new') }}</BaseButton>
     </header>
-    <p class="sub">{{ t('log.local') }}</p>
+    <section class="storage" :class="{ connected: cloud, failed: loadError }" :aria-label="t('log.storage')">
+      <div class="identity">
+        <span class="material-symbols-rounded" translate="no" aria-hidden="true">{{ cloud ? (loadError ? 'cloud_off' : 'cloud_done') : 'devices' }}</span>
+        <div>
+          <strong>{{ t(cloud ? 'log.cloud' : 'log.device') }}</strong>
+          <span v-if="cloud" class="account">{{ account }}</span>
+          <p v-if="cloud" class="sub">{{ t('log.cloudHint') }}</p>
+          <p v-else class="sub">{{ t('log.local') }} {{ t('log.loginHint') }}</p>
+        </div>
+      </div>
+      <div v-if="cloud" class="sync-actions">
+        <small v-if="syncedAt">{{ t('log.lastSync', { time: syncedAt }) }}</small>
+        <BaseButton icon="sync" :disabled="busy" @click="reload">{{ t(busy ? 'log.syncing' : 'log.sync') }}</BaseButton>
+      </div>
+      <BaseButton v-else icon="login" :disabled="signingIn" @click="login">{{ t('log.login') }}</BaseButton>
+      <div v-if="cloud && !loadError && syncedAt && localCount !== 0" class="transfer">
+        <p v-if="localCount === null">{{ t('log.localError') }}</p>
+        <template v-else-if="candidates.length">
+          <p>{{ t('log.available', { n: candidates.length }) }}</p>
+          <BaseButton variant="primary" icon="cloud_upload" :disabled="busy"
+            @click="askImport(candidates, false)">{{ t('log.import') }}</BaseButton>
+        </template>
+        <p v-else>{{ t('log.nothingNew') }}</p>
+      </div>
+    </section>
+    <ConfirmDialog :open="!!importing" :busy="busy" :error="importError"
+      :title="t(importing?.fromBackup ? 'log.restoreCloud' : 'log.import')"
+      :message="t('log.destination', { account, n: selectedImports.length })"
+      :confirm-disabled="!selectedImports.length" :confirm-label="t('log.confirmImport')" @cancel="importing = null" @confirm="importToCloud">
+      <p>{{ t(importing?.fromBackup ? 'log.restoreNotice' : 'log.importNotice') }}</p>
+      <template v-if="importing?.items.length">
+        <label class="choose-all">
+          <input type="checkbox" :disabled="busy" :checked="selectedImports.length === importing.items.length"
+            :indeterminate="!!selectedImports.length && selectedImports.length < importing.items.length"
+            @change="selectImports($event.target.checked)" />
+          {{ t('log.selectAll') }} · {{ selectedImports.length }}/{{ importing.items.length }}
+        </label>
+        <div class="import-list">
+          <label v-for="(b, i) in importing.items" :key="i">
+            <input v-model="selectedIds" type="checkbox" :value="b.id" :disabled="busy" />
+            <span>{{ b.title || b.team.slice(0, 2).map(m => name(m.pokemon)).join(' / ') }}
+              <small>{{ stamp(b.playedAt) }} · {{ modeLabel(b.format) }} · {{ t('log.' + b.result) }}</small>
+            </span>
+          </label>
+        </div>
+      </template>
+    </ConfirmDialog>
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
     <section v-if="loadError" role="alert" class="empty">
-      <p>{{ t('log.storageError') }}</p>
-      <BaseButton @click="reload">{{ t('log.retry') }}</BaseButton>
+      <p>{{ loadError }}</p>
+      <BaseButton v-if="!cloud" @click="reload">{{ t('log.retry') }}</BaseButton>
     </section>
-    <p v-else-if="busy && !records.length" role="status">{{ t('common.loading') }}</p>
-    <template v-else>
+    <p v-if="!loadError && busy && !records.length" role="status">{{ t('common.loading') }}</p>
+    <template v-else-if="!loadError || records.length">
       <div v-if="records.length" class="filters">
         <select v-model="format" :aria-label="t('vgcMetaPage.battleModeLabel')">
           <option value="">{{ t('log.allFormats') }}</option>
@@ -244,11 +380,11 @@ function matchup(b) {
             <div class="match-foot">
               <span>{{ t('battleAdvisor.plans.' + b.plan) }} · {{ t(followedPlan(b) ? 'log.matched' : 'log.changed') }}</span>
               <div class="buttons">
-                <BaseButton :variant="b.result === 'pending' ? 'primary' : 'secondary'" @click="editing = b">
+                <BaseButton :variant="b.result === 'pending' ? 'primary' : 'secondary'" :disabled="busy" @click="editing = b">
                   {{ t(b.result === 'pending' ? 'log.finish' : 'log.edit') }}
                 </BaseButton>
                 <BaseButton :to="matchup(b)">{{ t('log.rematch') }}</BaseButton>
-                <button type="button" class="delete" :aria-label="t('log.delete')" @click="deleting = b; deleteError = ''">
+                <button type="button" class="delete" :disabled="busy" :aria-label="t('log.delete')" @click="deleting = b; deleteError = ''">
                   <span class="material-symbols-rounded" aria-hidden="true" translate="no">delete</span>
                 </button>
               </div>
@@ -293,18 +429,18 @@ function matchup(b) {
     </template>
 
     <footer class="backup">
-      <p>{{ t('log.backupHint') }}</p>
+      <p>{{ t(cloud ? 'log.cloudBackup' : 'log.backupHint') }}</p>
       <div class="buttons">
-        <BaseButton icon="download" :disabled="!records.length || busy || loadError" @click="backup">{{ t('log.export') }}</BaseButton>
-        <BaseButton icon="upload" :disabled="busy || loadError" @click="upload.click()">{{ t('log.restore') }}</BaseButton>
+        <BaseButton icon="download" :disabled="!records.length || busy || !!loadError" @click="backup">{{ t('log.export') }}</BaseButton>
+        <BaseButton icon="upload" :disabled="busy || !!loadError" @click="upload.click()">{{ t('log.restore') }}</BaseButton>
         <input ref="upload" hidden type="file" accept=".json,application/json" @change="restore" />
       </div>
       <p v-if="notice" role="status">{{ notice }}</p>
     </footer>
 
-    <BattleEditor v-if="editing" :battle="editing" @close="editing = null" @saved="saved" />
+    <BattleEditor v-if="editing" :uid="uid" :battle="editing" @close="editing = null; refresh()" @saved="saved" />
     <ConfirmDialog :open="!!deleting" :busy="busy" danger :error="deleteError"
-      :title="t('log.delete')" :message="t('log.confirmDelete')" :confirm-label="t('log.delete')"
+      :title="t('log.delete')" :message="t(cloud ? 'log.cloudDelete' : 'log.confirmDelete')" :confirm-label="t('log.delete')"
       @cancel="deleting = null" @confirm="remove" />
   </div>
 </template>
@@ -335,7 +471,36 @@ h1::before, .analysis h2::before {
 .sub, .analysis p, .backup p, .recent p, .match-info, .match-foot, small {
   color: var(--text-secondary); font-size: var(--fs-sm);
 }
-.sub { margin: 8px 0 20px; }
+.storage, .identity, .transfer, .sync-actions { display: flex; align-items: center; gap: 12px; }
+.storage {
+  flex-wrap: wrap; padding: 14px 16px; margin: 14px 0 18px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md);
+}
+.identity { flex: 1 1 280px; min-width: 0; overflow-wrap: anywhere; }
+.identity .material-symbols-rounded { color: var(--text-secondary); font-size: 28px; }
+.connected .identity .material-symbols-rounded { color: var(--success); }
+.failed .identity .material-symbols-rounded { color: var(--danger); }
+.import-list { max-height: 32vh; overflow: auto; overscroll-behavior: contain; }
+.choose-all, .import-list label {
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  cursor: pointer; padding: 6px 0; border-top: 1px solid var(--border); overflow-wrap: anywhere;
+}
+.import-list small { display: block; }
+.choose-all input, .import-list input { flex: 0 0 18px; width: 18px; height: 18px; accent-color: var(--accent-strong); }
+.account { display: inline-block; max-width: 100%; margin-inline-start: 8px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.sub { margin-top: 4px; }
+.transfer { width: 100%; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 12px; font-size: var(--fs-sm); }
+.sync-actions { flex-wrap: wrap; }
+.storage .btn { min-height: 44px; }
+@media (max-width: 640px) {
+  .storage { padding: 12px; }
+  .identity { align-items: flex-start; gap: 8px; }
+  .account { display: block; margin-inline-start: 0; }
+  .storage > .btn, .transfer, .sync-actions { width: 100%; }
+  .sync-actions { justify-content: space-between; }
+  .transfer { align-items: stretch; flex-direction: column; }
+  .storage .btn { white-space: normal; }
+}
 .notice { margin: 12px 0; color: var(--accent-text); font-weight: 700; }
 .filters select {
   min-height: 44px; min-width: 0; padding: 8px 12px; border: 1px solid var(--border-light);
