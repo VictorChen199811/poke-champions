@@ -874,6 +874,17 @@
     "natureEffect": "{name}: ↑ {up}　↓ {down}"
   },
   "home": {
+    "arena": {
+      "tag": "Competitive toolkit",
+      "summary": "Scout the meta, build your team and pick your leads.",
+      "format": "Default format",
+      "tools": "Battle tools",
+      "intel": "Battle intel",
+      "explore": "Explore more",
+      "research": "Research",
+      "plan": "Team planning",
+      "competition": "Competition"
+    },
     "badge": "Pokémon Champions",
     "desc": "Look up Pokémon data, type matchups, and usage stats",
     "descLine2": "Prepare for your road to champion",

@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
@@ -29,7 +30,7 @@ import { calcSpeeds, calcDoubled } from '../utils/speedTiersCalc'
 import { abilityDefenseModifier, abilityKey, applyAbilityToMatchupProfile } from '../utils/battleRules'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import ItemIcon from '../components/ItemIcon.vue'
-import { DEFAULT_BATTLE_MODE, isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
+import { isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 import MetaRollPanel from '../components/MetaRollPanel.vue'
 
@@ -37,7 +38,7 @@ const { t, locale } = useI18n()
 const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const rankedSource = isOpggMetaSource()
-const vgcBattleMode = ref(DEFAULT_BATTLE_MODE)
+const vgcBattleMode = ref(useBattlePreference().mode.value)
 const battleModeOptions = computed(() => [
   { value: 'single', label: t('vgcMetaPage.modeSingle') },
   { value: 'double', label: t('vgcMetaPage.modeDouble') },

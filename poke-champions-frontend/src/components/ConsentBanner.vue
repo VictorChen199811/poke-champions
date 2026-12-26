@@ -48,7 +48,7 @@ watch(bannerOpen, async (open) => {
   left: 16px;
   right: 16px;
   bottom: calc(var(--tabbar-h) + 16px);
-  z-index: 900;
+  z-index: 210;
   max-width: 960px;
   margin: 0 auto;
   border: 1px solid var(--border);
@@ -72,7 +72,11 @@ watch(bannerOpen, async (open) => {
 .consent-actions > * { min-width: 96px; }
 @media (max-width: 640px) {
   .consent-banner { left: 8px; right: 8px; bottom: calc(var(--tabbar-h) + 8px); }
-  .consent-inner { flex-direction: column; align-items: stretch; padding: 16px; }
+  .consent-inner { flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; }
+  .consent-title { font-size: var(--fs-sm); }
+  .consent-text p { font-size: var(--fs-xs); line-height: 1.45; }
+  .consent-text { max-height: 22dvh; overflow: auto; }
+  .consent-actions > * { min-height: 44px; }
   .consent-actions > * { flex: 1; }
 }
 </style>

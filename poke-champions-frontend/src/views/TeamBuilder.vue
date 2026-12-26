@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import BaseToast from '../components/ui/BaseToast.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
@@ -41,7 +42,7 @@ import {
   findSpecies,
   MAX_TEAM_SIZE,
 } from '../utils/showdownTeamImport'
-import { DEFAULT_BATTLE_MODE, isOpggMetaSource } from '../api/vgcMeta'
+import { isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
 import {
   normalizeAlphaNumLower,
   resolveTypesFromPayload,
@@ -68,7 +69,7 @@ const {
 } = useTeamStore()
 
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
-const META_BATTLE_MODE = DEFAULT_BATTLE_MODE
+const META_BATTLE_MODE = normalizeBattleMode(useBattlePreference().teamFormat.value)
 const rankedSource = isOpggMetaSource()
 const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)

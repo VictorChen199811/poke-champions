@@ -1,475 +1,376 @@
 <script setup>
-import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
-import HomeDashboard from '../components/HomeDashboard.vue'
+import '@fontsource/barlow-condensed/latin-900-italic.css'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
+import HomeDashboard from '../components/HomeDashboard.vue'
+import ConsentBanner from '../components/ConsentBanner.vue'
+import { useConsent } from '../composables/useConsent'
+import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { useLocalePath } from '../composables/useLocalePath'
+import { useBattlePreference } from '../composables/useBattlePreference'
+import { useTeamStore } from '../composables/useTeamStore'
+import { getPokemonImageUrl } from '../utils/pokemonImage'
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
+const { choice } = useConsent()
 const { localePath } = useLocalePath()
-
-const features = computed(() => [
-  {
-    icon: 'auto_awesome',
-    title: t('home.feature.pokedex.title'),
-    desc: t('home.feature.pokedex.desc'),
-    link: localePath('/pokemon'),
-    gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.15), rgba(255, 150, 65, 0.1))',
-    iconColor: '#ff9741',
-  },
-  {
-    icon: 'shield',
-    title: t('home.feature.types.title'),
-    desc: t('home.feature.types.desc'),
-    link: localePath('/types'),
-    gradient: 'linear-gradient(135deg, rgba(171, 106, 200, 0.15), rgba(250, 113, 121, 0.1))',
-    iconColor: '#ab6ac8',
-  },
-  {
-    icon: 'speed',
-    title: t('home.feature.speedTiers.title'),
-    desc: t('home.feature.speedTiers.desc'),
-    link: localePath('/speed-tiers'),
-    gradient: 'linear-gradient(135deg, rgba(98, 188, 90, 0.15), rgba(74, 144, 217, 0.1))',
-    iconColor: '#62bc5a',
-  },
-  {
-    icon: 'compare_arrows',
-    title: t('home.feature.speedCompare.title'),
-    desc: t('home.feature.speedCompare.desc'),
-    link: localePath('/speed-compare'),
-    gradient: 'linear-gradient(135deg, rgba(74, 144, 217, 0.15), rgba(98, 188, 90, 0.1))',
-    iconColor: '#4a90d9',
-  },
-  {
-    icon: 'calculate',
-    title: t('home.feature.damageCalc.title'),
-    desc: t('home.feature.damageCalc.desc'),
-    link: localePath('/damage-calc'),
-    gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.12), rgba(171, 106, 200, 0.12))',
-    iconColor: '#e55353',
-  },
-  {
-    icon: 'groups',
-    title: t('home.feature.teamBuilder.title'),
-    desc: t('home.feature.teamBuilder.desc'),
-    link: localePath('/team-builder'),
-    gradient: 'linear-gradient(135deg, rgba(76, 175, 80, 0.15), rgba(129, 199, 132, 0.1))',
-    iconColor: '#4caf50',
-  },
-  {
-    icon: 'insights',
-    title: t('home.feature.vgcMeta.title'),
-    desc: t('home.feature.vgcMeta.desc'),
-    link: localePath('/meta'),
-    gradient: 'linear-gradient(135deg, rgba(255, 179, 71, 0.15), rgba(230, 83, 79, 0.1))',
-    iconColor: '#ffb347',
-  },
-  {
-    icon: 'psychology_alt',
-    title: t('nav.battleAdvisor'),
-    desc: t('home.feature.battleAdvisor.desc'),
-    link: localePath('/battle-advisor'),
-    gradient: 'linear-gradient(135deg, rgba(74, 144, 217, 0.15), rgba(171, 106, 200, 0.1))',
-    iconColor: '#8fa8de',
-  },
-  {
-    icon: 'explore',
-    title: t('nav.teams'),
-    desc: t('home.feature.teams.desc'),
-    link: localePath('/teams'),
-    gradient: 'linear-gradient(135deg, rgba(98, 188, 90, 0.15), rgba(255, 179, 71, 0.1))',
-    iconColor: '#62bc5a',
-  },
-  {
-    icon: 'emoji_events',
-    title: t('nav.tournaments'),
-    desc: t('home.feature.tournaments.desc'),
-    link: localePath('/tournaments'),
-    gradient: 'linear-gradient(135deg, rgba(252, 208, 0, 0.14), rgba(255, 151, 65, 0.1))',
-    iconColor: '#e6bc00',
-  },
-  {
-    icon: 'feed',
-    title: t('nav.news'),
-    desc: t('home.feature.news.desc'),
-    link: localePath('/news'),
-    gradient: 'linear-gradient(135deg, rgba(230, 83, 79, 0.12), rgba(74, 144, 217, 0.12))',
-    iconColor: '#e55353',
-  },
-  {
-    icon: 'school',
-    title: t('footer.guide'),
-    desc: t('home.feature.guide.desc'),
-    link: localePath('/guide'),
-    gradient: 'linear-gradient(135deg, rgba(171, 106, 200, 0.15), rgba(74, 144, 217, 0.1))',
-    iconColor: '#ab6ac8',
-  },
+const { mode, setMode } = useBattlePreference()
+const { teamMembers } = useTeamStore()
+const hasTeam = computed(() => teamMembers.some(member => member?.pokemon))
+const formats = computed(() => [
+  { value: 'single', label: t('vgcMetaPage.modeSingle') },
+  { value: 'double', label: t('vgcMetaPage.modeDouble') },
 ])
+const shortcuts = [
+  { path: '/pokemon', key: 'pokedex', icon: 'menu_book' },
+  { path: '/damage-calc', key: 'damageCalc', icon: 'calculate' },
+  { path: '/speed-compare', key: 'speedCompare', icon: 'speed' },
+  { path: '/meta', key: 'vgcMeta', icon: 'leaderboard' },
+]
+const groups = [
+  { title: 'research', links: [
+    { path: '/types', key: 'nav.types', icon: 'shield' },
+    { path: '/speed-tiers', key: 'nav.speedTiers', icon: 'stacked_bar_chart' },
+    { path: '/meta-trends', key: 'nav.metaTrends', icon: 'monitoring' },
+  ] },
+  { title: 'plan', links: [
+    { path: '/teams', key: 'nav.teams', icon: 'explore' },
+    { path: '/team-overview', key: 'teamBuilder.viewOverview', icon: 'summarize' },
+    { path: '/guide', key: 'footer.guide', icon: 'school' },
+  ] },
+  { title: 'competition', links: [
+    { path: '/tournaments', key: 'nav.tournaments', icon: 'emoji_events' },
+    { path: '/news', key: 'nav.news', icon: 'feed' },
+  ] },
+]
 </script>
 
 <template>
   <div class="home">
-    <section class="hero">
-      <div class="hero-bg">
-        <div class="hero-orb hero-orb-1"></div>
-        <div class="hero-orb hero-orb-2"></div>
-        <div class="hero-orb hero-orb-3"></div>
-      </div>
-      <div class="container hero-content">
-        <div class="hero-badge">{{ t('home.badge') }}</div>
-        <h1 class="hero-title">{{ locale === 'ja' ? t('home.feature.pokedex.title') : 'Poké Champions' }}</h1>
-        <p class="hero-desc">{{ t('home.desc') }}<br/>{{ t('home.descLine2') }}</p>
-
-        <router-link :to="localePath('/pokemon')" class="hero-cta">
-          <span>{{ t('home.cta') }}</span>
-          <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
-        </router-link>
-
-        <p class="hero-disclaimer">{{ t('home.unofficialNote') }}</p>
+    <section class="arena">
+      <div class="container arena-inner">
+        <div class="art" aria-hidden="true">
+          <div class="sash"></div>
+          <div class="ball"></div>
+          <div class="streaks"></div>
+          <img v-for="dex in [6, 94, 448]" :key="dex" :class="'dex-' + dex" alt=""
+            :src="getPokemonImageUrl({ nationalDexNumber: dex })" fetchpriority="high"
+            @error="$event.target.hidden = true" />
+        </div>
+        <div class="intro">
+          <p class="tag">{{ t('home.arena.tag') }}</p>
+          <h1 translate="no">Poké <span>Champions</span></h1>
+        </div>
+        <p class="summary">{{ t('home.arena.summary') }}</p>
+        <div class="actions">
+          <router-link class="primary" :to="localePath('/team-builder')">
+            <span class="material-symbols-rounded" translate="no" aria-hidden="true">groups</span>
+            {{ t(hasTeam ? 'home.dashboard.team.continue' : 'home.dashboard.team.start') }}
+          </router-link>
+          <router-link :to="localePath('/battle-advisor')">
+            <span class="material-symbols-rounded" translate="no" aria-hidden="true">swords</span>
+            {{ t('nav.battleAdvisor') }}
+          </router-link>
+        </div>
       </div>
     </section>
 
+    <section class="container tools">
+      <div class="heading">
+        <h2>{{ t('home.arena.tools') }}</h2>
+        <div class="format">
+          <span>{{ t('home.arena.format') }}</span>
+          <SegmentedControl :model-value="mode" :options="formats" size="sm"
+            :aria-label="t('home.arena.format')" @update:model-value="setMode" />
+        </div>
+      </div>
+      <nav class="shortcuts" :aria-label="t('home.arena.tools')">
+        <router-link v-for="item in shortcuts" :key="item.key" :to="localePath(item.path)" :class="item.key">
+          <span class="symbol material-symbols-rounded" translate="no" aria-hidden="true">{{ item.icon }}</span>
+          <span>{{ t('home.feature.' + item.key + '.title') }}</span>
+          <span class="material-symbols-rounded chevron" translate="no" aria-hidden="true">chevron_right</span>
+        </router-link>
+      </nav>
+      <ConsentBanner v-if="!choice" id="home-consent" />
+    </section>
+
+    <div class="container heading"><h2>{{ t('home.arena.intel') }}</h2></div>
     <HomeDashboard />
 
-    <section class="features container">
-      <h2 class="section-title">{{ t('home.featuresTitle') }}</h2>
-      <div class="feature-grid">
-        <router-link
-          v-for="f in features"
-          :key="f.link"
-          :to="f.link"
-          class="feature-card"
-          :style="{ background: f.gradient }"
-        >
-          <div class="feature-icon-wrap">
-            <span translate="no" class="material-symbols-rounded feature-icon" :style="{ color: f.iconColor }" aria-hidden="true">{{ f.icon }}</span>
-          </div>
-          <div class="feature-body">
-            <h3>{{ f.title }}</h3>
-            <p>{{ f.desc }}</p>
-          </div>
-          <span translate="no" class="material-symbols-rounded feature-arrow" aria-hidden="true">chevron_right</span>
-        </router-link>
+    <section class="container explore">
+      <div class="heading"><h2>{{ t('home.arena.explore') }}</h2></div>
+      <div class="groups">
+        <section v-for="group in groups" :key="group.title">
+          <h3>{{ t('home.arena.' + group.title) }}</h3>
+          <router-link v-for="link in group.links" :key="link.path" :to="localePath(link.path)">
+            <span class="material-symbols-rounded" translate="no" aria-hidden="true">{{ link.icon }}</span>
+            {{ t(link.key) }}
+            <span class="material-symbols-rounded chevron" translate="no" aria-hidden="true">chevron_right</span>
+          </router-link>
+        </section>
       </div>
-    </section>
-
-    <section class="site-intro container">
       <CollapsibleCard :title="t('home.introTitle')">
         <p>{{ t('home.introBody1') }}</p>
         <p>{{ t('home.introBody2') }}</p>
       </CollapsibleCard>
+      <p class="disclaimer">{{ t('home.unofficialNote') }}</p>
     </section>
   </div>
 </template>
 
 <style scoped>
-.hero {
-  position: relative;
-  text-align: center;
-  padding: 56px 0 40px;
-  margin-top: -40px;
-  overflow: hidden;
+.home {
+  --arena: #11172f;
+  --ink: #f6f8ff;
+  --red: #ff534d;
+  --track: #eb343c;
+  --gold: #ffc942;
+  --panel: #1c203b;
+  --shadow: #090d23;
 }
-
-.hero-bg {
+[data-theme="light"] .home {
+  --arena: #f9faff;
+  --ink: #141b37;
+  --red: #cf2433;
+  --track: #e9313b;
+  --panel: #fff;
+  --shadow: #cfd5e5;
+}
+.arena {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--arena);
+  border-bottom: 1px solid var(--border-light);
+}
+#home-consent {
+  position: static;
+  margin-top: 18px;
+  max-width: none;
+  box-shadow: none;
+  scroll-margin-block: 80px;
+}
+#home-consent :deep(.consent-text) { max-height: none; overflow: visible; }
+.arena::before { z-index: -2; pointer-events: none; }
+.arena::before, .sash::before {
+  content: '';
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  background: radial-gradient(currentColor 1px, transparent 1.5px) 0 0 / 8px 8px;
+  opacity: .13;
+  mask-image: linear-gradient(110deg, black, transparent 28%, black 78%);
+}
+.arena-inner {
+  position: relative;
+  padding-block: clamp(40px, 4vw, 60px);
+}
+.tag, .heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 900;
+  color: var(--ink);
+}
+.tag { font-size: var(--fs-sm); letter-spacing: .065em; }
+.tag::before, .heading h2::before {
+  content: '';
+  width: 20px;
+  height: 1em;
+  transform: skew(-19deg);
+  margin-left: 3px;
+  background: linear-gradient(90deg, var(--track) 0 43%, transparent 43% 55%, var(--track) 55% 80%, transparent 80% 90%, var(--track) 90%);
+}
+h1 {
+  color: var(--ink);
+  font: italic 900 clamp(75px, 8.4vw, 106px)/.86 'Barlow Condensed', Impact, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -.025em;
+  margin: 24px 0 22px;
+  width: fit-content;
+  transform: rotate(-3deg);
+  transform-origin: bottom left;
+}
+h1 span { display: block; color: var(--red); }
+.summary { max-width: 43%; color: var(--text-secondary); font-size: var(--fs-md); font-weight: 500; }
+.actions { display: flex; gap: 14px; margin: 24px 0 0 5px; }
+.actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 28px;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: var(--fs-md);
+  font-weight: 800;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  transform: skew(-9deg);
+  box-shadow: 0 4px var(--shadow);
+  transition: translate .16s;
+}
+.actions .primary { background: #cf2734; border-color: #cf2734; color: white; }
+.actions .material-symbols-rounded { font-size: 23px; font-variation-settings: 'FILL' 1; }
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 44%;
   pointer-events: none;
 }
-
-.hero-orb {
+.sash {
   position: absolute;
+  inset: 0 -100vw 0 20%;
+  transform: skew(-19deg);
+  background: linear-gradient(125deg, var(--track), #a51031 520px);
+  box-shadow: -8px 0 var(--arena), -17px 0 var(--track), -22px 0 var(--arena), -25px 0 var(--track);
+}
+.sash::before { color: #370b26; opacity: .36; mask-image: none; }
+.ball {
+  position: absolute;
+  width: 79%;
+  aspect-ratio: 1;
+  left: 16%;
+  top: 49%;
+  transform: translateY(-50%) rotate(-21deg);
+  border: 5px solid white;
+  outline: 2px solid white;
+  outline-offset: 12px;
   border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.5;
+  background: radial-gradient(circle, transparent 16%, white 16% 21%, transparent 21%),
+    linear-gradient(transparent 45%, white 45% 55%, transparent 55%);
+  opacity: .22;
 }
-
-.hero-orb-1 {
-  width: 400px;
-  height: 400px;
-  background: rgba(230, 83, 79, 0.2);
-  top: -100px;
-  left: 50%;
-  transform: translateX(-50%);
-  animation: float 8s ease-in-out infinite;
+.streaks {
+  position: absolute;
+  inset: 0 -24% 0 -6%;
+  background: var(--gold);
+  clip-path: polygon(0 79%, 12% 72%, 10% 76%, 50% 63%, 12% 81%, 16% 76%,
+    0 79%, 90% 12%, 75% 22%, 76% 17%, 57% 29%, 80% 14%, 79% 19%, 90% 12%);
 }
-
-.hero-orb-2 {
-  width: 300px;
-  height: 300px;
-  background: rgba(74, 144, 217, 0.15);
-  bottom: -80px;
-  left: -50px;
-  animation: float 10s ease-in-out infinite reverse;
+.art img {
+  position: absolute;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: contain;
+  filter: drop-shadow(2px 2px 0 #fff) drop-shadow(-2px -2px 0 #fff) drop-shadow(0 10px 0 #13183255);
 }
-
-.hero-orb-3 {
-  width: 250px;
-  height: 250px;
-  background: rgba(171, 106, 200, 0.12);
-  top: 20%;
-  right: -60px;
-  animation: float 12s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0) translateX(-50%); }
-  50% { transform: translateY(-20px) translateX(-50%); }
-}
-
-.hero-content {
-  position: relative;
-  z-index: 1;
-}
-
-.hero-badge {
-  display: inline-block;
-  padding: 6px 18px;
-  border-radius: var(--radius-pill);
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  margin-bottom: 20px;
-  border: 1px solid rgba(230, 83, 79, 0.2);
-}
-
-.hero-title {
-  font-size: 3.5rem;
-  font-weight: 900;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-  background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.dex-6 { width: 62%; left: 14%; top: -3%; transform: rotate(-8deg); }
+.dex-94 { width: 45%; left: 52%; bottom: -4%; transform: rotate(10deg); }
+.dex-448 { width: 46%; left: 1%; bottom: -8%; transform: scaleX(-1) rotate(-6deg); }
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 16px;
 }
-
-.hero-desc {
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.7;
-  max-width: 480px;
-  margin: 0 auto 28px;
-}
-
-.stat-row {
+.heading h2 { font-size: var(--fs-xl); }
+.heading h2::before { width: 14px; }
+.tools, .explore { margin-block: 32px; }
+.format { display: flex; align-items: center; gap: 10px; color: var(--text-secondary); font-size: var(--fs-sm); }
+.format :deep(.segment.active) { color: var(--panel); background: var(--ink); }
+.shortcuts, .groups { display: grid; gap: 16px; }
+.shortcuts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.shortcuts a, .groups a {
   display: flex;
-  justify-content: center;
-  gap: 20px;
-  margin-bottom: 36px;
-  flex-wrap: wrap;
-}
-
-.stat-card {
-  display: flex;
-  flex-direction: column;
+  gap: 14px;
   align-items: center;
-  gap: 4px;
-  padding: 20px 32px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  backdrop-filter: var(--glass-blur);
-  min-width: 120px;
-  transition: transform 0.2s ease, border-color 0.2s;
-}
-
-.stat-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-light);
-}
-
-.stat-icon {
-  font-size: 28px;
-  font-variation-settings: 'FILL' 1;
-}
-
-.stat-num {
-  font-size: var(--fs-2xl);
+  font-size: var(--fs-lg);
   font-weight: 800;
-  color: var(--text-primary);
-  line-height: 1;
 }
-
-.stat-label {
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  font-weight: 500;
-}
-
-.hero-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 32px;
-  background: var(--accent-strong);
-  color: var(--on-accent);
-  font-weight: 700;
-  font-size: var(--fs-md);
+.shortcuts a {
+  position: relative;
+  isolation: isolate;
+  padding: 22px 18px;
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+  border-bottom: 3px solid var(--tone);
   border-radius: var(--radius-md);
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
-  box-shadow: 0 4px 20px var(--accent-glow);
+  background: var(--panel);
+  transition: translate .16s;
 }
-
-.hero-cta:hover {
-  background: var(--accent-hover);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px var(--accent-glow);
+.shortcuts a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(110deg, color-mix(in srgb, var(--tone) 17%, transparent) 29%, transparent 29.3%),
+    repeating-linear-gradient(110deg, transparent 0 5px, color-mix(in srgb, var(--tone) 9%, transparent) 5px 7px) right / 23% 100% no-repeat;
 }
-
-.hero-cta .material-symbols-rounded {
-  font-size: 20px;
-  transition: transform 0.2s;
+.pokedex { --tone: var(--accent-text); }
+.damageCalc { --tone: var(--violet); }
+.speedCompare { --tone: var(--info); }
+.vgcMeta { --tone: var(--warning); }
+.symbol { font-size: 36px; color: var(--tone); font-variation-settings: 'FILL' 1; }
+.chevron { margin-left: auto; color: var(--text-secondary); font-size: 19px; }
+.groups { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 28px; }
+.groups section { padding: 16px 20px; background: var(--bg-card); border-radius: var(--radius-md); }
+.groups h3 { margin-bottom: 8px; font-size: var(--fs-md); }
+.groups a { min-height: 46px; font-size: var(--fs-sm); color: var(--text-secondary); font-weight: 600; border-top: 1px solid var(--border); }
+.groups a:hover { color: var(--accent-text); }
+.disclaimer { margin-top: 18px; font-size: var(--fs-xs); color: var(--text-muted); }
+@media (hover: hover) {
+  .actions a:hover, .shortcuts a:hover { translate: 0 -3px; }
+  .shortcuts a:hover { border-color: var(--tone); }
 }
-
-.hero-cta:hover .material-symbols-rounded {
-  transform: translateX(4px);
+@media (max-width: 980px) {
+  .shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .art { inset: 0 -5% 0 46%; }
+  .dex-6 { top: 6%; width: 72%; }
+  .actions a { padding-inline: 18px; }
 }
-
-.section-title {
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  margin-bottom: 24px;
-  color: var(--text-primary);
-  letter-spacing: -0.02em;
-}
-
-.features {
-  margin-top: 48px;
-  padding-bottom: 24px;
-}
-
-.feature-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 12px;
-}
-
-.feature-card {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease, opacity 0.25s ease;
-  backdrop-filter: var(--glass-blur);
-}
-
-.feature-card:hover {
-  border-color: var(--border-light);
-  transform: translateX(4px);
-  box-shadow: var(--shadow);
-}
-
-.feature-icon-wrap {
-  width: 52px;
-  height: 52px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.06);
-  flex-shrink: 0;
-}
-
-.feature-icon {
-  font-size: 28px;
-  font-variation-settings: 'FILL' 1;
-}
-
-.feature-body {
-  flex: 1;
-}
-
-.feature-body h3 {
-  font-size: var(--fs-md);
-  font-weight: 700;
-  margin-bottom: 4px;
-  color: var(--text-primary);
-}
-
-.feature-body p {
-  color: var(--text-secondary);
-  font-size: var(--fs-sm);
-  line-height: 1.5;
-}
-
-.feature-arrow {
-  color: var(--text-muted);
-  font-size: 24px;
-  transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.2s, transform 0.2s, opacity 0.2s;
-  flex-shrink: 0;
-}
-
-.feature-card:hover .feature-arrow {
-  color: var(--text-primary);
-  transform: translateX(4px);
-}
-
-.hero-disclaimer {
-  margin-top: 24px;
-  font-size: var(--fs-xs);
-  color: var(--text-muted);
-  line-height: 1.7;
-  max-width: 640px;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.site-intro {
-  padding-bottom: 48px;
-}
-
-.site-intro p {
-  color: var(--text-secondary);
-  font-size: var(--fs-md);
-  line-height: 1.85;
-}
-
-.site-intro p + p {
-  margin-top: 12px;
-}
-
 @media (max-width: 768px) {
-  .hero {
-    padding: 40px 0 28px;
-    margin-top: -24px;
-  }
-
-  .hero-title {
-    font-size: var(--fs-3xl);
-  }
-
-  .hero-desc {
-    font-size: var(--fs-md);
-  }
-
-  .stat-row {
-    gap: 12px;
-  }
-
-  .stat-card {
-    padding: 16px 24px;
-    min-width: 100px;
-  }
-
-  .stat-num {
-    font-size: var(--fs-xl);
-  }
-
-  .feature-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .feature-card {
-    padding: 16px;
-    gap: 14px;
-  }
+  .container, .home :deep(.dashboard) { padding-inline: 16px; }
+  .arena-inner { padding-block: 28px 24px; }
+  .art { inset: 0 -4% 0 48%; }
+  .tag { font-size: var(--fs-xs); gap: 6px; }
+  h1 { font-size: 10vw; }
+  .summary { max-width: 46%; font-size: var(--fs-sm); }
+  .actions a { font-size: var(--fs-sm); min-height: 46px; gap: 6px; }
+  .heading h2 { font-size: var(--fs-lg); gap: 8px; }
+  .heading { margin-bottom: 12px; }
+  .tools, .explore { margin-block: 20px 26px; }
+  .shortcuts, .groups { gap: 10px; }
+  .shortcuts a { padding: 15px 12px; font-size: var(--fs-md); gap: 10px; }
+  .symbol { font-size: 28px; }
+  .groups { grid-template-columns: 1fr; }
+  .format { gap: 6px; font-size: var(--fs-xs); }
+  .format :deep(.segment) { min-height: 44px; padding: 0 10px; }
+}
+@media (min-width: 601px) and (max-width: 760px) {
+  .actions { gap: 8px; }
+  .actions a { padding-inline: 10px; }
+  .actions .material-symbols-rounded { display: none; }
+}
+@media (max-width: 600px) {
+  .arena-inner { padding-top: 0; }
+  .intro { height: clamp(166px, 44vw, 242px); display: flex; flex-direction: column; justify-content: center; }
+  .intro .tag { font-size: clamp(10px, 2.6vw, 13px); max-width: 49%; letter-spacing: 0; }
+  .tag::before { width: 11px; flex-shrink: 0; }
+  h1 { margin: 12px 0 0; font-size: 10.2vw; }
+  .art { inset: 0 -2% auto 46%; height: clamp(166px, 44vw, 242px); overflow: hidden; }
+  .sash { left: 26%; }
+  .ball { width: 84%; }
+  .dex-6 { top: -2%; width: 78%; left: 10%; }
+  .dex-94 { width: 49%; left: 46%; bottom: -4%; }
+  .dex-448 { width: 55%; left: 0; bottom: -7%; }
+  .summary { margin-top: 12px; max-width: none; }
+  .actions { margin: 16px 3px 0; gap: 10px; }
+  .actions a { flex: 1; padding-inline: 5px; }
+  .actions .material-symbols-rounded { font-size: 19px; }
+  .format > span { display: none; }
+  .format:lang(zh) > span { display: inline; }
+  .actions a { text-align: center; line-height: 1.3; }
+  .shortcuts a { font-size: var(--fs-sm); padding: 14px 10px; gap: 8px; }
+  .shortcuts .chevron { display: none; }
+  .symbol { font-size: 25px; }
+}
+@media (max-width: 380px) {
+  .actions .material-symbols-rounded, .format:lang(zh) > span { display: none; }
+  .format :deep(.segment) { padding-inline: 8px; font-size: var(--fs-xs); }
+  .shortcuts a { gap: 6px; line-height: 1.4; }
 }
 </style>

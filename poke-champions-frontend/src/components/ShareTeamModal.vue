@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import BaseButton from './ui/BaseButton.vue'
 import { ref, computed, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -31,7 +32,8 @@ const rentalCode = ref('')
 const title = ref('')
 const description = ref('')
 const isPublic = ref(true)
-const battleFormat = ref('singles')
+const { teamFormat } = useBattlePreference()
+const battleFormat = ref(teamFormat.value)
 const submitting = ref(false)
 const errorMsg = ref('')
 const successCode = ref('')
@@ -182,7 +184,7 @@ function resetAndClose() {
   title.value = ''
   description.value = ''
   isPublic.value = true
-  battleFormat.value = 'singles'
+  battleFormat.value = teamFormat.value
   errorMsg.value = ''
   successCode.value = ''
   localSavedTitle.value = ''

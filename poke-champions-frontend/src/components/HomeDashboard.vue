@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 /**
  * 首頁儀表板：我的隊伍、排位分數線、熱門寶可夢前 5 名、最新消息、近期賽事。
  * 各塊各自載入、各自失敗，不互相影響。分數線沒有資料時整塊不顯示。
@@ -10,7 +11,7 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { useTeamStore } from '../composables/useTeamStore'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { pokemonRosterApi } from '../api/pokemonRoster'
-import { vgcMetaApi, isOpggMetaSource, DEFAULT_BATTLE_MODE } from '../api/vgcMeta'
+import { vgcMetaApi, isOpggMetaSource } from '../api/vgcMeta'
 import { fetchOfficialNews, newsSourceHref } from '../api/officialNews'
 import { buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
@@ -37,13 +38,17 @@ const metaState = ref('loading') // loading | ready | error
 const metaRows = ref([])
 const slugMap = ref(new Map())
 
+const { mode } = useBattlePreference()
+let metaRequest = 0
 async function loadMeta() {
+  const id = ++metaRequest
   metaState.value = 'loading'
   try {
     const [snapshot, roster] = await Promise.all([
-      fetchSnapshot(rankedSource ? { battleMode: DEFAULT_BATTLE_MODE } : { format: VGC_FORMAT }),
+      fetchSnapshot(rankedSource ? { battleMode: mode.value } : { format: VGC_FORMAT }),
       pokemonRosterApi.getPokemonList().catch(() => ({ data: [] })),
     ])
+    if (id !== metaRequest) return
     slugMap.value = buildPokemonByLimitlessSlugMap(Array.isArray(roster.data) ? roster.data : [])
     const rows = rankedSource
       ? [...(snapshot?.speciesRankings || [])].sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999))
@@ -51,7 +56,7 @@ async function loadMeta() {
     metaRows.value = rows.slice(0, TOP_N)
     metaState.value = 'ready'
   } catch {
-    metaState.value = 'error'
+    if (id === metaRequest) metaState.value = 'error'
   }
 }
 
@@ -174,30 +179,30 @@ onMounted(() => {
   loadTournaments()
 })
 watch(locale, loadNews)
+if (rankedSource) watch(mode, loadMeta)
 </script>
 
 <template>
   <section class="dashboard container" :aria-label="t('home.dashboard.title')">
     <!-- 我的隊伍 -->
-    <article class="dash-card team-card">
+    <article v-if="teamCount" class="dash-card team-card">
       <div class="team-main">
         <h2 class="dash-title">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">groups</span>
           {{ t('home.dashboard.team.title') }}
-          <span v-if="teamCount" class="team-count">{{ teamCount }}/6</span>
+          <span class="team-count">{{ teamCount }}/6</span>
         </h2>
-        <ul v-if="teamCount" class="team-slots" :aria-label="t('home.dashboard.team.title')">
+        <ul class="team-slots" :aria-label="t('home.dashboard.team.title')">
           <li v-for="(p, i) in teamPokemon" :key="i" class="team-slot" :class="{ empty: !p }">
             <img v-if="p" :src="getPokemonImageUrl(p)" :alt="localizedName(p)" :title="localizedName(p)" loading="lazy" />
           </li>
         </ul>
-        <p v-else class="dash-empty team-empty">{{ t('home.dashboard.team.empty') }}</p>
       </div>
       <div class="team-actions">
-        <BaseButton variant="primary" :icon="teamCount ? 'edit' : 'add'" :to="localePath('/team-builder')">
-          {{ t(teamCount ? 'home.dashboard.team.continue' : 'home.dashboard.team.start') }}
+        <BaseButton variant="primary" icon="edit" :to="localePath('/team-builder')">
+          {{ t('home.dashboard.team.continue') }}
         </BaseButton>
-        <BaseButton v-if="teamCount" icon="summarize" :to="localePath('/team-overview')">
+        <BaseButton icon="summarize" :to="localePath('/team-overview')">
           {{ t('teamBuilder.viewOverview') }}
         </BaseButton>
       </div>
@@ -614,8 +619,8 @@ watch(locale, loadNews)
 @media (max-width: 640px) {
   .dash-grid { grid-template-columns: minmax(0, 1fr); }
   .cutoff-grid { grid-template-columns: minmax(0, 1fr); }
-  .team-slot { width: 42px; height: 42px; }
-  .team-slot img { width: 38px; height: 38px; }
-  .team-slots { gap: 6px; }
+  .team-slot { width: min(42px, 11vw); height: min(42px, 11vw); }
+  .team-slot img { width: 95%; height: 95%; }
+  .team-slots { gap: 4px; }
 }
 </style>

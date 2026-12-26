@@ -874,6 +874,17 @@
     "natureEffect": "{name}：↑ {up}　↓ {down}"
   },
   "home": {
+    "arena": {
+      "tag": "寶可夢冠軍賽對戰工具",
+      "summary": "研究環境、打造隊伍，找出這場對戰的最佳先發。",
+      "format": "預設賽制",
+      "tools": "對戰工具",
+      "intel": "對戰情報",
+      "explore": "探索更多",
+      "research": "查詢資料",
+      "plan": "規劃隊伍",
+      "competition": "追蹤賽事"
+    },
     "badge": "寶可夢冠軍賽",
     "desc": "快速查詢寶可夢資料、屬性相剋與環境統計",
     "descLine2": "為你的冠軍之路做好準備",

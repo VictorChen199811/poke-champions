@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -6,7 +7,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { fetchMetaTrends } from '../api/metaTrends'
-import { vgcMetaApi, isOpggMetaSource, DEFAULT_BATTLE_MODE, rankedSourceLabel } from '../api/vgcMeta'
+import { vgcMetaApi, isOpggMetaSource, rankedSourceLabel } from '../api/vgcMeta'
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { localizedName } from '../utils/localizedName'
@@ -21,7 +22,7 @@ const loading = ref(false)
 const error = ref('')
 const trend = ref(null)
 const ranked = ref(null)
-const battleMode = ref(DEFAULT_BATTLE_MODE)
+const battleMode = ref(useBattlePreference().mode.value)
 const pokemonBySlug = ref(new Map())
 const moveLookup = ref(new Map())
 const rankedSource = isOpggMetaSource()

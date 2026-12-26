@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import AsyncState from '../components/ui/AsyncState.vue'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -126,9 +127,10 @@ const abilityCatalogBySlug = ref(new Map())
 function freshSideField() {
   return { helpingHand: false, screen: null, friendGuard: false, stealthRock: false }
 }
+const { teamFormat } = useBattlePreference()
 function freshField() {
   return {
-    format: 'doubles',
+    format: teamFormat.value,
     weather: null,
     terrain: null,
     /** 攻擊方、防禦方各自場上的狀態；交換攻守時跟著兩邊的寶可夢一起交換 */
@@ -1045,7 +1047,14 @@ watch(
   selectedImportSource,
   async (source) => {
     selectedSavedTeamError.value = ''
-    if (source === BUILDER_SOURCE_KEY) return
+    if (source === BUILDER_SOURCE_KEY) {
+      field.format = teamFormat.value
+      return
+    }
+    const saved = myTeams.value.find((team) => team.shareCode === source)
+    if (saved?.battleFormat === 'singles' || saved?.battleFormat === 'doubles') {
+      field.format = saved.battleFormat
+    }
     await loadSavedTeamSnapshot(source)
   },
   { immediate: false },

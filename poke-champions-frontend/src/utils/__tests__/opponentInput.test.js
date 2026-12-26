@@ -48,8 +48,9 @@ describe('網址參數', () => {
     expect(back.opponents).toEqual([roster[0], roster[4]])
   })
 
-  it('預設狀態不寫進網址', () => {
-    expect(toAdvisorQuery({ format: 'singles', opponents: [] })).toEqual({})
+  it('單打也明確寫入網址，並沿用舊版沒有賽制的單打連結', () => {
+    expect(toAdvisorQuery({ format: 'singles', opponents: [] })).toEqual({ f: 'singles' })
+    expect(fromAdvisorQuery({ opp: 'garchomp' }, roster).format).toBe('singles')
   })
 
   it('忽略不認識、重複、Mega 與不合法的值', () => {

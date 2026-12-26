@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { buildMegaCandidatesByDex, isMegaPokemon, resolveEffectivePokemon, resolveTypesFromPayload as resolveTypes } from '../utils/battleRules'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
@@ -42,7 +43,8 @@ const router = useRouter()
 const { localePath } = useLocalePath()
 
 const loading = ref(true)
-const format = ref('singles')
+const { teamFormat } = useBattlePreference()
+const format = ref(teamFormat.value)
 const allPokemon = ref([])
 const allMoves = ref([])
 const myTeam = ref(Array.from({ length: 6 }, () => null))
@@ -212,6 +214,7 @@ async function importSelectedTeam() {
   importError.value = ''
   try {
     if (selectedSource.value === BUILDER_SOURCE) {
+      format.value = teamFormat.value
       await applyMembers(teamMembers)
       return
     }
@@ -379,7 +382,7 @@ watch(() => JSON.stringify(advisorQuery.value), () => {
 })
 function restoreFromUrl() {
   const saved = fromAdvisorQuery(route.query, allPokemon.value)
-  format.value = saved.format
+  if (route.query.f || route.query.opp) format.value = saved.format
   addOpponents(saved.opponents)
   restored.value = true
 }
@@ -582,7 +585,11 @@ onMounted(async () => {
         </div>
         <p v-if="!isLoggedIn" class="hint">{{ t('battleAdvisor.loginHint') }}</p>
         <p v-if="importError" class="error-text">{{ importError }}</p>
-        <div class="team-grid">
+        <router-link v-if="!selectedCount" class="empty-team" :to="localePath('/team-builder')">
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">group_add</span>
+          {{ t('home.dashboard.team.start') }}
+        </router-link>
+        <div v-else class="team-grid">
           <article v-for="(member, idx) in myTeam" :key="`my-${idx}`" class="pokemon-card" :class="{ empty: !member?.pokemon }">
             <template v-if="member?.pokemon">
               <img :src="getPokemonImageUrl(member.pokemon)" :alt="pokemonLabel(member.pokemon)" />
@@ -1048,7 +1055,27 @@ onMounted(async () => {
   to { transform: rotate(360deg); }
 }
 
+.empty-team {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  margin-top: 12px;
+  border: 1px dashed var(--border-light);
+  border-radius: var(--radius-sm);
+  color: var(--accent-text);
+  font-weight: 700;
+}
+
 @media (max-width: 768px) {
+  .battle-advisor-page { padding-inline: 14px; }
+  .battle-advisor-page :deep(.ph-actions) { width: 100%; }
+  .import-controls select { flex: 1 1 155px; min-width: 0; font-size: 16px; }
+  .format-switch button, .import-controls > * { min-height: 44px; }
+  .format-switch button { flex: 1; padding-inline: 6px; white-space: normal; }
+  .import-controls button { flex: 1 0 auto; }
+
   .panel-header {
     flex-direction: column;
   }
@@ -1056,12 +1083,6 @@ onMounted(async () => {
   .format-switch,
   .import-controls {
     width: 100%;
-  }
-
-  .format-switch button,
-  .import-controls select,
-  .import-controls button {
-    flex: 1;
   }
 
   .panel { padding: 16px; }

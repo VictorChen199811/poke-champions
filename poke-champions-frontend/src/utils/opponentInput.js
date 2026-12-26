@@ -51,11 +51,11 @@ export function parseOpponentNames(text, roster) {
   return { found, unknown }
 }
 
-/** 賽制與對手 → 網址參數；預設值不寫進網址 */
+/** 分享時明確指定賽制，避免被接收者的單雙打偏好改變 */
 export function toAdvisorQuery({ format, opponents }) {
   const names = opponents.map((p) => p?.apiName).filter(Boolean)
   return {
-    ...(format === 'doubles' ? { f: 'doubles' } : {}),
+    f: format === 'doubles' ? 'doubles' : 'singles',
     ...(names.length ? { opp: names.join(',') } : {}),
   }
 }

@@ -1,4 +1,5 @@
 <script setup>
+import { useBattlePreference } from '../composables/useBattlePreference'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseModal from '../components/ui/BaseModal.vue'
@@ -18,7 +19,7 @@ import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abi
 import { localizedName, localizedDescription } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import ItemIcon from '../components/ItemIcon.vue'
-import { isOpggMetaSource, DEFAULT_BATTLE_MODE, normalizeBattleMode, rankedSourceLabel, vgcMetaApi } from '../api/vgcMeta'
+import { isOpggMetaSource, normalizeBattleMode, rankedSourceLabel, vgcMetaApi } from '../api/vgcMeta'
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
@@ -33,7 +34,7 @@ const rankedSource = isOpggMetaSource()
 const loading = ref(true)
 const error = ref('')
 const format = ref(VGC_FORMAT)
-const battleMode = ref(normalizeBattleMode(route.query.mode, DEFAULT_BATTLE_MODE))
+const battleMode = ref(normalizeBattleMode(route.query.mode, useBattlePreference().mode.value))
 const snapshot = ref(null)
 /** 雙打積分排名並列的 Limitless 賽事採用率（隊伍中有帶的比例，不是每場出場率） */
 const tournamentBring = ref(null)

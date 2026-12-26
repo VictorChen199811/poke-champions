@@ -16,7 +16,7 @@ import { useConsent } from './composables/useConsent'
 import { trackEvent } from './utils/analytics'
 
 const { t, locale } = useI18n()
-const { openSettings: openConsentSettings } = useConsent()
+const { choice, openSettings: openConsentSettings } = useConsent()
 const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
@@ -450,7 +450,7 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <main id="main" tabindex="-1" :class="isAdminRoute ? '' : 'main-content'">
+    <main id="main" tabindex="-1" :class="{ 'main-content': !isAdminRoute, 'main-home': route.name === 'home' }">
       <AppBreadcrumb v-if="!isAdminRoute" />
       <router-view />
     </main>
@@ -467,7 +467,8 @@ onUnmounted(() => {
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
           <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
-          <button type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
+          <a v-if="route.name === 'home' && !choice" href="#home-consent">{{ t('consent.settingsLink') }}</a>
+          <button v-else type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
         </div>
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
@@ -487,7 +488,7 @@ onUnmounted(() => {
       </template>
     </MobileTabBar>
     <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
-    <ConsentBanner v-if="!isAdminRoute" />
+    <ConsentBanner v-if="!isAdminRoute && (route.name !== 'home' || choice)" />
   </div>
 </template>
 
@@ -565,7 +566,7 @@ onUnmounted(() => {
 
 
 /* 中等寬度的桌面版放不下「站名 + 站台切換 + 完整導覽」，這個區間只留寶貝球圖示 */
-@media (min-width: 769px) and (max-width: 1120px) {
+@media (min-width: 769px) and (max-width: 1180px) {
   .logo-text {
     position: absolute;
     width: 1px;
@@ -955,6 +956,10 @@ onUnmounted(() => {
 }
 
 @media (max-width: 768px) {
+  .navbar-inner { padding-inline: 14px; height: 56px; }
+  .logo { font-size: var(--fs-md); gap: 6px; }
+  .site-trigger, .theme-toggle, .login-btn { min-height: 44px; }
+  .theme-toggle, .login-btn { min-width: 44px; }
   /* 手機版導覽改由底部分頁列負責，頂列只留 Logo、搜尋、通知與登入 */
   .nav-links {
     display: none;
@@ -1037,5 +1042,13 @@ onUnmounted(() => {
   .footer-disclaimer {
     text-align: center;
   }
+}
+.main-content.main-home { padding-top: 0; }
+
+@media (min-width: 769px) and (max-width: 999px) {
+  .navbar-inner { padding-inline: 12px; }
+  .nav-links { gap: 0; }
+  .nav-link, .nav-dropdown-trigger { padding-inline: 7px; min-height: 44px; }
+  .nav-link .nav-icon, .nav-dropdown-trigger .nav-icon, .login-btn-text { display: none; }
 }
 </style>

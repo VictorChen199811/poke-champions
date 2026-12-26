@@ -11,6 +11,7 @@
     "seo:check": "node scripts/seo-check.mjs"
   },
   "dependencies": {
+    "@fontsource/barlow-condensed": "^6.0.0",
     "axios": "^1.15.0",
     "firebase": "^12.12.0",
     "html2canvas": "^1.4.1",
