@@ -29,6 +29,8 @@ public class FirebaseTokenFilter extends OncePerRequestFilter {
     private static final Logger log = LoggerFactory.getLogger(FirebaseTokenFilter.class);
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
+    // Private battle logs must never accept the development-only decoded identity.
+    public static final String ATTR_VERIFIED_UID = "verifiedFirebaseUid";
     public static final String ATTR_FIREBASE_UID = "firebaseUid";
     public static final String ATTR_FIREBASE_EMAIL = "firebaseEmail";
     public static final String ATTR_FIREBASE_NAME = "firebaseName";
@@ -67,6 +69,7 @@ public class FirebaseTokenFilter extends OncePerRequestFilter {
     private void verifyWithFirebase(HttpServletRequest request, String idToken) {
         try {
             FirebaseToken decoded = FirebaseAuth.getInstance().verifyIdToken(idToken);
+            request.setAttribute(ATTR_VERIFIED_UID, decoded.getUid());
             request.setAttribute(ATTR_FIREBASE_UID, decoded.getUid());
             request.setAttribute(ATTR_FIREBASE_EMAIL, decoded.getEmail());
             request.setAttribute(ATTR_FIREBASE_NAME, decoded.getName());
