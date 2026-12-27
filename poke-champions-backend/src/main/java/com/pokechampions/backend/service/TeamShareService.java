@@ -56,12 +56,12 @@ public class TeamShareService {
         return repo.findByOwnerIdOrderByCreatedAtDesc(ownerId);
     }
 
-    public Page<SharedTeam> listPublic(String sort, int page, int size) {
+    public Page<SharedTeam> listPublic(String sort, String format, int page, int size) {
         Sort ordering = "popular".equalsIgnoreCase(sort)
                 ? Sort.by(Sort.Direction.DESC, "viewCount")
                 : Sort.by(Sort.Direction.DESC, "createdAt");
-        Pageable pageable = PageRequest.of(page, size, ordering);
-        return repo.findByIsPublicTrueAndExpiredFalseAndOwnerIsNotNull(pageable);
+        Pageable pageable = PageRequest.of(page, size, ordering.and(Sort.by(Sort.Direction.DESC, "id")));
+        return repo.listPublic(format, pageable);
     }
 
     @Transactional

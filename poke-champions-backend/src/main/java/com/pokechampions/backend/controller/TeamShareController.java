@@ -65,11 +65,15 @@ public class TeamShareController {
     @Operation(summary = "取得公開隊伍列表")
     public ResponseEntity<?> list(
             @RequestParam(defaultValue = "latest") String sort,
+            @RequestParam(defaultValue = "all") String format,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size) {
 
+        if (page < 0 || size < 1 || !("all".equals(format) || "singles".equals(format) || "doubles".equals(format))) {
+            return ResponseEntity.badRequest().build();
+        }
         size = Math.min(size, 100);
-        Page<SharedTeam> result = service.listPublic(sort, page, size);
+        Page<SharedTeam> result = service.listPublic(sort, format, page, size);
 
         var items = result.getContent().stream().map(this::toListItem).toList();
         Map<String, Object> response = new LinkedHashMap<>();

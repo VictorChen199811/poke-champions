@@ -23,7 +23,12 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
 
     List<SharedTeam> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
-    Page<SharedTeam> findByIsPublicTrueAndExpiredFalseAndOwnerIsNotNull(Pageable pageable);
+    @Query("""
+            SELECT t FROM SharedTeam t
+            WHERE t.isPublic = true AND t.expired = false AND t.owner IS NOT NULL
+              AND (:format = 'all' OR t.battleFormat = :format)
+            """)
+    Page<SharedTeam> listPublic(@Param("format") String format, Pageable pageable);
 
     long countByIsPublicTrue();
     long countByReportCountGreaterThan(int threshold);
