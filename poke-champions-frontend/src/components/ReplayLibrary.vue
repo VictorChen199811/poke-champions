@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { replayApi, replayError } from '../api/replayApi'
@@ -12,6 +12,23 @@ import BasePager from './ui/BasePager.vue'
 import ConfirmDialog from './ui/ConfirmDialog.vue'
 import ReplayPlayer from './ReplayPlayer.vue'
 
+const BattleSequence=defineAsyncComponent(()=>import('./BattleSequence.vue'))
+const workshop=shallowRef(null)
+const cursor=ref(0)
+const incompatible=ref(false)
+const restoring=ref(false)
+async function start(playerData,index,stop,resume=false) {
+  stop()
+  cursor.value=index
+  restoring.value=true
+  try {
+    const {openWorkshop}=await import('../utils/tacticBranches')
+    if (player.value!==playerData) return
+    workshop.value=openWorkshop(playerData.trace,resume?null:index)
+  } catch {
+    if (player.value===playerData) incompatible.value=true
+  } finally { restoring.value=false }
+}
 const props = defineProps({uid:String,records:Array,visible:Boolean,filter:String})
 const emit = defineEmits(['index'])
 const { t,locale } = useI18n()
@@ -68,6 +85,11 @@ watch(()=>[props.visible,props.filter],()=>{
   player.value=modal.value=null
   notice.value=error.value=''
   if (props.visible) reload()
+})
+watch(player,()=>{
+  workshop.value=null
+  cursor.value=0
+  incompatible.value=false
 })
 async function play(row) {
   error.value=notice.value=''
@@ -160,8 +182,23 @@ async function copy(row) {
       </div>
     </article>
     <BasePager :page="page" :total-pages="pages" @change="changePage" />
-    <BaseModal :open="!!player" :title="player?.title" max-width="820px" @close="player=null">
-      <ReplayPlayer v-if="player" :trace="player.trace" />
+    <BaseModal :open="!!player" :title="player?.title" :max-width="workshop?'1060px':'820px'" @close="player=null">
+      <div v-if="workshop" class="workshop">
+        <BattleSequence :reopened="workshop" :team="workshop.team" :rule="workshop.rule"
+          :initial-roll="workshop.series[0].roll" @back="workshop=null" @saved="reload" />
+      </div>
+      <ReplayPlayer v-else-if="player" :trace="player.trace" :initial="cursor">
+        <template #tools="{index,stop}">
+          <div class="branching" v-if="player.trace.lab && !incompatible">
+            <BaseButton class="branch-at" icon="account_tree" :disabled="restoring" @click="start(player,index,stop)">
+              {{ t('branch.from',{n:index+1}) }}
+            </BaseButton>
+            <BaseButton v-if="player.trace.lab.fork>=0" class="resume" icon="compare_arrows" variant="primary"
+              :disabled="restoring" @click="start(player,index,stop,true)">{{ t('branch.resume',{n:player.trace.lab.fork+1,line:player.trace.lab.line?'B':'A'}) }}</BaseButton>
+          </div>
+          <p v-else class="readonly">{{ t(incompatible?'branch.incompatible':'branch.legacy') }}</p>
+        </template>
+      </ReplayPlayer>
     </BaseModal>
     <ConfirmDialog :open="!!modal" :title="modal?t('replay.'+modal.action):''" :busy="busy" :error="error"
       :message="modal?t('replay.'+modal.action+'Hint',{title:modal.row.title}):''"
@@ -181,6 +218,11 @@ async function copy(row) {
 </template>
 
 <style scoped>
+.workshop { height:min(74dvh,680px); flex:none; display:flex; flex-direction:column; min-width:0; }
+.branching { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.branching .btn { flex:1 1 auto; min-height:44px; white-space:normal; }
+.readonly { padding-bottom:6px; }
+
 .replay-player { padding:clamp(10px,3vw,20px); }
 .library { margin:20px auto; overflow-wrap:anywhere; }
 .line,.tools,.overview,.lineup { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }

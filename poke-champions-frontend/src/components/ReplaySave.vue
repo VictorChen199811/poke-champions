@@ -6,7 +6,8 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { newLocalId } from '../composables/useLocalTeams'
 import { replayApi, replayError } from '../api/replayApi'
 
-const props = defineProps({snapshot:Function,result:Object,turn:Number})
+const props = defineProps({snapshot:Function,result:Object,turn:Number,line:String})
+const emit=defineEmits(['saved'])
 const { t } = useI18n()
 const { user, loading } = useAuth()
 const { localePath } = useLocalePath()
@@ -16,7 +17,7 @@ const busy = ref(false)
 const saved = ref(false)
 const error = ref('')
 let generation = 0
-watch([()=>user.value?.uid,()=>props.result],([uid],[last])=>{
+watch([()=>user.value?.uid,()=>props.result,()=>props.line],([uid],[last])=>{
   generation++
   if (uid!==last) title.value = ''
   open.value = saved.value = false
@@ -33,7 +34,7 @@ async function save() {
       id:newLocalId('r'),title:title.value.trim() || t('replay.default',{n:props.turn}),
       createdAt:Date.now(),replay:props.snapshot(),
     })
-    if (version===generation) saved.value = true
+    if (version===generation) { saved.value = true; emit('saved') }
   } catch (e) {
     if (version===generation) error.value = t(replayError(e,uid))
   } finally { busy.value = false }
@@ -55,6 +56,7 @@ async function save() {
         <input v-model="title" maxlength="80" :placeholder="t('replay.default',{n:turn})">
       </label>
       <p>{{ t(user?'replay.toCloud':'replay.toDevice',{n:turn}) }}</p>
+      <p v-if="line">{{ t('branch.save',{line}) }}</p>
       <p v-if="error" role="alert">{{ error }}</p>
       <div class="row">
         <button type="button" :disabled="busy" @click="open=false">{{ t('common.cancel') }}</button>
@@ -65,7 +67,7 @@ async function save() {
 </template>
 
 <style scoped>
-.replay-save { margin:2px 0 8px; border-radius:8px; background:var(--accent-soft); }
+.replay-save { margin:6px 0; border-radius:8px; background:var(--accent-soft); }
 .replay-save form,.replay-save [role=status] { padding:8px; font-size:var(--fs-sm); overflow-wrap:anywhere; }
 .replay-save input { width:100%; min-height:44px; padding:6px; border:1px solid var(--border); border-radius:6px; background:var(--arena-surface); color:var(--text-primary); font-size:16px; }
 .replay-save button,.replay-save a { color:var(--accent-text); background:none; font:inherit; font-weight:700; border:0; min-height:44px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }

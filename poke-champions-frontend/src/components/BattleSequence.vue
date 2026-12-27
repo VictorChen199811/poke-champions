@@ -8,14 +8,15 @@ import { slugOf } from '../utils/battleMatchup'
 import { isSupport, spreadMove } from '../utils/doublesTurn'
 import { compareSwitches, forecast, prepareRound, projectReserves, recommendOrders, remaining, reserveGroups, reserves, roundMoves, startSequence } from '../utils/doublesBattle'
 import ReplaySave from './ReplaySave.vue'
-import { captureTurn, captureReplay } from '../utils/tacticReplay'
+import { saveWorkshop, speedQuery, turnEntry } from '../utils/tacticBranches'
+import BranchReport from './BranchReport.vue'
 import { damageQuery } from '../utils/checkupBattle'
 import { roundLabels } from '../utils/roundLabels'
 
 const props = defineProps({
-  team:Array, pools:Array, leads:Array, preferred:Array, rule:String, initialOrders:Array, initialRoll:Number, canPin:Boolean, canLock:Function,
+  reopened:Object, team:Array, pools:Array, leads:Array, preferred:Array, rule:String, initialOrders:Array, initialRoll:Number, canPin:Boolean, canLock:Function,
 })
-const emit = defineEmits(['back','pin'])
+const emit = defineEmits(['back','pin','saved'])
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const label = p => localizedName(p) || p?.displayName || p?.apiName || p?.name || '—'
@@ -25,10 +26,14 @@ const maxHp = u => u.profile.fighter.stats.hp
 const title = n => t('rounds.turn',{n})
 const side = k => t(k ? 'battleAdvisor.opponentTeam':'battleAdvisor.myTeam')
 const { statusList,statusName,reason,effect } = roundLabels(t)
-const groups = computed(() => props.pools.map((pool,k)=>reserveGroups(pool,props.leads[k],k ? [] : props.preferred,!k)))
+const groups = computed(() => props.reopened ? [[[]],[[]]] : props.pools.map((pool,k)=>reserveGroups(pool,props.leads[k],k ? [] : props.preferred,!k)))
 const selected = ref([0,0])
-const draft = computed(() => groups.value.map((list,k)=>list[selected.value[k]].map(i=>props.pools[k][i])))
+const draft = computed(() => props.reopened?.backs || groups.value.map((list,k)=>list[selected.value[k]].map(i=>props.pools[k][i])))
 const history = shallowRef([])
+const other = shallowRef(null)
+const fork = ref(-1)
+const line = ref(0)
+const routeName = computed(()=>line.value?'B':'A')
 const comparing = ref(false)
 const rankings = computed(() => projectReserves(props.team,props.pools[0],groups.value[0],draft.value[1],
   props.rule,suggested.value,conditions.value,roll.value))
@@ -63,7 +68,7 @@ const active = computed(() => state.value.units.slice(0,4))
 const options = computed(() => active.value.map(u=>roundMoves(u.profile)))
 const alive = computed(() => remaining(state.value))
 const suggested = computed(() => {
-  if (state.value.turn!==1) return recommendOrders(state.value)
+  if (state.value.turn!==1 || props.reopened) return recommendOrders(state.value)
   if (props.initialOrders.every(o=>o.move)) return props.initialOrders
   const fallback = recommendOrders(state.value)
   return props.initialOrders.map((o,i)=>o.move ? o : fallback[i])
@@ -77,14 +82,7 @@ const status = i => active.value[i].status
 const targets = i => (i<2?[2,3]:[0,1]).filter(j=>active.value[j].hp)
 const spread = i => spreadMove(orders.value[i].move,active.value[i].profile,state.value.field.terrain)
 const available = i => reserves(state.value,i).filter(k=>orders.value[i^1]?.swap!==k)
-const speedLink = computed(() => {
-  const slots = after.value.map((u,i)=>({i,api:u.profile.box.pokemon.apiName})).filter(x=>result.value.before[x.i])
-  return {path:localePath('/speed-compare'),query:{
-    ally:slots.filter(x=>x.i<2).map(x=>x.api).join(','),foes:slots.filter(x=>x.i>=2).map(x=>x.api).join(','),
-    opening:slots.map(x=>result.value.speeds[x.i]).join(','),turn:state.value.turn,
-    rule:state.value.clock.room?'room':state.value.sides[0].wind?'wind':'normal',
-  }}
-})
+const speedLink = computed(()=>({path:localePath('/speed-compare'),query:speedQuery(current.value)}))
 const hitLink = hit => ({path:localePath('/damage-calc'),query:damageQuery(hit)})
 function timers(frame) {
   const list = []
@@ -133,29 +131,66 @@ function clearInput() {
   conditions.value = {}
   edits.value = {}
 }
-function currentTurn() {
-  return captureTurn(prior.value,result.value,roll.value,state.value)
-}
+const current = computed(()=>turnEntry(prior.value,prepared.value,orders.value,roll.value,result.value))
+const series = computed(()=>[...history.value,current.value])
 function snapshot() {
-  return captureReplay(fresh.value,[...history.value.map(entry=>entry.trace),currentTurn()])
+  return saveWorkshop(fresh.value,props.rule,series.value,other.value,fork.value,line.value)
 }
 function next() {
   if (result.value.finished) return
   comparing.value = false
-  history.value = [...history.value,{trace:currentTurn(),result:result.value,choices:choices.value,conditions:conditions.value,edits:edits.value,roll:roll.value}]
+  history.value = series.value
   clearInput()
   toggle(false)
 }
+function restore(path) {
+  const frame=path.at(-1)
+  history.value=path.slice(0,-1)
+  choices.value={...frame.choices}
+  conditions.value={...frame.conditions}
+  edits.value={...frame.edits}
+  roll.value=frame.roll
+  comparing.value=false
+}
 function rewind(index) {
-  const previous = history.value[index]
-  history.value = history.value.slice(0,index)
-  choices.value = {...previous.choices}
-  conditions.value = {...previous.conditions}
-  edits.value = previous.edits
-  roll.value = previous.roll
+  if (index<0 || index<fork.value) return
+  restore(history.value.slice(0,index+1))
   toggle(false)
 }
+function branch(index=history.value.length) {
+  if (other.value) return
+  const path=series.value
+  other.value=path
+  fork.value=index
+  line.value=1
+  restore(path.slice(0,index+1))
+  toggle(false)
+}
+function switchLine() {
+  const saved=other.value
+  other.value=series.value
+  line.value=1-line.value
+  restore(saved)
+  toggle(showing.value)
+}
+function keepLine() {
+  other.value=null
+  fork.value=-1
+  line.value=0
+}
+function applyPlan(plan) {
+  if (!other.value) branch()
+  edits.value={...plan}
+  toggle(true)
+}
+if (props.reopened) {
+  other.value=props.reopened.other
+  fork.value=props.reopened.fork
+  line.value=props.reopened.line
+  restore(props.reopened.series)
+}
 function reset() {
+  keepLine()
   comparing.value = false
   history.value = []
   selected.value = [0,0]
@@ -168,20 +203,27 @@ function reset() {
 <template>
   <div class="sequence" :class="{showing}">
     <header class="toolbar">
-      <button class="exit" @click="emit('back')">‹ {{ t('leads.tab') }}</button>
-      <strong aria-live="polite">{{ title(state.turn) }}</strong>
-      <button class="undo" :disabled="!history.length" @click="rewind(history.length-1)">{{ t('rounds.undo') }}</button>
+      <button class="exit" @click="emit('back')">‹ {{ t(reopened?'replay.watch':'leads.tab') }}</button>
+      <strong aria-live="polite">{{ other?routeName+' · ':'' }}{{ title(state.turn) }}</strong>
+      <button class="undo" :disabled="!history.length || history.length<=fork" @click="rewind(history.length-1)">{{ t('rounds.undo') }}</button>
       <button class="restart" @click="reset">{{ t('rounds.reset') }}</button>
     </header>
     <div ref="commands" class="inputs" tabindex="-1">
+      <div v-if="other" class="route-notice">
+        <strong>{{ t('branch.editing',{line:routeName,n:fork+1}) }}</strong>
+        <button class="change-route" @click="switchLine">{{ t('branch.switch',{line:line?'A':'B'}) }}</button>
+      </div>
       <details v-if="history.length" class="history">
         <summary>{{ t('rounds.history',{n:history.length}) }}</summary>
-        <button v-for="(h,i) in history" :key="i" @click="rewind(i)">
-          <strong>{{ title(i+1) }}</strong>
-          <span>{{ h.result.alive.join(' VS ') }}</span>
-          <span>{{ t('rounds.retry') }} ›</span>
-          <small>{{ h.result.next.units.slice(0,4).map(u=>name(u.profile)+' '+(u.hp || 'KO')).join(' · ') }}</small>
-        </button>
+        <div v-for="(h,i) in history" :key="i" class="history-turn">
+          <button :disabled="i<fork" @click="rewind(i)">
+            <strong>{{ title(i+1) }}</strong>
+            <span>{{ h.result.alive.join(' VS ') }}</span>
+            <span v-if="i>=fork">{{ t('rounds.retry') }} ›</span>
+            <small>{{ h.result.next.units.slice(0,4).map(u=>name(u.profile)+' '+(u.hp || 'KO')).join(' · ') }}</small>
+          </button>
+          <button v-if="!other" class="fork-past" @click="branch(i)">{{ t('branch.from',{n:i+1}) }}</button>
+        </div>
       </details>
       <div class="board">
         <div v-for="(u,i) in active" :key="i" :class="[i<2?'mine':'foe',{out:!u.hp}]">
@@ -200,7 +242,7 @@ function reset() {
               :class="[u.side?'foe':'mine',{out:!u.hp}]" :alt="name(u.profile)" :title="name(u.profile)">
           </span>
         </summary>
-        <template v-if="!history.length">
+        <template v-if="!history.length && !other && !reopened">
           <label v-for="(list,k) in groups" :key="k">
             {{ side(k) }}
             <select v-model.number="selected[k]" class="reserves" :disabled="list.length<2" @change="edits={}">
@@ -300,7 +342,10 @@ function reset() {
         <button class="jump-end" @click="report.scrollTop=report.scrollHeight">{{ t('rounds.end') }} ↓</button>
         <router-link class="speed-link" :to="speedLink" target="_blank" rel="noopener">{{ t('nav.speedCompare') }} ↗</router-link>
       </div>
-      <ReplaySave :snapshot="snapshot" :result="result" :turn="state.turn" />
+      <BranchReport :series="series" :other="other" :fork="fork" :line="line"
+        @fork="branch()" @switch="switchLine" @keep="keepLine" @apply="applyPlan">
+        <ReplaySave :snapshot="snapshot" :result="current" :turn="state.turn" :line="other?routeName:''" @saved="emit('saved')" />
+      </BranchReport>
       <div class="health">
         <div v-for="(u,i) in after" :key="i" :class="i<2?'mine':'foe'">
           <strong>{{ nickname(i) }}</strong>
@@ -338,7 +383,7 @@ function reset() {
         <p v-if="timers(result.next).length">{{ t('rounds.left') }} · {{ timers(result.next).join(' · ') }}</p>
       </section>
       <h4 v-if="result.finished" class="outcome">{{ t('rounds.'+(result.alive[0]?'win':result.alive[1]?'lose':'draw')) }}</h4>
-      <button v-if="canLock(myBack)" class="pin-four" @click="emit('pin',myBack)">{{ t('rounds.apply') }}</button>
+      <button v-if="canLock?.(myBack)" class="pin-four" @click="emit('pin',myBack)">{{ t('rounds.apply') }}</button>
       <button v-else-if="canPin" class="pin-leads" @click="emit('pin',[])">{{ t('leads.pin') }}</button>
     </div>
     <footer>
@@ -350,6 +395,11 @@ function reset() {
 </template>
 
 <style scoped>
+.route-notice { display:flex; align-items:center; justify-content:space-between; background:var(--accent-soft); padding:0 8px; border-radius:7px; gap:4px; }
+.history-turn { border-bottom:1px solid var(--border); }
+.history-turn .fork-past { justify-content:center; color:var(--eff-resist); }
+.sequence .toolbar { flex-wrap:wrap; }
+
 .sequence {
   display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr) auto; min-height:0; flex:1;

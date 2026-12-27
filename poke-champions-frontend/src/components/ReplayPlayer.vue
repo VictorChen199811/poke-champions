@@ -5,10 +5,10 @@ import { localizedName } from '../utils/localizedName'
 import { getPokemonImageUrl as sprite } from '../utils/pokemonImage'
 import { roundLabels } from '../utils/roundLabels'
 
-const props = defineProps({trace:{type:Object,required:true}})
+const props = defineProps({initial:{type:Number,default:0},trace:{type:Object,required:true}})
 const { t } = useI18n()
 const { effect,reason,statusName } = roundLabels(t)
-const index = ref(0)
+const index = ref(props.initial)
 const total = computed(()=>props.trace.turns.length)
 const turn = computed(()=>props.trace.turns[index.value])
 const active = computed(()=>turn.value.active.map(id=>props.trace.roster[id]))
@@ -67,6 +67,7 @@ onBeforeUnmount(stop)
         </button>
       </div>
     </div>
+    <slot name="tools" :index="index" :stop="stop" />
     <div class="slots">
       <article v-for="(p,i) in active" :key="i" :class="{foe:i>1}">
         <img :src="sprite(p)" alt="" :class="{down:!turn.hp[i]}">
