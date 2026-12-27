@@ -309,7 +309,8 @@ router.afterEach((to, from) => {
   // title、description、robots、canonical、hreflang、Open Graph、JSON-LD 與麵包屑：見 src/seo/runtime.js
   const title = applyRouteSeo(to, from)
 
-  if (typeof window.gtag === 'function') {
+  // Shared replay capabilities belong only in the URL fragment.
+  if (!to.hash.startsWith('#replay=') && typeof window.gtag === 'function') {
     window.gtag('event', 'page_view', {
       page_title: title,
       page_path: to.fullPath,

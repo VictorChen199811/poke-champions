@@ -11,9 +11,9 @@ const client = axios.create({
 
 // Bind every request (including each import batch) to the account that opened
 // the page. Never let a delayed token lookup redirect a write to a new account.
-export function battleApi(uid) {
+export function verifiedRequest(uid, client) {
   const { user } = useAuth()
-  async function request(options) {
+  return async function request(options) {
     const account = user.value
     if (!uid || account?.uid !== uid) throw new Error('account')
     const token = await account.getIdToken()
@@ -22,7 +22,10 @@ export function battleApi(uid) {
     if (account !== user.value) throw new Error('account')
     return data
   }
+}
 
+export function battleApi(uid) {
+  const request = verifiedRequest(uid, client)
   return {
     changes: after => request({ method: 'get', params: { after } }),
     save: async battle => {

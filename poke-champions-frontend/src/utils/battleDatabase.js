@@ -2,20 +2,21 @@ import { validBattle } from './battleLog'
 
 // One transaction per operation. Never acknowledge a write before commit, even
 // if the request itself succeeded (quota errors can arrive at the end).
-function transact(mode, operation) {
+const transact = (mode,operation) => recordTransaction('battles',mode,operation)
+export function recordTransaction(name, mode, operation) {
   return new Promise((resolve, reject) => {
-    const open = indexedDB.open('poke-champions-battles', 1)
-    open.onupgradeneeded = () => open.result.createObjectStore('battles', { keyPath: 'id' })
+    const open = indexedDB.open('poke-champions-'+name, 1)
+    open.onupgradeneeded = () => open.result.createObjectStore(name, { keyPath: 'id' })
     open.onerror = () => reject(open.error)
     open.onsuccess = () => {
       const db = open.result
-      const tx = db.transaction('battles', mode)
+      const tx = db.transaction(name, mode)
       let result, failure
       tx.oncomplete = () => resolve(result)
       tx.onabort = () => reject(failure || tx.error)
       db.close()
       try {
-        operation(tx.objectStore('battles'), value => { result = value }, error => {
+        operation(tx.objectStore(name), value => { result = value }, error => {
           failure = error
           tx.abort()
         })

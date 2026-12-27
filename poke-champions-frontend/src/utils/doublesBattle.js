@@ -31,6 +31,7 @@ export function startSequence(team,backs=[[],[]],rule='normal') {
     ranks:zeroRanks(),turns:0,guarded:false,
   })
   const units = [...team.map((p,i)=>unit(p,side(i))),...backs.flatMap((group,k)=>group.map(p=>unit(p,k)))]
+  units.forEach((u,id)=>{ u.id = id })
   const state = { units,turn:1,field:{weather:null,terrain:null},clock:{ weather:0,terrain:0,room:rule==='room'?5:0 },
     sides:[{wind:rule==='wind'?4:0},{}] }
   enter(state,seats)

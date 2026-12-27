@@ -7,8 +7,10 @@ import { getPokemonImageUrl as sprite } from '../utils/pokemonImage'
 import { slugOf } from '../utils/battleMatchup'
 import { isSupport, spreadMove } from '../utils/doublesTurn'
 import { compareSwitches, forecast, prepareRound, projectReserves, recommendOrders, remaining, reserveGroups, reserves, roundMoves, startSequence } from '../utils/doublesBattle'
+import ReplaySave from './ReplaySave.vue'
+import { captureTurn, captureReplay } from '../utils/tacticReplay'
 import { damageQuery } from '../utils/checkupBattle'
-import { STATUS_CONDITIONS } from '../utils/damageCalc'
+import { roundLabels } from '../utils/roundLabels'
 
 const props = defineProps({
   team:Array, pools:Array, leads:Array, preferred:Array, rule:String, initialOrders:Array, initialRoll:Number, canPin:Boolean, canLock:Function,
@@ -22,10 +24,7 @@ const moveName = m => label(m)+(m?.suggested?' *':'')
 const maxHp = u => u.profile.fighter.stats.hp
 const title = n => t('rounds.turn',{n})
 const side = k => t(k ? 'battleAdvisor.opponentTeam':'battleAdvisor.myTeam')
-const statusList = [...STATUS_CONDITIONS.map(s=>s.id),'toxic']
-const statusName = s => s==='toxic' ? t('rounds.toxic') : t('damageCalc.'+(STATUS_CONDITIONS.find(x=>x.id===s)?.label || 'statusNone'))
-const reason = k => statusList.includes(k) ? statusName(k) : t('leads.'+k)
-const effect = k => statusList.includes(k) ? statusName(k) : t('rounds.'+k)
+const { statusList,statusName,reason,effect } = roundLabels(t)
 const groups = computed(() => props.pools.map((pool,k)=>reserveGroups(pool,props.leads[k],k ? [] : props.preferred,!k)))
 const selected = ref([0,0])
 const draft = computed(() => groups.value.map((list,k)=>list[selected.value[k]].map(i=>props.pools[k][i])))
@@ -134,10 +133,16 @@ function clearInput() {
   conditions.value = {}
   edits.value = {}
 }
+function currentTurn() {
+  return captureTurn(prior.value,result.value,roll.value,state.value)
+}
+function snapshot() {
+  return captureReplay(fresh.value,[...history.value.map(entry=>entry.trace),currentTurn()])
+}
 function next() {
   if (result.value.finished) return
   comparing.value = false
-  history.value = [...history.value,{result:result.value,choices:choices.value,conditions:conditions.value,edits:edits.value,roll:roll.value}]
+  history.value = [...history.value,{trace:currentTurn(),result:result.value,choices:choices.value,conditions:conditions.value,edits:edits.value,roll:roll.value}]
   clearInput()
   toggle(false)
 }
@@ -295,6 +300,7 @@ function reset() {
         <button class="jump-end" @click="report.scrollTop=report.scrollHeight">{{ t('rounds.end') }} ↓</button>
         <router-link class="speed-link" :to="speedLink" target="_blank" rel="noopener">{{ t('nav.speedCompare') }} ↗</router-link>
       </div>
+      <ReplaySave :snapshot="snapshot" :result="result" :turn="state.turn" />
       <div class="health">
         <div v-for="(u,i) in after" :key="i" :class="i<2?'mine':'foe'">
           <strong>{{ nickname(i) }}</strong>

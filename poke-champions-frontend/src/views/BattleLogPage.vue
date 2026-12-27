@@ -11,6 +11,8 @@ import { toAdvisorQuery } from '../utils/opponentInput'
 import { downloadJson } from '../utils/localBackup'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
+import { useRoute } from 'vue-router'
+import ReplayLibrary from '../components/ReplayLibrary.vue'
 import BattleEditor from '../components/BattleEditor.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BasePager from '../components/ui/BasePager.vue'
@@ -34,6 +36,16 @@ const selectedImports = computed(() => importing.value?.items.filter(b => select
 function selectImports(all) {
   selectedIds.value = new Set(all ? importing.value.items.map(b => b.id) : [])
 }
+const route = useRoute()
+const tactics = computed(()=>route.query.view==='tactics')
+const library = ref(null)
+const linked = shallowRef(new Set())
+function indexReplays(list) {
+  linked.value=new Set(list.map(r=>r.battleId).filter(Boolean))
+}
+const syncing = computed(()=>busy.value || (tactics.value && library.value?.syncing))
+const syncTime = computed(()=>tactics.value ? library.value?.synced : syncedAt.value)
+const syncError = computed(()=>tactics.value ? library.value?.syncError : loadError.value)
 const records = shallowRef([])
 const busy = ref(false)
 const loadError = ref('')
@@ -97,6 +109,7 @@ watch([format, season, team, tab, pendingOnly], () => {
 })
 
 async function reload(background = false) {
+  library.value?.reload()
   if (busy.value) return
   busy.value = true
   try {
@@ -241,22 +254,27 @@ function matchup(b) {
       <h1>{{ t('nav.battleLog') }}</h1>
       <BaseButton class="new-battle" variant="primary" icon="add" :to="localePath('/battle-advisor')">{{ t('log.new') }}</BaseButton>
     </header>
-    <section class="storage" :class="{ connected: cloud, failed: loadError }" :aria-label="t('log.storage')">
+    <nav class="sections" :aria-label="t('nav.battleLog')">
+      <router-link :to="localePath('/battle-log')" :class="{selected:!tactics}">{{ t('replay.matches') }}</router-link>
+      <router-link :to="{path:localePath('/battle-log'),query:{view:'tactics'}}" :class="{selected:tactics}">{{ t('replay.library') }}</router-link>
+    </nav>
+    <section class="storage" :class="{ connected: cloud, failed: syncError }" :aria-label="t('log.storage')">
       <div class="identity">
-        <span class="material-symbols-rounded" translate="no" aria-hidden="true">{{ cloud ? (loadError ? 'cloud_off' : 'cloud_done') : 'devices' }}</span>
+        <span class="material-symbols-rounded" translate="no" aria-hidden="true">{{ cloud ? (syncError ? 'cloud_off' : 'cloud_done') : 'devices' }}</span>
         <div>
-          <strong>{{ t(cloud ? 'log.cloud' : 'log.device') }}</strong>
+          <strong>{{ t(tactics ? (cloud?'replay.account':'replay.device') : (cloud?'log.cloud':'log.device')) }}</strong>
           <span v-if="cloud" class="account">{{ account }}</span>
-          <p v-if="cloud" class="sub">{{ t('log.cloudHint') }}</p>
+          <p v-if="tactics" class="sub">{{ t(cloud?'replay.cloud':'replay.guest') }}</p>
+          <p v-else-if="cloud" class="sub">{{ t('log.cloudHint') }}</p>
           <p v-else class="sub">{{ t('log.local') }} {{ t('log.loginHint') }}</p>
         </div>
       </div>
       <div v-if="cloud" class="sync-actions">
-        <small v-if="syncedAt">{{ t('log.lastSync', { time: syncedAt }) }}</small>
-        <BaseButton icon="sync" :disabled="busy" @click="reload">{{ t(busy ? 'log.syncing' : 'log.sync') }}</BaseButton>
+        <small v-if="syncTime && !syncError">{{ t('log.lastSync', { time: syncTime }) }}</small>
+        <BaseButton icon="sync" :disabled="syncing" @click="reload">{{ t(syncing ? 'log.syncing' : 'log.sync') }}</BaseButton>
       </div>
       <BaseButton v-else icon="login" :disabled="signingIn" @click="login">{{ t('log.login') }}</BaseButton>
-      <div v-if="cloud && !loadError && syncedAt && localCount !== 0" class="transfer">
+      <div v-if="!tactics && cloud && !loadError && syncedAt && localCount !== 0" class="transfer">
         <p v-if="localCount === null">{{ t('log.localError') }}</p>
         <template v-else-if="candidates.length">
           <p>{{ t('log.available', { n: candidates.length }) }}</p>
@@ -289,6 +307,9 @@ function matchup(b) {
       </template>
     </ConfirmDialog>
     <p v-if="notice" role="status" class="notice">{{ notice }}</p>
+    <ReplayLibrary ref="library" :visible="tactics" :uid="uid" :records="records"
+      :filter="typeof route.query.battle==='string'?route.query.battle:''" @index="indexReplays" />
+    <template v-if="!tactics">
     <section v-if="loadError" role="alert" class="empty">
       <p>{{ loadError }}</p>
       <BaseButton v-if="!cloud" @click="reload">{{ t('log.retry') }}</BaseButton>
@@ -383,6 +404,8 @@ function matchup(b) {
                 <BaseButton :variant="b.result === 'pending' ? 'primary' : 'secondary'" :disabled="busy" @click="editing = b">
                   {{ t(b.result === 'pending' ? 'log.finish' : 'log.edit') }}
                 </BaseButton>
+                <BaseButton v-if="linked.has(b.id)" class="linked" icon="play_arrow"
+                  :to="{path:localePath('/battle-log'),query:{view:'tactics',battle:b.id}}">{{ t('replay.watch') }}</BaseButton>
                 <BaseButton :to="matchup(b)">{{ t('log.rematch') }}</BaseButton>
                 <button type="button" class="delete" :disabled="busy" :aria-label="t('log.delete')" @click="deleting = b; deleteError = ''">
                   <span class="material-symbols-rounded" aria-hidden="true" translate="no">delete</span>
@@ -437,6 +460,7 @@ function matchup(b) {
       </div>
       <p v-if="notice" role="status">{{ notice }}</p>
     </footer>
+    </template>
 
     <BattleEditor v-if="editing" :uid="uid" :battle="editing" @close="editing = null; refresh()" @saved="saved" />
     <ConfirmDialog :open="!!deleting" :busy="busy" danger :error="deleteError"
@@ -446,6 +470,10 @@ function matchup(b) {
 </template>
 
 <style scoped>
+.sections { display:flex; gap:8px; margin-top:14px; border-bottom:1px solid var(--border); }
+.sections a { display:grid; place-items:center; min-height:44px; padding:6px 16px; font-weight:700; color:var(--text-secondary); border-bottom:3px solid transparent; text-decoration:none; }
+.sections .selected { border-color:var(--track); color:var(--text-primary); }
+@media(max-width:600px) { .sections a { flex:1; text-align:center; padding-inline:4px; } }
 .log {
   max-width: 1050px;
   --surface: #1b203c;
