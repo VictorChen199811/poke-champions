@@ -20,8 +20,8 @@ export function teamFilters(query) {
 
 // Keep only the public search state when opening a team or coming back.
 export function teamListQuery(query) {
-  const { format, sort, page } = query
-  const result = { ...teamFilters(query), format, sort, page }
+  const { format, sort, page, saved } = query
+  const result = { ...teamFilters(query), format, sort, page, saved }
   return Object.fromEntries(Object.entries(result).filter(([, value]) => value))
 }
 

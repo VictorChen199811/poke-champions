@@ -17,7 +17,8 @@ import { moveRosterApi } from '../api/moveRoster'
 import { itemRosterApi } from '../api/itemRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
-import { useTeamStore, markTeamSource } from '../composables/useTeamStore'
+import { useSharedTeamImport } from '../composables/useSharedTeamImport'
+import TeamLibraryPanel from '../components/TeamLibraryPanel.vue'
 import { teamToShowdownPaste } from '../utils/showdownTeamExport'
 import { copyText } from '../utils/clipboard'
 import { trackEvent } from '../utils/analytics'
@@ -105,8 +106,7 @@ async function copyCode() {
 }
 
 /* ═══ 拿去用：匯入組隊建構器、複製 Showdown 文字 ═══ */
-const { teamMembers: builderMembers, restoreSlot } = useTeamStore()
-const importConfirmOpen = ref(false)
+const { requestImport, pendingImport, confirmImport } = useSharedTeamImport()
 const actionMsg = ref('')
 let actionMsgTimer = null
 
@@ -114,24 +114,6 @@ function flashAction(msg) {
   actionMsg.value = msg
   clearTimeout(actionMsgTimer)
   actionMsgTimer = setTimeout(() => { actionMsg.value = '' }, 3000)
-}
-
-const builderHasTeam = computed(() => builderMembers.some((m) => m?.pokemon))
-
-function requestImportToBuilder() {
-  // 組隊建構器裡已經有隊伍時，先確認會被取代
-  if (builderHasTeam.value) importConfirmOpen.value = true
-  else importToBuilder()
-}
-
-function importToBuilder() {
-  const snapshot = Array.isArray(team.value?.teamSnapshot) ? team.value.teamSnapshot : []
-  markTeamSource('shared_team')
-  for (let i = 0; i < builderMembers.length; i++) {
-    restoreSlot(i, snapshot[i]?.pokemon ? snapshot[i] : {})
-  }
-  importConfirmOpen.value = false
-  router.push(localePath('/team-builder'))
 }
 
 async function copyShowdown() {
@@ -401,7 +383,7 @@ onMounted(() => {
         </div>
         <div class="header-actions">
           <template v-if="!isEditing">
-            <BaseButton variant="primary" icon="construction" :disabled="!filledMembers.length" @click="requestImportToBuilder">
+            <BaseButton variant="primary" icon="construction" :disabled="!filledMembers.length" @click="requestImport(team)">
               {{ t('teamShare.detailPage.importToBuilder') }}
             </BaseButton>
             <BaseButton icon="photo_library" :disabled="!filledMembers.length" @click="shareCardVisible = true">
@@ -473,6 +455,8 @@ onMounted(() => {
 
       <p v-if="!isEditing && team.description" class="team-description">{{ team.description }}</p>
 
+      <TeamLibraryPanel v-if="!isEditing && team.isPublic && !team.expired" :team="team" />
+
       <!-- Members -->
       <section class="members-grid">
         <TeamMemberCard
@@ -529,12 +513,12 @@ onMounted(() => {
     <BaseToast :message="actionMsg" />
 
     <ConfirmDialog
-      :open="importConfirmOpen"
+      :open="!!pendingImport"
       :title="t('teamShare.detailPage.importConfirmTitle')"
       :message="t('teamShare.detailPage.importConfirmMsg')"
       :confirm-label="t('teamShare.detailPage.importToBuilder')"
-      @confirm="importToBuilder"
-      @cancel="importConfirmOpen = false"
+      @confirm="confirmImport"
+      @cancel="pendingImport = null"
     />
 
     <!-- Report confirm -->

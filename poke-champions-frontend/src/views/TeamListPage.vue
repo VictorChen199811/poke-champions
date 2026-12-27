@@ -1,4 +1,7 @@
 <script setup>
+import { useTeamLibrary } from '../composables/useTeamLibrary'
+import TeamLibraryPanel from '../components/TeamLibraryPanel.vue'
+import TeamLibraryActions from '../components/TeamLibraryActions.vue'
 import TeamExplorerFilters from '../components/TeamExplorerFilters.vue'
 import { teamFilters, teamListQuery, tacticIcons } from '../utils/teamExplorer'
 import BasePager from '../components/ui/BasePager.vue'
@@ -17,6 +20,16 @@ const { localePath } = useLocalePath()
 const route = useRoute()
 const router = useRouter()
 
+const panel = ref(null)
+const showSavedSearch = ref(false)
+const { folders, codesFor, ready, uid, busy:loadingAccount } = useTeamLibrary()
+const group = computed(() => {
+  const key = route.query.saved
+  if (!key) return ''
+  return key === 'none' || folders.value.some(f => f.id === key) ? key : 'all'
+})
+const codes = computed(() => group.value && ready.value ? codesFor(group.value) : [])
+const unavailable = ref([])
 const teams = ref([])
 const loading = ref(true)
 const loadError = ref(false)
@@ -39,6 +52,7 @@ const page = computed(() => {
 
 function updateQuery(next) {
   const query = { ...route.query, ...next }
+  if (!query.saved) delete query.saved
   if (query.format === 'all') delete query.format
   if (query.sort === 'latest') delete query.sort
   if (!query.page || Number(query.page) <= 1) delete query.page
@@ -51,25 +65,42 @@ async function fetchTeams() {
   const id = ++reqId
   loading.value = true
   loadError.value = false
+  unavailable.value = []
   try {
-    const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE, format.value, filters.value)
+    if (group.value && !codes.value.length) {
+      teams.value = []
+      totalElements.value = totalPages.value = 0
+      if (ready.value && page.value) updateQuery({ page:undefined })
+      return
+    }
+    const { data } = group.value
+      ? await teamShareApi.selection(codes.value, {
+        sort:sort.value, page:page.value, size:PAGE_SIZE, format:format.value, ...filters.value,
+      })
+      : await teamShareApi.list(sort.value, page.value, PAGE_SIZE, format.value, filters.value)
     if (id !== reqId) return
     if (page.value >= data.totalPages && page.value > 0) {
       updateQuery({ page: Math.max(1, data.totalPages) })
       return
     }
+    unavailable.value = data.unavailable || []
     teams.value = data.content
     totalPages.value = data.totalPages
     totalElements.value = data.totalElements
   } catch (err) {
     if (id !== reqId) return
-    console.error('Failed to fetch teams', err)
+    console.error('Failed to fetch teams', err.response?.status)
     // 失敗時不要顯示成「目前沒有隊伍」
     teams.value = []
     loadError.value = true
   } finally {
     if (id === reqId) loading.value = false
   }
+}
+
+function switchGroup(value) {
+  updateQuery({ saved:value, page:undefined })
+  window.scrollTo({ top:0, behavior:'instant' })
 }
 
 function changeSort(s) {
@@ -92,7 +123,14 @@ function battleFormatLabel(team) {
     : t('teamShare.listPage.tagSingles')
 }
 
-watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { immediate: true })
+// A session switch must immediately invalidate the previous collection, including pending responses.
+watch([sort, page, format, group, () => JSON.stringify(filters.value),
+  () => group.value ? JSON.stringify([uid.value,ready.value,codes.value]) : ''],
+  fetchTeams, { immediate:true })
+watch(group, value => {
+  if (value && value !== route.query.saved && ready.value) updateQuery({ saved:value, page:undefined })
+})
+
 </script>
 
 <template>
@@ -107,9 +145,17 @@ watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { i
       </template>
     </PageHeader>
 
-    <TeamExplorerFilters :format="format" :filters="filters"
+    <TeamLibraryPanel ref="panel" :group="group" :unavailable="unavailable"
+      @group="switchGroup" @reload="fetchTeams" />
+    <button v-if="group && !filtered && codes.length" type="button" class="saved-search"
+      :aria-expanded="showSavedSearch" @click="showSavedSearch=!showSavedSearch">
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">manage_search</span>
+      {{ t('library.search') }}
+      <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ showSavedSearch ? 'expand_less' : 'expand_more' }}</span>
+    </button>
+    <TeamExplorerFilters v-if="!group || filtered || (codes.length && showSavedSearch)" :format="format" :filters="filters"
       @change="updateQuery({ ...$event, page:undefined })" />
-    <div class="results-toolbar">
+    <div v-if="!group || ready" class="results-toolbar">
       <span class="team-count" role="status">{{ loading ? t('common.loading') : loadError ? '' : t('common.resultCount', { count:totalElements }) }}</span>
       <div class="sort-tabs">
         <button
@@ -131,61 +177,64 @@ watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { i
 
     <!-- 載入中 -->
     <AsyncState v-if="loading" />
+    <AsyncState v-else-if="group && !ready" compact state="empty" icon="cloud_off" :message="t(loadingAccount ? 'log.syncing' : 'library.wait')" />
 
     <!-- 空狀態 -->
     <AsyncState v-else-if="loadError" state="error" icon="cloud_off" :message="t('teamShare.listPage.loadError')">
       <BaseButton icon="refresh" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</BaseButton>
     </AsyncState>
 
-    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t(filtered ? 'explore.noMatch' : 'teamShare.listPage.noTeams')">
-      <BaseButton v-if="filtered" @click="updateQuery({ format:'all', page:undefined, q:'', pokemon:'', tactic:'' })">{{ t('explore.reset') }}</BaseButton>
+    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t(group && !codes.length ? 'library.empty' : filtered ? 'explore.noMatch' : 'teamShare.listPage.noTeams')">
+      <BaseButton v-if="group && !codes.length" @click="updateQuery({saved:'',page:undefined})">{{ t('library.browse') }}</BaseButton>
+      <BaseButton v-else-if="filtered" @click="updateQuery({ format:'all', page:undefined, q:'', pokemon:'', tactic:'' })">{{ t('explore.reset') }}</BaseButton>
     </AsyncState>
 
     <!-- 隊伍卡片 -->
     <template v-else>
       <div class="teams-grid">
-        <router-link
-          v-for="team in teams"
-          :key="team.shareCode"
-          :to="{ path:localePath('/teams/' + team.shareCode), query:listQuery }"
-          class="team-card"
-        >
-          <div class="team-card-header">
-            <div class="team-card-title-block">
-              <h3 class="team-card-title">{{ team.title }}</h3>
-              <div class="team-tags">
-                <span class="bf-tag">{{ battleFormatLabel(team) }}</span>
-                <span v-for="key in team.tactics" :key="key" class="tactic-tag" :class="{ matched:key === filters.tactic }" :title="t('explore.cues.' + key)">
-                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tacticIcons[key] }}</span>
-                  {{ t('explore.types.' + key) }}
-                </span>
+        <article v-for="team in teams" :key="team.shareCode" class="team-card">
+          <router-link
+            :to="{ path:localePath('/teams/' + team.shareCode), query:listQuery }"
+            class="card-link"
+          >
+            <div class="team-card-header">
+              <div class="team-card-title-block">
+                <h3 class="team-card-title">{{ team.title }}</h3>
+                <div class="team-tags">
+                  <span class="bf-tag">{{ battleFormatLabel(team) }}</span>
+                  <span v-for="key in team.tactics" :key="key" class="tactic-tag" :class="{ matched:key === filters.tactic }" :title="t('explore.cues.' + key)">
+                    <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tacticIcons[key] }}</span>
+                    {{ t('explore.types.' + key) }}
+                  </span>
+                </div>
               </div>
+              <span v-if="team.ownerDisplayName" class="team-card-owner">{{ team.ownerDisplayName }}</span>
             </div>
-            <span v-if="team.ownerDisplayName" class="team-card-owner">{{ team.ownerDisplayName }}</span>
-          </div>
-          <p v-if="team.description" class="team-card-desc">{{ team.description }}</p>
-          <div class="team-card-sprites party-line">
-            <img
-              v-for="(poke, idx) in previewSprites(team)"
-              :key="idx"
-              :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke}.png`"
-              class="team-sprite"
-              :alt="poke?.apiName || ''"
-              :class="{ 'matched-mon':poke?.apiName && selected.has(poke.apiName) }"
-              loading="lazy"
-            />
-          </div>
-          <div class="team-card-meta">
-            <span class="meta-item">
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">visibility</span>
-              {{ team.viewCount }}
-            </span>
-            <span class="meta-item">
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
-              {{ new Date(team.createdAt).toLocaleDateString() }}
-            </span>
-          </div>
-        </router-link>
+            <p v-if="team.description" class="team-card-desc">{{ team.description }}</p>
+            <div class="team-card-sprites party-line">
+              <img
+                v-for="(poke, idx) in previewSprites(team)"
+                :key="idx"
+                :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke}.png`"
+                class="team-sprite"
+                :alt="poke?.apiName || ''"
+                :class="{ 'matched-mon':poke?.apiName && selected.has(poke.apiName) }"
+                loading="lazy"
+              />
+            </div>
+            <div class="team-card-meta">
+              <span class="meta-item">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">visibility</span>
+                {{ team.viewCount }}
+              </span>
+              <span class="meta-item">
+                <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
+                {{ new Date(team.createdAt).toLocaleDateString() }}
+              </span>
+            </div>
+          </router-link>
+          <TeamLibraryActions :team="team" @assign="panel.assign($event)" @compare="panel.openCompare()" />
+        </article>
       </div>
 
       <BasePager :page="page" :total-pages="totalPages" @change="goPage" />
@@ -194,6 +243,13 @@ watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { i
 </template>
 
 <style scoped>
+.saved-search {
+  background:var(--arena-surface); border:1px solid var(--border); border-radius:var(--radius-sm);
+  font:inherit; font-size:var(--fs-sm); font-weight:700; color:var(--text-primary);
+  width:100%; min-height:44px; display:flex; align-items:center; padding:0 12px; gap:8px; margin-bottom:8px;
+}
+.saved-search span:last-child { margin-left:auto }
+.saved-search span:first-child { color:var(--accent-text) }
 .results-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 }
 .team-count { color:var(--text-secondary); font-weight:700; font-size:var(--fs-sm) }
 .team-tags { display:flex; gap:4px 8px; align-items:center; flex-wrap:wrap }
@@ -254,7 +310,7 @@ watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { i
   flex-direction: column;
   gap: 12px;
   min-width: 0;
-  padding: 16px;
+  padding:16px 16px 0;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -263,6 +319,7 @@ watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { i
   color: inherit;
 }
 
+.card-link { display:flex; flex-direction:column; flex:1; gap:12px; text-decoration:none; color:inherit; min-width:0 }
 .team-card:hover {
   border-color: var(--accent-glow);
   background: var(--bg-card-hover);

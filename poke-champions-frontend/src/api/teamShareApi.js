@@ -29,6 +29,9 @@ export const teamShareApi = {
   list: (sort = 'latest', page = 0, size = 20, format = 'all', { q, pokemon, tactic } = {}) =>
     teamClient.get('', { params: { sort, page, size, format, q, pokemon, tactic } }),
 
+  selection: (codes, params) => teamClient.post('/selection', codes, { params }),
+  compare: codes => teamClient.post('/compare', codes),
+
   getMyTeams: () => teamClient.get('/my'),
 
   getByShareCode: (shareCode) => teamClient.get(`/${shareCode}`),
