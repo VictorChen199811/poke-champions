@@ -26,6 +26,7 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
     String PUBLIC_TEAMS = """
             FROM shared_team t
             WHERE t.is_public AND NOT t.expired AND t.owner_id IS NOT NULL
+              AND (:codes = '' OR t.share_code = ANY(string_to_array(:codes, ',')))
               AND (:format = 'all' OR t.battle_format = :format)
               AND (:title = '' OR strpos(lower(t.title), lower(:title)) > 0)
               AND (:members = '[]' OR t.team_snapshot @> CAST(:members AS jsonb))
@@ -34,7 +35,20 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
 
     @Query(value = "SELECT t.* " + PUBLIC_TEAMS, countQuery = "SELECT COUNT(*) " + PUBLIC_TEAMS, nativeQuery = true)
     Page<SharedTeam> listPublic(@Param("format") String format, @Param("title") String title,
-                                @Param("members") String members, @Param("path") String path, Pageable pageable);
+                                @Param("members") String members, @Param("path") String path,
+                                @Param("codes") String codes, Pageable pageable);
+
+    @Query("""
+            SELECT t.shareCode FROM SharedTeam t WHERE t.shareCode IN :codes
+            AND t.isPublic = true AND t.expired = false AND t.owner IS NOT NULL
+            """)
+    List<String> publicCodes(@Param("codes") List<String> codes);
+
+    @Query("""
+            SELECT t FROM SharedTeam t WHERE t.shareCode IN :codes
+            AND t.isPublic = true AND t.expired = false AND t.owner IS NOT NULL
+            """)
+    List<SharedTeam> publicTeams(@Param("codes") List<String> codes);
 
     long countByIsPublicTrue();
     long countByReportCountGreaterThan(int threshold);

@@ -63,6 +63,19 @@ public class TeamShareService {
 
     public Page<SharedTeam> listPublic(String sort, String format, int page, int size,
                                        String title, List<String> pokemon, TeamTactic tactic) {
+        return listPublic(sort, format, page, size, title, pokemon, tactic, List.of());
+    }
+
+    public List<String> publicCodes(List<String> codes) {
+        return repo.publicCodes(codes);
+    }
+
+    public List<SharedTeam> publicTeams(List<String> codes) {
+        return repo.publicTeams(codes);
+    }
+
+    public Page<SharedTeam> listPublic(String sort, String format, int page, int size, String title,
+                                       List<String> pokemon, TeamTactic tactic, List<String> codes) {
         // JSON containment requires all selected members, in any slot order.
         var members = JsonNodeFactory.instance.arrayNode();
         for (String name : pokemon) members.addObject().putObject("pokemon").put("apiName", name);
@@ -70,7 +83,8 @@ public class TeamShareService {
                 ? Sort.by(Sort.Direction.DESC, "view_count")
                 : Sort.by(Sort.Direction.DESC, "created_at");
         Pageable pageable = PageRequest.of(page, size, ordering.and(Sort.by(Sort.Direction.DESC, "id")));
-        return repo.listPublic(format, title, members.toString(), tactic == null ? "$" : tactic.path(), pageable);
+        return repo.listPublic(format, title, members.toString(), tactic == null ? "$" : tactic.path(),
+                String.join(",", codes), pageable);
     }
 
     @Transactional

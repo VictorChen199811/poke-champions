@@ -5,6 +5,8 @@ import com.pokechampions.backend.entity.AppUser;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.service.TeamShareService;
 import com.pokechampions.backend.service.TeamTactic;
+import com.pokechampions.backend.service.TeamLibraryService;
+import java.util.HashSet;
 import com.pokechampions.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -74,6 +76,38 @@ public class TeamShareController {
             @RequestParam(defaultValue = "") String pokemon,
             @RequestParam(defaultValue = "") String tactic) {
 
+        return search(sort, format, page, size, q, pokemon, tactic, List.of());
+    }
+
+    // Batch references stay out of URLs. Both lookups use the public visibility policy
+    // and do not increment the view count of every team in a collection.
+    @PostMapping("/selection")
+    public ResponseEntity<?> selection(@RequestBody List<String> codes,
+            @RequestParam(defaultValue = "latest") String sort,
+            @RequestParam(defaultValue = "all") String format,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String pokemon,
+            @RequestParam(defaultValue = "") String tactic) {
+        if (!validCodes(codes, TeamLibraryService.MAX_SAVED)) return badRequest("Invalid selection");
+        return search(sort, format, page, size, q, pokemon, tactic, codes);
+    }
+
+    @PostMapping("/compare")
+    public ResponseEntity<?> compare(@RequestBody List<String> codes) {
+        if (!validCodes(codes, TeamLibraryService.MAX_COMPARE)) return badRequest("Invalid selection");
+        var rows = service.publicTeams(codes).stream().map(this::toPublicMap).toList();
+        return ResponseEntity.ok().header("Cache-Control", "private, no-store").body(rows);
+    }
+
+    private boolean validCodes(List<String> codes, int limit) {
+        return !codes.isEmpty() && codes.size() <= limit && codes.stream().allMatch(TeamLibraryService::validCode)
+                && new HashSet<>(codes).size() == codes.size();
+    }
+
+    private ResponseEntity<?> search(String sort, String format, int page, int size, String q,
+                                     String pokemon, String tactic, List<String> codes) {
         if (page < 0 || size < 1 || !("all".equals(format) || "singles".equals(format) || "doubles".equals(format))) {
             return ResponseEntity.badRequest().build();
         }
@@ -85,7 +119,7 @@ public class TeamShareController {
             return badRequest("Invalid Pokemon selection");
         }
         size = Math.min(size, 100);
-        Page<SharedTeam> result = service.listPublic(sort, format, page, size, q.strip(), names, selected);
+        Page<SharedTeam> result = service.listPublic(sort, format, page, size, q.strip(), names, selected, codes);
 
         var items = result.getContent().stream().map(this::toListItem).toList();
         Map<String, Object> response = new LinkedHashMap<>();
@@ -95,6 +129,11 @@ public class TeamShareController {
         response.put("totalElements", result.getTotalElements());
         response.put("totalPages", result.getTotalPages());
 
+        if (!codes.isEmpty()) {
+            var available = new HashSet<>(service.publicCodes(codes));
+            response.put("unavailable", codes.stream().filter(code -> !available.contains(code)).toList());
+            return ResponseEntity.ok().header("Cache-Control", "private, no-store").body(response);
+        }
         return ResponseEntity.ok(response);
     }
 
