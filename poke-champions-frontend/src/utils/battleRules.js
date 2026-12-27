@@ -29,6 +29,13 @@ export function isKnownStatusMove(move) {
   return move.power != null && move.power !== '' && Number.isFinite(pw) && pw < 1
 }
 
+// 名冊招式使用 type.name，舊版隊伍快照則可能只存 typeName 或字串。
+export function attackType(move) {
+  if (!move || isKnownStatusMove(move)) return ''
+  const name = String(move.type?.name || move.typeName || move.type || '').toLowerCase()
+  return ALL_TYPES.includes(name) ? name : ''
+}
+
 /* ═══ 屬性 ═══ */
 
 export function resolveTypesFromPayload(payload) {

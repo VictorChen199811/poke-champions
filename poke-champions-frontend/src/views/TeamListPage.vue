@@ -1,4 +1,6 @@
 <script setup>
+import { useTeamStore } from '../composables/useTeamStore'
+import { useBattlePreference } from '../composables/useBattlePreference'
 import { useTeamLibrary } from '../composables/useTeamLibrary'
 import TeamLibraryPanel from '../components/TeamLibraryPanel.vue'
 import TeamLibraryActions from '../components/TeamLibraryActions.vue'
@@ -16,6 +18,8 @@ import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 
 const { t } = useI18n()
+const { teamMembers } = useTeamStore()
+const { teamFormat } = useBattlePreference()
 const { localePath } = useLocalePath()
 const route = useRoute()
 const router = useRouter()
@@ -138,6 +142,10 @@ watch(group, value => {
     <PageHeader icon="explore" :title="t('teamShare.listPage.title')">
       <template #actions>
         <div class="page-header-actions">
+          <BaseButton v-if="teamMembers.some(m => m.pokemon)" class="checkup-link" icon="health_and_safety"
+            :to="{path:localePath('/team-builder'), query:{checkup:format === 'all' ? teamFormat : format}}">
+            {{ t('checkup.title') }}
+          </BaseButton>
           <BaseButton variant="primary" icon="construction" :to="localePath('/team-builder')">
             {{ t('teamShare.listPage.goToTeamBuilder') }}
           </BaseButton>
@@ -257,6 +265,11 @@ watch(group, value => {
 .tactic-tag .material-symbols-rounded { font-size:16px }
 .tactic-tag.matched { color:var(--accent-text) }
 .team-card-sprites .matched-mon { box-shadow:inset 0 -3px var(--arena-track) }
+@media (max-width:540px) {
+  .team-list-page :deep(.ph-actions:has(.checkup-link)),
+  .page-header-actions:has(.checkup-link) { width:100%; }
+  .page-header-actions:has(.checkup-link) .btn { flex:1 1 42%; padding-inline:6px; white-space:normal; min-height:44px; }
+}
 .page-header-actions {
   display: flex;
   align-items: center;

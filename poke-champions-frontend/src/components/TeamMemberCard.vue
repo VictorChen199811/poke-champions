@@ -24,7 +24,7 @@ const { localePath } = useLocalePath()
 const m = computed(() => props.member)
 
 function natureLabelZh(id) {
-  return t('pokemon.natures.' + id)
+  return id && Object.hasOwn(NATURE_DEFS, id) ? t('pokemon.natures.' + id) : '—'
 }
 
 function natureEffect(id) {

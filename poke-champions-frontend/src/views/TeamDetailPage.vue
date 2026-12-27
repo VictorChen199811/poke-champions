@@ -1,4 +1,5 @@
 <script setup>
+import TeamCheckup from '../components/TeamCheckup.vue'
 import { teamListQuery, tacticIcons } from '../utils/teamExplorer'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BaseToast from '../components/ui/BaseToast.vue'
@@ -43,6 +44,7 @@ const loading = ref(true)
 const notFound = ref(false)
 
 const isEditing = ref(false)
+const checkupOpen = ref(false)
 const editTitle = ref('')
 const editDescription = ref('')
 const editRentalCode = ref('')
@@ -80,6 +82,14 @@ const filledMembers = computed(() =>
     .filter(m => m.pokemon)
     .map(m => ({ ...m, types: effectiveTypesOf(m) })),
 )
+
+const checkupMembers = computed(() => filledMembers.value.map(m => ({
+  ...m, display:effectivePokemonOf(m),
+})))
+function importFromCheckup() {
+  checkupOpen.value = false
+  requestImport(team.value)
+}
 
 // 分享連結：不含查詢參數的隊伍網址（來源參數由 ShareActions 加上）
 const teamShareUrl = computed(() =>
@@ -386,6 +396,9 @@ onMounted(() => {
             <BaseButton variant="primary" icon="construction" :disabled="!filledMembers.length" @click="requestImport(team)">
               {{ t('teamShare.detailPage.importToBuilder') }}
             </BaseButton>
+            <BaseButton class="checkup-open" icon="health_and_safety" :disabled="!filledMembers.length" @click="checkupOpen=true">
+              {{ t('checkup.title') }}
+            </BaseButton>
             <BaseButton icon="photo_library" :disabled="!filledMembers.length" @click="shareCardVisible = true">
               {{ t('teamShareCard.open') }}
             </BaseButton>
@@ -455,6 +468,8 @@ onMounted(() => {
 
       <p v-if="!isEditing && team.description" class="team-description">{{ team.description }}</p>
 
+      <TeamCheckup v-if="checkupOpen && !isEditing" :members="checkupMembers" :format="team.battleFormat || 'doubles'"
+        @close="checkupOpen=false" @import="importFromCheckup" />
       <TeamLibraryPanel v-if="!isEditing && team.isPublic && !team.expired" :team="team" />
 
       <!-- Members -->

@@ -1,5 +1,5 @@
 import { ALL_TYPES } from '../composables/useTeamStore'
-import { defenseMultipliers, isKnownStatusMove } from './battleRules'
+import { defenseMultipliers, attackType } from './battleRules'
 
 // Same defensive modifiers and damaging-move definition as the team overview.
 export function analyzeLineup(members) {
@@ -12,8 +12,8 @@ export function analyzeLineup(members) {
       for (const type of ALL_TYPES) if (match[type] > 1) counts[type]++
     } else incomplete = true
     for (const move of member.moves || []) {
-      const type = String(move?.type || '').toLowerCase()
-      if (ALL_TYPES.includes(type) && !isKnownStatusMove(move)) coverage.add(type)
+      const type = attackType(move)
+      if (type) coverage.add(type)
     }
   }
   const weaknesses = Object.entries(counts).filter(([,count]) => count >= 2).sort((a,b) => b[1] - a[1])

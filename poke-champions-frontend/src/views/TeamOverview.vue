@@ -15,7 +15,7 @@ import { useAuth } from '../composables/useAuth'
 import ShareCardModal from '../components/ShareCardModal.vue'
 import TeamMemberCard from '../components/TeamMemberCard.vue'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
-import { defenseMultipliers, isKnownStatusMove } from '../utils/battleRules'
+import { defenseMultipliers, attackType } from '../utils/battleRules'
 import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
 import { trackEvent } from '../utils/analytics'
 
@@ -50,6 +50,7 @@ const teamDefenseAnalysis = computed(() => {
   const perType = ALL_TYPES.map(atkType => {
     let weakCount = 0, resistCount = 0, immuneCount = 0
     members.forEach(m => {
+      if (!m.types?.length) return
       const mult = defenseMultipliers(m.types, m.ability)[atkType]
       if (mult === 0) immuneCount++
       else if (mult > 1) weakCount++
@@ -69,7 +70,8 @@ const teamTypesCoverage = computed(() => {
   filledMembers.value.forEach(m => {
     m.moves.forEach(mv => {
       // 變化招不算攻擊覆蓋
-      if (mv?.type && !isKnownStatusMove(mv)) attackTypes.add(mv.type)
+      const type = attackType(mv)
+      if (type) attackTypes.add(type)
     })
   })
   return ALL_TYPES.map(tp => ({

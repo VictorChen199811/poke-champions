@@ -1,4 +1,6 @@
 <script setup>
+import TeamCheckup from '../components/TeamCheckup.vue'
+import { speciesKey } from '../utils/teamCheckup'
 import BuildPlanner from '../components/BuildPlanner.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import BaseToast from '../components/ui/BaseToast.vue'
@@ -18,7 +20,7 @@ import { NATURE_DEFS } from '../constants/pokemonNatures'
 import {
   useTeamStore, markTeamSource, ALL_TYPES, TYPE_ZH,
   STAT_KEYS, STAT_LABELS, STAT_COLORS, TOTAL_EV, MAX_PER, CATEGORY_LABELS,
-  getAttackEffectiveness, getDefenseMultipliers, calcStat,
+  getAttackEffectiveness, calcStat,
 } from '../composables/useTeamStore'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useRoute, useRouter } from 'vue-router'
@@ -45,7 +47,7 @@ import {
 } from '../utils/showdownTeamImport'
 import { isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
 import {
-  normalizeAlphaNumLower,
+  attackType, defenseMultipliers, normalizeAlphaNumLower,
   resolveTypesFromPayload,
   isMegaPokemon,
   scoreStonePrefixToBase,
@@ -70,7 +72,7 @@ const {
 } = useTeamStore()
 
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
-const META_BATTLE_MODE = normalizeBattleMode(useBattlePreference().teamFormat.value)
+const META_BATTLE_MODE = normalizeBattleMode(route.query.checkup, normalizeBattleMode(useBattlePreference().teamFormat.value))
 const rankedSource = isOpggMetaSource()
 const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)
@@ -230,6 +232,12 @@ onMounted(async () => {
     dataLoading.value = false
   }
   await applyAddFromQuery()
+  if (route.query.checkup && filledCount.value) {
+    checkupOpen.value = true
+    const query = { ...route.query }
+    delete query.checkup
+    router.replace({ query })
+  }
   const planned = teamMembers.findIndex(m => m.pokemon?.apiName === route.query.member)
   if (route.query.plan && route.query.member && planned >= 0) activeSlot.value = planned
 })
@@ -454,10 +462,6 @@ const filteredPokemon = computed(() => {
 // ═══════════════════════════════════════════════════
 //  同一隊不可重複（官方規則以全國圖鑑編號判定，地區形態也算同一種）
 // ═══════════════════════════════════════════════════
-function speciesKey(p) {
-  const dex = Number(p?.nationalDexNumber)
-  return Number.isFinite(dex) && dex > 0 ? `dex:${dex}` : `api:${String(p?.apiName || '').toLowerCase()}`
-}
 
 /** 除了正在編輯的那一格以外，各種族在哪一格 */
 const otherSlotBySpecies = computed(() => {
@@ -937,11 +941,33 @@ function chooseSlot(idx) {
   if (!dataLoading.value && !teamMembers[idx].pokemon) pokemonPickerOpen.value = true
 }
 
+const checkupOpen = ref(false)
+const checkupMembers = computed(() => teamMembers.map((m, slotIdx) => ({
+  ...m, slotIdx, types:resolvedTypesBySlot.value[slotIdx], display:effectivePokemonBySlot.value[slotIdx],
+})).filter(m => m.pokemon))
+
+async function applyPartner({ slot, pokemon, previous }) {
+  const member = teamMembers[slot]
+  if (!member || member.pokemon?.apiName !== previous ||
+    teamMembers.some(m => m.pokemon && speciesKey(m.pokemon) === speciesKey(pokemon))) return
+  const before = snapshotMember(member)
+  checkupOpen.value = false
+  activeSlot.value = slot
+  editTab.value = 'stats'
+  await selectPokemon(pokemon)
+  if (member.pokemon?.apiName !== pokemon.apiName) return
+  showUndo(t('teamBuilder.quickAdd.added', { name:pokemonDisplayName(pokemon), slot:slot + 1 }), () => {
+    if (member.pokemon?.apiName === pokemon.apiName) restoreSlot(slot, before)
+  })
+}
+
 async function selectPokemon(p) {
   // 已在其他格的同種寶可夢不能再選（清單上也已標示為不可選）
   if (inTeamSlot(p) >= 0) return
   const member = teamMembers[activeSlot.value]
   member.pokemon = p
+  member.types = resolveTypesFromPayload(p)
+  member._learnableMoves = []
   member.statPoints = { hp:0, attack:0, defense:0, specialAttack:0, specialDefense:0, speed:0 }
   member.nature = 'serious'
   member.moves = [null, null, null, null]
@@ -958,6 +984,7 @@ async function selectPokemon(p) {
     pokemonRosterApi.getPokemonAbilities(p.apiName),
   ])
 
+  if (member.pokemon?.apiName !== p.apiName) return
   if (typesRes.status === 'fulfilled') {
     const td = typesRes.value.data
     const types = resolveTypesFromPayload(td)
@@ -966,7 +993,7 @@ async function selectPokemon(p) {
       pokemonTypesCache.value.set(String(p.apiName).toLowerCase(), types)
     }
   } else {
-    member.types = []
+    member.types = resolveTypesFromPayload(p)
     console.error('載入屬性失敗', typesRes.reason)
   }
 
@@ -1257,7 +1284,7 @@ const teamAttackCoverage = computed(() => {
   members.forEach(m => {
     m.moves.forEach(mv => {
       if (!mv) return
-      const typeName = mv.type?.name || mv.typeName || mv.type
+      const typeName = attackType(mv)
       if (typeName) attackTypes.add(typeName)
     })
   })
@@ -1275,19 +1302,24 @@ const teamAttackCoverage = computed(() => {
 // ═══════════════════════════════════════════════════
 //  隊伍防禦分析
 // ═══════════════════════════════════════════════════
-const teamDefenseAnalysis = computed(() => {
-  const members = teamMembers
+const teamMembersWithPokemon = computed(() =>
+  teamMembers
     .map((member, idx) => ({
       ...member,
-      _resolvedTypes: resolvedTypesBySlot.value[idx] || [],
+      defenses: resolvedTypesBySlot.value[idx]?.length ? defenseMultipliers(resolvedTypesBySlot.value[idx], member.ability) : null,
     }))
-    .filter((m) => m.pokemon)
+    .filter((m) => m.pokemon),
+)
+
+const teamDefenseAnalysis = computed(() => {
+  const members = teamMembersWithPokemon.value
   if (members.length === 0) return { perType: [], warnings: [], memberCount: 0 }
 
   const perType = ALL_TYPES.map(atkType => {
     let weakCount = 0, resistCount = 0, immuneCount = 0
     members.forEach(m => {
-      const mult = getDefenseMultipliers(m._resolvedTypes)[atkType]
+      if (!m.defenses) return
+      const mult = m.defenses[atkType]
       if (mult === 0) immuneCount++
       else if (mult > 1) weakCount++
       else if (mult < 1) resistCount++
@@ -1299,14 +1331,6 @@ const teamDefenseAnalysis = computed(() => {
   return { perType, warnings, memberCount: members.length }
 })
 
-const teamMembersWithPokemon = computed(() =>
-  teamMembers
-    .map((member, idx) => ({
-      ...member,
-      _resolvedTypes: resolvedTypesBySlot.value[idx] || [],
-    }))
-    .filter((m) => m.pokemon),
-)
 const pokemonByLimitlessSlug = computed(() => buildPokemonByLimitlessSlugMap(allPokemon.value))
 
 function threatDisplayName(speciesId) {
@@ -1320,7 +1344,7 @@ function threatMoveType(moveName) {
   if (!map || map.size === 0) return ''
   for (const k of metaStringLookupKeys(moveName)) {
     const hit = map.get(k)
-    const typeName = String(hit?.typeName || hit?.type?.name || '').toLowerCase()
+    const typeName = attackType(hit)
     if (typeName) return typeName
   }
   return ''
@@ -1344,7 +1368,7 @@ function teamCounterAnalysisVsThreat(threatTypes, members) {
     let bestMove = null
     for (const mv of moves) {
       if (!mv) continue
-      const atkType = String(mv.type?.name || mv.typeName || mv.type || '').toLowerCase()
+      const atkType = attackType(mv)
       if (!atkType) continue
       const mult = moveTypeMultiplierVsTypes(atkType, threatTypes)
       if (mult > best) {
@@ -1414,10 +1438,11 @@ const teamMetaMatchup = computed(() => {
       const moveName = mv?.moveName
       const rate = Number(mv?.presenceRate) || 0
       const mType = threatMoveType(moveName)
+      if (!mType) continue
       let memberMultSum = 0
       let dangerCount = 0
       for (const member of members) {
-        const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+        const mult = member.defenses?.[mType] ?? 1
         memberMultSum += mult
         if (mult >= 2) dangerCount += 1
       }
@@ -1439,7 +1464,7 @@ const teamMetaMatchup = computed(() => {
           prev.dangerCount = Math.max(prev.dangerCount, dangerCount)
           prev.sample += 1
           members.forEach((member, idx) => {
-            const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+            const mult = member.defenses?.[mType] ?? 1
             if (mult >= 2) {
               const name = member.pokemon ? pokemonDisplayName(member.pokemon) : t('teamBuilder.position', { n: idx + 1 })
               const old = prev.threatenedByMember[idx]
@@ -1453,7 +1478,7 @@ const teamMetaMatchup = computed(() => {
       }
 
       members.forEach((member, idx) => {
-        const mult = moveTypeMultiplierVsTypes(mType, member._resolvedTypes)
+        const mult = member.defenses?.[mType] ?? 1
         if (mult >= 2) {
           const name = member.pokemon ? pokemonDisplayName(member.pokemon) : t('teamBuilder.position', { n: idx + 1 })
           const prev = pressuredByMember[idx]
@@ -1738,6 +1763,9 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 
     <!-- ═══ 隊伍摘要（編輯時常駐，不用捲到下方就能看到調整的影響） ═══ -->
     <section v-if="filledCount" class="summary-bar" :aria-label="t('teamBuilder.summaryBar.label')">
+      <BaseButton class="checkup-open" variant="primary" icon="health_and_safety" :disabled="dataLoading" @click="checkupOpen=true">
+        {{ t('checkup.title') }}
+      </BaseButton>
       <button type="button" class="summary-chip" @click="openSynergy('attack')">
         <span translate="no" class="material-symbols-rounded" aria-hidden="true">swords</span>
         {{ attackCoverageSummary }}
@@ -1755,6 +1783,9 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
         <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_downward</span>
       </button>
     </section>
+
+    <TeamCheckup v-if="checkupOpen && filledCount" :members="checkupMembers" :format="META_BATTLE_MODE"
+      editable @close="checkupOpen=false" @apply="applyPartner" />
 
     <!-- ═══ 主內容區：左側編輯 + 右側分析 ═══ -->
     <div v-if="dataLoading" class="builder-loading" role="status" aria-live="polite">

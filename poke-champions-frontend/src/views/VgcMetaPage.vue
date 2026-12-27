@@ -1,4 +1,6 @@
 <script setup>
+import BaseButton from '../components/ui/BaseButton.vue'
+import { useTeamStore } from '../composables/useTeamStore'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -24,6 +26,7 @@ import { isOpggMetaSource, normalizeBattleMode, rankedSourceLabel, vgcMetaApi } 
 import RankedSourceAttribution from '../components/RankedSourceAttribution.vue'
 
 const { t, locale } = useI18n()
+const { teamMembers } = useTeamStore()
 const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
@@ -592,6 +595,11 @@ async function loadGlobalSnapshot() {
 }
 
 function closeModal() {
+  if (route.query.species) {
+    const query = { ...route.query }
+    delete query.species
+    router.replace({ query })
+  }
   selectedSpeciesId.value = null
   detailData.value = null
   detailSectionsOpen.value = { abilities: true, moves: true, items: true, teammates: true }
@@ -684,6 +692,7 @@ watch(battleMode, () => {
   selectedSpeciesId.value = null
   detailData.value = null
   const query = { ...route.query, mode: battleMode.value }
+  delete query.species
   router.replace({ query })
   loadGlobalSnapshot()
   if (activeTab.value === 'moves') loadSmogonMoves()
@@ -731,6 +740,10 @@ onMounted(async () => {
   itemLookup.value = itemMap
   abilityLookup.value = abilityMap
 
+  const species = route.query.species
+  if (!selectedSpeciesId.value && species && speciesBring.value.some(row => row.speciesId === species)) {
+    await selectSpecies(species)
+  }
   if (route.query.highlight && !rankedSource) {
     await toggleMoveDetails(String(route.query.highlight))
     activeTab.value = 'moves'
@@ -743,6 +756,10 @@ onMounted(async () => {
     <PageHeader icon="insights" :title="t('vgcMetaPage.title')">
       <template #actions>
         <div class="header-actions">
+          <BaseButton v-if="teamMembers.some(m => m.pokemon)" class="checkup-link" icon="health_and_safety"
+            :to="{path:localePath('/team-builder'),query:{checkup:rankedSource ? battleMode : 'double'}}">
+            {{ t('checkup.title') }}
+          </BaseButton>
           <label v-if="rankedSource" class="format-field">
             <span>{{ t('vgcMetaPage.modeLabel') }}</span>
             <select v-model="battleMode" class="format-select">
@@ -1332,6 +1349,7 @@ onMounted(async () => {
 .find-teams { min-height:44px; align-self:flex-start }
 .header-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
