@@ -1,4 +1,5 @@
 <script setup>
+import { SP_ORDER, NB_ORDER, encodeSide, toBase64Url } from '../utils/damageShare'
 import PlannerSync from '../components/PlannerSync.vue'
 import { useBuildGoals } from '../composables/useBuildGoals'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -570,6 +571,7 @@ function itemLabel(item) {
   const hit = itemCatalogBySlug.value.get(item.id)
   const name = (hit && localizedName(hit)) || slugFallbackName(item.id)
   if (item.boostType) return t('damageCalc.typeBoostItem', { name, type: t('pokemon.types.' + item.boostType) })
+  if (!item.berryType) return name
   const type = t('pokemon.types.' + item.berryType)
   return item.berryType === 'normal'
     ? t('damageCalc.berryResistNormal', { name, type })
@@ -886,18 +888,6 @@ function compareRecommended() {
 }
 
 /* ── 分享連結 ── */
-const SP_ORDER = ALL_STAT_KEYS
-const NB_ORDER = ['attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
-function encodeSide(box, extraKeys) {
-  const o = {
-    p: box.pokemon?.apiName,
-    sp: SP_ORDER.map((k) => box.statPoints[k] || 0),
-    n: NB_ORDER.map((k) => box.natureBoost[k] || 0),
-    ab: box.ability, it: box.item, r: box.rank, st: box.status, hp: box.hpPct,
-  }
-  for (const k of extraKeys) o[k] = box[k]
-  return o
-}
 const ATK_EXTRA = ['crit', 'abilityOn', 'alliesFainted', 'boostCount', 'metronomeUses']
 const DEF_EXTRA = ['atkRank']
 function buildShareState() {
@@ -912,12 +902,6 @@ function buildShareState() {
     } : null,
     c: pinnedMoves.value.map(moveSlug),
   }
-}
-function toBase64Url(str) {
-  const bytes = new TextEncoder().encode(str)
-  let bin = ''
-  for (const b of bytes) bin += String.fromCharCode(b)
-  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 }
 function fromBase64Url(s) {
   const bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/'))

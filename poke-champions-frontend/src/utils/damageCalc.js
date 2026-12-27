@@ -124,6 +124,7 @@ export const DAMAGE_ABILITIES = {
   'multiscale': 'defender', 'fur-coat': 'defender', 'solid-rock': 'defender', 'filter': 'defender',
   'thick-fat': 'defender', 'heatproof': 'defender', 'purifying-salt': 'defender', 'fluffy': 'defender',
   'aura-guard': 'defender', 'marvel-scale': 'defender', 'grass-pelt': 'defender', 'dry-skin': 'defender',
+  'storm-drain': 'defender', 'well-baked-body': 'defender',
   'levitate': 'defender', 'eelevate': 'defender', 'volt-absorb': 'defender', 'lightning-rod': 'defender',
   'motor-drive': 'defender', 'water-absorb': 'defender', 'sap-sipper': 'defender', 'earth-eater': 'defender',
   'bulletproof': 'defender', 'soundproof': 'defender', 'queenly-majesty': 'defender', 'armor-tail': 'defender',
@@ -143,7 +144,7 @@ const MOLD_BREAKABLE = new Set(['dry-skin', 'earth-eater', 'eelevate', 'filter',
   'fur-coat', 'grass-pelt', 'heatproof', 'levitate', 'lightning-rod', 'marvel-scale', 'motor-drive',
   'multiscale', 'punk-rock', 'purifying-salt', 'queenly-majesty', 'armor-tail', 'sap-sipper', 'shell-armor',
   'battle-armor', 'solid-rock', 'soundproof', 'thick-fat', 'unaware', 'volt-absorb', 'water-absorb',
-  'water-bubble', 'bulletproof', 'aura-guard'])
+  'water-bubble', 'bulletproof', 'aura-guard', 'storm-drain', 'well-baked-body'])
 
 /** 破格是否讓防禦方特性失效 */
 export function effectiveDefAbility(atkAbility, defAbility) {
@@ -171,8 +172,8 @@ export function applyTypeChangeAbility(moveType, atkAbility, moveFlags = '') {
 export function abilityImmunity({ moveType, moveFlags = '', defAbility, defItem }) {
   const a = defAbility
   if (moveType === 'grass' && a === 'sap-sipper') return a
-  if (moveType === 'fire' && a === 'flash-fire') return a
-  if (moveType === 'water' && (a === 'dry-skin' || a === 'water-absorb')) return a
+  if (moveType === 'fire' && (a === 'flash-fire' || a === 'well-baked-body')) return a
+  if (moveType === 'water' && (a === 'dry-skin' || a === 'water-absorb' || a === 'storm-drain')) return a
   if (moveType === 'electric' && ['lightning-rod', 'motor-drive', 'volt-absorb'].includes(a)) return a
   if (moveType === 'ground' && ['levitate', 'eelevate', 'earth-eater'].includes(a)) return a
   if (moveFlags.includes('B') && a === 'bulletproof') return a
@@ -247,6 +248,7 @@ export const TYPE_BOOST_ITEMS = [
 export const OTHER_ITEM = 'other-item'
 
 export const ATK_ITEMS = [
+  { id: 'choice-band' }, { id: 'choice-specs' },
   { id: 'life-orb',     label: 'itemLifeOrb' },
   { id: 'expert-belt',  label: 'itemExpertBelt' },
   { id: 'muscle-band',  label: 'itemMuscleBand' },
@@ -288,6 +290,7 @@ export const RESIST_BERRIES = [
 ]
 
 export const DEF_ITEMS = [
+  { id: 'assault-vest' }, { id: 'eviolite' },
   ...RESIST_BERRIES.map((b) => ({ id: b.id, berryType: b.type })),
   { id: 'air-balloon', label: 'itemAirBalloon' },
   { id: OTHER_ITEM,    label: 'itemOther' },

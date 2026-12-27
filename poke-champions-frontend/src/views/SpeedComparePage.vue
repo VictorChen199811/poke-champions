@@ -261,12 +261,26 @@ function applySharedLineupFromQuery() {
 function lineupNames(slots) {
   return slots.map((s) => s.pokemon?.apiName).filter(Boolean)
 }
+// The link carries a frozen matchup. Hide it as soon as either lineup changes.
+const matchup = computed(() => {
+  const parts = queryString(route.query.matchup).split(',')
+  const allies = lineupNames(allySlots.value)
+  const foes = lineupNames(foeSlots.value)
+  if (parts.length !== 3 || allies.length !== 1 || foes.length !== 1 ||
+    allies[0] !== route.query.ally || foes[0] !== route.query.foes ||
+    !parts.slice(0,2).every(v => /^[1-9]\d{0,3}$/.test(v)) || !['normal','wind','room'].includes(parts[2])) return null
+  const own = Number(parts[0]), rival = Number(parts[1])
+  const first = parts[2] === 'room' ? own < rival : own > rival
+  return { own,rival,rule:parts[2],order:own === rival ? 'tie' : first ? 'faster' : 'slower',
+    ally:pokeLabel(allySlots.value.find(s=>s.pokemon).pokemon), foe:pokeLabel(foeSlots.value.find(s=>s.pokemon).pokemon) }
+})
 function speedShareUrl() {
   const query = {}
   const allies = lineupNames(allySlots.value)
   const foes = lineupNames(foeSlots.value)
   if (allies.length) query.ally = allies.join(',')
   if (foes.length) query.foes = foes.join(',')
+  if (matchup.value) query.matchup = route.query.matchup
   return new URL(router.resolve({ path: route.path, query }).href, window.location.origin).href
 }
 
@@ -295,6 +309,14 @@ onMounted(async () => {
     <AsyncState v-if="loading" />
 
     <template v-else>
+      <section v-if="matchup" class="speed-snapshot arena-strip">
+        <h2>{{ t('checkup.title') }} · {{ t('duel.' + matchup.rule) }}</h2>
+        <div>
+          <span>{{ matchup.ally }} <b>{{ matchup.own }}</b></span>
+          <strong>{{ t('duel.' + matchup.order) }}</strong>
+          <span>{{ matchup.foe }} <b>{{ matchup.rival }}</b></span>
+        </div>
+      </section>
       <BuildPlanner :roster="rosterSorted" :allies="allySlots.map(s => s.pokemon).filter(Boolean)"
         :foes="foeSlots.map(s => s.pokemon).filter(Boolean)" @compare="compareRival" />
       <section class="team-import-card arena-strip">
@@ -472,6 +494,11 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.speed-snapshot { padding:12px; margin:0 0 16px; }
+.speed-snapshot h2 { font-size:var(--fs-sm); color:var(--text-secondary); }
+.speed-snapshot div { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; gap:8px; font-size:var(--fs-sm); overflow-wrap:anywhere; }
+.speed-snapshot b { display:block; font:italic 800 26px var(--arena-numbers); }
+.speed-snapshot strong { color:var(--accent-text); }
 .speed-compare-page {
   padding-bottom: 48px;
 }

@@ -1,6 +1,9 @@
 <script setup>
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { tally } from '../utils/checkupBattle'
+import CheckupDuel from './CheckupDuel.vue'
+import { useCheckupBattle } from '../composables/useCheckupBattle'
 import BaseModal from './ui/BaseModal.vue'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useVgcMetaCached } from '../composables/useVgcMetaCached'
@@ -9,7 +12,7 @@ import { pokemonRosterApi } from '../api/pokemonRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
-import { checkTeam, checkupMeta, recommendPartners } from '../utils/teamCheckup'
+import { checkTeam, checkupMeta } from '../utils/teamCheckup'
 
 const props = defineProps({
   members:{ type:Array, required:true },
@@ -31,6 +34,7 @@ const selected = ref('')
 const target = ref(null)
 const pending = ref(null)
 const cancelButton = ref(null)
+const bringSet = ref(false)
 const pane = ref('defense')
 const board = ref(null)
 const typeName = type => t('pokemon.types.' + type)
@@ -40,6 +44,8 @@ const multiplier = n => n == null ? '?' : n + '×'
 const metaLink = id => ({ path:localePath('/meta'), query:{ mode:mode.value, species:id } })
 const examples = p => ({ path:localePath('/teams'), query:{ format:mode.value + 's', pokemon:p.apiName } })
 function switchPane(next) {
+  if (next === 'battle') battleOn.value = true
+  if (next === 'defense') battleOn.value = false
   pane.value = next
   board.value?.scrollTo(0,0)
 }
@@ -72,7 +78,23 @@ const slot = computed(() => {
   return props.members[values.indexOf(Math.max(...values))]?.slotIdx ?? 0
 })
 const outgoing = computed(() => props.members.find(m => m.slotIdx === slot.value))
-const options = computed(() => recommendPartners(report.value,roster.value,meta.value,focus.value.type,slot.value))
+const battleOn = ref(false)
+const { selectedFoe, rule, busy, foeEntry, foe, teamDuels, options } = useCheckupBattle({
+  enabled:battleOn, report, roster, meta, focus, slot, mode, retry,
+})
+const active = ref(null)
+const duel = computed(() => teamDuels.value.find(d => d && d.own.member.slotIdx === active.value) ||
+  teamDuels.value.find(d => d?.attack) || teamDuels.value.find(Boolean))
+const ready = computed(() => battleOn.value && !!foe.value?.fighter.moves.length)
+function countText(metric, fraction = false) {
+  if (!metric.total) return '—'
+  return fraction ? metric.count + '/' + metric.total : metric.count
+}
+const summary = computed(() => tally(teamDuels.value))
+function projected(candidate) {
+  return tally([...teamDuels.value.filter(d => d?.own.member.slotIdx !== slot.value), candidate])
+}
+
 const unprotected = computed(() => report.value.defense.filter(r => r.weak && !r.safe).map(r => r.type))
 const lostTargets = computed(() => {
   if (!outgoing.value) return 0
@@ -90,12 +112,14 @@ const displaySlot = i => {
 
 watch([slot,focus,pane,options], () => { pending.value = null })
 function choose(option) {
-  if (!outgoing.value) return apply(option)
+  bringSet.value = false
+  if (!outgoing.value && !option.duel) return apply(option)
   pending.value = option
   nextTick(() => cancelButton.value?.focus())
 }
 function apply(option) {
-  emit('apply', { slot:slot.value, pokemon:option.pokemon, previous:outgoing.value?.pokemon.apiName })
+  emit('apply', { slot:slot.value, pokemon:option.pokemon, previous:outgoing.value?.pokemon.apiName,
+    build:bringSet.value ? option.duel?.own.member : null })
 }
 </script>
 
@@ -113,12 +137,51 @@ function apply(option) {
         </select>
       </div>
       <div class="pane-nav">
-        <button v-for="key in ['defense','partners']" :key="key" :aria-pressed="pane===key" @click="switchPane(key)">
-          {{ t('checkup.' + key) }}
+        <button v-for="key in ['defense','battle','partners']" :key="key" :aria-pressed="pane===key" :class="'tab-'+key" @click="switchPane(key)">
+          {{ key==='battle' ? t('duel.title') : t('checkup.' + key) }}
         </button>
       </div>
+      <div v-if="battleOn && foeEntry" class="duel-controls">
+        <label>{{ t('duel.enemy') }}
+          <select class="foe-choice" :value="foeEntry.id" @change="selectedFoe=$event.target.value">
+            <option v-for="e in meta.leaders" :key="e.id" :value="e.id">
+              {{ e.rank ? '#' + e.rank + ' ' : '' }}{{ name(e.pokemon) }}
+            </option>
+          </select>
+        </label>
+        <label>{{ t('duel.speed') }}
+          <select v-model="rule" class="rule">
+            <option v-for="key in ['normal','wind','room']" :key="key" :value="key">{{ t('duel.' + key) }}</option>
+          </select>
+        </label>
+      </div>
       <div ref="board" class="board" :class="'show-' + pane">
-        <section class="diagnosis">
+        <section v-if="battleOn" class="battle-panel">
+          <p v-if="loading || busy" role="status">{{ t('duel.loading') }}</p>
+          <p v-else-if="!foe">{{ t('checkup.offline') }}
+            <button class="retry" @click="retry++">{{ t('teamShare.listPage.retry') }}</button>
+          </p>
+          <template v-else>
+            <div v-if="summary.faster.total" class="tally">
+              <span v-for="key in ['faster','ko','tank']" :key="key">{{ t('duel.' + key) }} <b>{{ countText(summary[key],true) }}</b></span>
+            </div>
+            <div class="lineup" :aria-label="t('duel.choose')">
+              <button v-for="(m,i) in members" :key="m.slotIdx" class="fighter" :disabled="!teamDuels[i]"
+                :aria-label="displaySlot(m.slotIdx)" :title="displaySlot(m.slotIdx)"
+                :aria-pressed="duel?.own.member.slotIdx === m.slotIdx" @click="active=m.slotIdx">
+                <img :src="getPokemonImageUrl(m.display || m.pokemon)" alt="">
+                <b>{{ teamDuels[i]?.speed ?? '—' }}</b>
+              </button>
+            </div>
+            <p v-if="!ready" class="danger">{{ t('duel.partial') }}</p>
+            <CheckupDuel v-if="duel" :duel="duel" />
+            <p v-else>{{ t('checkup.unknown') }}</p>
+            <button class="primary jump" @click="switchPane('partners')">{{ t('checkup.partners') }}</button>
+            <p class="fine">{{ t('duel.rules') }}</p>
+            <router-link :to="metaLink(foeEntry.id)" class="meta">{{ t('nav.vgcMeta') }} ↗</router-link>
+          </template>
+        </section>
+        <section v-else class="diagnosis">
           <h3>{{ t('checkup.defense') }}</h3>
           <p v-if="report.incomplete" class="danger">{{ t('checkup.unknown') }}</p>
           <p v-else-if="unprotected.length" class="warning">{{ t('checkup.priority') }} <b>{{ typeList(unprotected) }}</b></p>
@@ -187,7 +250,16 @@ function apply(option) {
               </select>
             </label>
           </div>
-          <p>{{ t('checkup.method') }}</p>
+          <button v-if="!battleOn" class="enable-duel" @click="switchPane('battle')">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">swords</span>
+            {{ t('duel.enable') }}
+          </button>
+          <p v-if="battleOn && busy" role="status">{{ t('duel.loading') }}</p>
+          <p v-else-if="ready">{{ t('duel.method',{name:name(foe.box.pokemon)}) }}</p>
+          <p v-else-if="battleOn && meta.leaders.length">{{ t('duel.partial') }}
+            <button class="retry" @click="retry++">{{ t('teamShare.listPage.retry') }}</button>
+          </p>
+          <p v-else>{{ t('checkup.method') }}</p>
           <p v-if="loading" role="status">{{ t('checkup.loading') }}</p>
           <p v-else-if="!meta.leaders.length">{{ t('checkup.offline') }}</p>
           <p v-if="lostTargets" class="danger">{{ t('checkup.lost',{n:lostTargets}) }}</p>
@@ -196,7 +268,7 @@ function apply(option) {
             <button class="retry" @click="retry++">{{ t('teamShare.listPage.retry') }}</button>
           </p>
           <p v-else-if="roster.length && !options.length">{{ t('checkup.noFit') }}</p>
-          <article v-for="r in options" :key="r.pokemon.apiName" class="candidate">
+          <article v-for="r in (busy ? [] : options)" :key="r.pokemon.apiName" class="candidate">
             <div class="headline">
               <img :src="getPokemonImageUrl(r.pokemon)" alt="">
               <div class="identity">
@@ -211,22 +283,33 @@ function apply(option) {
             </div>
             <p v-if="r.helped.length"><b class="safe">{{ t('checkup.help') }}</b> {{ typeList(r.helped) }}</p>
             <p v-if="r.cost.length"><b class="danger">{{ t('checkup.cost') }}</b> {{ typeList(r.cost) }}</p>
+            <div v-if="r.duel" class="delta projected" :aria-label="t('duel.after')">
+              <span v-for="key in ['faster','ko','tank']" :key="key">
+                {{ t('duel.' + key) }} <b>{{ countText(summary[key]) }} → {{ countText(projected(r.duel)[key]) }}</b>
+              </span>
+            </div>
+            <CheckupDuel v-if="r.duel" :duel="r.duel" compact />
+            <p v-else-if="ready" class="fine">{{ t('duel.noSet') }}</p>
             <div class="actions">
               <router-link v-if="r.entry" :to="metaLink(r.entry.id)">{{ r.entry.rank ? '#' + r.entry.rank : t('nav.vgcMeta') }} ↗</router-link>
               <router-link :to="examples(r.pokemon)">{{ t('checkup.examples') }} ↗</router-link>
               <button v-if="editable" class="primary pick" @click="choose(r)">{{ t(outgoing ? 'checkup.replace' : 'checkup.add') }}</button>
             </div>
           </article>
-          <p class="fine">{{ t('checkup.note') }}</p>
+          <p class="fine">{{ t(ready ? 'duel.rules' : 'checkup.note') }}</p>
           <button v-if="!editable" class="primary import" @click="emit('import')">{{ t('teamShare.detailPage.importToBuilder') }}</button>
         </section>
       </div>
     </div>
-    <template v-if="pending && outgoing" #footer>
+    <template v-if="pending" #footer>
       <div class="confirm" role="alert">
-        <p>{{ t('checkup.confirm',{old:name(outgoing.pokemon),next:name(pending.pokemon)}) }}</p>
+        <p v-if="outgoing">{{ t('checkup.confirm',{old:name(outgoing.pokemon),next:name(pending.pokemon)}) }}</p>
+        <p v-else>{{ t('duel.add',{name:name(pending.pokemon),n:slot+1}) }}</p>
+        <label v-if="pending.duel" class="bring-set">
+          <input v-model="bringSet" type="checkbox"> {{ t('duel.apply') }}
+        </label>
         <button ref="cancelButton" @click="pending=null">{{ t('common.cancel') }}</button>
-        <button class="primary" @click="apply(pending)">{{ t('checkup.replace') }}</button>
+        <button class="primary" @click="apply(pending)">{{ t(outgoing ? 'checkup.replace' : 'checkup.add') }}</button>
       </div>
     </template>
   </BaseModal>
@@ -289,9 +372,31 @@ a:hover { text-decoration:underline; }
 .actions { gap:12px; flex-wrap:wrap; margin-top:6px; border-top:1px solid var(--border); padding-top:6px; }
 .pick { margin-left:auto; }
 .confirm { flex-wrap:wrap; justify-content:flex-end; }
+.bring-set { display:flex; align-items:center; gap:8px; font-size:var(--fs-sm); min-height:44px; cursor:pointer; }
+.bring-set input { width:20px; height:20px; flex:none; accent-color:var(--accent-strong); }
+.projected { border-left:3px solid var(--eff-resist); }
 .confirm p { color:var(--text-primary); flex:1 1 260px; }
 .fine { font-size:var(--fs-xs); margin-top:12px; }
-.pane-nav,.jump { display:none; }
+.jump,.tab-partners { display:none; }
+.pane-nav { display:flex; gap:12px; border-bottom:1px solid var(--border); padding-inline:12px; }
+.pane-nav button { color:var(--text-secondary); padding:0 14px; }
+.pane-nav button[aria-pressed=true] { color:var(--text-primary); box-shadow:inset 0 -3px var(--arena-track); }
+.duel-controls { display:grid; grid-template-columns:3fr 2fr; gap:12px; padding:8px 16px; border-bottom:1px solid var(--border); background:var(--arena-base); }
+.duel-controls label { display:flex; align-items:center; gap:8px; font-weight:700; min-width:0; }
+.duel-controls select { flex:1; text-overflow:ellipsis; }
+.enable-duel { display:flex; align-items:center; justify-content:center; width:100%; gap:6px; border-radius:8px; }
+.checkup .enable-duel { background:var(--accent-soft); }
+.tally { display:flex; justify-content:space-between; gap:5px; font-size:var(--fs-xs); color:var(--text-secondary); font-weight:700; }
+.tally b { font:italic 800 20px var(--arena-numbers); color:var(--text-primary); white-space:nowrap; }
+.lineup { display:flex; margin:8px 0 12px; gap:4px; }
+.checkup .fighter { flex:1; min-width:0; border-radius:6px; color:var(--text-secondary); background:var(--arena-base); padding:3px 0; }
+.fighter img { width:100%; height:46px; object-fit:contain; display:block; }
+.fighter b { font:700 17px var(--arena-numbers); }
+.checkup .fighter[aria-pressed=true] { background:var(--accent-soft); box-shadow:inset 0 -3px var(--arena-track); color:var(--text-primary); }
+.checkup .fighter:disabled { opacity:.45; cursor:default; }
+@media(min-width:761px) {
+  .show-partners .battle-panel,.show-partners .diagnosis { display:block; }
+}
 .import { width:100%; margin-top:10px; }
 @media(max-width:760px) {
   .scoreline { padding:6px 10px; border:0; }
@@ -301,10 +406,16 @@ a:hover { text-decoration:underline; }
   .scoreline select { max-width:35%; padding:0 3px; }
   .board { display:block; }
   .board section { padding:12px 10px; border:0; }
-  .show-partners .diagnosis,.show-defense .partners { display:none; }
-  .pane-nav { display:grid; grid-template-columns:1fr 1fr; border-bottom:1px solid var(--border); }
-  .pane-nav button { color:var(--text-secondary); }
-  .pane-nav button[aria-pressed=true] { color:var(--text-primary); box-shadow:inset 0 -3px var(--arena-track); }
+  .show-partners .diagnosis,.show-partners .battle-panel,.show-defense .partners,.show-battle .partners { display:none; }
+  .pane-nav { display:grid; grid-template-columns:repeat(3,1fr); gap:0; padding:0; }
+  .pane-nav button { display:block; font-size:13px; padding:0 2px; }
+  .duel-controls { padding:6px 10px; gap:6px; }
+  .duel-controls label { display:grid; grid-template-columns:minmax(0,1fr); font-size:var(--fs-xs); gap:2px; }
+  .duel-controls select { width:100%; padding:0 4px; }
+  .fighter img { height:38px; }
+  .tally b { font-size:17px; }
+  .confirm { font-size:var(--fs-sm); gap:4px 12px; }
+  .bring-set { width:100%; }
   .jump { display:block; width:100%; margin-top:8px; }
   .diagnosis h3:first-child,.partners h3 { display:none; }
   .line { grid-template-columns:64px repeat(var(--size), minmax(0,1fr)); }

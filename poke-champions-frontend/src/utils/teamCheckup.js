@@ -7,6 +7,12 @@ export function speciesKey(p) {
   return Number.isFinite(dex) && dex > 0 ? 'dex:' + dex : 'api:' + String(p?.apiName || '').toLowerCase()
 }
 
+function openingDefense(types, ability, held) {
+  const values = defenseMultipliers(types, ability)
+  if (String(held?.name || held || '').toLowerCase().replace(/[^a-z]/g,'') === 'airballoon') values.ground = 0
+  return values
+}
+
 function knownTypes(payload) {
   const types = resolveTypesFromPayload(payload)
   return types.length && types.every(type => ALL_TYPES.includes(type)) ? types : []
@@ -52,7 +58,7 @@ function duplicateGroups(team) {
 export function checkTeam(members, meta) {
   const team = members.filter(m => m?.pokemon).map(m => {
     const types = knownTypes(m.types?.length ? m.types : m.pokemon)
-    return { ...m, defense:types.length ? defenseMultipliers(types, m.ability) : null,
+    return { ...m, defense:types.length ? openingDefense(types,m.ability,m.heldItem) : null,
       attacks:new Set((m.moves || []).map(attackType).filter(Boolean)) }
   })
   const defense = ALL_TYPES.map(type => {
@@ -84,7 +90,7 @@ function risk({ weak, safe, quad, threats }) {
   return (weak + 2 * (weak - 1) + quad + (safe ? 0 : 3)) * (1 + Math.min(8, threats.length) / 10)
 }
 
-export function recommendPartners(report, roster, meta, focus, slot) {
+export function recommendPartners(report, roster, meta, focus, slot, { profiles, limit = 3, score, distinct = true } = {}) {
   if (!report.team.length || report.incomplete || !focus) return []
   const occupied = new Set(report.team.map(m => speciesKey(m.pokemon)))
   const outgoing = report.team.find(m => m.slotIdx === slot)
@@ -93,8 +99,8 @@ export function recommendPartners(report, roster, meta, focus, slot) {
     if (!pokemon.apiName || isMegaPokemon(pokemon) || occupied.has(speciesKey(pokemon))) continue
     const types = knownTypes(pokemon)
     if (!types.length) continue
-    // Preview base typing only. No assumptions about ability, held item or future moves.
-    const defense = defenseMultipliers(types)
+    const profile = profiles?.get(pokemon.apiName)
+    const defense = openingDefense(profile?.box.types || types, profile?.member.ability, profile?.box.item)
     if (defense[focus] >= 1) continue
     const entry = meta.byName.get(pokemon.apiName)
     const helped = [], cost = []
@@ -115,9 +121,13 @@ export function recommendPartners(report, roster, meta, focus, slot) {
     }
     if (outgoing && defense[focus] >= outgoing.defense[focus]) continue
     if (!helped.includes(focus)) helped.unshift(focus)
-    results.push({ pokemon, types, entry, gain, helped, cost, shared, exposed, mult:defense[focus] })
+    const row = { pokemon, types:profile?.box.types || types, entry, gain, helped, cost, shared, exposed, mult:defense[focus] }
+    if (score) Object.assign(row, score(profile, row))
+    results.push(row)
   }
-  results.sort((a,b) => b.gain - a.gain || a.mult - b.mult ||
+  // Only compare like with like. Type-only alternatives fill any open rows.
+  results.sort((a,b) => Number(!!b.duel?.attack) - Number(!!a.duel?.attack) ||
+    (b.adjusted ?? b.gain) - (a.adjusted ?? a.gain) || a.mult - b.mult ||
     (a.entry?.rank ?? Infinity) - (b.entry?.rank ?? Infinity) ||
     Number(!!b.entry) - Number(!!a.entry) || a.pokemon.apiName.localeCompare(b.pokemon.apiName))
   // A second Pokémon with identical typing yields the same projection.
@@ -128,11 +138,11 @@ export function recommendPartners(report, roster, meta, focus, slot) {
   for (const row of results) {
     const key = speciesKey(row.pokemon)
     const pair = [...row.types].sort().join('/')
-    if (shown.has(key) || pairs.has(pair)) continue
+    if (shown.has(key) || (distinct && pairs.has(pair))) continue
     shown.add(key)
     pairs.add(pair)
     choices.push(row)
-    if (choices.length === 3) break
+    if (choices.length === limit) break
   }
   return choices
 }

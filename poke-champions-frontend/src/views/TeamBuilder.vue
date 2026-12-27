@@ -946,7 +946,7 @@ const checkupMembers = computed(() => teamMembers.map((m, slotIdx) => ({
   ...m, slotIdx, types:resolvedTypesBySlot.value[slotIdx], display:effectivePokemonBySlot.value[slotIdx],
 })).filter(m => m.pokemon))
 
-async function applyPartner({ slot, pokemon, previous }) {
+async function applyPartner({ slot, pokemon, previous, build }) {
   const member = teamMembers[slot]
   if (!member || member.pokemon?.apiName !== previous ||
     teamMembers.some(m => m.pokemon && speciesKey(m.pokemon) === speciesKey(pokemon))) return
@@ -956,7 +956,22 @@ async function applyPartner({ slot, pokemon, previous }) {
   editTab.value = 'stats'
   await selectPokemon(pokemon)
   if (member.pokemon?.apiName !== pokemon.apiName) return
-  showUndo(t('teamBuilder.quickAdd.added', { name:pokemonDisplayName(pokemon), slot:slot + 1 }), () => {
+  // Only import matches from the current roster. Usage labels alone are not
+  // evidence that a move/ability is legal for this form.
+  let partial = false
+  if (build) {
+    const match = (list, entry) => list.find(x => x.name && x.name === entry?.name)
+    const moves = build.moves.map(m => match(member._learnableMoves, m)).filter(Boolean)
+    const ability = match(member._availableAbilities, build.ability)
+    const item = match(allItems.value, build.heldItem)
+    partial = moves.length !== build.moves.length || (build.ability && !ability) || (build.heldItem && !item)
+    member.statPoints = { ...build.statPoints }
+    member.nature = build.nature
+    member.moves = [...moves,null,null,null,null].slice(0,4)
+    if (ability) member.ability = ability
+    if (item) member.heldItem = item
+  }
+  showUndo(t(partial ? 'duel.skipped' : 'teamBuilder.quickAdd.added', { name:pokemonDisplayName(pokemon), slot:slot + 1 }), () => {
     if (member.pokemon?.apiName === pokemon.apiName) restoreSlot(slot, before)
   })
 }

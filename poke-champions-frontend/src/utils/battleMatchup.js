@@ -206,7 +206,7 @@ export function buildOpponentFighter(member) {
 /* ═══ 單一對位 ═══ */
 
 /** 雙方特性帶來的天候與場地；兩邊都會設置時，速度慢的一方後發動、蓋過前者 */
-function duelField(a, b) {
+export function duelField(a, b) {
   const order = a.speed >= b.speed ? [a, b] : [b, a]
   const field = { weather: null, terrain: null }
   for (const f of order) {
@@ -223,7 +223,7 @@ function hasPriority(slug, attacker, field) {
   return moveFlagsOf(slug).includes('q')
 }
 
-function intimidateRanks(fighter) {
+export function intimidateRanks(fighter) {
   if (INTIMIDATE_IMMUNE.has(fighter.ability) || fighter.item === 'clear-amulet') return { physical: 0, special: 0 }
   return INTIMIDATE_RESPONSE[fighter.ability] || { physical: -1, special: 0 }
 }
