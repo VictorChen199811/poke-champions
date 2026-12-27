@@ -21,6 +21,8 @@ const loadError = ref(false)
 const totalPages = ref(0)
 const totalElements = ref(0)
 const PAGE_SIZE = 12
+const formats = { all:'apps', singles:'person', doubles:'group' }
+const format = computed(() => ['singles', 'doubles'].includes(route.query.format) ? route.query.format : 'all')
 const SORTS = ['latest', 'popular']
 
 // 排序與頁碼存在網址（?sort=popular&page=2，頁碼從 1 開始），從隊伍詳細頁返回時能回到原本位置
@@ -32,6 +34,7 @@ const page = computed(() => {
 
 function updateQuery(next) {
   const query = { ...route.query, ...next }
+  if (query.format === 'all') delete query.format
   if (query.sort === 'latest') delete query.sort
   if (!query.page || Number(query.page) <= 1) delete query.page
   router.replace({ query })
@@ -43,8 +46,12 @@ async function fetchTeams() {
   loading.value = true
   loadError.value = false
   try {
-    const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE)
+    const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE, format.value)
     if (id !== reqId) return
+    if (page.value >= data.totalPages && page.value > 0) {
+      updateQuery({ page: Math.max(1, data.totalPages) })
+      return
+    }
     teams.value = data.content
     totalPages.value = data.totalPages
     totalElements.value = data.totalElements
@@ -80,7 +87,7 @@ function battleFormatLabel(team) {
     : t('teamShare.listPage.tagSingles')
 }
 
-watch([sort, page], fetchTeams, { immediate: true })
+watch([sort, page, format], fetchTeams, { immediate: true })
 </script>
 
 <template>
@@ -111,6 +118,15 @@ watch([sort, page], fetchTeams, { immediate: true })
       </template>
     </PageHeader>
 
+    <div class="format-bar" role="group" :aria-label="t('teamShare.battleFormat.label')">
+      <button v-for="(icon, key) in formats" :key="key" type="button" :aria-pressed="format === key"
+        @click="updateQuery({ format:key, page:undefined })">
+        <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ icon }}</span>
+        {{ key === 'all' ? t('teamShare.listPage.all') : t('teamShare.battleFormat.' + key) }}
+      </button>
+      <span v-if="!loading && !loadError" class="team-count" role="status">{{ t('common.resultCount', { count:totalElements }) }}</span>
+    </div>
+
     <!-- 載入中 -->
     <AsyncState v-if="loading" />
 
@@ -119,7 +135,9 @@ watch([sort, page], fetchTeams, { immediate: true })
       <BaseButton icon="refresh" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</BaseButton>
     </AsyncState>
 
-    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t('teamShare.listPage.noTeams')" />
+    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t('teamShare.listPage.noTeams')">
+      <BaseButton v-if="format !== 'all'" @click="updateQuery({ format:'all', page:undefined })">{{ t('log.allFormats') }}</BaseButton>
+    </AsyncState>
 
     <!-- 隊伍卡片 -->
     <template v-else>
@@ -127,7 +145,7 @@ watch([sort, page], fetchTeams, { immediate: true })
         <router-link
           v-for="team in teams"
           :key="team.shareCode"
-          :to="localePath('/teams/' + team.shareCode)"
+          :to="{ path:localePath('/teams/' + team.shareCode), query:{ format:route.query.format, sort:route.query.sort, page:route.query.page } }"
           class="team-card"
         >
           <div class="team-card-header">
@@ -167,6 +185,25 @@ watch([sort, page], fetchTeams, { immediate: true })
 </template>
 
 <style scoped>
+.format-bar {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px;
+  margin-bottom: 18px; border: 1px solid var(--border); border-radius: var(--radius-md);
+  background: linear-gradient(105deg,var(--arena-base) 45%,transparent),var(--arena-dots),var(--arena-base);
+}
+.format-bar button {
+  display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 44px;
+  padding: 8px 20px; color: var(--text-secondary); border-radius: var(--radius-sm);
+  background: var(--arena-surface); font-size: var(--fs-sm); font-weight: 750;
+}
+.format-bar button[aria-pressed=true] { color: white; background: var(--accent-strong) }
+.format-bar .material-symbols-rounded { font-size: 19px }
+.team-count { margin-inline: auto 12px; color: var(--text-secondary); font-weight: 700; font-size: var(--fs-sm) }
+@media(max-width:580px) {
+  .format-bar button { flex: 1; padding-inline: 5px }
+  .team-count { flex-basis: 100%; text-align: right; margin: 0 5px 0 0 }
+}
+@media(max-width:365px) { .format-bar .material-symbols-rounded { display: none } }
+
 .page-header-actions {
   display: flex;
   align-items: center;

@@ -97,7 +97,7 @@ function holdsItem(side) {
  *   spreadHitsMultiple, atkSpeed, defSpeed }
  * @param {object} sc.field    { weather, terrain, helpingHand, screen, friendGuard, stealthRock }
  */
-export function calcScenario(sc) {
+export function calcScenario(sc, { firstTurnOnly = false } = {}) {
   const level = sc.level ?? 50
   const A = sc.attacker
   const Dp = sc.defender
@@ -194,7 +194,7 @@ export function calcScenario(sc) {
     const total = hits.reduce((s, h) => s + h[0], 0)
     return {
       ...out, fixed: true, hitRolls: hits, rolls: Array(16).fill(total), min: total, max: total,
-      nHits: hits.length, srDmg, ko: koChance(hits, hits, koHp),
+      nHits: hits.length, srDmg, ko: firstTurnOnly ? null : koChance(hits, hits, koHp),
     }
   }
 
@@ -321,16 +321,16 @@ export function calcScenario(sc) {
     const r1 = hitAt(k, false)
     if (!r1) return null
     first.push(r1)
-    later.push(hitAt(k, true))
+    if (!firstTurnOnly) later.push(hitAt(k, true))
   }
   if (parentalBond) {
     first.push(childAt(false))
-    later.push(childAt(true))
+    if (!firstTurnOnly) later.push(childAt(true))
   }
   const head = first[0]
   const hitRolls = first.map((r) => r.rolls)
   const rolls = Array.from({ length: 16 }, (_, i) => hitRolls.reduce((s, h) => s + h[i], 0))
-  const ko = koHp > 0 ? koChance(hitRolls, later.map((r) => r.rolls), koHp) : null
+  const ko = !firstTurnOnly && koHp > 0 ? koChance(hitRolls, later.map((r) => r.rolls), koHp) : null
   return {
     ...out,
     ...head,

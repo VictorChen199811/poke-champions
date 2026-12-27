@@ -26,8 +26,8 @@ teamClient.interceptors.request.use(async (config) => {
 export const teamShareApi = {
   create: (payload) => teamClient.post('', payload),
 
-  list: (sort = 'latest', page = 0, size = 20) =>
-    teamClient.get('', { params: { sort, page, size } }),
+  list: (sort = 'latest', page = 0, size = 20, format = 'all') =>
+    teamClient.get('', { params: { sort, page, size, format } }),
 
   getMyTeams: () => teamClient.get('/my'),
 

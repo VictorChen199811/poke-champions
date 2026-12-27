@@ -1,7 +1,7 @@
 import { calcStat, MAX_PER, STAT_KEYS, TOTAL_EV } from '../composables/useTeamStore'
-import { applySpeedBoost, calcSpreadSpeed } from './speedTiersCalc'
-import { calcScenario } from './damageScenario'
-import { statsOf, withPercent } from './damageInputs'
+import { calcSpreadSpeed } from './speedTiersCalc'
+import { battleSpeed, damageCheck, movesFirst } from './goalChecks'
+import { statsOf } from './damageInputs'
 import { quickProfile } from './quickDamage'
 
 export function speedBuild(pokemon, { sps, nature }) {
@@ -14,19 +14,15 @@ export function rivalSpeed(pokemon, build) {
   return calcSpreadSpeed(pokemon.speed, { sps: build.sp[5], nature: 10 + build.n[4] })
 }
 
-function modified(speed, rank, multiplier) {
-  return Math.floor(applySpeedBoost(speed, rank) * multiplier)
-}
-
 // Find a strict threshold, including rounding plateaus. Never move points from another stat.
 export function speedPlan(member, pokemon, target, rules) {
   const { reverse, myRank, myMult, foeRank, foeMult } = rules
   const points = member.statPoints
   const other = STAT_KEYS.filter(k => k !== 'speed').reduce((sum, k) => sum + Number(points[k] || 0), 0)
   const cap = Math.min(MAX_PER, TOTAL_EV - other)
-  const foe = modified(target, foeRank, foeMult)
-  const at = speed => modified(calcStat(pokemon, 'speed', { speed }, member.nature), myRank, myMult)
-  const wins = value => reverse ? value < foe : value > foe
+  const foe = battleSpeed(target, foeRank, foeMult)
+  const at = speed => battleSpeed(calcStat(pokemon, 'speed', { speed }, member.nature), myRank, myMult)
+  const wins = value => movesFirst(value, foe, reverse)
   const current = at(points.speed)
   // Trick Room wants the highest allocations that still act first.
   let best = null
@@ -49,7 +45,7 @@ export function liveProfile(member, pokemon, side) {
 }
 
 // Keep battle conditions and the opponent fixed. Recompute the team side for each edit.
-export function checkDamage(goal, member, pokemon) {
+function damageSetup(goal, member, pokemon) {
   const attack = goal.kind === 'ko'
   const side = attack ? 'attacker' : 'defender'
   const sc = goal.scenario
@@ -61,10 +57,32 @@ export function checkDamage(goal, member, pokemon) {
     types: box.types.length ? box.types : sc[side].types,
   }
   const options = { ...sc.options, [attack ? 'atkSpeed' : 'defSpeed']: undefined }
-  const r = withPercent(calcScenario({ ...sc, [side]: own, options }))
-  if (!r) return null
   const missing = attack && !box.teamMoves.includes(sc.move.slug)
-  const hp = r.curHp - (r.srDmg || 0)
-  const pass = !missing && hp > 0 && (attack ? !r.immune && r.min >= hp : r.max < hp)
-  return { pass, missing, range: r.pctMin + '–' + r.pctMax + '%' }
+  return { scenario: { ...sc, [side]: own, options }, missing }
+}
+
+export function checkDamage(goal, member, pokemon) {
+  const prepared = damageSetup(goal, member, pokemon)
+  return prepared && damageCheck(goal.kind, prepared.scenario, prepared.missing)
+}
+
+export function evaluateGoal(goal, member, pokemon) {
+  if (goal.kind !== 'speed') return checkDamage(goal, member, pokemon)
+  return goal.targetSpeed != null ? speedPlan(member, pokemon, goal.targetSpeed, goal.rules) : null
+}
+
+// Resolve the current form, moves, nature, ability and item on the main thread.
+// Only numeric stat tables and the selected matchups are sent to the worker.
+export function optimizationInput(member, pokemon, goals, locks = []) {
+  const current = {}
+  const stats = {}
+  for (const k of STAT_KEYS) {
+    current[k] = member.statPoints[k] || 0
+    stats[k] = Array.from({ length: MAX_PER + 1 }, (_, n) => calcStat(pokemon, k, { [k]: n }, member.nature))
+  }
+  const checks = goals.map(g => {
+    if (g.kind === 'speed') return { id: g.id, kind: g.kind, targetSpeed: g.targetSpeed, rules: g.rules }
+    return { id: g.id, kind: g.kind, ...damageSetup(g, member, pokemon) }
+  })
+  return { current, stats, checks, locks, budget: TOTAL_EV }
 }

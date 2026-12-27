@@ -30,6 +30,10 @@ const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { isLoggedIn } = useAuth()
 
+const listLink = computed(() => ({
+  path: localePath('/teams'),
+  query: { format:route.query.format, sort:route.query.sort, page:route.query.page },
+}))
 const shareCode = computed(() => route.params.shareCode)
 
 const team = ref(null)
@@ -301,7 +305,7 @@ async function doDelete() {
   try {
     await teamShareApi.delete(shareCode.value)
     deleteConfirm.value = false
-    router.push(localePath('/teams'))
+    router.push(listLink.value)
   } catch (err) {
     // 失敗時留在確認框裡說明原因，不要默默關掉
     deleteError.value = err.response?.status === 403
@@ -344,7 +348,7 @@ onMounted(() => {
     <AsyncState v-if="loading" />
 
     <AsyncState v-else-if="notFound" state="empty" icon="search_off" :message="t('teamShare.detailPage.notFound')">
-      <BaseButton :to="localePath('/teams')">
+      <BaseButton :to="listLink">
         {{ t('teamShare.detailPage.backToList') }}
       </BaseButton>
     </AsyncState>
@@ -358,7 +362,7 @@ onMounted(() => {
       <!-- Header -->
       <div class="page-header">
         <div class="header-left">
-          <router-link :to="localePath('/teams')" class="back-link">
+          <router-link :to="listLink" class="back-link">
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
             {{ t('teamShare.detailPage.backToList') }}
           </router-link>

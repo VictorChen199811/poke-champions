@@ -592,6 +592,30 @@
     "noAbility": "No ability applied",
     "note": "Lv. 50, full HP and the chosen form. Moves, abilities and items use separate usage statistics. Doubles use leading MetaRoll natures and spreads when available. Otherwise, stats and moves inform estimates."
   },
+  "optimizer": {
+    "how": "How are points optimized?",
+    "title": "Optimize stat points",
+    "total": "Current → Proposed",
+    "spread": "Stat allocation",
+    "lockHint": "Tap a stat to keep its points",
+    "unlock": "Unlock all",
+    "lock": "Lock {stat} at {n}",
+    "stat": "Stat",
+    "points": "Points",
+    "actual": "Stat value",
+    "working": "Finding the minimum…",
+    "ok": "All {count} goals met · {n} points free",
+    "optimal": "Already optimal · {n} points free",
+    "over": "{n} points over budget. Unlock a stat or deselect a goal.",
+    "empty": "Select at least one goal.",
+    "impossible": "No spread meets these constraints. Review highlighted goals or unlock stats.",
+    "unavailable": "Missing matchup data. Save the highlighted goals again.",
+    "missing": "Equip the highlighted moves in the builder or deselect those goals.",
+    "error": "Could not verify the spread. Reopen to retry.",
+    "apply": "Apply spread",
+    "applied": "Applied · {n} points",
+    "method": "Nature, moves, ability and item stay fixed. Minimize total points first, then changes. Applying replaces all six stats and leaves unused points free."
+  },
   "plannerSync": {
     "device": "On this device",
     "account": "Account library",
@@ -639,7 +663,7 @@
     "ko": "OHKO",
     "survive": "Survive",
     "goals": "Build goals",
-    "empty": "Save a Speed goal or save a rival to set damage goals in the calculator.",
+    "empty": "Save speed or damage goals to optimize them together. Save a rival to set damage goals in the calculator.",
     "missing": "Move not equipped",
     "load": "Load",
     "check": "Review",
@@ -3345,6 +3369,7 @@
       "doubles": "Doubles"
     },
     "listPage": {
+      "all": "All",
       "title": "Explore Teams",
       "sortLatest": "Latest",
       "sortPopular": "Popular",

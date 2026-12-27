@@ -1,4 +1,5 @@
 <script setup>
+import SpreadOptimizer from './SpreadOptimizer.vue'
 import PlannerSync from './PlannerSync.vue'
 import { computed, ref, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,7 +11,7 @@ import { localizedName as label } from '../utils/localizedName'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { buildMegaCandidatesByDex, resolveEffectivePokemon } from '../utils/battleRules'
 import { SPEED_SPREADS, SPEED_BOOSTS } from '../utils/speedTiersCalc'
-import { checkDamage, rivalSpeed, speedBuild, speedPlan } from '../utils/buildGoals'
+import { evaluateGoal, rivalSpeed, speedBuild, speedPlan } from '../utils/buildGoals'
 import PokemonPicker from './ui/PokemonPicker.vue'
 
 const props = defineProps({
@@ -127,11 +128,14 @@ function revert() {
 const goals = computed(() => book.value.goals.filter(g => g.actor === mon.value?.apiName).map(g => {
   const r = book.value.rivals.find(r => r.id === g.rival)
   const p = find(r.build.p)
-  const result = g.kind === 'speed'
-    ? p && speedPlan(actor.value, mon.value, rivalSpeed(p, r.build), g.rules)
-    : actual.value && checkDamage(g, actor.value, mon.value)
-  return { ...g, title: title(r), result }
+  const goal = { ...g, title: title(r), opponent:p, targetSpeed:p && rivalSpeed(p, r.build) }
+  const result = (g.kind === 'speed' || actual.value) && evaluateGoal(goal, actor.value, mon.value)
+  return { ...goal, result }
 }))
+function applySpread(points) {
+  undo.value = null
+  actual.value.statPoints = points
+}
 function recall(g) {
   activeId.value = g.rival
   rules.value = { ...g.rules }
@@ -150,6 +154,8 @@ function calcLink(kind, goal) {
       <b v-if="goals.length">{{ goals.filter(g => g.result?.pass).length }} / {{ goals.length }}</b>
       <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ expanded ? 'expand_less' : 'expand_more' }}</span>
     </button>
+    <SpreadOptimizer v-if="actual && goals.length" :key="uid + '/' + mon.apiName" :member="actual"
+      :pokemon="mon" :goals="goals" @apply="applySpread" />
     <div v-if="expanded" class="body">
       <PlannerSync />
       <div v-if="!member" class="line">
