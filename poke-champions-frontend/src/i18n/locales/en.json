@@ -417,6 +417,18 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v2.2.0",
+        "headline": "Protect or switch? Try both in doubles",
+        "date": "2026-12-27",
+        "items": [
+          "Open Multi-turn analysis in Battle Advisor for doubles and choose New branch in the turn report. Keep your original orders in A, change a move, target or switch in B, and play out both lines.",
+          "Compare survivors, average HP including reserves, and move order side by side. Open the damage calculator or Speed compare with that turn’s settings.",
+          "Tactical advice holds opposing orders fixed and tests low, mid and high damage rolls. It suggests up to three pairs of actions for the current turn.",
+          "Sign in to save both lines privately and resume on another device under Battle log → Tactical replays. A shared link shows only the line you chose.",
+          "Older replays remain available to watch. To branch from a saved turn, use a replay saved after this update."
+        ]
+      },
+      {
         "version": "v2.1.0",
         "headline": "Battle Advisor overhaul",
         "date": "2026-12-16",
