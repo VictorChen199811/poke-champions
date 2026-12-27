@@ -37,6 +37,7 @@ const lastUpdated = computed(() =>
         <p>{{ t('privacy.dataCollectionLogin') }}</p>
         <p>{{ t('privacy.dataCollectionShare') }}</p>
         <p>{{ t('privacy.dataCollectionBattles') }}</p>
+        <p>{{ t('privacy.dataCollectionPlanner') }}</p>
         <p>{{ t('privacy.dataCollectionText2') }}</p>
       </article>
 

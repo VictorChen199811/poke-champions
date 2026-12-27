@@ -592,6 +592,21 @@
     "noAbility": "No ability applied",
     "note": "Lv. 50, full HP and the chosen form. Moves, abilities and items use separate usage statistics. Doubles use leading MetaRoll natures and spreads when available. Otherwise, stats and moves inform estimates."
   },
+  "plannerSync": {
+    "device": "On this device",
+    "account": "Account library",
+    "hint": "Sign in to import rivals and goals and sync them across devices.",
+    "scope": "Rivals and goals sync per account. Goals are shared per form and evaluated against this device’s team.",
+    "available": "On this device · {rivals} new rivals, {goals} new goals",
+    "import": "Import local data",
+    "done": "Imported {rivals} rivals and {goals} goals.",
+    "confirm": "Import {rivals} rivals and {goals} goals into {account}?",
+    "preserve": "Local originals stay on this device. Matches keep their account names. Previously deleted entries may be restored.",
+    "invalid": "Invalid format or storage limit exceeded. Changes were not saved.",
+    "conflict": "Another device made changes. Review the refreshed library and try again.",
+    "unavailable": "Could not confirm cloud changes. Check your connection and sync again.",
+    "delete": "This removes it on all devices. Local originals are kept."
+  },
   "planner": {
     "pending": "Needs team build",
     "title": "Speed & build goals",
@@ -1533,7 +1548,7 @@
     },
     "cookies": "Cookies & Local Storage",
     "cookiesText1": "This site uses Google Analytics for traffic statistics, which sets cookies on your device. You can accept or decline at any time via “Cookie settings” in the footer.",
-    "cookiesText2": "This site also uses browser localStorage to save your team, theme, language and other preferences. This data stays on your device; a team is sent to our server only when you choose to share it.",
+    "cookiesText2": "Browser storage keeps your team, theme and language preferences on this device. When you share teams or save account battles or goals, relevant team data is also sent to the server for the purposes above.",
     "ads": "Third-party services",
     "adsText1": "This site uses the following third-party services, each with its own privacy policy:",
     "adsText2": "You can manage personalized ads in {link}.",
@@ -1545,6 +1560,7 @@
     "changesText": "We may update this privacy policy from time to time. Updated versions will be posted on this page with a revised \"Last Updated\" date.",
     "contact": "Contact Us",
     "contactText": "If you have questions about this privacy policy or want your data deleted, email us at:",
+    "dataCollectionPlanner": "Signed-out rivals and goals stay in this browser. When signed in, builds and goals you save or explicitly import are stored privately under your account ID, including names, stat points, moves and battle conditions. Deletions sync across devices. Local originals must be removed separately.",
     "dataCollectionBattles": "Signed-out battles stay in your browser. New battles while signed in and battles you choose to import are stored privately on the server under your account ID. Builds, recommendations, picks, opponents, time, season, results and notes are used for sync and personal stats. Deleting a cloud battle leaves only identifiers and a revision for deletion sync. Local copies are managed separately.",
     "dataCollectionLogin": "Signing in with Google: “My Teams” and team sharing require sign-in. When you sign in, we receive and store your display name, email, profile picture URL and Google account ID (UID), plus when the account was created and last signed in, to identify the teams you share. We never receive your Google password.",
     "dataCollectionShare": "Sharing a team: the title, description and rental code you enter, plus the full team data (Pokémon, moves, items, abilities, stat points, Natures, etc.), are stored on our server, along with view and report counts.",

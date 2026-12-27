@@ -1,4 +1,5 @@
 <script setup>
+import PlannerSync from './PlannerSync.vue'
 import { computed, ref, watch, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -20,7 +21,7 @@ const emit = defineEmits(['compare'])
 const { t } = useI18n()
 const route = useRoute()
 const { localePath } = useLocalePath()
-const { book, error, save, rename, remove } = useBuildGoals()
+const { book, locked, uid, save, rename, remove } = useBuildGoals()
 const { teamMembers } = useTeamStore()
 const team = computed(() => teamMembers.filter(m => m.pokemon))
 const mega = computed(() => buildMegaCandidatesByDex(props.roster))
@@ -61,7 +62,22 @@ const canUndo = computed(() => undo.value && undo.value.member === actual.value 
   points.value === undo.value.after && STAT_KEYS.reduce((sum,k) => sum + Number(k === 'speed' ? undo.value.before : actual.value.statPoints[k] || 0), 0) <= TOTAL_EV)
 
 watch([mon, target, activeId, () => JSON.stringify(rules.value)], () => { notice.value = '' }, { flush: 'sync' })
-watch(activeId, () => { name.value = rival.value?.name || '' }, { immediate: true })
+watch(uid, (_, previous) => {
+  if (previous || rival.value || !route.query.rival) activeId.value = ''
+  name.value = ''
+  notice.value = ''
+  if (previous) {
+    draft.value = null
+    rules.value = { reverse: false, myRank: 0, myMult: 1, foeRank: 0, foeMult: 1 }
+  }
+}, { flush: 'sync' })
+watch(book, (current, before) => {
+  if (activeId.value && !current.rivals.some(r => r.id === activeId.value)) activeId.value = ''
+  if (!before.rivals.length && !activeId.value && !draft.value && !props.foes?.length) {
+    activeId.value = current.rivals[0]?.id || ''
+  }
+})
+watch([activeId, () => rival.value?.name], () => { name.value = rival.value?.name || '' }, { immediate: true })
 watch(actual, () => { undo.value = null })
 function choose(p) {
   if (picker.value === 'ally') selected.value = p.apiName
@@ -79,17 +95,21 @@ function usePreset(key) {
   customPoints.value = null
   preset.value = key
 }
-function store(asGoal) {
+async function store(asGoal) {
   const goal = asGoal ? { actor: mon.value.apiName, kind: 'speed', rules: rules.value } : null
-  const id = save(build.value, name.value.trim(), goal)
+  notice.value = ''
+  const id = await save(build.value, name.value.trim(), goal)
   if (id) {
     activeId.value = id
     notice.value = asGoal ? 'savedGoal' : 'savedRival'
   }
 }
-function discard(id) {
+async function discard(id) {
   const count = book.value.goals.filter(g => g.rival === id).length
-  if (window.confirm(t(count ? 'planner.removeLinked' : 'planner.remove', { count })) && remove(id) && activeId.value === id) {
+  const selected = activeId.value === id
+  const question = t(count ? 'planner.removeLinked' : 'planner.remove', { count })
+  if (!window.confirm(uid.value ? question + ' ' + t('plannerSync.delete') : question)) return
+  if (await remove(id) && selected) {
     activeId.value = book.value.rivals[0]?.id || ''
     draft.value = null
   }
@@ -131,6 +151,7 @@ function calcLink(kind, goal) {
       <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ expanded ? 'expand_less' : 'expand_more' }}</span>
     </button>
     <div v-if="expanded" class="body">
+      <PlannerSync />
       <div v-if="!member" class="line">
         <select v-if="team.length || allies.length" :value="actor?.pokemon.apiName" :aria-label="t('speedCompare.sideAlly')" @change="selected = $event.target.value">
           <option v-for="m in team" :key="m.pokemon.apiName" :value="m.pokemon.apiName">{{ label(m.pokemon) }} · {{ t('planner.team') }}</option>
@@ -179,10 +200,10 @@ function calcLink(kind, goal) {
         </label>
         <div class="line">
           <input v-model="name" :aria-label="t('planner.nickname')" :placeholder="t('planner.nickname')" maxlength="36">
-          <button v-if="!rival" class="save-rival" @click="store(false)">{{ t('planner.keep') }}</button>
+          <button v-if="!rival" class="save-rival" :disabled="locked" @click="store(false)">{{ t('planner.keep') }}</button>
           <template v-else>
-            <button :disabled="name.trim() === rival.name" @click="rename(rival.id, name)">{{ t('planner.rename') }}</button>
-            <button class="icon" :aria-label="t('common.remove')" @click="discard(rival.id)"><span translate="no" class="material-symbols-rounded">delete</span></button>
+            <button :disabled="locked || name.trim() === rival.name" @click="rename(rival.id, name)">{{ t('planner.rename') }}</button>
+            <button class="icon" :disabled="locked" :aria-label="t('common.remove')" @click="discard(rival.id)"><span translate="no" class="material-symbols-rounded">delete</span></button>
           </template>
         </div>
         <button v-if="!member && !foes.some(p => p.apiName === foe.apiName)" :disabled="foes.length >= 6" @click="emit('compare', foe)">
@@ -218,7 +239,7 @@ function calcLink(kind, goal) {
             <button v-if="actual" class="primary apply" :disabled="plan.best === null || !!plan.shortage || plan.best === points" @click="apply">{{ t('planner.apply') }}</button>
             <RouterLink v-else :to="{ path:localePath('/team-builder'), query:{ add:mon.apiName, plan:1, rival:rival?.id } }">{{ t('planner.team') }}</RouterLink>
             <button v-if="canUndo" class="undo" @click="revert">{{ t('planner.undo') }}</button>
-            <button class="save-goal" @click="store(true)">＋ {{ t('planner.speed') }}</button>
+            <button class="save-goal" :disabled="locked" @click="store(true)">＋ {{ t('planner.speed') }}</button>
           </div>
         </div>
         <div v-if="rival" class="line links">
@@ -226,7 +247,7 @@ function calcLink(kind, goal) {
           <RouterLink v-if="member" :to="{ path:localePath('/speed-compare'), query:{ plan:1, ally:member.pokemon.apiName, foe:foe.apiName, rival:rival.id } }">{{ t('speedCompare.title') }} ↗</RouterLink>
         </div>
       </template>
-      <p v-if="error || notice" role="status">{{ t('planner.' + (error ? 'error' : notice)) }}</p>
+      <p v-if="notice" role="status">{{ t('planner.' + notice) }}</p>
       <strong class="goal-heading">{{ t('planner.goals') }} · {{ goals.length }}</strong>
       <p v-if="!goals.length">{{ t('planner.empty') }}</p>
       <div v-for="g in goals" :key="g.id" class="goal line" :class="{ pass:g.result?.pass }">
@@ -239,9 +260,9 @@ function calcLink(kind, goal) {
         </div>
         <button v-if="g.kind === 'speed'" @click="recall(g)">{{ t('planner.load') }}</button>
         <RouterLink v-else :to="calcLink(g.kind, g.id)">{{ t('planner.check') }}</RouterLink>
-        <button class="icon" :aria-label="t('common.remove') + ' ' + g.title" @click="discard(g.id)"><span translate="no" class="material-symbols-rounded">close</span></button>
+        <button class="icon" :disabled="locked" :aria-label="t('common.remove') + ' ' + g.title" @click="discard(g.id)"><span translate="no" class="material-symbols-rounded">close</span></button>
       </div>
-      <p>{{ t('planner.local') }}</p>
+      <p>{{ t(uid ? 'plannerSync.scope' : 'planner.local') }}</p>
     </div>
     <PokemonPicker :open="!!picker" :title="t('common.selectPokemon')" :pokemon="roster" @select="choose" @close="picker = ''"/>
   </section>

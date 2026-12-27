@@ -1,4 +1,5 @@
 <script setup>
+import PlannerSync from '../components/PlannerSync.vue'
 import { useBuildGoals } from '../composables/useBuildGoals'
 import { useLocalePath } from '../composables/useLocalePath'
 import { liveProfile, rivalSpeed } from '../utils/buildGoals'
@@ -951,11 +952,12 @@ function shareCalcOnX() {
   window.open(intent, '_blank', 'noopener,noreferrer')
   trackEvent('content_share', { content_type: 'damage_calc', method: 'x' })
 }
-async function applySide(side, s, extraKeys) {
+async function applySide(side, s, extraKeys, current = () => true) {
   if (!s?.p) return
   const p = allPokemon.value.find((x) => x.apiName === s.p)
   if (!p) return
   await applyPokemon(side, p)
+  if (!current()) return
   const box = side === 'attacker' ? attacker : defender
   if (Array.isArray(s.sp)) SP_ORDER.forEach((k, i) => { box.statPoints[k] = Math.max(0, Math.min(MAX_PER, Number(s.sp[i]) || 0)) })
   if (Array.isArray(s.n)) NB_ORDER.forEach((k, i) => { box.natureBoost[k] = Math.sign(Number(s.n[i]) || 0) })
@@ -966,7 +968,7 @@ async function applySide(side, s, extraKeys) {
   box.hpPct = Math.max(1, Math.min(100, Number(s.hp) || 100))
   for (const k of extraKeys) if (k in s) box[k] = s[k]
 }
-async function applyShareState(encoded) {
+async function applyShareState(encoded, current = () => true) {
   let st
   try { st = JSON.parse(fromBase64Url(encoded)) } catch { return false }
   if (!st || st.v !== 1) return false
@@ -981,8 +983,10 @@ async function applyShareState(encoded) {
   if (st.m?.s) {
     pendingMove = { slug: st.m.s, opts: st.m.o, lastRespects: st.m.lr, spread: st.m.sp, abilityCondition: st.m.ac }
   }
-  await applySide('defender', st.d, DEF_EXTRA)
-  await applySide('attacker', st.a, ATK_EXTRA)
+  await applySide('defender', st.d, DEF_EXTRA, current)
+  if (!current()) return false
+  await applySide('attacker', st.a, ATK_EXTRA, current)
+  if (!current()) return false
   if (Array.isArray(st.c) && st.c.length) {
     const stop = watch(learnableMoves, (list) => {
       if (!list.length) return
@@ -1022,12 +1026,11 @@ watch(isLoggedIn, async (loggedIn) => {
   }
 })
 
-const { book, save, error: goalError } = useBuildGoals()
+const { book, save, locked: plannerLocked, uid: plannerUid, whenReady } = useBuildGoals()
 const { localePath } = useLocalePath()
 const goalId = queryString(route.query.goal)
-const savedGoal = book.value.goals.find(g => g.id === goalId)
-const goalKind = ref((savedGoal?.kind || route.query.kind) === 'survive' ? 'survive' : 'ko')
-const rivalId = ref(savedGoal?.rival || queryString(route.query.rival))
+const goalKind = ref(route.query.kind === 'survive' ? 'survive' : 'ko')
+const rivalId = ref(queryString(route.query.rival))
 const goalMessage = ref('')
 const goalBox = computed(() => goalKind.value === 'ko' ? attacker : defender)
 const rivalBox = computed(() => goalKind.value === 'ko' ? defender : attacker)
@@ -1049,13 +1052,31 @@ function rivalLabel(r) {
 // A speed preset omits the calculator's default ability and incidental battle fields.
 // Reuse its identity while the loaded side is unchanged. Edits produce a separate variant.
 let loadedRival
+let libraryGeneration = 0
+let loadingLibrary = false
+watch(plannerUid, (_, previous) => {
+  libraryGeneration++
+  if (loadedRival || loadingLibrary) {
+    clearSide('attacker')
+    clearSide('defender')
+    resetField()
+    pendingMove = null
+  }
+  loadedRival = null
+  loadingLibrary = false
+  if (previous || !loading.value) rivalId.value = ''
+  goalMessage.value = ''
+}, { flush: 'sync' })
+watch(book, (current, before) => {
+  if (before.rivals.some(r => r.id === rivalId.value) && !current.rivals.some(r => r.id === rivalId.value)) rivalId.value = ''
+})
 function rivalSnapshot() {
   return encodeSide(rivalBox.value, rivalSide.value === 'attacker' ? ATK_EXTRA : DEF_EXTRA)
 }
 function rememberRival(id) {
   loadedRival = { id, side: rivalSide.value, snapshot: JSON.stringify(rivalSnapshot()) }
 }
-function recordGoal(withGoal) {
+async function recordGoal(withGoal) {
   const m = selectedMove.value
   const goal = withGoal ? {
     kind: goalKind.value, actor: goalBox.value.pokemon.apiName, state: buildShareState(),
@@ -1065,8 +1086,10 @@ function recordGoal(withGoal) {
   const build = rivalSnapshot()
   const original = loadedRival?.side === rivalSide.value && loadedRival.snapshot === JSON.stringify(build)
     ? book.value.rivals.find(r => r.id === loadedRival.id) : null
-  const id = save(original?.build || build, '', goal)
-  if (id) {
+  const generation = libraryGeneration
+  const side = rivalSide.value
+  const id = await save(original?.build || build, '', goal)
+  if (id && generation === libraryGeneration && side === rivalSide.value && JSON.stringify(build) === JSON.stringify(rivalSnapshot())) {
     rivalId.value = id
     rememberRival(id)
     goalMessage.value = withGoal ? 'savedGoal' : 'savedRival'
@@ -1075,13 +1098,29 @@ function recordGoal(withGoal) {
 async function loadRival() {
   const r = book.value.rivals.find(r => r.id === rivalId.value)
   if (!r) return
+  const generation = libraryGeneration
+  const current = () => generation === libraryGeneration
   const side = rivalSide.value
+  loadingLibrary = true
   clearSide(side)
   await nextTick()
-  await applySide(side, r.build, side === 'attacker' ? ATK_EXTRA : DEF_EXTRA)
+  if (!current()) return
+  await applySide(side, r.build, side === 'attacker' ? ATK_EXTRA : DEF_EXTRA, current)
+  if (!current()) return
+  loadingLibrary = false
   if (side === rivalSide.value && rivalBox.value.pokemon?.apiName === r.build.p) rememberRival(r.id)
 }
 async function openPlan() {
+  if (!goalId && !route.query.actor) return false
+  await waitForInit()
+  const generation = libraryGeneration
+  const current = () => generation === libraryGeneration
+  if (!await whenReady() || !current()) return false
+  const savedGoal = book.value.goals.find(g => g.id === goalId && g.state)
+  if (savedGoal) {
+    rivalId.value = savedGoal.rival
+    goalKind.value = savedGoal.kind
+  }
   const attack = goalKind.value === 'ko'
   const side = attack ? 'attacker' : 'defender'
   const api = savedGoal?.actor || queryString(route.query.actor)
@@ -1096,14 +1135,19 @@ async function openPlan() {
       Object.assign(own, { sp, n, ab, it })
       delete state.m.o[attack ? 'atkSpeed' : 'defSpeed']
     }
-    const restored = await applyShareState(toBase64Url(JSON.stringify(state)))
+    loadingLibrary = true
+    const restored = await applyShareState(toBase64Url(JSON.stringify(state)), current)
+    if (!current()) return false
+    loadingLibrary = false
     if (restored) rememberRival(savedGoal.rival)
     return restored
   }
   if (!api || !pokemon) return false
   await loadRival()
+  if (!current()) return false
   if (box) {
-    await applySide(side, encodeSide(box, []), [])
+    await applySide(side, encodeSide(box, []), [], current)
+    if (!current()) return false
     goalBox.value.teamMoves = box.teamMoves
     goalBox.value.teamMovesFor = box.teamMovesFor
   } else await applyPokemon(side, pokemon)
@@ -1191,6 +1235,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         { id: 'calc-def', label: t('damageCalc.defender'), icon: 'shield' },
       ]" />
       <section v-if="advanced" class="capture arena-strip" id="calc-goals" tabindex="-1">
+        <PlannerSync />
         <div class="capture-row">
           <strong>{{ t('planner.goals') }}</strong>
           <button v-for="k in ['ko','survive']" :key="k" :aria-pressed="goalKind === k" @click="goalKind = k">{{ t('planner.'+k) }}</button>
@@ -1204,11 +1249,11 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         </div>
         <p>{{ t('planner.' + (goalKind === 'ko' ? 'koHint' : 'surviveHint')) }}</p>
         <div class="capture-row">
-          <button :disabled="!rivalBox.pokemon" @click="recordGoal(false)">{{ t('planner.keep') }} · {{ localizedName(rivalBox.pokemon) || '—' }}</button>
-          <button class="record-goal" :disabled="!damagePreview" @click="recordGoal(true)">{{ t('planner.record') }} · {{ localizedName(goalBox.pokemon) || '—' }}</button>
+          <button :disabled="plannerLocked || !rivalBox.pokemon" @click="recordGoal(false)">{{ t('planner.keep') }} · {{ localizedName(rivalBox.pokemon) || '—' }}</button>
+          <button class="record-goal" :disabled="plannerLocked || !damagePreview" @click="recordGoal(true)">{{ t('planner.record') }} · {{ localizedName(goalBox.pokemon) || '—' }}</button>
           <RouterLink v-if="goalMessage === 'savedGoal'" :to="builderLink">{{ t('planner.team') }} ↗</RouterLink>
         </div>
-        <p v-if="goalError || goalMessage" role="status">{{ t('planner.' + (goalError ? 'error' : goalMessage)) }}</p>
+        <p v-if="goalMessage" role="status">{{ t('planner.' + goalMessage) }}</p>
       </section>
       <section v-if="advanced" class="team-import-card arena-strip" :class="{ collapsed: teamImportCollapsed }">
         <div class="team-import-head">
