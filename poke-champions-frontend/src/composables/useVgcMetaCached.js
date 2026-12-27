@@ -39,11 +39,11 @@ function batchCacheKey(payload) {
  * 帶記憶體快取與 in-flight 合併，避免重複打 meta API。
  */
 export function useVgcMetaCached(ttlMs = DEFAULT_TTL_MS) {
-  async function fetchSnapshot(params) {
+  async function fetchSnapshot(params, { refresh = false } = {}) {
     const key = cacheKey(params)
     const now = Date.now()
     const hit = store.get(key)
-    if (hit && now - hit.ts < ttlMs) {
+    if (!refresh && hit && now - hit.ts < ttlMs) {
       return hit.data
     }
     if (inflight.has(key)) {

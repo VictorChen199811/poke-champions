@@ -12,11 +12,13 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { buildMegaCandidatesByDex, resolveEffectivePokemon } from '../utils/battleRules'
 import { SPEED_SPREADS, SPEED_BOOSTS } from '../utils/speedTiersCalc'
 import { evaluateGoal, rivalSpeed, speedBuild, speedPlan } from '../utils/buildGoals'
+import { useBattlePreference } from '../composables/useBattlePreference'
+import CommonRivalPicker from './CommonRivalPicker.vue'
 import PokemonPicker from './ui/PokemonPicker.vue'
 
 const props = defineProps({
   roster: { type: Array, required: true },
-  member: Object, allies: Array, foes: Array,
+  member: Object, allies: Array, foes: Array, format: String,
 })
 const emit = defineEmits(['compare'])
 const { t } = useI18n()
@@ -24,6 +26,7 @@ const route = useRoute()
 const { localePath } = useLocalePath()
 const { book, locked, uid, save, rename, remove } = useBuildGoals()
 const { teamMembers } = useTeamStore()
+const { teamFormat } = useBattlePreference()
 const team = computed(() => teamMembers.filter(m => m.pokemon))
 const mega = computed(() => buildMegaCandidatesByDex(props.roster))
 const find = api => props.roster.find(p => p.apiName === api)
@@ -45,12 +48,21 @@ const preset = ref('extreme')
 const activeId = ref(route.query.rival || (props.foes?.length ? '' : book.value.rivals[0]?.id || ''))
 const rival = computed(() => book.value.rivals.find(r => r.id === activeId.value))
 const foe = computed(() => find(rival.value?.build.p) || draft.value || props.foes?.[0])
+const suggested = ref(null)
+const common = computed(() => suggested.value?.build.p === foe.value?.apiName ? suggested.value : null)
 const customPoints = ref(null)
 const spread = computed(() => {
-  const base = SPEED_SPREADS.find(s => s.key === preset.value)
+  const base = preset.value === 'common' && common.value
+    ? { sps: common.value.build.sp[5], nature: 10 + common.value.build.n[4] }
+    : SPEED_SPREADS.find(s => s.key === preset.value) || SPEED_SPREADS[0]
   return { ...base, sps: customPoints.value ?? base.sps }
 })
-const build = computed(() => rival.value?.build || (foe.value && speedBuild(foe.value, spread.value)))
+const usingCommon = computed(() => !rival.value && common.value && preset.value === 'common' && customPoints.value === null)
+const build = computed(() => {
+  if (rival.value) return rival.value.build
+  if (usingCommon.value) return common.value.build
+  return foe.value && speedBuild(foe.value, spread.value)
+})
 const target = computed(() => foe.value && rivalSpeed(foe.value, build.value))
 const title = r => r.name || label(find(r.build.p)) || r.build.p
 const name = ref('')
@@ -69,6 +81,7 @@ watch(uid, (_, previous) => {
   notice.value = ''
   if (previous) {
     draft.value = null
+    suggested.value = null
     rules.value = { reverse: false, myRank: 0, myMult: 1, foeRank: 0, foeMult: 1 }
   }
 }, { flush: 'sync' })
@@ -80,11 +93,14 @@ watch(book, (current, before) => {
 })
 watch([activeId, () => rival.value?.name], () => { name.value = rival.value?.name || '' }, { immediate: true })
 watch(actual, () => { undo.value = null })
-function choose(p) {
+function choose(p, profile) {
   if (picker.value === 'ally') selected.value = p.apiName
   else {
     activeId.value = ''
     draft.value = p
+    suggested.value = profile?.nature ? profile : null
+    if (profile) preset.value = profile.nature ? 'common' : 'noEv'
+    else if (preset.value === 'common') preset.value = 'extreme'
     name.value = ''
     customPoints.value = null
   }
@@ -113,6 +129,7 @@ async function discard(id) {
   if (await remove(id) && selected) {
     activeId.value = book.value.rivals[0]?.id || ''
     draft.value = null
+    suggested.value = null
   }
 }
 function apply() {
@@ -175,10 +192,12 @@ function calcLink(kind, goal) {
           <option v-for="r in book.rivals" :key="r.id" :value="r.id">{{ title(r) }} · {{ find(r.build.p) ? rivalSpeed(find(r.build.p), r.build) : '—' }}</option>
         </select>
         <button class="pick-rival" @click="picker = 'foe'">＋ {{ t('planner.rival') }}</button>
+        <CommonRivalPicker :roster="roster" :format="format || teamFormat" @select="choose" />
       </div>
       <div v-if="foes?.length" class="line">
         <button v-for="(p,i) in foes" :key="i" @click="choose(p)">{{ label(p) }}</button>
       </div>
+      <strong v-if="foe && !mon">{{ t('planner.rival') }} · {{ label(foe) }}</strong>
       <p v-if="!foe || !mon">{{ t('planner.start') }}</p>
       <div v-if="plan" class="race" :class="{ pass: plan.pass }">
         <div v-for="(p,i) in [mon,foe]" :key="i" class="lane">
@@ -194,6 +213,9 @@ function calcLink(kind, goal) {
         </div>
       </div>
       <template v-if="foe">
+        <button v-if="common && !rival" type="button" class="common-spread" :aria-pressed="usingCommon" @click="usePreset('common')">
+          {{ t('quickCalc.observed') }} · {{ t('pokemon.natures.' + common.nature) }} · {{ t('pokemon.stats.speed') }} {{ common.speed }}
+        </button>
         <div class="presets">
           <button v-for="s in SPEED_SPREADS" :key="s.key" :aria-pressed="!rival && customPoints === null && preset === s.key" @click="usePreset(s.key)">
             {{ t('planner.' + s.key) }} <b>{{ rivalSpeed(foe, speedBuild(foe, s)) }}</b>
@@ -333,6 +355,8 @@ function calcLink(kind, goal) {
 .goal { border-top: 1px solid var(--border); padding-top: 10px; overflow-wrap: anywhere }
 @container (max-width: 440px) {
   .body { padding: 10px; gap: 9px }
+  .line > select.rival-select { flex-basis: 100% }
+  .line > .pick-rival, .line :deep(.common-rivals) { flex: 1 1 auto }
   .body :is(button,a) { padding: 6px 8px }
   .body .presets button { font-size: 12px; flex-direction: column; padding: 5px 2px }
   .body :is(input:not([type=checkbox]),select) { font-size: 16px }

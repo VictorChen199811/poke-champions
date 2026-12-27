@@ -2,6 +2,7 @@
 import { BUILDER_SOURCE, useTeamSources } from '../composables/useTeamSources'
 import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import { SP_ORDER, NB_ORDER, encodeSide, toBase64Url } from '../utils/damageShare'
+import CommonRivalPicker from '../components/CommonRivalPicker.vue'
 import PlannerSync from '../components/PlannerSync.vue'
 import { useBuildGoals } from '../composables/useBuildGoals'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -933,6 +934,10 @@ function shareCalcOnX() {
   window.open(intent, '_blank', 'noopener,noreferrer')
   trackEvent('content_share', { content_type: 'damage_calc', method: 'x' })
 }
+function applySpread(box, s) {
+  if (Array.isArray(s.sp)) SP_ORDER.forEach((k, i) => { box.statPoints[k] = Math.max(0, Math.min(MAX_PER, Number(s.sp[i]) || 0)) })
+  if (Array.isArray(s.n)) NB_ORDER.forEach((k, i) => { box.natureBoost[k] = Math.sign(Number(s.n[i]) || 0) })
+}
 async function applySide(side, s, extraKeys, current = () => true) {
   if (!s?.p) return
   const p = allPokemon.value.find((x) => x.apiName === s.p)
@@ -940,8 +945,7 @@ async function applySide(side, s, extraKeys, current = () => true) {
   await applyPokemon(side, p)
   if (!current()) return
   const box = side === 'attacker' ? attacker : defender
-  if (Array.isArray(s.sp)) SP_ORDER.forEach((k, i) => { box.statPoints[k] = Math.max(0, Math.min(MAX_PER, Number(s.sp[i]) || 0)) })
-  if (Array.isArray(s.n)) NB_ORDER.forEach((k, i) => { box.natureBoost[k] = Math.sign(Number(s.n[i]) || 0) })
+  applySpread(box, s)
   if ('ab' in s) box.ability = s.ab || null
   if ('it' in s) box.item = s.it || null
   box.rank = Math.max(-6, Math.min(6, Number(s.r) || 0))
@@ -1081,6 +1085,17 @@ async function recordGoal(withGoal) {
     rememberRival(id)
     goalMessage.value = withGoal ? 'savedGoal' : 'savedRival'
   }
+}
+async function useCommonRival(pokemon, profile) {
+  const side = rivalSide.value
+  libraryGeneration++
+  loadedRival = null
+  loadingLibrary = false
+  rivalId.value = ''
+  goalMessage.value = ''
+  clearSide(side)
+  applySpread(rivalBox.value, profile.build)
+  await applyPokemon(side, pokemon)
 }
 async function loadRival() {
   const r = book.value.rivals.find(r => r.id === rivalId.value)
@@ -1227,13 +1242,18 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
           <strong>{{ t('planner.goals') }}</strong>
           <button v-for="k in ['ko','survive']" :key="k" :aria-pressed="goalKind === k" @click="goalKind = k">{{ t('planner.'+k) }}</button>
         </div>
-        <div v-if="book.rivals.length" class="capture-row">
-          <select v-model="rivalId" :aria-label="t('planner.rivals')">
+        <div class="capture-row">
+          <select v-if="book.rivals.length" v-model="rivalId" :aria-label="t('planner.rivals')">
             <option value="">{{ t('planner.rivals') }}</option>
             <option v-for="r in book.rivals" :key="r.id" :value="r.id">{{ rivalLabel(r) }}</option>
           </select>
-          <button :disabled="!rivalId" class="load-rival" @click="loadRival">{{ t('planner.load') }} · {{ t('damageCalc.'+rivalSide) }}</button>
+          <button v-if="book.rivals.length" :disabled="!rivalId" class="load-rival" @click="loadRival">{{ t('planner.load') }} · {{ t('damageCalc.'+rivalSide) }}</button>
+          <CommonRivalPicker :roster="allPokemon" :format="field.format" @select="useCommonRival" />
         </div>
+        <p v-if="rivalBox.pokemon" class="rival-speed" role="status">
+          {{ localizedName(rivalBox.pokemon) }} · {{ t('planner.points') }} {{ rivalBox.statPoints.speed }}
+          · {{ t('pokemon.stats.speed') }} <b>{{ computeStat(rivalBox, 'speed') }}</b>
+        </p>
         <p>{{ t('planner.' + (goalKind === 'ko' ? 'koHint' : 'surviveHint')) }}</p>
         <div class="capture-row">
           <button :disabled="plannerLocked || !rivalBox.pokemon" @click="recordGoal(false)">{{ t('planner.keep') }} · {{ localizedName(rivalBox.pokemon) || '—' }}</button>

@@ -1904,7 +1904,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
             </p>
           </div>
 
-          <BuildPlanner :member="active" :roster="allPokemon" />
+          <BuildPlanner :member="active" :roster="allPokemon" :format="META_BATTLE_MODE" />
 
           <!-- 編輯分頁 -->
           <nav class="edit-tabs" role="tablist" :aria-label="pokemonDisplayName(activeEffectivePokemon || active.pokemon)">

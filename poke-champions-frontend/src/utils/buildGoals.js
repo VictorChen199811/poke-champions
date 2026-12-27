@@ -2,7 +2,9 @@ import { calcStat, MAX_PER, STAT_KEYS, TOTAL_EV } from '../composables/useTeamSt
 import { calcSpreadSpeed } from './speedTiersCalc'
 import { battleSpeed, damageCheck, movesFirst } from './goalChecks'
 import { statsOf } from './damageInputs'
-import { quickProfile } from './quickDamage'
+import { quickProfile, readSpread } from './quickDamage'
+import { getNatureMultiplier } from '../constants/pokemonNatures'
+import { NB_ORDER, SP_ORDER } from './damageShare'
 
 export function speedBuild(pokemon, { sps, nature }) {
   return {
@@ -12,6 +14,17 @@ export function speedBuild(pokemon, { sps, nature }) {
 
 export function rivalSpeed(pokemon, build) {
   return calcSpreadSpeed(pokemon.speed, { sps: build.sp[5], nature: 10 + build.n[4] })
+}
+
+// MetaRoll reports separate distributions for points and natures.
+export function commonRivalProfile(pokemon, roll) {
+  const spread = readSpread(roll)
+  const build = spread ? {
+    p: pokemon.apiName,
+    sp: SP_ORDER.map(k => spread.statPoints[k]),
+    n: NB_ORDER.map(k => Math.sign(getNatureMultiplier(spread.nature, k) - 1)),
+  } : speedBuild(pokemon, { sps: 0, nature: 10 })
+  return { build, nature: spread?.nature, speed: rivalSpeed(pokemon, build) }
 }
 
 // Find a strict threshold, including rounding plateaus. Never move points from another stat.

@@ -2,7 +2,8 @@ import { computed, ref, shallowRef, watch } from 'vue'
 import { fetchMetaRollSpecies, isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { useVgcMetaCached } from './useVgcMetaCached'
-import { buildPokemonByLimitlessSlugMap, limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
+import { useCommonRivals } from './useCommonRivals'
+import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 import { getItemLookupMap } from '../utils/itemCatalog'
 import { getAbilityLookupMap } from '../utils/abilityCatalog'
 import { getMoveLookupMap } from '../utils/moveCatalog'
@@ -26,37 +27,15 @@ function memo(load) {
 }
 
 export function useQuickDamage(props, attack, team, targets) {
-  const { fetchSnapshot, fetchSpeciesBatch } = useVgcMetaCached()
+  const { fetchSpeciesBatch } = useVgcMetaCached()
   const rollFor = memo(fetchMetaRollSpecies)
   const movesFor = memo(async name => (await pokemonRosterApi.getPokemonMoves(name)).data)
   const abilityFor = memo(async name => (await pokemonRosterApi.getPokemonAbilities(name)).data?.[0])
   const mode = computed(() => normalizeBattleMode(props.field.format))
-  const roster = computed(() => buildPokemonByLimitlessSlugMap(props.roster))
-  const suggestions = shallowRef([])
-  const source = ref('')
-  const retry = ref(0)
-  const noRank = ref(false)
+  const { suggestions, noRank, source, retry } = useCommonRivals(computed(() => props.roster), mode)
   const busy = ref(false)
   const partial = ref(false)
   const current = shallowRef(null)
-
-  watch([mode, retry], async ([battleMode], _, cleanup) => {
-    let live = true
-    cleanup(() => { live = false })
-    suggestions.value = []
-    noRank.value = false
-    source.value = ''
-    if (!ranked && battleMode === 'single') return
-    try {
-      const snap = await fetchSnapshot(ranked ? { battleMode } : { format })
-      if (!live) return
-      source.value = snap?.sourceLabel || (ranked ? '' : 'Limitless')
-      const rows = ranked ? snap?.speciesRankings : snap?.speciesBring
-      const sorted = [...(rows || [])].sort((a, b) => ranked ? a.rank - b.rank : b.bringRate - a.bringRate)
-      suggestions.value = sorted.map(row => roster.value.get(row.speciesId?.toLowerCase())).filter(Boolean).slice(0, 12)
-      noRank.value = !suggestions.value.length
-    } catch { if (live) noRank.value = true }
-  }, { immediate: true })
 
   watch([attack, team, targets, mode, retry], async ([pokemon, member, opponents, battleMode], _, cleanup) => {
     let live = true

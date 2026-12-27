@@ -47,7 +47,11 @@ watch(() => props.open, (open) => {
     activeIndex.value = 0
   }
 })
-watch(search, () => { activeIndex.value = 0 })
+const list = ref(null)
+watch([search, () => props.pokemon], () => {
+  activeIndex.value = 0
+  if (list.value) list.value.scrollTop = 0
+})
 
 function reasonOf(p) {
   return props.disabledReason ? props.disabledReason(p) || '' : ''
@@ -80,6 +84,7 @@ function onSearchKeydown(e) {
 
 <template>
   <BaseModal :open="open" :title="title || t('common.selectPokemon')" initial-focus=".picker-search" @close="close">
+    <slot name="toolbar" />
     <input
       v-model="search"
       class="picker-search"
@@ -97,7 +102,7 @@ function onSearchKeydown(e) {
       <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
       {{ hint }}
     </p>
-    <div :id="listId" class="picker-list" role="listbox" :aria-label="title || t('common.selectPokemon')">
+    <div ref="list" :id="listId" class="picker-list" role="listbox" :aria-label="title || t('common.selectPokemon')">
       <div
         v-for="(p, i) in filtered"
         :id="optionId(i)"
@@ -118,7 +123,7 @@ function onSearchKeydown(e) {
         <slot name="extra" :pokemon="p" />
         <span v-if="reasonOf(p)" class="picker-reason">{{ reasonOf(p) }}</span>
       </div>
-      <p v-if="!filtered.length" class="picker-empty">{{ t('common.noResults') }}</p>
+      <p v-if="!filtered.length" class="picker-empty"><slot name="empty">{{ t('common.noResults') }}</slot></p>
     </div>
     <p class="sr-only" aria-live="polite">{{ t('common.resultCount', { count: filtered.length }) }}</p>
   </BaseModal>

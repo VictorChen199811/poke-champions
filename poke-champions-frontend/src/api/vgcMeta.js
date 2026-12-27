@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { cachedRequest } from './cache'
 
 function metaBaseURL() {
   const root = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/$/, '')
@@ -44,9 +45,8 @@ function rankedParams(params = {}) {
 
 /** MetaRoll（metaroll.app）雙打：性格、能力點配置、對戰相性。無資料時回傳含 message 的物件。 */
 export function fetchMetaRollSpecies(speciesId) {
-  return metaClient
-    .get(`/metaroll/species/${encodeURIComponent(speciesId)}`)
-    .then((r) => r.data)
+  const path = `/metaroll/species/${encodeURIComponent(speciesId)}`
+  return cachedRequest(path, () => metaClient.get(path), 120_000).then(r => r.data)
 }
 
 export const METAROLL_SOURCE = { label: 'MetaRoll', url: 'https://metaroll.app' }
