@@ -248,8 +248,17 @@ html:not(.icons-ready) .material-symbols-rounded {
   color: transparent !important;
 }
 
+/* Page and breadcrumb share one reading width, including after route changes. */
+.main-content[data-route="news"] { --page-width: 980px; }
+.main-content[data-route="meta-trends"] { --page-width: 1080px; }
+.main-content[data-route="battle-log"] { --page-width: 1050px; }
+.main-content[data-route="guide"] { --page-width: 1120px; }
+.main-content:is([data-route="privacy"], [data-route="terms"], [data-route="about"], [data-route="credits"]) {
+  --page-width: 800px;
+}
+
 .container {
-  max-width: 1240px;
+  max-width: var(--page-width, 1240px);
   margin: 0 auto;
   padding: 0 24px;
 }

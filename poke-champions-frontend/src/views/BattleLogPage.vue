@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -249,11 +250,12 @@ function matchup(b) {
 </script>
 
 <template>
-  <div class="container log">
-    <header class="log-head">
-      <h1>{{ t('nav.battleLog') }}</h1>
-      <BaseButton class="new-battle" variant="primary" icon="add" :to="localePath('/battle-advisor')">{{ t('log.new') }}</BaseButton>
-    </header>
+  <div class="container log arena-page">
+    <PageHeader icon="sports_score" :title="t('nav.battleLog')">
+      <template #actions>
+        <BaseButton class="new-battle" variant="primary" icon="add" :to="localePath('/battle-advisor')">{{ t('log.new') }}</BaseButton>
+      </template>
+    </PageHeader>
     <nav class="sections" :aria-label="t('nav.battleLog')">
       <router-link :to="localePath('/battle-log')" :class="{selected:!tactics}">{{ t('replay.matches') }}</router-link>
       <router-link :to="{path:localePath('/battle-log'),query:{view:'tactics'}}" :class="{selected:tactics}">{{ t('replay.library') }}</router-link>
@@ -475,7 +477,6 @@ function matchup(b) {
 .sections .selected { border-color:var(--track); color:var(--text-primary); }
 @media(max-width:600px) { .sections a { flex:1; text-align:center; padding-inline:4px; } }
 .log {
-  max-width: 1050px;
   --surface: #1b203c;
   --arena: #121931;
   --gold: #ffcc4a;
@@ -483,16 +484,15 @@ function matchup(b) {
   --score-font: 'Barlow Condensed', Impact, sans-serif;
 }
 [data-theme=light] .log { --surface: white; --arena: #fafbff; --gold: #b87700; }
-.log-head, .filters, .match-info, .match-foot, .lineups, .buttons, .breakdown {
+.filters, .match-info, .match-foot, .lineups, .buttons, .breakdown {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 10px;
 }
-.log-head, .match-foot { justify-content: space-between; }
-h1, h2 { display: flex; align-items: center; gap: 10px; font-size: var(--fs-lg); line-height: 1.35; }
-h1 { font-size: var(--fs-2xl); font-weight: 900; }
-h1::before, .analysis h2::before {
+.match-foot { justify-content: space-between; }
+h2 { display: flex; align-items: center; gap: 10px; font-size: var(--fs-lg); line-height: 1.35; }
+.analysis h2::before {
   content: ''; width: 14px; height: .95em; transform: skew(-16deg); margin-left: 3px;
   background: linear-gradient(90deg, var(--track) 50%, transparent 50% 67%, var(--track) 67%);
 }
@@ -620,8 +620,7 @@ dd { font-size: 40px; }
 }
 @media (max-width: 640px) {
   .log { padding-inline: 14px; }
-  h1 { font-size: var(--fs-xl); }
-  .log-head .btn, .buttons .btn { padding-inline: 10px; }
+  .new-battle, .buttons .btn { padding-inline: 10px; }
   .filters select { font-size: 16px; flex: 1 1 40%; padding-inline: 6px; }
   .filters .version { flex-basis: 70%; max-width: 100%; }
   .scoreboard { padding: 16px; }

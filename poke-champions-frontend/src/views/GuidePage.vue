@@ -145,7 +145,6 @@ if (typeof window !== 'undefined') {
 
 <style scoped>
 .guide-page {
-  max-width: 1120px;
   display: grid;
   grid-template-columns: 260px minmax(0, 1fr);
   gap: 28px;

@@ -1,4 +1,5 @@
 <script setup>
+import SearchField from '../components/ui/SearchField.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import { ref, reactive, toRefs, computed, onMounted, onUnmounted, watch } from 'vue'
@@ -373,19 +374,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
 
     <div class="filters-sticky">
       <div class="filters-bar">
-        <div class="search-box">
-          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
-          <input
-            v-model="search"
-            type="search"
-            :placeholder="t('pokemonList.searchPlaceholder')"
-            :aria-label="t('pokemonList.searchPlaceholder')"
-            class="search-input"
-          />
-          <button v-if="search" type="button" class="search-clear" :aria-label="t('common.clear')" @click="search = ''">
-            <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
-          </button>
-        </div>
+        <SearchField v-model="search" class="search-box" :placeholder="t('pokemonList.searchPlaceholder')" />
 
         <div class="filter-group">
           <select v-model="selectedType" class="filter-select" :aria-label="t('pokemonList.advanced.firstType')">
@@ -973,84 +962,7 @@ watch([advancedSignature, resultsReady], ([signature, ready]) => {
   font-size: var(--fs-sm);
 }
 
-.search-box {
-  display: flex;
-  align-items: center;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 0 14px;
-  flex: 1;
-  min-width: 220px;
-  transition: border-color 0.2s;
-}
-
-.search-box:focus-within {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.search-icon {
-  color: var(--text-muted);
-  font-size: 20px;
-  margin-right: 10px;
-}
-
-.search-input {
-  flex: 1;
-  padding: 12px 0;
-  background: none;
-  border: none;
-  color: var(--text-primary);
-  outline: none;
-  font-size: var(--fs-sm);
-}
-
-.search-input::-webkit-search-cancel-button {
-  appearance: none;
-}
-
-.search-input::placeholder {
-  color: var(--text-muted);
-}
-
-.search-clear {
-  /* 點擊範圍 44×44（WCAG 2.5.5），視覺上仍是 28px 的小圓角方塊 */
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 44px;
-  height: 44px;
-  margin-right: -8px;
-  border: none;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
-}
-
-.search-clear .material-symbols-rounded {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 16px;
-  transition: background 0.15s, color 0.15s;
-}
-
-.search-clear:hover .material-symbols-rounded,
-.search-clear:focus-visible .material-symbols-rounded {
-  background: rgba(255, 255, 255, 0.12);
-  color: var(--text-primary);
-}
-
-.search-clear:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: -4px;
-  border-radius: var(--radius-md);
-}
+.search-box { flex: 1; min-width: 220px; }
 
 .filter-group {
   display: flex;

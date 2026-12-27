@@ -105,7 +105,6 @@ const siteSections = computed(() => {
 
 <style scoped>
 .about-page {
-  max-width: 800px;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);

@@ -1,4 +1,5 @@
 <script setup>
+import { BUILDER_SOURCE, useTeamSources } from '../composables/useTeamSources'
 import BuildPlanner from '../components/BuildPlanner.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -25,7 +26,6 @@ const route = useRoute()
 const router = useRouter()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
-const BUILDER_SOURCE_KEY = '__builder__'
 
 const loading = ref(true)
 const allPokemon = ref([])
@@ -34,7 +34,7 @@ const foeSlots = ref(Array.from({ length: 6 }, () => ({ pokemon: null })))
 const myTeams = ref([])
 const myTeamsLoading = ref(false)
 const myTeamsError = ref('')
-const selectedImportSource = ref(BUILDER_SOURCE_KEY)
+const selectedImportSource = ref(BUILDER_SOURCE)
 const selectedSavedTeamMembers = ref(Array.from({ length: 6 }, () => null))
 const selectedSavedTeamLoading = ref(false)
 const selectedSavedTeamError = ref('')
@@ -49,13 +49,7 @@ const sortMetric = ref('extreme')
 const rosterSorted = computed(() =>
   [...allPokemon.value].sort(comparePokemonByFormId),
 )
-const importSourceOptions = computed(() => [
-  { value: BUILDER_SOURCE_KEY, label: t('speedCompare.sourceBuilder') },
-  ...myTeams.value.map((team) => ({
-    value: team.shareCode,
-    label: team.title || team.shareCode,
-  })),
-])
+const { options: importSourceOptions, current: importSource } = useTeamSources(myTeams, selectedImportSource, 'speedCompare.sourceBuilder')
 const importedAllyCount = computed(() => allySlots.value.filter((x) => !!x.pokemon).length)
 
 function openPicker(side, index) {
@@ -108,7 +102,7 @@ function normalizeImportedTeamMembers(snapshot) {
   })
 }
 async function loadSavedTeamSnapshot(shareCode) {
-  if (!shareCode || shareCode === BUILDER_SOURCE_KEY) return
+  if (!shareCode || shareCode === BUILDER_SOURCE) return
   selectedSavedTeamLoading.value = true
   selectedSavedTeamError.value = ''
   try {
@@ -118,11 +112,13 @@ async function loadSavedTeamSnapshot(shareCode) {
       return cached
     }
     const { data } = await teamShareApi.getByShareCode(shareCode)
+    if (selectedImportSource.value !== shareCode) return
     const members = normalizeImportedTeamMembers(data?.teamSnapshot)
     savedTeamSnapshotCache.set(shareCode, members)
     selectedSavedTeamMembers.value = members
     return members
   } catch {
+    if (selectedImportSource.value !== shareCode) return
     selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
     selectedSavedTeamError.value = t('speedCompare.loadSavedTeamError')
     return null
@@ -202,12 +198,16 @@ watch(
   selectedImportSource,
   async (source) => {
     selectedSavedTeamError.value = ''
-    if (source === BUILDER_SOURCE_KEY) {
+    if (source === BUILDER_SOURCE) {
       applyImportedMembersToAlly(teamMembers)
       return
     }
-    const members = await loadSavedTeamSnapshot(source)
-    if (members) applyImportedMembersToAlly(members)
+    const option = importSource.value
+    if (!option) return
+    const members = option.local
+      ? normalizeImportedTeamMembers(option.local.members)
+      : await loadSavedTeamSnapshot(source)
+    if (members && source === selectedImportSource.value) applyImportedMembersToAlly(members)
   },
   { immediate: false },
 )
@@ -218,7 +218,7 @@ watch(isLoggedIn, async (loggedIn) => {
   }
   if (!loggedIn) {
     myTeams.value = []
-    selectedImportSource.value = BUILDER_SOURCE_KEY
+    selectedImportSource.value = BUILDER_SOURCE
     selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
     selectedSavedTeamError.value = ''
     applyImportedMembersToAlly(teamMembers)
@@ -355,10 +355,10 @@ onMounted(async () => {
         <p v-else-if="myTeamsLoading" class="team-import-hint">{{ t('speedCompare.loadingTeams') }}</p>
         <p v-else-if="myTeamsError" class="team-import-hint error">{{ myTeamsError }}</p>
         <p v-else-if="myTeams.length === 0" class="team-import-hint">{{ t('speedCompare.noSavedTeams') }}</p>
-        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamLoading" class="team-import-hint">
+        <p v-if="selectedImportSource !== BUILDER_SOURCE && selectedSavedTeamLoading" class="team-import-hint">
           {{ t('common.loading') }}
         </p>
-        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamError" class="team-import-hint error">
+        <p v-if="selectedImportSource !== BUILDER_SOURCE && selectedSavedTeamError" class="team-import-hint error">
           {{ selectedSavedTeamError }}
         </p>
         <p

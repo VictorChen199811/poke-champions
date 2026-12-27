@@ -1,27 +1,20 @@
 <script setup>
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import '@fontsource/barlow-condensed/latin-900-italic.css'
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import HomeDashboard from '../components/HomeDashboard.vue'
-import ConsentBanner from '../components/ConsentBanner.vue'
-import { useConsent } from '../composables/useConsent'
-import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import { useTeamStore } from '../composables/useTeamStore'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 
 const { t } = useI18n()
-const { choice } = useConsent()
 const { localePath } = useLocalePath()
 const { mode, setMode } = useBattlePreference()
 const { teamMembers } = useTeamStore()
 const hasTeam = computed(() => teamMembers.some(member => member?.pokemon))
-const formats = computed(() => [
-  { value: 'single', label: t('vgcMetaPage.modeSingle') },
-  { value: 'double', label: t('vgcMetaPage.modeDouble') },
-])
 const shortcuts = [
   { path: '/pokemon', key: 'pokedex', icon: 'menu_book' },
   { path: '/damage-calc', key: 'damageCalc', icon: 'calculate' },
@@ -81,7 +74,7 @@ const groups = [
         <h2>{{ t('home.arena.tools') }}</h2>
         <div class="format">
           <span>{{ t('home.arena.format') }}</span>
-          <SegmentedControl :model-value="mode" :options="formats" size="sm"
+          <BattleModeSwitch :model-value="mode"
             :aria-label="t('home.arena.format')" @update:model-value="setMode" />
         </div>
       </div>
@@ -98,7 +91,6 @@ const groups = [
         <span>{{ t('log.analysis') }}</span>
         <span class="material-symbols-rounded chevron" translate="no" aria-hidden="true">chevron_right</span>
       </router-link>
-      <ConsentBanner v-if="!choice" id="home-consent" />
     </section>
 
     <div class="container heading"><h2>{{ t('home.arena.intel') }}</h2></div>
@@ -150,14 +142,6 @@ const groups = [
   background: var(--arena);
   border-bottom: 1px solid var(--border-light);
 }
-#home-consent {
-  position: static;
-  margin-top: 18px;
-  max-width: none;
-  box-shadow: none;
-  scroll-margin-block: 80px;
-}
-#home-consent :deep(.consent-text) { max-height: none; overflow: visible; }
 .arena::before { z-index: -2; pointer-events: none; }
 .arena::before, .sash::before {
   content: '';

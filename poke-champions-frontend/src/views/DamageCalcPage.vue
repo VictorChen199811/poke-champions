@@ -1,4 +1,6 @@
 <script setup>
+import { BUILDER_SOURCE, useTeamSources } from '../composables/useTeamSources'
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import { SP_ORDER, NB_ORDER, encodeSide, toBase64Url } from '../utils/damageShare'
 import PlannerSync from '../components/PlannerSync.vue'
 import { useBuildGoals } from '../composables/useBuildGoals'
@@ -67,7 +69,6 @@ const route = useRoute()
 const router = useRouter()
 const { teamMembers } = useTeamStore()
 const { isLoggedIn, waitForInit } = useAuth()
-const BUILDER_SOURCE_KEY = '__builder__'
 
 const loading = ref(true)
 const allPokemon = ref([])
@@ -75,7 +76,7 @@ const learnableMoves = ref([])
 const myTeams = ref([])
 const myTeamsLoading = ref(false)
 const myTeamsError = ref('')
-const selectedImportSource = ref(BUILDER_SOURCE_KEY)
+const selectedImportSource = ref(BUILDER_SOURCE)
 const selectedSavedTeamMembers = ref(Array.from({ length: 6 }, () => null))
 const selectedSavedTeamLoading = ref(false)
 const selectedSavedTeamError = ref('')
@@ -264,18 +265,12 @@ const defenderEvKeys = computed(() => {
   return keys
 })
 
-const importSourceOptions = computed(() => [
-  { value: BUILDER_SOURCE_KEY, label: t('damageCalc.sourceBuilder') },
-  ...myTeams.value.map((team) => ({
-    value: team.shareCode,
-    label: team.title || team.shareCode,
-  })),
-])
+const { options: importSourceOptions, current: importSource } = useTeamSources(myTeams, selectedImportSource, 'damageCalc.sourceBuilder')
 const selectedImportSourceLabel = computed(
-  () => importSourceOptions.value.find((x) => x.value === selectedImportSource.value)?.label || '',
+  () => importSource.value?.label || '',
 )
 const activeImportMembers = computed(() =>
-  selectedImportSource.value === BUILDER_SOURCE_KEY ? teamMembers : selectedSavedTeamMembers.value,
+  selectedImportSource.value === BUILDER_SOURCE ? teamMembers : selectedSavedTeamMembers.value,
 )
 const teamImportSlots = computed(() =>
   Array.from({ length: 6 }, (_, idx) => {
@@ -655,7 +650,7 @@ function normalizeImportedTeamMembers(snapshot) {
   })
 }
 async function loadSavedTeamSnapshot(shareCode) {
-  if (!shareCode || shareCode === BUILDER_SOURCE_KEY) return
+  if (!shareCode || shareCode === BUILDER_SOURCE) return
   selectedSavedTeamLoading.value = true
   selectedSavedTeamError.value = ''
   try {
@@ -665,10 +660,12 @@ async function loadSavedTeamSnapshot(shareCode) {
       return
     }
     const { data } = await teamShareApi.getByShareCode(shareCode)
+    if (selectedImportSource.value !== shareCode) return
     const members = normalizeImportedTeamMembers(data?.teamSnapshot)
     savedTeamSnapshotCache.set(shareCode, members)
     selectedSavedTeamMembers.value = members
   } catch (e) {
+    if (selectedImportSource.value !== shareCode) return
     selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
     selectedSavedTeamError.value = t('damageCalc.loadSavedTeamError')
   } finally {
@@ -985,13 +982,19 @@ watch(
   selectedImportSource,
   async (source) => {
     selectedSavedTeamError.value = ''
-    if (source === BUILDER_SOURCE_KEY) {
+    if (source === BUILDER_SOURCE) {
       field.format = teamFormat.value
       return
     }
-    const saved = myTeams.value.find((team) => team.shareCode === source)
+    const option = importSource.value
+    if (!option) return
+    const saved = option.local || option.account
     if (saved?.battleFormat === 'singles' || saved?.battleFormat === 'doubles') {
       field.format = saved.battleFormat
+    }
+    if (option.local) {
+      selectedSavedTeamMembers.value = normalizeImportedTeamMembers(option.local.members)
+      return
     }
     await loadSavedTeamSnapshot(source)
   },
@@ -1004,7 +1007,7 @@ watch(isLoggedIn, async (loggedIn) => {
   }
   if (!loggedIn) {
     myTeams.value = []
-    selectedImportSource.value = BUILDER_SOURCE_KEY
+    selectedImportSource.value = BUILDER_SOURCE
     selectedSavedTeamMembers.value = Array.from({ length: 6 }, () => null)
     selectedSavedTeamError.value = ''
   }
@@ -1266,10 +1269,10 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         <p v-else-if="myTeamsLoading" class="team-import-hint">{{ t('damageCalc.loadingTeams') }}</p>
         <p v-else-if="myTeamsError" class="team-import-hint error">{{ myTeamsError }}</p>
         <p v-else-if="myTeams.length === 0" class="team-import-hint">{{ t('damageCalc.noSavedTeams') }}</p>
-        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamLoading" class="team-import-hint">
+        <p v-if="selectedImportSource !== BUILDER_SOURCE && selectedSavedTeamLoading" class="team-import-hint">
           {{ t('common.loading') }}
         </p>
-        <p v-if="selectedImportSource !== BUILDER_SOURCE_KEY && selectedSavedTeamError" class="team-import-hint error">
+        <p v-if="selectedImportSource !== BUILDER_SOURCE && selectedSavedTeamError" class="team-import-hint error">
           {{ selectedSavedTeamError }}
         </p>
         <div v-if="teamImportCollapsed" class="team-collapsed-summary">
@@ -1309,17 +1312,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
             {{ t('damageCalc.fieldTitle') }}<b v-if="activeField">{{ activeField }}</b>
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ fieldOpen ? 'expand_less' : 'expand_more' }}</span>
           </button>
-          <div class="format-switch" role="group" :aria-label="t('damageCalc.formatTitle')">
-            <button
-              v-for="f in ['doubles', 'singles']"
-              :key="f"
-              type="button"
-              class="toggle-chip"
-              :class="{ active: field.format === f }"
-              :aria-pressed="field.format === f"
-              @click="field.format = f"
-            >{{ t(f === 'doubles' ? 'damageCalc.formatDoubles' : 'damageCalc.formatSingles') }}</button>
-          </div>
+          <BattleModeSwitch v-model="field.format" team-format class="format-switch" :aria-label="t('damageCalc.formatTitle')" />
           <button v-if="advanced || fieldOpen" type="button" class="linkish" @click="resetField">{{ t('damageCalc.resetField') }}</button>
         </div>
         <div v-show="advanced || fieldOpen" id="field-controls" class="field-grid">
@@ -2406,7 +2399,6 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .field-card { margin-bottom: 16px; }
 .field-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .field-card-head .side-title { margin: 0; border: none; padding: 0; }
-.format-switch { display: flex; gap: 5px; }
 .field-card-head .linkish { margin-left: auto; }
 .field-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
 .field-grid .field-block { margin-bottom: 0; }

@@ -46,7 +46,7 @@ PATHS = [
     'guides.team_analysis', 'guides.meta_reading', 'guides.showdown_export', 'guides.common_mistakes',
     'guides.vgc_basics.updated', 'guides.vgc_basics.sources', 'guides.vgc_basics.related',
     'guides.ev_training.updated', 'guides.ev_training.sources', 'guides.ev_training.related',
-    'guides.speed_tiers.updated', 'guides.speed_tiers.sources', 'guides.speed_tiers.related',
+    'guides.speed_tiers',
     'about.siteSections',
 ]
 

@@ -576,7 +576,7 @@ onMounted(() => {
 .expired-banner .material-symbols-rounded { font-size: 22px; }
 
 .page-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 24px; gap: 16px; flex-wrap: wrap; }
-.header-left { flex: 1; min-width: 0; }
+.header-left { flex: 1 1 21rem; min-width: 0; }
 .back-link { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-sm); color: var(--text-muted); margin-bottom: 8px; transition: color 0.2s; }
 .back-link:hover { color: var(--accent-text); }
 .back-link .material-symbols-rounded { font-size: 18px; }
@@ -655,6 +655,7 @@ onMounted(() => {
 @media (max-width: 768px) {
   .members-grid { grid-template-columns: minmax(0, 1fr); }
   .page-header { flex-direction: column; }
+  .header-left { flex: auto; width: 100%; }
   .header-actions { width: 100%; }
   .editor-modal { width: 100%; max-width: 100%; max-height: 100vh; border-radius: 0; }
 }
@@ -663,7 +664,6 @@ onMounted(() => {
 .header-actions { max-width: 100%; }
 .team-detail-page .rental-badge { min-height: 44px; }
 @media(max-width: 640px) {
-  .page-header .header-left { flex-basis: 100%; }
   .header-actions .btn { flex: 1 1 44%; white-space: normal; padding-inline: 8px; }
 }
 </style>

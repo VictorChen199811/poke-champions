@@ -1,4 +1,5 @@
 <script setup>
+import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
@@ -258,20 +259,12 @@ async function onBackupFile(event) {
 
 <template>
   <div class="container arena-page my-teams-page">
-    <div class="page-header">
-      <div class="header-left">
-        <img
-          v-if="user?.photoURL"
-          :src="user.photoURL"
-          class="header-avatar"
-          referrerpolicy="no-referrer"
-        />
-        <h1 class="page-title race-title">{{ t('myTeams.title') }}</h1>
-      </div>
-      <BaseButton variant="primary" icon="add" @click="goToBuilder">
-        {{ t('myTeams.createNew') }}
-      </BaseButton>
-    </div>
+    <PageHeader icon="folder_shared" :title="t('myTeams.title')">
+      <template #actions>
+        <img v-if="user?.photoURL" :src="user.photoURL" alt="" class="header-avatar" referrerpolicy="no-referrer" />
+        <BaseButton variant="primary" icon="add" @click="goToBuilder">{{ t('myTeams.createNew') }}</BaseButton>
+      </template>
+    </PageHeader>
 
     <p class="sr-only" role="status" aria-live="polite">{{ statusMsg }}</p>
     <p v-if="statusMsg" class="status-msg">
@@ -529,35 +522,11 @@ async function onBackupFile(event) {
   font-size: var(--fs-sm);
 }
 .login-state .error-text { color: var(--text-primary); }
-.my-teams-page { padding-top: 8px; }
-
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 28px;
-  flex-wrap: wrap;
-  gap: 16px;
-}
-
-.header-left {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
 .header-avatar {
   width: 48px;
   height: 48px;
   border-radius: 50%;
   border: 2px solid var(--border);
-}
-
-.page-title {
-  font-size: var(--fs-xl);
-  font-weight: 700;
-  color: var(--text-primary);
-  margin: 0;
 }
 
 .teams-grid {
@@ -737,7 +706,6 @@ async function onBackupFile(event) {
 
 @media (max-width: 640px) {
   .teams-grid { grid-template-columns: 1fr; }
-  .page-header { flex-direction: column; align-items: flex-start; }
 }
 
 .my-teams-page .section-empty { padding-block: 24px; background: var(--arena-dots), var(--arena-base); }
@@ -746,6 +714,5 @@ async function onBackupFile(event) {
 @media(max-width: 640px) {
   .team-card .card-actions { flex-wrap: wrap; }
   .team-card .card-actions > button { min-height: 44px; }
-  .my-teams-page .page-header { gap: 12px; flex-wrap: wrap; }
 }
 </style>

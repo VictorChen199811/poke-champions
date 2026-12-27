@@ -107,7 +107,6 @@ const reportParas = computed(() => strArray('credits.report.body'))
 
 <style scoped>
 .credits-page {
-  max-width: 800px;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);

@@ -168,10 +168,6 @@ watch(locale, load)
 </template>
 
 <style scoped>
-.news-page {
-  max-width: 980px;
-}
-
 .news-list {
   display: flex;
   flex-direction: column;

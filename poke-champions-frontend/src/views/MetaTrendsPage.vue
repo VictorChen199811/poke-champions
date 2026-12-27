@@ -1,4 +1,5 @@
 <script setup>
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
@@ -45,10 +46,6 @@ const scope = ref('top')
 const scopeOptions = computed(() => [
   { value: 'top', label: t('metaTrendsPage.scopeTop', { n: TOP_SCOPE }) },
   { value: 'all', label: t('metaTrendsPage.scopeAll') },
-])
-const battleModeOptions = computed(() => [
-  { value: 'single', label: t('vgcMetaPage.modeSingle') },
-  { value: 'double', label: t('vgcMetaPage.modeDouble') },
 ])
 
 const rankedMovers = computed(() => {
@@ -150,13 +147,7 @@ onMounted(load)
   <div class="meta-trends-page container arena-page">
     <PageHeader icon="monitoring" :title="t('metaTrendsPage.title')">
       <template v-if="rankedSource" #actions>
-        <SegmentedControl
-        v-model="battleMode"
-        size="sm"
-        :options="battleModeOptions"
-        :aria-label="t('vgcMetaPage.battleModeLabel')"
-        @change="load()"
-        />
+        <BattleModeSwitch v-model="battleMode" @change="load()" />
       </template>
     </PageHeader>
 
@@ -268,10 +259,6 @@ onMounted(load)
 </template>
 
 <style scoped>
-.meta-trends-page {
-  max-width: 1080px;
-}
-
 .source-card {
   padding: 12px 16px;
   margin-bottom: 16px;

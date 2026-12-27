@@ -1,6 +1,7 @@
 <script setup>
+import StatStepper from '../components/ui/StatStepper.vue'
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
-import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
@@ -39,10 +40,6 @@ const { fetchSnapshot: fetchVgcMetaSnapshot } = useVgcMetaCached()
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const rankedSource = isOpggMetaSource()
 const vgcBattleMode = ref(useBattlePreference().mode.value)
-const battleModeOptions = computed(() => [
-  { value: 'single', label: t('vgcMetaPage.modeSingle') },
-  { value: 'double', label: t('vgcMetaPage.modeDouble') },
-])
 const route = useRoute()
 const router = useRouter()
 const { localePath } = useLocalePath()
@@ -749,47 +746,16 @@ const matchupSections = computed(() => {
               <span class="stat-base">{{ t('pokemonDetail.baseShort') }} {{ row.base }}</span>
               </span>
               <span class="stat-actual">{{ row.actual }}</span>
-              <div class="stepper">
-                <button
-                  type="button"
-                  class="step-btn step-bulk"
-                  :disabled="(statPoints[row.key] || 0) <= 0"
-                  @click="clearStatPoint(row.key)"
-                  :title="t('pokemonDetail.clearAll')"
-                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.clearAll') })"
-                >
-                  <span class="bulk-label">−−</span>
-                </button>
-                <button
-                  type="button"
-                  class="step-btn"
-                  :disabled="(statPoints[row.key] || 0) <= 0"
-                  @click="adjustStatPoint(row.key, -1)"
-                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
-                >
-                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">remove</span>
-                </button>
-                <span class="pts" aria-live="polite">{{ row.points }}</span>
-                <button
-                  type="button"
-                  class="step-btn"
-                  :disabled="remainingPoints <= 0 || (statPoints[row.key] || 0) >= MAX_PER"
-                  @click="adjustStatPoint(row.key, 1)"
-                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
-                >
-                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">add</span>
-                </button>
-                <button
-                  type="button"
-                  class="step-btn step-bulk"
-                  :disabled="remainingPoints <= 0 || (statPoints[row.key] || 0) >= MAX_PER"
-                  @click="maxStatPoint(row.key)"
-                  :title="t('pokemonDetail.fillAll')"
-                  :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.fillAll') })"
-                >
-                  <span class="bulk-label">++</span>
-                </button>
-              </div>
+              <StatStepper
+                class="detail-stepper"
+                :label="row.label"
+                :points="row.points"
+                :remaining="remainingPoints"
+                :limit="MAX_PER"
+                @clear="clearStatPoint(row.key)"
+                @adjust="adjustStatPoint(row.key, $event)"
+                @fill="maxStatPoint(row.key)"
+              />
             </div>
             <div class="bar-track">
               <div class="bar-composite" :style="{ width: row.barPct + '%' }">
@@ -966,14 +932,7 @@ const matchupSections = computed(() => {
       <!-- VGC / Limitless meta -->
       <section v-show="tab === 'meta'" class="panel vgc-meta-panel">
         <p class="meta-footnote">{{ t(rankedSource ? 'pokemonDetail.vgcMeta.rankedFootnote' : 'pokemonDetail.vgcMeta.footnote') }}</p>
-        <SegmentedControl
-          v-if="rankedSource && tab === 'meta'"
-          v-model="vgcBattleMode"
-          class="vgc-mode-toggle"
-          size="sm"
-          :options="battleModeOptions"
-          :aria-label="t('vgcMetaPage.battleModeLabel')"
-        />
+        <BattleModeSwitch v-if="rankedSource && tab === 'meta'" v-model="vgcBattleMode" class="vgc-mode-toggle" />
         <p v-if="vgcMetaLoading" class="empty-hint">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">hourglass_empty</span>
           {{ t('pokemonDetail.vgcMeta.loading') }}
@@ -1542,6 +1501,7 @@ const matchupSections = computed(() => {
 
 .stat-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 8px;
@@ -1654,63 +1614,10 @@ const matchupSections = computed(() => {
   min-width: 2em;
 }
 
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-left: auto;
-}
-
-.step-btn {
-  width: 30px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-secondary);
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
-}
-
-.step-btn:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: var(--border-light);
-}
-
-.step-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
-
-.step-btn .material-symbols-rounded {
-  font-size: 16px;
-}
-
-.step-bulk {
-  background: rgba(255, 255, 255, 0.02);
-  border-color: rgba(255, 255, 255, 0.05);
-}
-
-.step-bulk:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: var(--accent);
-}
-
-.bulk-label {
-  font-size: var(--fs-xs);
-  font-weight: 800;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-
-.pts {
-  min-width: 2em;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  font-size: var(--fs-sm);
+.detail-stepper { margin-left: auto; }
+@media (max-width: 480px) {
+  .stat-actual { margin-left: auto; }
+  .detail-stepper { flex-basis: 100%; justify-content: space-between; }
 }
 
 .stat-actual {

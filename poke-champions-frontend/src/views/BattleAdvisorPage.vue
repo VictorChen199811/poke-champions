@@ -1,4 +1,7 @@
 <script setup>
+import { BUILDER_SOURCE, useTeamSources } from '../composables/useTeamSources'
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
+import PageHeader from '../components/ui/PageHeader.vue'
 import BattleEditor from '../components/BattleEditor.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { newBattle } from '../utils/battleLog'
@@ -38,7 +41,6 @@ import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
 const DoublesLab = defineAsyncComponent(() => import('../components/DoublesLab.vue'))
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
-const BUILDER_SOURCE = '__builder__'
 
 const { t } = useI18n()
 const { user, isLoggedIn, waitForInit } = useAuth()
@@ -139,14 +141,7 @@ const plan = computed(() => {
 })
 const planOptions = computed(() => advisorResult.value.plans.map((p) => ({ value: p.key, label: t(`battleAdvisor.plans.${p.key}`) })))
 
-const sourceOptions = computed(() => [
-  { value: BUILDER_SOURCE, label: t('battleAdvisor.currentBuilder') },
-  ...myTeams.value.map((team) => ({
-    value: team.shareCode,
-    label: team.title || team.shareCode,
-    battleFormat: team.battleFormat,
-  })),
-])
+const { options: sourceOptions, current: importSource } = useTeamSources(myTeams, selectedSource, 'battleAdvisor.currentBuilder')
 
 const moveLookup = computed(() => buildMoveLookupMap(allMoves.value))
 const megaByDex = computed(() => buildMegaCandidatesByDex(allPokemon.value))
@@ -276,9 +271,16 @@ async function importSelectedTeam() {
       importedTitle.value = builderTitle()
       return
     }
+    const local = importSource.value?.local
+    if (local) {
+      format.value = local.battleFormat === 'doubles' ? 'doubles' : 'singles'
+      await applyMembers(local.members)
+      importedTitle.value = local.title
+      return
+    }
     const owner = user.value?.uid
-    if (!owner) return
-    const selected = myTeams.value.find((team) => team.shareCode === selectedSource.value)
+    const selected = importSource.value?.account
+    if (!owner || !selected) return
     if (selected?.battleFormat === 'doubles' || selected?.battleFormat === 'singles') {
       format.value = selected.battleFormat
     }
@@ -646,20 +648,25 @@ onMounted(async () => {
 
 <template>
   <div class="container arena-page battle-advisor-page">
-    <header class="advisor-top">
-      <h1 class="race-title">{{ t('battleAdvisor.title') }}</h1>
-      <div class="format-switch">
-        <button v-for="key in ['singles', 'doubles']" :key="key" type="button"
-          :aria-pressed="format === key" @click="format = key">{{ t('battleAdvisor.' + key) }}</button>
-      </div>
-      <div class="log-actions">
-        <BaseButton v-if="canAnalyze" icon="south" class="jump" @click="recommendation?.scrollIntoView()">
-          {{ t('battleAdvisor.resultTitle') }}
-        </BaseButton>
-        <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
-        <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
-      </div>
-    </header>
+    <PageHeader icon="psychology_alt" :title="t('battleAdvisor.title')">
+      <template #actions>
+        <BattleModeSwitch
+          v-model="format"
+          team-format
+          class="format-switch"
+          :singles-label="t('battleAdvisor.singles')"
+          :doubles-label="t('battleAdvisor.doubles')"
+          stretch
+        />
+        <div class="log-actions">
+          <BaseButton v-if="canAnalyze" icon="south" class="jump" @click="recommendation?.scrollIntoView()">
+            {{ t('battleAdvisor.resultTitle') }}
+          </BaseButton>
+          <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
+          <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
+        </div>
+      </template>
+    </PageHeader>
     <p v-if="pending" class="hint" role="status">{{ t('log.pendingHint') }}</p>
     <BattleEditor v-if="editor" :uid="user?.uid || ''" :battle="editor" @close="editor = null" @saved="savedBattle" />
     <div v-if="loading" class="state-card">
@@ -918,20 +925,17 @@ onMounted(async () => {
 <style scoped>
 
 .battle-advisor-page { padding-block: 8px 40px; }
-.advisor-top, .panel-header, .lab-heading, .log-actions, .result-actions, .import-controls, .format-switch {
+.panel-header, .lab-heading, .log-actions, .result-actions, .import-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
-.advisor-top, .panel-header { justify-content: space-between; margin-bottom: 12px; }
-.advisor-top { margin-bottom: 18px; gap: 12px; }
-.advisor-top h1 { margin: 0; }
+.panel-header { justify-content: space-between; margin-bottom: 12px; }
 .log-actions .jump { color: var(--accent-text); }
-.format-switch { background: var(--arena-base); border: 1px solid var(--border); padding: 3px; border-radius: 10px; gap: 2px; }
-.format-switch button, .import-controls button {
+.import-controls button {
   min-height: 40px; padding-inline: 16px; border: 0; border-radius: 7px;
   font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
   color: var(--text-secondary); background: none;
 }
-.format-switch button[aria-pressed=true], .import-controls button { color: white; background: var(--accent-strong); }
+.import-controls button { color: white; background: var(--accent-strong); }
 .import-controls select, .lab-rule {
   max-width: min(42vw, 320px); min-width: 0; min-height: 40px; padding-inline: 10px; font: inherit;
   background: var(--arena-base); color: var(--text-primary); border: 1px solid var(--border); border-radius: 7px;
@@ -1105,11 +1109,10 @@ onMounted(async () => {
 }
 @media (max-width: 860px) {
   .panel { padding: 12px; }
-  .advisor-top { gap: 8px; margin-bottom: 12px; }
-  .format-switch { width: 100%; order: 3; }
+  :deep(.ph-actions) { width: 100%; }
+  .format-switch { flex: 1 1 250px; }
   .log-actions { gap: 4px; }
   .log-actions .btn { font-size: var(--fs-xs); }
-  .format-switch button { flex: 1; padding-inline: 3px; }
   .import-controls, .opponent-actions, .result-actions { width: 100%; }
   .import-controls select { flex: 1 1 0; max-width: none; }
   .import-controls select, .lab-rule { font-size: 16px; }
@@ -1117,7 +1120,7 @@ onMounted(async () => {
   .result-actions .btn { flex: 1 1 0; }
   .opponent-actions { gap: 4px; }
   .opponent-actions .text-btn { flex: 1 1 auto; justify-content: center; }
-  .format-switch button, .import-controls > *, .text-btn, .result-actions .btn { min-height: 44px; }
+  .import-controls > *, .text-btn, .result-actions .btn { min-height: 44px; }
   .team-grid { gap: 4px; }
   .pokemon-card { min-height: 82px; font-size: var(--fs-xs); padding: 4px 1px; }
   .pokemon-card strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }

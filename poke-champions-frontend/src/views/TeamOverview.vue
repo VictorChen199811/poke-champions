@@ -236,7 +236,7 @@ function downloadShowdownTxt() {
   <div ref="overviewRoot" class="container arena-page team-overview">
     <!-- 頁首 -->
     <PageHeader icon="summarize" :title="t('teamOverview.title')">
-      <template #actions>
+      <template v-if="teamCount" #actions>
         <div class="page-header-actions overview-export-ignore">
           <details ref="exportMenu" class="export-dropdown" :class="{ 'is-disabled': teamCount === 0 }">
             <summary class="btn-export-summary" @click="onExportSummaryClick">
@@ -291,7 +291,7 @@ function downloadShowdownTxt() {
 
     <template v-if="teamCount === 0">
       <AsyncState state="empty" icon="group_off" :message="t('teamOverview.emptyTeam')">
-        <BaseButton variant="primary" :to="localePath('/team-builder')">{{ t('teamOverview.goToBuild') }}</BaseButton>
+        <BaseButton variant="primary" :to="localePath('/team-builder')">{{ t('home.dashboard.team.start') }}</BaseButton>
       </AsyncState>
     </template>
 

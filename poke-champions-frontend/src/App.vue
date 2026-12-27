@@ -16,7 +16,7 @@ import { useConsent } from './composables/useConsent'
 import { trackEvent } from './utils/analytics'
 
 const { t, locale } = useI18n()
-const { choice, openSettings: openConsentSettings } = useConsent()
+const { openSettings: openConsentSettings } = useConsent()
 const router = useRouter()
 const route = useRoute()
 const { localePath } = useLocalePath()
@@ -127,18 +127,13 @@ const contentNavChildren = computed(() => [
   { name: t('footer.guide'), path: localePath('/guide'), icon: 'school' },
 ])
 
-const teamNavChildren = computed(() => {
-  const items = [
-    { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
-    { name: t('nav.battleAdvisor'), path: localePath('/battle-advisor'), icon: 'psychology_alt' },
-    { name: t('nav.battleLog'), path: localePath('/battle-log'), icon: 'sports_score' },
-    { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
-  ]
-  if (isLoggedIn.value) {
-    items.push({ name: t('nav.myTeams'), path: localePath('/my-teams'), icon: 'folder_shared' })
-  }
-  return items
-})
+const teamNavChildren = computed(() => [
+  { name: t('nav.teamBuilder'), path: localePath('/team-builder'), icon: 'groups' },
+  { name: t('nav.battleAdvisor'), path: localePath('/battle-advisor'), icon: 'psychology_alt' },
+  { name: t('nav.battleLog'), path: localePath('/battle-log'), icon: 'sports_score' },
+  { name: t('nav.teams'), path: localePath('/teams'), icon: 'explore' },
+  { name: t('nav.myTeams'), path: localePath('/my-teams'), icon: 'folder_shared' },
+])
 
 const toolsNavChildren = computed(() => [
   { name: t('nav.types'), path: localePath('/types'), icon: 'shield' },
@@ -452,7 +447,7 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <main id="main" tabindex="-1" :class="{ 'main-content': !isAdminRoute, 'main-home': route.name === 'home' }">
+    <main id="main" :data-route="route.name" tabindex="-1" :class="{ 'main-content': !isAdminRoute, 'main-home': route.name === 'home' }">
       <AppBreadcrumb v-if="!isAdminRoute" />
       <router-view />
     </main>
@@ -469,8 +464,7 @@ onUnmounted(() => {
           <router-link :to="localePath('/credits')">{{ t('footer.credits') }}</router-link>
           <router-link :to="localePath('/privacy')">{{ t('footer.privacy') }}</router-link>
           <router-link :to="localePath('/terms')">{{ t('footer.terms') }}</router-link>
-          <a v-if="route.name === 'home' && !choice" href="#home-consent">{{ t('consent.settingsLink') }}</a>
-          <button v-else type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
+          <button type="button" class="footer-link-btn" @click="openConsentSettings">{{ t('consent.settingsLink') }}</button>
         </div>
         <p class="footer-disclaimer">{{ t('footer.disclaimer') }}</p>
       </div>
@@ -490,7 +484,7 @@ onUnmounted(() => {
       </template>
     </MobileTabBar>
     <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
-    <ConsentBanner v-if="!isAdminRoute && (route.name !== 'home' || choice)" />
+    <ConsentBanner v-if="!isAdminRoute" />
   </div>
 </template>
 

@@ -239,6 +239,8 @@ defineExpose({ close })
   font-weight: 600;
 }
 
+.sheet-link:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
 .sheet-link .material-symbols-rounded {
   font-size: 20px;
   color: var(--text-secondary);

@@ -1,4 +1,6 @@
 <script setup>
+import SearchField from '../components/ui/SearchField.vue'
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { useTeamStore } from '../composables/useTeamStore'
 import { useBattlePreference } from '../composables/useBattlePreference'
@@ -760,13 +762,7 @@ onMounted(async () => {
             :to="{path:localePath('/team-builder'),query:{checkup:rankedSource ? battleMode : 'double'}}">
             {{ t('checkup.title') }}
           </BaseButton>
-          <label v-if="rankedSource" class="format-field">
-            <span>{{ t('vgcMetaPage.modeLabel') }}</span>
-            <select v-model="battleMode" class="format-select">
-              <option value="single">{{ t('vgcMetaPage.modeSingle') }}</option>
-              <option value="double">{{ t('vgcMetaPage.modeDouble') }}</option>
-            </select>
-          </label>
+          <BattleModeSwitch v-if="rankedSource" v-model="battleMode" />
           <label v-else class="format-field">
             <span>{{ t('vgcMetaPage.formatLabel') }}</span>
             <select v-model="format" class="format-select">
@@ -823,15 +819,7 @@ onMounted(async () => {
 
       <!-- Tab: Usage -->
       <section v-show="activeTab === 'usage'" class="tab-content">
-        <div class="search-bar">
-          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
-          <input
-            v-model="searchQuery"
-            type="text"
-            class="search-input"
-            :placeholder="t('vgcMetaPage.searchPlaceholder')"
-          />
-        </div>
+        <SearchField v-model="searchQuery" class="search-bar" :placeholder="t('vgcMetaPage.searchPlaceholder')" />
 
         <div v-if="showTournamentRate" class="tournament-rate-bar">
           <p class="tournament-rate-note">
@@ -958,15 +946,7 @@ onMounted(async () => {
         </div>
         <AsyncState v-if="rankedSource && smogonLoading" compact />
         <p v-else-if="rankedSource && smogonError" class="smogon-error">{{ smogonError }}</p>
-        <div class="search-bar">
-          <span translate="no" class="material-symbols-rounded search-icon" aria-hidden="true">search</span>
-          <input
-            v-model="moveSearchQuery"
-            type="text"
-            class="search-input"
-            :placeholder="t('common.search')"
-          />
-        </div>
+        <SearchField v-model="moveSearchQuery" class="search-bar" :placeholder="t('common.search')" />
 
         <select v-model="moveTypeFilter" :disabled="!moveLookup" class="type-select" :aria-label="t('common.allTypes')">
           <option :value="null">{{ t('vgcMetaPage.allTypes') }}</option>
@@ -1461,31 +1441,7 @@ onMounted(async () => {
   margin-bottom: 32px;
 }
 
-/* search */
-.search-bar {
-  position: relative;
-  margin-bottom: 12px;
-}
-
-.search-icon {
-  position: absolute;
-  left: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 18px;
-  color: var(--text-muted);
-}
-
-.search-input {
-  width: 100%;
-  max-width: 400px;
-  padding: 8px 10px 8px 34px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-glass);
-  color: var(--text-primary);
-  font-size: var(--fs-sm);
-}
+.search-bar { max-width: 400px; margin-bottom: 12px; }
 
 /* usage cards */
 .usage-list {
@@ -2168,7 +2124,7 @@ onMounted(async () => {
 }
 
 .summary-bar { margin-bottom: 10px; }
-.format-select, .sub-tabs .sub-tab, .search-bar .search-input { min-height: var(--control-h); }
+.format-select, .sub-tabs .sub-tab { min-height: var(--control-h); }
 .usage-card-top .usage-rank { font: italic 900 24px/1.1 var(--arena-numbers); color: var(--text-primary); }
 .usage-rank[data-rank="1"], .usage-rank[data-rank="2"], .usage-rank[data-rank="3"] {
   background: #ffd365; color: #1a1c2e; padding: 1px 10px 3px 8px; border-radius: 5px;

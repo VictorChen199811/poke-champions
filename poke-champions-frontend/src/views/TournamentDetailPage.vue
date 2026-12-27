@@ -14,6 +14,7 @@ import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from 
 import { getAbilityLookupMap, localizedAbilityLabelFromMeta } from '../utils/abilityCatalog'
 import { localizedName } from '../utils/localizedName'
 import { setPageSeo } from '../seo/runtime'
+import PokemonSprite from '../components/ui/PokemonSprite.vue'
 import ItemIcon from '../components/ItemIcon.vue'
 
 const route = useRoute()
@@ -114,6 +115,7 @@ const LIMITLESS_SLUG_OVERRIDES = {
   'mimikyu': 'mimikyu-disguised',
   'morpeko': 'morpeko-full-belly',
   'palafin': 'palafin-zero',
+  'tatsugiri': 'tatsugiri-curly',
   'tauros-paldea-aqua': 'tauros-paldea-aqua-breed',
   'tauros-paldea-blaze': 'tauros-paldea-blaze-breed',
   'tauros-paldea-combat': 'tauros-paldea-combat-breed',
@@ -138,6 +140,9 @@ function resolveSlug(id) {
   if (map.has(maleFallback)) return map.get(maleFallback)
   const femaleFallback = `${id}-female`
   if (map.has(femaleFallback)) return map.get(femaleFallback)
+  // 只使用完整物種名稱回退，避免把非形態的連字號拆開。
+  const base = id.replace(/-(mega(-[xy])?|gmax|alola|galar|hisui|paldea)$/, '')
+  if (base !== id) return map.get(base) || map.get(LIMITLESS_SLUG_OVERRIDES[base]) || null
   return null
 }
 
@@ -287,7 +292,7 @@ onMounted(async () => {
                   <td class="col-record">{{ wltLabel(row) }}</td>
                   <td class="col-team">
                     <div v-if="decklistMons(row).length > 0" class="team-sprites">
-                      <img
+                      <PokemonSprite
                         v-for="(mon, mi) in decklistMons(row)"
                         :key="mi"
                         :src="spriteUrl(mon)"
@@ -308,7 +313,7 @@ onMounted(async () => {
                         class="mon-card"
                       >
                         <div class="mon-header">
-                          <img :src="spriteUrl(mon)" :alt="displayMonName(mon)" class="mon-sprite" loading="lazy" />
+                          <PokemonSprite :src="spriteUrl(mon)" :alt="displayMonName(mon)" class="mon-sprite" loading="lazy" />
                           <div class="mon-name-block">
                             <span class="mon-name">{{ displayMonName(mon) }}</span>
                             <span v-if="mon.tera" class="tera-badge">

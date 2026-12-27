@@ -11,6 +11,7 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { normalizeSearchKeyword } from '../utils/searchNormalize'
 import { metaSuggestions, tacticIcons } from '../utils/teamExplorer'
+import SearchField from './ui/SearchField.vue'
 import BaseModal from './ui/BaseModal.vue'
 import PokemonPicker from './ui/PokemonPicker.vue'
 
@@ -118,13 +119,12 @@ function selectTactic(key) {
         </button>
       </div>
       <form class="title-search" @submit.prevent="submit()">
-        <button type="submit" :aria-label="t('explore.title')"><span translate="no" class="material-symbols-rounded">search</span></button>
-        <input v-model="draft" type="search" maxlength="100" :placeholder="t('explore.title')" :aria-label="t('explore.title')"
-          @input="!$event.isComposing && schedule()" @compositionend="schedule">
-        <button v-if="active" class="reset" type="button" :aria-label="t('explore.reset')" :title="t('explore.reset')" @click="reset">
-          <span translate="no" class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
-          <span>{{ t('explore.reset') }}</span>
-        </button>
+        <SearchField v-model="draft" submit :maxlength="100" :placeholder="t('explore.title')" @update:model-value="schedule">
+          <button v-if="active" class="reset" type="button" :aria-label="t('explore.reset')" :title="t('explore.reset')" @click="reset">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">filter_alt_off</span>
+            <span>{{ t('explore.reset') }}</span>
+          </button>
+        </SearchField>
       </form>
       <button class="pick" type="button" :disabled="!roster.length || selected.length >= 6" @click="dialog='pokemon'">
         <span translate="no" class="material-symbols-rounded" aria-hidden="true">add_circle</span>{{ t('explore.pokemon') }}
@@ -197,12 +197,12 @@ function selectTactic(key) {
   background: var(--arena-surface); overflow: hidden; font-size: var(--fs-sm);
 }
 .controls { display:grid; grid-template-columns: auto minmax(155px,1fr) auto auto; gap:10px; padding:14px }
-button, .links a, .title-search {
+button, .links a {
   display:inline-flex; align-items:center; justify-content:center; min-height:44px; gap:6px;
   font:inherit; font-weight:650; color:var(--text-primary); border:0; background:none;
 }
 button:disabled { opacity:.55; cursor:default }
-button:focus-visible, a:focus-visible, .title-search:focus-within, .chooser input:focus-visible {
+button:focus-visible, a:focus-visible, .chooser input:focus-visible {
   outline:2px solid var(--accent-text); outline-offset:-2px;
 }
 .material-symbols-rounded { font-size:19px }
@@ -210,13 +210,11 @@ button:focus-visible, a:focus-visible, .title-search:focus-within, .chooser inpu
 .format-bar button, .pick { padding:0 15px; border-radius:var(--radius-sm) }
 .format-bar button { flex:1; color:var(--text-secondary); white-space:nowrap }
 .format-bar button[aria-pressed=true] { color:white; background:var(--accent-strong) }
-.title-search, .pick, .chooser input {
+.pick, .chooser input {
   border:1px solid var(--border); background:var(--arena-base); border-radius:var(--radius-sm);
 }
-.title-search { gap:0 }
-.title-search button { width:44px; color:var(--text-secondary); flex:none }
+.title-search { min-width: 0; align-self: center; }
 input { min-width:0; width:100%; border:0; color:var(--text-primary); padding:0 10px 0 0; background:transparent; font:inherit; font-size:16px }
-.title-search input { height:44px; outline:none }
 .pick.chosen, .pick .material-symbols-rounded:first-child, .links a:last-child, .chooser button, [role=alert] button { color:var(--accent-text) }
 .applied { display:flex; flex-wrap:wrap; gap:4px 8px; padding:0 14px 10px; align-items:center; color:var(--text-secondary) }
 .applied button { background:var(--accent-soft); border-radius:var(--radius-sm); padding:0 10px; overflow-wrap:anywhere }

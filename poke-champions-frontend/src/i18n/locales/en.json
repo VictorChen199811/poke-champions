@@ -290,6 +290,8 @@
     "deleteNamed": "Delete “{title}”"
   },
   "localTeams": {
+    "deviceLabel": "Device",
+    "accountLabel": "Account",
     "saveTitle": "Save team",
     "savedTitle": "Saved on this device",
     "savedHint": "\"{title}\" is saved on this device.",
@@ -802,9 +804,9 @@
     "importAlly": "Load to your side",
     "importFoe": "Load to foe side",
     "emptyTeamSlot": "No Pokémon in this slot",
-    "loginForSavedTeams": "Sign in to pick from your saved teams.",
+    "loginForSavedTeams": "Sign in to import teams saved to your account.",
     "loadingTeams": "Loading your team list...",
-    "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
+    "noSavedTeams": "No teams saved to your account yet.",
     "loadTeamsError": "Failed to load your team list. Please try again later.",
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
     "importAppliedToAlly": "Imported to your side: {count}/6",
@@ -1136,9 +1138,9 @@
     "importAttacker": "Load as attacker",
     "importDefender": "Load as defender",
     "emptyTeamSlot": "No Pokémon in this slot",
-    "loginForSavedTeams": "Sign in to pick from your saved teams.",
+    "loginForSavedTeams": "Sign in to import teams saved to your account.",
     "loadingTeams": "Loading your team list...",
-    "noSavedTeams": "No saved teams yet. Create and share one from Team Builder first.",
+    "noSavedTeams": "No teams saved to your account yet.",
     "loadTeamsError": "Failed to load your team list. Please try again later.",
     "loadSavedTeamError": "Failed to load this team snapshot. Please choose another team or try again.",
     "importReadyCount": "Ready to import {filled}/6",
@@ -2146,9 +2148,20 @@
             "These numbers are not a full battle simulation. Nature, EVs, weather, speed control, items, stat stages, and priority can all change turn order."
           ],
           "bullets": [
-            "No EVs: the approximate position without Speed investment.",
-            "Max: a benchmark with Speed investment but no +Speed nature.",
-            "+Speed: a common top-line benchmark with a Speed-boosting nature."
+            "No EVs at level 50 gives base Speed plus 20 with a neutral nature.",
+            "Max adds 32 Speed points with a neutral nature, giving base Speed plus 52.",
+            "+Speed uses all 32 points and a Speed-boosting nature. Multiply the Max value by 1.1 and round down."
+          ]
+        },
+        {
+          "title": "A worked example at level 50",
+          "body": [
+            "When moves have the same priority and both Pokémon have the same Speed, turn order is random. Aim for at least one point above your target to avoid a tie."
+          ],
+          "example": [
+            "Garchomp has base 102 Speed. Its three benchmarks are 122 with no investment, 154 at Max, and 169 at +Speed.",
+            "A Pokémon with base 70 Speed reaches 90 with no investment, 122 at Max, and 134 at +Speed.",
+            "At Max, the base 70 Pokémon ties an uninvested Garchomp at 122. Just one Speed point on Garchomp breaks that tie."
           ]
         },
         {
@@ -2157,10 +2170,11 @@
             "Start with targets. If you only need to outrun the 80 to 90 base-Speed range, chasing base 120+ threats may waste bulk. Clear Speed goals leave more points for surviving attacks or improving damage.",
             "If the team relies on Tailwind, weather, or Unburden, check doubled-Speed values too. Many mid-speed Pokémon become faster than natural speedsters once the condition is active."
           ],
-          "bullets": [
-            "Choose a target band, then calculate the minimum needed investment.",
-            "With reliable speed control, move points into bulk or offense.",
-            "Without speed control, add natural Speed or priority options."
+          "steps": [
+            "Choose two or three threats to outrun and look up their Speed values.",
+            "Compare your no-investment, Max, and +Speed values to find the minimum investment that beats each target.",
+            "For targets out of reach, plan to use Tailwind, Speed drops, or priority moves. If you lack speed control, consider a naturally faster teammate.",
+            "Spend the remaining points on bulk or offense and check the results in the damage calculator."
           ]
         },
         {
@@ -2176,10 +2190,14 @@
           ]
         }
       ],
-      "updated": "2026-09-09",
+      "updated": "2026-12-27",
       "sources": [
         {
           "label": "Our speed tier formulas (speed tiers page info)",
+          "url": ""
+        },
+        {
+          "label": "Poké Champions move and Pokémon data (Regulation M-D, December 13, 2026)",
           "url": ""
         }
       ],
@@ -2295,8 +2313,24 @@
     "speed_control_doubles": {
       "title": "Speed control in doubles, with worked examples",
       "lead": "Four Pokémon act every turn in doubles, and turn order decides whether focus fire connects and whether support moves go first. This guide covers the common speed control options in Champions doubles, runs the numbers with our speed formulas, and finishes with a pre-game rehearsal routine using the speed compare tool.",
-      "updated": "2026-09-09",
+      "updated": "2026-12-27",
       "sections": [
+        {
+          "title": "Moves that lower Speed, with power and accuracy",
+          "body": [
+            "These moves lower the opposing Pokémon’s Speed in our Regulation M-D data as of December 13, 2026. Search the Pokédex by move to find Pokémon that can learn each one."
+          ],
+          "bullets": [
+            "Icy Wind (Ice, special) has 55 power and 95% accuracy. It hits both opponents and lowers their Speed.",
+            "Electroweb (Electric, special) has 55 power and 95% accuracy. It hits both opponents and lowers their Speed. Ground types are immune.",
+            "Bulldoze (Ground, physical) has 60 power and 100% accuracy. It hits every adjacent Pokémon, including your ally.",
+            "Rock Tomb (Rock, physical) has 60 power and 95% accuracy. It hits one target and lowers its Speed.",
+            "Low Sweep (Fighting, physical) has 65 power and 100% accuracy. Mud Shot (Ground, special) has 55 power and 95% accuracy.",
+            "Drum Beating (Grass, physical) has 80 power and 100% accuracy. Pounce (Bug, physical) has 50 power and 100% accuracy. Syrup Bomb (Grass, special) has 60 power and 90% accuracy.",
+            "Scary Face and Cotton Spore both have 100% accuracy and lower Speed by two stages without dealing damage.",
+            "String Shot (95% accuracy), Toxic Thread (100% accuracy), and Sticky Web are status moves. Sticky Web lowers the Speed of grounded opponents as they switch in."
+          ]
+        },
         {
           "title": "Why doubles depends on speed control more than singles",
           "body": [
@@ -2351,6 +2385,10 @@
       "sources": [
         {
           "label": "Our speed tier formulas (speed tiers page info)",
+          "url": ""
+        },
+        {
+          "label": "Poké Champions move and Pokémon data (Regulation M-D, December 13, 2026)",
           "url": ""
         },
         {
@@ -2444,8 +2482,20 @@
     "team_analysis": {
       "title": "Analyzing team weaknesses & offensive coverage",
       "lead": "\"Something feels off about this team, but I can't say what\" usually comes from one of two places: shared weaknesses on defense, or coverage gaps on offense. This guide explains how the Team Overview's two analysis tables are computed, how to read them properly, and the order in which to fix what you find.",
-      "updated": "2026-09-09",
+      "updated": "2026-12-27",
       "sections": [
+        {
+          "title": "How types complement each other",
+          "body": [
+            "Pair each Pokémon with a teammate that can switch into attacks it fears. For example, a Pokémon weak to Ground can switch out to a Flying type that is immune to Ground moves or a Grass type that takes half damage.",
+            "Some shared weaknesses are hard to avoid on a team of six. Pay particular attention when three or more members share a weakness and plan who can switch in safely."
+          ],
+          "bullets": [
+            "On defense, check which weaknesses overlap and who resists or is immune to those attacks.",
+            "On offense, vary your move types so you can hit most types for at least neutral damage.",
+            "At team preview, check that the four Pokémon you bring in doubles or the three you bring in singles still cover each other."
+          ]
+        },
         {
           "title": "How the defensive weakness analysis is computed",
           "body": [
@@ -3554,7 +3604,7 @@
     "currentBuilder": "Current Team Builder team",
     "myTeam": "Your team",
     "importTeam": "Import team",
-    "loginHint": "Sign in to import teams from My Teams.",
+    "loginHint": "Sign in to import teams saved to your account.",
     "loadError": "Failed to load data. Please try again later.",
     "importError": "Failed to import this team. Please choose another team or try again later.",
     "loadTeamsError": "Failed to load your teams. Please try again later.",

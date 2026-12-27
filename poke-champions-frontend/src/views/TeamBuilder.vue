@@ -1,4 +1,6 @@
 <script setup>
+import StatStepper from '../components/ui/StatStepper.vue'
+import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import TeamCheckup from '../components/TeamCheckup.vue'
 import { speciesKey } from '../utils/teamCheckup'
 import BuildPlanner from '../components/BuildPlanner.vue'
@@ -440,24 +442,16 @@ onBeforeUnmount(() => {
 // ═══════════════════════════════════════════════════
 //  寶可夢搜尋 / 選擇
 // ═══════════════════════════════════════════════════
-const pokemonSearch = ref('')
 const pokemonPickerOpen = ref(false)
 
 const nonMegaPokemon = computed(() =>
   allPokemon.value.filter(p => !p.mega)
 )
 
-const filteredPokemon = computed(() => {
-  const q = normalizeSearchKeyword(pokemonSearch.value)
-  const list = nonMegaPokemon.value
-  if (!q) return list
-  return list.filter(p =>
-    includesNormalized(p.displayName, q) ||
-    includesNormalized(p.chineseName, q) ||
-    includesNormalized(p.japaneseName, q) ||
-    includesNormalized(p.apiName, q)
-  )
-})
+function pokemonDisabledReason(p) {
+  const slot = inTeamSlot(p)
+  return slot < 0 ? '' : t('teamBuilder.inTeamSlot', { n: slot + 1 })
+}
 
 // ═══════════════════════════════════════════════════
 //  同一隊不可重複（官方規則以全國圖鑑編號判定，地區形態也算同一種）
@@ -797,13 +791,12 @@ async function confirmImport() {
 function onPickerKeydown(e) {
   if (e.key !== 'Escape') return
   if (importOpen.value) closeImport()
-  else if (pokemonPickerOpen.value) pokemonPickerOpen.value = false
   else if (movePickerSlot.value >= 0) movePickerSlot.value = -1
   else if (itemPickerOpen.value) itemPickerOpen.value = false
 }
 
 // ═══════════════════════════════════════════════════
-//  選擇器鍵盤操作與焦點（寶可夢／招式／道具共用；同時只會開一個）
+//  選擇器鍵盤操作與焦點（招式／道具共用；同時只會開一個）
 //  搜尋框維持焦點，↑↓ 移動目前項目、Enter 選取（combobox + listbox 模式）
 // ═══════════════════════════════════════════════════
 const pickerActiveIndex = ref(0)
@@ -814,7 +807,7 @@ function pickerOptionId(i) {
   return `picker-option-${i}`
 }
 
-function onPickerSearchKeydown(e, list, select, isDisabled) {
+function onPickerSearchKeydown(e, list, select) {
   const n = list.length
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault()
@@ -827,7 +820,7 @@ function onPickerSearchKeydown(e, list, select, isDisabled) {
   } else if (e.key === 'Enter') {
     e.preventDefault()
     const item = list[pickerActiveIndex.value]
-    if (item && !(isDisabled && isDisabled(item))) select(item)
+    if (item) select(item)
   }
 }
 
@@ -991,7 +984,6 @@ async function selectPokemon(p) {
   member.baseAbility = null
   member._availableAbilities = []
   pokemonPickerOpen.value = false
-  pokemonSearch.value = ''
 
   const [typesRes, movesRes, abilitiesRes] = await Promise.allSettled([
     pokemonRosterApi.getPokemonTypes(p.apiName),
@@ -1668,10 +1660,10 @@ const editTab = ref('stats')
 
 // 放在最後：watch 會立即讀取來源，這些 ref 都要先宣告完
 const anyPickerOpen = computed(() =>
-  pokemonPickerOpen.value || movePickerSlot.value >= 0 || itemPickerOpen.value || importOpen.value,
+  movePickerSlot.value >= 0 || itemPickerOpen.value || importOpen.value,
 )
 watch(anyPickerOpen, (open) => (open ? onPickerOpened() : onPickerClosed()))
-watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
+watch([moveSearch, itemSearch, movePickerSortKey], () => {
   pickerActiveIndex.value = 0
 })
 </script>
@@ -1979,39 +1971,16 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                   <div class="stat-bar-fill" :style="{ width: row.barPct + '%', background: row.color }"></div>
                 </div>
                 <span class="stat-actual">{{ row.actual }}</span>
-                <div class="stat-stepper">
-                  <button
-                    type="button"
-                    class="step-btn"
-                    :disabled="!active.statPoints[row.key]"
-                    :title="t('pokemonDetail.clearAll')"
-                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.clearAll') })"
-                    @click="clearStatPoint(row.key)"
-                  >--</button>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    :disabled="!active.statPoints[row.key]"
-                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepDec') })"
-                    @click="adjustStatPoint(row.key, -1)"
-                  >−</button>
-                  <span class="step-val" aria-live="polite">{{ active.statPoints[row.key] }}</span>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    :disabled="remainingPoints <= 0 || active.statPoints[row.key] >= MAX_PER"
-                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.stepInc') })"
-                    @click="adjustStatPoint(row.key, 1)"
-                  >+</button>
-                  <button
-                    type="button"
-                    class="step-btn"
-                    :disabled="remainingPoints <= 0 || active.statPoints[row.key] >= MAX_PER"
-                    :title="t('pokemonDetail.fillAll')"
-                    :aria-label="t('pokemonDetail.stepAria', { stat: row.label, action: t('pokemonDetail.fillAll') })"
-                    @click="maxStatPoint(row.key)"
-                  >++</button>
-                </div>
+                <StatStepper
+                  class="stat-stepper"
+                  :label="row.label"
+                  :points="active.statPoints[row.key]"
+                  :remaining="remainingPoints"
+                  :limit="MAX_PER"
+                  @clear="clearStatPoint(row.key)"
+                  @adjust="adjustStatPoint(row.key, $event)"
+                  @fill="maxStatPoint(row.key)"
+                />
               </div>
             </div>
           </div>
@@ -2323,72 +2292,14 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
       </aside>
     </div>
 
-    <!-- ═══ 寶可夢選擇彈窗 ═══ -->
-    <Teleport to="body">
-      <div v-if="pokemonPickerOpen" class="modal-backdrop" @click.self="pokemonPickerOpen = false">
-        <div
-          class="modal-content picker-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="pokemon-picker-title"
-          @keydown="trapFocus"
-        >
-          <div class="picker-header">
-            <h3 id="pokemon-picker-title">{{ t('teamBuilder.selectPokemon') }}</h3>
-            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="pokemonPickerOpen = false">
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
-            </button>
-          </div>
-          <input
-            ref="pickerSearchEl"
-            v-model="pokemonSearch"
-            class="picker-search"
-            role="combobox"
-            aria-expanded="true"
-            aria-autocomplete="list"
-            aria-controls="pokemon-picker-list"
-            :aria-activedescendant="filteredPokemon.length ? pickerOptionId(pickerActiveIndex) : undefined"
-            :aria-label="t('teamBuilder.searchPokemon')"
-            :placeholder="t('teamBuilder.searchPokemon')"
-            @keydown="onPickerSearchKeydown($event, filteredPokemon, selectPokemon, (p) => inTeamSlot(p) >= 0)"
-          />
-          <p v-if="otherSlotBySpecies.size" class="picker-rule-hint">
-            <span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>
-            {{ t('teamBuilder.speciesClauseHint') }}
-          </p>
-          <div
-            id="pokemon-picker-list"
-            class="picker-list pokemon-picker-list"
-            role="listbox"
-            :aria-label="t('teamBuilder.optionsLabel', { title: t('teamBuilder.selectPokemon') })"
-          >
-            <div
-              v-for="(p, i) in filteredPokemon"
-              :id="pickerOptionId(i)"
-              :key="p.apiName"
-              role="option"
-              :aria-selected="i === pickerActiveIndex"
-              class="picker-item pokemon-picker-item"
-              :class="{ 'in-team': inTeamSlot(p) >= 0, 'is-active': i === pickerActiveIndex }"
-              :aria-disabled="inTeamSlot(p) >= 0 || undefined"
-              :title="inTeamSlot(p) >= 0 ? t('teamBuilder.speciesClauseHint') : undefined"
-              @mouseenter="pickerActiveIndex = i"
-              @click="selectPokemon(p)"
-            >
-              <img :src="getPokemonImageUrl(p)" class="picker-pokemon-img" alt="" />
-              <div class="picker-pokemon-info">
-                <span class="picker-pokemon-name">{{ localizedName(p) }}</span>
-                <span class="picker-pokemon-sub">{{ p.displayName }}</span>
-              </div>
-              <span v-if="inTeamSlot(p) >= 0" class="picker-in-team">
-                {{ t('teamBuilder.inTeamSlot', { n: inTeamSlot(p) + 1 }) }}
-              </span>
-            </div>
-            <div v-if="filteredPokemon.length === 0" class="picker-empty">{{ t('common.noResults') }}</div>
-          </div>
-        </div>
-      </div>
-    </Teleport>
+    <PokemonPicker
+      v-model:open="pokemonPickerOpen"
+      :title="t('teamBuilder.selectPokemon')"
+      :pokemon="nonMegaPokemon"
+      :hint="otherSlotBySpecies.size ? t('teamBuilder.speciesClauseHint') : ''"
+      :disabled-reason="pokemonDisabledReason"
+      @select="selectPokemon"
+    />
 
     <!-- ═══ 招式選擇彈窗 ═══ -->
     <Teleport to="body">
@@ -2724,35 +2635,6 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
 }
 
 .duplicate-warning .material-symbols-rounded { color: var(--warning); font-size: 20px; }
-
-/* ═══ 選擇清單：已在隊伍中 ═══ */
-.picker-rule-hint {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0;
-  padding: 8px 16px;
-  color: var(--text-muted);
-  font-size: var(--fs-sm);
-  border-bottom: 1px solid var(--border);
-}
-
-.picker-rule-hint .material-symbols-rounded { font-size: 16px; }
-
-.pokemon-picker-item.in-team {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.picker-in-team {
-  margin-left: auto;
-  padding: 2px 8px;
-  border: 1px solid var(--border-light);
-  border-radius: var(--radius-pill);
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-}
 
 /* ═══ 匯入 Showdown ═══ */
 .import-modal { max-width: 560px; max-height: 88vh; }
@@ -3481,49 +3363,6 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   text-align: right;
 }
 
-.stat-stepper {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-}
-
-.step-btn {
-  width: 26px;
-  height: 26px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius-xs);
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
-  color: var(--text-secondary);
-  font-size: var(--fs-xs);
-  font-weight: 700;
-  transition: background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s, transform 0.15s, opacity 0.15s;
-}
-
-.step-btn:hover { background: var(--bg-elevated); color: var(--text-primary); }
-
-.step-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-
-.step-btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* 觸控裝置把步進鈕撐到 44px（手機版步進器本來就獨立一行，放得下） */
-@media (pointer: coarse) {
-  .step-btn { width: 44px; height: 44px; font-size: var(--fs-sm); }
-}
-
-.step-val {
-  width: 26px;
-  text-align: center;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  color: var(--accent-text);
-}
-
 /* ═══ 招式插槽 ═══ */
 .move-slots {
   display: grid;
@@ -3846,22 +3685,6 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 /* 固定高度：彈窗垂直置中，若高度隨結果數縮短，搜尋框會跟著往下跳 */
 .picker-modal { height: 80vh; }
 .picker-modal > .picker-search { flex: none; }
-
-.pokemon-picker-item {
-  gap: 12px;
-  padding: 10px 16px;
-}
-
-.picker-pokemon-img {
-  width: 44px;
-  height: 44px;
-  object-fit: contain;
-  image-rendering: pixelated;
-}
-
-.picker-pokemon-info { display: flex; flex-direction: column; }
-.picker-pokemon-name { font-weight: 600; font-size: var(--fs-sm); color: var(--text-primary); }
-.picker-pokemon-sub { font-size: var(--fs-xs); color: var(--text-muted); }
 
 /* ═══ 空位編輯 ═══ */
 .empty-editor {
