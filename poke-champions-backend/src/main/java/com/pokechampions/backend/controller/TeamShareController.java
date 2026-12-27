@@ -4,6 +4,7 @@ import com.pokechampions.backend.config.FirebaseTokenFilter;
 import com.pokechampions.backend.entity.AppUser;
 import com.pokechampions.backend.entity.SharedTeam;
 import com.pokechampions.backend.service.TeamShareService;
+import com.pokechampions.backend.service.TeamTactic;
 import com.pokechampions.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/teams")
@@ -67,13 +69,23 @@ public class TeamShareController {
             @RequestParam(defaultValue = "latest") String sort,
             @RequestParam(defaultValue = "all") String format,
             @RequestParam(defaultValue = "0") int page,
-            @RequestParam(defaultValue = "20") int size) {
+            @RequestParam(defaultValue = "20") int size,
+            @RequestParam(defaultValue = "") String q,
+            @RequestParam(defaultValue = "") String pokemon,
+            @RequestParam(defaultValue = "") String tactic) {
 
         if (page < 0 || size < 1 || !("all".equals(format) || "singles".equals(format) || "doubles".equals(format))) {
             return ResponseEntity.badRequest().build();
         }
+        TeamTactic selected = TeamTactic.fromKey(tactic);
+        if (q.length() > 100 || q.indexOf(0) >= 0 || pokemon.length() > 389
+                || (!tactic.isEmpty() && selected == null)) return badRequest("Invalid team filter");
+        List<String> names = pokemon.isEmpty() ? List.of() : List.of(pokemon.split(",", -1));
+        if (names.size() > 6 || names.stream().anyMatch(name -> !name.matches("[a-z0-9][a-z0-9_-]{0,63}"))) {
+            return badRequest("Invalid Pokemon selection");
+        }
         size = Math.min(size, 100);
-        Page<SharedTeam> result = service.listPublic(sort, format, page, size);
+        Page<SharedTeam> result = service.listPublic(sort, format, page, size, q.strip(), names, selected);
 
         var items = result.getContent().stream().map(this::toListItem).toList();
         Map<String, Object> response = new LinkedHashMap<>();
@@ -203,7 +215,9 @@ public class TeamShareController {
         m.put("rentalCode", t.getRentalCode());
         m.put("title", t.getTitle());
         m.put("description", t.getDescription());
-        m.put("teamSnapshot", parseJson(t.getTeamSnapshot()));
+        Object snapshot = parseJson(t.getTeamSnapshot());
+        m.put("teamSnapshot", snapshot);
+        m.put("tactics", TeamTactic.detect(snapshot));
         m.put("previewPokemonIds", parseJson(t.getPreviewPokemonIds()));
         m.put("isPublic", t.isPublic());
         m.put("viewCount", t.getViewCount());
@@ -225,6 +239,7 @@ public class TeamShareController {
         m.put("rentalCode", t.getRentalCode());
         m.put("title", t.getTitle());
         m.put("description", t.getDescription());
+        m.put("tactics", TeamTactic.detect(parseJson(t.getTeamSnapshot())));
         m.put("previewPokemonIds", parseJson(t.getPreviewPokemonIds()));
         m.put("viewCount", t.getViewCount());
         m.put("battleFormat", t.getBattleFormat());
@@ -256,10 +271,12 @@ public class TeamShareController {
         return ResponseEntity.status(401).body(Map.of("error", "Unauthorized"));
     }
 
+    private static final com.fasterxml.jackson.databind.ObjectMapper JSON = new com.fasterxml.jackson.databind.ObjectMapper();
+
     private static String toJson(Object obj) {
         if (obj instanceof String s) return s;
         try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(obj);
+            return JSON.writeValueAsString(obj);
         } catch (Exception e) {
             return "{}";
         }
@@ -268,7 +285,7 @@ public class TeamShareController {
     private static Object parseJson(String json) {
         if (json == null || json.isBlank()) return null;
         try {
-            return new com.fasterxml.jackson.databind.ObjectMapper().readValue(json, Object.class);
+            return JSON.readValue(json, Object.class);
         } catch (Exception e) {
             return json;
         }

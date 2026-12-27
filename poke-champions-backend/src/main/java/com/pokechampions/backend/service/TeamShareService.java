@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.security.SecureRandom;
 import java.util.List;
 import java.util.Optional;
+import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 
 @Service
 public class TeamShareService {
@@ -57,11 +58,19 @@ public class TeamShareService {
     }
 
     public Page<SharedTeam> listPublic(String sort, String format, int page, int size) {
+        return listPublic(sort, format, page, size, "", List.of(), null);
+    }
+
+    public Page<SharedTeam> listPublic(String sort, String format, int page, int size,
+                                       String title, List<String> pokemon, TeamTactic tactic) {
+        // JSON containment requires all selected members, in any slot order.
+        var members = JsonNodeFactory.instance.arrayNode();
+        for (String name : pokemon) members.addObject().putObject("pokemon").put("apiName", name);
         Sort ordering = "popular".equalsIgnoreCase(sort)
-                ? Sort.by(Sort.Direction.DESC, "viewCount")
-                : Sort.by(Sort.Direction.DESC, "createdAt");
+                ? Sort.by(Sort.Direction.DESC, "view_count")
+                : Sort.by(Sort.Direction.DESC, "created_at");
         Pageable pageable = PageRequest.of(page, size, ordering.and(Sort.by(Sort.Direction.DESC, "id")));
-        return repo.listPublic(format, pageable);
+        return repo.listPublic(format, title, members.toString(), tactic == null ? "$" : tactic.path(), pageable);
     }
 
     @Transactional

@@ -23,12 +23,18 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
 
     List<SharedTeam> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 
-    @Query("""
-            SELECT t FROM SharedTeam t
-            WHERE t.isPublic = true AND t.expired = false AND t.owner IS NOT NULL
-              AND (:format = 'all' OR t.battleFormat = :format)
-            """)
-    Page<SharedTeam> listPublic(@Param("format") String format, Pageable pageable);
+    String PUBLIC_TEAMS = """
+            FROM shared_team t
+            WHERE t.is_public AND NOT t.expired AND t.owner_id IS NOT NULL
+              AND (:format = 'all' OR t.battle_format = :format)
+              AND (:title = '' OR strpos(lower(t.title), lower(:title)) > 0)
+              AND (:members = '[]' OR t.team_snapshot @> CAST(:members AS jsonb))
+              AND (:path = '$' OR jsonb_path_exists(t.team_snapshot, CAST(:path AS jsonpath)))
+            """;
+
+    @Query(value = "SELECT t.* " + PUBLIC_TEAMS, countQuery = "SELECT COUNT(*) " + PUBLIC_TEAMS, nativeQuery = true)
+    Page<SharedTeam> listPublic(@Param("format") String format, @Param("title") String title,
+                                @Param("members") String members, @Param("path") String path, Pageable pageable);
 
     long countByIsPublicTrue();
     long countByReportCountGreaterThan(int threshold);
