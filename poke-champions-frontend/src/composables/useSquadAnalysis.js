@@ -110,6 +110,8 @@ export function useSquadAnalysis(props) {
     entry.preset != null ? data.value.presets[entry.preset] : data.value.popular.get(entry.id))))
   const batch = computed(() => !data.value ? [] : leaders.value.map(entry =>
     columns.value.find(c => c.entry.id === entry.id) || column(entry,data.value.popular.get(entry.id))))
-  const plans = computed(() => squadPlans(own.value,columns.value,props.mode))
-  return { own, columns, lineup, batch, plans, busy, failed, fill, custom, change }
+  const pinned = ref([])
+  watch([lineup,() => props.mode,fill],() => { pinned.value = [] })
+  const plans = computed(() => squadPlans(own.value,columns.value,props.mode,pinned.value))
+  return { own, columns, lineup, batch, plans, pinned, busy, failed, fill, custom, change }
 }

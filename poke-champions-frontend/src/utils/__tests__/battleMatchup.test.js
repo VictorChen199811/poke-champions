@@ -216,3 +216,33 @@ describe('選出推薦', () => {
     expect(run(flyer).friendlyFire).toEqual([])
   })
 })
+
+describe('選出推薦與雙打推演', () => {
+  const input = {
+    format: 'doubles',
+    myTeam: [my(garchomp,[EQ]), null, my(heatran,[TACKLE]), my(blissey,[TACKLE]),
+      my(mon('pikachu',['electric']),[TACKLE]), my(mon('eevee',['normal']),[TACKLE])],
+    opponentTeam: [my(heatran,[EQ]), my(garchomp,[TACKLE])],
+  }
+  it('保留原隊伍的空格索引，所有方案都用指定首發並補齊兩隻後排', () => {
+    const result = analyzeMatchups({ ...input, pinned: [5,2] })
+    expect(result.plans.length).toBeGreaterThan(0)
+    for (const plan of result.plans) {
+      expect(plan.leads.map(r => r.index)).toEqual([5,2])
+      expect(plan.back).toHaveLength(2)
+      expect(new Set(plan.picks).size).toBe(4)
+    }
+  })
+  it('固定首發不能讓後排重複攜帶道具', () => {
+    const myTeam = input.myTeam.filter(Boolean).slice(0,4).map((m,i) =>
+      i < 2 ? m : { ...m, heldItem: { name: 'life-orb' } })
+    expect(analyzeMatchups({ ...input, myTeam }).canLead([0,1])).toBe(false)
+  })
+  it('空格、重複成員與單打不會套用固定雙打首發', () => {
+    for (const [format,pinned] of [['doubles',[1,2]],['doubles',[0,0]],['singles',[0,3]]]) {
+      const result = analyzeMatchups({ ...input,format,pinned })
+      expect(result.canLead(pinned)).toBe(false)
+      expect(result.plans[0].leads).toHaveLength(result.leadCount)
+    }
+  })
+})

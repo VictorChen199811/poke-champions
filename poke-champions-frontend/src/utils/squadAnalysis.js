@@ -1,5 +1,5 @@
 import { checkDuel, tally } from './checkupBattle'
-import { buildPlans, combinations, MAX_TURNS, slugOf } from './battleMatchup'
+import { buildPlans, combinations, legalLineup, MAX_TURNS, slugOf } from './battleMatchup'
 import { speciesKey } from './teamCheckup'
 
 // Only fill free slots at the user's request. Preserve revealed moves and
@@ -61,7 +61,7 @@ export function topSix(entries) {
 
 // Reuse the advisor's combination search, distinct strategies, lead selection
 // and friendly-fire checks with the exact same rolls shown in the grid.
-export function squadPlans(own, columns, mode) {
+export function squadPlans(own, columns, mode, pinned = []) {
   const doubles = mode === 'double'
   const count = doubles ? 4 : 3
   const valid = columns.filter(c => c.best)
@@ -75,11 +75,11 @@ export function squadPlans(own, columns, mode) {
       bad:duels.filter(d => d.score < -0.12).length,
     }]
   })
+  const fixedLeads = doubles ? pinned.map(i => rows.find(r => r.index === i)) : []
+  if (fixedLeads.length && (fixedLeads.length !== 2 || new Set(fixedLeads).size !== 2 || fixedLeads.some(r => !r))) return []
   const legal = combinations(rows,count).filter(combo => {
-    const items = combo.map(r => r.fighter.item).filter(i => i && i !== 'none' && i !== 'no-item')
-    return combo.filter(r => r.fighter.isMega).length <= 1 &&
-      new Set(combo.map(r => speciesKey(r.member.pokemon))).size === count &&
-      new Set(items).size === items.length
+    if (!fixedLeads.every(row => combo.includes(row))) return false
+    return legalLineup(combo.map(r => r.fighter))
   })
-  return buildPlans(legal,{ rows, opponents:valid, leadCount:doubles ? 2 : 1, doubles })
+  return buildPlans(legal,{ rows, opponents:valid, leadCount:doubles ? 2 : 1, doubles, fixedLeads })
 }

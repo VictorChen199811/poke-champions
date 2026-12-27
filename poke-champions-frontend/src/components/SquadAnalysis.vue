@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useSquadAnalysis } from '../composables/useSquadAnalysis'
@@ -11,6 +11,7 @@ import { toAdvisorQuery } from '../utils/opponentInput'
 import CheckupDuel from './CheckupDuel.vue'
 import PokemonPicker from './ui/PokemonPicker.vue'
 
+const DoublesLab = defineAsyncComponent(() => import('./DoublesLab.vue'))
 const props = defineProps({
   members:Array, opponent:Array, title:String, meta:Object, roster:Array, mode:String,
   loading:Boolean, retry:Number, rule:String, builder:Boolean,
@@ -18,8 +19,22 @@ const props = defineProps({
 const emit = defineEmits(['retry','update:rule','counter'])
 const { t } = useI18n()
 const { localePath } = useLocalePath()
-const { own, columns, lineup, batch, plans, busy, failed, fill, custom, change } = useSquadAnalysis(props)
+const { own, columns, lineup, batch, plans, pinned, busy, failed, fill, custom, change } = useSquadAnalysis(props)
 const view = ref('grid')
+const leadSeed = ref([])
+function openLeads(ids = []) {
+  leadSeed.value = ids
+  view.value = 'leads'
+  mobileDetail.value = false
+}
+function useLeads(ids) {
+  pinned.value = ids
+  view.value = 'picks'
+}
+watch(() => props.mode,() => {
+  if (view.value === 'leads') view.value = 'grid'
+  leadSeed.value = []
+})
 const metric = ref('edge')
 const style = ref('balanced')
 const sort = ref('risk')
@@ -54,7 +69,10 @@ const ally = i => own.value[i]?.box.pokemon || props.members[i].pokemon
 const label = c => c.verdict === 'unknown' ? t('squad.unknown') : t('battleAdvisor.verdict.'+c.verdict)
 const lead = r => plan.value.leads.includes(r) ? 'leadTag' : 'backTag'
 const advisor = computed(() => ({ path:localePath('/battle-advisor'),
-  query:toAdvisorQuery({ format:props.mode+'s',opponents:lineup.value.map(e => e.pokemon) }) }))
+  query:toAdvisorQuery({ format:props.mode+'s',opponents:lineup.value.map(e => e.pokemon) }),
+  // Private navigation state only. Share links contain no information about our roster.
+  state:pinned.value.length ? { openingLeads:pinned.value.map(i => ally(i).apiName) } : undefined,
+}))
 function addTarget(event) {
   const entry = selected.value.col.entry
   change(Number(event.target.value),entry.pokemon)
@@ -105,12 +123,16 @@ function back() {
       <div class="switch">
         <button v-for="key in ['grid','batch','picks']" :key="key" :class="'view-'+key"
           :aria-pressed="view===key" @click="view=key; mobileDetail=false">{{ t('squad.'+key) }}</button>
+        <button v-if="mode==='double'" class="view-leads" :aria-pressed="view==='leads'"
+          @click="openLeads(pinned)">{{ t('leads.tab') }}</button>
       </div>
       <select class="squad-rule" :value="rule" :aria-label="t('duel.speed')" @change="emit('update:rule',$event.target.value)">
         <option v-for="k in ['normal','wind','room']" :key="k" :value="k">{{ t('duel.'+k) }}</option>
       </select>
     </div>
     <p v-if="busy" class="status" role="status">{{ t('duel.loading') }}</p>
+    <DoublesLab v-else-if="view==='leads'" :own="own" :columns="columns" :rule="rule"
+      :seed="leadSeed" :can-fill="hasFreeMoves" v-model:fill="fill" @pin="useLeads" @grid="view='grid'" />
     <div v-else class="split" :class="{inspecting:mobileDetail}">
       <div ref="area" class="analysis">
         <p v-if="failed || (!meta.leaders.length && (view==='batch' || !lineup.length))" class="warn">
@@ -184,6 +206,7 @@ function back() {
         </template>
         <template v-else>
           <h3>{{ t('battleAdvisor.title') }} · {{ t('battleAdvisor.'+mode+'s') }}</h3>
+          <button v-if="pinned.length" class="unpin" @click="pinned=[]">{{ t('leads.unlock') }}</button>
           <p v-if="!plan" class="warn">{{ t('squad.need',{n:mode==='double'?4:3}) }}</p>
           <template v-else>
             <div class="switch plans">
@@ -199,6 +222,9 @@ function back() {
                 <strong>{{ name(ally(r.index)) }}</strong>
               </div>
             </div>
+            <button v-if="mode==='double'" class="test-lead" @click="openLeads(plan.leads.map(r => r.index))">
+              {{ t('leads.preview') }} ↗
+            </button>
             <p v-for="(hit,i) in plan.friendlyFire" :key="i" class="warn">
               {{ t('battleAdvisor.friendlyFire',{user:name(ally(hit.user.index)),move:name(hit.move),ally:name(ally(hit.ally.index)),pct:hit.pct}) }}
             </p>
@@ -312,13 +338,14 @@ function back() {
 .leadTag b { color:white; background:var(--accent-strong); }
 .draft img { height:64px; }
 h4 { margin:16px 0 6px; }
+.squad .test-lead,.squad .unpin { width:100%; background:var(--accent-soft); border-radius:6px; margin-top:6px; }
 .squad .advisor { background:var(--accent-soft); border-radius:8px; width:100%; justify-content:center; }
 @media(max-width:760px) {
   .controls { padding:6px; gap:5px; }
   .switch { flex:1; min-width:0; }
   .switch button { font-size:12px; padding:0 3px; white-space:normal; line-height:1.2; }
   .squad select { font-size:16px; max-width:65%; }
-  .controls .squad-rule { max-width:32%; padding:0 2px; font-size:14px; }
+  .controls .squad-rule { max-width:27%; padding:0 2px; font-size:14px; }
   .split { grid-template-columns:100%; }
   .split:not(.inspecting) .detail,.inspecting .analysis { display:none; }
   .detail,.analysis { padding:8px; border:0; }

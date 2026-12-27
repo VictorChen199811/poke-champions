@@ -12,6 +12,7 @@ import { FIXED_POWERLESS, moveDrawbacks } from './moveTraits'
 import { isKnownStatusMove, isMegaPokemon, resolveTypesFromPayload } from './battleRules'
 import { moveNameToSlug } from './moveCatalog'
 import { moveFlagsOf } from '../data/moveFlags'
+import { speciesKey } from './teamCheckup'
 import { speciesWeight } from '../data/speciesWeights'
 
 const STAT_KEYS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
@@ -59,7 +60,7 @@ const INTIMIDATE_IMMUNE = new Set(['inner-focus', 'oblivious', 'own-tempo', 'scr
   'full-metal-body', 'hyper-cutter', 'mirror-armor'])
 
 /** 擋下擊掌奇襲畏縮或先制招式的特性 */
-const FAKE_OUT_IMMUNE = new Set(['inner-focus', 'shield-dust', 'queenly-majesty', 'armor-tail', 'dazzling'])
+export const FAKE_OUT_IMMUNE = new Set(['inner-focus', 'shield-dust', 'queenly-majesty', 'armor-tail', 'dazzling'])
 
 /** 招式、道具、特性可能是字串或圖鑑物件 → slug */
 export function slugOf(value) {
@@ -163,6 +164,14 @@ function buildFighter({ pokemon, types, ability, item, statPoints, nature, moves
   }
 }
 
+// Only our own items are known. Inferred opponent items can coincide.
+export function legalLineup(fighters, enforceItems = true) {
+  const items = fighters.map(f => f.item).filter(item => item && item !== 'none' && item !== 'no-item')
+  return fighters.filter(f => f.isMega).length <= 1 &&
+    new Set(fighters.map(f => speciesKey(f.pokemon))).size === fighters.length &&
+    (!enforceItems || new Set(items).size === items.length)
+}
+
 export function buildMyFighter(member) {
   const moves = (member.moves || []).filter(Boolean)
   return buildFighter({
@@ -206,8 +215,8 @@ export function buildOpponentFighter(member) {
 /* ═══ 單一對位 ═══ */
 
 /** 雙方特性帶來的天候與場地；兩邊都會設置時，速度慢的一方後發動、蓋過前者 */
-export function duelField(a, b) {
-  const order = a.speed >= b.speed ? [a, b] : [b, a]
+export function duelField(...fighters) {
+  const order = fighters.sort((a,b) => b.speed - a.speed)
   const field = { weather: null, terrain: null }
   for (const f of order) {
     if (WEATHER_SETTERS[f.ability]) field.weather = WEATHER_SETTERS[f.ability]
@@ -440,7 +449,7 @@ const PLAN_STYLES = {
 const PLAN_TOLERANCE = 0.25
 
 /** 會打到隊友的全體招式 */
-const HITS_ALLY = new Set(['earthquake', 'surf', 'discharge', 'explosion', 'self-destruct', 'misty-explosion', 'lava-plume',
+export const HITS_ALLY = new Set(['earthquake', 'surf', 'discharge', 'explosion', 'self-destruct', 'misty-explosion', 'lava-plume',
   'sludge-wave', 'bulldoze', 'petal-blizzard', 'boomburst', 'brutal-swing', 'searing-shot', 'parabolic-charge', 'mind-blown'])
 const ALLY_DAMAGE_MIN = 15
 
@@ -491,8 +500,8 @@ function benchReason(row, picks) {
   return covered ? 'covered' : 'overall'
 }
 
-function buildPlan(key, chosen, { rows, opponents, leadCount, doubles }) {
-  const leads = pickLeads(chosen, leadCount, PLAN_STYLES[key])
+function buildPlan(key, chosen, { rows, opponents, leadCount, doubles, fixedLeads }) {
+  const leads = fixedLeads?.length ? fixedLeads : pickLeads(chosen, leadCount, PLAN_STYLES[key])
   const back = chosen.filter((r) => !leads.includes(r)).sort((a, b) => b.average - a.average)
   const picks = [...leads, ...back]
   return {
@@ -528,9 +537,9 @@ export function buildPlans(combos, ctx) {
 }
 
 /**
- * @param {{ format: 'singles'|'doubles', myTeam: object[], opponentTeam: object[] }} input
+ * @param {{ format: 'singles'|'doubles', myTeam: object[], opponentTeam: object[], pinned?: number[] }} input
  */
-export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [] }) {
+export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [], pinned = [] }) {
   const doubles = format === 'doubles'
   const pickCount = doubles ? 4 : 3
   const leadCount = doubles ? 2 : 1
@@ -570,6 +579,14 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
   const combos = combinations(rows, pickCount)
   // 一場只能超級進化一次，優先選最多 1 隻 Mega 的組合
   const legal = combos.filter((c) => c.filter((r) => r.fighter.isMega).length <= 1)
-  const plans = buildPlans(legal.length ? legal : combos, { rows, opponents, leadCount, doubles })
-  return { ...base, ready: true, rows, plans }
+  const valid = legal.filter(combo => legalLineup(combo.map(row => row.fighter)))
+  // Retain the advisor's estimates for incomplete/invalid teams, but never
+  // promise legal reserves for a locked pair if none are available.
+  const eligible = valid.length ? valid : legal.length ? legal : combos
+  const contains = (combo, ids) => ids.every(i => combo.some(row => row.index === i))
+  const canLead = ids => doubles && ids.length === 2 && ids[0] !== ids[1] && valid.some(c => contains(c, ids))
+  const fixedLeads = canLead(pinned) ? pinned.map(i => rows.find(r => r.index === i)) : []
+  const choices = fixedLeads.length ? eligible.filter(c => contains(c, pinned)) : eligible
+  const plans = buildPlans(choices, { rows, opponents, leadCount, doubles, fixedLeads })
+  return { ...base, ready: true, rows, plans, canLead }
 }

@@ -56,7 +56,7 @@ export function battleProfile(member, moves) {
   return { member:data, fighter, box, nature, source:member.source || 'team' }
 }
 
-function speedFor(profile, field, wind) {
+export function speedFor(profile, field, wind) {
   const ability = profile.box.ability
   const weather = { 'swift-swim':'rain', chlorophyll:'sun', 'sand-rush':'sand', 'slush-rush':'snow' }[ability]
   const boost = (weather && field.weather === weather) ||
@@ -68,19 +68,20 @@ function speedFor(profile, field, wind) {
   return battleSpeed(raw, 0, multiplier)
 }
 
-function rollsFor(attacker, defender, move, field, atkSpeed, defSpeed) {
-  const ranks = defender.box.ability === 'intimidate' ? intimidateRanks(attacker.fighter) : null
-  const defensiveRanks = attacker.box.ability === 'intimidate' ? intimidateRanks(defender.fighter) : null
+export function rollsFor(attacker, defender, move, field, atkSpeed, defSpeed, turn) {
+  const ranks = turn ? turn.ranks : defender.box.ability === 'intimidate' ? intimidateRanks(attacker.fighter) : null
+  const defensiveRanks = turn ? turn.defensiveRanks : attacker.box.ability === 'intimidate' ? intimidateRanks(defender.fighter) : null
   const physical = String(move.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
   const a = { ...attacker.box, rank:ranks?.[physical ? 'physical' : 'special'] ?? 0 }
   const d = { ...defender.box, atkRank:defensiveRanks?.physical ?? 0 }
-  const scenario = makeDamageScenario(a,d,field,move,{ atkSpeed,defSpeed },{ spreadHitsMultiple:true })
+  const scenario = makeDamageScenario(a,d,field,move,{ atkSpeed,defSpeed,moveCondition:turn?.condition },
+    { spreadHitsMultiple:turn?.multiple ?? true })
   if (!scenario) return null
   const result = withPercent(calcScenario(scenario,{ firstTurnOnly:true }))
   if (!result || result.immuneReason === 'fail') return null
-  const endure = result.nHits === 1 && result.max >= result.hp &&
+  const endure = result.curHp === result.hp && result.nHits === 1 && result.max >= result.hp &&
     (d.item === 'focus-sash' || effectiveDefAbility(a.ability,d.ability) === 'sturdy' && a.ability !== 'mold-breaker')
-  const ko = !endure && result.max >= result.hp ? koChance(result.hitRolls,[],result.hp,1) : null
+  const ko = !endure && result.max >= result.curHp ? koChance(result.hitRolls,[],result.curHp,1) : null
   const chance = ko?.hits === 1 ? ko.chance || 0 : 0
   return { move, result, endure, chance, scenario, a, d }
 }
@@ -140,8 +141,10 @@ export function damageQuery(hit) {
   }
   const state = {
     v:1, a:side(a,ATK_ITEMS,[]), d:side(d,DEF_ITEMS,['atkRank']),
-    f:{ fm:sc.doubles ? 'doubles' : 'singles', w:sc.field.weather, t:sc.field.terrain },
-    m:{ s:sc.move.slug, o:{ atkSpeed:sc.options.atkSpeed, defSpeed:sc.options.defSpeed }, sp:true },
+    f:{ fm:sc.doubles ? 'doubles' : 'singles', w:sc.field.weather, t:sc.field.terrain,
+      s:{ attacker:{ helpingHand:sc.field.helpingHand },defender:{ screen:sc.field.screen,friendGuard:sc.field.friendGuard } } },
+    m:{ s:sc.move.slug, o:{ atkSpeed:sc.options.atkSpeed, defSpeed:sc.options.defSpeed, moveCondition:sc.options.moveCondition },
+      sp:sc.options.spreadHitsMultiple },
   }
   return { calc:toBase64Url(JSON.stringify(state)) }
 }

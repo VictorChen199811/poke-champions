@@ -4,10 +4,11 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import { newBattle } from '../utils/battleLog'
 import { useLocalTeams } from '../composables/useLocalTeams'
 import { useBattlePreference } from '../composables/useBattlePreference'
-import PageHeader from '../components/ui/PageHeader.vue'
+import BaseModal from '../components/ui/BaseModal.vue'
+import { battleProfile } from '../utils/checkupBattle'
 import { buildMegaCandidatesByDex, isMegaPokemon, resolveEffectivePokemon, resolveTypesFromPayload as resolveTypes } from '../utils/battleRules'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -35,6 +36,7 @@ import SegmentedControl from '../components/ui/SegmentedControl.vue'
 import { DEFAULT_BATTLE_MODE, isOpggMetaSource, normalizeBattleMode } from '../api/vgcMeta'
 import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 
+const DoublesLab = defineAsyncComponent(() => import('../components/DoublesLab.vue'))
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 const BUILDER_SOURCE = '__builder__'
 
@@ -113,9 +115,18 @@ const opponentCount = computed(() => opponentTeam.value.filter((m) => !!m?.pokem
 const requiredPickCount = computed(() => (format.value === 'doubles' ? 4 : 3))
 const requiredLeadCount = computed(() => (format.value === 'doubles' ? 2 : 1))
 const canAnalyze = computed(() => selectedCount.value >= requiredPickCount.value && opponentCount.value > 0)
+const recommendation = ref(null)
+const pinned = ref([])
+const labOpen = ref(false)
+const labRule = ref('normal')
+watch([format, myTeam, () => opponentTeam.value.map(m => (m?.basePokemon || m?.pokemon)?.apiName).join(',')], () => {
+  pinned.value = []
+  labOpen.value = false
+})
 const advisorResult = computed(() => analyzeMatchups({
   format: format.value,
   myTeam: myTeam.value,
+  pinned: pinned.value,
   opponentTeam: opponentTeam.value,
 }))
 
@@ -138,6 +149,23 @@ const sourceOptions = computed(() => [
 
 const moveLookup = computed(() => buildMoveLookupMap(allMoves.value))
 const megaByDex = computed(() => buildMegaCandidatesByDex(allPokemon.value))
+
+// Keep slot indices aligned with the plan, even when the builder has gaps.
+// Use observed moves in the turn simulator, never the advisor's synthetic attacks.
+const labOwn = computed(() => myTeam.value.map(member =>
+  member?.pokemon ? battleProfile(member, moveLookup.value) : null))
+const labColumns = computed(() => advisorResult.value.opponents.map(({ member, fighter }) => ({
+  foe: battleProfile({ ...member, ...fighter.spread, moves: member.moves.slice(0, 4), source: 'estimate' }, moveLookup.value),
+})))
+const labSeed = computed(() => plan.value?.leads.map(row => row.index) || [])
+function allowPin(ids) {
+  return !!advisorResult.value.canLead?.(ids)
+}
+function pinLeads(ids) {
+  if (!allowPin(ids)) return
+  pinned.value = ids
+  labOpen.value = false
+}
 
 function lookup(map, name) {
   for (const key of metaStringLookupKeys(name)) {
@@ -492,6 +520,9 @@ async function applyMeta(member, row) {
 let metaTimer = null
 /** 連續加入對手時合併成一次請求 */
 function scheduleOpponentMeta() {
+  // Invalidate any older response now, including during the debounce window.
+  metaRequest++
+  metaLoading.value = true
   clearTimeout(metaTimer)
   metaTimer = setTimeout(loadOpponentMeta, 250)
 }
@@ -502,6 +533,7 @@ onUnmounted(() => {
 
 let metaRequest = 0
 async function loadOpponentMeta() {
+  clearTimeout(metaTimer)
   // 連續選擇或切換賽制時，只採用最後一次的結果
   const request = ++metaRequest
   const members = [...opponentTeam.value]
@@ -564,7 +596,22 @@ watch(() => user.value?.uid, (uid, previous) => {
   if (uid && !loading.value) fetchMyTeams()
 }, { flush: 'sync' })
 
+// Import a builder selection once, after the roster and opponent estimates settle.
+// Resolve by name instead of slot number since the builder can have gaps.
+function receiveLeads() {
+  const names = window.history.state?.openingLeads
+  if (!Array.isArray(names) || names.length !== 2) return
+  window.history.replaceState({ ...window.history.state, openingLeads: null }, '')
+  const stop = watch([loading, metaLoading], ([busy, estimating]) => {
+    if (busy || estimating) return
+    stop()
+    const ids = names.map(name => myTeam.value.findIndex(m => m?.pokemon?.apiName === name))
+    if (opponentCount.value >= 2 && ids.every(i => i >= 0)) pinLeads(ids)
+  }, { flush: 'post' })
+}
+
 onMounted(async () => {
+  receiveLeads()
   try {
     const [pokRes, moveRes] = await Promise.all([
       pokemonRosterApi.getPokemonList(),
@@ -593,24 +640,21 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div class="container battle-advisor-page">
-    <PageHeader icon="psychology_alt" :title="t('battleAdvisor.title')" :desc="t('battleAdvisor.subtitle')">
-      <template #actions>
-        <div class="format-switch">
-          <button type="button" :class="{ active: format === 'singles' }" :aria-pressed="format === 'singles'" @click="format = 'singles'">
-            {{ t('battleAdvisor.singles') }}
-          </button>
-          <button type="button" :class="{ active: format === 'doubles' }" :aria-pressed="format === 'doubles'" @click="format = 'doubles'">
-            {{ t('battleAdvisor.doubles') }}
-          </button>
-        </div>
-      </template>
-    </PageHeader>
-
-    <div class="log-actions">
-      <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
-      <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
-    </div>
+  <div class="container arena-page battle-advisor-page">
+    <header class="advisor-top">
+      <h1 class="race-title">{{ t('battleAdvisor.title') }}</h1>
+      <div class="format-switch">
+        <button v-for="key in ['singles', 'doubles']" :key="key" type="button"
+          :aria-pressed="format === key" @click="format = key">{{ t('battleAdvisor.' + key) }}</button>
+      </div>
+      <div class="log-actions">
+        <BaseButton v-if="canAnalyze" icon="south" class="jump" @click="recommendation?.scrollIntoView()">
+          {{ t('battleAdvisor.resultTitle') }}
+        </BaseButton>
+        <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
+        <BaseButton v-if="pending" variant="primary" @click="editor = pending">{{ t('log.finish') }}</BaseButton>
+      </div>
+    </header>
     <p v-if="pending" class="hint" role="status">{{ t('log.pendingHint') }}</p>
     <BattleEditor v-if="editor" :uid="user?.uid || ''" :battle="editor" @close="editor = null" @saved="savedBattle" />
     <div v-if="loading" class="state-card">
@@ -619,11 +663,11 @@ onMounted(async () => {
     </div>
 
     <template v-else>
-      <section class="panel">
+      <section class="panel own-side">
         <div class="panel-header">
-          <h2>{{ t('battleAdvisor.myTeam') }}</h2>
+          <h2>{{ t('battleAdvisor.myTeam') }} <span class="count-pill">{{ selectedCount }}<small>/6</small></span></h2>
           <div class="import-controls">
-            <select v-model="selectedSource">
+            <select v-model="selectedSource" :aria-label="t('battleAdvisor.importTeam')">
               <option v-for="opt in sourceOptions" :key="opt.value" :value="opt.value">
                 {{ opt.label }}
               </option>
@@ -659,14 +703,11 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section class="panel">
+      <div class="versus" aria-hidden="true"><b>VS</b></div>
+      <section class="panel opponent-side">
         <div class="panel-header">
-          <div>
-            <h2>{{ t('battleAdvisor.opponentTeam') }}</h2>
-            <p>{{ t('battleAdvisor.opponentHint') }}</p>
-          </div>
+          <h2>{{ t('battleAdvisor.opponentTeam') }} <span class="count-pill">{{ opponentCount }}<small>/6</small></span></h2>
           <div class="opponent-actions">
-            <span class="count-pill">{{ opponentCount }}/6</span>
             <button type="button" class="text-btn" :disabled="screenshotBusy" @click="screenshotInput?.click()">
               <span translate="no" class="material-symbols-rounded" :class="{ spin: screenshotBusy }" aria-hidden="true">{{ screenshotBusy ? 'progress_activity' : 'add_photo_alternate' }}</span>
               <span>{{ t('battleAdvisor.screenshotButton') }}</span>
@@ -679,7 +720,9 @@ onMounted(async () => {
             <button v-if="opponentCount" type="button" class="text-btn" @click="clearAllOpponents">{{ t('battleAdvisor.clearAll') }}</button>
           </div>
         </div>
+        <p v-if="!opponentCount" class="hint">{{ t('battleAdvisor.opponentHint') }}</p>
         <OpponentQuickAdd
+          v-show="opponentCount < MAX_OPPONENTS"
           :pokemon="rosterSorted"
           :taken-dex="allOpponentDex"
           :rank-of="popularityOf"
@@ -739,17 +782,22 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section class="panel result-panel">
+      <section ref="recommendation" class="panel result-panel">
         <div class="panel-header">
           <div>
             <h2>{{ t('battleAdvisor.resultTitle') }}</h2>
             <p>{{ t('battleAdvisor.resultHint', { picks: requiredPickCount, leads: requiredLeadCount }) }}</p>
+            <p v-if="format === 'doubles' && (selectedCount < 2 || opponentCount < 2)">{{ t('leads.minimum') }}</p>
           </div>
-          <BaseButton v-if="canAnalyze && plan" icon="sports_score" variant="primary"
-            :disabled="metaLoading || importLoading || screenshotBusy" class="record-btn" @click="startBattle">
-            {{ t(pending ? 'log.finish' : 'log.record') }}
-          </BaseButton>
-          <span v-else class="count-pill">{{ selectedCount }}/6</span>
+          <div class="result-actions">
+            <BaseButton v-if="format === 'doubles'" icon="swords" class="lab-open" variant="primary"
+              :disabled="selectedCount < 2 || opponentCount < 2 || metaLoading || importLoading || screenshotBusy"
+              @click="labOpen = true">{{ t('leads.tab') }}</BaseButton>
+            <BaseButton v-if="canAnalyze && plan" icon="sports_score"
+              :disabled="metaLoading || importLoading || screenshotBusy" class="record-btn" @click="startBattle">
+              {{ t(pending ? 'log.finish' : 'log.record') }}
+            </BaseButton>
+          </div>
         </div>
 
         <div v-if="!canAnalyze" class="state-card muted">
@@ -759,10 +807,13 @@ onMounted(async () => {
 
         <template v-else-if="plan">
           <div class="plan-switch">
+            <button v-if="pinned.length" class="text-btn unpin" @click="pinned = []">
+              <span class="material-symbols-rounded" aria-hidden="true" translate="no">lock_open</span>{{ t('leads.unlock') }}
+            </button>
             <SegmentedControl v-if="planOptions.length > 1" :model-value="plan.key" :options="planOptions" :aria-label="t('battleAdvisor.planLabel')" @update:model-value="planKey = $event" />
             <p>{{ t(`battleAdvisor.planDesc.${plan.key}`) }}</p>
           </div>
-          <div class="result-list">
+          <div class="result-list" :class="format">
             <article v-for="row in plan.picks" :key="`rec-${row.index}`" class="result-card" :class="{ lead: plan.leads.includes(row) }">
               <img :src="getPokemonImageUrl(row.member.pokemon)" alt="" />
               <div class="result-body">
@@ -834,6 +885,17 @@ onMounted(async () => {
       </section>
     </template>
 
+    <BaseModal v-model:open="labOpen" max-width="960px">
+      <template #title>
+        <span class="lab-heading">{{ t('leads.tab') }}
+          <select v-model="labRule" class="lab-rule" :aria-label="t('duel.speed')">
+            <option v-for="k in ['normal','wind','room']" :key="k" :value="k">{{ t('duel.' + k) }}</option>
+          </select>
+        </span>
+      </template>
+      <DoublesLab v-if="labOpen" :own="labOwn" :columns="labColumns" :seed="labSeed"
+        :rule="labRule" :allow-pin="allowPin" @pin="pinLeads" @grid="labOpen = false" />
+    </BaseModal>
     <PokemonPicker
       :open="pickerOpen"
       :title="t('battleAdvisor.pickOpponentTitle')"
@@ -849,164 +911,66 @@ onMounted(async () => {
 </template>
 
 <style scoped>
-.battle-advisor-page {
-  padding-top: 8px;
-  padding-bottom: 40px;
-}
 
-.panel,
-.state-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-card);
+.battle-advisor-page { padding-block: 8px 40px; }
+.advisor-top, .panel-header, .lab-heading, .log-actions, .result-actions, .import-controls, .format-switch {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
-
-.panel-header p,
-.hint,
-.pokemon-card small,
-.result-card small {
-  color: var(--text-muted);
+.advisor-top, .panel-header { justify-content: space-between; margin-bottom: 12px; }
+.advisor-top { margin-bottom: 18px; gap: 12px; }
+.advisor-top h1 { margin: 0; }
+.log-actions .jump { color: var(--accent-text); }
+.format-switch { background: var(--arena-base); border: 1px solid var(--border); padding: 3px; border-radius: 10px; gap: 2px; }
+.format-switch button, .import-controls button {
+  min-height: 40px; padding-inline: 16px; border: 0; border-radius: 7px;
+  font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
+  color: var(--text-secondary); background: none;
 }
-
-.format-switch {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+.format-switch button[aria-pressed=true], .import-controls button { color: white; background: var(--accent-strong); }
+.import-controls select, .lab-rule {
+  max-width: min(42vw, 320px); min-width: 0; min-height: 40px; padding-inline: 10px; font: inherit;
+  background: var(--arena-base); color: var(--text-primary); border: 1px solid var(--border); border-radius: 7px;
 }
-
-.format-switch button,
-.import-controls button {
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--bg-glass);
-  color: var(--text-secondary);
-  padding: 10px 16px;
-  white-space: nowrap;
-  cursor: pointer;
+.panel, .state-card {
+  padding: 16px; border: 1px solid var(--border); border-radius: var(--radius);
+  background: var(--arena-surface); color: var(--text-primary);
 }
-
-.format-switch button.active,
-.import-controls button {
-  background: var(--accent-strong);
-  color: white;
-  border-color: var(--accent);
+.own-side { --side: var(--eff-resist); }
+.opponent-side { --side: var(--eff-weak); }
+.own-side, .opponent-side { border-left: 4px solid var(--side); }
+.versus { display: flex; align-items: center; justify-content: center; height: 16px; position: relative; pointer-events: none; }
+.versus b { transform: skew(-12deg); background: var(--arena-track); color: white; font: 800 20px/26px var(--arena-numbers); padding: 0 14px; }
+.result-panel { scroll-margin-top: 84px; margin-top: 18px; border-top: 3px solid var(--arena-track); }
+.panel-header h2 { display: flex; align-items: center; gap: 12px; margin: 0; font-size: var(--fs-lg); font-weight: 850; }
+.count-pill { font: 800 26px/1 var(--arena-numbers); color: var(--side); }
+.count-pill small { font-size: 18px; color: var(--text-muted); }
+.panel-header p, .hint, .pokemon-card small, .result-card small { color: var(--text-secondary); font-size: var(--fs-xs); }
+.panel-header p { margin: 3px 0 0; }
+.hint { margin: 6px 0 10px; }
+.team-grid { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: 6px; }
+.pokemon-card, .result-card {
+  position: relative; display: flex; align-items: center; gap: 10px;
+  padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--arena-base);
 }
-
-.panel {
-  padding: 22px;
-  margin-bottom: 18px;
+.pokemon-card {
+  flex-direction: column; justify-content: center; text-align: center; gap: 2px;
+  min-height: 112px; padding: 6px 2px; font-size: var(--fs-sm); overflow-wrap: anywhere;
+  background: linear-gradient(0deg, var(--arena-base) 48%, transparent), var(--arena-dots), var(--arena-base);
 }
-
-.panel-header {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  align-items: flex-start;
-  margin-bottom: 16px;
-}
-
-.panel-header h2 {
-  margin: 0 0 4px;
-  color: var(--text-primary);
-}
-
-.panel-header p {
-  margin: 0;
-}
-
-.import-controls {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-}
-
-.import-controls select {
-  min-width: 180px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  padding: 10px 12px;
-}
-
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-}
-
-.pokemon-card,
-.result-card {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px;
-  min-height: 86px;
-  background: var(--bg-glass);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  color: var(--text-primary);
-}
-
-.pokemon-card.empty {
-  justify-content: center;
-  color: var(--text-muted);
-  border-style: dashed;
-}
-
-.picker-card {
-  cursor: pointer;
-}
-
-/* 截圖辨識沒把握的格子：提醒使用者點開確認 */
-.pokemon-card.unsure {
-  border-color: var(--warning, #e0a106);
-  border-style: dashed;
-}
-
-.pokemon-card img,
-.result-card img {
-  width: 56px;
-  height: 56px;
-  object-fit: contain;
-}
-
-.type-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin: 4px 0;
-}
-
-.type-badge {
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  color: white;
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-}
-
+.pokemon-card img, .result-card img { width: 56px; height: 56px; object-fit: contain; }
+.pokemon-card.empty { border-style: dashed; color: var(--text-muted); }
+.picker-card { cursor: pointer; }
+.picker-card.empty > span { display: grid; }
+.picker-card:hover, .picker-card:focus-visible { border-color: var(--side); }
+.picker-card.unsure { border-color: var(--warning, #e0a106); border-style: dashed; }
+.type-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-block: 3px; }
+.type-badge { padding: 1px 6px; border-radius: 4px; color: white; font-size: var(--fs-2xs); font-weight: 700; }
 .clear-btn {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  border: 0;
-  background: transparent;
-  color: var(--text-muted);
-  cursor: pointer;
+  position: absolute; top: 0; right: 0; width: 36px; height: 36px;
+  display: grid; place-items: center; border: none; background: transparent; color: var(--text-secondary); cursor: pointer;
 }
-
-.count-pill {
-  color: var(--accent-text);
-  background: var(--accent-soft);
-  border-radius: var(--radius-pill);
-  padding: 6px 12px;
-  font-weight: 700;
-}
-
+.clear-btn span { background: var(--arena-surface); border-radius: 50%; font-size: 18px; padding: 2px; }
+.clear-btn:hover { color: var(--eff-weak); }
 .state-card {
   flex-wrap: wrap;
   display: flex;
@@ -1033,10 +997,11 @@ onMounted(async () => {
 
 .result-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
+.result-list.singles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .result-title {
   display: flex;
   gap: 8px;
@@ -1045,8 +1010,14 @@ onMounted(async () => {
 }
 
 /* 首發用邊框和標籤標示，不只靠顏色 */
-.result-card { align-items: flex-start; }
-.result-card.lead { border-color: var(--accent); }
+.result-card { align-items: flex-start; flex-wrap: wrap; overflow-wrap: anywhere; }
+.result-card.lead {
+  border-color: var(--arena-track);
+  background: linear-gradient(120deg, var(--accent-soft), transparent 60%), var(--arena-base);
+}
+.result-card .lead-tag { flex: none; border-radius: 5px; }
+.result-card.lead .lead-tag { background: var(--accent-strong); color: white; }
+.result-card img { width: 44px; height: 44px; }
 .result-body { flex: 1; min-width: 0; }
 .lead-tag {
   padding: 2px 10px;
@@ -1077,7 +1048,7 @@ onMounted(async () => {
 .lead-tag.back { background: none; border: 1px solid var(--border); color: var(--text-secondary); }
 .table-block,
 .plan-notes { margin-top: 20px; }
-.plan-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.plan-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%,280px), 1fr)); gap: 16px; }
 .plan-notes h3,
 .table-block h3 { margin: 0 0 8px; color: var(--text-primary); }
 .plan-notes ul { margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: var(--fs-sm); line-height: 1.7; }
@@ -1091,7 +1062,7 @@ onMounted(async () => {
   min-height: 36px;
   padding: 4px 12px;
   border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
+  border-radius: 7px;
   background: none;
   color: var(--text-primary);
   font: inherit;
@@ -1110,12 +1081,6 @@ onMounted(async () => {
   to { transform: rotate(360deg); }
 }
 
-.log-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -8px 0 16px; }
-.log-actions + .hint { margin-bottom: 16px; }
-@media (max-width: 768px) {
-  .record-btn { width: 100%; }
-  .log-actions .btn { flex: 1; padding: 0 8px; white-space: normal; }
-}
 .empty-team {
   display: flex;
   justify-content: center;
@@ -1129,43 +1094,45 @@ onMounted(async () => {
   font-weight: 700;
 }
 
-@media (max-width: 768px) {
-  .battle-advisor-page { padding-inline: 14px; }
-  .battle-advisor-page :deep(.ph-actions) { width: 100%; }
-  .import-controls select { flex: 1 1 155px; min-width: 0; font-size: 16px; }
-  .format-switch button, .import-controls > * { min-height: 44px; }
-  .format-switch button { flex: 1; padding-inline: 6px; white-space: normal; }
-  .import-controls button { flex: 1 0 auto; }
 
-  .panel-header {
-    flex-direction: column;
-  }
-
-  .format-switch,
-  .import-controls {
-    width: 100%;
-  }
-
-  .panel { padding: 16px; }
-
-  /* 手機改成 3 欄小卡：只留圖片與名稱，兩隊不用捲很遠 */
-  .team-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .pokemon-card {
-    flex-direction: column;
-    justify-content: center;
-    gap: 4px;
-    min-height: 100px;
-    padding: 8px 4px;
-    text-align: center;
-    font-size: var(--fs-xs);
-  }
-  .pokemon-card > div { width: 100%; min-width: 0; }
-  .pokemon-card .type-row,
-  .pokemon-card small { display: none; }
+@media (max-width: 1100px) {
+  .result-list.doubles { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}
+@media (max-width: 860px) {
+  .panel { padding: 12px; }
+  .advisor-top { gap: 8px; margin-bottom: 12px; }
+  .format-switch { width: 100%; order: 3; }
+  .log-actions { gap: 4px; }
+  .log-actions .btn { font-size: var(--fs-xs); }
+  .format-switch button { flex: 1; padding-inline: 3px; }
+  .import-controls, .opponent-actions, .result-actions { width: 100%; }
+  .import-controls select { flex: 1 1 0; max-width: none; }
+  .import-controls select, .lab-rule { font-size: 16px; }
+  .log-actions .btn, .result-actions .btn, .text-btn { padding-inline: 7px; white-space: normal; }
+  .result-actions .btn { flex: 1 1 0; }
+  .opponent-actions { gap: 4px; }
+  .opponent-actions .text-btn { flex: 1 1 auto; justify-content: center; }
+  .format-switch button, .import-controls > *, .text-btn, .result-actions .btn { min-height: 44px; }
+  .team-grid { gap: 4px; }
+  .pokemon-card { min-height: 82px; font-size: var(--fs-xs); padding: 4px 1px; }
   .pokemon-card strong { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
-  .pokemon-card img { width: 48px; height: 48px; }
-  .clear-btn { top: 0; right: 0; width: 36px; height: 36px; }
-  .result-card { padding: 10px; }
-  .result-card img { width: 44px; height: 44px; }
+  .pokemon-card img { width: min(100%,48px); height: 48px; }
+  .pokemon-card .type-row, .pokemon-card small { display: none; }
+  .opponent-side .team-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .result-list.singles { grid-template-columns: 1fr; }
+  .plan-switch :deep(.segment) { min-width: 0; white-space: normal; padding-inline: 6px; }
+}
+@media (max-width: 580px) {
+  .result-list.doubles { grid-template-columns: 1fr; }
+  .result-list { gap: 6px; }
+  .result-card { padding: 9px; }
+  .panel-header { margin-bottom: 8px; }
+  .own-side .pokemon-card { min-height: 66px; font-size: 11px; line-height: 1.25; }
+  .own-side .pokemon-card img { height: 40px; }
+  .own-side .team-grid { gap: 2px; }
+  .own-side:lang(en) .team-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .own-side .slot-label { font-size: 0; }
+  .own-side .slot-label::before { content: '—'; font-size: 13px; }
+  .text-btn { font-size: var(--fs-xs); }
 }
 </style>
