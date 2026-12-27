@@ -1,4 +1,5 @@
 <script setup>
+import { teamListQuery, tacticIcons } from '../utils/teamExplorer'
 import BaseButton from '../components/ui/BaseButton.vue'
 import BaseToast from '../components/ui/BaseToast.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
@@ -32,7 +33,7 @@ const { isLoggedIn } = useAuth()
 
 const listLink = computed(() => ({
   path: localePath('/teams'),
-  query: { format:route.query.format, sort:route.query.sort, page:route.query.page },
+  query: teamListQuery(route.query),
 }))
 const shareCode = computed(() => route.params.shareCode)
 
@@ -374,6 +375,11 @@ onMounted(() => {
             <span v-if="!isEditing" class="meta-badge bf-badge">
               {{ team.battleFormat === 'doubles' ? t('teamShare.listPage.tagDoubles') : t('teamShare.listPage.tagSingles') }}
             </span>
+            <router-link v-for="key in team.tactics" :key="key" class="meta-badge bf-badge" :title="t('explore.cues.' + key)"
+              :to="{path:localePath('/teams'), query:{format:team.battleFormat, tactic:key}}">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tacticIcons[key] }}</span>
+              {{ t('explore.types.' + key) }}
+            </router-link>
             <span v-if="team.rentalCode" class="meta-badge rental-badge copyable" @click="copyCode" :title="t('teamShare.detailPage.copyId')">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">confirmation_number</span>
               {{ team.rentalCode }}

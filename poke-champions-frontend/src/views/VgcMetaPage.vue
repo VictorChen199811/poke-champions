@@ -12,6 +12,7 @@ import { useVgcMetaCached } from '../composables/useVgcMetaCached'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { moveRosterApi } from '../api/moveRoster'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
+import { resolveBaseForm } from '../utils/pokemonHandoff'
 import { buildPokemonByLimitlessSlugMap } from '../utils/limitlessSpeciesId'
 import { getMoveLookupMap, localizedMoveLabelFromMeta, metaStringLookupKeys } from '../utils/moveCatalog'
 import { getItemLookupMap, itemFromMetaLabel, localizedItemLabelFromMeta } from '../utils/itemCatalog'
@@ -56,6 +57,7 @@ let detailReqId = 0
 const searchQuery = ref('')
 const usageTypeFilter = ref(null)
 const slugMap = ref(new Map())
+const teamSpecies = computed(() => resolveBaseForm([...slugMap.value.values()], speciesPokemon(selectedSpeciesId.value)))
 const moveLookup = ref(null)
 const itemLookup = ref(null)
 const abilityLookup = ref(null)
@@ -1148,6 +1150,12 @@ onMounted(async () => {
               </button>
             </div>
 
+            <router-link v-if="teamSpecies" class="detail-link find-teams"
+              :to="{path:localePath('/teams'),query:{pokemon:teamSpecies.apiName, format:rankedSource ? battleMode + 's' : 'doubles'}}">
+              <span translate="no" class="material-symbols-rounded" aria-hidden="true">explore</span>
+              {{ t('explore.findTeams') }}
+            </router-link>
+
             <PokemonQuickActions
               v-if="speciesPokemon(selectedSpeciesId)"
               class="detail-actions"
@@ -1321,6 +1329,7 @@ onMounted(async () => {
 </template>
 
 <style scoped>
+.find-teams { min-height:44px; align-self:flex-start }
 .header-actions {
   display: flex;
   align-items: center;

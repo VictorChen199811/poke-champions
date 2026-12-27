@@ -1659,6 +1659,10 @@ watch([pokemonSearch, moveSearch, itemSearch, movePickerSortKey], () => {
                   : t('teamBuilder.saveSaved')
             }}
           </p>
+          <BaseButton v-if="active?.pokemon" icon="explore" class="find-teams"
+            :to="{ path:localePath('/teams'), query:{ pokemon:active.pokemon.apiName, format:META_BATTLE_MODE + 's' } }">
+            {{ t('explore.findTeams') }}
+          </BaseButton>
           <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
             {{ t('teamBuilder.import.button') }}
           </BaseButton>

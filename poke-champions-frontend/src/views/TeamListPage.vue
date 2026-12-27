@@ -1,4 +1,6 @@
 <script setup>
+import TeamExplorerFilters from '../components/TeamExplorerFilters.vue'
+import { teamFilters, teamListQuery, tacticIcons } from '../utils/teamExplorer'
 import BasePager from '../components/ui/BasePager.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
@@ -21,8 +23,11 @@ const loadError = ref(false)
 const totalPages = ref(0)
 const totalElements = ref(0)
 const PAGE_SIZE = 12
-const formats = { all:'apps', singles:'person', doubles:'group' }
+const filters = computed(() => teamFilters(route.query))
+const selected = computed(() => new Set(filters.value.pokemon.split(',')))
+const listQuery = computed(() => teamListQuery(route.query))
 const format = computed(() => ['singles', 'doubles'].includes(route.query.format) ? route.query.format : 'all')
+const filtered = computed(() => format.value !== 'all' || Object.values(filters.value).some(Boolean))
 const SORTS = ['latest', 'popular']
 
 // 排序與頁碼存在網址（?sort=popular&page=2，頁碼從 1 開始），從隊伍詳細頁返回時能回到原本位置
@@ -37,6 +42,7 @@ function updateQuery(next) {
   if (query.format === 'all') delete query.format
   if (query.sort === 'latest') delete query.sort
   if (!query.page || Number(query.page) <= 1) delete query.page
+  for (const k of ['q','pokemon','tactic']) if (!query[k]) delete query[k]
   router.replace({ query })
 }
 
@@ -46,7 +52,7 @@ async function fetchTeams() {
   loading.value = true
   loadError.value = false
   try {
-    const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE, format.value)
+    const { data } = await teamShareApi.list(sort.value, page.value, PAGE_SIZE, format.value, filters.value)
     if (id !== reqId) return
     if (page.value >= data.totalPages && page.value > 0) {
       updateQuery({ page: Math.max(1, data.totalPages) })
@@ -77,8 +83,7 @@ function goPage(p) {
 }
 
 function previewSprites(team) {
-  const ids = team.previewPokemonIds || []
-  return ids.slice(0, 6)
+  return Array.isArray(team.previewPokemonIds) ? team.previewPokemonIds.filter(Boolean).slice(0, 6) : []
 }
 
 function battleFormatLabel(team) {
@@ -87,7 +92,7 @@ function battleFormatLabel(team) {
     : t('teamShare.listPage.tagSingles')
 }
 
-watch([sort, page, format], fetchTeams, { immediate: true })
+watch([sort, page, format, () => JSON.stringify(filters.value)], fetchTeams, { immediate: true })
 </script>
 
 <template>
@@ -98,33 +103,30 @@ watch([sort, page, format], fetchTeams, { immediate: true })
           <BaseButton variant="primary" icon="construction" :to="localePath('/team-builder')">
             {{ t('teamShare.listPage.goToTeamBuilder') }}
           </BaseButton>
-          <div class="sort-tabs">
-            <button
-              :class="['sort-tab', { active: sort === 'latest' }]"
-              @click="changeSort('latest')"
-            >
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
-              {{ t('teamShare.listPage.sortLatest') }}
-            </button>
-            <button
-              :class="['sort-tab', { active: sort === 'popular' }]"
-              @click="changeSort('popular')"
-            >
-              <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_up</span>
-              {{ t('teamShare.listPage.sortPopular') }}
-            </button>
-          </div>
         </div>
       </template>
     </PageHeader>
 
-    <div class="format-bar" role="group" :aria-label="t('teamShare.battleFormat.label')">
-      <button v-for="(icon, key) in formats" :key="key" type="button" :aria-pressed="format === key"
-        @click="updateQuery({ format:key, page:undefined })">
-        <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ icon }}</span>
-        {{ key === 'all' ? t('teamShare.listPage.all') : t('teamShare.battleFormat.' + key) }}
-      </button>
-      <span v-if="!loading && !loadError" class="team-count" role="status">{{ t('common.resultCount', { count:totalElements }) }}</span>
+    <TeamExplorerFilters :format="format" :filters="filters"
+      @change="updateQuery({ ...$event, page:undefined })" />
+    <div class="results-toolbar">
+      <span class="team-count" role="status">{{ loading ? t('common.loading') : loadError ? '' : t('common.resultCount', { count:totalElements }) }}</span>
+      <div class="sort-tabs">
+        <button
+          :class="['sort-tab', { active: sort === 'latest' }]"
+          @click="changeSort('latest')"
+        >
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
+          {{ t('teamShare.listPage.sortLatest') }}
+        </button>
+        <button
+          :class="['sort-tab', { active: sort === 'popular' }]"
+          @click="changeSort('popular')"
+        >
+          <span translate="no" class="material-symbols-rounded" aria-hidden="true">trending_up</span>
+          {{ t('teamShare.listPage.sortPopular') }}
+        </button>
+      </div>
     </div>
 
     <!-- 載入中 -->
@@ -135,8 +137,8 @@ watch([sort, page, format], fetchTeams, { immediate: true })
       <BaseButton icon="refresh" @click="fetchTeams">{{ t('teamShare.listPage.retry') }}</BaseButton>
     </AsyncState>
 
-    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t('teamShare.listPage.noTeams')">
-      <BaseButton v-if="format !== 'all'" @click="updateQuery({ format:'all', page:undefined })">{{ t('log.allFormats') }}</BaseButton>
+    <AsyncState v-else-if="teams.length === 0" state="empty" icon="group_off" :message="t(filtered ? 'explore.noMatch' : 'teamShare.listPage.noTeams')">
+      <BaseButton v-if="filtered" @click="updateQuery({ format:'all', page:undefined, q:'', pokemon:'', tactic:'' })">{{ t('explore.reset') }}</BaseButton>
     </AsyncState>
 
     <!-- 隊伍卡片 -->
@@ -145,13 +147,19 @@ watch([sort, page, format], fetchTeams, { immediate: true })
         <router-link
           v-for="team in teams"
           :key="team.shareCode"
-          :to="{ path:localePath('/teams/' + team.shareCode), query:{ format:route.query.format, sort:route.query.sort, page:route.query.page } }"
+          :to="{ path:localePath('/teams/' + team.shareCode), query:listQuery }"
           class="team-card"
         >
           <div class="team-card-header">
             <div class="team-card-title-block">
               <h3 class="team-card-title">{{ team.title }}</h3>
-              <span class="bf-tag">{{ battleFormatLabel(team) }}</span>
+              <div class="team-tags">
+                <span class="bf-tag">{{ battleFormatLabel(team) }}</span>
+                <span v-for="key in team.tactics" :key="key" class="tactic-tag" :class="{ matched:key === filters.tactic }" :title="t('explore.cues.' + key)">
+                  <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ tacticIcons[key] }}</span>
+                  {{ t('explore.types.' + key) }}
+                </span>
+              </div>
             </div>
             <span v-if="team.ownerDisplayName" class="team-card-owner">{{ team.ownerDisplayName }}</span>
           </div>
@@ -162,7 +170,8 @@ watch([sort, page, format], fetchTeams, { immediate: true })
               :key="idx"
               :src="typeof poke === 'object' ? getPokemonImageUrl(poke) : `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${poke}.png`"
               class="team-sprite"
-              alt=""
+              :alt="poke?.apiName || ''"
+              :class="{ 'matched-mon':poke?.apiName && selected.has(poke.apiName) }"
               loading="lazy"
             />
           </div>
@@ -185,25 +194,13 @@ watch([sort, page, format], fetchTeams, { immediate: true })
 </template>
 
 <style scoped>
-.format-bar {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 6px; padding: 6px;
-  margin-bottom: 18px; border: 1px solid var(--border); border-radius: var(--radius-md);
-  background: linear-gradient(105deg,var(--arena-base) 45%,transparent),var(--arena-dots),var(--arena-base);
-}
-.format-bar button {
-  display: inline-flex; gap: 6px; align-items: center; justify-content: center; min-height: 44px;
-  padding: 8px 20px; color: var(--text-secondary); border-radius: var(--radius-sm);
-  background: var(--arena-surface); font-size: var(--fs-sm); font-weight: 750;
-}
-.format-bar button[aria-pressed=true] { color: white; background: var(--accent-strong) }
-.format-bar .material-symbols-rounded { font-size: 19px }
-.team-count { margin-inline: auto 12px; color: var(--text-secondary); font-weight: 700; font-size: var(--fs-sm) }
-@media(max-width:580px) {
-  .format-bar button { flex: 1; padding-inline: 5px }
-  .team-count { flex-basis: 100%; text-align: right; margin: 0 5px 0 0 }
-}
-@media(max-width:365px) { .format-bar .material-symbols-rounded { display: none } }
-
+.results-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:14px 0 }
+.team-count { color:var(--text-secondary); font-weight:700; font-size:var(--fs-sm) }
+.team-tags { display:flex; gap:4px 8px; align-items:center; flex-wrap:wrap }
+.tactic-tag { display:inline-flex; align-items:center; gap:3px; font-size:12px; font-weight:650; color:var(--text-secondary) }
+.tactic-tag .material-symbols-rounded { font-size:16px }
+.tactic-tag.matched { color:var(--accent-text) }
+.team-card-sprites .matched-mon { box-shadow:inset 0 -3px var(--arena-track) }
 .page-header-actions {
   display: flex;
   align-items: center;
@@ -366,7 +363,15 @@ watch([sort, page, format], fetchTeams, { immediate: true })
 .team-card .team-card-owner { max-width: 34%; overflow-wrap: anywhere; }
 .sort-tab { min-height: 40px; }
 @media (max-width: 640px) {
-  .team-list-page :deep(.ph-actions), .page-header-actions, .sort-tabs { width: 100%; }
-  .sort-tab { flex: 1; min-height: 44px; justify-content: center; }
+  .team-list-page :deep(.ph-main) { gap:6px }
+  .team-list-page :deep(.ph) { margin-bottom:12px }
+  .results-toolbar { margin:10px 0 }
+  .sort-tabs { flex-shrink:0 }
+  .sort-tab { padding-inline:10px }
+  .sort-tab { white-space:nowrap; min-height: 44px; justify-content: center; }
+}
+@media(max-width:380px) {
+  .sort-tab .material-symbols-rounded { display:none }
+  .sort-tab { padding-inline:7px }
 }
 </style>
