@@ -69,7 +69,12 @@ public class ReplayService {
     // A capability grants access only to the trace. Never include private metadata.
     public JsonNode shared(String code) {
         check(code != null && code.matches("[a-f0-9-]{36}"));
-        return requireTrace(db.queryForList("SELECT trace FROM tactic_replay WHERE share_code=?",String.class,code));
+        var stored = requireTrace(db.queryForList("SELECT trace FROM tactic_replay WHERE share_code=?",String.class,code));
+        // Share only the immutable, display-only route. The alternate decisions,
+        // builds and unplayed moves are private even when sharing is enabled.
+        var visible = json.createObjectNode();
+        for (String key : List.of("v","roster","turns")) visible.set(key,stored.get(key));
+        return visible;
     }
 
     private void changed(int count) {

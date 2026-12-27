@@ -36,6 +36,39 @@ class ReplayServiceTest {
 
     long revision() { return service.list(owner).getFirst().revision(); }
 
+    @Test void privateBranchesRoundTripWithoutLeakingIntoLinksOrIndex() throws Exception {
+        var d=draft();
+        var trace=(ObjectNode)d.replay();
+        var publicOnly=trace.deepCopy();
+        ObjectNode lab=(ObjectNode)json.readTree("""
+                {"v":1,"rule":"room","fork":0,"line":1,"builds":[],"steps":[],"other":[]}
+                """);
+        var builds=lab.withArray("builds");
+        for (int i=0;i<4;i++) builds.add(json.readTree("""
+                {"base":[70,80,90,80,90,70],"points":[2,32,0,0,0,32],"types":["ground"],
+                 "ability":"private-ability","item":"private-item","nature":"jolly","source":"team","moves":[]}
+                """));
+        var step=json.readTree("""
+                {"roll":7,"seats":[[-1,"",false,-1,"tackle",2],[-1,"",false,-1,"",2],
+                 [-1,"",false,-1,"",1],[-1,"",false,-1,"",1]]}
+                """);
+        lab.withArray("steps").add(step);
+        lab.withArray("other").add(step.deepCopy());
+        trace.set("lab",lab);
+        service.create(owner,d);
+        assertEquals(trace,service.load(owner,d.id()));
+        service.share(owner,d.id(),revision(),true);
+        var rows=service.list(owner);
+        assertFalse(json.writeValueAsString(rows).contains("private-item"));
+        assertEquals(publicOnly,service.shared(rows.getFirst().shareCode()));
+        assertThrows(ResponseStatusException.class,()->service.load(other,d.id()));
+        lab.put("fork",1);
+        assertThrows(ResponseStatusException.class,()->ReplaySnapshot.validate(trace));
+        lab.put("fork",0);
+        lab.put("extra","note");
+        assertThrows(ResponseStatusException.class,()->ReplaySnapshot.validate(trace));
+    }
+
     @Test void staleDeviceCannotModifyReimportedCopy() throws Exception {
         var draft=draft();
         service.create(owner,draft);

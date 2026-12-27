@@ -6,7 +6,7 @@ import java.util.Set;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
-/** Only the versioned, display-only turn trace is eligible for sharing. */
+/** Validate the public trace and optional owner-only reconstruction inputs separately. */
 final class ReplaySnapshot {
     private ReplaySnapshot() {}
 
@@ -46,7 +46,8 @@ final class ReplaySnapshot {
     }
 
     static void validate(JsonNode replay) {
-        fields(replay,"v","roster","turns");
+        if (replay!=null && replay.has("lab")) fields(replay,"v","roster","turns","lab");
+        else fields(replay,"v","roster","turns");
         number(replay.get("v"),1,1);
         var roster = replay.get("roster");
         list(roster,4,8);
@@ -114,6 +115,60 @@ final class ReplaySnapshot {
                 number(f.get("side"),-1,1);
                 number(f.get("left"),0,10);
                 check(FIELDS.contains(text(f.get("key"),32)));
+            }
+        }
+        if (replay.has("lab")) workshop(replay.get("lab"),roster.size(),replay.get("turns").size());
+    }
+
+    private static void workshop(JsonNode lab, int size, int turns) {
+        fields(lab,"v","rule","builds","steps","other","line","fork");
+        number(lab.get("v"),1,1);
+        check(Set.of("normal","room","wind").contains(text(lab.get("rule"),10)));
+        int fork=number(lab.get("fork"),-1,turns-1);
+        number(lab.get("line"),0,fork<0?0:1);
+        var builds=lab.get("builds");
+        list(builds,size,size);
+        for (var b : builds) {
+            fields(b,"base","points","types","ability","item","nature","source","moves");
+            list(b.get("types"),1,2);
+            for (var type : b.get("types")) check(text(type,16).matches("[a-z]+"));
+            list(b.get("base"),6,6);
+            list(b.get("points"),6,6);
+            for (var value : b.get("base")) number(value,1,255);
+            int total=0;
+            for (var value : b.get("points")) total+=number(value,0,32);
+            check(total<=66);
+            for (String key : new String[]{"ability","item","nature","source"}) text(b.get(key),120);
+            list(b.get("moves"),0,8);
+            for (var m : b.get("moves")) {
+                fields(m,"name","displayName","chineseName","japaneseName","suggested","type","category","power");
+                label(m);
+                text(m.get("name"),120);
+                text(m.get("type"),20);
+                text(m.get("category"),20);
+                check(m.get("suggested").isBoolean());
+                number(m.get("power"),0,9999);
+            }
+        }
+        list(lab.get("steps"),turns,turns);
+        list(lab.get("other"),fork<0?0:1,fork<0?0:200-fork);
+        for (String route : new String[]{"steps","other"}) {
+            for (var step : lab.get(route)) {
+                fields(step,"roll","seats");
+                check(Set.of(0,7,15).contains(number(step.get("roll"),0,15)));
+                list(step.get("seats"),4,4);
+                for (var seat : step.get("seats")) {
+                    // replacement slot, status, paralysis stop, switch slot, move slug, target
+                    list(seat,6,6);
+                    for (int k : new int[]{0,3}) {
+                        int slot=number(seat.get(k),-1,size-1);
+                        check(slot==-1 || slot>=4);
+                    }
+                    check(STATUS.contains(text(seat.get(1),16)));
+                    check(seat.get(2).isBoolean());
+                    text(seat.get(4),120);
+                    number(seat.get(5),-1,3);
+                }
             }
         }
     }
