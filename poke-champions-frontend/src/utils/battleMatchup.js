@@ -370,7 +370,7 @@ export function evaluateDuel(mine, opponent, { doubles = false, support = null }
 
 /* ═══ 選出推薦 ═══ */
 
-function combinations(items, size) {
+export function combinations(items, size) {
   const result = []
   const walk = (start, combo) => {
     if (combo.length === size) {
@@ -513,7 +513,7 @@ function buildPlan(key, chosen, { rows, opponents, leadCount, doubles }) {
 }
 
 /** 均衡、穩健、搶攻各一組；成員和前面的方案相同時換次佳解，差太多就不列 */
-function buildPlans(combos, ctx) {
+export function buildPlans(combos, ctx) {
   const plans = []
   const used = new Set()
   const idOf = (combo) => combo.map((r) => r.index).sort().join(',')

@@ -43,7 +43,7 @@ export function battleProfile(member, moves) {
   if (!types.length) return null
   const enriched = (member.moves || []).filter(Boolean).map(m => {
     const known = lookup(moves, slugOf(m))
-    if (known) return known
+    if (known) return m.suggested ? { ...known,suggested:true } : known
     return m.typeName && !m.type ? { ...m, type:m.typeName } : m
   })
   const data = { ...member, pokemon, types, moves:enriched }

@@ -12,6 +12,7 @@ const props = defineProps({ duel:{ type:Object, required:true }, compact:Boolean
 const { t,te } = useI18n()
 const { localePath } = useLocalePath()
 const label = obj => localizedName(obj) || obj?.name || obj?.apiName || obj || '—'
+const moveLabel = move => label(move) + (move?.suggested ? ' *' : '')
 const loadout = profile => [profile.member.ability,profile.member.heldItem].map(label).join(' · ')
 const order = computed(() => props.duel.order === 0 ? 'tie' : props.duel.order > 0 ? 'faster' : 'slower')
 const speedLink = computed(() => ({ path:localePath('/speed-compare'),query:{
@@ -54,7 +55,7 @@ function profileLine(p) {
     <div v-for="line in lines" :key="line.key" class="hit" :class="line.key">
       <router-link v-if="line.hit" :to="line.link" class="damage-link" :title="t('nav.damageCalc')">
         <div class="hit-label">
-          <span>{{ t('duel.' + line.key) }} · {{ label(line.hit.move) }}<template v-if="line.r.nHits > 1"> ×{{ line.r.nHits }}</template></span>
+          <span>{{ t('duel.' + line.key) }} · {{ moveLabel(line.hit.move) }}<template v-if="line.r.nHits > 1"> ×{{ line.r.nHits }}</template></span>
           <b>{{ line.r.pctMin }}–{{ line.r.pctMax }}% ↗</b>
         </div>
         <div class="track" aria-hidden="true">
@@ -74,7 +75,7 @@ function profileLine(p) {
         <strong>{{ label(profile.box.pokemon) }} · {{ t('duel.' + profile.source) }}</strong>
         <div>{{ loadout(profile) }}</div>
         <div>{{ profileLine(profile) }}</div>
-        <div>{{ profile.member.moves.map(label).join(' · ') || '—' }}</div>
+        <div>{{ profile.member.moves.map(moveLabel).join(' · ') || '—' }}</div>
       </div>
     </details>
   </div>

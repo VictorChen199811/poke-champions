@@ -1,5 +1,5 @@
 <script setup>
-import { computed, nextTick, ref, shallowRef, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { tally } from '../utils/checkupBattle'
 import CheckupDuel from './CheckupDuel.vue'
@@ -14,7 +14,9 @@ import { localizedName } from '../utils/localizedName'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { checkTeam, checkupMeta } from '../utils/teamCheckup'
 
+const SquadAnalysis = defineAsyncComponent(() => import('./SquadAnalysis.vue'))
 const props = defineProps({
+  opponent:Array, opponentTitle:String,
   members:{ type:Array, required:true },
   format:{ type:String, required:true },
   editable:Boolean,
@@ -35,7 +37,13 @@ const target = ref(null)
 const pending = ref(null)
 const cancelButton = ref(null)
 const bringSet = ref(false)
-const pane = ref('defense')
+const pane = ref(props.opponent?.length ? 'squad' : 'defense')
+const squadOpened = ref(pane.value === 'squad')
+function counter(id) {
+  selectedFoe.value = id
+  battleOn.value = true
+  switchPane('partners')
+}
 const board = ref(null)
 const typeName = type => t('pokemon.types.' + type)
 const typeList = types => types.map(typeName).join(' · ')
@@ -44,6 +52,10 @@ const multiplier = n => n == null ? '?' : n + '×'
 const metaLink = id => ({ path:localePath('/meta'), query:{ mode:mode.value, species:id } })
 const examples = p => ({ path:localePath('/teams'), query:{ format:mode.value + 's', pokemon:p.apiName } })
 function switchPane(next) {
+  if (next === 'squad') {
+    squadOpened.value = true
+    battleOn.value = false
+  }
   if (next === 'battle') battleOn.value = true
   if (next === 'defense') battleOn.value = false
   pane.value = next
@@ -137,11 +149,15 @@ function apply(option) {
         </select>
       </div>
       <div class="pane-nav">
-        <button v-for="key in ['defense','battle','partners']" :key="key" :aria-pressed="pane===key" :class="'tab-'+key" @click="switchPane(key)">
-          {{ key==='battle' ? t('duel.title') : t('checkup.' + key) }}
+        <button v-for="key in ['defense','battle','partners','squad']" :key="key" :aria-pressed="pane===key" :class="'tab-'+key" @click="switchPane(key)">
+          {{ key==='squad' ? '6 VS 6' : key==='battle' ? t('duel.title') : t('checkup.' + key) }}
         </button>
       </div>
-      <div v-if="battleOn && foeEntry" class="duel-controls">
+      <SquadAnalysis v-if="squadOpened" v-show="pane==='squad'" v-model:rule="rule" :members="members"
+        :roster="roster" :meta="meta" :mode="mode" :loading="loading" :retry="retry"
+        :opponent="opponent" :title="opponentTitle" :builder="editable || !!opponent?.length"
+        @retry="retry++" @counter="counter" />
+      <div v-if="pane!=='squad' && battleOn && foeEntry" class="duel-controls">
         <label>{{ t('duel.enemy') }}
           <select class="foe-choice" :value="foeEntry.id" @change="selectedFoe=$event.target.value">
             <option v-for="e in meta.leaders" :key="e.id" :value="e.id">
@@ -155,7 +171,7 @@ function apply(option) {
           </select>
         </label>
       </div>
-      <div ref="board" class="board" :class="'show-' + pane">
+      <div v-if="pane!=='squad'" ref="board" class="board" :class="'show-' + pane">
         <section v-if="battleOn" class="battle-panel">
           <p v-if="loading || busy" role="status">{{ t('duel.loading') }}</p>
           <p v-else-if="!foe">{{ t('checkup.offline') }}
@@ -297,7 +313,7 @@ function apply(option) {
             </div>
           </article>
           <p class="fine">{{ t(ready ? 'duel.rules' : 'checkup.note') }}</p>
-          <button v-if="!editable" class="primary import" @click="emit('import')">{{ t('teamShare.detailPage.importToBuilder') }}</button>
+          <button v-if="!editable && !opponent?.length" class="primary import" @click="emit('import')">{{ t('teamShare.detailPage.importToBuilder') }}</button>
         </section>
       </div>
     </div>
@@ -378,6 +394,7 @@ a:hover { text-decoration:underline; }
 .confirm p { color:var(--text-primary); flex:1 1 260px; }
 .fine { font-size:var(--fs-xs); margin-top:12px; }
 .jump,.tab-partners { display:none; }
+.pane-nav .tab-squad { color:var(--accent-text); font-style:italic; font-weight:850; }
 .pane-nav { display:flex; gap:12px; border-bottom:1px solid var(--border); padding-inline:12px; }
 .pane-nav button { color:var(--text-secondary); padding:0 14px; }
 .pane-nav button[aria-pressed=true] { color:var(--text-primary); box-shadow:inset 0 -3px var(--arena-track); }
@@ -407,7 +424,7 @@ a:hover { text-decoration:underline; }
   .board { display:block; }
   .board section { padding:12px 10px; border:0; }
   .show-partners .diagnosis,.show-partners .battle-panel,.show-defense .partners,.show-battle .partners { display:none; }
-  .pane-nav { display:grid; grid-template-columns:repeat(3,1fr); gap:0; padding:0; }
+  .pane-nav { display:grid; grid-template-columns:repeat(4,1fr); gap:0; padding:0; }
   .pane-nav button { display:block; font-size:13px; padding:0 2px; }
   .duel-controls { padding:6px 10px; gap:6px; }
   .duel-controls label { display:grid; grid-template-columns:minmax(0,1fr); font-size:var(--fs-xs); gap:2px; }

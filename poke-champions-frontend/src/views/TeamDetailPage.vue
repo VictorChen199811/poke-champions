@@ -1,4 +1,5 @@
 <script setup>
+import { useTeamStore } from '../composables/useTeamStore'
 import TeamCheckup from '../components/TeamCheckup.vue'
 import { teamListQuery, tacticIcons } from '../utils/teamExplorer'
 import BaseButton from '../components/ui/BaseButton.vue'
@@ -83,6 +84,9 @@ const filledMembers = computed(() =>
     .map(m => ({ ...m, types: effectiveTypesOf(m) })),
 )
 
+const { teamMembers } = useTeamStore()
+const versus = ref(false)
+const builderMembers = computed(() => teamMembers.map((m,slotIdx) => ({ ...m,slotIdx })).filter(m => m.pokemon))
 const checkupMembers = computed(() => filledMembers.value.map(m => ({
   ...m, display:effectivePokemonOf(m),
 })))
@@ -399,6 +403,9 @@ onMounted(() => {
             <BaseButton class="checkup-open" icon="health_and_safety" :disabled="!filledMembers.length" @click="checkupOpen=true">
               {{ t('checkup.title') }}
             </BaseButton>
+            <BaseButton v-if="builderMembers.length" class="versus-open" icon="swords" :disabled="!filledMembers.length" @click="versus=true">
+              {{ t('squad.challenge') }}
+            </BaseButton>
             <BaseButton icon="photo_library" :disabled="!filledMembers.length" @click="shareCardVisible = true">
               {{ t('teamShareCard.open') }}
             </BaseButton>
@@ -470,6 +477,8 @@ onMounted(() => {
 
       <TeamCheckup v-if="checkupOpen && !isEditing" :members="checkupMembers" :format="team.battleFormat || 'doubles'"
         @close="checkupOpen=false" @import="importFromCheckup" />
+      <TeamCheckup v-if="versus && !isEditing" :members="builderMembers" :format="team.battleFormat || 'doubles'"
+        :opponent="checkupMembers" :opponent-title="team.title" @close="versus=false" />
       <TeamLibraryPanel v-if="!isEditing && team.isPublic && !team.expired" :team="team" />
 
       <!-- Members -->
