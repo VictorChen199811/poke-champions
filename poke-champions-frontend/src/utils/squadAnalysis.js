@@ -75,10 +75,12 @@ export function squadPlans(own, columns, mode, pinned = []) {
       bad:duels.filter(d => d.score < -0.12).length,
     }]
   })
-  const fixedLeads = doubles ? pinned.map(i => rows.find(r => r.index === i)) : []
+  // The first two slots are the leads. Optionally lock both reserves too.
+  if (doubles && pinned.length && (![2,4].includes(pinned.length) || new Set(pinned).size!==pinned.length)) return []
+  const fixedLeads = doubles ? pinned.slice(0,2).map(i => rows.find(r => r.index === i)) : []
   if (fixedLeads.length && (fixedLeads.length !== 2 || new Set(fixedLeads).size !== 2 || fixedLeads.some(r => !r))) return []
   const legal = combinations(rows,count).filter(combo => {
-    if (!fixedLeads.every(row => combo.includes(row))) return false
+    if (doubles && !pinned.every(i => combo.some(row => row.index===i))) return false
     return legalLineup(combo.map(r => r.fighter))
   })
   return buildPlans(legal,{ rows, opponents:valid, leadCount:doubles ? 2 : 1, doubles, fixedLeads })

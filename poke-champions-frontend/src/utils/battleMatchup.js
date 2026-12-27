@@ -27,8 +27,8 @@ const COMMON_SCARF_RATE = 0.1
 /** 種族值速度達到這個數字，假設對手把能力點數投在速度 */
 const FAST_BASE_SPEED = 80
 
-const WEATHER_SETTERS = { drought: 'sun', 'orichalcum-pulse': 'sun', drizzle: 'rain', 'sand-stream': 'sand', 'snow-warning': 'snow' }
-const TERRAIN_SETTERS = { 'grassy-surge': 'grassy', 'electric-surge': 'electric', 'hadron-engine': 'electric', 'psychic-surge': 'psychic', 'misty-surge': 'misty' }
+export const WEATHER_SETTERS = { drought: 'sun', 'orichalcum-pulse': 'sun', drizzle: 'rain', 'sand-stream': 'sand', 'snow-warning': 'snow' }
+export const TERRAIN_SETTERS = { 'grassy-surge': 'grassy', 'electric-surge': 'electric', 'hadron-engine': 'electric', 'psychic-surge': 'psychic', 'misty-surge': 'misty' }
 
 /**
  * 雙打的支援招式。weight 是「隊友真的享受到這個效果」的估計比重：
@@ -584,9 +584,11 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
   // promise legal reserves for a locked pair if none are available.
   const eligible = valid.length ? valid : legal.length ? legal : combos
   const contains = (combo, ids) => ids.every(i => combo.some(row => row.index === i))
-  const canLead = ids => doubles && ids.length === 2 && ids[0] !== ids[1] && valid.some(c => contains(c, ids))
-  const fixedLeads = canLead(pinned) ? pinned.map(i => rows.find(r => r.index === i)) : []
-  const choices = fixedLeads.length ? eligible.filter(c => contains(c, pinned)) : eligible
-  const plans = buildPlans(choices, { rows, opponents, leadCount, doubles, fixedLeads })
-  return { ...base, ready: true, rows, plans, canLead }
+  const canLead = ids => doubles && [2,4].includes(ids.length) && new Set(ids).size===ids.length && valid.some(c => contains(c, ids))
+  function plansWith(ids) {
+    const fixedLeads = canLead(ids) ? ids.slice(0,2).map(i => rows.find(r => r.index === i)) : []
+    const choices = fixedLeads.length ? eligible.filter(c => contains(c, ids)) : eligible
+    return buildPlans(choices, { rows, opponents, leadCount, doubles, fixedLeads })
+  }
+  return { ...base, ready: true, rows, plans:plansWith(pinned), canLead, plansWith }
 }

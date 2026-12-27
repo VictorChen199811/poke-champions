@@ -119,6 +119,7 @@ const recommendation = ref(null)
 const pinned = ref([])
 const labOpen = ref(false)
 const labRule = ref('normal')
+const inSequence = ref(false)
 watch([format, myTeam, () => opponentTeam.value.map(m => (m?.basePokemon || m?.pokemon)?.apiName).join(',')], () => {
   pinned.value = []
   labOpen.value = false
@@ -158,6 +159,10 @@ const labColumns = computed(() => advisorResult.value.opponents.map(({ member, f
   foe: battleProfile({ ...member, ...fighter.spread, moves: member.moves.slice(0, 4), source: 'estimate' }, moveLookup.value),
 })))
 const labSeed = computed(() => plan.value?.leads.map(row => row.index) || [])
+function backLine(ids) {
+  const options = advisorResult.value.plansWith?.(ids) || []
+  return (options.find(p => p.key===planKey.value) || options[0])?.back.map(r => r.index) || []
+}
 function allowPin(ids) {
   return !!advisorResult.value.canLead?.(ids)
 }
@@ -600,7 +605,7 @@ watch(() => user.value?.uid, (uid, previous) => {
 // Resolve by name instead of slot number since the builder can have gaps.
 function receiveLeads() {
   const names = window.history.state?.openingLeads
-  if (!Array.isArray(names) || names.length !== 2) return
+  if (!Array.isArray(names) || ![2,4].includes(names.length)) return
   window.history.replaceState({ ...window.history.state, openingLeads: null }, '')
   const stop = watch([loading, metaLoading], ([busy, estimating]) => {
     if (busy || estimating) return
@@ -808,10 +813,10 @@ onMounted(async () => {
         <template v-else-if="plan">
           <div class="plan-switch">
             <button v-if="pinned.length" class="text-btn unpin" @click="pinned = []">
-              <span class="material-symbols-rounded" aria-hidden="true" translate="no">lock_open</span>{{ t('leads.unlock') }}
+              <span class="material-symbols-rounded" aria-hidden="true" translate="no">lock_open</span>{{ t(pinned.length===4?'rounds.unlock':'leads.unlock') }}
             </button>
             <SegmentedControl v-if="planOptions.length > 1" :model-value="plan.key" :options="planOptions" :aria-label="t('battleAdvisor.planLabel')" @update:model-value="planKey = $event" />
-            <p>{{ t(`battleAdvisor.planDesc.${plan.key}`) }}</p>
+            <p>{{ pinned.length===4 ? t('rounds.locked') : t(`battleAdvisor.planDesc.${plan.key}`) }}</p>
           </div>
           <div class="result-list" :class="format">
             <article v-for="row in plan.picks" :key="`rec-${row.index}`" class="result-card" :class="{ lead: plan.leads.includes(row) }">
@@ -888,13 +893,13 @@ onMounted(async () => {
     <BaseModal v-model:open="labOpen" max-width="960px">
       <template #title>
         <span class="lab-heading">{{ t('leads.tab') }}
-          <select v-model="labRule" class="lab-rule" :aria-label="t('duel.speed')">
+          <select :disabled="inSequence" v-model="labRule" class="lab-rule" :aria-label="t('duel.speed')">
             <option v-for="k in ['normal','wind','room']" :key="k" :value="k">{{ t('duel.' + k) }}</option>
           </select>
         </span>
       </template>
       <DoublesLab v-if="labOpen" :own="labOwn" :columns="labColumns" :seed="labSeed"
-        :rule="labRule" :allow-pin="allowPin" @pin="pinLeads" @grid="labOpen = false" />
+        :rule="labRule" :locked="pinned" :back-line="backLine" @sequence="inSequence = $event" :allow-pin="allowPin" @pin="pinLeads" @grid="labOpen = false" />
     </BaseModal>
     <PokemonPicker
       :open="pickerOpen"

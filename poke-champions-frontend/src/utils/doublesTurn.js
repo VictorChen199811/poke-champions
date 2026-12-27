@@ -1,3 +1,4 @@
+import { afterAttack, afterHit, ailments, applyAilment, canAct, grounded, statusMove } from './doublesEffects'
 import { combinations, duelField, FAKE_OUT_IMMUNE, HITS_ALLY, intimidateRanks, legalLineup, slugOf } from './battleMatchup'
 import { rollsFor, speedFor } from './checkupBattle'
 import { calcScenario } from './damageScenario'
@@ -21,22 +22,19 @@ export const isSupport = move => supports.has(slugOf(move))
 export const movesFor = p => p.member.moves.filter(m => isSupport(m) || p.fighter.moves.includes(m))
 export function spreadMove(move, profile, terrain) {
   const key = slugOf(move)
-  return moveFlagsOf(key).includes('p') || HITS_ALLY.has(key) ||
+  return key==='poison-gas' || moveFlagsOf(key).includes('p') || HITS_ALLY.has(key) ||
     (key === 'expanding-force' && terrain === 'psychic' && grounded(profile))
-}
-function grounded(p) {
-  return !p.box.types.includes('flying') && p.box.ability !== 'levitate' && p.box.item !== 'air-balloon'
 }
 function priority(p,move,field,full) {
   const key = slugOf(move)
   if (!key) return -10
   const base = guards.has(key) ? 4 : priorities[key] ?? (moveFlagsOf(key).includes('q') ? 1 : 0)
   if (key === 'grassy-glide' && field.terrain === 'grassy' && grounded(p)) return 1
-  if (p.box.ability === 'prankster' && isSupport(move)) return base + 1
+  if (p.box.ability === 'prankster' && (isSupport(move) || statusMove(move))) return base + 1
   if (full && p.box.ability === 'gale-wings' && (move.type?.name || move.type)?.toLowerCase() === 'flying') return base + 1
   return base
 }
-function initial(team, rule) {
+export function initial(team, rule) {
   const field = duelField(...team.map(p => p.fighter))
   const ranks = team.map((p,i) => {
     const n = rivals(i).filter(j => team[j].box.ability === 'intimidate').length
@@ -44,7 +42,7 @@ function initial(team, rule) {
     return { physical:n*r.physical,special:n*r.special }
   })
   return {
-    team, field, ranks, hp:team.map(p => p.fighter.stats.hp), items:team.map(p => p.box.item),
+    team, field, ranks, startHp:team.map(p => p.fighter.stats.hp), hp:team.map(p => p.fighter.stats.hp), items:team.map(p => p.box.item),
     sides:[{wind:rule === 'wind'},{}], room:rule === 'room',
     helped:new Set(), blocked:new Set(), flinched:new Set(), acted:new Set(),
   }
@@ -52,14 +50,18 @@ function initial(team, rule) {
 function speed(s,i) {
   const p = s.team[i]
   const current = s.items[i] === p.box.item ? p : { ...p,box:{ ...p.box,item:s.items[i] } }
-  return speedFor(current,s.field,s.sides[side(i)].wind)
+  const value = speedFor(current,s.field,s.sides[side(i)].wind)
+  const status = s.units?.[i].status
+  if (status && p.box.ability==='quick-feet') return Math.floor(value*1.5)
+  return status==='paralyze' ? Math.max(1,Math.floor(value/2)) : value
 }
 function liveProfile(s,i) {
   const p = s.team[i]
   const max = p.fighter.stats.hp
   // The calculator floors HP from a percentage. Use an interior point.
   const hpPct = s.hp[i] === max ? 100 : (s.hp[i]+0.1)*100/max
-  return { ...p, box:{ ...p.box,hpPct,item:s.items[i] } }
+  const status = s.units?.[i].status ?? p.box.status
+  return { ...p, box:{ ...p.box,hpPct,item:s.items[i],status:status==='toxic' ? 'poison' : status } }
 }
 function nextAction(s,orders,pending) {
   const list = pending.map(i => ({ i, speed:speed(s,i), priority:priority(s.team[i],orders[i]?.move,s.field,s.hp[i]===s.team[i].fighter.stats.hp) }))
@@ -68,7 +70,7 @@ function nextAction(s,orders,pending) {
   next.tie = next.speed === list[1]?.speed && next.priority === list[1]?.priority
   return next
 }
-function targets(s,i,move) {
+function liveTargets(s,i,move) {
   const both = rivals(i)
   if (HITS_ALLY.has(slugOf(move))) both.push(mate(i))
   return both.filter(j => s.hp[j] > 0)
@@ -84,9 +86,9 @@ function hitFor(s,i,j,move,multiple) {
     attacker:{ helpingHand:s.helped.has(i) },
     defender:{ screen,friendGuard:s.hp[ally]>0 && s.team[ally].box.ability==='friend-guard' },
   } }
-  const condition = k==='assurance' ? s.hp[j]<s.team[j].fighter.stats.hp :
+  const condition = k==='assurance' ? s.hp[j]<s.startHp[j] :
     k==='payback' ? s.acted.has(j) : ['fishious-rend','bolt-beak'].includes(k) ? !s.acted.has(j) :
-    k==='avalanche' && s.hp[i]<s.team[i].fighter.stats.hp
+    k==='avalanche' && s.hp[i]<s.startHp[i]
   return rollsFor(liveProfile(s,i),liveProfile(s,j),move,field,speed(s,i),speed(s,j),
     { ranks:s.ranks[i],defensiveRanks:s.ranks[j],multiple,condition })
 }
@@ -99,15 +101,19 @@ function spend(s,j,hit,damage) {
 }
 function support(s,i,key) {
   const own = s.sides[side(i)]
-  if (guards.has(key)) s.blocked.add(i)
+  if (guards.has(key)) {
+    if (s.units?.[i].guarded) return false
+    s.blocked.add(i)
+  }
   else if (key==='helping-hand') {
     if (!s.hp[mate(i)] || s.acted.has(mate(i))) return false
     s.helped.add(mate(i))
-  } else if (key==='trick-room') s.room = !s.room
-  else if (key==='tailwind') own.wind = true
+  } else if (key==='trick-room') s.room = s.room ? 0 : 5
+  else if (key==='tailwind') own.wind ||= 4
   else if (key==='follow-me' || key==='rage-powder') own.redirect = { i,key }
   else if (key==='aurora-veil' && s.field.weather!=='snow') return false
-  else own[screens[key] || key] = true
+  else if (screens[key]) own[screens[key]] ||= s.items[i]==='light-clay' ? 8 : 5
+  else own[key] = true
   return true
 }
 function redirect(s,i,j) {
@@ -150,9 +156,15 @@ export function supportDeltas(hit,roll) {
 // A deterministic turn for the chosen roll. Re-evaluate order after speed control
 // and apply damage to all spread targets from the same pre-attack field.
 export function simulateTurn(team,orders,rule='normal',roll=7) {
-  const s = initial(team,rule)
+  return resolveActions(initial(team,rule),orders,roll)
+}
+
+// Both the quick preview and the multi-turn planner run the same action queue.
+// The latter provides a fresh mutable working copy and seats that spent a turn switching.
+export function resolveActions(s,orders,roll,switched = new Set()) {
+  const team = s.team
   const speeds = team.map((_,i) => speed(s,i))
-  const pending = [0,1,2,3], log = []
+  const pending = [0,1,2,3].filter(i => !switched.has(i) && s.hp[i]), log = []
   while (pending.length) {
     const action = nextAction(s,orders,pending)
     const { i } = action
@@ -163,6 +175,11 @@ export function simulateTurn(team,orders,rule='normal',roll=7) {
     log.push(row)
     if (!s.hp[i]) { row.reason='fainted'; continue }
     if (!rivals(i).some(j => s.hp[j])) { row.reason='noTarget'; continue }
+    if (s.units) {
+      const stopped = canAct(s,i,move)
+      if (stopped) { row.reason=stopped; continue }
+      if (s.units[i].turns && ['fake-out','first-impression'].includes(key)) { row.reason='failed'; continue }
+    }
     if (s.flinched.has(i)) { row.reason='flinch'; continue }
     if (!move) { row.reason='missing'; continue }
     s.acted.add(i)
@@ -170,12 +187,17 @@ export function simulateTurn(team,orders,rule='normal',roll=7) {
       row.reason = support(s,i,key) ? 'support' : 'failed'
       continue
     }
-    const spread = spreadMove(move,team[i],s.field.terrain)
+    const spread = spreadMove(move,liveProfile(s,i),s.field.terrain)
     const original = s.hp[target] ? target : mate(target)
-    const list = spread ? targets(s,i,move) : [redirect(s,i,original)].filter(j => s.hp[j])
+    const list = spread ? liveTargets(s,i,move) : [redirect(s,i,original)].filter(j => s.hp[j])
     if (!list.some(j => side(j)!==side(i))) { row.reason='noTarget'; continue }
     for (const j of list) {
       const reason = blockReason(s,i,j,action,spread,key)
+      if (s.units && statusMove(move)) {
+        const success = !reason && applyAilment(s,i,j,key)
+        row.hits.push({j, damage:0, reason:success ? ailments[key] : reason || 'failed',redirected:j!==target})
+        continue
+      }
       const hit = reason ? null : hitFor(s,i,j,move,list.length>1)
       const damage = hit?.result.rolls[roll] || 0
       row.hits.push({ j, hit, damage, reason:reason || (!hit ? 'failed' : hit.result.immune ? 'immune' : ''),
@@ -188,11 +210,13 @@ export function simulateTurn(team,orders,rule='normal',roll=7) {
       spend(s,j,hit,damage)
       h.damage = before-s.hp[j]
       h.ko = !s.hp[j]
+      if (s.units && h.damage) afterHit(s,i,j,move)
       if (key==='fake-out' && damage && !FAKE_OUT_IMMUNE.has(team[j].box.ability) && s.items[j]!=='covert-cloak') s.flinched.add(j)
     }
     if (recoilKO.has(key)) s.hp[i] = 0
+    if (s.units) afterAttack(s,i,key,row.hits.reduce((n,h)=>n+h.damage,0))
   }
-  return { log, hp:s.hp,speeds, field:s.field, room:s.room, wind:s.sides.map(x => !!x.wind) }
+  return { log, hp:s.hp,speeds, field:s.field, room:!!s.room, wind:s.sides.map(x => !!x.wind) }
 }
 
 // Independent damage rolls per strike (not just adding the two displayed
@@ -247,12 +271,13 @@ export function focusDamage(team,orders,rule,target) {
   return { target,first,hp,min,max,chance:Math.min(1,chance) }
 }
 
-function bestAction(s,i,targets) {
+export function bestAction(s,i,targets) {
   let best = null
   for (const move of s.team[i].fighter.moves) for (const target of targets) {
-    const hit = hitFor(s,i,target,move,true)
+    if (s.units?.[i].turns && ['fake-out','first-impression'].includes(slugOf(move))) continue
+    const hit = hitFor(s,i,target,move,!s.units || liveTargets(s,i,move).length>1)
     if (!hit) continue
-    const score = hit.chance + Math.min(1,hit.result.min/hit.result.hp) +
+    const score = hit.chance + Math.min(1,hit.result.min/hit.result.curHp) +
       (slugOf(move)==='fake-out' && hit.result.min ? 0.3 : 0)
     if (!best || score>best.score) best = { move,target,score }
   }

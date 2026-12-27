@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref, shallowRef, watch, nextTick } from 'vue'
+import { computed, ref, shallowRef, watch, nextTick, defineAsyncComponent, onBeforeUnmount } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
 import { localizedName } from '../utils/localizedName'
@@ -10,8 +10,9 @@ import { damageQuery } from '../utils/checkupBattle'
 import { squadPlans } from '../utils/squadAnalysis'
 import { autoOrders, focusDamage, isSupport, legalPairs, movesFor, rankLeads, simulateTurn, spreadMove, supportDeltas } from '../utils/doublesTurn'
 
-const props = defineProps({ own:Array, columns:Array, rule:String, seed:Array, fill:Boolean, canFill:Boolean, allowPin:Function })
-const emit = defineEmits(['update:fill','pin','grid'])
+const BattleSequence = defineAsyncComponent(() => import('./BattleSequence.vue'))
+const props = defineProps({ locked:Array, planKey:String, backLine:Function, own:Array, columns:Array, rule:String, seed:Array, fill:Boolean, canFill:Boolean, allowPin:Function })
+const emit = defineEmits(['update:fill','pin','grid','sequence'])
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const name = p => localizedName(p) || p?.displayName || p?.apiName || p?.name || '—'
@@ -25,6 +26,9 @@ const selected = ref(idsKey(props.seed))
 const roll = ref(7)
 const edits = shallowRef(null)
 const showing = ref(false)
+const sequence = ref(false)
+watch(sequence,on => emit('sequence',on))
+onBeforeUnmount(() => { if (sequence.value) emit('sequence',false) })
 const compare = ref(false)
 function hpLeft(r,start) {
   const hp = r.result.hp
@@ -43,9 +47,19 @@ const foeIds = computed(() => opponents.value.find(ids => idsKey(ids)===opponent
 const ranked = computed(() => foeIds.value ? rankLeads(props.own,foeIds.value.map(i => foes.value[i]),props.rule) : [])
 const pair = computed(() => ranked.value.find(r => idsKey(r.ids)===selected.value) || ranked.value[0])
 const team = computed(() => pair.value?.team || [])
-const canPin = computed(() => !!pair.value && (props.allowPin
-  ? props.allowPin(pair.value.ids)
-  : squadPlans(props.own,props.columns,'double',pair.value.ids).length>0))
+const plans = computed(() => !pair.value || props.allowPin ? [] : squadPlans(props.own,props.columns,'double',pair.value.ids))
+const canPin = computed(() => !!pair.value && (props.allowPin ? props.allowPin(pair.value.ids) : plans.value.length>0))
+const preferred = computed(() => {
+  if (!canPin.value) return []
+  if (props.locked?.length===4 && idsKey(props.locked.slice(0,2))===idsKey(pair.value.ids)) return props.locked.slice(2)
+  if (props.backLine) return props.backLine(pair.value.ids)
+  return (plans.value.find(p => p.key===props.planKey) || plans.value[0]).back.map(r=>r.index)
+})
+function canLock(ids) {
+  if (!canPin.value || ids.length!==2) return false
+  const four = [...pair.value.ids,...ids]
+  return props.allowPin ? props.allowPin(four) : squadPlans(props.own,props.columns,'double',four).length>0
+}
 const orders = computed(() => edits.value || pair.value.orders)
 const result = computed(() => simulateTurn(team.value,orders.value,props.rule,roll.value))
 const focus = computed(() => [2,3].map(i => focusDamage(team.value,orders.value,props.rule,i)).filter(Boolean))
@@ -113,13 +127,20 @@ const synergy = computed(() => {
 </script>
 
 <template>
-  <div class="opening" :class="{showing}">
+  <BattleSequence v-if="sequence && pair" :team="team" :pools="[own,foes]" :leads="[pair.ids,foeIds]"
+    :preferred="preferred" :rule="rule" :initial-orders="orders" :initial-roll="roll" :can-pin="canPin" :can-lock="canLock"
+    @back="sequence=false" @pin="ids=>emit('pin',[...pair.ids,...ids])" />
+  <div v-else class="opening" :class="{showing}">
     <div v-if="!pair" class="need">
       <p>{{ t('leads.need') }}</p>
       <button @click="emit('grid')">{{ t(allowPin ? 'common.close' : 'squad.grid') }}</button>
     </div>
     <template v-else>
       <div ref="controls" tabindex="-1" class="setup">
+        <button class="sequence-launch" @click="sequence=true">
+          <span class="material-symbols-rounded" translate="no" aria-hidden="true">conversion_path</span>
+          {{ t('rounds.title') }} <span aria-hidden="true">›</span>
+        </button>
         <label class="choice">{{ t('leads.foes') }}
           <select class="foes" :value="idsKey(foeIds)" @change="opponent=$event.target.value">
             <option v-for="ids in opponents" :key="idsKey(ids)" :value="idsKey(ids)">{{ pairName(ids,foes) }}</option>
@@ -241,6 +262,7 @@ const synergy = computed(() => {
           <h4>{{ t('leads.synergy') }}</h4>
           <p v-for="line in synergy" :key="line">{{ line }}</p>
         </div>
+        <button class="sequence-launch" @click="sequence=true">{{ t('rounds.title') }} ›</button>
         <button v-if="canPin" class="pin primary" @click="emit('pin',pair.ids)">{{ t('leads.pin') }}</button>
         <p v-else>{{ t('leads.noBack') }}</p>
         <p>{{ t('leads.limits') }}</p>
@@ -263,6 +285,8 @@ const synergy = computed(() => {
 .opening button:disabled { opacity:.5; cursor:default; }
 .opening button:hover:not(:disabled),.opening a:hover { filter:brightness(1.12); text-decoration:underline; }
 .opening .primary { border-radius:8px; width:100%; background:var(--accent-strong); color:white; margin:10px 0 4px; }
+.opening .sequence-launch { display:flex; align-items:center; justify-content:center; gap:8px;
+  width:100%; border-radius:7px; margin:0 0 8px; background:var(--accent-soft); border-left:3px solid var(--arena-track); }
 .choice { display:grid; align-items:center; grid-template-columns:30% minmax(0,1fr); margin-bottom:6px; font-weight:700; gap:6px; }
 .opening .compare { background:var(--accent-soft); text-align:center; border-radius:6px; padding:2px; }
 .comparison { display:grid; grid-template-columns:8% 30% 24% 38%; align-items:center; text-align:center; width:100%; color:var(--text-secondary); font-size:var(--fs-xs); }

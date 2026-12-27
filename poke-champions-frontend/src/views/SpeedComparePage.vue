@@ -274,15 +274,18 @@ const matchup = computed(() => {
   return { own,rival,rule:parts[2],order:own === rival ? 'tie' : first ? 'faster' : 'slower',
     ally:pokeLabel(allySlots.value.find(s=>s.pokemon).pokemon), foe:pokeLabel(foeSlots.value.find(s=>s.pokemon).pokemon) }
 })
+const roundNumber = computed(() => /^[1-9]\d{0,4}$/.test(queryString(route.query.turn)) ? route.query.turn : null)
 const opening = computed(() => {
   const speeds = queryString(route.query.opening).split(',')
   const slots = [...allySlots.value,...foeSlots.value].filter(s => s.pokemon)
-  if (speeds.length !== 4 || !speeds.every(s => /^[1-9]\d{0,3}$/.test(s)) ||
-      lineupNames(allySlots.value).length !== 2 || lineupNames(foeSlots.value).length !== 2 ||
+  const allies = lineupNames(allySlots.value).length
+  const foes = lineupNames(foeSlots.value).length
+  if (speeds.length !== allies+foes || !speeds.every(s => /^[1-9]\d{0,3}$/.test(s)) ||
+      [allies,foes].some(n => n>2 || n<(roundNumber.value ? 1 : 2)) ||
       lineupNames(allySlots.value).join(',') !== route.query.ally ||
       lineupNames(foeSlots.value).join(',') !== route.query.foes ||
       !['normal','wind','room'].includes(route.query.rule)) return null
-  return slots.map((s,i) => ({ name:pokeLabel(s.pokemon),speed:speeds[i] }))
+  return slots.map((s,i) => ({ name:pokeLabel(s.pokemon),speed:speeds[i],ally:i<allies }))
 })
 function speedShareUrl() {
   const query = {}
@@ -291,6 +294,7 @@ function speedShareUrl() {
   if (allies.length) query.ally = allies.join(',')
   if (foes.length) query.foes = foes.join(',')
   if (opening.value) Object.assign(query,{ opening:route.query.opening,rule:route.query.rule })
+  if (opening.value && roundNumber.value) query.turn = roundNumber.value
   if (matchup.value) query.matchup = route.query.matchup
   return new URL(router.resolve({ path: route.path, query }).href, window.location.origin).href
 }
@@ -321,9 +325,10 @@ onMounted(async () => {
 
     <template v-else>
       <section v-if="opening" class="speed-snapshot arena-strip">
-        <h2>{{ t('leads.opening') }} · {{ t('duel.' + route.query.rule) }}</h2>
+        <h2 v-if="roundNumber">{{ t('rounds.turn',{n:roundNumber}) }} · {{ t('nav.speedCompare') }}</h2>
+        <h2 v-else>{{ t('leads.opening') }} · {{ t('duel.' + route.query.rule) }}</h2>
         <div class="four-speeds">
-          <span v-for="(p,i) in opening" :key="i">{{ t(i<2?'duel.attack':'duel.incoming') }} · {{ p.name }} <b>{{ p.speed }}</b></span>
+          <span v-for="(p,i) in opening" :key="i" :class="{ally:p.ally}">{{ t(p.ally?'duel.attack':'duel.incoming') }} · {{ p.name }} <b>{{ p.speed }}</b></span>
         </div>
       </section>
       <section v-if="matchup" class="speed-snapshot arena-strip">
@@ -515,7 +520,7 @@ onMounted(async () => {
 .speed-snapshot h2 { font-size:var(--fs-sm); color:var(--text-secondary); }
 .speed-snapshot div { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; text-align:center; gap:8px; font-size:var(--fs-sm); overflow-wrap:anywhere; }
 .speed-snapshot .four-speeds { grid-template-columns:repeat(4,1fr); gap:8px; }
-.four-speeds span:nth-child(-n+2) { color:var(--eff-resist); }
+.four-speeds .ally { color:var(--eff-resist); }
 @media(max-width:620px) { .speed-snapshot .four-speeds { grid-template-columns:1fr 1fr; } }
 .speed-snapshot b { display:block; font:italic 800 26px var(--arena-numbers); }
 .speed-snapshot strong { color:var(--accent-text); }

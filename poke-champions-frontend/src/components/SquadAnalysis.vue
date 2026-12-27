@@ -22,8 +22,9 @@ const { localePath } = useLocalePath()
 const { own, columns, lineup, batch, plans, pinned, busy, failed, fill, custom, change } = useSquadAnalysis(props)
 const view = ref('grid')
 const leadSeed = ref([])
+const inSequence = ref(false)
 function openLeads(ids = []) {
-  leadSeed.value = ids
+  leadSeed.value = ids.slice(0,2)
   view.value = 'leads'
   mobileDetail.value = false
 }
@@ -126,13 +127,13 @@ function back() {
         <button v-if="mode==='double'" class="view-leads" :aria-pressed="view==='leads'"
           @click="openLeads(pinned)">{{ t('leads.tab') }}</button>
       </div>
-      <select class="squad-rule" :value="rule" :aria-label="t('duel.speed')" @change="emit('update:rule',$event.target.value)">
+      <select :disabled="inSequence" class="squad-rule" :value="rule" :aria-label="t('duel.speed')" @change="emit('update:rule',$event.target.value)">
         <option v-for="k in ['normal','wind','room']" :key="k" :value="k">{{ t('duel.'+k) }}</option>
       </select>
     </div>
     <p v-if="busy" class="status" role="status">{{ t('duel.loading') }}</p>
     <DoublesLab v-else-if="view==='leads'" :own="own" :columns="columns" :rule="rule"
-      :seed="leadSeed" :can-fill="hasFreeMoves" v-model:fill="fill" @pin="useLeads" @grid="view='grid'" />
+      :seed="leadSeed" :locked="pinned" :plan-key="style" @sequence="inSequence = $event" :can-fill="hasFreeMoves" v-model:fill="fill" @pin="useLeads" @grid="view='grid'" />
     <div v-else class="split" :class="{inspecting:mobileDetail}">
       <div ref="area" class="analysis">
         <p v-if="failed || (!meta.leaders.length && (view==='batch' || !lineup.length))" class="warn">
@@ -206,7 +207,7 @@ function back() {
         </template>
         <template v-else>
           <h3>{{ t('battleAdvisor.title') }} · {{ t('battleAdvisor.'+mode+'s') }}</h3>
-          <button v-if="pinned.length" class="unpin" @click="pinned=[]">{{ t('leads.unlock') }}</button>
+          <button v-if="pinned.length" class="unpin" @click="pinned=[]">{{ t(pinned.length===4?'rounds.unlock':'leads.unlock') }}</button>
           <p v-if="!plan" class="warn">{{ t('squad.need',{n:mode==='double'?4:3}) }}</p>
           <template v-else>
             <div class="switch plans">
@@ -214,7 +215,7 @@ function back() {
                 {{ t('battleAdvisor.plans.'+p.key) }}
               </button>
             </div>
-            <p>{{ t('battleAdvisor.planDesc.'+plan.key) }}</p>
+            <p>{{ pinned.length===4 ? t('rounds.locked') : t('battleAdvisor.planDesc.'+plan.key) }}</p>
             <div class="draft">
               <div v-for="r in plan.picks" :key="r.index" class="pick-slot" :class="lead(r)">
                 <b>{{ t('battleAdvisor.'+lead(r)) }}</b>
