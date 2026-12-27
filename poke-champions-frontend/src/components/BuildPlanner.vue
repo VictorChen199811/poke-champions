@@ -12,13 +12,12 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { buildMegaCandidatesByDex, resolveEffectivePokemon } from '../utils/battleRules'
 import { SPEED_SPREADS, SPEED_BOOSTS } from '../utils/speedTiersCalc'
 import { evaluateGoal, rivalSpeed, speedBuild, speedPlan } from '../utils/buildGoals'
-import { useBattlePreference } from '../composables/useBattlePreference'
 import CommonRivalPicker from './CommonRivalPicker.vue'
 import PokemonPicker from './ui/PokemonPicker.vue'
 
 const props = defineProps({
   roster: { type: Array, required: true },
-  member: Object, allies: Array, foes: Array, format: String,
+  member: Object, allies: Array, foes: Array,
 })
 const emit = defineEmits(['compare'])
 const { t } = useI18n()
@@ -26,7 +25,6 @@ const route = useRoute()
 const { localePath } = useLocalePath()
 const { book, locked, uid, save, rename, remove } = useBuildGoals()
 const { teamMembers } = useTeamStore()
-const { teamFormat } = useBattlePreference()
 const team = computed(() => teamMembers.filter(m => m.pokemon))
 const mega = computed(() => buildMegaCandidatesByDex(props.roster))
 const find = api => props.roster.find(p => p.apiName === api)
@@ -192,7 +190,7 @@ function calcLink(kind, goal) {
           <option v-for="r in book.rivals" :key="r.id" :value="r.id">{{ title(r) }} · {{ find(r.build.p) ? rivalSpeed(find(r.build.p), r.build) : '—' }}</option>
         </select>
         <button class="pick-rival" @click="picker = 'foe'">＋ {{ t('planner.rival') }}</button>
-        <CommonRivalPicker :roster="roster" :format="format || teamFormat" @select="choose" />
+        <CommonRivalPicker :roster="roster" @select="choose" />
       </div>
       <div v-if="foes?.length" class="line">
         <button v-for="(p,i) in foes" :key="i" @click="choose(p)">{{ label(p) }}</button>

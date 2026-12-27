@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { effectScope, nextTick, ref } from 'vue'
 import { isOpggMetaSource } from '../../api/vgcMeta'
-import { useCommonRivals } from '../useCommonRivals'
+import { useCommonRivals, useSharedRivals } from '../useCommonRivals'
 
 const fetchSnapshot = vi.hoisted(() => vi.fn())
 vi.mock('../useVgcMetaCached', () => ({ useVgcMetaCached: () => ({ fetchSnapshot }) }))
@@ -87,5 +87,76 @@ describe('common rivals', () => {
     await nextTick()
     expect(names()).toEqual(['rillaboom', 'garchomp'])
     expect(source.value).toBe('Limitless')
+  })
+})
+
+describe('shared planner rivals', () => {
+  function shared() {
+    const roster = ref(['garchomp', 'rillaboom', 'indeedee-female'].map(apiName => ({ apiName })))
+    const open = ref(false)
+    const result = scope.run(() => useSharedRivals(roster, open))
+    const names = () => result.suggestions.value.map(p => p.apiName)
+    return { ...result, open, names }
+  }
+
+  it('merges both rankings once, preserves both ranks and keeps the order independent of timing', async () => {
+    let finish
+    fetchSnapshot.mockImplementation(({ battleMode }) => battleMode === 'double'
+      ? new Promise(resolve => { finish = resolve })
+      : Promise.resolve({ speciesRankings: [...single.speciesRankings, { speciesId: 'indeedee-f', rank: 2 }] }))
+    const { open, names, suggestions, singleRanks, doubleRanks } = shared()
+    expect(fetchSnapshot).not.toHaveBeenCalled()
+    open.value = true
+    await nextTick()
+    expect(names()).toEqual([])
+    finish({ speciesRankings: [...double.speciesRankings, { speciesId: 'indeedee-female', rank: 4 }] })
+    await nextTick()
+    expect(names()).toEqual(['rillaboom', 'garchomp', 'indeedee-female'])
+    const sharedPokemon = suggestions.value[2]
+    expect(singleRanks.value.get(sharedPokemon)).toBe(2)
+    expect(doubleRanks.value.get(sharedPokemon)).toBe(4)
+    open.value = false
+    await nextTick()
+    expect(names()).toEqual([])
+  })
+
+  it('keeps one ranking available and retries just the failed request', async () => {
+    fetchSnapshot.mockImplementation(({ battleMode }) => battleMode === 'double'
+      ? Promise.resolve(double) : Promise.reject(new Error('offline')))
+    const { open, missing, names, retry } = shared()
+    open.value = true
+    await nextTick()
+    expect(names()).toEqual(['rillaboom'])
+    expect(missing.value).toBe('single')
+    fetchSnapshot.mockResolvedValueOnce(single)
+    retry()
+    await nextTick()
+    expect(fetchSnapshot).toHaveBeenCalledTimes(3)
+    expect(fetchSnapshot).toHaveBeenLastCalledWith({ battleMode: 'single' }, { refresh: true })
+    expect(names()).toEqual(['rillaboom', 'garchomp'])
+    expect(missing.value).toBe('')
+  })
+
+  it('can recover from two empty rankings', async () => {
+    fetchSnapshot.mockResolvedValue({ speciesRankings: [] })
+    const { open, missing, names, retry } = shared()
+    open.value = true
+    await nextTick()
+    expect(missing.value).toBe('both')
+    fetchSnapshot.mockImplementation(({ battleMode }) => Promise.resolve(battleMode === 'double' ? double : single))
+    retry()
+    await nextTick()
+    expect(names()).toEqual(['rillaboom', 'garchomp'])
+  })
+
+  it('supports a doubles-only data source without reporting a singles outage', async () => {
+    isOpggMetaSource.mockReturnValue(false)
+    fetchSnapshot.mockResolvedValue({ speciesBring: [{ speciesId: 'rillaboom', bringRate: 0.3 }] })
+    const { open, missing, names } = shared()
+    open.value = true
+    await nextTick()
+    expect(fetchSnapshot).toHaveBeenCalledTimes(1)
+    expect(names()).toEqual(['rillaboom'])
+    expect(missing.value).toBe('')
   })
 })

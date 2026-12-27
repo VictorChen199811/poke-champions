@@ -1248,7 +1248,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
             <option v-for="r in book.rivals" :key="r.id" :value="r.id">{{ rivalLabel(r) }}</option>
           </select>
           <button v-if="book.rivals.length" :disabled="!rivalId" class="load-rival" @click="loadRival">{{ t('planner.load') }} · {{ t('damageCalc.'+rivalSide) }}</button>
-          <CommonRivalPicker :roster="allPokemon" :format="field.format" @select="useCommonRival" />
+          <CommonRivalPicker :roster="allPokemon" @select="useCommonRival" />
         </div>
         <p v-if="rivalBox.pokemon" class="rival-speed" role="status">
           {{ localizedName(rivalBox.pokemon) }} · {{ t('planner.points') }} {{ rivalBox.statPoints.speed }}

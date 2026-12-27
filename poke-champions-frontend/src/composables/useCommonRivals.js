@@ -54,3 +54,38 @@ export function useCommonRivals(roster, mode) {
   const noRank = computed(() => supported.value && !loading.value && !ranks.value.size)
   return { ranked, suggestions, ranks, source, loading, retry, noRank }
 }
+
+// The planner shares one list across formats. Quick damage still uses the
+// active format's ranking directly through useCommonRivals.
+export function useSharedRivals(roster, open) {
+  const doubles = useCommonRivals(roster, computed(() => open.value ? 'double' : null))
+  const singles = useCommonRivals(roster, computed(() => open.value ? 'single' : null))
+  const loading = computed(() => doubles.loading.value || singles.loading.value)
+  const source = computed(() => [...new Set([doubles.source.value, singles.source.value].filter(Boolean))].join(' · '))
+  const missing = computed(() => {
+    if (loading.value) return ''
+    if (doubles.noRank.value && (singles.noRank.value || !doubles.ranked)) return 'both'
+    if (doubles.noRank.value) return 'double'
+    if (singles.noRank.value) return 'single'
+    return ''
+  })
+  function retry() {
+    if (doubles.noRank.value) doubles.retry.value++
+    if (singles.noRank.value) singles.retry.value++
+  }
+
+  const suggestions = computed(() => {
+    // Wait for both rankings so rows never move under the pointer.
+    if (loading.value) return []
+    // Both lists resolve aliases against the same roster. In a tie, show
+    // the doubles entry first regardless of which request finished first.
+    const d = doubles.ranks.value
+    const s = singles.ranks.value
+    const best = p => Math.min(d.get(p) ?? Infinity, s.get(p) ?? Infinity)
+    return [...new Set([...d.keys(), ...s.keys()])].sort((a, b) => best(a) - best(b))
+  })
+  return {
+    suggestions, loading, missing, retry, source,
+    doubleRanks: doubles.ranks, singleRanks: singles.ranks, ranked: doubles.ranked,
+  }
+}

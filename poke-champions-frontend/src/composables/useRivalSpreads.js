@@ -3,11 +3,10 @@ import { fetchMetaRollSpecies } from '../api/vgcMeta'
 import { commonRivalProfile } from '../utils/buildGoals'
 import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
 
-export function useRivalSpreads(suggestions, mode) {
+export function useRivalSpreads(suggestions) {
   const profiles = shallowReactive(new Map())
-  watch([suggestions, mode], ([list, battleMode], _, cleanup) => {
+  watch(suggestions, (list, _, cleanup) => {
     profiles.clear()
-    if (!battleMode) return
     let live = true
     cleanup(() => { live = false })
     const queue = list.values()
@@ -16,9 +15,7 @@ export function useRivalSpreads(suggestions, mode) {
       while (live) {
         const { value: pokemon, done } = queue.next()
         if (done) return
-        const roll = battleMode === 'double'
-          ? await fetchMetaRollSpecies(limitlessSpeciesIdFromPokemon(pokemon)).catch(() => null)
-          : null
+        const roll = await fetchMetaRollSpecies(limitlessSpeciesIdFromPokemon(pokemon)).catch(() => null)
         if (live) profiles.set(pokemon.apiName, commonRivalProfile(pokemon, roll))
       }
     }

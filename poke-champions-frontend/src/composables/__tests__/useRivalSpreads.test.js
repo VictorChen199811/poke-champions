@@ -44,24 +44,24 @@ describe('common rival spreads', () => {
     }
   })
 
-  it('does not request doubles data for singles or accept late values after switching', async () => {
+  it('ignores late spread responses after closing the shared list', async () => {
     let resolve
     fetchMetaRollSpecies.mockReturnValueOnce(new Promise(done => { resolve = done }))
-    const mode = ref('double')
-    const profiles = scope.run(() => useRivalSpreads(ref([pokemon]), mode))
+    const suggestions = ref([pokemon])
+    const profiles = scope.run(() => useRivalSpreads(suggestions))
     expect(profiles.size).toBe(0)
-    mode.value = 'single'
+    suggestions.value = []
     await nextTick()
     resolve(roll)
     await nextTick()
     await nextTick()
     expect(fetchMetaRollSpecies).toHaveBeenCalledTimes(1)
-    expect(profiles.get('rillaboom').speed).toBe(105)
+    expect(profiles.size).toBe(0)
   })
 
   it('keeps a failed lookup local to one rival', async () => {
     fetchMetaRollSpecies.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(roll)
-    const profiles = scope.run(() => useRivalSpreads(ref([{ apiName: 'garchomp', speed: 102 }, pokemon]), ref('double')))
+    const profiles = scope.run(() => useRivalSpreads(ref([{ apiName: 'garchomp', speed: 102 }, pokemon])))
     await nextTick()
     await nextTick()
     expect(profiles.get('garchomp').speed).toBe(122)
