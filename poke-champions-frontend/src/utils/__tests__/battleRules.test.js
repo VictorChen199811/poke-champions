@@ -47,6 +47,19 @@ describe('Mega 石換型態', () => {
     expect(resolveEffectivePokemon({ pokemon: charizard, heldItem: { name: 'charizardite-x' } }, byDex)).toBe(megaX)
   })
 
+  it('烈咬陸鯊進化石與進化石 Z 各自對應正確型態，缺少 Z 時不套用一般 Mega', () => {
+    const pokemon = { apiName: 'garchomp', nationalDexNumber: 445 }
+    const mega = { ...pokemon, apiName: 'garchomp-mega', isMega: true }
+    const megaZ = { ...mega, apiName: 'garchomp-mega-z' }
+    const forms = buildMegaCandidatesByDex([megaZ, mega])
+    const withZ = { pokemon, heldItem: { name: 'garchompite-z' } }
+    expect(resolveEffectivePokemon(withZ, forms)).toBe(megaZ)
+    expect(resolveEffectivePokemon(withZ, buildMegaCandidatesByDex([mega]))).toBe(pokemon)
+    const normal = { pokemon, heldItem: { name: 'garchompite' } }
+    expect(resolveEffectivePokemon(normal, forms)).toBe(mega)
+    expect(resolveEffectivePokemon(normal, buildMegaCandidatesByDex([megaZ]))).toBe(pokemon)
+  })
+
   it('沒持有 Mega 石 → 原型', () => {
     expect(resolveEffectivePokemon({ pokemon: charizard, heldItem: { name: 'leftovers' } }, byDex)).toBe(charizard)
   })

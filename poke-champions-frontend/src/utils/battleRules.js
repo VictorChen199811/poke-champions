@@ -89,11 +89,19 @@ export function parseMegaStoneInfo(item) {
     if (!compact) continue
     const override = MEGA_STONE_PREFIX_OVERRIDES[compact]
     if (override) return { prefix: override, variant: '' }
-    const hit = compact.match(/^([a-z0-9]+?)ite([xy])?$/)
+    const hit = compact.match(/^([a-z0-9]+?)ite([xyz])?$/)
     if (!hit) continue
     return { prefix: hit[1] || '', variant: hit[2] || '' }
   }
   return null
+}
+
+/** 進化石與原型的配對不依賴非同步載入的 Mega 名冊。 */
+export function matchingMegaStone(member) {
+  const stone = parseMegaStoneInfo(member?.heldItem)
+  if (!stone?.prefix) return null
+  const base = normalizeAlphaNumLower(member?.pokemon?.apiName)
+  return scoreStonePrefixToBase(stone.prefix, base) >= 0 ? stone : null
 }
 
 /** 依全國圖鑑編號把名冊裡的 Mega 型態分組 */
@@ -119,26 +127,21 @@ export function resolveEffectivePokemon(member, megaByDex) {
   const base = member?.pokemon
   if (!base) return null
   if (isMegaPokemon(base)) return base
-  const stone = parseMegaStoneInfo(member?.heldItem)
-  if (!stone?.prefix) return base
-  const baseSlug = normalizeAlphaNumLower(base.apiName)
-  if (!baseSlug || scoreStonePrefixToBase(stone.prefix, baseSlug) < 0) return base
+  const stone = matchingMegaStone(member)
+  if (!stone) return base
   const dex = Number(base.nationalDexNumber)
   const candidates = Number.isFinite(dex) ? (megaByDex?.get(dex) || []) : []
   if (!candidates.length) return base
 
   const api = (p) => String(p.apiName || '').toLowerCase()
-  let pick = null
-  if (stone.variant === 'x') pick = candidates.find((p) => api(p).endsWith('-mega-x'))
-  else if (stone.variant === 'y') pick = candidates.find((p) => api(p).endsWith('-mega-y'))
-  if (!pick) {
-    pick = candidates.find((p) => {
-      const a = api(p)
-      return a.endsWith('-mega') && !a.endsWith('-mega-x') && !a.endsWith('-mega-y')
-    })
+  if (stone.variant) {
+    const exact = candidates.find(p => api(p).endsWith('-mega-' + stone.variant))
+    if (exact) return exact
+    if (stone.variant === 'z') return base
   }
-  if (!pick && candidates.length === 1) pick = candidates[0]
-  return pick || base
+  const regular = candidates.find(p => api(p).endsWith('-mega'))
+  if (regular) return regular
+  return candidates.length === 1 && !api(candidates[0]).endsWith('-mega-z') ? candidates[0] : base
 }
 
 /* ═══ 特性對防禦相性的修正 ═══ */

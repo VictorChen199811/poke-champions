@@ -76,6 +76,20 @@ describe('buildCardMembers', () => {
     expect(buildCardMembers([member()])[0].isMega).toBe(false)
   })
 
+  it('marks matching Mega Stones even when the displayed Pokémon is still the base form', () => {
+    const base = member().pokemon
+    const cards = buildCardMembers([
+      member({ displayPokemon: base, heldItem: { name: 'garchompite' } }),
+      member({ heldItem: { name: 'garchompite-z' } }),
+      member({ heldItem: { displayName: 'Garchompite Z' } }),
+      member({ heldItem: { name: 'froslassite' } }),
+      member({ heldItem: { name: 'eviolite' } }),
+      member({ heldItem: null }),
+    ])
+    expect(cards.map(m => m.isMega)).toEqual([true, true, true, false, false, false])
+    expect(cards[0].pokemon).toBe(base)
+  })
+
   it('normalizes type objects and casing', () => {
     const [card] = buildCardMembers([member({ types: [{ name: 'Dragon' }, 'GROUND'] })])
     expect(card.types).toEqual(['dragon', 'ground'])

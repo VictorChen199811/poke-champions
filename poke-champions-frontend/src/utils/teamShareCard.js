@@ -2,7 +2,7 @@
  * 隊伍分享卡片的資料整理。兩種版型的繪圖在 drawTeamShareCard.js。
  */
 import { NATURE_DEFS } from '../constants/pokemonNatures'
-import { defenseMultipliers, isMegaPokemon } from './battleRules'
+import { defenseMultipliers, isMegaPokemon, matchingMegaStone } from './battleRules'
 
 export const CARD_WIDTH = 1200
 export const CARD_HEIGHT = 675
@@ -83,7 +83,8 @@ export function buildCardMembers(members) {
       const hasSpread = stats.some((s) => s.points > 0 || s.trend)
       return {
         pokemon,
-        isMega: isMegaPokemon(pokemon),
+        // 名冊尚未載入時仍標示相符的進化石，圖片與名稱則依實際取得的型態。
+        isMega: isMegaPokemon(pokemon) || Boolean(matchingMegaStone(m)),
         types: normalizeTypes(m.types),
         ability: m.ability || null,
         nature: hasSpread && NATURE_DEFS[m.nature] ? m.nature : null,
