@@ -19,13 +19,13 @@ function setMode(value) {
 }
 
 // Ranked APIs use single/double. Team snapshots and battle tools use singles/doubles.
-// Only the home selector writes the preference. Imported teams and URLs are temporary.
+// Only the home selector writes the preference. The builder keeps its own format.
 export function useBattlePreference() {
-  const { activeLocalTeamId, getTeam } = useLocalTeams()
+  const { activeTeamFormat, setDraftFormat } = useLocalTeams()
   const teamFormat = computed(() => {
-    const saved = activeLocalTeamId.value && getTeam(activeLocalTeamId.value)?.battleFormat
+    const saved = activeTeamFormat.value
     if (saved === 'singles' || saved === 'doubles') return saved
     return mode.value === 'single' ? 'singles' : 'doubles'
   })
-  return { mode: readonly(mode), setMode, teamFormat }
+  return { mode: readonly(mode), setMode, teamFormat, setTeamFormat: setDraftFormat }
 }

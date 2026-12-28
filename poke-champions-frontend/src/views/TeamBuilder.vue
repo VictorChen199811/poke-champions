@@ -1,4 +1,6 @@
 <script setup>
+import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
+import CommonSpreads from '../components/CommonSpreads.vue'
 import StatStepper from '../components/ui/StatStepper.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import TeamCheckup from '../components/TeamCheckup.vue'
@@ -74,7 +76,9 @@ const {
 } = useTeamStore()
 
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
-const META_BATTLE_MODE = normalizeBattleMode(route.query.checkup, normalizeBattleMode(useBattlePreference().teamFormat.value))
+const { teamFormat, setTeamFormat } = useBattlePreference()
+const battleMode = computed(() => normalizeBattleMode(teamFormat.value))
+const checkupMode = ref(null)
 const rankedSource = isOpggMetaSource()
 const { fetchSnapshot: fetchVgcTeamMeta, fetchSpeciesBatch: fetchVgcSpeciesBatch } = useVgcMetaCached()
 const vgcTeamMeta = ref(null)
@@ -138,13 +142,19 @@ function buildThreatRowsFromSnapshot(snapshot, speciesIds = []) {
   })
 }
 
+let matchupRequest = 0
 async function loadVgcMatchupData() {
+  const request = ++matchupRequest
+  const mode = battleMode.value
+  vgcMatchupRows.value = []
+  vgcMatchupSnapshot.value = null
   vgcMatchupLoading.value = true
   vgcMatchupErr.value = ''
   try {
     const snapshot = rankedSource
-      ? await fetchVgcTeamMeta({ battleMode: META_BATTLE_MODE })
+      ? await fetchVgcTeamMeta({ battleMode: mode })
       : await fetchVgcTeamMeta({ format: VGC_FORMAT })
+    if (request !== matchupRequest) return
     vgcMatchupSnapshot.value = snapshot
     const bringRows = rankedSource
       ? (Array.isArray(snapshot?.speciesRankings)
@@ -164,12 +174,13 @@ async function loadVgcMatchupData() {
     try {
       const batch = await fetchVgcSpeciesBatch({
         format: VGC_FORMAT,
-        battleMode: META_BATTLE_MODE,
+        battleMode: mode,
         speciesIds,
         topMoves: VGC_THREAT_MOVE_LIMIT,
         topItems: 4,
         topAbilities: 3,
       })
+      if (request !== matchupRequest) return
       const rows = Array.isArray(batch?.species) ? batch.species : []
       vgcMatchupRows.value = rows.map((row) => ({
         ...row,
@@ -178,16 +189,18 @@ async function loadVgcMatchupData() {
         bringRate: Number(row.rankScore ?? row.bringRate) || 0,
       }))
     } catch (e) {
+      if (request !== matchupRequest) return
       // fallback：批次端點失敗時，改用既有 snapshot 內聚合資料完成分析
       vgcMatchupRows.value = buildThreatRowsFromSnapshot(snapshot, speciesIds)
       vgcMatchupErr.value = e?.response?.data?.message || e?.message || ''
     }
   } catch (e) {
+    if (request !== matchupRequest) return
     vgcMatchupRows.value = []
     vgcMatchupSnapshot.value = null
     vgcMatchupErr.value = e?.response?.data?.message || e?.message || t('teamBuilder.metaMatchup.loadError')
   } finally {
-    vgcMatchupLoading.value = false
+    if (request === matchupRequest) vgcMatchupLoading.value = false
   }
 }
 
@@ -235,6 +248,7 @@ onMounted(async () => {
   }
   await applyAddFromQuery()
   if (route.query.checkup && filledCount.value) {
+    checkupMode.value = normalizeBattleMode(route.query.checkup, battleMode.value)
     checkupOpen.value = true
     const query = { ...route.query }
     delete query.checkup
@@ -394,9 +408,13 @@ function vgcTeamItemLabel(itemLabel) {
   return localizedItemLabelFromMeta(raw, vgcItemLookup.value)
 }
 
+watch(battleMode, () => {
+  if (rankedSource) loadVgcMatchupData()
+})
+
 watch(
-  activeVgcSpeciesId,
-  (speciesId) => {
+  [activeVgcSpeciesId, battleMode],
+  ([speciesId, mode]) => {
     if (vgcTeamMetaDebounce) {
       clearTimeout(vgcTeamMetaDebounce)
       vgcTeamMetaDebounce = null
@@ -415,7 +433,7 @@ watch(
       vgcTeamMetaDebounce = null
       try {
         const data = rankedSource
-          ? await fetchVgcTeamMeta({ battleMode: META_BATTLE_MODE, speciesId, compact: true })
+          ? await fetchVgcTeamMeta({ battleMode: mode, speciesId, compact: true })
           : await fetchVgcTeamMeta({ format: VGC_FORMAT, speciesId, compact: true })
         if (id !== vgcTeamMetaReqId) return
         vgcTeamMeta.value = data
@@ -1039,6 +1057,17 @@ const remainingPoints = computed(() => {
   const used = STAT_KEYS.reduce((s, k) => s + (pts[k] || 0), 0)
   return TOTAL_EV - used
 })
+
+function applyCommonSpread(points) {
+  const member = active.value
+  const previous = member.statPoints
+  member.statPoints = { ...points }
+  const applied = member.statPoints
+  const name = pokemonDisplayName(activeEffectivePokemon.value)
+  showUndo(t('teamBuilder.spreads.applied', { name }), () => {
+    if (member.statPoints === applied) member.statPoints = previous
+  })
+}
 
 function adjustStatPoint(key, delta) {
   const pts = active.value.statPoints
@@ -1692,7 +1721,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
             }}
           </p>
           <BaseButton v-if="active?.pokemon" icon="explore" class="find-teams"
-            :to="{ path:localePath('/teams'), query:{ pokemon:active.pokemon.apiName, format:META_BATTLE_MODE + 's' } }">
+            :to="{ path:localePath('/teams'), query:{ pokemon:active.pokemon.apiName, format:teamFormat } }">
             {{ t('explore.findTeams') }}
           </BaseButton>
           <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
@@ -1770,7 +1799,8 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
 
     <!-- ═══ 隊伍摘要（編輯時常駐，不用捲到下方就能看到調整的影響） ═══ -->
     <section v-if="filledCount" class="summary-bar" :aria-label="t('teamBuilder.summaryBar.label')">
-      <BaseButton class="checkup-open" variant="primary" icon="health_and_safety" :disabled="dataLoading" @click="checkupOpen=true">
+      <BattleModeSwitch team-format :model-value="teamFormat" @update:model-value="setTeamFormat" />
+      <BaseButton class="checkup-open" variant="primary" icon="health_and_safety" :disabled="dataLoading" @click="checkupMode = null; checkupOpen = true">
         {{ t('checkup.title') }}
       </BaseButton>
       <button type="button" class="summary-chip" @click="openSynergy('attack')">
@@ -1791,7 +1821,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
       </button>
     </section>
 
-    <TeamCheckup v-if="checkupOpen && filledCount" :members="checkupMembers" :format="META_BATTLE_MODE"
+    <TeamCheckup v-if="checkupOpen && filledCount" :members="checkupMembers" :format="checkupMode || battleMode"
       editable @close="checkupOpen=false" @apply="applyPartner" />
 
     <!-- ═══ 主內容區：左側編輯 + 右側分析 ═══ -->
@@ -1937,6 +1967,14 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
                 <NatureGridSelector v-model="active.nature" />
               </div>
             </div>
+
+            <CommonSpreads
+              v-if="activeVgcSpeciesId"
+              :battle-mode="battleMode"
+              :species-id="activeVgcSpeciesId"
+              :points="active.statPoints"
+              @apply="applyCommonSpread"
+            />
 
             <!-- 剩餘點數 -->
             <div class="ev-remaining">

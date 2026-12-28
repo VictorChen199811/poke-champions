@@ -31,6 +31,29 @@ describe('首頁預設賽制', () => {
     expect(prefs.teamFormat.value).toBe('doubles')
   })
 
+  it('切換草稿賽制不直接覆寫收藏或首頁設定，重新載入隊伍後使用該隊賽制', () => {
+    prefs.setMode('double')
+    const id = teams.saveTeam({ title: 'B', battleFormat: 'singles' }, [])
+    teams.setActiveLocalTeam(id)
+    expect(prefs.teamFormat.value).toBe('singles')
+    prefs.setTeamFormat('doubles')
+    expect(prefs.teamFormat.value).toBe('doubles')
+    expect(teams.getTeam(id).battleFormat).toBe('singles')
+    teams.setActiveLocalTeam(id)
+    expect(prefs.teamFormat.value).toBe('singles')
+    expect(prefs.mode.value).toBe('double')
+    teams.removeTeam(id)
+  })
+
+  it('草稿的單打賽制可在重新整理後還原', async () => {
+    prefs.setMode('double')
+    prefs.setTeamFormat('singles')
+    vi.resetModules()
+    const { useBattlePreference: reload } = await import('../../composables/useBattlePreference')
+    expect(reload().teamFormat.value).toBe('singles')
+    expect(reload().mode.value).toBe('double')
+  })
+
   it('瀏覽器禁止寫入仍可切換', () => {
     vi.stubGlobal('localStorage', { setItem() { throw new Error('denied') } })
     prefs.setMode('single')

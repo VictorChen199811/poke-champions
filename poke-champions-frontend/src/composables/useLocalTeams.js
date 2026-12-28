@@ -1,4 +1,4 @@
-import { reactive, ref, toRaw } from 'vue'
+import { computed, reactive, ref, toRaw, watch } from 'vue'
 
 /**
  * 存在這台裝置（localStorage）的隊伍清單。不用登入就能存，登入後可以上傳到帳號。
@@ -55,6 +55,32 @@ const storageError = ref(false)
 
 /** 組隊建構器目前載入的是哪一支本機隊伍（存檔時預設覆蓋它） */
 const activeLocalTeamId = ref(null)
+
+// 草稿賽制跟著目前的隊伍暫存，重新整理後不恢復本機隊伍的覆寫權限。
+const FORMAT_KEY = 'poke-champions-team-format'
+function readDraftFormat() {
+  try {
+    const value = localStorage.getItem(FORMAT_KEY)
+    if (value === 'singles' || value === 'doubles') return value
+  } catch { /* Storage may be unavailable. */ }
+  return null
+}
+
+const draftFormat = ref(readDraftFormat())
+const activeTeamFormat = computed(() =>
+  draftFormat.value ?? localTeams.find(t => t.id === activeLocalTeamId.value)?.battleFormat ?? null,
+)
+
+function setDraftFormat(value) {
+  draftFormat.value = value === 'singles' || value === 'doubles' ? value : null
+}
+
+watch(activeTeamFormat, value => {
+  try {
+    if (value) localStorage.setItem(FORMAT_KEY, value)
+    else localStorage.removeItem(FORMAT_KEY)
+  } catch { /* Keep the in-memory choice. */ }
+}, { flush: 'sync' })
 
 function persist() {
   try {
@@ -118,7 +144,7 @@ export function useLocalTeams() {
     const idx = localTeams.findIndex((t) => t.id === id)
     if (idx < 0) return false
     localTeams.splice(idx, 1)
-    if (activeLocalTeamId.value === id) activeLocalTeamId.value = null
+    if (activeLocalTeamId.value === id) setActiveLocalTeam(null)
     persist()
     return true
   }
@@ -145,12 +171,15 @@ export function useLocalTeams() {
 
   function setActiveLocalTeam(id) {
     activeLocalTeamId.value = id || null
+    setDraftFormat(null)
   }
 
   return {
     localTeams,
     storageError,
     activeLocalTeamId,
+    activeTeamFormat,
+    setDraftFormat,
     sorted,
     getTeam,
     saveTeam,

@@ -49,6 +49,13 @@ export function fetchMetaRollSpecies(speciesId) {
   return cachedRequest(path, () => metaClient.get(path), 120_000).then(r => r.data)
 }
 
+/** Champions BSS 單打配點，使用 Smogon 每月 Showdown 加權統計。 */
+export function fetchSinglesSpreads(speciesId) {
+  const path = `/smogon/singles/${encodeURIComponent(speciesId)}/spreads`
+  return cachedRequest(path, () => metaClient.get(path), 120_000).then(r => r.data)
+}
+
+export const SMOGON_SOURCE = { label: 'Smogon · Showdown', url: 'https://www.smogon.com/stats/' }
 export const METAROLL_SOURCE = { label: 'MetaRoll', url: 'https://metaroll.app' }
 
 export const vgcMetaApi = {

@@ -1664,6 +1664,15 @@
     "ability": "Ability",
     "nature": "Nature",
     "remainingPoints": "Remaining:",
+    "spreads": {
+      "singles": "Common singles spreads",
+      "doubles": "Common doubles spreads",
+      "usage": "Usage",
+      "apply": "Apply",
+      "current": "Current",
+      "applied": "Applied spread to {name}",
+      "retry": "Retry"
+    },
     "tabs": {
       "stats": "Stats",
       "moves": "Moves",

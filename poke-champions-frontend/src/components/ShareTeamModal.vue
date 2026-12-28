@@ -32,7 +32,7 @@ const rentalCode = ref('')
 const title = ref('')
 const description = ref('')
 const isPublic = ref(true)
-const { teamFormat } = useBattlePreference()
+const { teamFormat, setTeamFormat } = useBattlePreference()
 const battleFormat = ref(teamFormat.value)
 const submitting = ref(false)
 const errorMsg = ref('')
@@ -46,12 +46,12 @@ const activeLocalTeam = computed(() => (activeLocalTeamId.value ? getTeam(active
 // 打開時，如果組隊建構器是從本機隊伍載入的，預先帶入它的名稱與設定
 watch(() => props.visible, (open) => {
   if (!open) return
+  battleFormat.value = teamFormat.value
   const local = activeLocalTeam.value
   if (local && !title.value) {
     title.value = local.title
     description.value = local.description || ''
     rentalCode.value = local.rentalCode || ''
-    battleFormat.value = local.battleFormat === 'doubles' ? 'doubles' : 'singles'
   }
   overwriteLocal.value = Boolean(local)
 })
@@ -157,6 +157,7 @@ async function onSubmit() {
       previewPokemonIds: getPreviewIds(),
     }
     const { data } = await teamShareApi.create(payload)
+    setTeamFormat(payload.battleFormat)
     successCode.value = data.shareCode
     // GA4：只送數量與選項，不送標題、說明、租借代碼
     trackEvent('team_save', {

@@ -1664,6 +1664,15 @@
     "ability": "特性",
     "nature": "性格",
     "remainingPoints": "剩餘點數：",
+    "spreads": {
+      "singles": "單打常見配點",
+      "doubles": "雙打常見配點",
+      "usage": "採用率",
+      "apply": "套用",
+      "current": "使用中",
+      "applied": "已套用{name}的配點",
+      "retry": "重試"
+    },
     "tabs": {
       "stats": "能力值",
       "moves": "招式",

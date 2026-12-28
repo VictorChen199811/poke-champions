@@ -1,4 +1,5 @@
-import { TOTAL_EV, MAX_PER, STAT_KEYS as stats } from '../composables/useTeamStore'
+import { STAT_KEYS as stats } from '../composables/useTeamStore'
+import { readStatPoints } from './metaRollSpreads'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { estimateOpponentSpread, slugOf } from './battleMatchup'
 import { ATK_ITEMS, DEF_ITEMS, OTHER_ITEM } from './damageCalc'
@@ -7,8 +8,6 @@ import { FIXED_POWERLESS } from './moveTraits'
 import { buildMoveLookupMap, metaStringLookupKeys } from './moveCatalog'
 import { itemFromMetaLabel } from './itemCatalog'
 import { isMega, makeDamageScenario, moveSlug, moveTypeName, normalizeTypesFromPokemon, withPercent } from './damageInputs'
-
-const short = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
 
 function lookup(map, name) {
   for (const key of metaStringLookupKeys(name)) {
@@ -19,14 +18,9 @@ function lookup(map, name) {
 
 // MetaRoll 的性格和配點是分開統計的分布，只有雙打可用。
 export function readSpread(data) {
-  const raw = data?.spreads?.[0]?.statPoints
+  const statPoints = readStatPoints(data?.spreads?.[0]?.statPoints)
   const nature = String(data?.natures?.[0]?.name || '').toLowerCase()
-  if (!raw || !Object.hasOwn(NATURE_DEFS, nature)) return null
-  const values = short.map(key => Number(raw[key] ?? 0))
-  if (values.some(n => !Number.isInteger(n) || n < 0 || n > MAX_PER)) return null
-  const sum = values.reduce((a, b) => a + b, 0)
-  if (!sum || sum > TOTAL_EV) return null
-  return { nature, statPoints: Object.fromEntries(stats.map((k, i) => [k, values[i]])) }
+  return statPoints && Object.hasOwn(NATURE_DEFS, nature) ? { nature, statPoints } : null
 }
 
 export function attackChoices(learnset, popular = []) {

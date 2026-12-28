@@ -1665,6 +1665,15 @@
     "ability": "特性",
     "nature": "性格",
     "remainingPoints": "残りポイント：",
+    "spreads": {
+      "singles": "シングルで多い配分",
+      "doubles": "ダブルで多い配分",
+      "usage": "採用率",
+      "apply": "適用",
+      "current": "適用中",
+      "applied": "{name}に配分を適用しました",
+      "retry": "再試行"
+    },
     "tabs": {
       "stats": "能力値",
       "moves": "技",
