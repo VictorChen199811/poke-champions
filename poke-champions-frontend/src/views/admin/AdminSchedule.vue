@@ -4,6 +4,7 @@ import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { adminApi } from '../../api/adminApi'
 import { rosterAdminApi } from '../../api/rosterAdmin'
+import { runTournamentTeamRefresh } from '../../utils/tournamentTeamRefresh'
 
 const STORAGE_KEY = 'poke_admin_schedule_last_result'
 
@@ -443,6 +444,57 @@ function requestSingleApply() {
   if (!singleCanApply.value) return
   if (singleToRemove.value) singleConfirm.value = true
   else runSingleLearnset(false)
+}
+
+// ─── 修正已匯入的賽事隊伍 ─────────────────────────────
+const teamRefreshBusy = ref(false)
+const teamRefreshError = ref('')
+const teamRefreshProgress = ref(null)
+/** 最近一次完成的執行：{ dryRun, finishedAt, report } */
+const teamRefreshResult = ref(null)
+const teamRefreshConfirm = ref(false)
+
+// 寫入前必須先試算，而且要有需要更新的隊伍；寫入後要再寫入得重新試算
+const teamRefreshCanApply = computed(() =>
+  !!teamRefreshResult.value?.dryRun && teamRefreshResult.value.report.teamsUpdated > 0)
+
+const teamRefreshStats = computed(() => {
+  const r = teamRefreshResult.value?.report
+  if (!r) return []
+  return [
+    ['teamRefreshChecked', r.teamsChecked],
+    [teamRefreshResult.value.dryRun ? 'teamRefreshToUpdate' : 'teamRefreshUpdated', r.teamsUpdated],
+    ['teamRefreshItems', r.teamsWithItemsAdded],
+    ['teamRefreshMembers', r.teamsWithMembersAdded],
+    ['teamRefreshKept', r.teamsKept],
+    ['teamRefreshErrors', r.errors],
+  ]
+})
+
+async function runTeamRefresh(dryRun) {
+  teamRefreshBusy.value = true
+  teamRefreshError.value = ''
+  teamRefreshProgress.value = null
+  // 失敗時不能留著舊的試算結果當成這次的依據
+  if (dryRun) teamRefreshResult.value = null
+  try {
+    const report = await runTournamentTeamRefresh(adminApi.refreshTournamentTeams, {
+      dryRun,
+      onProgress: (done, total) => { teamRefreshProgress.value = { done, total } },
+    })
+    teamRefreshResult.value = { dryRun, finishedAt: new Date().toISOString(), report }
+    teamRefreshConfirm.value = false
+  } catch (e) {
+    console.error(e)
+    const msg = e.response?.status === 401
+      ? t('admin.schedule.sessionExpired')
+      : (e.response?.data?.error || e.message)
+    teamRefreshError.value = !dryRun && e.partial?.teamsUpdated
+      ? `${msg} ${t('admin.schedule.teamRefreshPartial', { n: e.partial.teamsUpdated })}`
+      : msg
+  } finally {
+    teamRefreshBusy.value = false
+  }
 }
 
 async function runMetaRollNow() {
@@ -912,6 +964,65 @@ const rosterProgressPct = computed(() => {
                   ? t('admin.schedule.singleMega')
                   : t('admin.schedule.singleIdentical') }}
             </p>
+          </div>
+        </div>
+
+        <!-- 修正已匯入的賽事隊伍 -->
+        <div class="card">
+          <h3 class="card-title">{{ t('admin.schedule.teamRefreshTitle') }}</h3>
+          <p class="card-hint">{{ t('admin.schedule.teamRefreshHint') }}</p>
+          <p v-if="teamRefreshError" class="msg msg-err">{{ teamRefreshError }}</p>
+          <div class="job-actions">
+            <button type="button" class="btn-secondary" :disabled="teamRefreshBusy" @click="runTeamRefresh(true)">
+              <span v-if="teamRefreshBusy" translate="no" class="material-symbols-rounded spin sm" aria-hidden="true">progress_activity</span>
+              {{ t('admin.schedule.officialDryRun') }}
+            </button>
+            <button type="button" class="btn-primary" :disabled="teamRefreshBusy || !teamRefreshCanApply"
+                    :aria-describedby="!teamRefreshResult ? 'team-refresh-need-dry' : undefined"
+                    @click="teamRefreshError = ''; teamRefreshConfirm = true">
+              {{ t('admin.schedule.officialApply') }}
+            </button>
+          </div>
+          <p v-if="teamRefreshBusy" class="kind-state" role="status">
+            {{ teamRefreshProgress
+              ? t('admin.schedule.teamRefreshProgress', teamRefreshProgress)
+              : t('admin.schedule.running') }}
+          </p>
+          <p v-else-if="!teamRefreshResult" id="team-refresh-need-dry" class="kind-state">
+            {{ t('admin.schedule.officialNeedDryRun') }}
+          </p>
+
+          <ConfirmDialog
+            :open="teamRefreshConfirm"
+            :title="t('admin.schedule.teamRefreshConfirmTitle', { n: teamRefreshResult?.report.teamsUpdated ?? 0 })"
+            :confirm-label="t('admin.schedule.officialApply')"
+            :busy="teamRefreshBusy"
+            :error="teamRefreshError"
+            @confirm="runTeamRefresh(false)"
+            @cancel="teamRefreshConfirm = false"
+          >
+            <p>{{ t('admin.schedule.teamRefreshConfirmBody') }}</p>
+            <p><strong>{{ t('admin.schedule.teamRefreshConfirmBackup') }}</strong></p>
+            <p v-if="teamRefreshBusy && teamRefreshProgress" role="status">
+              {{ t('admin.schedule.teamRefreshProgress', teamRefreshProgress) }}
+            </p>
+          </ConfirmDialog>
+
+          <div v-if="teamRefreshResult" class="job-result">
+            <div class="job-result-head">
+              <span class="badge" :class="teamRefreshResult.dryRun ? 'muted' : 'ok'">
+                {{ teamRefreshResult.dryRun ? t('admin.schedule.officialModeDryRun') : t('admin.schedule.officialModeApply') }}
+              </span>
+              <span class="head-time">{{ formatDt(teamRefreshResult.finishedAt) }}</span>
+            </div>
+            <div class="stat-grid">
+              <div v-for="[key, value] in teamRefreshStats" :key="key" class="stat"
+                   :class="{ bad: key === 'teamRefreshErrors' && value > 0 }">
+                <span class="stat-label">{{ t(`admin.schedule.${key}`) }}</span>
+                <span class="stat-val">{{ value }}</span>
+              </div>
+            </div>
+            <p v-if="teamRefreshResult.report.errors" class="card-hint">{{ t('admin.schedule.teamRefreshErrorsHint') }}</p>
           </div>
         </div>
 

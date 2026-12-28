@@ -45,7 +45,7 @@ token 24 小時內有效。Cloud Scheduler 走 `/api/internal/scheduler/**`，�
 
 ### 修正已匯入的賽事隊伍
 
-賽事隊伍匯入時，`held_items` 或特性表缺的資料不會自己補回。log 出現「held_items 沒有道具」時，先跑第 5、6 步補齊，再執行：
+賽事隊伍匯入時，`held_items` 或特性表缺的資料不會自己補回。log 出現「held_items 沒有道具」時，先跑第 5、6 步補齊，再到後台「排程」頁的「修正已匯入的賽事隊伍」，先試算、備份資料庫，再寫入。也可以直接呼叫 API：
 
 1. `POST /api/admin/tournament-teams/refresh?page=0`：預設 `dryRun=true`，只回報會變動的隊伍數。
 2. 確認數字合理後，備份資料庫，加上 `dryRun=false` 寫入。

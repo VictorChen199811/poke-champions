@@ -59,4 +59,11 @@ export const adminApi = {
     adminClient.post('/schedule/battle-data/run', null, { timeout: 600_000 }),
   runMetaRollSchedule: () =>
     adminClient.post('/schedule/metaroll/run', null, { timeout: 120_000 }),
+
+  /** 重新向 Limitless 抓一頁賽事並修正已匯入的隊伍；dryRun 只統計、不寫入 */
+  refreshTournamentTeams: (page, dryRun) =>
+    adminClient.post('/tournament-teams/refresh', null, {
+      params: { page, dryRun, maxTournaments: 20 },
+      timeout: 300_000,
+    }),
 }
