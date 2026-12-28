@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  buildCardMembers, teamWeaknesses, cardPokemonName, natureTrend, moveTypeOf, shareCardFileName, needsFormLookup, typeColor,
+  buildCardMembers, cardStatRows, teamWeaknesses, cardPokemonName, natureTrend, moveTypeOf, shareCardFileName, needsFormLookup, typeColor,
 } from '../teamShareCard'
 
 function member(overrides = {}) {
@@ -79,6 +79,31 @@ describe('buildCardMembers', () => {
   it('normalizes type objects and casing', () => {
     const [card] = buildCardMembers([member({ types: [{ name: 'Dragon' }, 'GROUND'] })])
     expect(card.types).toEqual(['dragon', 'ground'])
+  })
+})
+
+describe('cardStatRows', () => {
+  it('defaults to all six stats, but keeps only investments on posters', () => {
+    const [m] = buildCardMembers([member()])
+    expect(cardStatRows(m)).toEqual([m.stats])
+    const [row] = cardStatRows(m, 'poster')
+    expect(row.map(s => s.key)).toEqual(['hp', 'attack', 'speed'])
+    expect(row[2].trend).toBe('up')
+  })
+
+  it('fits a six-way spread into two poster rows in stat order', () => {
+    const statPoints = { hp: 12, attack: 10, defense: 10, specialAttack: 10, specialDefense: 10, speed: 14 }
+    const [m] = buildCardMembers([member({ statPoints })])
+    const rows = cardStatRows(m, 'poster')
+    expect(rows.map(row => row.length)).toEqual([3, 3])
+    expect(rows.flat()).toEqual(m.stats)
+  })
+
+  it('omits empty rows while keeping nature-only modifiers on the arena card', () => {
+    const [m, imported] = buildCardMembers([member({ statPoints: {} }), member({ statPoints: {}, nature: null })])
+    expect(cardStatRows(m, 'poster')).toEqual([])
+    expect(cardStatRows(m, 'arena')).toEqual([m.stats])
+    expect(cardStatRows(imported, 'arena')).toEqual([])
   })
 })
 

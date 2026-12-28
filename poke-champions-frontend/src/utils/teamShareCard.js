@@ -1,5 +1,5 @@
 /**
- * 隊伍分享卡片（Phase 7A）的資料整理。這裡只放純函式，畫面在 TeamShareCard.vue。
+ * 隊伍分享卡片的資料整理。兩種版型的繪圖在 drawTeamShareCard.js。
  */
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { defenseMultipliers, isMegaPokemon } from './battleRules'
@@ -10,7 +10,7 @@ export const CARD_SLOTS = 6
 export const CARD_STAT_KEYS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
 
 /**
- * 卡片不跟隨網站深淺主題，顏色寫死（html2canvas 也不支援部分新的 CSS 顏色函式）。
+ * 匯出的圖片使用固定配色，不跟隨網站深淺主題。
  * 底色取自 style.css 的屬性徽章，文字色維持 4.5:1 以上。
  */
 export const TYPE_COLORS = Object.freeze({
@@ -95,6 +95,17 @@ export function buildCardMembers(members) {
     })
   while (filled.length < CARD_SLOTS) filled.push(null)
   return filled
+}
+
+/** 競技卡列出六項，海報只列投入的項目，每列最多三項。 */
+export function cardStatRows(member, layout) {
+  if (!member.hasSpread) return []
+  if (layout !== 'poster') return [member.stats]
+  const invested = member.stats.filter(s => s.points > 0)
+  if (!invested.length) return []
+  if (invested.length <= 3) return [invested]
+  const split = Math.ceil(invested.length / 2)
+  return [invested.slice(0, split), invested.slice(split)]
 }
 
 /**

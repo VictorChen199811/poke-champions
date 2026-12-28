@@ -1,5 +1,5 @@
 /**
- * 分享卡片的產圖流程：把寶可夢與道具圖轉成 data URL、用 html2canvas 截圖、儲存或分享。
+ * 分享卡片的產圖流程：把寶可夢與道具圖轉成 data URL、繪製 PNG、儲存或分享。
  * 每個外部請求都有逾時；圖抓不到時回傳 null，卡片照樣輸出（該格沒有圖）。
  */
 import { getItemImageUrls } from './itemImage'
@@ -91,11 +91,22 @@ export function loadItemArt(item) {
   return item ? firstDataUrl(getItemImageUrls(item)) : Promise.resolve(null)
 }
 
-/** 回傳與卡片成員同索引的 { art, itemArt }（各為 data URL 或 null 的陣列） */
+async function decodeArt(url) {
+  if (!url) return null
+  const image = new Image()
+  image.src = url
+  try {
+    await withTimeout(image.decode(), FETCH_TIMEOUT_MS)
+    return image
+  } catch {
+    return null
+  }
+}
+
 export async function loadCardArt(cardMembers) {
   const [art, itemArt] = await Promise.all([
-    Promise.all(cardMembers.map((m) => (m ? loadPokemonArt(m.pokemon) : null))),
-    Promise.all(cardMembers.map((m) => (m ? loadItemArt(m.heldItem) : null))),
+    Promise.all(cardMembers.map(m => m && loadPokemonArt(m.pokemon).then(decodeArt))),
+    Promise.all(cardMembers.map(m => m && loadItemArt(m.heldItem).then(decodeArt))),
   ])
   return { art, itemArt }
 }
@@ -108,30 +119,31 @@ function withTimeout(promise, ms) {
   return Promise.race([promise, timeout]).finally(() => clearTimeout(timer))
 }
 
-/** 把卡片元素截成 PNG Blob（2 倍解析度，2400×1350） */
-export async function renderCardBlob(el) {
-  // 日文、中文字型是依字元範圍分段載入的，先等卡片上用到的字都載完再截圖
-  try {
-    await withTimeout(document.fonts?.ready ?? Promise.resolve(), 5000)
-  } catch { /* 字型等太久就用現有字型 */ }
+/** 直接繪製 2 倍解析度的 PNG，避免截圖時遺失斜切、網點與立繪描邊。 */
+export async function renderCardBlob(options) {
+  const render = async () => {
+    const { drawTeamShareCard } = await import('./drawTeamShareCard')
+    // Canvas 文字不會自動觸發網頁字型下載。
+    try {
+      await withTimeout(document.fonts.load('italic 900 34px "Barlow Condensed"', 'POKÉ CHAMPIONS'), 3000)
+    } catch { /* 離線或字型逾時則使用系統字型 */ }
 
-  const render = (async () => {
-    const { default: html2canvas } = await import('html2canvas')
-    const canvas = await html2canvas(el, {
-      scale: 2,
-      width: CARD_WIDTH,
-      height: CARD_HEIGHT,
-      windowWidth: CARD_WIDTH,
-      windowHeight: CARD_HEIGHT,
-      backgroundColor: '#14162e',
-      useCORS: false,
-      logging: false,
-    })
-    return new Promise((resolve, reject) => {
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('canvas.toBlob returned null'))), 'image/png')
-    })
-  })()
-  return withTimeout(render, RENDER_TIMEOUT_MS)
+    const canvas = document.createElement('canvas')
+    canvas.width = CARD_WIDTH * 2
+    canvas.height = CARD_HEIGHT * 2
+    try {
+      const ctx = canvas.getContext('2d')
+      ctx.scale(2, 2)
+      drawTeamShareCard(ctx, options)
+      return await new Promise((resolve, reject) => {
+        canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')), 'image/png')
+      })
+    } finally {
+      // Safari 會限制所有 canvas 的記憶體用量，切版後立即釋放。
+      canvas.width = canvas.height = 0
+    }
+  }
+  return withTimeout(render(), RENDER_TIMEOUT_MS)
 }
 
 function isTouchDevice() {

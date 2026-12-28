@@ -3947,6 +3947,9 @@
     }
   },
   "teamShareCard": {
+    "layout": "カードのレイアウト",
+    "arena": "A バトルカード",
+    "poster": "B チームポスター",
     "open": "共有カード（画像）",
     "modalTitle": "チーム共有カード",
     "titleLabel": "チーム名",

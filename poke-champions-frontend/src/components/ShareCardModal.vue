@@ -1,14 +1,12 @@
 <script setup>
 /**
- * 隊伍分享卡片的預覽與儲存（Phase 7A）。
- * 卡片在畫面外以 1200×675 渲染，截成 PNG 後把成品顯示在彈窗裡——
- * 使用者看到的預覽就是會存下來的那張圖，手機上也能直接長按儲存。
+ * 預覽、長按儲存、下載與系統分享共用同一份 PNG。
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from './ui/BaseModal.vue'
 import BaseButton from './ui/BaseButton.vue'
-import TeamShareCard from './TeamShareCard.vue'
+import SegmentedControl from './ui/SegmentedControl.vue'
 import { buildCardMembers, teamWeaknesses, shareCardFileName } from '../utils/teamShareCard'
 import { loadCardArt, renderCardBlob, saveImageBlob } from '../utils/shareCardImage'
 import { trackEvent } from '../utils/analytics'
@@ -30,7 +28,12 @@ const props = defineProps({
 })
 const emit = defineEmits(['close'])
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
+const layout = ref('arena')
+const layouts = computed(() => [
+  { value: 'arena', label: t('teamShareCard.arena') },
+  { value: 'poster', label: t('teamShareCard.poster') },
+])
 
 const TITLE_MAX = 30
 const TEAM_ID_MAX = 16
@@ -40,10 +43,7 @@ const teamId = ref('')
 const status = ref('idle') // idle | working | ready | error
 const previewUrl = ref('')
 const saving = ref(false)
-const cardEl = ref(null)
-const art = ref([])
-const itemArt = ref([])
-
+let artwork = null
 let blob = null
 let runId = 0
 let debounceTimer = null
@@ -64,58 +64,58 @@ function setPreview(nextBlob) {
   previewUrl.value = nextBlob ? URL.createObjectURL(nextBlob) : ''
 }
 
-async function generate({ reloadArt = false } = {}) {
+async function generate() {
+  clearTimeout(debounceTimer)
   const run = ++runId
   status.value = 'working'
   try {
-    if (reloadArt || !art.value.length) {
-      const loaded = await loadCardArt(cardMembers.value)
-      if (run !== runId) return
-      art.value = loaded.art
-      itemArt.value = loaded.itemArt
-    }
-    await nextTick()
-    if (!cardEl.value) throw new Error('share card element missing')
-    const nextBlob = await renderCardBlob(cardEl.value)
+    // 同一隊伍修改文字或切版時，共用尚在載入或已解碼的圖片。
+    artwork ??= loadCardArt(cardMembers.value)
+    const images = await artwork
+    if (run !== runId) return
+    const nextBlob = await renderCardBlob({
+      layout: layout.value, members: cardMembers.value, ...images,
+      title: cardTitle.value, teamId: teamId.value.trim(), formatLabel: formatLabel.value,
+      weaknesses: weaknesses.value, locale: locale.value, t,
+    })
     if (run !== runId) return
     setPreview(nextBlob)
     status.value = 'ready'
   } catch (err) {
     if (run !== runId) return
+    artwork = null
     console.error('share card render failed', err)
     status.value = 'error'
   }
 }
 
-watch(
-  () => props.open,
-  (open) => {
-    clearTimeout(debounceTimer)
-    if (open) {
-      title.value = props.initialTitle.slice(0, TITLE_MAX)
-      teamId.value = props.initialTeamId.slice(0, TEAM_ID_MAX)
-      art.value = []
-      itemArt.value = []
-      setPreview(null)
-      // 等卡片（v-if）掛上再產圖
-      nextTick(() => generate({ reloadArt: true }))
-    } else {
-      runId++
-      status.value = 'idle'
-      setPreview(null)
-    }
-  },
-)
-
-// 改名稱或チームID後，停手一下再重產，避免逐字重畫
-watch([title, teamId], () => {
-  if (!props.open) return
+watch([() => props.open, () => props.open && cardMembers.value], ([open], [wasOpen]) => {
+  artwork = null
   clearTimeout(debounceTimer)
-  debounceTimer = setTimeout(() => generate(), 500)
-})
+  setPreview(null)
+  if (!open) {
+    runId++
+    status.value = 'idle'
+    return
+  }
+  if (!wasOpen) {
+    layout.value = 'arena'
+    title.value = props.initialTitle.slice(0, TITLE_MAX)
+    teamId.value = props.initialTeamId.slice(0, TEAM_ID_MAX)
+  }
+  generate()
+}, { immediate: true })
+
+// 輸入時立即停用儲存，等停手再產圖，避免存到上一版。
+function scheduleEdit() {
+  runId++
+  status.value = 'working'
+  clearTimeout(debounceTimer)
+  debounceTimer = setTimeout(generate, 350)
+}
 
 async function save() {
-  if (!blob || saving.value) return
+  if (!blob || status.value !== 'ready' || saving.value) return
   saving.value = true
   try {
     const result = await saveImageBlob(blob, shareCardFileName(), {
@@ -145,6 +145,10 @@ onBeforeUnmount(() => {
 <template>
   <BaseModal :open="open" :title="t('teamShareCard.modalTitle')" max-width="720px" @close="close">
     <div class="scm">
+      <SegmentedControl
+        v-model="layout" :options="layouts" :aria-label="t('teamShareCard.layout')"
+        class="scm-layout" stretch @change="generate"
+      />
       <div class="scm-preview" :class="{ 'is-working': status === 'working' }" aria-live="polite">
         <img v-if="previewUrl" :src="previewUrl" class="scm-preview-img" :alt="t('teamShareCard.previewAlt', { title: cardTitle })" />
         <div v-if="status === 'working'" class="scm-overlay">
@@ -153,11 +157,11 @@ onBeforeUnmount(() => {
         </div>
         <div v-else-if="status === 'error'" class="scm-overlay scm-overlay-error" role="alert">
           <span>{{ t('teamShareCard.error') }}</span>
-          <BaseButton size="sm" icon="refresh" @click="generate({ reloadArt: true })">{{ t('teamShareCard.retry') }}</BaseButton>
+          <BaseButton size="sm" icon="refresh" @click="generate">{{ t('teamShareCard.retry') }}</BaseButton>
         </div>
       </div>
 
-      <div class="scm-fields">
+      <div class="scm-fields" @input="scheduleEdit">
         <label class="scm-field">
           <span class="scm-label">{{ t('teamShareCard.titleLabel') }}</span>
           <input v-model="title" class="scm-input" type="text" :maxlength="TITLE_MAX" :placeholder="t('teamShareCard.defaultTitle')" />
@@ -178,27 +182,15 @@ onBeforeUnmount(() => {
       </BaseButton>
     </template>
   </BaseModal>
-
-  <!-- 畫面外的實際卡片：html2canvas 的截圖來源 -->
-  <Teleport to="body">
-    <div v-if="open" class="scm-stage" aria-hidden="true">
-      <div ref="cardEl">
-        <TeamShareCard
-          :members="cardMembers"
-          :title="cardTitle"
-          :format-label="formatLabel"
-          :team-id="teamId.trim()"
-          :weaknesses="weaknesses"
-          :art="art"
-          :item-art="itemArt"
-        />
-      </div>
-    </div>
-  </Teleport>
 </template>
 
 <style scoped>
 .scm { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; }
+.scm-layout { align-self: center; }
+@media (max-width: 768px) {
+  .scm-layout { align-self: stretch; }
+  .scm-layout :deep(.segment) { white-space: normal; }
+}
 
 .scm-preview {
   position: relative;
@@ -245,13 +237,4 @@ onBeforeUnmount(() => {
 }
 .scm-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .scm-hint { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
-
-.scm-stage {
-  position: fixed;
-  top: 0;
-  left: -20000px;
-  width: 1200px;
-  height: 675px;
-  pointer-events: none;
-}
 </style>

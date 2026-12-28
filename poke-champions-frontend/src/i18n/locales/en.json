@@ -3950,6 +3950,9 @@
     }
   },
   "teamShareCard": {
+    "layout": "Card layout",
+    "arena": "A · Battle card",
+    "poster": "B · Team poster",
     "open": "Share card (image)",
     "modalTitle": "Team share card",
     "titleLabel": "Team name",

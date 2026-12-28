@@ -3950,6 +3950,9 @@
     }
   },
   "teamShareCard": {
+    "layout": "分享圖版型",
+    "arena": "A 競技卡",
+    "poster": "B 陣容海報",
     "open": "分享卡片（圖片）",
     "modalTitle": "隊伍分享卡片",
     "titleLabel": "隊伍名稱",
