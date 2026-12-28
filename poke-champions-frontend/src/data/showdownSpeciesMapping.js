@@ -21,7 +21,53 @@ export const SHOWDOWN_SPECIES_OVERRIDES = {
   'tauros-paldea-combat-breed': 'Tauros-Paldea-Combat',
   'tauros-paldea-blaze-breed': 'Tauros-Paldea-Blaze',
   'tauros-paldea-aqua-breed': 'Tauros-Paldea-Aqua',
+  // 預設形態：本站 apiName 帶形態名，Showdown 只寫種族名；雌性寫成 -F
+  'basculegion-male': 'Basculegion',
+  'basculegion-female': 'Basculegion-F',
+  'meowstic-male': 'Meowstic',
+  'meowstic-female': 'Meowstic-F',
+  'indeedee-male': 'Indeedee',
+  'indeedee-female': 'Indeedee-F',
+  'pyroar-male': 'Pyroar',
+  'aegislash-shield': 'Aegislash',
+  'gourgeist-average': 'Gourgeist',
+  'lycanroc-midday': 'Lycanroc',
+  'mimikyu-disguised': 'Mimikyu',
+  'morpeko-full-belly': 'Morpeko',
+  'palafin-zero': 'Palafin',
+  'tatsugiri-curly': 'Tatsugiri',
+  'toxtricity-amped': 'Toxtricity',
+  // Showdown 的 Maushold 是三隻家庭，四隻家庭要加 -Four
+  'maushold-family-of-three': 'Maushold',
+  'maushold-family-of-four': 'Maushold-Four',
+  'greninja-battle-bond': 'Greninja-Bond',
+  'squawkabilly-green-plumage': 'Squawkabilly',
+  'squawkabilly-blue-plumage': 'Squawkabilly-Blue',
+  'squawkabilly-yellow-plumage': 'Squawkabilly-Yellow',
+  'squawkabilly-white-plumage': 'Squawkabilly-White',
 }
+
+/**
+ * 匯入專用：Showdown 有、但本站名冊沒有單獨收錄的形態 → 能力與特性相同的 apiName。
+ * 怒鸚哥的名冊只有綠羽毛與黃羽毛：藍同綠（隱藏特性毅力）、白同黃（隱藏特性強行）。
+ */
+export const SHOWDOWN_IMPORT_FALLBACKS = {
+  'Squawkabilly-Blue': 'squawkabilly-green-plumage',
+  'Squawkabilly-White': 'squawkabilly-yellow-plumage',
+}
+
+/**
+ * 匯入專用：形態只有外觀不同的物種。Showdown 會寫成 Vivillon-Fancy、Florges-Blue 等，
+ * 本站名冊只有一筆，匯入時去掉後綴。能力不同的形態（例：地區形態）不可列入。
+ */
+export const COSMETIC_FORM_SPECIES = [
+  'Vivillon',
+  'Florges',
+  'Furfrou',
+  'Alcremie',
+  'Polteageist',
+  'Sinistcha',
+]
 
 /**
  * Pokemon Showdown 官方可識別的 Mega slug（含 X / Y）。

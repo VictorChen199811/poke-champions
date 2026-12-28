@@ -5,6 +5,8 @@
  * 只負責「解析文字」與「名稱比對」這類純函式；實際抓招式／特性清單由呼叫端處理。
  */
 
+import { COSMETIC_FORM_SPECIES, SHOWDOWN_IMPORT_FALLBACKS } from '../data/showdownSpeciesMapping'
+import { genderShortSlug } from './limitlessSpeciesId'
 import { apiNameToShowdownSpecies } from './showdownTeamExport'
 
 export const MAX_TEAM_SIZE = 6
@@ -119,14 +121,28 @@ export function findByName(list, name, extraKeys) {
   return (list || []).find((x) => nameKeys(x, extraKeys ? extraKeys(x) : []).includes(target)) || null
 }
 
+/** 名冊沒有單獨收錄的形態 → 改用哪個名稱找；不需要替換時回傳空字串 */
+function fallbackSpeciesName(name) {
+  const target = normalizeName(name)
+  const same = Object.keys(SHOWDOWN_IMPORT_FALLBACKS).find((k) => normalizeName(k) === target)
+  if (same) return SHOWDOWN_IMPORT_FALLBACKS[same]
+  const lower = name.toLowerCase()
+  return COSMETIC_FORM_SPECIES.find((base) => lower.startsWith(`${base.toLowerCase()}-`)) || ''
+}
+
 /**
  * 種族名稱 → 名冊中的寶可夢（只找非 Mega；Showdown 的 *-Mega 以道具表達，回退為基礎形態）
  */
 export function findSpecies(roster, speciesName) {
   const nonMega = (roster || []).filter((p) => !(p.mega || p.isMega))
-  const extra = (p) => [apiNameToShowdownSpecies(p.apiName)]
+  // Showdown 寫法之外，也接受 Limitless 的性別短後綴（Basculegion-M）
+  const extra = (p) => [apiNameToShowdownSpecies(p.apiName), genderShortSlug(p.apiName)]
+  const name = String(speciesName || '').trim()
+  // 超級花葉蒂由永恆之花進化，不是一般花葉蒂
+  const base = /^Floette-Mega$/i.test(name) ? 'Floette-Eternal' : name.replace(/-Mega(?:-[XYZ])?$/i, '')
   return (
-    findByName(nonMega, speciesName, extra) ||
-    findByName(nonMega, String(speciesName || '').replace(/-Mega(?:-[XY])?$/i, ''), extra)
+    findByName(nonMega, name, extra) ||
+    findByName(nonMega, base, extra) ||
+    findByName(nonMega, fallbackSpeciesName(name), extra)
   )
 }
