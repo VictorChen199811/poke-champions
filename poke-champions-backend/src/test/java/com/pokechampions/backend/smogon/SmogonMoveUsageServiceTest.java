@@ -78,12 +78,37 @@ class SmogonMoveUsageServiceTest {
         var snapshot = SmogonMoveUsageService.parseChaos(
                 new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
                 "single", "2026-11", "gen9championsbssregmc", 1630, "u", mapper);
-        var rows = snapshot.singlesSpreads().get("garchomp");
+        var summary = snapshot.singlesSpreads().get("garchomp");
+        assertEquals(List.of(new SmogonSpreads.Nature("jolly", 45.0),
+                new SmogonSpreads.Nature("impish", 35.0),
+                new SmogonSpreads.Nature("adamant", 20.0)), summary.natures());
+        var rows = summary.spreads();
         assertEquals(List.of(45.0, 35.0, 10.0), rows.stream().map(SmogonSpreads.Spread::percent).toList());
         assertEquals(32, rows.getFirst().statPoints().get("atk"));
         assertEquals(2, rows.get(1).statPoints().get("spd"));
-        assertEquals(100.0, snapshot.singlesSpreads().get("indeedee-female").getFirst().percent());
+        assertEquals(100.0, snapshot.singlesSpreads().get("indeedee-female").spreads().getFirst().percent());
         assertTrue(snapshot.singlesSpreads().containsKey("charizard-mega-x"));
         assertEquals(1.0, snapshot.moves().getFirst().rate());
+    }
+
+    @Test
+    void natureUsageIncludesAllSpreadsEvenWhenNoPointsAreAllocated() throws Exception {
+        String json = """
+                {"data":{
+                  "Pikachu":{"Spreads":{"Timid:0/0/0/0/0/0":2, "Timid:0/0/0/32/2/32":1,
+                      "Modest:2/0/0/32/0/32":1}},
+                  "Eevee":{"Spreads":{"Bold:0/0/0/0/0/0":1}},
+                  "Ditto":{"Spreads":{"Hardy:0/0/0/0/0/0":0}}
+                }}
+                """;
+        var bySpecies = SmogonMoveUsageService.parseChaos(
+                new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
+                "single", "2026-11", "gen9championsbssregmc", 1630, "u", new BattleDataSpeciesMapper())
+                .singlesSpreads();
+        assertEquals(List.of(new SmogonSpreads.Nature("timid", 75.0), new SmogonSpreads.Nature("modest", 25.0)),
+                bySpecies.get("pikachu").natures());
+        assertTrue(bySpecies.get("eevee").spreads().isEmpty());
+        assertEquals(List.of(new SmogonSpreads.Nature("bold", 100.0)), bySpecies.get("eevee").natures());
+        assertEquals(SmogonSpreads.Summary.EMPTY, bySpecies.get("ditto"));
     }
 }

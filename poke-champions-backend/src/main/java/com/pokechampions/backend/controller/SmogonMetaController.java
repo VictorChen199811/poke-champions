@@ -1,6 +1,7 @@
 package com.pokechampions.backend.controller;
 
 import com.pokechampions.backend.smogon.SmogonMoveUsageService;
+import com.pokechampions.backend.smogon.SmogonSpreads;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -20,7 +21,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/meta/smogon")
-@Tag(name = "Smogon 統計", description = "Smogon 每月公開統計（Pokémon Showdown 的 Champions 格式）彙整的招式使用率與單打配點。")
+@Tag(name = "Smogon 統計", description = "Smogon 每月公開統計（Pokémon Showdown 的 Champions 格式）彙整的招式使用率與單打性格、配點。")
 public class SmogonMetaController {
 
     private final SmogonMoveUsageService service;
@@ -30,15 +31,16 @@ public class SmogonMetaController {
     }
 
     @GetMapping("/singles/{speciesId}/spreads")
-    @Operation(summary = "Champions 單打常見配點", description = "以本站 apiName 查詢，跨性格合併相同配點，採用率為該寶可夢的加權百分比。")
+    @Operation(summary = "Champions 單打常見性格與配點", description = "以本站 apiName 查詢，性格與配點各自統計，採用率為該寶可夢的加權百分比。")
     public ResponseEntity<Map<String, Object>> singlesSpreads(@PathVariable String speciesId) {
         try {
             var snapshot = service.get("single");
+            var summary = snapshot.singlesSpreads().getOrDefault(speciesId, SmogonSpreads.Summary.EMPTY);
             Map<String, Object> body = Map.of(
                     "source", "smogon", "sourceUrl", snapshot.sourceUrl(),
                     "battleMode", snapshot.battleMode(), "speciesId", speciesId,
                     "month", snapshot.month(), "formatId", snapshot.formatId(), "rating", snapshot.rating(),
-                    "spreads", snapshot.singlesSpreads().getOrDefault(speciesId, List.of()));
+                    "spreads", summary.spreads(), "natures", summary.natures());
             return ResponseEntity.ok()
                     .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
                     .body(body);

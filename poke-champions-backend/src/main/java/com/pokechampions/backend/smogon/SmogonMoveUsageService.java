@@ -83,7 +83,7 @@ public class SmogonMoveUsageService {
             double totalPokemonWeight,
             String sourceUrl,
             List<MoveUsage> moves,
-            Map<String, List<SmogonSpreads.Spread>> singlesSpreads,
+            Map<String, SmogonSpreads.Summary> singlesSpreads,
             Instant fetchedAt) {}
 
     /** 取得指定模式（single / double）的最新招式使用率；快取 24 小時。 */
@@ -204,7 +204,7 @@ public class SmogonMoveUsageService {
                                BattleDataSpeciesMapper mapper)
             throws IOException {
         Map<String, Double> moveWeights = new HashMap<>();
-        Map<String, List<SmogonSpreads.Spread>> singlesSpreads = new HashMap<>();
+        Map<String, SmogonSpreads.Summary> singlesSpreads = new HashMap<>();
         double totalWeight = 0;
         long battles = 0;
         try (JsonParser p = new JsonFactory().createParser(in)) {
