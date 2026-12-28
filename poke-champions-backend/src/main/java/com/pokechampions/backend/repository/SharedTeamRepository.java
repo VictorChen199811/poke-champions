@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import org.springframework.data.repository.query.Param;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -20,6 +21,20 @@ public interface SharedTeamRepository extends JpaRepository<SharedTeam, Long> {
     boolean existsByShareCode(String shareCode);
 
     boolean existsBySourceKey(String sourceKey);
+
+    List<SharedTeam> findBySourceKeyIn(Collection<String> sourceKeys);
+
+    /** 只更新自動匯入隊伍的內容，不動分享碼、瀏覽數、檢舉數等欄位（避免蓋掉同時發生的瀏覽數累加） */
+    @Modifying
+    @Query(value = """
+            UPDATE shared_team
+            SET team_snapshot = CAST(:snapshot AS jsonb),
+                preview_pokemon_ids = CAST(:previews AS jsonb),
+                updated_at = CURRENT_TIMESTAMP
+            WHERE source_key = :sourceKey
+            """, nativeQuery = true)
+    int updateImportedContent(@Param("sourceKey") String sourceKey, @Param("snapshot") String snapshot,
+                              @Param("previews") String previews);
 
     List<SharedTeam> findByOwnerIdOrderByCreatedAtDesc(Long ownerId);
 

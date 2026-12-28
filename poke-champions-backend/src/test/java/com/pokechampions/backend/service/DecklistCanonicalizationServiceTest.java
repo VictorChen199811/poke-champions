@@ -116,4 +116,19 @@ class DecklistCanonicalizationServiceTest {
         assertEquals("indeedee-male", service.normalizeSpeciesId("indeedee-m"));
         assertEquals("indeedee-male", service.normalizeSpeciesId("indeedee"));
     }
+
+    // ─── 道具表缺的道具：item 記為 NONE，但保留原名供日後對應 ─────────
+    @Test
+    void unknown_item_keeps_its_original_name() {
+        List<?> result = (List<?>) service.normalizeDecklist(List.of(
+                Map.of("id", "incineroar", "item", "Assault Vest"),
+                Map.of("id", "incineroar", "item", "Choice Scarf"),
+                Map.of("id", "incineroar", "item", "NONE")));
+
+        Map<?, ?> unknown = (Map<?, ?>) result.get(0);
+        assertEquals("NONE", unknown.get("item"));
+        assertEquals("Assault Vest", unknown.get("unknownItem"));
+        assertFalse(((Map<?, ?>) result.get(1)).containsKey("unknownItem"));
+        assertFalse(((Map<?, ?>) result.get(2)).containsKey("unknownItem"));
+    }
 }
