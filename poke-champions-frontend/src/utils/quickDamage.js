@@ -91,13 +91,17 @@ export function fillOpponents(slots, ranked) {
   })
 }
 
-export function calculateMatchup(attacker, defender, move, field, custom) {
+export function quickScenario(attacker, defender, move, field, custom) {
   if (!attacker?.types?.length || !defender?.types?.length || !move) return null
-  const sc = makeDamageScenario(attacker, defender, field, move,
+  return makeDamageScenario(attacker, defender, field, move,
     custom?.options || { hits: null, moveCondition: false, rageFistHits: 0 },
     {
       spreadHitsMultiple: field.spreadHitsMultiple, lastRespects: custom?.lastRespects,
       abilityCondition: custom?.box.abilityCondition,
     })
+}
+
+export function calculateMatchup(attacker, defender, move, field, custom) {
+  const sc = quickScenario(attacker, defender, move, field, custom)
   return sc ? withPercent(calcScenario(sc)) : null
 }

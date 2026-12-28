@@ -1,6 +1,7 @@
 import { speciesWeight } from '../data/speciesWeights'
 import { FIXED_POWERLESS } from './moveTraits'
 import { formatKoPercent } from './damageCalc'
+import { calcScenario } from './damageScenario'
 
 export function moveTypeName(m) {
   const tp = m?.type
@@ -144,4 +145,19 @@ export function describeKo(r, t) {
     level: 'chance',
     text: t('damageCalc.koChance', { n: ko.hits, pct: formatKoPercent(ko.chance) }) + sr,
   }
+}
+
+export function hpBeforeHit(result) {
+  return Math.max(0, result.curHp - (result.srDmg || 0))
+}
+
+// Recalculate through the engine: a critical hit can bypass ranks and screens.
+// Forced and prevented critical hits produce just one attainable outcome.
+export function damageVariants(scenario, result) {
+  if (result.immune || result.fixed) return [result]
+  const other = withPercent(calcScenario({
+    ...scenario, attacker: { ...scenario.attacker, crit: !scenario.attacker.crit },
+  }))
+  if (!other || other.crit === result.crit) return [result]
+  return result.crit ? [other, result] : [result, other]
 }

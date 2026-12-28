@@ -9,9 +9,14 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { liveProfile, rivalSpeed } from '../utils/buildGoals'
 import { buildMegaCandidatesByDex, resolveEffectivePokemon } from '../utils/battleRules'
 import {
-  makeDamageScenario, withPercent, describeKo, moveTypeName, moveSlug,
+  makeDamageScenario, withPercent, describeKo, moveTypeName, moveSlug, hpBeforeHit,
   isMega, isPhysicalMove, normalizeTypesFromPokemon, speedOf, computeStat,
 } from '../utils/damageInputs'
+import BaseModal from '../components/ui/BaseModal.vue'
+import BaseButton from '../components/ui/BaseButton.vue'
+import DamageDetails from '../components/DamageDetails.vue'
+import DamageMeter from '../components/DamageMeter.vue'
+import { quickScenario } from '../utils/quickDamage'
 import QuickDamagePanel from '../components/QuickDamagePanel.vue'
 import SectionJumps from '../components/ui/SectionJumps.vue'
 import { useBattlePreference } from '../composables/useBattlePreference'
@@ -585,7 +590,7 @@ async function loadCatalogs() {
 
 /* ── 特性選單 ── */
 function abilityData(box, slug) {
-  return box.abilityOptions.find((a) => String(a.name).toLowerCase() === slug) || abilityCatalogBySlug.value.get(slug) || null
+  return box.abilityOptions?.find((a) => String(a.name).toLowerCase() === slug) || abilityCatalogBySlug.value.get(slug) || null
 }
 /** 特性名稱：特性圖鑑的在地化名稱；冠軍賽新特性若圖鑑還沒有中文／日文名稱，用 i18n 的備援名稱 */
 function abilityLabel(box, slug) {
@@ -755,57 +760,47 @@ const koTextOf = (result) => describeKo(result, t)
 const koText = computed(() => koTextOf(damagePreview.value))
 
 /** 無效的原因：屬性、特性、道具、精神場地、招式失敗 */
-const immuneText = computed(() => {
-  const r = damagePreview.value
+function immuneReason(r, box) {
   if (!r?.immune) return ''
   const reason = r.immuneReason
   if (reason === 'type') return t('damageCalc.immuneResult', { type: t('pokemon.types.' + r.moveType) })
   if (reason === 'psychic-terrain') return t('damageCalc.immunePsychicTerrain')
   if (reason === 'fail') return t('damageCalc.immuneFail')
   if (reason === 'air-balloon') return t('damageCalc.immuneByItem', { name: t('damageCalc.itemAirBalloon') })
-  return t('damageCalc.immuneByAbility', { name: abilityLabel(defender, reason) })
-})
+  return t('damageCalc.immuneByAbility', { name: abilityLabel(box, reason) })
+}
 
-const damageBar = computed(() => {
-  const preview = damagePreview.value
-  if (!preview || preview.immune) return null
-  const hpPct = preview.hp > 0 ? Math.round((preview.curHp / preview.hp) * 1000) / 10 : 100
-  const min = Math.max(0, Math.min(preview.pctMin, preview.pctMax))
-  const max = Math.max(0, Math.max(preview.pctMin, preview.pctMax))
-  const cappedMin = Math.min(hpPct, min)
-  const cappedMax = Math.min(hpPct, max)
+// Keep inspection independent from the editable advanced configuration.
+const quickDetails = ref(null)
+const advancedDetails = ref(false)
+function closeDetails() {
+  quickDetails.value = null
+  advancedDetails.value = false
+}
+watch([calcMode, handoff], closeDetails)
+function detailSide(box, profile) {
+  const ability = localizedName(profile?.ability) || (box.ability ? abilityLabel(box, box.ability) : t('quickCalc.noAbility'))
+  let item = t('damageCalc.itemNone')
+  if (isMega(box.pokemon)) item = t('damageCalc.megaStone')
+  else if (box.item) {
+    const held = profile?.held
+    item = localizedName(held) || localizedName(itemCatalogBySlug.value.get(box.item))
+      || (typeof held === 'string' ? held : '') || slugFallbackName(box.item)
+    if (box.item === 'other-item') item = (held && held !== box.item ? item + ' · ' : '') + t('quickCalc.unsupported')
+  }
+  return { box, ability, item, source: profile?.source }
+}
+const detail = computed(() => {
+  const match = quickDetails.value
+  if (!match && !(advancedDetails.value && damagePreview.value)) return null
+  const { attack, target, move, result, profiles } = match || {
+    attack: attacker, target: defender, move: selectedMove.value, result: damagePreview.value,
+  }
+  const scenario = match ? quickScenario(attack, target, move, field, match.custom) : goalScenario.value
   return {
-    min,
-    max,
-    remaining: hpPct,
-    left: cappedMin,
-    width: Math.max(0, cappedMax - cappedMin),
-    overflow: Math.max(0, Math.round((max - hpPct) * 10) / 10),
+    scenario, result, move: moveLabel(move), immuneText: immuneReason(result, target),
+    sides: [detailSide(attack, profiles?.[0]), detailSide(target, profiles?.[1])],
   }
-})
-
-/** 結果卡上的生效條件 */
-const activeConditions = computed(() => {
-  const r = damagePreview.value
-  if (!r || r.immune) return []
-  const list = []
-  const rankText = (n) => (n > 0 ? '+' + n : String(n))
-  if (attacker.rank) list.push(t('damageCalc.condAtkRank', { rank: rankText(attacker.rank) }))
-  if (defender.rank) list.push(t('damageCalc.condDefRank', { rank: rankText(defender.rank) }))
-  if (r.crit) list.push(t('damageCalc.crit'))
-  if (field.weather) list.push(t('damageCalc.' + WEATHERS.find((w) => w.id === field.weather).label))
-  if (field.terrain) list.push(t('damageCalc.' + TERRAINS.find((x) => x.id === field.terrain).label))
-  if (attacker.ability && !atkAbilityNoEffect.value) list.push(abilityLabel(attacker, attacker.ability))
-  if (defender.ability && !defAbilityNoEffect.value) {
-    list.push(r.defAbilityIgnored
-      ? t('damageCalc.condAbilityIgnored', { name: abilityLabel(defender, defender.ability) })
-      : abilityLabel(defender, defender.ability))
-  }
-  if (attacker.status) list.push(t('damageCalc.condAtkStatus', { status: t('damageCalc.' + STATUS_CONDITIONS.find((s) => s.id === attacker.status).label) }))
-  if (defender.status) list.push(t('damageCalc.condDefStatus', { status: t('damageCalc.' + STATUS_CONDITIONS.find((s) => s.id === defender.status).label) }))
-  if (attacker.hpPct < 100) list.push(t('damageCalc.condAtkHp', { pct: attacker.hpPct }))
-  if (defender.hpPct < 100) list.push(t('damageCalc.condDefHp', { pct: defender.hpPct }))
-  return list
 })
 
 /* ── 比較 ── */
@@ -1380,7 +1375,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
         <QuickDamagePanel
           v-if="!advanced" ref="quickPanel" :key="handoff" :batch="calcMode === 'batch'" :roster="allPokemon" :field="field"
           :members="teamMembers" :advanced-source="advancedSource" :initial-attack="attacker.pokemon" :initial-target="defender.pokemon"
-          @edit="editQuickResult"
+          @edit="editQuickResult" @inspect="quickDetails = $event"
         />
       </KeepAlive>
       <div v-if="advanced" class="calc-grid">
@@ -1938,137 +1933,65 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 
     <!-- ═══════════ 結果（sticky 底部）═══════════ -->
     <div v-if="advanced" class="result-sticky">
-      <section v-if="damagePreview && damagePreview.immune" class="result-card result-immune" aria-live="polite">
-        <div class="result-top">
-          <div class="result-left">
-            <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">{{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}</p>
-            <div class="result-actions">
-              <button
-                type="button"
-                class="toggle-chip small"
-                :class="{ active: isPinned(selectedMove) }"
-                :aria-pressed="isPinned(selectedMove)"
-                :disabled="!isPinned(selectedMove) && pinnedMoves.length >= MAX_COMPARE"
-                :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
-                @click="togglePin(selectedMove)"
-              >
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">push_pin</span>
-                {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
-              </button>
-              <button type="button" class="toggle-chip small" @click="copyShareLink">
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
-                {{ t('damageCalc.shareLink') }}
-              </button>
-              <button type="button" class="toggle-chip small" @click="shareCalcOnX">
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">send</span>
-                {{ t('share.x') }}
-              </button>
-              <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
-            </div>
-          </div>
-          <div class="result-center">
-            <span class="dmg-range">0</span>
-            <span class="dmg-label">{{ immuneText }}</span>
-          </div>
+      <section v-if="damagePreview" class="result-card" aria-live="polite">
+        <button type="button" class="summary-button" aria-haspopup="dialog" @click="advancedDetails = true">
+          <span class="move-summary">
+            <span class="type-badge" :class="damagePreview.moveType">{{ t('pokemon.types.' + damagePreview.moveType) }}</span>
+            <b>{{ moveLabel(selectedMove) }}</b>
+            <small v-if="damagePreview.crit">{{ t('damageCalc.critTitle') }}</small>
+            <small v-if="damagePreview.fixed">{{ t('damageCalc.fixedDamage') }}</small>
+            <small v-if="damagePreview.nHits > 1">{{ damagePreview.parentalBond ? t('damageCalc.parentalBondHits') : t('damageCalc.hitN', { n: damagePreview.nHits }) }}</small>
+          </span>
+          <span v-if="damagePreview.immune">{{ immuneReason(damagePreview, defender) }}</span>
+          <span v-else-if="!hpBeforeHit(damagePreview)">{{ t('damageCalc.rockKo') }}</span>
+          <span v-else class="summary-range">
+            <strong>{{ damagePreview.min }}–{{ damagePreview.max }}</strong>
+            <span>{{ damagePreview.pctMin }}–{{ damagePreview.pctMax }}%</span>
+            <b v-if="koText">{{ koText.text }}</b>
+            <DamageMeter :result="damagePreview" />
+          </span>
+          <span class="details-link">{{ t('damageCalc.details') }}<span translate="no" class="material-symbols-rounded" aria-hidden="true">expand_less</span></span>
+        </button>
+        <div class="result-actions">
+          <button
+            type="button"
+            class="toggle-chip small"
+            :class="{ active: isPinned(selectedMove) }"
+            :aria-pressed="isPinned(selectedMove)"
+            :disabled="!isPinned(selectedMove) && pinnedMoves.length >= MAX_COMPARE"
+            :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
+            @click="togglePin(selectedMove)"
+          >
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">push_pin</span>
+            {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
+          </button>
+          <button type="button" class="toggle-chip small" @click="copyShareLink">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
+            {{ t('damageCalc.shareLink') }}
+          </button>
+          <button type="button" class="toggle-chip small" @click="shareCalcOnX">
+            <span translate="no" class="material-symbols-rounded" aria-hidden="true">send</span>
+            {{ t('share.x') }}
+          </button>
+          <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
         </div>
-      </section>
-      <section v-else-if="damagePreview" class="result-card" aria-live="polite">
-        <div class="result-top">
-          <div class="result-left">
-            <h2>{{ t('damageCalc.resultTitle') }}</h2>
-            <p class="result-move">
-              {{ moveLabel(selectedMove) }} · {{ t('damageCalc.levelTag', { level: 50 }) }}
-              <span v-if="damagePreview.moveType !== moveTypeName(selectedMove)" class="result-type">→ {{ t('pokemon.types.' + damagePreview.moveType) }}</span>
-            </p>
-            <div class="result-actions">
-              <button
-                type="button"
-                class="toggle-chip small"
-                :class="{ active: isPinned(selectedMove) }"
-                :aria-pressed="isPinned(selectedMove)"
-                :disabled="!isPinned(selectedMove) && pinnedMoves.length >= MAX_COMPARE"
-                :title="t('damageCalc.compareHint', { n: MAX_COMPARE })"
-                @click="togglePin(selectedMove)"
-              >
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">push_pin</span>
-                {{ isPinned(selectedMove) ? t('damageCalc.compareUnpin') : t('damageCalc.comparePin') }}
-              </button>
-              <button type="button" class="toggle-chip small" @click="copyShareLink">
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">link</span>
-                {{ t('damageCalc.shareLink') }}
-              </button>
-              <button type="button" class="toggle-chip small" @click="shareCalcOnX">
-                <span translate="no" class="material-symbols-rounded" aria-hidden="true">send</span>
-                {{ t('share.x') }}
-              </button>
-              <span v-if="shareStatus" class="hint-muted small" role="status">{{ shareStatus }}</span>
-            </div>
-          </div>
-          <div class="result-center">
-            <span class="dmg-range">{{ damagePreview.min }} — {{ damagePreview.max }}</span>
-            <span class="dmg-label">
-              {{ t('damageCalc.damageRange') }}
-              <template v-if="damagePreview.nHits > 1">· {{ damagePreview.parentalBond ? t('damageCalc.parentalBondHits') : t('damageCalc.hitN', { n: damagePreview.nHits }) }}</template>
-              <template v-if="damagePreview.fixed">· {{ t('damageCalc.fixedDamage') }}</template>
-            </span>
-            <span v-if="koText" class="ko-text" :class="'ko-' + koText.level">{{ koText.text }}</span>
-          </div>
-          <div class="result-right">
-            <div v-if="damageBar" class="damage-bar-wrap">
-              <div class="damage-bar-top">
-                <span class="result-hp">{{ t('damageCalc.hpPercent', { min: damagePreview.pctMin, max: damagePreview.pctMax }) }}</span>
-                <span v-if="damageBar.overflow > 0" class="damage-bar-overflow">{{ t('damageCalc.overflowPct', { pct: damageBar.overflow }) }}</span>
-              </div>
-              <div class="damage-bar-track" role="img" :aria-label="t('damageCalc.hpPercent', { min: damageBar.min, max: damageBar.max })">
-                <!-- 目前 HP 以外（已損失）的部分 -->
-                <div v-if="damageBar.remaining < 100" class="damage-bar-lost" :style="{ left: `${damageBar.remaining}%`, width: `${100 - damageBar.remaining}%` }" />
-                <!-- 0% → min: 保證最小傷害（實心） -->
-                <div
-                  class="damage-bar-base"
-                  :style="{ width: `${damageBar.left}%` }"
-                />
-                <!-- min → max: 浮動範圍（半透明延伸） -->
-                <div
-                  class="damage-bar-range"
-                  :style="{ left: `${damageBar.left}%`, width: `${damageBar.width}%` }"
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-        <div v-if="damagePreview.srDmg" class="sr-result">
-          <span translate="no" class="material-symbols-rounded sr-icon" aria-hidden="true">landscape</span>
-          <span>{{ t('damageCalc.srResult', { dmg: damagePreview.srDmg, pct: damagePreview.srPct }) }}</span>
-        </div>
-        <ul v-if="activeConditions.length" class="cond-chips" :aria-label="t('damageCalc.activeConditions')">
-          <li v-for="c in activeConditions" :key="c">{{ c }}</li>
-        </ul>
-        <dl class="result-meta">
-          <div v-if="!damagePreview.fixed"><dt>{{ t('damageCalc.metaStab') }}</dt><dd>×{{ damagePreview.stab }}</dd></div>
-          <div><dt>{{ t('damageCalc.metaType') }}</dt><dd>×{{ damagePreview.typeMult }}</dd></div>
-          <div v-if="damagePreview.screenApplied"><dt>{{ t('damageCalc.metaScreen') }}</dt><dd>×{{ isDoubles ? '2/3' : '0.5' }}</dd></div>
-          <div v-if="damagePreview.spread"><dt>{{ t('damageCalc.metaSpread') }}</dt><dd>×0.75</dd></div>
-          <div v-if="isDoubles && atkField.helpingHand"><dt>{{ t('damageCalc.metaHelpingHand') }}</dt><dd>×1.5</dd></div>
-          <div v-if="isDoubles && defField.friendGuard"><dt>{{ t('damageCalc.metaFriendGuard') }}</dt><dd>×0.75</dd></div>
-          <div v-if="damagePreview.typeBoostActivated"><dt>{{ t('damageCalc.metaTypeBoost') }}</dt><dd>×1.2</dd></div>
-          <div v-if="damagePreview.berryActivated"><dt>{{ t('damageCalc.metaBerry') }}</dt><dd>×{{ defender.ability === 'ripen' ? 0.25 : 0.5 }}</dd></div>
-          <div v-if="damagePreview.burnApplied"><dt>{{ t('damageCalc.metaBurn') }}</dt><dd>×0.5</dd></div>
-          <template v-if="!damagePreview.fixed">
-            <div><dt>{{ t('damageCalc.metaPower') }}</dt><dd>{{ damagePreview.power }}</dd></div>
-            <div><dt>{{ t('damageCalc.metaAtk') }}</dt><dd>{{ damagePreview.A }}</dd></div>
-            <div><dt>{{ t('damageCalc.metaDef') }}</dt><dd>{{ damagePreview.D }}</dd></div>
-          </template>
-          <div><dt>{{ t('damageCalc.metaHp') }}</dt><dd>{{ damagePreview.curHp < damagePreview.hp ? damagePreview.curHp + ' / ' : '' }}{{ damagePreview.hp }}</dd></div>
-        </dl>
-        <p v-if="damagePreview.nHits > 1" class="hint-muted small per-hit">
-          {{ t('damageCalc.perHit') }}
-          <span v-for="(h, i) in damagePreview.hitRolls" :key="i">{{ i ? ' / ' : '' }}{{ h[0] }}–{{ h[15] }}</span>
-        </p>
       </section>
       <p v-else-if="attacker.pokemon && defender.pokemon && selectedMove" class="result-hint">{{ t('damageCalc.noDamage') }}</p>
       <p v-else class="result-hint">{{ t('damageCalc.needAll') }}</p>
     </div>
+
+    <BaseModal :open="!!detail" max-width="540px" @close="closeDetails">
+      <template #title>
+        {{ t('damageCalc.detailsTitle') }}
+        <span class="detail-level">{{ t('damageCalc.levelTag', { level: 50 }) }}</span>
+      </template>
+      <DamageDetails v-if="detail" v-bind="detail" />
+      <template v-if="quickDetails" #footer>
+        <BaseButton class="detail-edit" variant="primary" icon="tune" @click="editQuickResult(quickDetails)">
+          {{ t('quickCalc.editAdvanced') }}
+        </BaseButton>
+      </template>
+    </BaseModal>
 
     <!-- Picker modal（共用 PokemonPicker：dialog 語意、焦點鎖定、Esc、方向鍵） -->
     <PokemonPicker
@@ -2412,10 +2335,6 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .side-title.def { color: var(--side-ally); }
 .ability-cond-auto { margin: 6px 0 0; }
 .ability-cond-auto.met { color: var(--accent-text); font-weight: 600; }
-.ko-text { display: inline-block; margin-top: 4px; font-size: var(--fs-sm); font-weight: 700; }
-.ko-text.ko-sure { color: var(--side-enemy); }
-.ko-text.ko-chance { color: #d97706; }
-.ko-text.ko-none { color: var(--text-muted); font-weight: 600; }
 .field-card { margin-bottom: 16px; }
 .field-card-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
 .field-card-head .side-title { margin: 0; border: none; padding: 0; }
@@ -2579,7 +2498,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 
 /* ── Result (sticky bottom) ── */
 .result-sticky {
-  position: fixed; bottom: var(--tabbar-h); left: 0; right: 0; z-index: 300;
+  position: fixed; bottom: var(--tabbar-h); left: 0; right: 0; z-index: 200;
   background: var(--bg-secondary);
   border-top: 1px solid var(--border);
   box-shadow: 0 -4px 24px rgba(0,0,0,0.25);
@@ -2587,78 +2506,29 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   max-height: 45vh; overflow-y: auto;
 }
 .result-card {
-  max-width: 1100px; margin: 0 auto;
+  max-width: 1100px; margin: 0 auto; display: flex; align-items: center; gap: 24px;
 }
-.result-top {
-  display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 8px;
+.summary-button {
+  flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  align-items: center; text-align: left; gap: 8px 18px; min-height: 48px; min-width: 0;
+  color: var(--text-primary); background: none; font: inherit; font-size: var(--fs-sm);
+  overflow-wrap: anywhere; border-radius: var(--radius-xs); cursor: pointer;
 }
-.result-left h2 { margin: 0; font-size: var(--fs-md); }
-.result-move { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
-.result-center { display: flex; align-items: baseline; gap: 8px; }
-.dmg-range { font-size: var(--fs-2xl); font-weight: 800; color: var(--accent-text); font-variant-numeric: tabular-nums; }
-.dmg-label { font-size: var(--fs-xs); color: var(--text-muted); }
-.result-right { margin-left: auto; }
-.result-hp { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
-.damage-bar-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  width: min(300px, 40vw);
-}
-.damage-bar-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
-}
-.damage-bar-track {
-  position: relative;
-  height: 10px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border);
-  overflow: hidden;
-}
-/* 0% → pctMin：保證最小傷害，實心藍 */
-.damage-bar-base {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  background: var(--side-ally-solid);
-  min-width: 0;
-}
-/* pctMin → pctMax：浮動範圍，橘紅半透明 */
-.damage-bar-range {
-  position: absolute;
-  top: 0;
-  height: 100%;
-  background: rgba(229, 115, 83, 0.7);
-  min-width: 3px;
-}
-.damage-bar-overflow {
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-  color: var(--danger);
-  white-space: nowrap;
-}
-
-.sr-result {
-  display: inline-flex; align-items: center; gap: 6px;
-  margin-bottom: 8px; padding: 5px 10px;
-  border-radius: var(--radius-sm); background: rgba(193,125,56,0.12);
-  font-size: var(--fs-xs); color: var(--text-secondary);
-}
-.sr-icon { font-size: var(--fs-md); color: #b87a3d; }
-
-.result-meta {
-  margin: 0; display: flex; flex-wrap: wrap;
-  gap: 4px 18px; font-size: var(--fs-xs);
-}
-.result-meta div { display: flex; gap: 4px; }
-.result-meta dt { color: var(--text-muted); margin: 0; }
-.result-meta dd { margin: 0; font-weight: 600; }
-
+.move-summary, .summary-range, .details-link { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+.move-summary b { font-size: var(--fs-md); }
+.move-summary small { font-weight: 700; color: var(--warning); }
+.summary-range { font-variant-numeric: tabular-nums; align-items: baseline; }
+.summary-range strong { font: italic 800 26px/1 var(--arena-numbers); }
+.summary-range b { margin-left: auto; color: var(--accent-text); }
+.summary-range .meter { width: 100%; height: 8px; }
+.details-link { gap: 2px; color: var(--accent-text); font-weight: 700; }
+.summary-button:hover .details-link { text-decoration: underline; }
+.detail-edit { width: 100%; }
+.detail-level { margin-left: 6px; font-size: var(--fs-xs); font-weight: 600; color: var(--text-secondary); }
+.result-actions { display: flex; align-items: center; justify-content: center; gap: 6px; flex-wrap: wrap; }
+.result-actions .toggle-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 40px; font-size: var(--fs-xs); }
+.result-actions .material-symbols-rounded { font-size: 16px; }
+.result-actions .toggle-chip:disabled { opacity: .5; cursor: not-allowed; }
 .result-hint {
   max-width: 1100px; margin: 0 auto;
   color: var(--text-muted); font-size: var(--fs-sm);
@@ -2670,20 +2540,15 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 
 @media (max-width: 1024px) {
   .result-sticky { padding: 10px 14px; }
-  .result-top { gap: 10px; }
-  .dmg-range { font-size: var(--fs-xl); white-space: nowrap; }
-  .result-center { flex-wrap: wrap; row-gap: 2px; }
-  .ko-text { flex-basis: 100%; margin-top: 0; }
-  .result-right {
-    width: 100%;
-    margin-left: 0;
-  }
-  .damage-bar-wrap {
-    width: 100%;
-  }
-  .damage-bar-top {
-    flex-wrap: wrap;
-  }
+  .result-card { flex-direction: column; align-items: stretch; gap: 8px; }
+  .result-actions { justify-content: flex-start; }
+}
+@media (max-width: 680px) {
+  .summary-button { grid-template-columns: 1fr auto; gap: 6px; }
+  .summary-button > :nth-child(2) { grid-column: 1 / -1; }
+  .details-link { grid-area: 1 / 2; }
+  .result-actions { gap: 4px; }
+  .result-actions .toggle-chip { flex: 1 1 0; justify-content: center; min-height: 44px; padding-inline: 4px; }
 }
 
 /* ── Picker ── */
@@ -2808,21 +2673,10 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .icon-btn { border: none; background: none; color: var(--text-muted); cursor: pointer; padding: 2px; display: inline-flex; }
 .icon-btn:hover { color: var(--text-primary); }
 .icon-btn .material-symbols-rounded { font-size: 18px; }
-.result-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-.result-actions .toggle-chip { display: inline-flex; align-items: center; gap: 4px; }
-.result-actions .material-symbols-rounded { font-size: 14px; }
-.result-actions .toggle-chip:disabled { opacity: 0.5; cursor: not-allowed; }
-.result-type { font-weight: 700; color: var(--accent-text); }
-.cond-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0; padding: 0; }
-.cond-chips li { font-size: var(--fs-2xs, 11px); padding: 2px 8px; border-radius: 999px; background: var(--bg-secondary, var(--accent-soft)); border: 1px solid var(--border); color: var(--text-secondary); }
-.damage-bar-lost { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(45deg, transparent 0 4px, rgba(127,127,127,0.25) 4px 8px); }
-.per-hit { margin: 6px 0 0; }
-
 #calc-atk { border-top: 3px solid var(--side-enemy-solid); }
 #calc-def { border-top: 3px solid var(--side-ally-solid); }
 .calc-jumps { display: none; }
 .team-collapse-btn, .field-select, .field-search { min-height: var(--control-h); }
-.result-sticky .dmg-range { font: italic 900 32px/1.2 var(--arena-numbers); }
 @media(max-width: 1024px) {
   .calc-jumps {
     display: flex; position: sticky; top: 64px; z-index: 15;
@@ -2837,7 +2691,6 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 @media(max-width: 768px) {
   .calc-jumps { top: 56px; }
   .team-import-card .team-import-hint { overflow-wrap: anywhere; }
-  .result-sticky .dmg-range { font-size: 26px; }
 }
 @media(max-width: 560px) {
   .calc-jumps :deep(.material-symbols-rounded) { display: none; }

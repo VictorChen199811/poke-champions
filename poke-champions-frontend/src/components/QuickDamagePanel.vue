@@ -1,12 +1,13 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import DamageMeter from './DamageMeter.vue'
 import PokemonPicker from './ui/PokemonPicker.vue'
 import { useQuickDamage } from '../composables/useQuickDamage'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
-import { describeKo, moveSlug, moveTypeName } from '../utils/damageInputs'
+import { describeKo, moveSlug, moveTypeName, normalizeTypesFromPokemon, hpBeforeHit } from '../utils/damageInputs'
 import { calculateMatchup, fillOpponents } from '../utils/quickDamage'
 import { METAROLL_SOURCE } from '../api/vgcMeta'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -15,7 +16,7 @@ const props = defineProps({
   batch: Boolean, field: { type: Object, required: true }, roster: { type: Array, required: true },
   members: { type: Array, required: true }, initialAttack: Object, initialTarget: Object, advancedSource: Object,
 })
-const emit = defineEmits(['edit'])
+const emit = defineEmits(['edit', 'inspect'])
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const attack = ref(props.initialAttack || null)
@@ -90,27 +91,27 @@ const rows = computed(() => {
 })
 const profiles = computed(() => current.value ? [current.value.attacker, ...current.value.targets].filter(Boolean) : [])
 const details = ref(false)
-function edit(row) {
-  emit('edit', {
-    attack: current.value.attacker.box, target: row.profile.box,
-    move: row.move, learnset: current.value.learnset, custom: row.custom,
-  })
+function openResult(row, inspect = true) {
+  const { attacker, learnset } = current.value
+  const match = { attack: attacker.box, target: row.profile.box, move: row.move, learnset, custom: row.custom }
+  if (!inspect || !row.result) return emit('edit', match)
+  emit('inspect', { ...match, result: row.result, profiles: [attacker, row.profile] })
 }
 defineExpose({
   openSelection() {
     const row = rows.value.find(r => r.move === selected.value)
     if (!row) return false
-    edit(row)
+    openResult(row, false)
     return true
   },
 })
 function pointText(box) {
   return Object.entries(box.statPoints).filter(([, v]) => v > 0).map(([k, v]) => t('pokemon.stats.' + k) + ' ' + v).join(' · ')
 }
-function percent(n) { return Math.max(0, Math.min(n, 100)) + '%' }
 function outcome(row) {
   if (!row.result) return t('quickCalc.unknown')
   if (row.result.immune) return t(row.result.immuneReason === 'fail' ? 'damageCalc.immuneFail' : 'quickCalc.immune')
+  if (!hpBeforeHit(row.result)) return t('damageCalc.rockKo')
   return row.ko?.text || t('quickCalc.unknown')
 }
 watch(() => props.batch, () => { picker.value = null })
@@ -127,6 +128,9 @@ watch(() => props.batch, () => { picker.value = null })
         <span class="fighter-text">
           <span class="side"><span class="material-symbols-rounded" aria-hidden="true" translate="no">swords</span>{{ t('damageCalc.attacker') }}</span>
           <b>{{ attack ? name(attack) : t('damageCalc.selectPokemon') }}</b>
+          <span v-if="attack" class="types">
+            <span v-for="type in normalizeTypesFromPokemon(attack)" :key="type" class="type-badge" :class="type">{{ t('pokemon.types.' + type) }}</span>
+          </span>
           <small v-if="team">{{ t(team.custom ? 'quickCalc.advanced' : 'quickCalc.team') }}</small>
         </span>
       </button>
@@ -142,6 +146,9 @@ watch(() => props.batch, () => { picker.value = null })
         <span class="fighter-text">
           <span class="side"><span class="material-symbols-rounded" aria-hidden="true" translate="no">shield</span>{{ t('damageCalc.defender') }}</span>
           <b>{{ slots[0] ? name(slots[0]) : t('damageCalc.selectPokemon') }}</b>
+          <span v-if="slots[0]" class="types">
+            <span v-for="type in normalizeTypesFromPokemon(slots[0])" :key="type" class="type-badge" :class="type">{{ t('pokemon.types.' + type) }}</span>
+          </span>
         </span>
       </button>
       <div v-else class="targets">
@@ -208,7 +215,7 @@ watch(() => props.batch, () => { picker.value = null })
         <h2>{{ batch ? name(selected) : t('damageCalc.damageRange') }}</h2>
         <small>{{ t('quickCalc.editHint') }}</small>
       </div>
-      <button v-for="row in rows" :key="row.i + moveSlug(row.move)" type="button" class="result" :class="{ marked: !batch && selected === row.move }" @click="edit(row)">
+      <button v-for="row in rows" :key="row.i + moveSlug(row.move)" type="button" class="result" :class="{ marked: !batch && selected === row.move }" :aria-haspopup="row.result ? 'dialog' : undefined" @click="openResult(row)">
         <span class="result-name">
           <img v-if="batch" :src="getPokemonImageUrl(row.profile.box.pokemon)" alt="" />
           <span v-else class="type-badge" :class="row.result?.moveType">{{ t('pokemon.types.' + (row.result?.moveType || moveTypeName(row.move))) }}</span>
@@ -216,11 +223,8 @@ watch(() => props.batch, () => { picker.value = null })
         </span>
         <span v-if="row.result" class="range">
           <strong>{{ row.result.pctMin }}–{{ row.result.pctMax }}%</strong>
-          <small>{{ row.result.min }}–{{ row.result.max }} HP</small>
-          <span class="track" aria-hidden="true">
-            <span :style="{ width: percent(row.result.pctMax) }"></span>
-            <b :style="{ width: percent(row.result.pctMin) }"></b>
-          </span>
+          <small><template v-if="row.result.crit">{{ t('damageCalc.critTitle') }} · </template>{{ row.result.min }}–{{ row.result.max }} HP</small>
+          <DamageMeter class="track" :result="row.result" />
         </span>
         <span class="outcome" :class="{ knockout: row.ko?.level === 'sure' && row.result.ko.hits === 1, chance: row.ko?.level === 'chance' }">{{ outcome(row) }}</span>
         <span class="material-symbols-rounded arrow" translate="no" aria-hidden="true">chevron_right</span>
@@ -273,6 +277,7 @@ button:not(:disabled):hover { border-color: var(--accent-text); }
 .portrait img { width: 100%; height: 100%; object-fit: contain; }
 .portrait span { font-size: 36px; color: var(--side); }
 .fighter-text { display: grid; justify-items: start; gap: 4px; text-align: left; overflow-wrap: anywhere; }
+.types { display: flex; gap: 4px; flex-wrap: wrap; }
 .fighter-text b { font-size: var(--fs-xl); line-height: 1.25; font-weight: 900; }
 .side { display: inline-flex; align-items: center; gap: 5px; color: var(--text-secondary); }
 .side span { color: var(--side); font-size: 19px; }
@@ -325,9 +330,7 @@ small, .notice, .footnote { color: var(--text-secondary); font-size: var(--fs-sm
 .range { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; justify-content: space-between; }
 .range strong { font: italic 800 26px/1 var(--arena-numbers); }
 .range small { font-weight: 500; font-variant-numeric: tabular-nums; }
-.track { width: 100%; height: 7px; position: relative; background: var(--border-light); border-radius: 3px; overflow: hidden; }
-.track > * { position: absolute; inset: 0 auto 0 0; background: var(--arena-track); }
-.track span { opacity: .4; }
+.track { width: 100%; height: 8px; }
 .outcome { justify-self: end; text-align: right; color: var(--text-secondary); }
 .knockout { color: var(--success); }
 .chance { color: var(--warning); }
@@ -349,10 +352,11 @@ summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
 }
 @media (max-width: 680px) {
   .duel { gap: 8px; }
-  .fighter { flex-direction: column; gap: 8px; padding: 12px 8px; min-height: 158px; }
+  .fighter { flex-direction: column; gap: 4px; padding: 8px; min-height: 148px; }
+  .types { justify-content: center; }
   .fighter-text { justify-items: center; text-align: center; }
   .fighter-text b { font-size: var(--fs-md); }
-  .portrait { width: 76px; }
+  .portrait { width: 66px; }
   .versus { width: 44px; height: 54px; font-size: 22px; }
   .batch .fighter-text { justify-items: start; text-align: left; }
   .remove { width: 44px; height: 44px; top: -5px; right: -5px; }
@@ -371,7 +375,7 @@ summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
   .result-name img { width: 36px; height: 36px; }
   .range { display: contents; }
   .range strong { font-size: 22px; justify-self: end; }
-  .track { grid-row: 2; grid-column: 1 / 3; height: 5px; }
+  .track { grid-row: 2; grid-column: 1 / 3; height: 7px; }
   .range small { grid-row: 3; grid-column: 1; font-size: var(--fs-xs); }
   .outcome { grid-row: 3; grid-column: 2; font-size: var(--fs-xs); max-width: 43vw; }
   .arrow { grid-row: 1 / 4; grid-column: 3; font-size: 18px; }

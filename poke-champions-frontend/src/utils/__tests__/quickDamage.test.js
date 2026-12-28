@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readSpread, attackChoices, quickProfile, calculateMatchup, fillOpponents } from '../quickDamage'
 import { calcScenario } from '../damageScenario'
-import { makeDamageScenario, withPercent } from '../damageInputs'
+import { damageVariants, hpBeforeHit, makeDamageScenario, withPercent } from '../damageInputs'
 
 const shark = { apiName: 'garchomp', hp: 108, attack: 130, defense: 95, specialAttack: 80, specialDefense: 85, speed: 102, types: ['dragon', 'ground'] }
 const cat = { apiName: 'incineroar', hp: 95, attack: 115, defense: 90, specialAttack: 80, specialDefense: 90, speed: 60, types: ['fire', 'dark'] }
@@ -88,5 +88,60 @@ describe('One attack against multiple opponents', () => {
       const weather = w => calculateMatchup(atk.box, target, fire, { ...field, weather: w })
       expect(weather('sun').min).toBeGreaterThan(weather('rain').max)
     }
+  })
+})
+
+describe('Damage detail comparison', () => {
+  it('uses the same field, bypasses screens and unfavorable ranks on critical hits, and preserves the selected result', () => {
+    const sc = makeDamageScenario({ ...atk.box, rank: -1, crit: true }, { ...def.box, rank: 1 }, field, eq)
+    sc.field.screen = 'reflect'
+    const selected = withPercent(calcScenario(sc))
+    const [normal, critical] = damageVariants(sc, selected)
+    expect(critical).toBe(selected)
+    expect(sc.attacker.crit).toBe(true)
+    expect(normal).toMatchObject({ crit: false, screenApplied: true, spread: true })
+    expect(critical).toMatchObject({ crit: true, screenApplied: false, spread: true })
+    expect(critical.A).toBeGreaterThan(normal.A)
+    expect(critical.D).toBeLessThan(normal.D)
+    expect(critical.min).toBeGreaterThan(normal.max * 1.5)
+    expect(critical.ko).not.toEqual(normal.ko)
+    sc.attacker.crit = false
+    expect(damageVariants(sc, normal)).toEqual([normal, critical])
+  })
+
+  it('shows only the guaranteed critical hit for Flower Trick against Clefable', () => {
+    const attacker = quickProfile({
+      pokemon: { apiName: 'meowscarada', hp: 76, attack: 110, types: ['grass', 'dark'] },
+      side: 'attacker', team: { nature: 'adamant', statPoints: { attack: 32 }, ability: 'protean' },
+    })
+    const defender = quickProfile({
+      pokemon: { apiName: 'clefable', hp: 95, defense: 73, types: ['fairy'] },
+      side: 'defender', team: { nature: 'modest', statPoints: { hp: 25, defense: 6 }, ability: 'unaware' },
+    })
+    const move = { name: 'flower-trick', type: 'grass', category: 'PHYSICAL', power: 70 }
+    const sc = makeDamageScenario(attacker.box, defender.box, field, move)
+    const result = calculateMatchup(attacker.box, defender.box, move, field)
+    expect(damageVariants(sc, result)).toEqual([result])
+    expect(result).toMatchObject({
+      crit: true, A: 178, D: 99, hp: 195, min: 108, max: 127, pctMin: 55.4, pctMax: 65.1,
+      ko: { hits: 2, chance: 1 },
+    })
+  })
+
+  it('caps the HP meter at current HP after entry damage', () => {
+    expect(hpBeforeHit({ curHp: 50 })).toBe(50)
+    expect(hpBeforeHit({ curHp: 50, srDmg: 20 })).toBe(30)
+    expect(hpBeforeHit({ curHp: 10, srDmg: 20 })).toBe(0)
+  })
+
+  it.each([
+    ['earthquake', 'ground', { ability: 'shell-armor' }, { crit: false }],
+    ['seismic-toss', 'fighting', {}, { fixed: true }],
+    ['earthquake', 'ground', { types: ['flying'] }, { immune: true }],
+  ])('shows only the attainable result for %s with %o typing and %o', (name, type, defender, expected) => {
+    const sc = makeDamageScenario(atk.box, { ...def.box, ...defender }, field, { ...eq, name, type })
+    const selected = withPercent(calcScenario(sc))
+    expect(selected).toMatchObject(expected)
+    expect(damageVariants(sc, selected)).toEqual([selected])
   })
 })
