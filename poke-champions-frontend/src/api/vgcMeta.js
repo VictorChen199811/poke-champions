@@ -49,7 +49,7 @@ export function fetchMetaRollSpecies(speciesId) {
   return cachedRequest(path, () => metaClient.get(path), 120_000).then(r => r.data)
 }
 
-/** Champions BSS 單打配點，使用 Smogon 每月 Showdown 加權統計。 */
+/** Champions BSS 單打性格與配點，使用 Smogon 每月 Showdown 加權統計。 */
 export function fetchSinglesSpreads(speciesId) {
   const path = `/smogon/singles/${encodeURIComponent(speciesId)}/spreads`
   return cachedRequest(path, () => metaClient.get(path), 120_000).then(r => r.data)

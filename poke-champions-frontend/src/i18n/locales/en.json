@@ -1664,6 +1664,10 @@
     "ability": "Ability",
     "nature": "Nature",
     "remainingPoints": "Remaining:",
+    "commonNatures": {
+      "singles": "Common singles natures",
+      "doubles": "Common doubles natures"
+    },
     "spreads": {
       "singles": "Common singles spreads",
       "doubles": "Common doubles spreads",

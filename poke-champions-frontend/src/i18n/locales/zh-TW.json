@@ -1664,6 +1664,10 @@
     "ability": "特性",
     "nature": "性格",
     "remainingPoints": "剩餘點數：",
+    "commonNatures": {
+      "singles": "單打常見性格",
+      "doubles": "雙打常見性格"
+    },
     "spreads": {
       "singles": "單打常見配點",
       "doubles": "雙打常見配點",

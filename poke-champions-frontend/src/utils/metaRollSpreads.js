@@ -1,4 +1,5 @@
 import { MAX_PER, STAT_KEYS, TOTAL_EV } from '../composables/useTeamStore'
+import { NATURE_DEFS } from '../constants/pokemonNatures'
 
 const shortKeys = ['hp', 'atk', 'def', 'spa', 'spd', 'spe']
 
@@ -21,4 +22,22 @@ export function commonSpreads(data) {
     const usage = Number.isFinite(percent) && percent >= 0 && percent <= 100 ? percent : null
     return [{ statPoints, usage }]
   }).sort((a, b) => (b.usage ?? -1) - (a.usage ?? -1)).slice(0, 3)
+}
+
+// Showdown 的中性性格以 Hardy 等名稱出現，建構器只有一個無補正選項。
+const neutral = new Set(['hardy', 'docile', 'bashful', 'quirky'])
+
+export function commonNatures(data) {
+  if (data?.message || !Array.isArray(data?.natures)) return []
+  const rates = new Map()
+  for (const row of data.natures) {
+    const name = String(row?.name || '').trim().toLowerCase()
+    const id = neutral.has(name) ? 'serious' : name
+    if (!Object.hasOwn(NATURE_DEFS, id)) continue
+    const rate = row.percent
+    if (!Number.isFinite(rate) || rate <= 0 || rate > 100) continue
+    rates.set(id, (rates.get(id) || 0) + rate)
+  }
+  return [...rates].map(([id, usage]) => ({ id, usage }))
+    .sort((a, b) => b.usage - a.usage).slice(0, 3)
 }

@@ -185,7 +185,7 @@ function labelFor(id) {
 }
 
 .nature-cell--active:not(.nature-cell--empty) {
-  color: var(--on-accent);
+  color: var(--accent-text);
   border-color: var(--accent);
   background: var(--accent-soft);
   box-shadow: 0 0 0 2px var(--accent-glow), 0 4px 12px var(--accent-glow);

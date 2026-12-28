@@ -1,5 +1,6 @@
 <script setup>
 import BattleModeSwitch from '../components/ui/BattleModeSwitch.vue'
+import { useBuilderUsage } from '../composables/useBuilderUsage'
 import CommonSpreads from '../components/CommonSpreads.vue'
 import StatStepper from '../components/ui/StatStepper.vue'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
@@ -1686,6 +1687,9 @@ const metaSuggestion = computed(() => {
 //  分頁
 // ═══════════════════════════════════════════════════
 const editTab = ref('stats')
+const usageSpecies = computed(() => editTab.value === 'stats' && !dataLoading.value ? activeVgcSpeciesId.value : '')
+const { natures, spreads, source: usageSource, status: usageStatus, retry: retryUsage } =
+  useBuilderUsage(usageSpecies, battleMode)
 
 // 放在最後：watch 會立即讀取來源，這些 ref 都要先宣告完
 const anyPickerOpen = computed(() =>
@@ -1957,22 +1961,39 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
           <div v-if="editTab === 'stats'" class="tab-panel">
             <!-- 性格 -->
             <div class="nature-section">
-              <button class="nature-toggle" @click="natureExpanded = !natureExpanded">
+              <button type="button" class="nature-toggle" :aria-expanded="natureExpanded" @click="natureExpanded = !natureExpanded">
                 <span class="nature-toggle-label">{{ t('teamBuilder.nature') }}</span>
                 <span class="nature-current-tag">{{ currentNatureLabelZh }}</span>
                 <span class="nature-effect-tag">{{ natureEffectSummary }}</span>
                 <span translate="no" class="material-symbols-rounded toggle-arrow" :class="{ open: natureExpanded }" aria-hidden="true">expand_more</span>
               </button>
+              <section v-if="usageSpecies" class="common-natures">
+                <h3>{{ t('teamBuilder.commonNatures.' + teamFormat) }} · {{ t('teamBuilder.spreads.usage') }}</h3>
+                <div v-if="natures.length" class="nature-choices">
+                  <button v-for="row in natures" :key="row.id" type="button"
+                    :aria-pressed="active.nature === row.id" @click="active.nature = row.id">
+                    <strong>{{ row.id === 'serious' ? t('teamOverview.noNatureEffect') : t('pokemon.natures.' + row.id) }}</strong>
+                    <span class="nature-rate">
+                      <span class="sr-only">{{ t('teamBuilder.spreads.usage') }}</span>
+                      {{ row.usage < 0.05 ? '<0.1' : row.usage.toFixed(1) }}%
+                    </span>
+                  </button>
+                </div>
+                <p v-else>{{ t('teamBuilder.vgcMeta.' + (usageStatus || 'noData')) }}</p>
+              </section>
               <div v-show="natureExpanded" class="nature-body">
                 <NatureGridSelector v-model="active.nature" />
               </div>
             </div>
 
             <CommonSpreads
-              v-if="activeVgcSpeciesId"
+              v-if="usageSpecies"
               :battle-mode="battleMode"
-              :species-id="activeVgcSpeciesId"
+              :source="usageSource"
+              :status="usageStatus"
+              :rows="spreads"
               :points="active.statPoints"
+              @retry="retryUsage"
               @apply="applyCommonSpread"
             />
 
@@ -3281,9 +3302,10 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
   font-size: var(--fs-sm);
 }
 
-.nature-toggle-label { font-weight: 600; }
+.nature-toggle-label { font-weight: 600; white-space: nowrap; }
 
 .nature-current-tag {
+  white-space: nowrap;
   padding: 2px 10px;
   border-radius: var(--radius-xl);
   background: var(--accent-soft);
@@ -3305,9 +3327,65 @@ button.summary-chip:focus-visible { border-color: var(--accent); }
 
 .toggle-arrow.open { transform: rotate(180deg); }
 
+.common-natures {
+  container-type: inline-size;
+  padding: 10px 12px 12px;
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-xs);
+  color: var(--text-secondary);
+}
+.common-natures h3 { margin-bottom: 6px; font-size: inherit; font-weight: 600; }
+.nature-choices { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.nature-choices button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  min-height: 40px;
+  padding: 6px 10px;
+  color: var(--text-primary);
+  font-size: var(--fs-sm);
+  background: var(--bg-glass);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xs);
+}
+.nature-rate { color: var(--text-secondary); font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.nature-choices button:hover { border-color: var(--accent-text); }
+.nature-choices button:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.nature-choices button[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+@container (max-width: 420px) {
+  .nature-choices button { flex-direction: column; justify-content: center; gap: 2px; padding: 5px 1px; font-size: var(--fs-xs); }
+}
+
 .nature-body {
   padding: 12px;
   border-top: 1px solid var(--border);
+}
+
+@media (max-width: 480px) {
+  .nature-toggle { flex-wrap: wrap; gap: 4px 8px; padding: 8px 12px; }
+  .nature-toggle .toggle-arrow { margin-left: auto; }
+  .nature-effect-tag { order: 1; width: 100%; text-align: left; }
+  .nature-body { padding: 6px; overflow-x: auto; }
+  .nature-body :deep(.nature-panel) { padding: 0; border: 0; }
+  .nature-body :deep(.nature-panel-header) { display: none; }
+  .nature-body :deep(.nature-grid) {
+    grid-template-columns: 38px repeat(5, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .nature-body:lang(en) :deep(.nature-grid) {
+    grid-template-columns: 60px repeat(5, minmax(58px, 1fr));
+  }
+  .nature-body:lang(en) :deep(.nature-row-head) {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--bg-secondary);
+  }
 }
 
 /* ═══ EV ═══ */

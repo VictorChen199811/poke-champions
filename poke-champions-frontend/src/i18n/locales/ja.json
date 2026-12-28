@@ -1665,6 +1665,10 @@
     "ability": "特性",
     "nature": "性格",
     "remainingPoints": "残りポイント：",
+    "commonNatures": {
+      "singles": "シングルで多い性格",
+      "doubles": "ダブルで多い性格"
+    },
     "spreads": {
       "singles": "シングルで多い配分",
       "doubles": "ダブルで多い配分",

@@ -1,41 +1,22 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { fetchMetaRollSpecies, fetchSinglesSpreads, METAROLL_SOURCE, SMOGON_SOURCE } from '../api/vgcMeta'
 import { STAT_COLORS, STAT_KEYS } from '../composables/useTeamStore'
-import { commonSpreads } from '../utils/metaRollSpreads'
 
 const props = defineProps({
   battleMode: { type: String, required: true },
-  speciesId: { type: String, required: true },
+  rows: { type: Array, required: true },
+  source: { type: Object, required: true },
+  status: { type: String, required: true },
   points: { type: Object, required: true },
 })
-const emit = defineEmits(['apply'])
+const emit = defineEmits(['apply', 'retry'])
 const { t } = useI18n()
 const singles = computed(() => props.battleMode === 'single')
 const title = computed(() => t(singles.value ? 'teamBuilder.spreads.singles' : 'teamBuilder.spreads.doubles'))
-const source = computed(() => singles.value ? SMOGON_SOURCE : METAROLL_SOURCE)
-const rows = ref([])
-const status = ref('')
-const retry = ref(0)
-const current = computed(() => rows.value.find(row =>
+const current = computed(() => props.rows.find(row =>
   STAT_KEYS.every(key => row.statPoints[key] === props.points[key]),
 ))
-
-watch([() => props.speciesId, singles, retry], async ([speciesId, isSingle], _, onCleanup) => {
-  let live = true
-  onCleanup(() => { live = false })
-  rows.value = []
-  status.value = 'loading'
-  try {
-    const data = await (isSingle ? fetchSinglesSpreads : fetchMetaRollSpecies)(speciesId)
-    if (!live) return
-    rows.value = commonSpreads(data)
-    status.value = rows.value.length ? '' : 'noData'
-  } catch {
-    if (live) status.value = 'loadError'
-  }
-}, { immediate: true })
 </script>
 
 <template>
@@ -44,9 +25,9 @@ watch([() => props.speciesId, singles, retry], async ([speciesId, isSingle], _, 
       <h3>{{ title }}</h3>
       <a :href="source.url" target="_blank" rel="noopener noreferrer">{{ source.label }}</a>
     </header>
-    <p v-if="status" role="status">
-      {{ t('teamBuilder.vgcMeta.' + status) }}
-      <button v-if="status === 'loadError'" type="button" @click="retry++">{{ t('teamBuilder.spreads.retry') }}</button>
+    <p v-if="status || !rows.length" role="status">
+      {{ t('teamBuilder.vgcMeta.' + (status || 'noData')) }}
+      <button v-if="status === 'loadError'" type="button" @click="emit('retry')">{{ t('teamBuilder.spreads.retry') }}</button>
     </p>
     <table v-else :aria-label="title">
       <thead>
