@@ -1,6 +1,9 @@
 package com.pokechampions.backend.smogon;
 
+import com.pokechampions.backend.battledata.BattleDataSpeciesMapper;
+import com.pokechampions.backend.entity.Pokemon;
 import org.junit.jupiter.api.Test;
+import java.util.List;
 
 import java.io.ByteArrayInputStream;
 import java.nio.charset.StandardCharsets;
@@ -46,12 +49,41 @@ class SmogonMoveUsageServiceTest {
                 """;
         var snap = SmogonMoveUsageService.parseChaos(
                 new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
-                "double", "2026-11", "gen9championsvgc2026regmc", 1630, "u");
+                "double", "2026-11", "gen9championsvgc2026regmc", 1630, "u", new BattleDataSpeciesMapper());
         assertEquals(1234, snap.battles());
         assertEquals(100.0, snap.totalPokemonWeight(), 1e-9);
         assertEquals("fakeout", snap.moves().get(0).moveId());
         assertEquals(0.77, snap.moves().get(0).rate(), 1e-9);
         assertEquals(0.70, snap.moves().get(1).rate(), 1e-9);
         assertEquals(3, snap.moves().size());
+    }
+
+    @Test
+    void combinesNaturesAndRanksByWeightWithinEachSinglesSpecies() throws Exception {
+        String json = """
+                {"data":{
+                  "Garchomp":{"Spreads":{
+                    "Jolly:2/32/0/0/0/32":25, "Adamant:2/32/0/0/0/32":20,
+                    "Impish:32/0/32/0/2/0":35, "Jolly:0/32/0/0/0/32":10,
+                    "Jolly:0/0/0/0/0/0":8, "Jolly:1/32/0/0/0/32":2,
+                    "Bad:33/0/0/0/0/0":90, "Bad:32/32/0/0/0/3":80, "Bad:2/32":99,
+                    "invalid":{}, "Bad:0/2/0/0/0/0":-1},
+                    "Moves":{"earthquake":100},"Abilities":{"roughskin":100}},
+                  "Indeedee-F":{"Spreads":{"Calm:32/0/0/2/32/0":3}},
+                  "Charizard-Mega-X":{"Spreads":{"Jolly:2/32/0/0/0/32":1}}
+                }}
+                """;
+        var mapper = new BattleDataSpeciesMapper();
+        mapper.reload(List.of(new Pokemon(1, "0001-000", "Indeedee", "indeedee-female", false)));
+        var snapshot = SmogonMoveUsageService.parseChaos(
+                new ByteArrayInputStream(json.getBytes(StandardCharsets.UTF_8)),
+                "single", "2026-11", "gen9championsbssregmc", 1630, "u", mapper);
+        var rows = snapshot.singlesSpreads().get("garchomp");
+        assertEquals(List.of(45.0, 35.0, 10.0), rows.stream().map(SmogonSpreads.Spread::percent).toList());
+        assertEquals(32, rows.getFirst().statPoints().get("atk"));
+        assertEquals(2, rows.get(1).statPoints().get("spd"));
+        assertEquals(100.0, snapshot.singlesSpreads().get("indeedee-female").getFirst().percent());
+        assertTrue(snapshot.singlesSpreads().containsKey("charizard-mega-x"));
+        assertEquals(1.0, snapshot.moves().getFirst().rate());
     }
 }

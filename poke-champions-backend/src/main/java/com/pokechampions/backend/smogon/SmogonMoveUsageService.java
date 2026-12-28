@@ -3,6 +3,9 @@ package com.pokechampions.backend.smogon;
 import com.fasterxml.jackson.core.JsonFactory;
 import com.fasterxml.jackson.core.JsonParser;
 import com.fasterxml.jackson.core.JsonToken;
+import com.pokechampions.backend.battledata.BattleDataSpeciesMapper;
+import com.pokechampions.backend.metaroll.MetaRollParser;
+import com.pokechampions.backend.repository.PokemonRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,10 +49,11 @@ public class SmogonMoveUsageService {
     private final String baseUrl;
     private final int rating;
     private final boolean warmOnStartup;
-    private final JsonFactory jsonFactory = new JsonFactory();
+    private final PokemonRepository pokemonRepository;
     private final Map<String, Snapshot> cache = new ConcurrentHashMap<>();
 
     public SmogonMoveUsageService(
+            PokemonRepository pokemonRepository,
             @Value("${smogon.stats.base-url:https://www.smogon.com/stats}") String baseUrl,
             @Value("${smogon.stats.rating:1630}") int rating,
             @Value("${smogon.stats.timeout-ms:60000}") int timeoutMs,
@@ -62,6 +66,7 @@ public class SmogonMoveUsageService {
                 .requestFactory(factory)
                 .defaultHeader("User-Agent", userAgent)
                 .build();
+        this.pokemonRepository = pokemonRepository;
         this.baseUrl = baseUrl.replaceAll("/+$", "");
         this.rating = rating;
         this.warmOnStartup = warmOnStartup;
@@ -78,6 +83,7 @@ public class SmogonMoveUsageService {
             double totalPokemonWeight,
             String sourceUrl,
             List<MoveUsage> moves,
+            Map<String, List<SmogonSpreads.Spread>> singlesSpreads,
             Instant fetchedAt) {}
 
     /** 取得指定模式（single / double）的最新招式使用率；快取 24 小時。 */
@@ -147,12 +153,14 @@ public class SmogonMoveUsageService {
             if (file == null) continue;
             String url = baseUrl + "/" + month + "/chaos/" + file;
             long started = System.currentTimeMillis();
+            BattleDataSpeciesMapper mapper = new BattleDataSpeciesMapper();
+            if ("single".equals(mode)) mapper.reload(pokemonRepository.findAll());
             Snapshot snap = restClient.get().uri(url).exchange((req, res) -> {
                 if (!res.getStatusCode().is2xxSuccessful()) {
                     throw new IOException("Smogon chaos 回應 " + res.getStatusCode() + ": " + url);
                 }
                 try (InputStream in = res.getBody()) {
-                    return parseChaos(in, mode, month, file.replaceAll("-\\d+\\.json$", ""), rating, url);
+                    return parseChaos(in, mode, month, file.replaceAll("-\\d+\\.json$", ""), rating, url, mapper);
                 }
             });
             log.info("Smogon 招式使用率已載入 {} {} ({} 招, {} 場, {} ms)", mode, file,
@@ -192,9 +200,11 @@ public class SmogonMoveUsageService {
      * 串流解析 chaos JSON：每隻寶可夢的加權數取其 Abilities 合計，招式取 Moves 物件（略過空白招式 ""）。
      * 檔案可能有數十 MB，所以不整份載入成樹。
      */
-    static Snapshot parseChaos(InputStream in, String mode, String month, String formatId, int rating, String url)
+    static Snapshot parseChaos(InputStream in, String mode, String month, String formatId, int rating, String url,
+                               BattleDataSpeciesMapper mapper)
             throws IOException {
         Map<String, Double> moveWeights = new HashMap<>();
+        Map<String, List<SmogonSpreads.Spread>> singlesSpreads = new HashMap<>();
         double totalWeight = 0;
         long battles = 0;
         try (JsonParser p = new JsonFactory().createParser(in)) {
@@ -214,6 +224,7 @@ public class SmogonMoveUsageService {
                     }
                 } else if ("data".equals(top) && p.currentToken() == JsonToken.START_OBJECT) {
                     while (p.nextToken() == JsonToken.FIELD_NAME) {
+                        String species = p.currentName();
                         p.nextToken(); // species object
                         if (p.currentToken() != JsonToken.START_OBJECT) {
                             p.skipChildren();
@@ -227,6 +238,11 @@ public class SmogonMoveUsageService {
                                     p.nextToken();
                                     totalWeight += p.getValueAsDouble(0);
                                 }
+                            } else if ("single".equals(mode) && "Spreads".equals(section)
+                                    && p.currentToken() == JsonToken.START_OBJECT) {
+                                String slug = MetaRollParser.idFromName(species);
+                                String mapped = mapper.map(slug);
+                                singlesSpreads.put(mapped != null ? mapped : slug, SmogonSpreads.read(p));
                             } else if ("Moves".equals(section) && p.currentToken() == JsonToken.START_OBJECT) {
                                 while (p.nextToken() == JsonToken.FIELD_NAME) {
                                     String move = p.currentName();
@@ -250,7 +266,7 @@ public class SmogonMoveUsageService {
                 .map(e -> new MoveUsage(e.getKey(), e.getValue(), total > 0 ? Math.min(1.0, e.getValue() / total) : 0))
                 .sorted(Comparator.comparingDouble(MoveUsage::weight).reversed())
                 .toList();
-        return new Snapshot(mode, month, formatId, rating, battles, total, url, moves, Instant.now());
+        return new Snapshot(mode, month, formatId, rating, battles, total, url, moves, Map.copyOf(singlesSpreads), Instant.now());
     }
 
     private static void expect(JsonToken actual, JsonToken expected) throws IOException {

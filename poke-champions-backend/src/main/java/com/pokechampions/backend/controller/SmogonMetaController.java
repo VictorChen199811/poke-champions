@@ -8,6 +8,7 @@ import org.springframework.http.CacheControl;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,13 +20,32 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/meta/smogon")
-@Tag(name = "Smogon 統計", description = "Smogon 每月公開統計（Pokémon Showdown 的 Champions 格式）彙整的全環境招式使用率。")
+@Tag(name = "Smogon 統計", description = "Smogon 每月公開統計（Pokémon Showdown 的 Champions 格式）彙整的招式使用率與單打配點。")
 public class SmogonMetaController {
 
     private final SmogonMoveUsageService service;
 
     public SmogonMetaController(SmogonMoveUsageService service) {
         this.service = service;
+    }
+
+    @GetMapping("/singles/{speciesId}/spreads")
+    @Operation(summary = "Champions 單打常見配點", description = "以本站 apiName 查詢，跨性格合併相同配點，採用率為該寶可夢的加權百分比。")
+    public ResponseEntity<Map<String, Object>> singlesSpreads(@PathVariable String speciesId) {
+        try {
+            var snapshot = service.get("single");
+            Map<String, Object> body = Map.of(
+                    "source", "smogon", "sourceUrl", snapshot.sourceUrl(),
+                    "battleMode", snapshot.battleMode(), "speciesId", speciesId,
+                    "month", snapshot.month(), "formatId", snapshot.formatId(), "rating", snapshot.rating(),
+                    "spreads", snapshot.singlesSpreads().getOrDefault(speciesId, List.of()));
+            return ResponseEntity.ok()
+                    .cacheControl(CacheControl.maxAge(Duration.ofHours(1)).cachePublic())
+                    .body(body);
+        } catch (java.io.IOException e) {
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
+                    .body(Map.of("source", "smogon", "battleMode", "single", "message", "Smogon 單打統計暫時無法取得"));
+        }
     }
 
     @GetMapping("/moves")
