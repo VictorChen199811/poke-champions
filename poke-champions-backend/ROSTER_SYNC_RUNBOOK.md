@@ -43,6 +43,18 @@ token 24 小時內有效。Cloud Scheduler 走 `/api/internal/scheduler/**`，�
 - patch 最後的查詢應該回傳 0 筆（沒有任何道具缺日文名稱）。有新道具時，以官方的使用可能道具名單（日文版與英文版逐項對照）補進 patch。
 - 前端 `poke-champions-frontend/src/data/itemNameOverrides.js` 有同一份名稱，作為後端資料修正前的後備；後端修正並確認後可以刪掉對應項目。
 
+### 修正已匯入的賽事隊伍
+
+賽事隊伍匯入時，`held_items` 或特性表缺的資料不會自己補回。log 出現「held_items 沒有道具」時，先跑第 5、6 步補齊，再執行：
+
+1. `POST /api/admin/tournament-teams/refresh?page=0`：預設 `dryRun=true`，只回報會變動的隊伍數。
+2. 確認數字合理後，備份資料庫，加上 `dryRun=false` 寫入。
+3. `page` 從 0 逐頁執行到 `totalPages - 1`。預設每頁 30 場，逾時就調低 `maxTournaments`。
+
+這支 API 會重新向 Limitless 抓隊伍，只更新自動匯入的隊伍，分享碼、標題與瀏覽數不變。重建後成員或道具變少的隊伍會保留原資料，並計入 `teamsKept`。
+
+大會詳情頁與環境統計讀的是 `limitless_standing`，不在這支 API 的範圍；要一併修正，用 `POST /api/meta/vgc/run-full?forceResync=true`。
+
 ## 驗收
 
 - 當季 `season_pokemon` 與官方名冊數量相符，且 Mega 數量正確。

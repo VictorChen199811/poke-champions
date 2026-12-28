@@ -36,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.times;
@@ -106,7 +107,7 @@ class TournamentTeamImportServiceTest {
     }
 
     private static final String DECK = """
-            [{"id":"charizard-mega-y","ability":"Solar Power","item":"charizardite-y","attacks":["heat-wave","protect","not-learnable"]},
+            [{"id":"charizard-mega-y","ability":"Solar Power","item":"charizardite-y","nature":"Timid","attacks":["heat-wave","protect","not-learnable"]},
              {"id":"incineroar","ability":"Intimidate","item":"NONE","attacks":["protect"]},
              {"id":"unknownmon","attacks":[]}]
             """;
@@ -165,10 +166,11 @@ class TournamentTeamImportServiceTest {
         assertEquals("heat-wave", ((Map<?, ?>) moves.get(0)).get("name"));
         assertEquals("protect", ((Map<?, ?>) moves.get(1)).get("name"));
         assertNull(moves.get(2), "moves the species can't learn are dropped");
-        assertEquals("serious", zard.get("nature"));
+        assertEquals("timid", zard.get("nature"));
 
         Map<String, Object> incin = snap.get(1);
         assertNull(incin.get("heldItem"));
+        assertEquals("serious", incin.get("nature"), "no nature listed");
         assertNull(incin.get("ability"), "unknown ability with several options stays empty");
 
         assertNull(snap.get(2).get("pokemon"), "unmapped species is skipped, remaining slots empty");
@@ -184,5 +186,132 @@ class TournamentTeamImportServiceTest {
 
         assertEquals(0, created);
         verify(teamShareService, never()).create(any(), any());
+    }
+
+    // ── 特性與道具對應 ───────────────────────────────────
+
+    private List<Map<String, Object>> importedSnapshot(String deck) throws Exception {
+        service.importTopTeams(TOURNAMENT, List.of(entry("alice", 1, deck)));
+        ArgumentCaptor<SharedTeam> captor = ArgumentCaptor.forClass(SharedTeam.class);
+        verify(teamShareService).create(captor.capture(), any());
+        return mapper.readValue(captor.getValue().getTeamSnapshot(), new TypeReference<>() {});
+    }
+
+    private void megaCharizardHasDrought() {
+        when(pokemonAbilities.findByPokemonOrderBySlot(charizardMegaY)).thenReturn(List.of(
+                new PokemonAbility(charizardMegaY, new Ability("drought", "Drought"), 1, false)));
+    }
+
+    @Test
+    void megaAbilityIsKeptWhenHoldingTheStone() throws Exception {
+        megaCharizardHasDrought();
+
+        Map<String, Object> zard = importedSnapshot(
+                "[{\"id\":\"charizard\",\"ability\":\"Drought\",\"item\":\"charizardite-y\"}]").get(0);
+
+        assertEquals("drought", ((Map<?, ?>) zard.get("ability")).get("name"));
+        assertNull(zard.get("baseAbility"), "the base form's ability was not listed");
+    }
+
+    @Test
+    void megaAbilityIsNotUsedWithoutTheStone() throws Exception {
+        megaCharizardHasDrought();
+
+        Map<String, Object> zard = importedSnapshot(
+                "[{\"id\":\"charizard\",\"ability\":\"Drought\",\"item\":\"NONE\"}]").get(0);
+
+        assertNull(zard.get("ability"));
+    }
+
+    @Test
+    void onlyKnownAbilityIsNotSubstitutedForADifferentListedOne() throws Exception {
+        when(pokemonAbilities.findByPokemonOrderBySlot(incineroar)).thenReturn(List.of(
+                new PokemonAbility(incineroar, new Ability("blaze", "Blaze"), 1, false)));
+
+        List<Map<String, Object>> snap = importedSnapshot(
+                "[{\"id\":\"incineroar\",\"ability\":\"Intimidate\"},{\"id\":\"incineroar\"}]");
+
+        assertNull(snap.get(0).get("ability"), "a listed ability we don't know must not become another one");
+        assertEquals("blaze", ((Map<?, ?>) snap.get(1).get("ability")).get("name"), "nothing listed: only option");
+    }
+
+    @Test
+    void itemKeptAsUnknownIsResolvedOnceTheTableHasIt() throws Exception {
+        Map<String, Object> zard = importedSnapshot(
+                "[{\"id\":\"charizard\",\"item\":\"NONE\",\"unknownItem\":\"Charizardite Y\"}]").get(0);
+
+        assertEquals("charizardite-y", ((Map<?, ?>) zard.get("heldItem")).get("name"));
+    }
+
+    // ── 修正已匯入的隊伍 ─────────────────────────────────
+
+    private SharedTeam existingTeam(String snapshot) {
+        SharedTeam team = new SharedTeam();
+        team.setSourceKey("limitless:t1:alice");
+        team.setTeamSnapshot(snapshot);
+        when(sharedTeams.findBySourceKeyIn(any())).thenReturn(List.of(team));
+        return team;
+    }
+
+    private static final String OLD_SNAPSHOT = """
+            [{"pokemon":{"apiName":"charizard"},"heldItem":null,"nature":"serious"},
+             {"pokemon":null,"heldItem":null}]
+            """;
+
+    @Test
+    void refreshUpdatesExistingTeamInPlace() throws Exception {
+        existingTeam(OLD_SNAPSHOT);
+
+        TournamentTeamImportService.RefreshCounts counts =
+                service.refreshImportedTeams(TOURNAMENT, List.of(entry("alice", null, DECK)), false);
+
+        ArgumentCaptor<String> snapshot = ArgumentCaptor.forClass(String.class);
+        verify(sharedTeams).updateImportedContent(eq("limitless:t1:alice"), snapshot.capture(), anyString());
+        List<Map<String, Object>> snap = mapper.readValue(snapshot.getValue(), new TypeReference<>() {});
+        assertEquals("timid", snap.get(0).get("nature"));
+        assertEquals("charizardite-y", ((Map<?, ?>) snap.get(0).get("heldItem")).get("name"));
+        assertEquals(1, counts.teamsUpdated);
+        assertEquals(1, counts.teamsWithItemsAdded);
+        assertEquals(1, counts.teamsWithMembersAdded);
+        verify(teamShareService, never()).create(any(), any());
+        verify(sharedTeams, never()).save(any());
+    }
+
+    @Test
+    void dryRunCountsWithoutWriting() {
+        existingTeam(OLD_SNAPSHOT);
+
+        TournamentTeamImportService.RefreshCounts counts =
+                service.refreshImportedTeams(TOURNAMENT, List.of(entry("alice", null, DECK)), true);
+
+        assertEquals(1, counts.teamsUpdated);
+        verify(sharedTeams, never()).updateImportedContent(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void refreshIsANoOpWhenNothingChanged() throws Exception {
+        existingTeam(mapper.writeValueAsString(importedSnapshot(DECK)));
+
+        TournamentTeamImportService.RefreshCounts counts =
+                service.refreshImportedTeams(TOURNAMENT, List.of(entry("alice", null, DECK)), false);
+
+        assertEquals(1, counts.teamsChecked);
+        assertEquals(0, counts.teamsUpdated);
+        verify(sharedTeams, never()).updateImportedContent(anyString(), anyString(), anyString());
+    }
+
+    @Test
+    void refreshNeverReplacesATeamWithLessData() {
+        existingTeam("""
+                [{"pokemon":{"apiName":"charizard"},"heldItem":{"name":"a"}},
+                 {"pokemon":{"apiName":"incineroar"},"heldItem":{"name":"b"}}]
+                """);
+
+        TournamentTeamImportService.RefreshCounts counts =
+                service.refreshImportedTeams(TOURNAMENT, List.of(entry("alice", null, DECK)), false);
+
+        assertEquals(1, counts.teamsKept);
+        assertEquals(0, counts.teamsUpdated);
+        verify(sharedTeams, never()).updateImportedContent(anyString(), anyString(), anyString());
     }
 }

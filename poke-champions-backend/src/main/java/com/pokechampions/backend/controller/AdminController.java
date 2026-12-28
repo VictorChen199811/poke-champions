@@ -12,6 +12,7 @@ import com.pokechampions.backend.service.OpggRankedSyncService;
 import com.pokechampions.backend.service.OpggSyncJobService;
 import com.pokechampions.backend.service.ScheduleRunHistoryService;
 import com.pokechampions.backend.service.TournamentTeamImportService;
+import com.pokechampions.backend.service.TournamentTeamRefreshService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.data.domain.Page;
@@ -39,6 +40,7 @@ public class AdminController {
     private final MetaRollSyncService metaRollSyncService;
     private final ScheduleRunHistoryService scheduleRunHistoryService;
     private final TournamentTeamImportService tournamentTeamImportService;
+    private final TournamentTeamRefreshService tournamentTeamRefreshService;
     private final String activeVgcFormat;
     private final String adminUsername;
     private final String adminPassword;
@@ -51,6 +53,7 @@ public class AdminController {
                            MetaRollSyncService metaRollSyncService,
                            ScheduleRunHistoryService scheduleRunHistoryService,
                            TournamentTeamImportService tournamentTeamImportService,
+                           TournamentTeamRefreshService tournamentTeamRefreshService,
                            @Value("${limitless.active-vgc-format:M-D}") String activeVgcFormat,
                            @Value("${admin.username:}") String adminUsername,
                            @Value("${admin.password:}") String adminPassword,
@@ -62,6 +65,7 @@ public class AdminController {
         this.metaRollSyncService = metaRollSyncService;
         this.scheduleRunHistoryService = scheduleRunHistoryService;
         this.tournamentTeamImportService = tournamentTeamImportService;
+        this.tournamentTeamRefreshService = tournamentTeamRefreshService;
         this.activeVgcFormat = activeVgcFormat;
         this.adminUsername = adminUsername;
         this.adminPassword = adminPassword;
@@ -170,6 +174,25 @@ public class AdminController {
         }
         String f = format == null || format.isBlank() ? activeVgcFormat : format.trim();
         return ResponseEntity.ok(tournamentTeamImportService.backfill(f, Math.min(Math.max(maxTournaments, 1), 1000)));
+    }
+
+    @PostMapping("/tournament-teams/refresh")
+    @Operation(summary = "重新向 Limitless 抓取並修正已匯入的賽事隊伍（道具、特性、性格、缺漏成員）",
+            description = "dryRun 預設為 true，只回報會變動的隊伍數；dryRun=false 才寫入。"
+                    + "分享碼、標題與瀏覽數不變，使用者自行分享的隊伍不受影響。依 totalPages 逐頁執行。")
+    public ResponseEntity<?> refreshTournamentTeams(
+            @RequestHeader("Authorization") String auth,
+            @RequestParam(required = false) String format,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "30") int maxTournaments,
+            @RequestParam(defaultValue = "true") boolean dryRun) {
+        ResponseEntity<?> err = checkAuth(auth);
+        if (err != null) {
+            return err;
+        }
+        String f = format == null || format.isBlank() ? activeVgcFormat : format.trim();
+        return ResponseEntity.ok(tournamentTeamRefreshService.refresh(
+                f, Math.max(page, 0), Math.min(Math.max(maxTournaments, 1), 100), dryRun));
     }
 
     @PostMapping("/schedule/opgg/run")

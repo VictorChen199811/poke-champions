@@ -1,6 +1,7 @@
 package com.pokechampions.backend.service;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.pokechampions.backend.entity.AppUser;
 import com.pokechampions.backend.entity.HeldItem;
@@ -19,6 +20,7 @@ import com.pokechampions.backend.repository.PokemonMoveRepository;
 import com.pokechampions.backend.repository.PokemonRepository;
 import com.pokechampions.backend.repository.SharedTeamRepository;
 import com.pokechampions.backend.util.LimitlessSpeciesSlug;
+import com.pokechampions.backend.util.NatureSlug;
 import com.pokechampions.backend.util.RosterDtoMapper;
 import com.pokechampions.backend.util.RosterSlugUtils;
 import org.slf4j.Logger;
@@ -195,6 +197,101 @@ public class TournamentTeamImportService {
         return new BackfillReport(format, scanned, created, errors);
     }
 
+    /**
+     * 用重新抓取的 decklist 修正一場賽事已匯入的隊伍（只更新既有隊伍，不建立新隊伍）。
+     * 分享碼、標題、瀏覽數都保留；重建結果比現有資料少成員或少道具時不覆蓋。
+     *
+     * @param dryRun true 時只計算會變動的隊伍，不寫入
+     */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public RefreshCounts refreshImportedTeams(TournamentInfo tournament, List<Entry> entries, boolean dryRun) {
+        Map<String, Entry> bySourceKey = new LinkedHashMap<>();
+        for (Entry e : entries) {
+            if (e.decklistJson() != null && !e.decklistJson().isBlank()) {
+                bySourceKey.put(sourceKey(tournament.tournamentId(), e.playerName()), e);
+            }
+        }
+        RefreshCounts counts = new RefreshCounts();
+        if (bySourceKey.isEmpty()) {
+            return counts;
+        }
+        List<SharedTeam> existing = sharedTeamRepository.findBySourceKeyIn(bySourceKey.keySet());
+        if (existing.isEmpty()) {
+            return counts;
+        }
+
+        RosterIndex roster = new RosterIndex(pokemonRepository.findAll());
+        for (SharedTeam team : existing) {
+            counts.teamsChecked++;
+            Optional<SharedTeam> rebuilt =
+                    buildTeam(tournament, bySourceKey.get(team.getSourceKey()), team.getSourceKey(), roster);
+            JsonNode before = readTree(team.getTeamSnapshot());
+            JsonNode after = rebuilt.map(t -> readTree(t.getTeamSnapshot())).orElse(null);
+            int membersBefore = countFilled(before, "pokemon");
+            int itemsBefore = countFilled(before, "heldItem");
+            int membersAfter = countFilled(after, "pokemon");
+            int itemsAfter = countFilled(after, "heldItem");
+            if (membersAfter < membersBefore || itemsAfter < itemsBefore) {
+                counts.teamsKept++;
+                log.warn("隊伍 {} 重建後資料變少（成員 {}→{}、道具 {}→{}），保留原資料", team.getSourceKey(),
+                        membersBefore, membersAfter, itemsBefore, itemsAfter);
+                continue;
+            }
+            if (Objects.equals(before, after)) {
+                continue;
+            }
+            counts.teamsUpdated++;
+            if (membersAfter > membersBefore) {
+                counts.teamsWithMembersAdded++;
+            }
+            if (itemsAfter > itemsBefore) {
+                counts.teamsWithItemsAdded++;
+            }
+            if (!dryRun) {
+                sharedTeamRepository.updateImportedContent(team.getSourceKey(),
+                        rebuilt.get().getTeamSnapshot(), rebuilt.get().getPreviewPokemonIds());
+            }
+        }
+        return counts;
+    }
+
+    /** {@link #refreshImportedTeams} 的統計 */
+    public static final class RefreshCounts {
+        int teamsChecked;
+        int teamsUpdated;
+        int teamsWithItemsAdded;
+        int teamsWithMembersAdded;
+        int teamsKept;
+
+        void add(RefreshCounts other) {
+            teamsChecked += other.teamsChecked;
+            teamsUpdated += other.teamsUpdated;
+            teamsWithItemsAdded += other.teamsWithItemsAdded;
+            teamsWithMembersAdded += other.teamsWithMembersAdded;
+            teamsKept += other.teamsKept;
+        }
+    }
+
+    private static int countFilled(JsonNode snapshot, String field) {
+        int n = 0;
+        if (snapshot != null) {
+            for (JsonNode member : snapshot) {
+                if (member.hasNonNull(field)) {
+                    n++;
+                }
+            }
+        }
+        return n;
+    }
+
+    private JsonNode readTree(String json) {
+        try {
+            return json == null ? null : objectMapper.readTree(json);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
+
     public record BackfillReport(String format, int tournamentsScanned, int teamsCreated, int errors) {}
 
     // ── 建立隊伍 ─────────────────────────────────────────
@@ -209,9 +306,11 @@ public class TournamentTeamImportService {
             }
             Pokemon pokemon = roster.resolve(str(mon.get("id")));
             if (pokemon == null) {
+                log.warn("賽事 {} 選手 {} 的 {} 無法對應圖鑑，該成員不匯入",
+                        tournament.tournamentId(), entry.playerName(), mon.get("id"));
                 continue;
             }
-            members.add(buildMember(pokemon, mon));
+            members.add(buildMember(pokemon, mon, roster));
             previews.add(previewOf(pokemon));
         }
         if (members.isEmpty()) {
@@ -235,13 +334,12 @@ public class TournamentTeamImportService {
         return Optional.of(team);
     }
 
-    private Map<String, Object> buildMember(Pokemon pokemon, Map<String, Object> mon) {
+    private Map<String, Object> buildMember(Pokemon pokemon, Map<String, Object> mon, RosterIndex roster) {
         List<Map<String, Object>> learnable = pokemonMoveRepository.findByPokemon(pokemon).stream()
                 .map(RosterDtoMapper::learnableMove)
                 .toList();
-        List<Map<String, Object>> abilities = pokemonAbilityRepository.findByPokemonOrderBySlot(pokemon).stream()
-                .map(RosterDtoMapper::pokemonAbility)
-                .toList();
+        List<Map<String, Object>> abilities = abilitiesOf(pokemon);
+        HeldItem item = findItem(mon);
 
         List<Object> moves = new ArrayList<>();
         if (mon.get("attacks") instanceof List<?> attacks) {
@@ -259,30 +357,64 @@ public class TournamentTeamImportService {
             moves.add(null);
         }
 
-        Map<String, Object> ability = findByName(abilities, str(mon.get("ability")));
-        if (ability == null && abilities.size() == 1) {
-            ability = abilities.get(0);
+        String listedAbility = str(mon.get("ability"));
+        Map<String, Object> baseAbility = findByName(abilities, listedAbility);
+        Map<String, Object> ability = baseAbility;
+        if (ability == null) {
+            if (listedAbility == null || listedAbility.isBlank()) {
+                // 只有 Limitless 沒填特性時才用唯一特性補；填了卻對不上代表圖鑑缺資料，不能猜
+                if (abilities.size() == 1) {
+                    ability = abilities.get(0);
+                    baseAbility = ability;
+                }
+            } else {
+                // 有些選手填的是 Mega 後的特性；此時原形態的特性未知，baseAbility 留空
+                if (item != null && item.getCategory() == HeldItem.ItemCategory.MEGA_STONE) {
+                    ability = megaAbility(pokemon, listedAbility, roster);
+                }
+                if (ability == null) {
+                    log.warn("{} 的特性「{}」不在圖鑑中，匯入時留空", pokemon.getApiName(), listedAbility);
+                }
+            }
         }
 
         Map<String, Object> member = new LinkedHashMap<>();
         member.put("pokemon", objectMapper.convertValue(pokemon, new TypeReference<Map<String, Object>>() {}));
         member.put("types", pokemon.getTypeNames().stream().map(t -> t.toLowerCase()).toList());
         member.put("ability", ability);
-        member.put("baseAbility", ability);
+        member.put("baseAbility", baseAbility);
         member.put("statPoints", zeroStatPoints());
-        member.put("nature", "serious");
+        member.put("nature", NatureSlug.fromName(str(mon.get("nature"))));
         member.put("moves", moves);
-        member.put("heldItem", resolveItem(str(mon.get("item"))));
+        member.put("heldItem", item == null ? null
+                : objectMapper.convertValue(item, new TypeReference<Map<String, Object>>() {}));
         return member;
     }
 
-    private Object resolveItem(String item) {
-        if (item == null || item.isBlank() || "NONE".equalsIgnoreCase(item)) {
-            return null;
+    private List<Map<String, Object>> abilitiesOf(Pokemon pokemon) {
+        return pokemonAbilityRepository.findByPokemonOrderBySlot(pokemon).stream()
+                .map(RosterDtoMapper::pokemonAbility)
+                .toList();
+    }
+
+    private Map<String, Object> megaAbility(Pokemon base, String listedAbility, RosterIndex roster) {
+        for (Pokemon mega : roster.megasOf(base)) {
+            Map<String, Object> found = findByName(abilitiesOf(mega), listedAbility);
+            if (found != null) {
+                return found;
+            }
         }
-        Optional<HeldItem> found = heldItemRepository.findByName(item.toLowerCase());
-        return found.<Object>map(h -> objectMapper.convertValue(h, new TypeReference<Map<String, Object>>() {}))
-                .orElse(null);
+        return null;
+    }
+
+    private HeldItem findItem(Map<String, Object> mon) {
+        String item = str(mon.get("item"));
+        if (item == null || item.isBlank() || "NONE".equalsIgnoreCase(item)) {
+            // 同步當時道具表缺這個道具，但保留了原名：道具表補齊後就查得到
+            item = RosterSlugUtils.toSlug(str(mon.get(DecklistCanonicalizationService.UNKNOWN_ITEM_KEY)));
+        }
+        return item == null || item.isBlank() ? null
+                : heldItemRepository.findByName(item.toLowerCase()).orElse(null);
     }
 
     private static Map<String, Object> findByName(List<Map<String, Object>> list, String raw) {
@@ -315,7 +447,7 @@ public class TournamentTeamImportService {
         m.put("ability", null);
         m.put("baseAbility", null);
         m.put("statPoints", zeroStatPoints());
-        m.put("nature", "serious");
+        m.put("nature", NatureSlug.NEUTRAL);
         List<Object> moves = new ArrayList<>();
         for (int i = 0; i < MAX_MOVES; i++) {
             moves.add(null);
@@ -407,6 +539,7 @@ public class TournamentTeamImportService {
         private final Map<String, Pokemon> bySlug = new HashMap<>();
         private final Map<String, Pokemon> baseByApiName = new HashMap<>();
         private final Map<Integer, Pokemon> baseByDex = new HashMap<>();
+        private final Map<Integer, List<Pokemon>> megasByDex = new HashMap<>();
 
         RosterIndex(List<Pokemon> all) {
             List<Pokemon> sorted = new ArrayList<>(all);
@@ -419,8 +552,14 @@ public class TournamentTeamImportService {
                 if (!p.isMega()) {
                     baseByApiName.putIfAbsent(p.getApiName().toLowerCase(), p);
                     baseByDex.putIfAbsent(p.getNationalDexNumber(), p);
+                } else {
+                    megasByDex.computeIfAbsent(p.getNationalDexNumber(), k -> new ArrayList<>()).add(p);
                 }
             }
+        }
+
+        List<Pokemon> megasOf(Pokemon base) {
+            return megasByDex.getOrDefault(base.getNationalDexNumber(), List.of());
         }
 
         Pokemon resolve(String id) {

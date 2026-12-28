@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * 將 Limitless 隊伍 JSON 中的招式／道具／物種 id 正規化為與本站資料庫一致的 slug，寫入 {@code decklist_json} 前呼叫。
@@ -58,6 +59,9 @@ public class DecklistCanonicalizationService {
     private final HeldItemRepository heldItemRepository;
     private final PokemonRepository pokemonRepository;
 
+    /** decklist 成員中，保存 held_items 查不到的道具原名的欄位 */
+    static final String UNKNOWN_ITEM_KEY = "unknownItem";
+
     private Map<String, String> moveAliasToCanonical = Map.of();
     private Map<String, String> itemAliasToCanonical = Map.of();
     private Map<String, String> speciesAliasToCanonical = Map.of();
@@ -66,6 +70,9 @@ public class DecklistCanonicalizationService {
     private Set<String> knownMoveNames = Set.of();
     private Set<String> knownItemNames = Set.of();
     private Set<String> knownSpeciesIds = Set.of();
+
+    /** 已記錄過的未知道具，避免同一次同步對同一個道具重複寫 log；重建別名表時清空 */
+    private final Set<String> reportedUnknownItems = ConcurrentHashMap.newKeySet();
 
     public DecklistCanonicalizationService(
             MoveRepository moveRepository,
@@ -85,6 +92,7 @@ public class DecklistCanonicalizationService {
      * 從資料庫重建招式／道具／物種別名表。啟動時與每次 Limitless 賽事同步開始前呼叫，確保與最新圖鑑一致。
      */
     public void reloadAliasMaps() {
+        reportedUnknownItems.clear();
         rebuildMoveAliases();
         rebuildItemAliases();
         rebuildSpeciesAliases();
@@ -234,7 +242,16 @@ public class DecklistCanonicalizationService {
             if (it == null || String.valueOf(it).isBlank()) {
                 m.put("item", null);
             } else {
-                m.put("item", normalizeItemLabel(String.valueOf(it)));
+                String raw = String.valueOf(it).trim();
+                String item = normalizeItemLabel(raw);
+                m.put("item", item);
+                if ("NONE".equals(item) && !"NONE".equalsIgnoreCase(raw)) {
+                    // held_items 還沒有這個道具：保留原名，之後補齊道具表就能對應回來
+                    m.put(UNKNOWN_ITEM_KEY, raw);
+                    if (reportedUnknownItems.add(raw)) {
+                        log.warn("held_items 沒有道具「{}」，decklist 先記為無道具；請執行 sync-items 補齊", raw);
+                    }
+                }
             }
         }
         return m;
