@@ -11,7 +11,11 @@ import { useBattlePreference } from '../composables/useBattlePreference'
 import BaseToast from '../components/ui/BaseToast.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
-import { ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
+import { useDraftReplacement } from '../composables/useDraftReplacement'
+import { starterEnabled, generationEnabled, rainPreviewEnabled } from '../utils/teamFeatureFlags'
+import { useBuilderJourney } from '../composables/useBuilderJourney'
+import { trackEvent } from '../utils/analytics'
+import { defineAsyncComponent, shallowRef, ref, computed, onMounted, watch, onBeforeUnmount, nextTick } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import { moveRosterApi } from '../api/moveRoster'
@@ -650,6 +654,7 @@ async function confirmScreenshot({ slots, useSets }) {
   try {
     const before = teamMembers.map((m) => snapshotMember(m))
     markTeamSource('screenshot')
+    completionSource('import')
     let fromSets = 0
     await Promise.all(teamMembers.map(async (_, i) => {
       const slot = slots[i]
@@ -785,13 +790,12 @@ async function confirmImport() {
     const built = await Promise.all(rows.map(buildImportedMember))
     const before = teamMembers.map((m) => snapshotMember(m))
     markTeamSource('showdown_import')
+    completionSource('import')
     teamMembers.forEach((_, i) => {
       Object.assign(teamMembers[i], emptyMember(), built[i]?.member || {})
     })
     // 有帶超級石時，特性要依超級進化後的形態重新同步
-    teamMembers.forEach((m) => {
-      if (m.pokemon && m.heldItem) void syncMemberAbilities(m)
-    })
+    await Promise.all(teamMembers.map(m => m.pokemon && m.heldItem ? syncMemberAbilities(m) : null))
     activeSlot.value = 0
     showUndo(t('teamBuilder.import.imported', { count: built.length }), () => {
       before.forEach((snap, i) => restoreSlot(i, snap))
@@ -952,6 +956,109 @@ function chooseSlot(idx) {
   activeSlot.value = idx
   if (!dataLoading.value && !teamMembers[idx].pokemon) pokemonPickerOpen.value = true
 }
+
+const TeamGeneration = defineAsyncComponent(() => import('../components/TeamGeneration.vue'))
+const StarterTeamCards = defineAsyncComponent(() => import('../components/StarterTeamCards.vue'))
+const completionSource = useBuilderJourney(teamMembers, teamFormat, dataLoading, allPokemon, allItems, importing, screenshotApplying)
+const canGenerate = computed(() => generationEnabled(locale.value))
+const canStart = computed(() => starterEnabled(locale.value))
+const previewTrigger = ref(null)
+const generatorOpen = ref(false)
+const starterOpen = ref(false)
+const starterLink = ref(false)
+const invitedStarter = ref('')
+const appliedStarter = shallowRef(null)
+const previewStamp = shallowRef(null)
+const replacement = useDraftReplacement((i, member) => {
+  const current = teamMembers[i]
+  abilitySyncRequestIds.set(current, (abilitySyncRequestIds.get(current) || 0) + 1)
+  if (!member.pokemon) return
+  const display = resolveEffectivePokemon(member)
+  const types = resolveTypesFromPayload(display)
+  if (types.length) pokemonTypesCache.value.set(display.apiName.toLowerCase(), types)
+})
+const editedStarter = computed(() => appliedStarter.value && !replacement.matches(appliedStarter.value.applied))
+const previewStale = computed(() => !replacement.matches(previewStamp.value))
+
+function startPreview(kind) {
+  // Direct links and pointer activation may leave focus on the page body.
+  if (document.activeElement === document.body) previewTrigger.value?.$el?.focus({ preventScroll: true })
+  previewStamp.value = replacement.capture()
+  if (kind === 'generate') generatorOpen.value = true
+  else {
+    starterLink.value = false
+    starterOpen.value = true
+  }
+}
+
+// A link is only an invitation to preview. Never take a team or format from
+// its query string, or continue through a pending import.
+watch([() => route.query.starter, dataLoading], ([value, busy]) => {
+  if (busy || value == null) return
+  const query = { ...route.query }
+  delete query.starter
+  router.replace({ query })
+  const rain = value === 'rain' && rainPreviewEnabled(locale.value)
+  if ((!rain && value !== '1') || !canStart.value || query.add || query.checkup) return
+  if (filledCount.value) {
+    if (rain) showUndo(t('starter.rainNeedsEmpty'))
+    return
+  }
+  invitedStarter.value = rain ? 'rain' : ''
+  if (teamFormat.value === 'singles') starterLink.value = true
+  else startPreview('starter')
+}, { immediate: true })
+
+function reportReplacementError(error, source, format, action = 'apply') {
+  trackEvent('builder_issue', { battle_format: format, source, action, status: error === 'stale' ? 'stale' : 'save' })
+  showUndo(t(error === 'stale' ? 'starter.stale' : 'starter.saveError'))
+}
+
+function applyGeneration({ before, format, members }) {
+  if (!generatorOpen.value || !canGenerate.value) return
+  generatorOpen.value = false
+  if (previewStamp.value.key !== before) return reportReplacementError('stale', 'generated', format)
+  const result = replacement.replace(previewStamp.value, members, format)
+  if (result.error) return reportReplacementError(result.error, 'generated', format)
+  appliedStarter.value = null
+  completionSource('generated')
+  trackEvent('team_gen_apply', { battle_format: format })
+  showUndo(t('generation.applied'), () => {
+    const { error } = result.undo()
+    if (error) nextTick(() => reportReplacementError(error, 'generated', format, 'undo'))
+    else trackEvent('team_gen_undo', { battle_format: format })
+  })
+}
+
+function applyStarter({ id, members }) {
+  if (!starterOpen.value || !canStart.value || appliedStarter.value) return
+  starterOpen.value = false
+  invitedStarter.value = ''
+  const previousSlot = activeSlot.value
+  const result = replacement.replace(previewStamp.value, members, 'doubles', { starter: true })
+  if (result.error) return reportReplacementError(result.error, 'starter', 'doubles')
+  dismissUndo()
+  markTeamSource('starter')
+  completionSource('starter')
+  activeSlot.value = 0
+  appliedStarter.value = { ...result, id, previousSlot }
+  trackEvent('starter_apply', { battle_format: 'doubles', source: id })
+}
+
+function undoStarter() {
+  const { id, previousSlot, undo } = appliedStarter.value
+  const { error } = undo()
+  if (error) return reportReplacementError(error, 'starter', 'doubles', 'undo')
+  appliedStarter.value = null
+  activeSlot.value = previousSlot
+  trackEvent('starter_undo', { battle_format: 'doubles', source: id })
+  showUndo(t('starter.restored'))
+}
+
+watch(filledCount, count => {
+  if (!count) appliedStarter.value = null
+  else { starterLink.value = false; invitedStarter.value = '' }
+})
 
 const checkupOpen = ref(false)
 const checkupMembers = computed(() => teamMembers.map((m, slotIdx) => ({
@@ -1802,9 +1909,20 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
     </p>
 
     <!-- ═══ 隊伍摘要（編輯時常駐，不用捲到下方就能看到調整的影響） ═══ -->
-    <section v-if="filledCount" class="summary-bar" :aria-label="t('teamBuilder.summaryBar.label')">
+    <div v-if="!filledCount" class="summary-bar empty-actions">
+      <p v-if="starterLink" class="starter-note">{{ t('starter.singles') }}</p>
       <BattleModeSwitch team-format :model-value="teamFormat" @update:model-value="setTeamFormat" />
-      <BaseButton class="checkup-open" variant="primary" icon="health_and_safety" :disabled="dataLoading" @click="checkupMode = null; checkupOpen = true">
+      <BaseButton v-if="canStart" variant="primary" icon="school" :disabled="dataLoading" ref="previewTrigger" @click="startPreview('starter')">
+        {{ t(teamFormat === 'singles' ? 'starter.previewDoubles' : 'starter.try') }}
+      </BaseButton>
+      <BaseButton icon="add" :disabled="dataLoading" @click="chooseSlot(0)">{{ t('generation.first') }}</BaseButton>
+    </div>
+    <section v-else class="summary-bar" :aria-label="t('teamBuilder.summaryBar.label')">
+      <BattleModeSwitch team-format :model-value="teamFormat" @update:model-value="setTeamFormat" />
+      <BaseButton v-if="canGenerate && filledCount < 6" icon="auto_awesome" variant="primary" :disabled="dataLoading" ref="previewTrigger" @click="startPreview('generate')">
+        {{ t('generation.title') }}
+      </BaseButton>
+      <BaseButton class="checkup-open" :variant="filledCount === 6 ? 'primary' : 'secondary'" icon="health_and_safety" :disabled="dataLoading" @click="checkupMode = null; checkupOpen = true">
         {{ t('checkup.title') }}
       </BaseButton>
       <button type="button" class="summary-chip" @click="openSynergy('attack')">
@@ -1825,6 +1943,21 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
       </button>
     </section>
 
+    <section v-if="appliedStarter" class="starter-banner" aria-live="polite">
+      <template v-if="editedStarter">
+        <span>{{ t('starter.changed') }}</span>
+        <BaseButton icon="swords" :to="localePath('/battle-advisor')">{{ t('starter.recalculate') }}</BaseButton>
+      </template>
+      <template v-else>
+        <strong>{{ t('starter.' + appliedStarter.id + '.title') }} · {{ t('starter.applied') }}</strong>
+        <BaseButton icon="swords" ref="previewTrigger" @click="startPreview('practice')">{{ t('starter.trial') }}</BaseButton>
+        <BaseButton icon="undo" @click="undoStarter">{{ t('starter.undo') }}</BaseButton>
+      </template>
+    </section>
+    <StarterTeamCards v-if="starterOpen && canStart" :initial-id="invitedStarter" :singles="teamFormat === 'singles'" :applied-id="appliedStarter?.id"
+      :stale="previewStale" @close="starterOpen = false; invitedStarter = ''" @apply="applyStarter" />
+    <TeamGeneration v-if="generatorOpen && canGenerate" :members="teamMembers" :format="teamFormat" :roster="allPokemon"
+      :rules-version="VGC_FORMAT" :invalidated="previewStale" @close="generatorOpen = false" @apply="applyGeneration" />
     <TeamCheckup v-if="checkupOpen && filledCount" :members="checkupMembers" :format="checkupMode || battleMode"
       editable @close="checkupOpen=false" @apply="applyPartner" />
 
@@ -3189,6 +3322,22 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
   background: var(--bg-secondary);
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
 }
+
+.empty-actions { position: static; }
+.starter-note { flex: 1 0 100%; margin: 0; color: var(--text-secondary); }
+.starter-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: -12px 0 24px;
+  padding: 12px;
+  background: var(--bg-secondary);
+  border-left: 3px solid var(--info);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+}
+.starter-banner > :first-child { flex: 1 1 200px; }
 
 .summary-chip {
   display: inline-flex;

@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url'
 import {
   LOCALES,
   LOCALE_SHELLS,
+  ROBOTS_NOINDEX,
   OG_LOCALE,
   ORIGIN,
   STATIC_PAGES,
@@ -45,6 +46,8 @@ import {
 } from '../src/seo/pokemon.js'
 import { applyPokemonListOverrides } from '../src/data/pokemonRosterOverrides.js'
 import { calcDoubled, calcSpeeds } from '../src/utils/speedTiersCalc.js'
+import { guideRelated } from '../src/constants/guides.js'
+import { rainPreviewEnabled } from '../src/utils/teamFeatureFlags.js'
 import { HANDOFF_ACTIONS } from '../src/utils/pokemonHandoff.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
@@ -90,7 +93,7 @@ function list(items) {
 }
 
 /** 攻略文章全文（和 GuidePage.vue 顯示的段落相同） */
-function guideArticleHtml(page, messages) {
+function guideArticleHtml(page, messages, locale, allowRain) {
   const guide = messages.guides?.[page.guide]
   if (!guide) return ''
   const sections = (Array.isArray(guide.sections) ? guide.sections : []).map((section) => [
@@ -100,7 +103,15 @@ function guideArticleHtml(page, messages) {
     ...(section.example || []).map((p) => `<p>${escapeHtml(p)}</p>`),
     section.bullets?.length ? `<ul>${list(section.bullets.map(escapeHtml))}</ul>` : '',
   ].join(''))
-  return `<article>${sections.join('')}</article>`
+  const links = guideRelated(guide.related || [], allowRain)
+    .map(({ label, path }) => `<a href="/${locale}${escapeHtml(path)}">${escapeHtml(label)}</a>`)
+  return [
+    '<article>',
+    guide.updated ? `<time datetime="${escapeHtml(guide.updated)}">${escapeHtml(guide.updated)}</time>` : '',
+    ...sections,
+    links.length ? `<h2>${escapeHtml(messages.guides.relatedLabel)}</h2><ul>${list(links)}</ul>` : '',
+    '</article>',
+  ].join('')
 }
 
 /** #app 裡的靜態內容：麵包屑、標題、說明、（攻略全文）、站內主要頁面連結 */
@@ -113,7 +124,7 @@ function crumbsHtml(trail, t) {
   )))}</ol></nav>`
 }
 
-function shellHtml(page, seo, { t, messages }) {
+function shellHtml(page, seo, { t, messages }, { allowRain = false }) {
   const { locale, trail } = seo
   const crumbs = crumbsHtml(trail, t)
   const heading = page.guide ? t(page.crumbKey) : stripSiteSuffix(seo.title)
@@ -126,7 +137,10 @@ function shellHtml(page, seo, { t, messages }) {
     crumbs,
     `<h1>${escapeHtml(heading)}</h1>`,
     `<p>${escapeHtml(lead)}</p>`,
-    page.guide ? guideArticleHtml(page, messages) : '',
+    page.guide ? guideArticleHtml(page, messages, locale, allowRain) : '',
+    page.name === 'guide-index' ? `<ol>${list(STATIC_PAGES.filter(p => p.guide)
+      .map(p => `<a href="/${locale}${p.path}">${escapeHtml(t(p.crumbKey))}</a>`))}</ol>` : '',
+    page.name === 'vgc-meta' ? `<a href="/${locale}/guide/meta-reading">${escapeHtml(t('guides.meta_reading.title'))}</a>` : '',
     `<nav><ul>${list(siteLinks)}</ul></nav>`,
     '</div>',
   ].join('')
@@ -135,7 +149,7 @@ function shellHtml(page, seo, { t, messages }) {
 /** 由 dist/index.html 產生某個頁面在某個語言的完整 HTML */
 export function renderPage(template, page, locale, translator, options = {}) {
   const seo = describeStaticPage(page, locale, translator.t)
-  return renderHtml(template, seo, shellHtml(page, seo, translator), options)
+  return renderHtml(template, seo, shellHtml(page, seo, translator, options), options)
 }
 
 /** 分享預覽用的標記：標題、說明、語言、預覽圖（og:url 由呼叫端處理） */
@@ -171,6 +185,8 @@ export function renderLocaleShell(template, shell, locale, { t }, { localeChunk 
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, '<title>')
   html = metaContent(html, 'name', 'description', seo.description)
   html = localizeSocialMeta(html, seo, locale)
+  // The team route is noindex even before the SPA loads.
+  if (shell.file === 'team-detail') html = metaContent(html, 'name', 'robots', ROBOTS_NOINDEX)
   html = replaceOnce(html, /[ \t]*<meta property="og:url" content="[^"]*"\s*\/?>\n?/, '', 'og:url')
   if (localeChunk) {
     html = replaceOnce(html, /<!--seo:links-->/, `<link rel="modulepreload" crossorigin href="${localeChunk}" />\n    <!--seo:links-->`, 'seo:links 標記')
@@ -179,7 +195,7 @@ export function renderLocaleShell(template, shell, locale, { t }, { localeChunk 
 }
 
 /** 把一份 SEO 資料（describeStaticPage／describePokemonPage 的回傳值）和 #app 的內容套進 dist/index.html */
-export function renderHtml(template, seo, shell, { localeChunk = '' } = {}) {
+export function renderHtml(template, seo, shell, { localeChunk = '', homeAssets = [] } = {}) {
   const { locale } = seo
   let html = template
 
@@ -196,6 +212,9 @@ export function renderHtml(template, seo, shell, { localeChunk = '' } = {}) {
   const links = [
     // 語言檔是獨立的 chunk：預先下載，不用等主程式執行後才開始抓
     ...(localeChunk ? [`<link rel="modulepreload" crossorigin href="${localeChunk}" />`] : []),
+    ...(seo.path === `/${locale}` ? homeAssets.map(href => href.endsWith('.css')
+      ? `<link rel="preload" as="style" crossorigin href="${href}" />`
+      : `<link rel="modulepreload" crossorigin href="${href}" />`) : []),
     `<link rel="canonical" href="${seo.url}" />`,
     ...seo.alternates.map(({ hreflang, href }) => `<link rel="alternate" hreflang="${hreflang}" href="${href}" />`),
     ...seo.jsonLd.map((block) => `<script type="application/ld+json">${jsonForScript(block)}</script>`),
@@ -467,6 +486,7 @@ export function seoBuildPlugin(env) {
   let base = '/'
   /** 語言 → 該語言文字檔的 chunk 網址 */
   const localeChunks = {}
+  const homeAssets = new Set()
   return {
     name: 'seo-build',
     apply: 'build',
@@ -474,9 +494,19 @@ export function seoBuildPlugin(env) {
       outDir = resolve(config.root, config.build.outDir)
       base = config.base
     },
-    generateBundle(_options, bundle) {
+    writeBundle(_options, bundle) {
+      // Only static dependencies of the home route. Skip the shared entry,
+      // which is already requested by index.html, and never follow lazy imports.
+      homeAssets.clear()
+      function preloadHome(chunk) {
+        if (!chunk || chunk.type !== 'chunk' || chunk.isEntry || homeAssets.has(base + chunk.fileName)) return
+        homeAssets.add(base + chunk.fileName)
+        for (const css of chunk.viteMetadata?.importedCss || []) homeAssets.add(base + css)
+        for (const name of chunk.imports) preloadHome(bundle[name])
+      }
       for (const chunk of Object.values(bundle)) {
         if (chunk.type !== 'chunk') continue
+        if (chunk.facadeModuleId?.endsWith('/views/HomePage.vue')) preloadHome(chunk)
         const locale = LOCALES.find((l) => chunk.facadeModuleId?.endsWith(`/i18n/locales/${l}.json`))
         if (locale) localeChunks[locale] = `${base}${chunk.fileName}`
       }
@@ -489,7 +519,10 @@ export function seoBuildPlugin(env) {
         for (const page of STATIC_PAGES) {
           const file = resolve(outDir, outputFile(locale, page))
           await mkdir(dirname(file), { recursive: true })
-          await writeFile(file, renderPage(template, page, locale, translators[locale], { localeChunk: localeChunks[locale] }))
+          await writeFile(file, renderPage(template, page, locale, translators[locale], {
+            localeChunk: localeChunks[locale], homeAssets: [...homeAssets],
+            allowRain: rainPreviewEnabled(locale, env.VITE_STARTER_TEAMS || 'off', env.VITE_DISABLED_STARTERS || ''),
+          }))
           count += 1
         }
       }

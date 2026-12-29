@@ -2,10 +2,9 @@ import { createRouter, createWebHistory } from 'vue-router'
 import i18n from '../i18n'
 import { SUPPORTED_LOCALES, detectLocale, loadLocale, setLocale } from '../i18n'
 import { useAuth } from '../composables/useAuth'
+import { GUIDE_SLUGS } from '../constants/guides'
 import { applyAdminSeo, applyRouteSeo } from '../seo/runtime'
-import { captureGaDebug } from '../utils/analytics'
-// 首頁直接打包進主程式；其他頁面各自一個 chunk，進到該頁才下載（減少每一頁都要載入的 JavaScript）
-import HomePage from '../views/HomePage.vue'
+import { captureGaDebug, sharePagePath } from '../utils/analytics'
 
 const LOCALE_RE = SUPPORTED_LOCALES.map(l => l.replace('-', '\\-')).join('|')
 
@@ -44,7 +43,8 @@ const router = createRouter({
         {
           path: '',
           name: 'home',
-          component: HomePage,
+          // 首頁另行打包，僅在三語首頁 HTML 預載。
+          component: () => import('../views/HomePage.vue'),
           meta: { titleKey: 'routes.home.title', descKey: 'routes.home.description' },
         },
         {
@@ -183,7 +183,7 @@ const router = createRouter({
           meta: { titleKey: 'routes.guideIndex.title', descKey: 'routes.guideIndex.description' },
         },
         {
-          path: 'guide/:slug(vgc-basics|team-building|ev-training|speed-tiers|speed-control-doubles|damage-factors|team-analysis|meta-reading|showdown-export|common-mistakes|damage-calc-usage|ko-chance|type-chart-basics|check-weaknesses|doubles-selection|tailwind-trick-room-counter)',
+          path: `guide/:slug(${GUIDE_SLUGS.join('|')})`,
           name: 'guide',
           component: () => import('../views/GuidePage.vue'),
           meta: { titleKey: 'routes.guide.title', descKey: 'routes.guide.description' },
@@ -311,10 +311,14 @@ router.afterEach((to, from) => {
 
   // Shared replay capabilities belong only in the URL fragment.
   if (!to.hash.startsWith('#replay=') && typeof window.gtag === 'function') {
+    const safePath = sharePagePath(to.path, to.query)
+    const path = safePath || to.fullPath
     window.gtag('event', 'page_view', {
-      page_title: title,
-      page_path: to.fullPath,
-      page_location: `${window.location.origin}${to.fullPath}`,
+      ...(SUPPORTED_LOCALES.includes(to.params.locale) ? { site_locale: to.params.locale } : {}),
+      page_title: to.name === 'team-detail' ? 'Team' : title,
+      page_path: path,
+      page_location: `${window.location.origin}${path}`,
+      ...(safePath || sharePagePath(from.path) ? { page_referrer: '' } : {}),
     })
   }
 })

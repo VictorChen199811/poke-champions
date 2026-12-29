@@ -5,6 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:impact": "node scripts/builder-baseline.mjs --impact",
+    "report:growth": "node scripts/growth.mjs",
+    "report:builder": "node scripts/builder-impact.mjs",
+    "dev:baseline": "node scripts/builder-baseline.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",

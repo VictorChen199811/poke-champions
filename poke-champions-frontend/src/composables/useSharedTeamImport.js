@@ -2,6 +2,7 @@ import { computed, shallowRef } from 'vue'
 import { useRouter } from 'vue-router'
 import { useLocalePath } from './useLocalePath'
 import { useLocalTeams } from './useLocalTeams'
+import { beginSharedImport } from './useBuilderJourney'
 import { useTeamStore, markTeamSource } from './useTeamStore'
 
 export function useSharedTeamImport() {
@@ -19,11 +20,13 @@ export function useSharedTeamImport() {
   }
   function confirmImport() {
     if (!pendingImport.value) return
+    const finishImport = beginSharedImport(teamMembers)
     const snapshot = pendingImport.value.teamSnapshot
     setActiveLocalTeam(null)
     setDraftFormat(pendingImport.value.battleFormat)
     markTeamSource('shared_team')
     for (let i = 0; i < teamMembers.length; i++) restoreSlot(i, snapshot[i]?.pokemon ? snapshot[i] : {})
+    finishImport()
     pendingImport.value = null
     router.push(localePath('/team-builder'))
   }

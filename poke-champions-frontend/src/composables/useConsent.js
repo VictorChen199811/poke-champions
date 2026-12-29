@@ -1,4 +1,5 @@
 import { ref } from 'vue'
+import { clearBuilderSession } from '../utils/builderSession'
 
 /**
  * GA／廣告的同意狀態（Google Consent Mode v2）。
@@ -21,18 +22,33 @@ const bannerOpen = ref(choice.value === null)
 
 function pushConsent(value) {
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return
-  window.gtag('consent', 'update', Object.fromEntries(CONSENT_FIELDS.map((k) => [k, value])))
+  try {
+    window.gtag('consent', 'update', Object.fromEntries(CONSENT_FIELDS.map((k) => [k, value])))
+  } catch { /* A blocked tag must not prevent withdrawal. */ }
+}
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', event => {
+    if (event.key !== null && event.key !== CONSENT_STORAGE_KEY) return
+    const value = readStored()
+    if (value !== 'granted') clearBuilderSession()
+    pushConsent(value || 'denied')
+    choice.value = value
+    bannerOpen.value = value == null
+  })
 }
 
 export function useConsent() {
   function setChoice(value) {
-    choice.value = value
     try {
       localStorage.setItem(CONSENT_STORAGE_KEY, value)
     } catch {
       /* 私密模式等情況寫不進去，仍然套用到本次瀏覽 */
     }
+    if (value !== 'granted') clearBuilderSession()
+    // Synchronous subscribers must see the persisted choice and updated tag.
     pushConsent(value)
+    choice.value = value
     bannerOpen.value = false
   }
 

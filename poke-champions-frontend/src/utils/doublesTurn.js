@@ -1,6 +1,6 @@
 import { afterAttack, afterHit, ailments, applyAilment, canAct, grounded, statusMove } from './doublesEffects'
 import { combinations, duelField, FAKE_OUT_IMMUNE, HITS_ALLY, intimidateRanks, legalLineup, slugOf } from './battleMatchup'
-import { rollsFor, speedFor } from './checkupBattle'
+import { rollsFor, speedFor } from './duelAnalysis'
 import { calcScenario } from './damageScenario'
 import { moveFlagsOf } from '../data/moveFlags'
 
@@ -25,7 +25,7 @@ export function spreadMove(move, profile, terrain) {
   return key==='poison-gas' || moveFlagsOf(key).includes('p') || HITS_ALLY.has(key) ||
     (key === 'expanding-force' && terrain === 'psychic' && grounded(profile))
 }
-function priority(p,move,field,full) {
+export function priority(p,move,field,full) {
   const key = slugOf(move)
   if (!key) return -10
   const base = guards.has(key) ? 4 : priorities[key] ?? (moveFlagsOf(key).includes('q') ? 1 : 0)

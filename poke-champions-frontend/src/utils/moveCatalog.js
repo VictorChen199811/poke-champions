@@ -1,3 +1,4 @@
+import { moveNameToSlug } from './moveSlug'
 import { moveRosterApi } from '../api/moveRoster'
 import { localizedName } from './localizedName'
 
@@ -36,17 +37,7 @@ export function mergeMoveChineseFromCatalog(moves, catalog) {
   })
 }
 
-/**
- * 與後端 MoveSyncService.toSlug 一致，用於對照 Limitless／聚合內的招式字串與圖鑑 `name`。
- */
-export function moveNameToSlug(displayName) {
-  if (displayName == null || displayName === '') return ''
-  return String(displayName)
-    .toLowerCase()
-    .replace(/[''\u2019\u2018]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
-}
+export { moveNameToSlug }
 
 /**
  * 聚合／Limitless 可能傳 slug、英文品名、底線或連字號差異；查表時依序嘗試這些鍵。

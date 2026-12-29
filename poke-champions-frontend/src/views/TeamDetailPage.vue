@@ -6,6 +6,7 @@ import BaseButton from '../components/ui/BaseButton.vue'
 import BaseToast from '../components/ui/BaseToast.vue'
 import AsyncState from '../components/ui/AsyncState.vue'
 import ConfirmDialog from '../components/ui/ConfirmDialog.vue'
+import { teamCardDefaults } from '../utils/share'
 import ShareCardModal from '../components/ShareCardModal.vue'
 import ShareActions from '../components/ShareActions.vue'
 import { ref, computed, onMounted } from 'vue'
@@ -99,6 +100,7 @@ function importFromCheckup() {
 const teamShareUrl = computed(() =>
   shareCode.value ? `${window.location.origin}${localePath(`/teams/${shareCode.value}`)}` : '',
 )
+const cardDefaults = computed(() => teamCardDefaults(team.value, teamShareUrl.value))
 const teamShareText = computed(() => t('teamShare.detailPage.shareText', { title: team.value?.title || '' }))
 
 // 分享卡片：持有 Mega 石的成員以 Mega 後的樣子顯示
@@ -468,6 +470,7 @@ onMounted(() => {
         class="team-share-actions"
         size="sm"
         content-type="team"
+        :listed="Boolean(cardDefaults.shareUrl)"
         :url="teamShareUrl"
         :text="teamShareText"
         :member-count="filledMembers.length"
@@ -561,11 +564,8 @@ onMounted(() => {
       v-if="team"
       :open="shareCardVisible"
       :members="shareCardMembers"
-      :initial-title="team.title || ''"
-      :initial-team-id="team.rentalCode || ''"
+      v-bind="cardDefaults"
       :battle-format="team.battleFormat || ''"
-      :share-url="teamShareUrl"
-      :share-text="teamShareText"
       @close="shareCardVisible = false"
     />
   </div>

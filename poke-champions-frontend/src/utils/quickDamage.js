@@ -1,4 +1,4 @@
-import { STAT_KEYS as stats } from '../composables/useTeamStore'
+import { profileBox } from './duelAnalysis'
 import { readStatPoints } from './metaRollSpreads'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { estimateOpponentSpread, slugOf } from './battleMatchup'
@@ -7,7 +7,7 @@ import { calcScenario } from './damageScenario'
 import { FIXED_POWERLESS } from './moveTraits'
 import { buildMoveLookupMap, metaStringLookupKeys } from './moveCatalog'
 import { itemFromMetaLabel } from './itemCatalog'
-import { isMega, makeDamageScenario, moveSlug, moveTypeName, normalizeTypesFromPokemon, withPercent } from './damageInputs'
+import { isMega, makeDamageScenario, moveSlug, moveTypeName, withPercent } from './damageInputs'
 
 function lookup(map, name) {
   for (const key of metaStringLookupKeys(name)) {
@@ -54,10 +54,6 @@ export function quickProfile({ pokemon, team, row, roll, side, moveMap, itemMap,
   }).filter(Boolean)
   const observed = readSpread(roll)
   const spread = team || observed || estimateOpponentSpread(pokemon, metaMoves)
-  const nature = Object.hasOwn(NATURE_DEFS, spread.nature) ? spread.nature : 'serious'
-  const mult = NATURE_DEFS[nature].mult
-  const statPoints = Object.fromEntries(stats.map(k => [k, Number(spread.statPoints?.[k] || 0)]))
-  const natureBoost = Object.fromEntries(stats.slice(1).map(k => [k, Math.sign((mult[k] || 1) - 1)]))
   const label = row?.items?.[0]?.itemLabel
   const held = team ? team.heldItem || team.item : itemFromMetaLabel(label, itemMap) || label
   const rawItem = slugOf(held)
@@ -68,12 +64,7 @@ export function quickProfile({ pokemon, team, row, roll, side, moveMap, itemMap,
   const ab = team ? team.ability : top
   const ability = isMega(pokemon) ? megaAbility : lookup(abilityMap, slugOf(ab)) || ab
   const teamMoves = (team?.moves || []).map(slugOf).filter(Boolean)
-  const box = {
-    pokemon, statPoints, natureBoost, ability: slugOf(ability), item, types: normalizeTypesFromPokemon(pokemon),
-    teamMoves, teamMovesFor: teamMoves.length ? pokemon.apiName : null,
-    rank: 0, atkRank: 0, hpPct: 100, status: null, crit: false, abilityOn: false,
-    alliesFainted: 0, boostCount: 0, metronomeUses: 1,
-  }
+  const { box, nature } = profileBox(pokemon, spread, ability, item, teamMoves)
   return {
     box, nature, held: itemSlug ? held : null, ability,
     source: team ? 'team' : observed ? 'observed' : 'estimate',

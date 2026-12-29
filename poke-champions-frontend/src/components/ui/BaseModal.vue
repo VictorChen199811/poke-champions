@@ -79,6 +79,17 @@ function lockScroll(lock) {
   }
 }
 
+function releaseModal() {
+  lockScroll(false)
+  const el = restoreTo
+  restoreTo = null
+  nextTick(() => {
+    if (el && el !== document.body && document.contains(el) && document.activeElement === document.body) {
+      el.focus({ preventScroll: true })
+    }
+  })
+}
+
 watch(
   () => props.open,
   async (open) => {
@@ -89,17 +100,14 @@ watch(
       const target = (props.initialFocus && panel.value?.querySelector(props.initialFocus)) || focusables()[0] || panel.value
       target?.focus({ preventScroll: false })
     } else {
-      lockScroll(false)
-      const el = restoreTo
-      restoreTo = null
-      await nextTick()
-      if (el && el !== document.body && document.contains(el)) el.focus({ preventScroll: true })
+      releaseModal()
     }
   },
   { immediate: true },
 )
 
-onBeforeUnmount(() => lockScroll(false))
+// A parent v-if can unmount the dialog without ever setting open to false.
+onBeforeUnmount(releaseModal)
 
 defineExpose({ titleId })
 </script>

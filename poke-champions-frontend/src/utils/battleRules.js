@@ -2,7 +2,7 @@
  * 共用對戰規則：Mega 石換型態、招式是否造成傷害、特性對防禦相性的修正。
  * 組隊建構器、隊伍總覽、對戰建議、圖鑑詳細頁共用，避免各頁各寫一份而結果不一致。
  */
-import { ALL_TYPES, getDefenseMultipliers } from '../composables/useTeamStore'
+import { ALL_TYPES, getDefenseMultipliers } from './teamStats'
 import { isStatusLikeMove } from './damageCalc'
 
 export function normalizeAlphaNumLower(raw) {

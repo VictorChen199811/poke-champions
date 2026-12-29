@@ -1,0 +1,52 @@
+// Isolated builder QA. This Vite plugin is never loaded by npm run build.
+import { createServer } from 'vite'
+import { pathToFileURL } from 'node:url'
+
+export function baselinePlugin({ impact = false } = {}) {
+  const flag = impact ? 'all' : 'off'
+  const title = impact ? 'Local impact' : 'Local baseline'
+  return {
+    name: 'builder-baseline',
+    apply: 'serve',
+    config: () => ({
+      define: {
+        'import.meta.env.VITE_STARTER_TEAMS': JSON.stringify(flag),
+        'import.meta.env.VITE_TEAM_GENERATION': JSON.stringify(flag),
+      },
+    }),
+    transformIndexHtml: {
+      order: 'pre',
+      handler(html) {
+        const script = /<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=[^"]+"><\/script>/
+        if (!script.test(html)) throw new Error('Cannot isolate the analytics tag. Check index.html.')
+        return html.replace(script, `<script>
+          (() => {
+            const lines = []
+            const panel = document.createElement('output')
+            panel.setAttribute('aria-label', '${title}')
+            panel.style.cssText = 'position:fixed;bottom:0;right:0;max-width:95vw;z-index:99999;white-space:pre-wrap;pointer-events:none;background:#111;color:white;font:12px monospace'
+            panel.textContent = '${title} · GA4 off'
+            document.addEventListener('DOMContentLoaded', () => document.body.appendChild(panel))
+            window.gtag = (command, name, fields, done) => {
+              if (command === 'get' && fields === 'session_id') return done(1)
+              if (command !== 'event' || !/^(team_share|content_share|guide_tool_click|builder_enter|builder_issue|opening_view|team_complete|advice_view|tactic_run|battle_settled|starter_.*|team_gen_.*)$/.test(name)) return
+              const keys = ['method', 'delivery', 'member_count', 'content_type', 'guide_slug', 'tool', 'initial_group', 'battle_format', 'source', 'status', 'action', 'result_count', 'duration_bucket', 'site_locale']
+              lines.push([name, ...keys.map(key => fields[key]).filter(value => value != null)].join(' '))
+              panel.textContent = ['${title} · GA4 off', ...lines.slice(-8)].join('\\n')
+            }
+          })()
+        </script>`)
+      },
+    },
+  }
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const impact = process.argv.includes('--impact')
+  const server = await createServer({
+    plugins: [baselinePlugin({ impact })],
+    server: { host: '127.0.0.1', port: impact ? 5211 : 5210, strictPort: true },
+  })
+  await server.listen()
+  server.printUrls()
+}

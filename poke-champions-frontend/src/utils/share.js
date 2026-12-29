@@ -17,6 +17,22 @@ const SOURCE_BY_METHOD = Object.freeze({
   native: { utm_source: 'native_share', utm_medium: 'share' },
 })
 
+// Never include an arbitrary UTM value in analytics, even on a crafted link.
+export function shareAttribution(query, type) {
+  if (!SHARE_CONTENT_TYPES.includes(type) || query.utm_campaign !== 'share_' + type) return ''
+  const source = Object.values(SOURCE_BY_METHOD).find(s =>
+    s.utm_source === query.utm_source && s.utm_medium === query.utm_medium)
+  return source ? '?' + new URLSearchParams({ ...source, utm_campaign: 'share_' + type }) : ''
+}
+
+// Only a current public team may prefill identifying fields or offer a card link.
+export function teamCardDefaults(team, url) {
+  if (team?.isPublic !== true || team.expired !== false) {
+    return { initialTitle: '', initialTeamId: '', shareUrl: '' }
+  }
+  return { initialTitle: team.title || '', initialTeamId: team.rentalCode || '', shareUrl: url }
+}
+
 /** 各語言在 X 上常用的標籤（不含 #） */
 export const SHARE_HASHTAGS = Object.freeze({
   ja: ['ポケモンチャンピオンズ', 'ポケチャン'],
@@ -29,11 +45,11 @@ export function shareHashtags(locale) {
 }
 
 /**
- * 在網址加上來源參數。原本的查詢參數（篩選條件、?calc= 等）保留；已有的 utm_* 會被這次的分享方式取代。
+ * 在網址加上來源參數。僅工具保留查詢參數（篩選條件、?calc= 等），移除片段；已有的 utm_* 會被這次的分享方式取代。
  * method 或 contentType 不在清單內時原樣回傳，不加任何參數。
  */
 export function withShareSource(url, method, contentType) {
-  const source = SOURCE_BY_METHOD[method]
+  const source = SHARE_METHODS.includes(method) && SOURCE_BY_METHOD[method]
   if (!url || !source || !SHARE_CONTENT_TYPES.includes(contentType)) return url || ''
   let parsed
   try {
@@ -41,6 +57,8 @@ export function withShareSource(url, method, contentType) {
   } catch {
     return url
   }
+  parsed.hash = ''
+  if (contentType === 'team') parsed.search = ''
   for (const key of [...parsed.searchParams.keys()]) {
     if (key.startsWith('utm_')) parsed.searchParams.delete(key)
   }
@@ -69,13 +87,13 @@ export function canNativeShare() {
 }
 
 /**
- * 用系統分享面板分享連結。回傳 'shared' | 'cancelled' | 'unsupported'。
+ * 用系統分享面板分享圖片或連結。回傳 'shared' | 'cancelled' | 'unsupported'。
  * 使用者關掉面板算 cancelled，不當成錯誤。
  */
-export async function nativeShareLink({ title = '', text = '', url = '' } = {}) {
-  if (typeof navigator === 'undefined' || typeof navigator.share !== 'function') return 'unsupported'
+export async function nativeShare(data) {
+  if (!data || typeof navigator === 'undefined' || typeof navigator.share !== 'function') return 'unsupported'
   try {
-    await navigator.share({ title, text, url })
+    await navigator.share(data)
     return 'shared'
   } catch (err) {
     return err?.name === 'AbortError' ? 'cancelled' : 'unsupported'

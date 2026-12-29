@@ -11,6 +11,8 @@ import BaseModal from '../components/ui/BaseModal.vue'
 import { battleProfile } from '../utils/checkupBattle'
 import { buildMegaCandidatesByDex, isMegaPokemon, resolveEffectivePokemon, resolveTypesFromPayload as resolveTypes } from '../utils/battleRules'
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
+import { journey, validAdvisorPlan } from '../utils/teamJourney'
+import { draftKey } from '../utils/teamGeneration/request'
 import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
@@ -250,7 +252,9 @@ async function ensureMemberTypes(member) {
   return member
 }
 
+const importedDraft = ref(null)
 async function applyMembers(members, owner) {
+  const key = members === teamMembers ? draftKey(format.value, members) : null
   const normalized = Array.from({ length: 6 }, (_, idx) => normalizeMember(members?.[idx]))
   await Promise.all(normalized.filter(Boolean).map(async (member) => {
     await ensureMemberTypes(member)
@@ -258,6 +262,7 @@ async function applyMembers(members, owner) {
     if (member.pokemon !== member.basePokemon) member.ability = (await megaAbility(member.pokemon.apiName)) || member.ability
   }))
   if (owner && user.value?.uid !== owner) return
+  importedDraft.value = key
   myTeam.value = normalized
 }
 
@@ -616,6 +621,15 @@ function receiveLeads() {
     if (opponentCount.value >= 2 && ids.every(i => i >= 0)) pinLeads(ids)
   }, { flush: 'post' })
 }
+
+watch([plan, loading, metaLoading, importLoading, canAnalyze], async ([current, busy, estimating, importing, ready], _, onCleanup) => {
+  if (busy || estimating || importing || !ready || !current || !validAdvisorPlan(format.value, current)) return
+  let stale = false
+  onCleanup(() => { stale = true })
+  if (!await journey.syncSession() || stale) return
+  const key = draftKey(format.value, teamMembers)
+  journey.advice(format.value, 'advisor', importedDraft.value === key ? key : null)
+}, { flush: 'post' })
 
 onMounted(async () => {
   receiveLeads()

@@ -24,6 +24,357 @@
     "action": "Support on Ko-fi",
     "newTab": "Support on Ko-fi (opens in a new tab)"
   },
+  "starter": {
+    "start": "Quick start",
+    "try": "Try a sample team",
+    "previewDoubles": "Preview doubles teams",
+    "rainNeedsEmpty": "Your current team is unchanged. The rain preview requires an empty team.",
+    "singles": "You’re in singles. Choose a first Pokémon, import a team or preview a doubles example.",
+    "switch": "You’re in singles. “Use this team” switches to doubles and fills all six slots.",
+    "temporary": "Practice leaves your draft and battle log untouched.",
+    "trial": "Try a lineup",
+    "use": "Use this team",
+    "return": "Back to guide",
+    "opponent": "Change opponent and recalculate",
+    "variant": "Alternate leads",
+    "trialHint": "Lineup against four opponents",
+    "assumption": "The pair above leads, with the reserves below. Expand to see all four fixed builds.",
+    "recommended": "Recommended lineup",
+    "answers": "Opponent → suggested answer",
+    "estimate": "Matchup estimates may differ from the guide. Even the best available answer can be at a disadvantage.",
+    "applied": "Doubles team applied",
+    "undo": "Undo team",
+    "restored": "Team and format restored.",
+    "changed": "You changed the team or format. The original guide may no longer apply.",
+    "recalculate": "Recalculate with current team",
+    "stale": "The draft or sample changed. Your edits were kept. Reload before retrying.",
+    "saveError": "Could not save. Your previous team was restored. Check browser storage.",
+    "title": "Doubles practice teams",
+    "loading": "Checking rules, sources and builds…",
+    "retry": "Check again",
+    "other": "Choose a Pokémon from the Pokédex or build your own team.",
+    "dex": "Open Pokédex",
+    "builder": "Build manually",
+    "lead": "Leads",
+    "back": "Reserves",
+    "bench": "Other options",
+    "sets": "See moves and points for all six",
+    "lesson": "First three turns",
+    "practice": "Practice opponent",
+    "scenario": "This is one possible opening. Reassess after a switch, KO or field change.",
+    "theirs": "Possible opposing moves",
+    "ours": "Your moves",
+    "turn": "Turn {n}",
+    "self": "Self",
+    "allies": "Both of your leads",
+    "foes": "Both foes",
+    "team": "Your side",
+    "field": "Entire field",
+    "backup": "Alternative opening",
+    "source": "Original paste",
+    "review": "Rules review",
+    "adapted": "Point spreads adapted for practice. The opposing team is an original exercise.",
+    "date": "Reviewed {date}",
+    "unavailable": "Unavailable",
+    "errors": {
+      "data": "Roster or season unavailable. Check your connection and try again.",
+      "source": "The original paste changed or could not be verified.",
+      "withdrawn": "This edition has been withdrawn.",
+      "season": "New season. This team needs a fresh review.",
+      "rules": "This team is for a different format or ruleset.",
+      "expired": "This edition is outside its review period.",
+      "roster": "A build on either side could not be verified.",
+      "picks": "A suggested lineup is no longer legal.",
+      "lesson": "Lesson moves, roles or targets need review."
+    },
+    "rain": {
+      "title": "Rain",
+      "intro": "Try rain to shield a partner while it races ahead.",
+      "t1": "Drizzle activates Swift Swim. Block the two spread moves while your partner targets a fourfold Ice weakness.",
+      "t2": "If rain is up and Sylveon remains, focus your Water attacks there. If Garchomp still threatens you, prioritize Ice again.",
+      "t3": "Protect Basculegion if targeted. Withdraw Pelipper when safe so it can reset rain later.",
+      "fail": "Wide Guard cannot stop single-target moves. Against focus fire, use Raichu’s Fake Out to disrupt one foe and save rain for later."
+    },
+    "tailwind": {
+      "title": "Tailwind",
+      "intro": "Choose Tailwind to get ahead on speed and attack type weaknesses.",
+      "t1": "Mega Evolve Charizard into Mega Y. Drought skips the charging turn. Use Tailwind to get ahead of Rotom Wash and its Electric attack.",
+      "t2": "If sun holds and Metagross stays in, attack with spread Fire damage. Without sun, the Grass attack needs a charging turn.",
+      "t3": "If Garchomp comes in, shield Charizard from Rock attacks. If Whimsicott is still active, hit back with a Fairy move.",
+      "fail": "If Fake Out threatens Tailwind, lead two attackers with Protect. Guard the likely target and bring in the speed setter later."
+    },
+    "trick-room": {
+      "title": "Trick Room",
+      "intro": "Pick Trick Room to cover a partner and let slow attackers strike first.",
+      "t1": "Indeedee redirects single-target attacks so Hatterene can set Trick Room. A second use on the same turn would reverse it.",
+      "t2": "With Trick Room and Psychic Terrain active, grounded Hatterene can hit both foes. Pick one target if the terrain disappears.",
+      "t3": "Protect Hatterene if both foes target it. Bring in Camerupt on a safe switch to use the remaining Trick Room turns.",
+      "fail": "Redirection cannot stop spread moves. Use Incineroar’s Fake Out to stop one foe while Farigiraf sets Trick Room."
+    }
+  },
+  "generation": {
+    "fix": {
+      "title": "Weaknesses to address",
+      "preview": "Proposed change",
+      "help": "Try one change at a time. Duels start at full HP with no extra speed control. Speed comparisons assume equal priority.",
+      "clear": "No priority issues found in the available data. Keeping this build.",
+      "types": "Type matchup",
+      "duels": "Duel estimate",
+      "problem": {
+        "exposed": "Members weak to {type} · {weak}. None resist it.",
+        "shared": "Members weak to {type} · {weak}. Resistant or immune · {safe}.",
+        "speed": "No one outspeeds {foe}.",
+        "advantage": "None of the six has a favorable matchup against {foe}.",
+        "coverage": "No attack type hits {foe} for super effective damage.",
+        "tank": "{foe} can KO {lethal} members even on the lowest damage roll if the attack hits."
+      },
+      "target": {
+        "exposed": "Resistant members",
+        "shared": "Members sharing this weakness",
+        "speed": "Faster members",
+        "advantage": "Favorable matchups",
+        "coverage": "Members with super effective coverage",
+        "tank": "Members surviving every roll"
+      },
+      "try": "Try a fix",
+      "busy": "Testing changes against the same opponents…",
+      "adopt": "Keep change",
+      "discard": "Discard",
+      "undo": "Undo last change",
+      "temporary": "Picks, opening and notes reflect this change. Keeping it updates only this option. Your draft changes when you confirm the team.",
+      "adopted": "Change kept for this option. Your draft is unchanged.",
+      "undone": "Last change undone. Picks were recalculated for the current opponents.",
+      "failed": "Could not verify this change. Your previous option is intact.",
+      "noCandidate": "No single change was available within the current locks and roster. Keeping this build.",
+      "noGain": "None of the changes tested improved this target while meeting your constraints. Keeping this build.",
+      "field": "Change",
+      "before": "Before",
+      "after": "After",
+      "sample": "Opponent sets with at least one qualifying team member, out of {n} tested",
+      "metric": "Team coverage",
+      "metricName": {
+        "advantage": "Favorable matchup",
+        "speed": "Outspeeds",
+        "ko": "KO on hit",
+        "tank": "Survives a hit",
+        "coverage": "Super effective type"
+      },
+      "cost": "Lost advantages in this slot",
+      "defense": "Fewer resistances or more weaknesses to {types}.",
+      "noLoss": "No losses found in the measured checks. Review the previous build’s tactical role too.",
+      "itemRisk": "You lose the previous item’s effect.",
+      "choice": "Choice items lock the user into one move.",
+      "balloon": "Air Balloon only grants Ground immunity until it pops.",
+      "roles": "This slot loses these roles — {roles}.",
+      "speeds": "Speed (ours / theirs)",
+      "attack": "Dealt",
+      "incoming": "Taken"
+    },
+    "advice": {
+      "entry": "Once speed control is up, bring in {user} from the back on a safe switch or after a knockout.",
+      "best": "Against {foe}, {user} has the best matchup among these picks.",
+      "choose": "Choose opponents or restore picks",
+      "input": "Enter 1–6 names separated by commas. We’ll test the first one as the lead, or the first two in doubles.",
+      "invalid": "Check names, team size and available sets. Previous picks are unchanged.",
+      "run": "Recalculate all picks",
+      "reset": "Restore original picks",
+      "wait": "Checking openings…",
+      "reference": "Testing {n} sample teams in this format. The opening uses the lowest-scoring matchup.",
+      "popular": "No complete reference teams. Popular Pokémon with estimated sets stand in as opponents.",
+      "specified": "Picks use estimated sets for your opponents. The six builds and team scores are unchanged.",
+      "roles": "No opponent sets available. Picks use team roles and the requested strategy.",
+      "rating": "Across {n} legal choices, this pick scores {mean} on average and {low} at worst.",
+      "alternate": "Alternative picks",
+      "answer": "Expecting {foe} up front? Lead with {add} for a better matchup and leave {drop} out.",
+      "core": "To bring your core pick {add}, leave {drop} out.",
+      "role": "For {role}, bring {add} in place of {drop}.",
+      "reserve": "If the opponent can shut down {drop}, bring {add} instead.",
+      "noAlt": "No other substitution meets the lineup rules.",
+      "turn": "Turn one",
+      "scenario": "Test opponents · {names}",
+      "estimated": "For opponents without usage data, we infer legal moves, stats and an ability, assuming no item.",
+      "ifLead": "If they lead with {names}",
+      "caution": "No verified line. Check speed control, disruption and focus fire before staying in.",
+      "ko": "{user} can move first with {move}. On a hit, {min}–{max}% is enough to KO even at the lowest roll.",
+      "pressure": "{user} can use {move} for {min}–{max}%. A KO before retaliation is uncertain. {incoming} can deal up to {risk}%.",
+      "switch": "If you expect {incoming}, switch to {to} for {min}–{max}% damage. Staying in risks up to {risk}%.",
+      "unsafe": "{incoming} can deal up to {risk}%. No reserve can safely resist it. Consider the alternative lead.",
+      "speeds": "Speed is {own} vs. {foe}.",
+      "tie": "A speed tie can reverse the order.",
+      "faster": "Our assumed move goes first.",
+      "slower": "Watch for the opponent moving first if you stay.",
+      "read": "Recheck incoming damage if you expect a switch or priority move.",
+      "actions": "Your moves",
+      "fixed": "Fixed opposing moves",
+      "support": "Self or field",
+      "area": "Area",
+      "tailwind": "Tailwind takes {user} from {before} to {after}, ahead of {foe} ({rival}) at equal priority. Keep the attacker safe if setup fails.",
+      "trick-room": "With Trick Room, {user} ({before}) moves before {foe} ({rival}) at equal priority. Hold back if Trick Room ends.",
+      "spread": "No ally damage in the three samples. Look for a single-target move if you expect Wide Guard.",
+      "direct": "Apply single-target pressure. Reconsider targets if you expect protection or redirection.",
+      "hp": "Mean party HP after turn one, including reserves",
+      "low": "Low",
+      "mid": "Mid",
+      "high": "High",
+      "taunt": "Possible Taunt rules out the setup line.",
+      "friendly": "Recheck ally damage if the partner switches or cannot protect.",
+      "limits": "Assumes hits. Taunt, secondary effects and some abilities are only partially modeled.",
+      "matrix": "Inspect the matchup grid",
+      "lab": "Try in doubles simulator",
+      "close": "Close analysis"
+    },
+    "recheck": "Rechecking all six builds against the current roster…",
+    "recheckFailed": "Could not verify the builds against the current roster. Your draft is unchanged. Reload the page and try again.",
+    "notes": {
+      "benefit": "Why it works",
+      "risk": "Risk and adjustment",
+      "basic": "Suggested lineup and opening",
+      "review": "Review changes",
+      "reviewName": "Review {name}",
+      "return": "Compare",
+      "confirm": "The original values are on the left. Applying updates all six slots and the format together. You can undo the whole change.",
+      "added": "New",
+      "kept": "Unchanged",
+      "changed": "Updated",
+      "sources": "Build sources",
+      "source": {
+        "draft": "Locked in draft",
+        "public": "Public team",
+        "meta": "Usage data",
+        "rule": "Builder rules",
+        "estimate": "Estimate"
+      },
+      "assumptions": "Requested tactics take priority. Matchups range from −1 to 1, weighting the best answer among all picks at 60% and among leads at 40%. Type multipliers assume opening conditions.",
+      "noSample": "No reference teams could be verified for this season and ruleset. Public builds can inform suggestions, but pair frequency is omitted.",
+      "unavailable": "Incomplete sets excluded from matchups — {profiles}. No usable attacks — {attacks}.",
+      "reason": {
+        "resist": "{type} hits {from} for {before}×. {to} can switch in at {after}×.",
+        "coverage": "Only {to} carries a {type} attack. By type alone, {move} hits {opponent} for {after}×.",
+        "tailwind": "{from} can use {move} to raise {to}’s Speed from {before} to {after}. At equal priority with no other speed changes, this overtakes {opponent} at an estimated {speed}.",
+        "pair": "You can bring {from} with {to} to access both {move} and {other}."
+      },
+      "limit": {
+        "exposed": "{weak} team members are weak to {type}, and none resist it.",
+        "shared": "{weak} members are weak to {type}. {safe} can resist or ignore it.",
+        "clash": "{from} risks hitting its partner {to} with {move}.",
+        "gap": "The team lacks a super-effective attack type against {opponent}.",
+        "role": "This team lacks the {role} role.",
+        "unanswered": "No member has a favorable matchup against the assumed {opponent} set.",
+        "bench": "You must leave {count} members on the bench."
+      },
+      "improve": {
+        "exposed": "Against frequent {type} attacks, look for a resistance in a flexible slot.",
+        "shared": "Consider bringing {to} against {type} attacks. Its opening multiplier is {after}×.",
+        "clash": "When both are out, prefer a move that avoids friendly fire.",
+        "gap": "Check whether an unlocked move slot can cover a weakness of {opponent}.",
+        "role": "Check unlocked moves and additions for a way to cover {role}.",
+        "unanswered": "Check damage from {opponent}’s common moves before choosing a switch-in.",
+        "bench": "Adjust reserves once the opposing team is known."
+      },
+      "open": {
+        "field": "If setup is safe, open with {move} from {from}.",
+        "attack": "Consider {move} from {from} if the opposing lead neither resists it nor has immunity.",
+        "caution": "Check whether the opposing lead threatens {from} before deciding to stay in."
+      }
+    },
+    "compare": {
+      "balanced": "Balanced",
+      "offense": "Offense",
+      "counter": "Meta counter",
+      "alternative": "Alternative",
+      "apply": "Apply {name}",
+      "only": "Only here",
+      "shared": "In 2 teams",
+      "exposed": "Unresisted weaknesses",
+      "covered": "Favorable matchups",
+      "backup": "With a backup",
+      "missing": "Missing roles",
+      "none": "None",
+      "sample": "Evaluated {n} of {total} top opponents.",
+      "noMeta": "No usable opponent sets. Matchup and speed scores are omitted.",
+      "metrics": "Compare all eight metrics",
+      "scale": "Each metric is scored out of 100. A dash means the data is unavailable and the metric is excluded.",
+      "samples": "Pair frequency is based on {n} teams from the same season.",
+      "role": {
+        "sustain": "Recovery",
+        "physical": "Physical attack",
+        "special": "Special attack",
+        "bulk": "Bulk",
+        "speed": "Speed control",
+        "cover": "Support",
+        "disrupt": "Disruption",
+        "pivot": "Pivot",
+        "setup": "Setup"
+      },
+      "metric": {
+        "defense": "Defensive synergy",
+        "matchup": "Meta matchups",
+        "synergy": "Tactical synergy",
+        "coverage": "Attack coverage",
+        "roles": "Role coverage",
+        "partners": "Pair frequency",
+        "speed": "Speed control",
+        "usage": "Meta usage"
+      }
+    },
+    "title": "Complete team",
+    "first": "Choose your first Pokémon",
+    "cores": "Fixed members {n} / 6",
+    "hint": "Select a member to change locks. Fixed members stay in their slots. You can still choose who battles.",
+    "keep": "Check fields to keep",
+    "confirm": "I’ve checked natures, items and points. Unlocked fields may be filled or changed.",
+    "tactic": "Strategy",
+    "megaSlots": "Mega slots",
+    "auto": "Auto",
+    "tailwind": "Tailwind",
+    "trick-room": "Trick Room",
+    "sun": "Sun",
+    "rain": "Rain",
+    "sand": "Sand",
+    "snow": "Snow",
+    "exclude": "Exclude species (all forms)",
+    "find": "Search Pokémon",
+    "none": "No matching species to exclude",
+    "start": "Generate preview",
+    "load": "Loading roster and usage…",
+    "prepare": "Preparing builds…",
+    "search": "Searching teams…",
+    "expand": "Expanding search…",
+    "verify": "Checking lineups and matchups…",
+    "cancel": "Cancel search",
+    "close": "Close",
+    "preview": "Preview",
+    "new": "Added",
+    "fixed": "Fixed",
+    "fewer": "Found {n} distinct teams under these constraints. Try fewer exclusions or a different strategy.",
+    "estimate": "Builds include estimates. Review before applying.",
+    "back": "Edit conditions",
+    "apply": "Use this team",
+    "applied": "Team completed",
+    "stale": "The draft changed. Your edits were kept. Reopen the generator.",
+    "slot": "Slot {n}",
+    "move": "Move {n}",
+    "ability": "Ability",
+    "baseAbility": "Base ability",
+    "heldItem": "Held item",
+    "statPoints": "Stat points",
+    "nature": "Nature",
+    "data": "Could not verify data. Refresh and try again.",
+    "coreData": "Cannot complete this member. Check locked moves, ability and item.",
+    "duplicateSpecies": "Duplicate species. Replace one in the builder.",
+    "duplicateItem": "Duplicate item. Unlock one copy.",
+    "duplicateMove": "Duplicate move. Unlock this move.",
+    "invalidMove": "Cannot learn this move. Unlock it.",
+    "invalidAbility": "Unavailable for this form. Unlock the ability.",
+    "invalidStone": "Incompatible Mega Stone. Unlock the item.",
+    "megaQuota": "Adjust the quota or unlock a Mega Stone.",
+    "pointLimit": "Over 66 points. Unlock some stats.",
+    "invalidPoints": "Each stat allows 0–32 points. Unlock it.",
+    "lockedBlank": "Locked fields prevent completion. Unlock or edit manually.",
+    "tooFew": "Too few verified candidates. Exclude fewer species.",
+    "missingTacticPair": "No eligible lineup with both a setter and a beneficiary. Change strategy or locks.",
+    "noSolution": "No complete team found. Adjust Mega slots or locks."
+  },
   "rounds": {
     "project": "Compare reserves over 3 turns",
     "method": "Uses the opening orders, opponents and damage roll. Replacements enter in order and moves are automatic after turn one. Ranked by survivor and mean HP differences after three turns or at finish. Your team appears first. Missing data is unranked. Selecting resets orders.",
@@ -1421,7 +1772,7 @@
       },
       "vgcMeta": {
         "title": "Usage stats",
-        "desc": "Ranked-battle usage rankings, plus popular moves, items, and abilities for each Pokémon"
+        "desc": "Ranked standings and popular moves, items and abilities"
       },
       "battleAdvisor": {
         "desc": "Import your team, pick the opponent’s six, and get recommended picks and leads"
@@ -1436,7 +1787,7 @@
         "desc": "Official announcements gathered automatically, with links to the source"
       },
       "guide": {
-        "desc": "Sixteen guides covering rules, stat points, team building, and battle decisions"
+        "desc": "Eighteen guides covering rules, stat points, team building, and battle decisions"
       }
     },
     "unofficialNote": "Poké Champions is an unofficial fan-made tool site and is not affiliated with, sponsored by, or endorsed by Nintendo, Creatures Inc., GAME FREAK inc., or The Pokémon Company.",
@@ -1973,6 +2324,7 @@
     },
     "cookies": "Cookies & Local Storage",
     "cookiesText1": "This site uses Google Analytics for traffic statistics, which sets cookies on your device. You can accept or decline at any time via “Cookie settings” in the footer.",
+    "builderAnalytics": "With your consent, we store the analytics session ID, record time, starting team size range and completion status in your browser to avoid counting team building progress twice. Withdrawing consent clears this record. Progress events exclude team rosters, opponents and share codes.",
     "cookiesText2": "Browser storage keeps your team, theme and language preferences on this device. When you share teams or save account battles or goals, relevant team data is also sent to the server for the purposes above.",
     "ads": "Third-party services",
     "adsText1": "This site uses the following third-party services, each with its own privacy policy:",
@@ -2538,7 +2890,7 @@
     "team_analysis": {
       "title": "Analyzing team weaknesses & offensive coverage",
       "lead": "\"Something feels off about this team, but I can't say what\" usually comes from one of two places: shared weaknesses on defense, or coverage gaps on offense. This guide explains how the Team Overview's two analysis tables are computed, how to read them properly, and the order in which to fix what you find.",
-      "updated": "2026-12-27",
+      "updated": "2026-12-29",
       "sections": [
         {
           "title": "How types complement each other",
@@ -2605,50 +2957,183 @@
         {
           "label": "Damage calculator",
           "path": "/damage-calc"
+        },
+        {
+          "label": "Choosing partners for Rillaboom",
+          "path": "/guide/rillaboom-partners"
+        }
+      ]
+    },
+    "rain_selection": {
+      "title": "Rain team leads and backline with Pelipper and Basculegion",
+      "lead": "Pick four for doubles against Garchomp and Sylveon. Decide when to lead Pelipper, when to save rain for later and when to use Wide Guard.",
+      "updated": "2026-12-29",
+      "sections": [
+        {
+          "title": "Pick four based on when you need rain",
+          "body": [
+            "This doubles exercise uses Season M-9, Regulation Set M-D. The other two team members are Golisopod and Sneasler. For this matchup, bring the four that play around rain."
+          ],
+          "bullets": [
+            "For early pressure, lead Pelipper and female Basculegion with Archaludon and Raichu in back. Drizzle activates Swift Swim to help Basculegion move first.",
+            "If you expect the opponent to change the weather, lead Raichu and Archaludon. Check whether Fake Out can stop one opponent, then look for a safe turn to bring in Pelipper. Keep Basculegion in back too."
+          ]
+        },
+        {
+          "title": "Facing Garchomp and Sylveon",
+          "steps": [
+            "Turn one. If you expect Rock Slide and Hyper Voice, use Wide Guard with Pelipper. Aim Ice Beam at Garchomp with Basculegion to exploit its quadruple Ice weakness.",
+            "Turn two. If Garchomp remains, decide whether it needs another hit. If rain is still up and Sylveon is the priority, combine Weather Ball and Muddy Water.",
+            "Turn three. Use Protect if both opponents may target Basculegion. Switch Pelipper out if safe so it can set rain again later."
+          ]
+        },
+        {
+          "title": "When to skip Wide Guard",
+          "body": [
+            "Wide Guard cannot stop a single-target hit aimed at Basculegion. Scout with Protect or check how much damage your switch-in would take."
+          ],
+          "example": [
+            "Try the same four against a single-target opening instead of spread moves. Which partner should you protect first?"
+          ]
+        }
+      ],
+      "related": [
+        {
+          "label": "Preview rain with an empty team",
+          "path": "/team-builder?starter=rain"
+        },
+        {
+          "label": "Build manually",
+          "path": "/team-builder"
+        },
+        {
+          "label": "Pelipper weaknesses",
+          "path": "/pokemon/pelipper"
+        },
+        {
+          "label": "Female Basculegion moves",
+          "path": "/pokemon/basculegion-female"
+        },
+        {
+          "label": "Doubles selection basics",
+          "path": "/guide/doubles-selection"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Rain team adapted for doubles practice",
+          "url": "https://pokepast.es/0047c3e847701f35"
+        },
+        {
+          "label": "Season M-9 rules",
+          "url": "https://www.pokeos.com/ja/db/games/champions/ranked-battles/regulation-m-d/season-m-9"
+        }
+      ]
+    },
+    "rillaboom_partners": {
+      "title": "Rillaboom partners in doubles: Incineroar or Wash Rotom?",
+      "lead": "Which partner can switch into an attack aimed at Rillaboom? Compare Incineroar and Wash Rotom against Fire, Ice and Flying moves in doubles.",
+      "updated": "2026-12-29",
+      "sections": [
+        {
+          "title": "Start with Rillaboom’s weaknesses",
+          "body": [
+            "This doubles example uses Season M-9, Regulation Set M-D. As a pure Grass type, Rillaboom is weak to Fire, Ice, Poison, Flying and Bug. It resists Water, Electric, Grass and Ground."
+          ],
+          "bullets": [
+            "Choose Incineroar to resist Fire and Ice. Rillaboom can switch back into Water and Ground moves aimed at Incineroar and take half damage.",
+            "Choose Wash Rotom if you also need a Flying resistance. It resists Fire, Ice and Flying, while Rillaboom resists the Grass attacks that threaten it."
+          ]
+        },
+        {
+          "title": "Check both opponents before switching",
+          "body": [
+            "Suppose the opposing Pelipper is about to use Hurricane. Incineroar takes neutral Flying damage and is weak to rain-boosted Water attacks. Wash Rotom resists both Flying and Water."
+          ],
+          "example": [
+            "If Pelipper’s partner can predict the switch with a Grass move, Wash Rotom is at risk. Neither candidate resists Poison. Consider a Steel type for a remaining slot to cover Poison attacks."
+          ]
+        },
+        {
+          "title": "Try the two pairings",
+          "steps": [
+            "Add Rillaboom to an open slot below. Pair it with Incineroar or Wash Rotom.",
+            "Check Flying and Poison in Team Overview. Compare which switch-in each opposing lead could threaten.",
+            "A resistance alone cannot guarantee survival. Set the weather and items in the damage calculator and check whether the switch-in can act again."
+          ]
+        }
+      ],
+      "related": [
+        {
+          "label": "Add Rillaboom to an open slot",
+          "path": "/team-builder?add=rillaboom"
+        },
+        {
+          "label": "Rillaboom weaknesses and moves",
+          "path": "/pokemon/rillaboom"
+        },
+        {
+          "label": "Incineroar matchups",
+          "path": "/pokemon/incineroar"
+        },
+        {
+          "label": "Wash Rotom matchups",
+          "path": "/pokemon/rotom-wash"
+        },
+        {
+          "label": "Open Team Overview",
+          "path": "/team-overview"
+        },
+        {
+          "label": "Type synergy basics",
+          "path": "/guide/team-analysis"
+        }
+      ],
+      "sources": [
+        {
+          "label": "Season M-9 rules",
+          "url": "https://www.pokeos.com/ja/db/games/champions/ranked-battles/regulation-m-d/season-m-9"
         }
       ]
     },
     "meta_reading": {
       "title": "How to read metagame stats & trend data",
-      "lead": "Our usage stats, meta trends, and tournament pages are all built from public Limitless tournament data. Statistics tell you what the metagame looks like — not what you should do. This guide explains where the numbers come from, how to read them, and how to turn them into your own team-building checklist.",
-      "updated": "2026-09-09",
+      "lead": "What do ranked standings and tournament team percentages tell you? Use the sample, moves and rank changes to decide which matchups to practice.",
+      "updated": "2026-12-29",
       "sections": [
         {
-          "title": "Where the data comes from",
+          "title": "Read the ranked standings",
           "body": [
-            "Our backend regularly syncs public tournament data from Limitless (play.limitlesstcg.com), aggregating usage rates, common moves, items, and teammate combinations; the tournament list and standings pages show full results and team configurations per event. Every stats page cites its source.",
-            "Mind the limitations: the statistics only cover public tournaments registered on Limitless, which is not the entire competitive landscape, and syncing has a delay, so the newest tournament results may not be reflected yet."
+            "Choose singles or doubles and check the season, update date and source. Rank describes order. First and second place alone tell you nothing about the size of the gap."
           ]
         },
         {
-          "title": "Reading usage rates properly",
+          "title": "Read tournament team percentages",
           "body": [
-            "High usage means \"many players chose it\" — the reason might be raw strength or versatility, or just a famous player starting a trend. When reading usage, the point isn't the ranking itself but the move and item distributions that reveal the Pokémon's job on a team.",
-            "Low usage doesn't mean weak either: niche picks often have a clear target. The criterion is always \"can it do its job on your team\"."
-          ],
-          "bullets": [
-            "See a popular Pokémon: look at its common moves and items first to understand its standard job.",
-            "See a usage shift: find the tournament results from that period and confirm who drove it.",
-            "Small-sample statistics (events with few matches) have limited reference value."
+            "The doubles tournament percentage counts teams that included the Pokémon among top-four finishers in the sampled Limitless events during the selected period. Five out of twenty teams means 25%. It tells you neither how often the Pokémon entered a battle nor its win rate.",
+            "Read rank and percentage separately. Check the number of teams. Missing data does not imply zero usage."
           ]
         },
         {
-          "title": "From statistics to your own checklist",
+          "title": "Turn the data into a practice matchup",
           "steps": [
-            "Note the 5–10 highest-usage Pokémon on the usage stats page.",
-            "For each one, ask yourself: who on my team faces it? Verify that matchup with the damage calculator.",
-            "Find 1–2 full teams featuring it on the tournament pages, study its teammates and item, and infer the common pick combinations.",
-            "Write down the matchups you have no answer for — that's the direction of your next team adjustment."
+            "Choose five high-ranking Pokémon in your format and check their moves and items.",
+            "Look for possible partners on tournament teams. Consider which teammate could switch into both attackers.",
+            "Verify the damage before changing one part of your team at a time."
           ]
         },
         {
-          "title": "Using the trends page",
+          "title": "Compare seasons in Meta Trends",
           "body": [
-            "The meta trends page lines up weekly popular Pokémon, common weaknesses, and speed-range shifts side by side — ideal for watching which way the metagame is moving. For example, more Pokémon appearing in a certain speed range may mean your original speed benchmarks need re-verifying."
+            "Compare the current and previous ranks within the same format. A rise in rank cannot tell you how many percentage points usage gained. Use it to choose a matchup to practice."
           ]
         }
       ],
       "sources": [
+        {
+          "label": "Pokémon Champions Battle Data",
+          "url": "https://championsbattledata.com/"
+        },
         {
           "label": "Public Limitless tournament data",
           "url": "https://play.limitlesstcg.com/"
@@ -2812,7 +3297,7 @@
     },
     "index": {
       "title": "Guides",
-      "desc": "Sixteen guides covering rules, builds, battles and analysis. The numbers are the suggested reading order.",
+      "desc": "Eighteen guides covering rules, builds, battles and analysis. The numbers are the suggested reading order.",
       "read": "Read",
       "backToIndex": "All guides",
       "groups": {
@@ -3155,7 +3640,7 @@
     "doubles_selection": {
       "title": "Doubles Team Selection: How to Pick Four Pokémon from Six",
       "lead": "In Pokémon Champions Doubles, you bring four of your six Pokémon into battle. Team selection is the first prediction game, before the battle even starts. Use these steps to read the opponent’s six and choose your two leads and two Pokémon in the back.",
-      "updated": "2026-12-13",
+      "updated": "2026-12-29",
       "sections": [
         {
           "title": "What you decide at team preview",
@@ -3236,6 +3721,10 @@
         {
           "label": "Article: Countering Tailwind and Trick Room: Speed Control in Doubles",
           "path": "/guide/tailwind-trick-room-counter"
+        },
+        {
+          "label": "Rain team selection example",
+          "path": "/guide/rain-selection"
         }
       ]
     },
@@ -3427,7 +3916,7 @@
     },
     "vgcMeta": {
       "title": "Usage Stats — Poké Champions",
-      "description": "View Pokémon usage rates, popular moves, items, and teammates from recent VGC tournaments."
+      "description": "Check Pokémon Champions ranked standings and popular moves, items and abilities. In doubles, compare inclusion rates among top-four tournament teams."
     },
     "tournamentList": {
       "title": "VGC Tournaments — Poké Champions",
@@ -3447,7 +3936,7 @@
     },
     "guideIndex": {
       "title": "Guides — Poké Champions",
-      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — sixteen articles in suggested reading order."
+      "description": "All Pokémon Champions guides in one place: rules for beginners, stat points and speed, team analysis and reading the meta — eighteen articles in suggested reading order."
     }
   },
   "branch": {
@@ -3991,6 +4480,11 @@
     }
   },
   "teamShareCard": {
+    "shareImage": "Share image",
+    "includeLink": "Include the public team link when sharing the image",
+    "shareFailed": "Sharing failed. Save the image and attach it manually.",
+    "downloadRequested": "Download requested. If the image does not save, press and hold the preview.",
+    "downloadFailed": "Download failed. Press and hold or right-click the preview to save it.",
     "layout": "Card layout",
     "arena": "A · Battle card",
     "poster": "B · Team poster",
@@ -4018,6 +4512,7 @@
     }
   },
   "share": {
+    "unlisted": "Anyone with the link can view this unlisted team. I understand and want to enable sharing to X and other apps.",
     "groupLabel": "Share",
     "x": "Share on X",
     "copyLink": "Copy link",

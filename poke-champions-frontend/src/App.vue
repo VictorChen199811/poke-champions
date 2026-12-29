@@ -448,7 +448,8 @@ onUnmounted(() => {
 
     <main id="main" :data-route="route.name" tabindex="-1" :class="{ 'main-content': !isAdminRoute, 'main-home': route.name === 'home' }">
       <AppBreadcrumb v-if="!isAdminRoute" />
-      <router-view />
+      <!-- Changing team codes must discard the previous card, edit form and share state. -->
+      <router-view :key="route.name === 'team-detail' ? route.params.shareCode : undefined" />
     </main>
 
     <footer v-if="!isAdminRoute" class="footer">

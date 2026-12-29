@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { GUIDE_SLUGS } from '../../constants/guides.js'
 import { createI18n } from 'vue-i18n'
 import zhTW from '../../i18n/locales/zh-TW.json'
 import en from '../../i18n/locales/en.json'
@@ -35,7 +36,7 @@ describe('頁面清單', () => {
     const localeRoutes = source.slice(source.indexOf('children: ['), source.indexOf('// ── Admin routes'))
     const blocks = localeRoutes.split(/\n {8}\{\n/).slice(1).filter((block) => !/redirect:/.test(block))
     const routes = blocks.map((block) => ({
-      path: block.match(/path: '([^']*)'/)?.[1],
+      path: block.match(/path: (['`])(.*?)\1/)?.[2],
       name: block.match(/name: '([^']*)'/)?.[1],
       titleKey: block.match(/titleKey: '([^']*)'/)?.[1],
       noindex: /noindex: true/.test(block),
@@ -52,8 +53,9 @@ describe('頁面清單', () => {
     }
 
     // 攻略文章：路由的 slug 白名單和清單一致
-    const slugs = source.match(/path: 'guide\/:slug\(([^)]*)\)'/)[1].split('|')
-    expect(STATIC_PAGES.filter((p) => p.guide).map((p) => p.path.replace('/guide/', '')).sort()).toEqual(slugs.sort())
+    expect(localeRoutes).toContain("guide/:slug(${GUIDE_SLUGS.join('|')})")
+    expect(new Set(GUIDE_SLUGS).size).toBe(GUIDE_SLUGS.length)
+    expect(STATIC_PAGES.filter(p => p.guide).map(p => p.path)).toEqual(GUIDE_SLUGS.map(slug => '/guide/' + slug))
   })
 
   it('六個優先頁面都在清單裡', () => {
@@ -188,6 +190,18 @@ describe('預渲染與 sitemap', () => {
         expect(html).toMatch(/<div id="app"><div class="seo-shell">.*<h1>[^<]+<\/h1>/s)
       }
     }
+  })
+
+  it.each(LOCALES)('只在 %s 首頁預載首頁模組和樣式，保留各頁的語言檔', locale => {
+    const options = { localeChunk: '/lang.js', homeAssets: ['/HomePage.js', '/HomePage.css'] }
+    const render = name => renderPage(template, findStaticPage(name), locale,
+      { t: translators[locale], messages: messages[locale] }, options)
+    const home = render('home')
+    expect(home).toContain('rel="modulepreload" crossorigin href="/HomePage.js"')
+    expect(home).toContain('rel="preload" as="style" crossorigin href="/HomePage.css"')
+    const types = render('types')
+    expect(types).not.toContain('/HomePage.')
+    for (const html of [home, types]) expect(html).toContain('rel="modulepreload" crossorigin href="/lang.js"')
   })
 
   it('攻略文章的原始 HTML 包含全文段落', () => {

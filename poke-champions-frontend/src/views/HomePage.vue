@@ -7,16 +7,18 @@ import CollapsibleCard from '../components/ui/CollapsibleCard.vue'
 import HomeDashboard from '../components/HomeDashboard.vue'
 import { useLocalePath } from '../composables/useLocalePath'
 import { useBattlePreference } from '../composables/useBattlePreference'
+import { starterEnabled } from '../utils/teamFeatureFlags'
 import { useTeamStore } from '../composables/useTeamStore'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { useAppInstall } from '../composables/useAppInstall'
 
 const { installed, prompting, install } = useAppInstall()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { mode, setMode } = useBattlePreference()
 const { teamMembers } = useTeamStore()
 const hasTeam = computed(() => teamMembers.some(member => member?.pokemon))
+const startPractice = computed(() => !hasTeam.value && starterEnabled(locale.value))
 const shortcuts = [
   { path: '/pokemon', key: 'pokedex', icon: 'menu_book' },
   { path: '/damage-calc', key: 'damageCalc', icon: 'calculate' },
@@ -59,9 +61,9 @@ const groups = [
         </div>
         <p class="summary">{{ t('home.arena.summary') }}</p>
         <div class="actions">
-          <router-link class="primary" :to="localePath('/team-builder')">
+          <router-link class="primary" :to="{ path: localePath('/team-builder'), query: startPractice ? { starter: '1' } : {} }">
             <span class="material-symbols-rounded" translate="no" aria-hidden="true">groups</span>
-            {{ t(hasTeam ? 'home.dashboard.team.continue' : 'home.dashboard.team.start') }}
+            {{ t(hasTeam ? 'home.dashboard.team.continue' : startPractice ? 'starter.start' : 'home.dashboard.team.start') }}
           </router-link>
           <router-link :to="localePath('/battle-advisor')">
             <span class="material-symbols-rounded" translate="no" aria-hidden="true">swords</span>

@@ -771,6 +771,9 @@ onMounted(async () => {
           </label>
         </div>
       </template>
+      <router-link class="meta-reading" :to="localePath('/guide/meta-reading')">
+        {{ t('guides.meta_reading.title') }}
+      </router-link>
     </PageHeader>
 
 
@@ -1327,6 +1330,7 @@ onMounted(async () => {
 
 <style scoped>
 .find-teams { min-height:44px; align-self:flex-start }
+.meta-reading { display: inline-block; margin-top: var(--space-2); color: var(--accent-text); text-decoration: underline; }
 .header-actions {
   display: flex;
   flex-wrap: wrap;

@@ -5,7 +5,7 @@ import { CONSENT_STORAGE_KEY } from '../../composables/useConsent'
 function stubWindow({ pathname = '/ja/pokemon', search = '' } = {}) {
   const gtag = vi.fn()
   const session = new Map()
-  vi.stubGlobal('window', { gtag, location: { pathname, search } })
+  vi.stubGlobal('window', { gtag, location: { origin: 'https://example.test', pathname, search } })
   vi.stubGlobal('sessionStorage', {
     getItem: (k) => (session.has(k) ? session.get(k) : null),
     setItem: (k, v) => session.set(k, String(v)),
@@ -19,6 +19,21 @@ describe('trackEvent', () => {
   afterEach(() => {
     vi.unstubAllGlobals()
     localStorage.clear()
+  })
+
+  it('only sends known guide and destination codes without URL state', () => {
+    const gtag = stubWindow({ pathname: '/ja/guide/rain-selection', search: '?q=private' })
+    const payload = { guide_slug: 'rain-selection', tool: 'rain_preview', query: 'private' }
+    trackEvent('guide_tool_click', { ...payload, tool: 'private' })
+    trackEvent('guide_tool_click', { ...payload, guide_slug: 'private' })
+    trackEvent('guide_tool_click', payload)
+    localStorage.setItem(CONSENT_STORAGE_KEY, 'denied')
+    trackEvent('guide_tool_click', payload)
+    expect(gtag).toHaveBeenCalledOnce()
+    expect(gtag).toHaveBeenCalledWith('event', 'guide_tool_click', {
+      site_locale: 'ja', guide_slug: 'rain-selection', tool: 'rain_preview',
+      page_location: 'https://example.test/ja/guide/rain-selection', page_referrer: '',
+    })
   })
 
   it('同意分析時送出事件並帶上站內語言', () => {
@@ -143,4 +158,10 @@ describe('createSettledTracker', () => {
     vi.advanceTimersByTime(1000)
     expect(send).toHaveBeenCalledTimes(2)
   })
+})
+
+it.each(['starter_preview', 'starter_apply', 'starter_undo'])('restricts %s to the format and strategy enums', event => {
+  expect(sanitizeParams(event, { battle_format: 'doubles', source: 'trick-room', shareCode: 'hidden', members: ['x'] }))
+    .toEqual({ battle_format: 'doubles', source: 'trick-room' })
+  expect(sanitizeParams(event, { battle_format: 'name', source: 'private-code' })).toEqual({})
 })

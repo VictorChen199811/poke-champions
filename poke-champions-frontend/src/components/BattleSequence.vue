@@ -1,4 +1,5 @@
 <script setup>
+import { trackEvent } from '../utils/analytics'
 import { computed, nextTick, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useLocalePath } from '../composables/useLocalePath'
@@ -119,6 +120,7 @@ function replace(i,k) {
   edits.value = {}
 }
 function toggle(on) {
+  if (on && !showing.value && !props.reopened) trackEvent('tactic_run', { battle_format: 'doubles', action: 'simulate' })
   showing.value = on
   nextTick(()=>{
     const panel = on ? report.value : commands.value

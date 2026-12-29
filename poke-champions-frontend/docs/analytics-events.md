@@ -1,4 +1,4 @@
-# GA4 核心功能事件（Phase 8A）
+# GA4 核心功能事件（Phase 8A、8B 與 9-QA）
 
 GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src/utils/analytics.js` 的 `trackEvent(name, params)` 送出；新增或修改事件時，同時更新該檔的 `EVENT_PARAMS` 與本文件。
 
@@ -13,7 +13,7 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | 共通參數 | `site_locale`（網址上的站內語言 `zh-TW`／`en`／`ja`）自動加上。來源／媒介沿用 GA4 工作階段歸因，不另外送。 |
 | 去重 | 即時計算類（搜尋、篩選、傷害、速度）等狀態停止變動後才送，同一狀態不重複送（`createSettledTracker`）。 |
 
-`page_view` 仍由 `src/router/index.js` 送出，不經過 `trackEvent`；未同意時由 Consent Mode v2 以無 Cookie 訊號處理，這是 Phase 8A 之前就有的行為，沒有更動。
+`page_view` 仍由 `src/router/index.js` 送出，僅為三種已知介面語言加上 `site_locale`。它不經過 `trackEvent`，未同意時由 Consent Mode v2 以無 Cookie 訊號處理，本次保留這項行為。建構器、隊伍總覽、對戰、我的隊伍及隊伍列表／詳情的瀏覽事件會移除查詢字串與片段，詳情網址統一為語言下的 `/teams`，隱去分享碼與標題。圖鑑清單、傷害計算、速度比較也會在送出瀏覽事件時移除搜尋文字、計算內容、陣容及片段。分享頁只保留與該頁相符的 7B 來源、媒介、活動三項組合。
 
 ## 事件表
 
@@ -24,19 +24,86 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | `pokemon_detail_view` | 詳情頁資料載入成功（名冊裡有這隻）。同頁切換寶可夢會再送。 | `pokemon`（apiName）、`is_mega`、`tab` | `PokemonDetailPage.vue` |
 | `damage_calculate` | 傷害結果出現，且「攻擊方＋防禦方＋招式」組合維持 1.5 秒。同一組合調整努力值、道具、場地不重複送。 | `attacker`、`defender`、`move`（代碼）、`battle_format`（`singles`／`doubles`）、`is_immune`、`calc_source`（進入計算機的方式，依網址判斷：`direct`／`handoff`＝其他工具帶入攻擊方或防禦方／`share_link`＝計算分享連結） | `DamageCalcPage.vue` |
 | `speed_compare` | 我方與對手各至少一隻有速度資料，陣容維持 1.5 秒。同一陣容不重複。 | `ally_count`、`foe_count`、`sort_metric` | `SpeedComparePage.vue` |
-| `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`showdown_import`／`shared_team`／`local_team`（從這台裝置的隊伍開啟）／`saved_set`（從育成論加入）／`screenshot`（從截圖讀取）） | `useTeamStore.js` |
+| `starter_open` | 開啟範例並開始載入，每次重試再記。已套用後重看教學不記。 | `battle_format`（僅 `doubles`） | `StarterTeamCards.vue` |
+| `starter_preview` | 實際顯示已驗證的教學卡。切換到另一可用範例時再送。試算返回、失效卡及已套用後重看均不重送。 | `battle_format`（僅 `doubles`）、`source`（`rain`／`tailwind`／`trick-room`） | `StarterTeamCards.vue` |
+| `starter_apply` | 重新查核後，玩家確認使用範例且成功寫入建構器。 | 同 `starter_preview` | `TeamBuilder.vue` |
+| `starter_undo` | 成功整批復原該範例。若已有編輯、復原失敗，不送。 | 同 `starter_preview` | `TeamBuilder.vue` |
+| `team_create` | 組隊建構器的隊伍從 0 隻變成至少 1 隻。進站時從 localStorage 還原的隊伍不算。 | `method`（`manual`／`starter`／`showdown_import`／`shared_team`／`local_team`（從這台裝置的隊伍開啟）／`saved_set`（從育成論加入）／`screenshot`（從截圖讀取）） | `useTeamStore.js` |
 | `team_save` | 隊伍成功儲存：分享視窗送出成功（`create`）、隊伍頁編輯儲存成功（`update`）、未登入時存到這台裝置（`local`）、我的隊伍頁把本機隊伍上傳到帳號（`upload_local`）。建構器的本機自動儲存不算。 | `method`、`member_count`、`battle_format`、`visibility`（`public`／`private`）、`has_rental_code` | `ShareTeamModal.vue`、`TeamDetailPage.vue`、`MyTeamsPage.vue` |
-| `team_share` | 完成一次分享動作：複製分享連結成功（`copy_link`）、複製代碼成功（`copy_code`）、複製或下載 Showdown 文字（`showdown_text`）、下載隊伍總覽圖片（`image`）、儲存或以系統分享面板送出分享卡片（`share_card`；取消分享面板不送）、開啟 X 投稿畫面（`x`）、以系統分享面板分享連結（`native`；取消不送）。複製失敗不送。 | `method`、`member_count` | `ShareTeamModal.vue`、`ShareCardModal.vue`、`ShareActions.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
+| `team_share` | 複製分享連結（`copy_link`）、代碼（`copy_code`）、匯出 Showdown 文字（`showdown_text`）、舊總覽圖片（`image`）、卡片（`share_card`）、要求開啟 X 投稿畫面（`x`）、系統分享連結（`native`）。複製失敗與取消面板不送 | `method`、`member_count`（0～6），僅 `share_card` 帶 `delivery` | `ShareCardModal.vue`、`ShareActions.vue`、`TeamDetailPage.vue`、`TeamOverview.vue` |
 | `content_share` | 分享隊伍以外的內容：複製連結成功（`copy_link`）、開啟 X 投稿畫面（`x`）、系統分享面板送出（`native`）。 | `content_type`（`damage_calc`／`speed_compare`／`pokemon_search`）、`method` | `DamageCalcPage.vue`、`PokemonListPage.vue`、`SpeedComparePage.vue`（經 `ShareActions.vue`） |
+| `guide_tool_click` | 點擊攻略內相關工具或寶可夢詳情連結。排除攻略互連與外站來源。 | `guide_slug`、`tool` 限[固定代碼](../src/constants/guides.js)。頁面網址只保留語系和文章，清空參照頁。 | `GuidePage.vue` |
 | `guide_read` | 攻略文章停留 15 秒。換文章或離開重新計時。（「開啟」由 `page_view` 記錄。） | `guide_slug` | `GuidePage.vue` |
 | `language_switch` | 使用者從語言選單換成另一種語言。 | `from_locale`、`to_locale` | `App.vue` |
 
 已知取捨：
 
 - `team_create` 以「空隊 → 有成員」判定，所以清空隊伍後按復原也會算一次。
-- `team_save` 的 `create` 來自「分享隊伍」視窗；目前站上把隊伍存到帳號的唯一入口就是這個視窗，設為不公開時等同私人儲存。
+- `team_save` 的 `create` 來自「分享隊伍」視窗；目前站上把隊伍存到帳號的唯一入口就是這個視窗，設為不公開時只從公開列表隱藏，知道連結的人仍能查看。
 - 傷害計算頁的「複製計算連結」不算 `team_share`，由 `content_share`（`content_type=damage_calc`）記錄。
-- `method=x` 在開啟 X 的投稿畫面時送出；使用者是否真的發文無從得知。
+- `method=x` 在要求開啟 X 的投稿畫面時送出，無法得知視窗是否被攔截或使用者是否發文。
+
+### Phase 6 攻略導流
+
+同意分析後，按 `guide_slug`、`tool` 及 `site_locale` 分組。雨天預覽與轟擂金剛猩核心分別為 `rain_preview` 和 `rillaboom_core`。點擊只表示操作意圖。以同一匿名工作階段的後續 `starter_preview`（`source=rain`）、`builder_enter`、`team_complete`、`advice_view` 或相應工具事件核對使用情況。建構器同次首次進入會去重，既有草稿、重複成員或滿隊可能無新增事件。查看不足 15 秒也能點擊，不能將 `guide_read` 當成全部讀者。匯出資料須排除除錯流量，僅彙總，不保留網址參數或個別使用者明細。
+
+## Phase 8 全站成長報表
+
+[固定報表與取數說明](growth.md)涵蓋全站、日本地區、介面語言、自然搜尋、新舊訪客及十個核心事件。首份本機報表另列第 7 天前後比較。站內搜尋後建立第一名成員的漏斗使用 `team_create`，下方組隊入口報表使用 `builder_enter`，兩者分開追蹤。
+
+## Phase 8B 與 9-QA 組隊事件
+
+下表均帶 `battle_format`（`singles` 或 `doubles`），另有共通的語言與除錯旗標。事件名稱、欄位和值都經白名單檢查。組隊進度事件不帶組成、對手、招式配置、對局結果、原始耗時、文字、截圖、帳號或分享碼。組隊事件覆寫自動網址、標題及參照頁，避免帶入私有參數。正式驗收還要核對 GA4 自動收集與加強型評估設定。
+
+| 事件 | 成立條件 | 其他參數 |
+| --- | --- | --- |
+| `builder_enter` | 建構器還原後、處理網址加入成員前，同一分析工作階段首次進入時送一次。若在頁內才同意，依同意當下的隊伍分組 | `initial_group` 為 `empty`（0）、`partial`（1～5）、`full`（6） |
+| `team_complete` | 實際草稿首次從未完成變為通過完整六人驗證。排除已完整的舊存檔、純預覽及檢查期間已撤銷的變更 | `initial_group`、`source` 為 `manual`、`import`（截圖、Showdown 或公開隊伍）、`starter`、`generated`，依完成時操作分類 |
+| `advice_view` | 已顯示有效的單打三選一首發或雙打四選二首發。合法性含重複道具、物種及 Mega 限制 | `source` 為 `starter`、`generated`、`advisor`。有進入紀錄才帶 `initial_group`。`status` 為 `preview`、`applied`（完成後同賽制同六格）、`other`（其他或無法確認） |
+| `tactic_run` | 範例實際產生練習選出，或雙打推演開啟回合結果。排除重播 | `action` 為 `practice`、`simulate` |
+| `battle_settled` | 待結算實戰成功存為勝或負。暫存、修改既有勝負、儲存失敗及模擬不送 | 無 |
+| `team_gen_start` | 玩家啟動一次補隊搜尋。指定對手、試改及套用複驗不另開搜尋 | `member_count` 為 0～5 的整數 |
+| `team_gen_result` | 每次搜尋結束最多一次。從啟動至可預覽，包含讀取資料。離開或取消未完成搜尋歸為取消 | `result_count` 為 0～3。`status` 為 `success`、`partial`、`no_solution`、`invalid`、`data`、`cancelled`。`duration_bucket` 為 `lt1s`、`1to3s`、`3to5s`、`gt5s`，3 秒歸第三組，5 秒仍屬第三組 |
+| `team_gen_apply`、`team_gen_undo` | 成功套用或整批復原後才送。預覽內的改善採用及撤銷不算 | 無 |
+| `team_gen_advice` | 目前選定方案的合法選出已呈現。切案或重新計算可再送，單純換語言不重送 | `source` 為 `roles`、`popular`、`reference`、`specified` |
+| `opening_view` | 前景分頁內，範例前三回合標題、自動組隊首回合標題或角色開局文字至少一半進入可視範圍。每次掛載的同一方案只記一次 | `source` 為 `starter` 或 `generated` |
+| `builder_issue` | 範例全部不可用、套用前複驗失敗、寫入或復原失敗。搜尋結果另見 `team_gen_result` | `source` 為 `starter` 或 `generated`，`action` 為 `load`、`recheck`、`apply` 或 `undo`，`status` 為 `unavailable`、`data`、`stale` 或 `save` |
+
+### 去重、歸因與驗收
+
+- 同意後透過 [Google tag 的 get 指令](https://developers.google.com/tag-platform/gtagjs/reference#get) 讀取 `session_id`，用於本機區分工作階段，不另加到任何自訂事件。建構器進入、閒置 30 分鐘後再次編輯及選出頁顯示結果時重查。相同來源的分頁共用 `localStorage` 中一筆 `poke-builder-journey`，只記工作階段編號、記錄時間、首次分組與是否已完成。新工作階段進入時覆蓋，撤回同意時清除。
+- 初次查詢超過 1 秒或沒有可用編號時，改用 `sessionStorage` 依分頁去重，閒置 30 分鐘後失效。已有近期工作階段時沿用該次紀錄。瀏覽器阻擋同意狀態的儲存時不送事件。跨分頁同時首次進入或 tag 延遲可能造成重複，報表仍須取同一工作階段第一筆。
+- 同隊比對只在記憶體進行。重整後無法證實同隊，列入 `other`。空隊首次體驗限同次依序出現 `builder_enter(empty)`、`team_complete`、`advice_view(applied)`。不以預覽、第一隻或儲存代替完成。採用率分入口統計，排除已復原的套用。推演與實戰回訪分列。
+- 先關閉兩個入口，於測試環境用不同工作階段分別還原 0、1、5、6 隻。對照手動、匯入、重整、缺資料、重複修改及撤回同意。開啟測試入口後，以相同步驟驗證範例與自動組隊，再測取消、無解、預覽返回、套用、復原、另隊選出、推演、實戰暫存及結算。
+- 在 DebugView 與網路請求核對順序、去重和網址去識別。正式站先取得舊流程基準，依開放日於第 7、28 天檢查。日本地區與日文介面分列，記錄樣本數及跨季差異。
+
+### 8B-1 舊流程重現方式
+
+在前端目錄執行 `npm run dev:baseline`，開啟 `http://127.0.0.1:5210/ja/team-builder?starter=1`。使用一般開發站的資料 API，若使用預設代理須先啟動本機後端。[測試伺服器](../scripts/builder-baseline.mjs) 強制關閉兩個新入口，用本機面板取代 Google tag，固定模擬工作階段並顯示最近八筆組隊事件。面板重整後清空，同意與組隊草稿沿用該測試來源的本機資料。此工具不進正式包。
+
+| 操作 | 預期 |
+| --- | --- |
+| 未選擇或拒絕同意，進入建構器並編輯 | 無組隊事件，沒有範例及自動入口 |
+| 空隊時在頁內同意，預覽完整 Showdown | 一筆 `builder_enter empty`，預覽階段沒有完成事件 |
+| 確認合法匯入，再經站內連結進選出推薦 | 一筆 `team_complete empty import`，尚未指定對手時無選出事件 |
+| 指定對手並等候選出顯示 | 一筆 `advice_view empty advisor applied`。另一隊或賽制不符時為 `other` |
+| 返回建構器或重整 | 同一工作階段不重送進入及完成事件 |
+| 撤回同意，調整為五隻後重新同意。匯入六隻共 23 招，最後手動補一招 | `builder_enter partial`，補齊前不計完成。補齊後一筆 `team_complete partial manual` |
+| 新工作階段還原完整六人 | 只有 `builder_enter full`。完整到完整的調整不算新完成 |
+
+### 8B-1 正式基準與取數
+
+1. 保持 `VITE_STARTER_TEAMS=off` 和 `VITE_TEAM_GENERATION=off`。部署舊流程事件後以 `?ga_debug=1` 對照上表、DebugView 與實際請求。確認同意拒絕、分組、語言、去重、欄位和網址。以驗證後第一個完整報表日為觀察起點，不回填驗證前日期。
+2. 若已有 [GA4 每日匯出](https://support.google.com/analytics/answer/7029846)，可用 [builder-baseline.sql](../scripts/builder-baseline.sql)。將 `PROJECT.analytics_PROPERTY` 換成實際專案及匯出資料集，指定 DATE 型別的 `start_date` 和 `end_date`，按資源時區含首尾兩日。優先取新入口開放前 28 個完整日，若較短則列實際天數。查詢只讀期間內每日表，跨出日期範圍的轉換不計。遲到資料可能改變最近幾天的結果，待日表穩定後重查。
+3. 查詢僅納入同意分析、可辨識工作階段且非除錯的事件，以匯出資料的匿名使用者及工作階段組合去重，依事件時間與批次順序取首次進入、首次合法完成、同賽制的後續 `applied`。時間順序無法分辨的事件不算後續轉換。僅輸出彙總，不匯出個別紀錄。
+4. 空隊看 `users_completed_and_viewed / users_entered`，另列 `users_completed_manually`。部分隊伍看 `sessions_completed / sessions_entered`，滿隊作對照。匿名使用者依匯出資料去重，無法跨裝置合併。另查 `import_without_advice`、`duplicate_entries`、`excluded_phase9_sessions`。後者非零時先查開關及曝光日期。無樣本留空，不能當作 0%。
+5. 沒有每日匯出時，以 GA4 探索報表按首次分組篩選，空隊使用人數、部分隊伍使用工作階段數，核對同次事件順序。若尚無自訂維度或不能確認同次轉換，標為資料不足。不可用事件總次數、`team_create` 或 `team_save` 推算完成率。
+
+### 8B-2 回訪與成效
+
+在前端目錄執行 `npm run dev:impact`，開啟 `http://127.0.0.1:5211/ja/team-builder`。這個本機模式沿用基準測試的 API 設定和模擬 Google tag，兩入口都開放。確認面板為 `Local impact · GA4 off`。同意後用空隊試玩範例，再用 1～5 隻核心產生方案。每條流程都檢查開始、可用結果、有效選出、開局進入畫面、套用及復原。若要分別驗證首次完成，請使用不同瀏覽器工作階段並清除該測試站的組隊進度紀錄，模擬編號固定為 1。
+
+查看[成效報表操作與指標定義](builder-impact.md)以產生各入口的第 7、28 天查詢。開局曝光只能表示有機會讀到文字。缺少 `IntersectionObserver` 支援時略過，不以選出曝光推估。
 
 ## 分享連結的來源參數（Phase 7B）
 
@@ -51,10 +118,25 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 內容類型是 `team`、`damage_calc`、`speed_compare`、`pokemon_search`。參數只有這些固定代碼，不含隊伍名稱、代碼或使用者輸入的內容。
 在 GA4 看分享帶來的流量：報表 → 獲客 → 流量開發，維度選「工作階段來源／媒介」或「工作階段廣告活動」，篩選 `share_`。
 
+### 分享卡片與連結的驗收
+
+保留既有 `method=share_card` 以便前後對照。新版只在卡片事件加上 `delivery`。舊版缺值的事件無法回推操作方式。
+
+| `delivery` | 紀錄時機 |
+| --- | --- |
+| `download` | 觸發 PNG 下載且未拋出錯誤，無法確認檔案是否寫入裝置 |
+| `native_file` | 系統接受純圖片分享請求 |
+| `native_link` | 玩家勾選附加公開隊伍連結，系統接受圖片與連結的組合 |
+
+1. 在 `npm run dev:impact` 的本機面板檢查三種結果。未同意、取消、權限錯誤、手動長按另存不計入卡片事件。系統分享連結失敗後若備援複製成功，只計 `copy_link`。
+2. 公開且未過期的隊伍預設只送 PNG，勾選才加連結。未列出、過期或狀態不明的隊伍不預填名稱與租借代碼，圖片不附連結。未列出隊伍仍可明確複製網址，X 與系統連結分享須先確認可見範圍。網址本身可開啟完整內容。
+3. 上線後以測試隊伍在 DebugView 核對 `team_share`、`content_share`、`method`、`delivery`、`site_locale`。確認分享事件網址與來源欄位沒有代碼、隊名、搜尋內容或計算參數。若要在一般報表區分三種方式，將 `delivery` 登記為事件範圍的自訂維度。
+4. 分別查看分享事件和工作階段的手動廣告活動。一次分享可能有多位訪客或無人開啟，無法從這兩個總數推算發文率或單次分享轉換率。
+
 ## GA4 後台設定（需人工操作）
 
-1. **自訂維度**（管理 → 自訂定義，範圍＝事件）：至少登記 `site_locale`、`search_location`、`query_script`、`filter_types`、`apply_source`、`method`、`battle_format`、`visibility`、`calc_source`、`guide_slug`、`from_locale`、`to_locale`、`pokemon`。數值參數（`result_count`、`query_length`、`filter_count`、`member_count`、`ally_count`、`foe_count`）視需要登記為自訂指標。沒登記的參數只會出現在 DebugView 與 BigQuery。
-2. **關鍵事件**：建議把 `team_save` 與 `team_share` 標為關鍵事件（成功儲存、完成分享）。兩者都只在動作成功後才送，不會把「打開視窗」算進去。
+1. **自訂維度**（管理 → 自訂定義，範圍＝事件）：至少登記 `site_locale`、`search_location`、`query_script`、`filter_types`、`apply_source`、`method`、`battle_format`、`visibility`、`calc_source`、`guide_slug`、`from_locale`、`to_locale`、`pokemon`。組隊另檢查 `initial_group`、`source`、`status`、`action`、`duration_bucket`。數值參數（`result_count`、`query_length`、`filter_count`、`member_count`、`ally_count`、`foe_count`）視需要登記為自訂指標。沒登記的參數只會出現在 DebugView 與 BigQuery。
+2. **關鍵事件**：建議把 `team_save` 與 `team_share` 標為關鍵事件（成功儲存、完成分享）。分析時依 `method` 分開看，X 只表示發起投稿，下載只表示瀏覽器收到請求。
 
 ## 用 DebugView 核對
 

@@ -59,6 +59,12 @@ export const SMOGON_SOURCE = { label: 'Smogon · Showdown', url: 'https://www.sm
 export const METAROLL_SOURCE = { label: 'MetaRoll', url: 'https://metaroll.app' }
 
 export const vgcMetaApi = {
+  // The tournament feed does not identify the active ranked season.
+  getRankedSeason: async () => {
+    const { data } = await metaClient.get('/ranked', { params: { battleMode: 'double', compact: true } })
+    return data?.battleMode === 'double' ? data.season : null
+  },
+
   /**
    * @param {{ format?: string, battleMode?: string, speciesId?: string, compact?: boolean }} params
    */

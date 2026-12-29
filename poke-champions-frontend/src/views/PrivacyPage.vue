@@ -10,7 +10,7 @@ const contactEmail = 'lujiang.scout@gmail.com'
 </script>
 
 <template>
-  <PolicyDocument icon="shield" :title="t('privacy.title')" date="2026-12-27" date-key="privacy.lastUpdated">
+  <PolicyDocument icon="shield" :title="t('privacy.title')" date="2026-12-29" date-key="privacy.lastUpdated">
     <article>
       <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">info</span>{{ t('privacy.overview') }}</h2>
       <p>{{ t('privacy.overviewText', { siteName, siteUrl }) }}</p>
@@ -46,6 +46,7 @@ const contactEmail = 'lujiang.scout@gmail.com'
       <h2><span translate="no" class="material-symbols-rounded" aria-hidden="true">cookie</span>{{ t('privacy.cookies') }}</h2>
       <p>{{ t('privacy.cookiesText1') }}</p>
       <p>{{ t('privacy.cookiesText2') }}</p>
+      <p>{{ t('privacy.builderAnalytics') }}</p>
     </article>
 
     <article>

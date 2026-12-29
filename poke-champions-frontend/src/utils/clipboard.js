@@ -11,8 +11,9 @@ export async function copyText(text) {
   } catch {
     /* 往下用備援 */
   }
+  let ta
   try {
-    const ta = document.createElement('textarea')
+    ta = document.createElement('textarea')
     ta.value = text
     ta.setAttribute('readonly', '')
     ta.style.position = 'fixed'
@@ -20,10 +21,10 @@ export async function copyText(text) {
     ta.style.opacity = '0'
     document.body.appendChild(ta)
     ta.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(ta)
-    return ok
+    return document.execCommand('copy')
   } catch {
     return false
+  } finally {
+    ta?.remove()
   }
 }
