@@ -1,4 +1,29 @@
 {
+  "install": {
+    "action": "Install app",
+    "title": "Install Poké Champions",
+    "summary": "Open the Pokédex and team builder from your home screen or desktop.",
+    "device": "Choose a device",
+    "computer": "Desktop",
+    "ios": [
+      "Open this site in Safari and tap Share. If the icon is hidden, open the page menu first.",
+      "Scroll down and tap Add to Home Screen. If it’s missing, add it under Edit Actions.",
+      "Turn on Open as Web App if available, then tap Add."
+    ],
+    "android": [
+      "Open this site in Chrome and tap the three dots at the top right.",
+      "Tap Add to Home screen, then Install.",
+      "Follow the prompts to finish adding the app to your home screen."
+    ],
+    "desktop": [
+      "In Chrome or Edge, click the install icon in the address bar and choose Install. If the icon is missing, look for the install option in the browser menu.",
+      "In Safari on Mac, click Share, choose Add to Dock, then click Add."
+    ]
+  },
+  "support": {
+    "action": "Support on Ko-fi",
+    "newTab": "Support on Ko-fi (opens in a new tab)"
+  },
   "rounds": {
     "project": "Compare reserves over 3 turns",
     "method": "Uses the opening orders, opponents and damage roll. Replacements enter in order and moves are automatic after turn one. Ranked by survivor and mean HP differences after three turns or at finish. Your team appears first. Missing data is unranked. Selecting resets orders.",

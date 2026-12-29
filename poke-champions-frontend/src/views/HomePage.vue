@@ -9,7 +9,9 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { useBattlePreference } from '../composables/useBattlePreference'
 import { useTeamStore } from '../composables/useTeamStore'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
+import { useAppInstall } from '../composables/useAppInstall'
 
+const { installed, prompting, install } = useAppInstall()
 const { t } = useI18n()
 const { localePath } = useLocalePath()
 const { mode, setMode } = useBattlePreference()
@@ -65,6 +67,10 @@ const groups = [
             <span class="material-symbols-rounded" translate="no" aria-hidden="true">swords</span>
             {{ t('nav.battleAdvisor') }}
           </router-link>
+          <button v-if="!installed" type="button" class="install" aria-haspopup="dialog" :disabled="prompting" @click="install">
+            <img src="/icon-192.png?v=2" width="24" height="24" alt="" />
+            {{ t('install.action') }}
+          </button>
         </div>
       </div>
     </section>
@@ -183,8 +189,8 @@ h1 {
 }
 h1 span { display: block; color: var(--red); }
 .summary { max-width: 43%; color: var(--text-secondary); font-size: var(--fs-md); font-weight: 500; }
-.actions { display: flex; gap: 14px; margin: 24px 0 0 5px; }
-.actions a {
+.actions { display: grid; grid-template-columns: auto auto; width: fit-content; gap: 14px; margin: 24px 0 0 5px; }
+.actions a, .actions .install {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -202,6 +208,15 @@ h1 span { display: block; color: var(--red); }
   transition: translate .16s;
 }
 .actions .primary { background: #cf2734; border-color: #cf2734; color: white; }
+.actions .install {
+  grid-column: 1 / -1;
+  min-height: 44px;
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #11172f;
+}
+.install img { transform: skew(9deg); border-radius: 6px; }
+.install:hover { filter: brightness(1.08); }
 .actions .material-symbols-rounded { font-size: 23px; font-variation-settings: 'FILL' 1; }
 .art {
   position: absolute;
@@ -360,8 +375,8 @@ h1 span { display: block; color: var(--red); }
   .dex-94 { width: 49%; left: 46%; bottom: -4%; }
   .dex-448 { width: 55%; left: 0; bottom: -7%; }
   .summary { margin-top: 12px; max-width: none; }
-  .actions { margin: 16px 3px 0; gap: 10px; }
-  .actions a { flex: 1; padding-inline: 5px; }
+  .actions { margin: 16px 3px 0; gap: 10px; width: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .actions a { padding-inline: 5px; }
   .actions .material-symbols-rounded { font-size: 19px; }
   .format > span { display: none; }
   .format:lang(zh) > span { display: inline; }

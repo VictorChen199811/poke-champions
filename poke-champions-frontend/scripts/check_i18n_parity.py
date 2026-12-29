@@ -30,6 +30,7 @@ def get(d, path):
 
 
 PATHS = [
+    'install', 'support',
     'footer.credits',
     'home.unofficialNote', 'home.introTitle', 'home.introBody1', 'home.introBody2',
     'routes.credits',

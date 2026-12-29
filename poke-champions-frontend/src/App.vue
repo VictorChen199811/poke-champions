@@ -12,6 +12,8 @@ import ConsentBanner from './components/ConsentBanner.vue'
 import GlobalSearch from './components/GlobalSearch.vue'
 import MobileTabBar from './components/MobileTabBar.vue'
 import AppBreadcrumb from './components/AppBreadcrumb.vue'
+import SiteActions from './components/SiteActions.vue'
+import InstallGuide from './components/InstallGuide.vue'
 import { useConsent } from './composables/useConsent'
 import { trackEvent } from './utils/analytics'
 
@@ -241,8 +243,8 @@ function onGlobalKeydown(e) {
     if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
     const el = e.target
     if (el?.closest?.('input, textarea, select, [contenteditable=""], [contenteditable="true"]')) return
-    if (document.querySelector('[aria-modal="true"]')) return
   }
+  if (document.querySelector('[aria-modal="true"]')) return
   e.preventDefault()
   openSearch()
 }
@@ -273,10 +275,7 @@ onUnmounted(() => {
             :aria-label="t('nav.siteMenu')"
             @click="toggleSiteMenu"
           >
-            <div class="logo-pokeball">
-              <div class="pokeball-top"></div>
-              <div class="pokeball-center"></div>
-            </div>
+            <img class="site-icon" src="/favicon.svg?v=2" width="32" height="32" alt="" />
             <span class="logo-text">Poké Champions</span>
             <span translate="no" class="material-symbols-rounded nav-chevron" aria-hidden="true">expand_more</span>
           </button>
@@ -457,6 +456,7 @@ onUnmounted(() => {
         <div class="footer-brand">
           <span class="footer-logo">Poké Champions</span>
           <p>{{ t('footer.subtitle') }}</p>
+          <SiteActions />
         </div>
         <div class="footer-links">
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
@@ -471,6 +471,7 @@ onUnmounted(() => {
     </footer>
     <MobileTabBar v-if="!isAdminRoute" :tabs="mobileTabs">
       <template #extra="{ tab }">
+        <SiteActions v-if="tab.id === 'more'" />
         <!-- 主題與語言放在「更多」分頁 -->
         <div v-if="tab.id === 'more'" class="nav-prefs">
           <button type="button" class="nav-pref-btn" @click="cycleTheme">
@@ -483,6 +484,7 @@ onUnmounted(() => {
         </div>
       </template>
     </MobileTabBar>
+    <InstallGuide v-if="!isAdminRoute" />
     <GlobalSearch v-if="!isAdminRoute" :open="searchOpen" :pages="footerLinks" @close="searchOpen = false" />
     <ConsentBanner v-if="!isAdminRoute" />
   </div>
@@ -590,38 +592,7 @@ onUnmounted(() => {
   }
 }
 
-.logo-pokeball {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 2.5px solid var(--text-muted);
-  position: relative;
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.pokeball-top {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50%;
-  background: var(--accent-strong);
-  border-bottom: 2px solid var(--text-muted);
-}
-
-.pokeball-center {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--bg-primary);
-  border: 2px solid var(--text-muted);
-  z-index: 1;
-}
+.site-icon { flex-shrink: 0; }
 
 .nav-links {
   display: flex;

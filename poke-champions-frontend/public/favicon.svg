@@ -1,20 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" aria-label="Poké Champions">
-  <defs>
-    <clipPath id="pb-top"><rect x="0" y="0" width="32" height="16" /></clipPath>
-  </defs>
-  <!-- 深色圓角背景 -->
-  <rect x="0" y="0" width="32" height="32" rx="7" fill="#1a1a24"/>
-  <!-- 下半白 + 外框 -->
-  <circle cx="16" cy="17" r="11.5" fill="#f4f4f5" stroke="#1a1a24" stroke-width="1.2"/>
-  <!-- 上半紅 -->
-  <circle cx="16" cy="17" r="11.5" fill="#e6534f" clip-path="url(#pb-top)"/>
-  <!-- 赤道黑帶 -->
-  <rect x="4.5" y="15.25" width="23" height="3.5" rx="0.5" fill="#1a1a24"/>
-  <!-- 中央按鈕白圈 -->
-  <circle cx="16" cy="17" r="4.5" fill="#f4f4f5" stroke="#1a1a24" stroke-width="1.1"/>
-  <!-- 皇冠圖示（金色，置中） -->
-  <g transform="translate(16,17)">
-    <polygon points="-2.4,1.4 -2.4,-0.8 -1.4,0.2 0,-1.4 1.4,0.2 2.4,-0.8 2.4,1.4" fill="#f5c518"/>
-    <rect x="-2.4" y="1.4" width="4.8" height="0.9" rx="0.3" fill="#f5c518"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" aria-label="Poké Champions">
+  <rect width="64" height="64" rx="13" fill="#11172f"/>
+  <path fill="#ff534d" d="M7.13 29.5A25 25 0 0 1 56.87 29.5Z"/>
+  <path fill="#e9313b" d="M36 29.5 43 9.55A25 25 0 0 1 56.87 29.5Z"/>
+  <path fill="#f6f8ff" d="M7.13 34.5A25 25 0 0 0 56.87 34.5Z"/>
+  <circle cx="32" cy="32" r="10.5" fill="#11172f"/>
+  <circle cx="32" cy="32" r="7.5" fill="#f6f8ff"/>
+  <path fill="#f2b414" d="M26.6 29.3 29.7 31 32 27.5 34.3 31 37.4 29.3 36 34.5H28ZM28 35.3H36V36.6H28Z"/>
 </svg>
