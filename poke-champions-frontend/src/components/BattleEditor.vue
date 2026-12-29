@@ -1,4 +1,5 @@
 <script setup>
+import { trackEvent } from '../utils/analytics'
 import { computed, nextTick, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from './ui/BaseModal.vue'
@@ -45,6 +46,9 @@ async function submit(result) {
       ...b, result, title: b.title.trim(), note: b.note.trim(), season: b.season.trim(),
       playedAt: dateString(b.playedAt) === played.value ? b.playedAt : Date.parse(played.value),
     })
+    if (b.result === 'pending' && ['win', 'loss'].includes(result)) {
+      trackEvent('battle_settled', { battle_format: b.format })
+    }
     emit('saved', saved)
   } catch (err) {
     error.value = t(battleError(err, props.uid))

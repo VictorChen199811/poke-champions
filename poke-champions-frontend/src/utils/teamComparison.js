@@ -1,5 +1,6 @@
-import { ALL_TYPES } from '../composables/useTeamStore'
-import { defenseMultipliers, attackType } from './battleRules'
+import { ALL_TYPES } from './teamStats'
+import { openingDefense, speciesKey } from './teamCheckup'
+import { attackType, resolveTypesFromPayload } from './battleRules'
 
 // Same defensive modifiers and damaging-move definition as the team overview.
 export function analyzeLineup(members) {
@@ -8,7 +9,7 @@ export function analyzeLineup(members) {
   let incomplete = false
   for (const member of members) {
     if (member.types?.length) {
-      const match = defenseMultipliers(member.types, member.ability)
+      const match = openingDefense(member.types, member.ability, member.heldItem)
       for (const type of ALL_TYPES) if (match[type] > 1) counts[type]++
     } else incomplete = true
     for (const move of member.moves || []) {
@@ -31,4 +32,26 @@ export function repeatedSpecies(lineups) {
     }
   }
   return shared
+}
+
+// Generated lineups stay local. Analyze the actual form used for battle,
+// but compare species by dex number, regardless of form or slot order.
+export function compareLocalLineups(lineups, cores, display) {
+  const frequency = new Map()
+  for (const members of lineups) {
+    for (const m of members) {
+      const key = speciesKey(m.pokemon)
+      frequency.set(key, (frequency.get(key) || 0) + 1)
+    }
+  }
+  return lineups.map(members => {
+    const effective = members.map(m => {
+      const form = display(m)
+      return { ...m, display: form, types: resolveTypesFromPayload(form) }
+    })
+    const added = effective.flatMap((m, i) => cores[i] ? [] : [{
+      slot: i, display: m.display, count: frequency.get(speciesKey(m.pokemon)),
+    }])
+    return { ...analyzeLineup(effective), added }
+  })
 }

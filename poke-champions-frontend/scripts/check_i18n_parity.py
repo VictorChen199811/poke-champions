@@ -31,6 +31,7 @@ def get(d, path):
 
 PATHS = [
     'install', 'support',
+    'starter', 'generation', 'share', 'teamShareCard',
     'footer.credits',
     'home.unofficialNote', 'home.introTitle', 'home.introBody1', 'home.introBody2',
     'routes.credits',
@@ -47,7 +48,7 @@ PATHS = [
     'guides.team_analysis', 'guides.meta_reading', 'guides.showdown_export', 'guides.common_mistakes',
     'guides.vgc_basics.updated', 'guides.vgc_basics.sources', 'guides.vgc_basics.related',
     'guides.ev_training.updated', 'guides.ev_training.sources', 'guides.ev_training.related',
-    'guides.speed_tiers',
+    'guides.speed_tiers', 'guides.rain_selection', 'guides.rillaboom_partners',
     'about.siteSections',
 ]
 

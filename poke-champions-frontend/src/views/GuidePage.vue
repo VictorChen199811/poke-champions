@@ -5,11 +5,12 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { useLocalePath } from '../composables/useLocalePath'
 
-import { GUIDE_SLUGS } from '../constants/guides'
+import { rainPreviewEnabled } from '../utils/teamFeatureFlags'
+import { GUIDE_SLUGS, guideRelated, guideTool } from '../constants/guides'
 import { trackEvent } from '../utils/analytics'
 
 const route = useRoute()
-const { t, tm, rt, te } = useI18n()
+const { t, tm, rt, te, locale } = useI18n()
 const { localePath } = useLocalePath()
 
 const slug = computed(() => {
@@ -53,10 +54,15 @@ const sources = computed(() => {
 
 const related = computed(() => {
   const rows = tm(`guides.${guideKey.value}.related`)
-  return Array.isArray(rows)
-    ? rows.map((r) => ({ label: rt(r.label), path: localePath(rt(r.path)) }))
-    : []
+  if (!Array.isArray(rows)) return []
+  const links = rows.map(r => ({ label: rt(r.label), path: rt(r.path) }))
+  return guideRelated(links, rainPreviewEnabled(locale.value))
 })
+
+function followTool(path) {
+  const tool = guideTool(path)
+  if (tool) trackEvent('guide_tool_click', { guide_slug: slug.value, tool })
+}
 
 // GA4：停留 15 秒才算讀了一篇（page_view 已經記錄「開啟」）；換文章或離開就重新計時。預渲染時不計時
 const GUIDE_READ_MS = 15000
@@ -121,7 +127,7 @@ if (typeof window !== 'undefined') {
       <section v-if="related.length" class="guide-section guide-related">
         <h2>{{ t('guides.relatedLabel') }}</h2>
         <div class="guide-related-links">
-          <router-link v-for="r in related" :key="r.path" :to="r.path" class="guide-related-link">
+          <router-link v-for="r in related" :key="r.path" :to="localePath(r.path)" class="guide-related-link" @click="followTool(r.path)">
             {{ r.label }}
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">arrow_forward</span>
           </router-link>

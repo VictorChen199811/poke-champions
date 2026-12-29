@@ -57,7 +57,7 @@ const storageError = ref(false)
 const activeLocalTeamId = ref(null)
 
 // 草稿賽制跟著目前的隊伍暫存，重新整理後不恢復本機隊伍的覆寫權限。
-const FORMAT_KEY = 'poke-champions-team-format'
+export const FORMAT_KEY = 'poke-champions-team-format'
 function readDraftFormat() {
   try {
     const value = localStorage.getItem(FORMAT_KEY)
@@ -179,6 +179,7 @@ export function useLocalTeams() {
     storageError,
     activeLocalTeamId,
     activeTeamFormat,
+    draftFormat: computed(() => draftFormat.value),
     setDraftFormat,
     sorted,
     getTeam,

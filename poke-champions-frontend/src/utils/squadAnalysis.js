@@ -1,4 +1,4 @@
-import { checkDuel, tally } from './checkupBattle'
+import { checkDuel, tally } from './duelAnalysis'
 import { buildPlans, combinations, legalLineup, MAX_TURNS, slugOf } from './battleMatchup'
 import { speciesKey } from './teamCheckup'
 

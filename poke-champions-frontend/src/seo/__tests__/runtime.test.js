@@ -48,3 +48,29 @@ it.each(['pokemon-detail', 'tournament-detail'])('marks missing %s data noindex 
   expect(document.head.querySelector('meta[name="robots"]').attrs.content).toBe('noindex,follow')
   expect(document.head.querySelectorAll('script[type="application/ld+json"]')).toHaveLength(0)
 })
+
+it.each([
+  ['battle-advisor', 'battle-advisor', { opp: 'a,b' }],
+  ['speed-compare', 'speed-compare', { opening: '101,90' }],
+  ['speed-compare', 'speed-compare', { matchup: 'a,b' }],
+  ['damage-calc', 'damage-calc', { actor: 'a', goal: 'local', rival: 'b' }],
+  ['team-builder', 'team-builder', { plan: '1', member: 'a' }],
+  ['team-builder', 'team-builder', { starter: '1' }],
+  ['team-builder', 'team-builder', { checkup: 'double' }],
+  ['team-list', 'teams', { saved: 'all' }],
+])('keeps canonical clean for %s state and restores schema on clearing the query', (name, path, query) => {
+  const clean = route(name, '/en/' + path)
+  const state = { ...clean, query }
+  const schema = () => document.head.querySelectorAll('script[type="application/ld+json"]')
+  const robots = () => document.head.querySelector('meta[name="robots"]').attrs.content
+  applyRouteSeo(clean, null)
+  const baseline = schema().length
+  expect(baseline).toBeGreaterThan(0)
+  applyRouteSeo(state, clean)
+  expect(robots()).toBe('noindex,follow')
+  expect(schema()).toHaveLength(0)
+  expect(document.head.querySelector('link[rel="canonical"]').attrs.href).toBe('https://victorpoke-champions.com/en/' + path)
+  applyRouteSeo(clean, state)
+  expect(robots()).toMatch(/^index,follow/)
+  expect(schema()).toHaveLength(baseline)
+})

@@ -27,6 +27,17 @@ describe('locale shells for dynamic urls', () => {
     expect(meta(html, 'name', 'twitter:image')).toBe(OG_IMAGES.ja)
   })
 
+  it.each(LOCALES)('keeps %s team previews generic and out of the search index', locale => {
+    const shell = LOCALE_SHELLS.find(s => s.file === 'team-detail')
+    const html = renderLocaleShell(template, shell, locale, translator(locale))
+    expect(meta(html, 'name', 'robots')).toBe('noindex,follow')
+    for (const [attr, key] of [['name', 'twitter'], ['property', 'og']]) {
+      expect(meta(html, attr, key + ':title')).toBe(messages[locale].routes.teamDetail.title)
+      expect(meta(html, attr, key + ':description')).toBe(messages[locale].routes.teamDetail.description)
+      expect(meta(html, attr, key + ':image')).toBe(OG_IMAGES[locale])
+    }
+  })
+
   it('drops og:url and keeps the runtime canonical script, because one file answers many urls', () => {
     for (const locale of LOCALES) {
       for (const shell of LOCALE_SHELLS) {

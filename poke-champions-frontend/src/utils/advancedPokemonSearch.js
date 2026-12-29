@@ -1,5 +1,7 @@
-import { normalizeSearchKeyword } from './searchNormalize'
+import { normalizeSearchKeyword, pokemonNameKeys } from './searchNormalize'
 import { comparePokemonByFormId } from './pokemonSort'
+
+export { pokemonNameKeys }
 
 export const STAT_FIELDS = ['hp', 'attack', 'defense', 'specialAttack', 'specialDefense', 'speed']
 export const SORT_VALUES = ['dex', 'speed-desc', 'speed-asc']
@@ -58,11 +60,6 @@ export function writePokemonFilters(filters) {
     }
   }
   return query
-}
-
-export function pokemonNameKeys(pokemon) {
-  return [pokemon.displayName, pokemon.chineseName, pokemon.japaneseName, pokemon.apiName]
-    .map(normalizeSearchKeyword)
 }
 
 function matchesName(pokemon, token, nameKeys) {

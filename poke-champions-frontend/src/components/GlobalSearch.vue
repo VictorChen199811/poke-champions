@@ -4,16 +4,15 @@
  * 寶可夢結果列附工具互通捷徑（加入隊伍、算傷害、比速度）。
  * 名冊在第一次打開時才載入（與其他頁面共用快取）。
  */
-import { computed, nextTick, ref, watch, useId } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import BaseModal from './ui/BaseModal.vue'
 import PokemonQuickActions from './PokemonQuickActions.vue'
 import { pokemonRosterApi } from '../api/pokemonRoster'
-import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { localizedName } from '../utils/localizedName'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
-import { normalizeSearchKeyword, searchMatchRank } from '../utils/searchNormalize'
+import { createPokemonSearch, normalizeSearchKeyword, searchMatchRank } from '../utils/searchNormalize'
 import { useLocalePath } from '../composables/useLocalePath'
 import { trackEvent, queryScript, createSettledTracker } from '../utils/analytics'
 
@@ -34,17 +33,23 @@ const rowId = (i) => `global-search-${uid}-row-${i}`
 
 const query = ref('')
 const activeIndex = ref(0)
-const roster = ref([])
+const searchRoster = shallowRef(null)
+const imageUrl = shallowRef(null)
 const loading = ref(false)
 const loadFailed = ref(false)
 
 async function ensureRoster() {
-  if (roster.value.length || loading.value) return
+  // 全站搜尋只在開啟時需要圖鑑圖片表，圖示載入失敗仍可輸入、選取。
+  if (!imageUrl.value) {
+    import('../utils/pokemonImage').then(module => { imageUrl.value = module.getPokemonImageUrl })
+      .catch(() => { /* Keep the reserved icon space. */ })
+  }
+  if (searchRoster.value || loading.value) return
   loading.value = true
   loadFailed.value = false
   try {
     const { data } = await pokemonRosterApi.getPokemonList()
-    roster.value = Array.isArray(data) ? [...data].sort(comparePokemonByFormId) : []
+    if (Array.isArray(data) && data.length) searchRoster.value = createPokemonSearch([...data].sort(comparePokemonByFormId))
   } catch {
     loadFailed.value = true
   } finally {
@@ -74,18 +79,7 @@ const pageResults = computed(() => {
   return unique.filter((p) => searchMatchRank([p.name], q) >= 0)
 })
 
-const pokemonResults = computed(() => {
-  const q = keyword.value
-  if (!q) return []
-  const starts = []
-  const contains = []
-  for (const p of roster.value) {
-    const rank = searchMatchRank([p.chineseName, p.displayName, p.japaneseName, p.apiName], q)
-    if (rank === 0) starts.push(p)
-    else if (rank > 0) contains.push(p)
-  }
-  return [...starts, ...contains].slice(0, MAX_POKEMON_RESULTS)
-})
+const pokemonResults = computed(() => searchRoster.value?.(query.value, MAX_POKEMON_RESULTS) ?? [])
 
 /** 鍵盤上下鍵走訪的扁平清單：寶可夢在前、功能頁在後 */
 const rows = computed(() => [
@@ -173,7 +167,7 @@ function onKeydown(e) {
         >
           <router-link :to="row.to" class="gs-main" @click="close">
             <template v-if="row.kind === 'pokemon'">
-              <img :src="getPokemonImageUrl(row.pokemon)" class="gs-img" alt="" loading="lazy" />
+              <img :src="imageUrl?.(row.pokemon)" width="40" height="40" class="gs-img" alt="" loading="lazy" />
               <span class="gs-text">
                 <span class="gs-name">{{ localizedName(row.pokemon) }}</span>
                 <span class="gs-sub">{{ row.pokemon.displayName }}</span>

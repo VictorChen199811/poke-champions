@@ -12,7 +12,6 @@ import { useAuth } from '../composables/useAuth'
 import { teamShareApi } from '../api/teamShareApi'
 import { pokemonRosterApi } from '../api/pokemonRoster'
 import BaseModal from './ui/BaseModal.vue'
-import { copyText } from '../utils/clipboard'
 import { trackEvent } from '../utils/analytics'
 import { withShareSource } from '../utils/share'
 import ShareActions from './ShareActions.vue'
@@ -37,7 +36,7 @@ const battleFormat = ref(teamFormat.value)
 const submitting = ref(false)
 const errorMsg = ref('')
 const successCode = ref('')
-const linkCopied = ref(false)
+const listed = ref(false)
 /** 未登入時存到這台裝置；成功後顯示「已存到這台裝置」 */
 const localSavedTitle = ref('')
 const overwriteLocal = ref(true)
@@ -60,12 +59,6 @@ watch(() => props.visible, (open) => {
 const shareUrl = computed(() =>
   successCode.value ? `${window.location.origin}${localePath(`/teams/${successCode.value}`)}` : '',
 )
-
-async function copyShareUrl() {
-  linkCopied.value = await copyText(withShareSource(shareUrl.value, 'copy_link', 'team'))
-  if (linkCopied.value) trackEvent('team_share', { method: 'copy_link', member_count: filledMembers.value.length })
-  if (linkCopied.value) setTimeout(() => { linkCopied.value = false }, 2500)
-}
 
 const filledMembers = computed(() => teamMembers.filter(m => m.pokemon))
 const hasTeam = computed(() => filledMembers.value.length > 0)
@@ -158,6 +151,7 @@ async function onSubmit() {
     }
     const { data } = await teamShareApi.create(payload)
     setTeamFormat(payload.battleFormat)
+    listed.value = payload.isPublic && data.isPublic === true
     successCode.value = data.shareCode
     // GA4：只送數量與選項，不送標題、說明、租借代碼
     trackEvent('team_save', {
@@ -189,7 +183,7 @@ function resetAndClose() {
   errorMsg.value = ''
   successCode.value = ''
   localSavedTitle.value = ''
-  linkCopied.value = false
+  listed.value = false
   emit('close')
 }
 </script>
@@ -213,20 +207,16 @@ function resetAndClose() {
                   class="share-link-input"
                   type="text"
                   readonly
-                  :value="shareUrl"
+                  :value="withShareSource(shareUrl, 'copy_link', 'team')"
                   :aria-label="t('teamShare.shareModal.shareLink')"
                   @focus="$event.target.select()"
                 />
-                <BaseButton :icon="linkCopied ? 'check' : 'content_copy'" @click="copyShareUrl">
-                  {{ linkCopied ? t('teamShare.shareModal.linkCopied') : t('teamShare.shareModal.copyLink') }}
-                </BaseButton>
               </div>
-              <p class="sr-only" aria-live="polite">{{ linkCopied ? t('teamShare.shareModal.linkCopied') : '' }}</p>
               <ShareActions
                 class="success-share"
                 size="sm"
                 content-type="team"
-                hide-copy
+                :listed="listed"
                 :url="shareUrl"
                 :text="t('teamShare.detailPage.shareText', { title: title.trim() })"
                 :member-count="filledMembers.length"

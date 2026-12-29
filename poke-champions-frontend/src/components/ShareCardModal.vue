@@ -2,15 +2,15 @@
 /**
  * 預覽、長按儲存、下載與系統分享共用同一份 PNG。
  */
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import BaseModal from './ui/BaseModal.vue'
 import BaseButton from './ui/BaseButton.vue'
 import SegmentedControl from './ui/SegmentedControl.vue'
 import { buildCardMembers, teamWeaknesses, shareCardFileName } from '../utils/teamShareCard'
-import { loadCardArt, renderCardBlob, saveImageBlob } from '../utils/shareCardImage'
+import { loadCardArt, renderCardBlob, downloadImageBlob, imageShareData } from '../utils/shareCardImage'
 import { trackEvent } from '../utils/analytics'
-import { withShareSource } from '../utils/share'
+import { nativeShare, withShareSource } from '../utils/share'
 
 const props = defineProps({
   open: { type: Boolean, default: false },
@@ -22,9 +22,8 @@ const props = defineProps({
   initialTeamId: { type: String, default: '' },
   /** 'singles' | 'doubles' | ''（不知道就不顯示） */
   battleFormat: { type: String, default: '' },
-  /** 已分享隊伍的網址與投稿文字：手機的系統分享面板會連同圖片一起帶出去（本機隊伍沒有網址，留空） */
+  /** 只有公開且未過期的隊伍可選擇附加連結。 */
   shareUrl: { type: String, default: '' },
-  shareText: { type: String, default: '' },
 })
 const emit = defineEmits(['close'])
 
@@ -36,7 +35,7 @@ const layouts = computed(() => [
 ])
 
 const TITLE_MAX = 30
-const TEAM_ID_MAX = 16
+const TEAM_ID_MAX = 20
 
 const title = ref('')
 const teamId = ref('')
@@ -44,7 +43,14 @@ const status = ref('idle') // idle | working | ready | error
 const previewUrl = ref('')
 const saving = ref(false)
 let artwork = null
-let blob = null
+const blob = shallowRef(null)
+const includeLink = ref(false)
+const feedback = ref('')
+const imageOnly = computed(() => imageShareData(blob.value, shareCardFileName()))
+const withLink = computed(() => props.shareUrl && imageShareData(blob.value, shareCardFileName(),
+  withShareSource(props.shareUrl, 'native', 'team')))
+watch(() => props.shareUrl, () => { includeLink.value = false })
+watch(withLink, data => { if (!data) includeLink.value = false })
 let runId = 0
 let debounceTimer = null
 
@@ -60,12 +66,13 @@ const formatLabel = computed(() => {
 
 function setPreview(nextBlob) {
   if (previewUrl.value) URL.revokeObjectURL(previewUrl.value)
-  blob = nextBlob
+  blob.value = nextBlob
   previewUrl.value = nextBlob ? URL.createObjectURL(nextBlob) : ''
 }
 
 async function generate() {
   clearTimeout(debounceTimer)
+  feedback.value = ''
   const run = ++runId
   status.value = 'working'
   try {
@@ -99,6 +106,7 @@ watch([() => props.open, () => props.open && cardMembers.value], ([open], [wasOp
     return
   }
   if (!wasOpen) {
+    includeLink.value = false
     layout.value = 'arena'
     title.value = props.initialTitle.slice(0, TITLE_MAX)
     teamId.value = props.initialTeamId.slice(0, TEAM_ID_MAX)
@@ -108,24 +116,33 @@ watch([() => props.open, () => props.open && cardMembers.value], ([open], [wasOp
 
 // 輸入時立即停用儲存，等停手再產圖，避免存到上一版。
 function scheduleEdit() {
+  feedback.value = ''
   runId++
   status.value = 'working'
   clearTimeout(debounceTimer)
   debounceTimer = setTimeout(generate, 350)
 }
 
-async function save() {
-  if (!blob || status.value !== 'ready' || saving.value) return
+async function save(useNative) {
+  if (!blob.value || status.value !== 'ready' || saving.value) return
+  const run = runId
+  const count = memberCount.value
+  const delivery = useNative ? (includeLink.value ? 'native_link' : 'native_file') : 'download'
   saving.value = true
+  feedback.value = ''
   try {
-    const result = await saveImageBlob(blob, shareCardFileName(), {
-      text: props.shareText,
-      url: props.shareUrl ? withShareSource(props.shareUrl, 'native', 'team') : '',
-    })
-    if (result !== 'cancelled') trackEvent('team_share', { method: 'share_card', member_count: memberCount.value })
-  } catch (err) {
-    console.error('share card save failed', err)
-    status.value = 'error'
+    const result = useNative
+      ? await nativeShare(includeLink.value ? withLink.value : imageOnly.value)
+      : downloadImageBlob(blob.value, shareCardFileName())
+    if (result === 'cancelled') return
+    if (result === 'unsupported') {
+      if (run === runId) feedback.value = 'shareFailed'
+      return
+    }
+    trackEvent('team_share', { method: 'share_card', delivery, member_count: count })
+    if (run === runId && result === 'downloaded') feedback.value = 'downloadRequested'
+  } catch {
+    if (run === runId) feedback.value = 'downloadFailed'
   } finally {
     saving.value = false
   }
@@ -172,12 +189,20 @@ onBeforeUnmount(() => {
         </label>
       </div>
 
+      <label v-if="imageOnly && withLink" class="scm-option">
+        <input type="checkbox" v-model="includeLink" :disabled="saving" />
+        {{ t('teamShareCard.includeLink') }}
+      </label>
       <p class="scm-hint">{{ t('teamShareCard.hint') }}</p>
+      <p v-if="feedback" role="status" class="scm-hint">{{ t('teamShareCard.' + feedback) }}</p>
     </div>
 
     <template #footer>
       <BaseButton variant="ghost" @click="close">{{ t('common.close') }}</BaseButton>
-      <BaseButton variant="primary" icon="download" :disabled="status !== 'ready' || saving" @click="save">
+      <BaseButton v-if="imageOnly" icon="ios_share" :disabled="status !== 'ready' || saving" @click="save(true)">
+        {{ t('teamShareCard.shareImage') }}
+      </BaseButton>
+      <BaseButton variant="primary" icon="download" :disabled="status !== 'ready' || saving" @click="save(false)">
         {{ t('teamShareCard.save') }}
       </BaseButton>
     </template>
@@ -236,5 +261,6 @@ onBeforeUnmount(() => {
   font-family: inherit;
 }
 .scm-input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.scm-option { display: flex; gap: 8px; align-items: center; font-size: var(--fs-sm); }
 .scm-hint { margin: 0; font-size: 0.8rem; color: var(--text-muted); }
 </style>

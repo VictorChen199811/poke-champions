@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-TW">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>自動組隊效能測試</title>
+<h1>自動組隊效能測試</h1>
+<p>雙打順風，鎖定風妖精與烈咬陸鯊。請保持分頁在前景。冷啟動請使用全新的瀏覽器工作階段。</p>
+<button id="run" disabled>執行 1 次首次、20 次快取與取消</button>
+<pre id="log" role="status" style="white-space:pre-wrap"></pre>
+<script type="module">
+import { createGenerationSession, preparePreviews, confirmPlan } from '../src/utils/teamGeneration/session.js'
+import { createRequest } from '../src/utils/teamGeneration/request.js'
+import { createGenerationSource } from '../src/api/teamGeneration.js'
+
+const button = document.querySelector('#run')
+const log = document.querySelector('#log')
+const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
+const p95 = values => values.slice().sort((a,b) => a-b)[Math.ceil(values.length * .95) - 1]
+const print = line => { log.textContent += line + '\n' }
+async function measure() {
+  const initial = createRequest({
+    format: 'doubles', tactic: 'tailwind', rulesVersion: import.meta.env.VITE_VGC_META_FORMAT || 'M-D',
+    slots: ['whimsicott', null, null, 'garchomp', null, null].map(apiName => apiName && ({ pokemon: { apiName } })),
+    dataVersion: new Date().toISOString(),
+  })
+  const request = createRequest(initial)
+  const source = createGenerationSource()
+  const session = createGenerationSession(source)
+  const cached = [], cancelled = []
+  const start = performance.now()
+  const data = await source.forGeneration(request)
+  print('資料載入 ' + Math.round(performance.now() - start) + ' ms · ' + data.source + ' · ' + data.asOf)
+  let first
+  for (let i = 0; i <= 20; i++) {
+    const t = performance.now()
+    const { plans, error } = await session.start(request, i)
+    if (plans.length !== 3) throw Error(error?.code || '不足三案')
+    const members = preparePreviews(request, data, plans)
+    const elapsed = Math.round(performance.now() - t)
+    const keys = JSON.stringify(plans.map(p => p.key))
+    if (!i) {
+      first = keys
+      print('首次資料就緒至預覽 ' + elapsed + ' ms')
+    } else {
+      if (keys !== first) throw Error('重跑結果不一致')
+      cached.push(elapsed)
+    }
+    plans.forEach((p,j) => confirmPlan(request, data, p, members[j], request.format, request.rulesVersion))
+    let cancelAt
+    const result = await session.start(request, i, () => {
+      cancelAt = performance.now()
+      session.cancel()
+    })
+    if (result !== null || cancelAt == null) throw Error('取消失敗')
+    // The first animation callback can run in the cancellation task's
+    // current frame. Wait for the following frame to include a paint.
+    await frame()
+    await frame()
+    cancelled.push(Math.round(performance.now() - cancelAt))
+    if (i === 0) cancelled.length = 0
+    else print(i + '  快取 ' + elapsed + ' ms  取消至第二畫格 ' + cancelled.at(-1) + ' ms')
+  }
+  print('P95  快取 ' + p95(cached) + ' ms  取消至第二畫格 ' + p95(cancelled) + ' ms')
+}
+button.disabled = false
+button.onclick = async () => {
+  button.disabled = true
+  try { await measure() } catch (error) { print(String(error)) }
+}
+</script>
+</html>

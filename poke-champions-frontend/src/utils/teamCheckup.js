@@ -1,4 +1,4 @@
-import { ALL_TYPES } from '../composables/useTeamStore'
+import { ALL_TYPES } from './teamStats'
 import { attackType, defenseMultipliers, isMegaPokemon, resolveTypesFromPayload } from './battleRules'
 import { buildPokemonByLimitlessSlugMap } from './limitlessSpeciesId'
 
@@ -7,7 +7,7 @@ export function speciesKey(p) {
   return Number.isFinite(dex) && dex > 0 ? 'dex:' + dex : 'api:' + String(p?.apiName || '').toLowerCase()
 }
 
-function openingDefense(types, ability, held) {
+export function openingDefense(types, ability, held) {
   const values = defenseMultipliers(types, ability)
   if (String(held?.name || held || '').toLowerCase().replace(/[^a-z]/g,'') === 'airballoon') values.ground = 0
   return values
@@ -26,7 +26,7 @@ export function checkupMeta(roster, snapshot) {
   const rows = ranked ? snapshot.speciesRankings : snapshot?.speciesBring || []
   const order = row => ranked ? Number(row.rank) || Infinity : -Number(row.bringRate || 0)
   const byName = new Map()
-  for (const row of [...rows].sort((a,b) => order(a) - order(b))) {
+  for (const row of [...rows].sort((a,b) => order(a) - order(b) || String(a.speciesId).localeCompare(String(b.speciesId), 'en'))) {
     const id = String(row.speciesId || '').toLowerCase()
     const pokemon = lookup.get(id)
     if (!pokemon || byName.has(pokemon.apiName)) continue

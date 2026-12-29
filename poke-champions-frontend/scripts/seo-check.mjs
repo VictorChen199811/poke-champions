@@ -13,16 +13,18 @@
  *
  * 有任何一項不符合時結束碼是 1。
  */
-import { readFile } from 'node:fs/promises'
+import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import {
   LOCALES,
-  ORIGIN,
+  ROBOTS_INDEX,
+  localeUrl,
   PRIORITY_PATHS,
   STATIC_PAGES,
   describeStaticPage,
 } from '../src/seo/site.js'
 import { alternateLinks, splitLocalePath } from '../src/seo/site.js'
+import { checkSitemap } from './checkSitemap.mjs'
 import { loadTranslators, outputFile, pokemonOutputFile } from './seoBuild.mjs'
 
 const args = process.argv.slice(2)
@@ -35,6 +37,9 @@ const option = (name, fallback) => {
 const base = option('base', '')
 const distDir = resolve(option('dist', 'dist'))
 const pages = flag('all') ? STATIC_PAGES : STATIC_PAGES.filter((p) => PRIORITY_PATHS.includes(p.path))
+// Vite may remove CSS-only JS chunks at the end of a build. Check emitted
+// files locally, without requesting the same assets for every live URL.
+const assets = base ? null : new Set(await readdir(resolve(distDir, 'assets'), { recursive: true }))
 const target = base ? base.replace(/\/$/, '') : `dist（${distDir}）`
 
 /** 取得某個頁面的原始 HTML：正式環境用 HTTP，本機照 Firebase Hosting 的 cleanUrls 規則讀檔 */
@@ -76,6 +81,7 @@ function checkPokemonPage(url, raw, genericTitle) {
     if (!same(actual, wanted)) problems.push(`${label}：預期 ${JSON.stringify(wanted)}，實際 ${JSON.stringify(actual)}`)
   }
   expect('html lang', head.lang, locale)
+  expect('robots', head.robots, ROBOTS_INDEX)
   expect('canonical', head.canonical, url)
   expect('og:url', head.ogUrl, url)
   expect('hreflang', head.alternates, alternateLinks(pagePath))
@@ -83,7 +89,11 @@ function checkPokemonPage(url, raw, genericTitle) {
   if (!head.description) problems.push('沒有 description')
   if (head.jsonLdErrors.length) problems.push(`JSON-LD 無法解析：${head.jsonLdErrors.join('; ')}`)
   const crumbs = head.jsonLd.find((b) => b['@type'] === 'BreadcrumbList')?.itemListElement || []
-  if (crumbs.length !== 3 || crumbs.at(-1)?.item !== url) problems.push('JSON-LD 的麵包屑不是「首頁 › 圖鑑 › 這一頁」三層')
+  const trail = [localeUrl(locale), localeUrl(locale, '/pokemon'), url]
+  if (crumbs.length !== trail.length || trail.some((href, i) => crumbs[i]?.item !== href ||
+    crumbs[i]?.position !== i + 1 || !crumbs[i]?.name)) {
+    problems.push('JSON-LD 的麵包屑不是「首頁 › 圖鑑 › 這一頁」三層')
+  }
   if (!head.h1) problems.push('原始 HTML 的 #app 裡沒有 <h1>（沒有預渲染內容）')
   return { problems, title: head.title }
 }
@@ -131,6 +141,8 @@ function parseHead(html) {
     alternates: links
       .filter((t) => attr(t, 'rel') === 'alternate' && attr(t, 'hreflang'))
       .map((t) => ({ hreflang: attr(t, 'hreflang'), href: attr(t, 'href') })),
+    preloads: links.filter(t => ['preload', 'modulepreload'].includes(attr(t, 'rel')))
+      .map(t => attr(t, 'href')).filter(href => href?.startsWith('/assets/')),
     jsonLd,
     jsonLdErrors,
     h1: first(shell, /<h1>([\s\S]*?)<\/h1>/),
@@ -144,6 +156,11 @@ function checkPage(expected, raw) {
   const problems = []
   if (raw.status !== 200) return [`HTTP ${raw.status}`]
   const head = parseHead(raw.html)
+  if (assets) {
+    for (const href of head.preloads) {
+      if (!assets.has(href.slice('/assets/'.length))) problems.push(`預載檔案不存在：${href}`)
+    }
+  }
   const expect = (label, actual, wanted) => {
     if (!same(actual, wanted)) problems.push(`${label}：預期 ${JSON.stringify(wanted)}，實際 ${JSON.stringify(actual)}`)
   }
@@ -159,33 +176,6 @@ function checkPage(expected, raw) {
   if (!head.h1) problems.push('原始 HTML 的 #app 裡沒有 <h1>（沒有預渲染內容）')
   if (head.shellLinks < 5) problems.push(`原始 HTML 的站內連結只有 ${head.shellLinks} 個`)
   return problems
-}
-
-function checkSitemap(xml) {
-  const problems = []
-  const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => decode(m[1]))
-  const set = new Set(locs)
-  const expected = LOCALES.flatMap((locale) => STATIC_PAGES.map((page) => `${ORIGIN}/${locale}${page.path}`))
-  const missing = expected.filter((url) => !set.has(url))
-  const pokemon = locs.filter((url) => /\/pokemon\/[^/]+$/.test(url))
-  const other = locs.filter((url) => !expected.includes(url) && !pokemon.includes(url))
-  if (!locs.length) problems.push('讀不到 sitemap.xml 或裡面沒有網址')
-  if (missing.length) problems.push(`缺少 ${missing.length} 個固定頁面：${missing.slice(0, 5).join(', ')}`)
-  if (set.size !== locs.length) problems.push(`有 ${locs.length - set.size} 個重複網址`)
-  if (other.length) problems.push(`有 ${other.length} 個不在頁面清單裡的網址：${other.slice(0, 5).join(', ')}`)
-  if (pokemon.length % LOCALES.length !== 0) problems.push('寶可夢詳情頁的數量不是語言數的倍數（有語言缺頁）')
-  const blocks = xml.split('<url>').slice(1)
-  const badAlternates = blocks.filter((b) => (b.match(/hreflang="/g) || []).length !== LOCALES.length + 1).length
-  if (badAlternates) problems.push(`${badAlternates} 筆的 hreflang 不是 ${LOCALES.length + 1} 個`)
-  const warnings = pokemon.length ? [] : ['沒有寶可夢詳情頁（建置時沒有 VITE_API_BASE_URL 或取不到名冊 API）']
-  return {
-    pokemonUrls: pokemon,
-    total: locs.length,
-    staticCount: expected.length - missing.length,
-    pokemonCount: pokemon.length / LOCALES.length,
-    problems,
-    warnings,
-  }
 }
 
 const translators = await loadTranslators()

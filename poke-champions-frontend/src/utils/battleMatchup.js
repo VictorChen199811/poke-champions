@@ -5,12 +5,12 @@
  * 對手的配置看不到，因此招式、道具、特性取自排位常見配置，能力點數與性格則用
  * estimateOpponentSpread() 的假設；速度另外給「最慢～最快」的範圍，不只給一個猜測值。
  */
-import { calcStat } from '../composables/useTeamStore'
+import { calcStat } from './teamStats'
 import { calcScenario, moveHitRange } from './damageScenario'
 import { isStatusLikeMove } from './damageCalc'
 import { FIXED_POWERLESS, moveDrawbacks } from './moveTraits'
 import { isKnownStatusMove, isMegaPokemon, resolveTypesFromPayload } from './battleRules'
-import { moveNameToSlug } from './moveCatalog'
+import { moveNameToSlug } from './moveSlug'
 import { moveFlagsOf } from '../data/moveFlags'
 import { speciesKey } from './teamCheckup'
 import { speciesWeight } from '../data/speciesWeights'
@@ -539,14 +539,19 @@ export function buildPlans(combos, ctx) {
 /**
  * @param {{ format: 'singles'|'doubles', myTeam: object[], opponentTeam: object[], pinned?: number[] }} input
  */
-export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [], pinned = [] }) {
+export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [], pinned = [], knownOpponents = false }) {
   const doubles = format === 'doubles'
   const pickCount = doubles ? 4 : 3
   const leadCount = doubles ? 2 : 1
   const members = myTeam.map((member, index) => ({ member, index })).filter((x) => x.member?.pokemon)
   const opponents = opponentTeam
     .filter((m) => m?.pokemon)
-    .map((member) => ({ member, fighter: buildOpponentFighter(member) }))
+    .map(member => {
+      if (!knownOpponents) return { member, fighter: buildOpponentFighter(member) }
+      // Practice sheets specify all four moves, nature, item and points.
+      const fighter = buildMyFighter(member)
+      return { member, fighter: { ...fighter, speedMin: fighter.speed, speedMax: fighter.speed } }
+    })
 
   const base = { pickCount, leadCount, opponents, rows: [], plans: [], ready: false }
   if (!members.length || !opponents.length) return base

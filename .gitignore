@@ -20,3 +20,7 @@ poke-champions-backend/src/main/resources/application-local.properties
 /ux-review-report.md
 /damage-calc-audit.md
 /genn-mon-review.md
+
+# Local analytics snapshots
+/poke-champions-frontend/docs/growth-????-??-??.md
+/poke-champions-frontend/docs/*.local.md

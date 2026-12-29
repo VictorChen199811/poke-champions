@@ -2,6 +2,7 @@
  * 分享卡片的產圖流程：把寶可夢與道具圖轉成 data URL、繪製 PNG、儲存或分享。
  * 每個外部請求都有逾時；圖抓不到時回傳 null，卡片照樣輸出（該格沒有圖）。
  */
+import { nativeShare } from './share'
 import { getItemImageUrls } from './itemImage'
 import { needsFormLookup, CARD_WIDTH, CARD_HEIGHT } from './teamShareCard'
 
@@ -146,40 +147,41 @@ export async function renderCardBlob(options) {
   return withTimeout(render(), RENDER_TIMEOUT_MS)
 }
 
-function isTouchDevice() {
-  return typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+// Probe the exact payload. Some devices accept a PNG but reject files with URLs.
+export function imageShareData(blob, fileName, url = '') {
+  if (!blob || typeof File !== 'function' || typeof navigator === 'undefined' ||
+      typeof navigator.share !== 'function' || typeof navigator.canShare !== 'function') return null
+  try {
+    const data = { files: [new File([blob], fileName, { type: 'image/png' })] }
+    if (url) data.url = url
+    return navigator.canShare(data) ? data : null
+  } catch {
+    return null
+  }
 }
 
-/**
- * 儲存圖片。手機優先用系統分享面板（iOS Safari 與 App 內建瀏覽器的 <a download> 常常沒反應），
- * 其餘用下載連結。回傳 'shared' | 'downloaded' | 'cancelled'。
- * text、url 有給的話會連同圖片交給分享面板（例如選 X 時自動帶入投稿文字與隊伍連結）。
- */
-export async function saveImageBlob(blob, fileName, { text = '', url = '' } = {}) {
-  if (isTouchDevice() && typeof File !== 'undefined' && navigator.canShare) {
-    const file = new File([blob], fileName, { type: 'image/png' })
-    if (navigator.canShare({ files: [file] })) {
-      try {
-        const data = { files: [file] }
-        if (text) data.text = text
-        if (url) data.url = url
-        await navigator.share(data)
-        return 'shared'
-      } catch (err) {
-        if (err?.name === 'AbortError') return 'cancelled'
-        // 其他錯誤（權限、不支援）改用下載
-      }
-    }
-  }
-  const objectUrl = URL.createObjectURL(blob)
+export function downloadImageBlob(blob, fileName) {
   const link = document.createElement('a')
-  link.href = objectUrl
-  link.download = fileName
-  document.body.appendChild(link)
-  link.click()
-  setTimeout(() => {
-    document.body.removeChild(link)
-    URL.revokeObjectURL(objectUrl)
-  }, 1000)
+  const objectUrl = URL.createObjectURL(blob)
+  try {
+    link.href = objectUrl
+    link.download = fileName
+    document.body.appendChild(link)
+    link.click()
+  } finally {
+    link.remove()
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 1000)
+  }
   return 'downloaded'
+}
+
+// Admin weekly cards retain the existing single-action mobile flow.
+export async function saveImageBlob(blob, fileName) {
+  const data = typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+    && imageShareData(blob, fileName)
+  if (data) {
+    const result = await nativeShare(data)
+    if (result !== 'unsupported') return result
+  }
+  return downloadImageBlob(blob, fileName)
 }

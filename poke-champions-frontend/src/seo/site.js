@@ -54,7 +54,10 @@ export const PRIORITY_PATHS = ['', '/pokemon', '/team-builder', '/damage-calc', 
  *    組合無限多、內容也不值得單獨收錄，帶有任何一個就加 noindex,follow。
  * 之後新增查詢參數時：一般篩選不用動；自由輸入或狀態類的參數要加進這個清單。
  */
-export const NOINDEX_QUERY_PARAMS = ['q', 'calc', 'attacker', 'defender', 'add', 'foe', 'highlight', 'ally', 'foes']
+export const NOINDEX_QUERY_PARAMS = [
+  'q', 'calc', 'attacker', 'defender', 'add', 'foe', 'highlight', 'ally', 'foes',
+  'opp', 'matchup', 'opening', 'actor', 'rival', 'goal', 'member', 'plan', 'saved', 'starter', 'checkup',
+]
 
 /**
  * 固定網址、可索引的頁面。name 對應路由名稱，path 是語系之後的路徑。

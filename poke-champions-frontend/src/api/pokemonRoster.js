@@ -3,11 +3,15 @@ import { cachedRequest } from './cache'
 import { applyPokemonListOverrides } from '../data/pokemonRosterOverrides.js'
 
 export const pokemonRosterApi = {
-  getPokemonList: () =>
-    cachedRequest('roster:pokemon', () => rosterClient.get('/pokemon')).then((res) => ({
+  getPokemonList: ({ fresh = false } = {}) =>
+    (fresh ? rosterClient.get('/pokemon') : cachedRequest('roster:pokemon', () => rosterClient.get('/pokemon'))).then((res) => ({
       ...res,
       data: applyPokemonListOverrides(res.data),
     })),
+  getDetailsBatch: ({ fresh = false } = {}) => {
+    const load = () => rosterClient.get('/pokemon/details', { timeout: 60000 })
+    return fresh ? load() : cachedRequest('roster:details', load)
+  },
   getMegaPokemon: () => rosterClient.get('/pokemon/mega'),
   getPokemonTypes: (apiName) => rosterClient.get(`/pokemon/${apiName}/types`),
   getPokemonMatchup: (apiName) => rosterClient.get(`/pokemon/${apiName}/matchup`),

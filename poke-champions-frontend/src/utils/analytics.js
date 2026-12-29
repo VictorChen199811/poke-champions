@@ -7,6 +7,8 @@
  * 2. 只送 EVENT_PARAMS 列出的事件與參數，其餘丟掉。
  * 3. 字串值只接受代碼格式（apiName、slug、列舉值）；使用者輸入的文字、隊伍名稱等不會通過。
  */
+import { shareAttribution, SHARE_METHODS, SHARE_CONTENT_TYPES } from './share'
+import { GUIDE_SLUGS, GUIDE_TOOLS } from '../constants/guides'
 import { CONSENT_STORAGE_KEY } from '../composables/useConsent'
 
 /** 事件 → 允許的參數。site_locale、debug_mode 由 trackEvent 自動加上。 */
@@ -19,19 +21,81 @@ export const EVENT_PARAMS = Object.freeze({
   damage_calculate: ['attacker', 'defender', 'move', 'battle_format', 'is_immune', 'calc_source'],
   speed_compare: ['ally_count', 'foe_count', 'sort_metric'],
   team_create: ['method'],
+  builder_enter: ['battle_format', 'initial_group'],
+  team_complete: ['battle_format', 'initial_group', 'source'],
+  advice_view: ['battle_format', 'source', 'status', 'initial_group'],
+  tactic_run: ['battle_format', 'action'],
+  battle_settled: ['battle_format'],
+  team_gen_start: ['battle_format', 'member_count'],
+  team_gen_result: ['battle_format', 'result_count', 'status', 'duration_bucket'],
+  team_gen_apply: ['battle_format'],
+  team_gen_undo: ['battle_format'],
+  team_gen_advice: ['battle_format', 'source'],
+  starter_open: ['battle_format'],
+  opening_view: ['battle_format', 'source'],
+  builder_issue: ['battle_format', 'source', 'action', 'status'],
+  starter_preview: ['battle_format', 'source'],
+  starter_apply: ['battle_format', 'source'],
+  starter_undo: ['battle_format', 'source'],
   team_save: ['method', 'member_count', 'battle_format', 'visibility', 'has_rental_code'],
-  team_share: ['method', 'member_count'],
+  team_share: ['method', 'member_count', 'delivery'],
   content_share: ['content_type', 'method'],
   guide_read: ['guide_slug'],
+  guide_tool_click: ['guide_slug', 'tool'],
   language_switch: ['from_locale', 'to_locale'],
 })
+
+const journeyValues = {
+  battle_format: ['singles', 'doubles'],
+  initial_group: ['empty', 'partial', 'full'],
+  member_count: [0, 1, 2, 3, 4, 5],
+  result_count: [0, 1, 2, 3],
+  action: ['simulate', 'practice'],
+  duration_bucket: ['lt1s', '1to3s', '3to5s', 'gt5s'],
+}
+const journeyEvents = {
+  builder_enter: {},
+  opening_view: { source: ['starter', 'generated'] },
+  builder_issue: {
+    source: ['starter', 'generated'], action: ['load', 'recheck', 'apply', 'undo'],
+    status: ['unavailable', 'data', 'stale', 'save'],
+  },
+  team_complete: { source: ['manual', 'import', 'starter', 'generated'] },
+  advice_view: { source: ['starter', 'generated', 'advisor'], status: ['preview', 'applied', 'other'] },
+  tactic_run: {},
+  battle_settled: {},
+  team_gen_start: {},
+  team_gen_result: { status: ['success', 'partial', 'no_solution', 'invalid', 'data', 'cancelled'] },
+  team_gen_apply: {},
+  team_gen_undo: {},
+  team_gen_advice: { source: ['roles', 'popular', 'reference', 'specified'] },
+}
 
 const SITE_LOCALES = ['zh-TW', 'en', 'ja']
 const DEBUG_KEY = 'poke-ga-debug'
 /** 代碼格式：英數開頭，之後可含 _ - . ,（filter_types 用逗號串接），最長 100 字 */
 const CODE_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.,-]{0,99}$/
 
-function hasAnalyticsConsent() {
+// Sensitive routes can contain opponent lists, selected sets or share codes.
+// Keep query strings out of page views and the automatic event context.
+export function teamPagePath(path, query = {}) {
+  const match = /^\/(zh-TW|ja|en)\/(team-builder|team-overview|battle-advisor|battle-log|my-teams|teams)(?:\/|$)/.exec(path)
+  if (!match) return null
+  const safe = '/' + match[1] + '/' + match[2]
+  return match[2] === 'teams' ? safe + shareAttribution(query, 'team') : safe
+}
+
+const toolTypes = { 'damage-calc': 'damage_calc', 'speed-compare': 'speed_compare', pokemon: 'pokemon_search' }
+
+// Shareable tools can contain free text, lineups and complete calculation state.
+export function sharePagePath(path, query = {}) {
+  const match = /^\/(zh-TW|ja|en)\/(damage-calc|speed-compare|pokemon)\/?$/.exec(path)
+  return match ? path + shareAttribution(query, toolTypes[match[2]]) : teamPagePath(path, query)
+}
+
+const teamMethods = [...SHARE_METHODS, 'share_card', 'copy_code', 'showdown_text', 'image']
+
+export function hasAnalyticsConsent() {
   try {
     return localStorage.getItem(CONSENT_STORAGE_KEY) === 'granted'
   } catch {
@@ -65,10 +129,23 @@ function isDebugMode() {
 /** 只留允許的參數；值不是布林、有限數字或代碼格式字串就丟掉 */
 export function sanitizeParams(name, params = {}) {
   const allowed = EVENT_PARAMS[name]
-  if (!allowed) return null
+  if (!Array.isArray(allowed)) return null
   const clean = {}
   for (const key of allowed) {
     const value = params[key]
+    if (name === 'team_share') {
+      if (key === 'method' && !teamMethods.includes(value)) continue
+      if (key === 'member_count' && !(Number.isInteger(value) && value >= 0 && value <= 6)) continue
+      if (key === 'delivery' && (params.method !== 'share_card' ||
+          !['download', 'native_file', 'native_link'].includes(value))) continue
+    }
+    if (name === 'content_share' && (key === 'method' ? !SHARE_METHODS.includes(value)
+      : value === 'team' || !SHARE_CONTENT_TYPES.includes(value))) continue
+    if (name === 'guide_tool_click' && !(key === 'guide_slug' ? GUIDE_SLUGS : GUIDE_TOOLS).includes(value)) continue
+    if (Object.hasOwn(journeyEvents, name) &&
+        !(journeyEvents[name][key] ?? journeyValues[key])?.includes(value)) continue
+    if (name.startsWith('starter_') && !(key === 'battle_format' ? value === 'doubles' :
+      ['rain', 'tailwind', 'trick-room'].includes(value))) continue
     if (typeof value === 'boolean') clean[key] = value
     else if (typeof value === 'number' && Number.isFinite(value)) clean[key] = value
     else if (typeof value === 'string' && CODE_PATTERN.test(value)) clean[key] = value
@@ -85,6 +162,9 @@ export function trackEvent(name, params) {
     if (import.meta.env?.DEV) console.warn(`[analytics] 未登記的事件：${name}`)
     return null
   }
+  if (name === 'team_share' && !clean.method) return null
+  if (name === 'content_share' && (!clean.method || !clean.content_type)) return null
+  if (name === 'guide_tool_click' && (!clean.guide_slug || !clean.tool)) return null
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return null
   if (!hasAnalyticsConsent()) return null
   if (window.location.pathname.startsWith('/admin')) return null
@@ -92,7 +172,26 @@ export function trackEvent(name, params) {
   const locale = siteLocale()
   if (locale) clean.site_locale = locale
   if (isDebugMode()) clean.debug_mode = true
-  window.gtag('event', name, clean)
+  try {
+    // Suppress automatic URL context (opponents, imports and share codes).
+    const path = teamPagePath(window.location.pathname)
+    const privateRoute = path || Object.hasOwn(journeyEvents, name) || name.startsWith('starter_')
+    const sharePath = sharePagePath(window.location.pathname)
+    if (name === 'content_share' || name === 'team_share' ||
+        (sharePath && (window.location.search || window.location.hash))) {
+      clean.page_location = window.location.origin + (sharePath || '/')
+      clean.page_referrer = ''
+      if (name === 'content_share') clean.page_title = clean.content_type
+      if (name === 'team_share') clean.page_title = 'Team'
+    }
+    if (name === 'guide_tool_click') {
+      clean.page_location = window.location.origin + '/' + (locale || 'en') + '/guide/' + clean.guide_slug
+      clean.page_referrer = ''
+    }
+    window.gtag('event', name, privateRoute
+      ? { ...clean, page_location: window.location.origin + (path || '/'), page_referrer: '', page_title: 'Team' }
+      : clean)
+  } catch { return null }
   return clean
 }
 
