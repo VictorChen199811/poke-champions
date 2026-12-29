@@ -51,6 +51,8 @@ jobs:
           VITE_API_KEY: ${{ secrets.VITE_API_KEY }}
           VITE_VGC_META_FORMAT: ${{ vars.VITE_VGC_META_FORMAT }}
           VITE_META_SOURCE: ${{ vars.VITE_META_SOURCE }}
+          VITE_STARTER_TEAMS: 'all'
+          VITE_TEAM_GENERATION: 'all'
 
       - name: Check build has production API URL
         run: |
