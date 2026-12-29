@@ -16,7 +16,9 @@ export function baselinePlugin({ impact = false } = {}) {
     }),
     transformIndexHtml: {
       order: 'pre',
-      handler(html) {
+      handler(html, context) {
+        // The standalone performance fixture deliberately contains no Google tag.
+        if (context?.path === '/scripts/team-generation-benchmark.html' && !/googletagmanager|gtag\s*\(/i.test(html)) return html
         const script = /<script async src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=[^"]+"><\/script>/
         if (!script.test(html)) throw new Error('Cannot isolate the analytics tag. Check index.html.')
         return html.replace(script, `<script>

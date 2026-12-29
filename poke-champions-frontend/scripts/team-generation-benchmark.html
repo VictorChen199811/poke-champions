@@ -5,8 +5,17 @@
 <title>自動組隊效能測試</title>
 <h1>自動組隊效能測試</h1>
 <p>雙打順風，鎖定風妖精與烈咬陸鯊。請保持分頁在前景。冷啟動請使用全新的瀏覽器工作階段。</p>
-<button id="run" disabled>執行 1 次首次、20 次快取與取消</button>
-<pre id="log" role="status" style="white-space:pre-wrap"></pre>
+<p id="device"></p>
+<button id="run" disabled>測量 Worker 首次、20 次快取與取消</button>
+<button id="ui" disabled>測量實際彈窗的三案與取消（各 20 次）</button>
+<button id="manual" disabled>手動操作彈窗與讀屏測試</button>
+<div id="fixture"></div>
+<pre id="log" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<style>
+  body { padding: 1rem; overflow: auto; }
+  body > button { display: block; margin-block: .6rem; padding: .75rem; }
+  #device { overflow-wrap: anywhere; }
+</style>
 <script type="module">
 import { createGenerationSession, preparePreviews, confirmPlan } from '../src/utils/teamGeneration/session.js'
 import { createRequest } from '../src/utils/teamGeneration/request.js'
@@ -17,6 +26,7 @@ const log = document.querySelector('#log')
 const frame = () => new Promise(resolve => requestAnimationFrame(resolve))
 const p95 = values => values.slice().sort((a,b) => a-b)[Math.ceil(values.length * .95) - 1]
 const print = line => { log.textContent += line + '\n' }
+document.querySelector('#device').textContent = innerWidth + ' × ' + innerHeight + ' · ' + navigator.userAgent
 async function measure() {
   const initial = createRequest({
     format: 'doubles', tactic: 'tailwind', rulesVersion: import.meta.env.VITE_VGC_META_FORMAT || 'M-D',
@@ -30,9 +40,11 @@ async function measure() {
   const start = performance.now()
   const data = await source.forGeneration(request)
   print('資料載入 ' + Math.round(performance.now() - start) + ' ms · ' + data.source + ' · ' + data.asOf)
+  print('環境配置 ' + Object.keys(data.opponents).length + ' · 參考隊 ' + data.references.length)
   let first
   for (let i = 0; i <= 20; i++) {
     const t = performance.now()
+    if (document.hidden) throw Error('請保持分頁在前景並重試')
     const { plans, error } = await session.start(request, i)
     if (plans.length !== 3) throw Error(error?.code || '不足三案')
     const members = preparePreviews(request, data, plans)
@@ -40,7 +52,7 @@ async function measure() {
     const keys = JSON.stringify(plans.map(p => p.key))
     if (!i) {
       first = keys
-      print('首次資料就緒至預覽 ' + elapsed + ' ms')
+      print('首次資料就緒至預覽 ' + elapsed + ' ms · 可評估對手 ' + plans[0].evidence.matchup.total)
     } else {
       if (keys !== first) throw Error('重跑結果不一致')
       cached.push(elapsed)
@@ -62,10 +74,24 @@ async function measure() {
   }
   print('P95  快取 ' + p95(cached) + ' ms  取消至第二畫格 ' + p95(cancelled) + ' ms')
 }
-button.disabled = false
-button.onclick = async () => {
-  button.disabled = true
-  try { await measure() } catch (error) { print(String(error)) }
+const buttons = [button, document.querySelector('#ui'), document.querySelector('#manual')]
+for (const target of buttons) {
+  target.disabled = false
+  target.onclick = async () => {
+    buttons.forEach(b => { b.disabled = true })
+    log.textContent = ''
+    try {
+      if (target === button) await measure()
+      else {
+        const { measureDialog } = await import('./team-generation-dialog.js')
+        await measureDialog({ manual: target.id === 'manual', print, frame, p95 })
+      }
+    } catch (error) { print(String(error)) }
+    finally {
+      buttons.forEach(b => { b.disabled = false })
+      target.focus()
+    }
+  }
 }
 </script>
 </html>
