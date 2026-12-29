@@ -13,3 +13,10 @@ plakoro-battle/functions/lib/
 poke-champions-backend/src/main/resources/application-local.properties
 *service-account*.json
 *-credentials.json
+
+# Local test artifacts, backups and review reports
+/.playwright-mcp/
+/backups/
+/ux-review-report.md
+/damage-calc-audit.md
+/genn-mon-review.md
