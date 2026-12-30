@@ -181,7 +181,7 @@ async function uploadLocal(team) {
     return true
   } catch (e) {
     console.error('Upload failed', e)
-    uploadError.value = e.response?.data?.error || t('localTeams.uploadError')
+    uploadError.value = t('localTeams.uploadError')
     return false
   } finally {
     const next = new Set(uploadingIds.value)
@@ -397,8 +397,10 @@ async function onBackupFile(event) {
               <span class="badge" :class="team.battleFormat === 'doubles' ? 'badge-doubles' : 'badge-singles'">
                 {{ team.battleFormat === 'doubles' ? t('myTeams.doubles') : t('myTeams.singles') }}
               </span>
-              <span v-if="!team.isPublic" class="badge badge-private">
-                <span translate="no" class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">lock</span>
+              <span v-if="!team.isPublic" class="badge badge-unlisted" :title="t('teamShare.shareModal.publicHelpOff')">
+                <span translate="no" class="material-symbols-rounded" style="font-size: 14px" aria-hidden="true">link</span>
+                {{ t('myTeams.unlisted') }}
+                <span class="sr-only">{{ t('teamShare.shareModal.publicHelpOff') }}</span>
               </span>
             </div>
           </div>
@@ -581,7 +583,7 @@ async function onBackupFile(event) {
 }
 .badge-singles { background: rgba(59,130,246,0.12); color: var(--info); }
 .badge-doubles { background: rgba(168,85,247,0.12); color: var(--violet); }
-.badge-private { background: rgba(245,158,11,0.12); color: var(--warning); }
+.badge-unlisted { background: rgba(245,158,11,0.12); color: var(--warning); }
 
 .card-preview {
   margin-bottom: 12px;

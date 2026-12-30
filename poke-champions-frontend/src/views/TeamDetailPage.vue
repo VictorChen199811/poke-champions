@@ -31,7 +31,7 @@ import { useMegaEffectiveTypes } from '../composables/useMegaEffectiveTypes'
 
 const route = useRoute()
 const router = useRouter()
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { isLoggedIn } = useAuth()
 
@@ -291,7 +291,8 @@ async function saveEdit() {
       saveError.value = t('teamShare.detailPage.notOwner')
       isEditing.value = false
     } else {
-      saveError.value = err.response?.data?.error || t('teamShare.shareModal.genericError')
+      console.error('Team update failed', err.response?.status)
+      saveError.value = t('teamShare.shareModal.genericError')
     }
   } finally {
     saving.value = false
@@ -389,7 +390,7 @@ onMounted(() => {
             </span>
             <span class="meta-item">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
-              {{ new Date(team.createdAt).toLocaleDateString() }}
+              {{ new Date(team.createdAt).toLocaleDateString(locale) }}
             </span>
             <span v-if="team.ownerDisplayName" class="meta-item">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">person</span>
@@ -446,9 +447,13 @@ onMounted(() => {
           <input v-model="editRentalCode" type="text" maxlength="20" :placeholder="t('teamShare.detailPage.rentalCodePlaceholder')" class="edit-text-input" />
         </label>
         <label class="edit-check">
-          <input v-model="editIsPublic" type="checkbox" />
+          <input v-model="editIsPublic" type="checkbox" aria-describedby="edit-public-help" />
           <span>{{ t('teamShare.shareModal.publicLabel') }}</span>
         </label>
+        <p id="edit-public-help" class="edit-help">
+          {{ editIsPublic ? t('teamShare.shareModal.publicHelpOn') : t('teamShare.shareModal.publicHelpOff') }}
+          {{ t('teamShare.shareModal.ownerVisible') }}
+        </p>
         <div class="edit-battle-format">
           <span class="edit-bf-label">{{ t('teamShare.battleFormat.label') }}</span>
           <div class="edit-bf-options">
@@ -606,6 +611,7 @@ onMounted(() => {
 .edit-label textarea, .edit-text-input { padding: 10px 12px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-primary); font-size: var(--fs-sm); font-family: inherit; resize: vertical; outline: none; }
 .edit-label textarea:focus, .edit-text-input:focus { border-color: var(--accent); }
 .edit-check { display: flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-secondary); cursor: pointer; }
+.edit-help { margin: 0; font-size: var(--fs-sm); color: var(--text-secondary); line-height: 1.5; }
 .edit-check input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .edit-battle-format { display: flex; flex-direction: column; gap: 8px; }
 .edit-bf-label { font-size: var(--fs-sm); font-weight: 600; color: var(--text-secondary); }

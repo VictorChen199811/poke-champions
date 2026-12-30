@@ -17,7 +17,7 @@ import { useLocalePath } from '../composables/useLocalePath'
 import { teamShareApi } from '../api/teamShareApi'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { teamMembers } = useTeamStore()
 const { teamFormat } = useBattlePreference()
 const { localePath } = useLocalePath()
@@ -237,7 +237,7 @@ watch(group, value => {
               </span>
               <span class="meta-item">
                 <span translate="no" class="material-symbols-rounded" aria-hidden="true">schedule</span>
-                {{ new Date(team.createdAt).toLocaleDateString() }}
+                {{ new Date(team.createdAt).toLocaleDateString(locale) }}
               </span>
             </div>
           </router-link>

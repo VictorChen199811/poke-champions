@@ -489,7 +489,7 @@ async function saveCurrent() {
               class="pk-face pk-face--fixed"
               :class="{ 'pk-face--on': isSlot(d, 'fixed', i) }"
               :aria-pressed="isSlot(d, 'fixed', i)"
-              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${fixedLabel(i)}：${typeLabel(die.fixed[i])}`"
+              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${fixedLabel(i)}${t('site.labelSep')}${typeLabel(die.fixed[i])}`"
               @click="pickSlot(d, 'fixed', i)"
             >
               <EnergyFace :energies="[die.fixed[i]]" size="lg" />
@@ -502,7 +502,7 @@ async function saveCurrent() {
               class="pk-face"
               :class="{ 'pk-face--on': isSlot(d, 'single', i) }"
               :aria-pressed="isSlot(d, 'single', i)"
-              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t('plakoro.single')} ${i + 1}：${typeLabel(die.single[i])}`"
+              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t('plakoro.single')} ${i + 1}${t('site.labelSep')}${typeLabel(die.single[i])}`"
               @click="pickSlot(d, 'single', i)"
             >
               <EnergyFace :energies="[die.single[i]]" size="lg" />
@@ -516,7 +516,7 @@ async function saveCurrent() {
               class="pk-face"
               :class="{ 'pk-face--on': isSlot(d, 'double', i) }"
               :aria-pressed="isSlot(d, 'double', i)"
-              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t('plakoro.double')} ${i + 1}：${pairLabel(die.double[i])}`"
+              :aria-label="`${t('plakoro.die', { n: d + 1 })} ${t('plakoro.double')} ${i + 1}${t('site.labelSep')}${pairLabel(die.double[i])}`"
               @click="pickSlot(d, 'double', i)"
             >
               <EnergyFace :energies="die.double[i]" size="lg" />

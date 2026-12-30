@@ -167,8 +167,8 @@ async function remove(id) {
                 </template>
                 <template v-else>
                   <PkButton size="sm" @click="edit(b)">{{ t('account.builds.edit') }}</PkButton>
-                  <PkButton size="sm" :aria-label="`${t('account.builds.image.export')}：${b.name}`" @click="exporting = b">{{ t('account.builds.image.export') }}</PkButton>
-                  <PkButton size="sm" variant="ghost" :aria-label="`${t('account.builds.delete')}：${b.name}`" @click="deleting = b.id">{{ t('account.builds.delete') }}</PkButton>
+                  <PkButton size="sm" :aria-label="`${t('account.builds.image.export')}${t('site.labelSep')}${b.name}`" @click="exporting = b">{{ t('account.builds.image.export') }}</PkButton>
+                  <PkButton size="sm" variant="ghost" :aria-label="`${t('account.builds.delete')}${t('site.labelSep')}${b.name}`" @click="deleting = b.id">{{ t('account.builds.delete') }}</PkButton>
                 </template>
               </div>
             </li>

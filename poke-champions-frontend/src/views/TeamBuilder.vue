@@ -445,8 +445,8 @@ watch(
       } catch (e) {
         if (id !== vgcTeamMetaReqId) return
         vgcTeamMeta.value = null
-        vgcTeamMetaErr.value =
-          e?.response?.data?.message || e?.message || t('teamBuilder.vgcMeta.loadError')
+        console.error('Failed to load teamBuilder data', e?.response?.status)
+        vgcTeamMetaErr.value = t('teamBuilder.vgcMeta.loadError')
       } finally {
         if (id === vgcTeamMetaReqId) vgcTeamMetaLoading.value = false
       }
@@ -1253,8 +1253,8 @@ const natureEffectSummary = computed(() => {
   }
   const upKeys = keys.filter((k) => mult[k] > 1)
   const downKeys = keys.filter((k) => mult[k] < 1)
-  const upStr = upKeys.map((k) => t('pokemon.stats.' + k)).join('、')
-  const downStr = downKeys.map((k) => t('pokemon.stats.' + k)).join('、')
+  const upStr = upKeys.map((k) => t('pokemon.stats.' + k)).join(t('common.listSep'))
+  const downStr = downKeys.map((k) => t('pokemon.stats.' + k)).join(t('common.listSep'))
   return t('pokemon.natureEffect', { name, up: upStr, down: downStr })
 })
 
@@ -1881,7 +1881,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
           <span
             class="slot-status"
             :class="missingBySlot[idx].length ? 'is-incomplete' : 'is-complete'"
-            :title="missingBySlot[idx].join('、') || t('teamBuilder.memberComplete')"
+            :title="missingBySlot[idx].join(t('common.listSep')) || t('teamBuilder.memberComplete')"
           >
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[idx].length ? 'error' : 'check_circle' }}</span>
             {{ missingBySlot[idx].length ? t('teamBuilder.incompleteBadge', { count: missingBySlot[idx].length }) : t('teamBuilder.memberComplete') }}
@@ -1905,7 +1905,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
 
     <p v-for="slots in duplicateSlotGroups" :key="slots.join('-')" class="duplicate-warning" role="status">
       <span translate="no" class="material-symbols-rounded" aria-hidden="true">warning</span>
-      {{ t('teamBuilder.duplicateWarning', { slots: slots.join('、') }) }}
+      {{ t('teamBuilder.duplicateWarning', { slots: slots.join(t('common.listSep')) }) }}
     </p>
 
     <!-- ═══ 隊伍摘要（編輯時常駐，不用捲到下方就能看到調整的影響） ═══ -->
@@ -1984,7 +1984,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
                 <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ missingBySlot[activeSlot].length ? 'error' : 'check_circle' }}</span>
                 {{
                   missingBySlot[activeSlot].length
-                    ? t('teamBuilder.memberIncomplete', { items: missingBySlot[activeSlot].join('、') })
+                    ? t('teamBuilder.memberIncomplete', { items: missingBySlot[activeSlot].join(t('common.listSep')) })
                     : t('teamBuilder.memberComplete')
                 }}
               </p>
@@ -2270,7 +2270,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
               >{{ entry.typeZh }}</span>
             </div>
             <p v-if="teamAttackCoverage.uncovered.length" class="coverage-note">
-              {{ t('teamBuilder.noCoverage') }}：{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join('、') }}
+              {{ t('teamBuilder.noCoverage') }}{{ t('common.labelSep') }}{{ teamAttackCoverage.uncovered.map(tp => tp.typeZh).join(t('common.listSep')) }}
             </p>
             <div v-else class="synergy-ok" style="margin-top:8px">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>
@@ -2382,19 +2382,19 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
                     <span class="meta-rate">{{ rankedSource ? t('teamBuilder.vgcMeta.rank', { rank: row.rank ?? '—' }) : formatVgcPct(row.bringRate) }}</span>
                   </div>
                   <p class="meta-moves-line">
-                    {{ t('teamBuilder.metaMatchup.commonMoves') }}:
-                    {{ row.topMoves.map((mv) => vgcTeamMoveLabel(mv.moveName)).filter(Boolean).join('、') || t('teamBuilder.metaMatchup.none') }}
+                    {{ t('teamBuilder.metaMatchup.commonMoves') }}{{ t('common.labelSep') }}
+                    {{ row.topMoves.map((mv) => vgcTeamMoveLabel(mv.moveName)).filter(Boolean).join(t('common.listSep')) || t('teamBuilder.metaMatchup.none') }}
                   </p>
                   <p class="meta-moves-line">
                     {{ t('teamBuilder.metaMatchup.pressuredMembers', { count: row.pressureMembersPeak || 0 }) }}
                   </p>
                   <p v-if="row.pressuredMembers?.length" class="meta-threatened-line">
-                    {{ t('teamBuilder.metaMatchup.mainPressuredMembers') }}：
+                    {{ t('teamBuilder.metaMatchup.mainPressuredMembers') }}{{ t('common.labelSep') }}
                     {{
                       row.pressuredMembers
                         .slice(0, 3)
-                        .map((m) => `${m.name} *${formatThreatMultiplier(m.multiplier)}`)
-                        .join('、')
+                        .map((m) => `${m.name} ${formatThreatMultiplier(m.multiplier)}×`)
+                        .join(t('common.listSep'))
                     }}
                     <template v-if="row.pressuredMembers.length > 3">
                       {{ t('teamBuilder.metaMatchup.andMoreMembers', { count: row.pressuredMembers.length - 3 }) }}
@@ -2457,11 +2457,11 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
                   <span class="meta-species-name">{{ vgcTeamMoveLabel(mv.moveName) || mv.moveName }}</span>
                   <span class="meta-rate">{{ t('teamBuilder.metaMatchup.threatenedMembers', { count: mv.dangerCount }) }}</span>
                   <p v-if="mv.threatenedMembers?.length" class="meta-threatened-line">
-                    {{ t('teamBuilder.metaMatchup.threatenedPokemon') }}：
+                    {{ t('teamBuilder.metaMatchup.threatenedPokemon') }}{{ t('common.labelSep') }}
                     {{
                       mv.threatenedMembers
-                        .map((m) => `${m.name} *${m.multiplier}`)
-                        .join('、')
+                        .map((m) => `${m.name} ${m.multiplier}×`)
+                        .join(t('common.listSep'))
                     }}
                   </p>
                 </div>
@@ -2527,10 +2527,10 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
               @keydown="onPickerSearchKeydown($event, filteredMoves, selectMove)"
             />
             <select v-model="movePickerSortKey" class="picker-sort-select" :aria-label="t('teamBuilder.sortLabel')">
-              <option v-if="activeMoveUsage.size" value="usage">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByUsage') }}</option>
-              <option value="name">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByName') }}</option>
-              <option value="power">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByPower') }}</option>
-              <option value="type">{{ t('teamBuilder.sortLabel') }}: {{ t('teamBuilder.sortByType') }}</option>
+              <option v-if="activeMoveUsage.size" value="usage">{{ t('teamBuilder.sortLabel') }}{{ t('common.labelSep') }}{{ t('teamBuilder.sortByUsage') }}</option>
+              <option value="name">{{ t('teamBuilder.sortLabel') }}{{ t('common.labelSep') }}{{ t('teamBuilder.sortByName') }}</option>
+              <option value="power">{{ t('teamBuilder.sortLabel') }}{{ t('common.labelSep') }}{{ t('teamBuilder.sortByPower') }}</option>
+              <option value="type">{{ t('teamBuilder.sortLabel') }}{{ t('common.labelSep') }}{{ t('teamBuilder.sortByType') }}</option>
             </select>
           </div>
           <p v-if="movePickerDuplicateMsg" class="picker-duplicate-hint" role="alert">{{ movePickerDuplicateMsg }}</p>

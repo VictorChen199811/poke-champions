@@ -408,7 +408,7 @@ async function importScreenshot(event) {
     inputNotice.value = [
       t('battleAdvisor.screenshotDone', { n: found }),
       found < MAX_OPPONENTS ? t('battleAdvisor.screenshotMissing', { n: MAX_OPPONENTS - found }) : '',
-      unsure.size ? t('battleAdvisor.screenshotUnsure', { slots: [...unsure].map((i) => i + 1).join('、') }) : '',
+      unsure.size ? t('battleAdvisor.screenshotUnsure', { slots: [...unsure].map((i) => i + 1).join(t('common.listSep')) }) : '',
     ].filter(Boolean).join(' ')
     loadOpponentMeta()
   } catch (err) {
@@ -866,7 +866,7 @@ onMounted(async () => {
 
           <p v-if="plan.picks.some(uncountedText)" class="assumptions">
             <template v-for="row in plan.picks" :key="`note-${row.index}`">
-              <span v-if="uncountedText(row)" class="note-item">{{ pokemonLabel(row.member.pokemon) }}：{{ uncountedText(row) }}</span>
+              <span v-if="uncountedText(row)" class="note-item">{{ pokemonLabel(row.member.pokemon) }}{{ t('common.labelSep') }}{{ uncountedText(row) }}</span>
             </template>
           </p>
 

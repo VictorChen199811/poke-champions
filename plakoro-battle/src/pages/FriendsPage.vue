@@ -192,7 +192,7 @@ const joinInvite = (invite) => goRoom(takeInvite(invite))
                 </template>
                 <template v-else>
                   <PkButton size="sm" variant="primary" :disabled="busy" @click="challenge(f)">{{ t('friends.challenge') }}</PkButton>
-                  <PkButton size="sm" variant="ghost" :aria-label="`${t('friends.remove')}：${who(f.name)}`" @click="removing = f.uid">{{ t('friends.remove') }}</PkButton>
+                  <PkButton size="sm" variant="ghost" :aria-label="`${t('friends.remove')}${t('site.labelSep')}${who(f.name)}`" @click="removing = f.uid">{{ t('friends.remove') }}</PkButton>
                 </template>
               </span>
             </li>

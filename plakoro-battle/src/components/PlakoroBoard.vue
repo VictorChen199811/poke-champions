@@ -772,7 +772,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
               class="pk-pick pk-pick--die"
               :class="{ 'pk-pick--on': diceCounts[i] > 0, 'pk-pick--off': diceCounts[i] === 0 }"
               :aria-pressed="diceCounts[i] > minPerDie"
-              :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip')}`"
+              :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${t('site.labelSep')}${diceCounts[i] ? t('plakoro.board.dieTimes', { n: diceCounts[i] }) : t('plakoro.board.dieSkip')}`"
               @click="cycleDie(i)"
             >
               <span class="pk-pick__label">
@@ -835,7 +835,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
       </ol>
     </PkModal>
 
-    <PkModal :open="foeMovesOpen" :title="`${t('plakoro.board.opponentMoves')}：${text.pokemonLabel(theirs.data.pokemonId)}`" @close="foeMovesOpen = false">
+    <PkModal :open="foeMovesOpen" :title="`${t('plakoro.board.opponentMoves')}${t('site.labelSep')}${text.pokemonLabel(theirs.data.pokemonId)}`" @close="foeMovesOpen = false">
       <div class="pk-lock__grid">
         <PlakoroMoveCard v-for="m in theirs.moves" :key="m.id" :move="m" compact />
       </div>
@@ -883,7 +883,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
             class="pk-pick"
             :class="{ 'pk-pick--on': energyPicks.includes(i) }"
             :aria-pressed="energyPicks.includes(i)"
-            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}：${text.energiesLabel(r.energies)}`"
+            :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${t('site.labelSep')}${text.energiesLabel(r.energies)}`"
             @click="toggleEnergyPick(i)"
           >
             <EnergyFace :energies="r.energies" />
@@ -915,7 +915,7 @@ const skipSwap = () => act({ type: 'swapChips', changes: [] })
           class="pk-pick pk-pick--die"
           :class="{ 'pk-pick--on': extraPicks.includes(i) }"
           :aria-pressed="extraPicks.includes(i)"
-          :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `：${text.energiesLabel(firstRollOf(i))}` : ''}`"
+          :aria-label="`${t('plakoro.board.dieN', { n: i + 1 })}${firstRollOf(i) ? `${t('site.labelSep')}${text.energiesLabel(firstRollOf(i))}` : ''}`"
           @click="toggleExtraPick(i)"
         >
           <span class="pk-pick__label">

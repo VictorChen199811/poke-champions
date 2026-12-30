@@ -2,6 +2,7 @@
 // 能量骰的一個面：單能量或雙能量都由這個元件顯示，兩者永遠同樣大小。
 // 雙能量晶片斜切成左上、右下兩半；編輯時（halves）兩半各自是可以點的按鈕。
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 import EnergyPip from './EnergyPip.vue'
 import { usePlakoroText } from '../game/usePlakoroText.js'
 import { chipBackground, energyGlyph } from '../game/energyArt.js'
@@ -19,6 +20,7 @@ const props = defineProps({
 })
 defineEmits(['pick-half'])
 
+const { t } = useI18n()
 const { typeLabel } = usePlakoroText()
 const double = computed(() => props.energies.length === 2)
 const title = computed(() => props.energies.map(typeLabel).join(' + '))
@@ -42,7 +44,7 @@ const title = computed(() => props.energies.map(typeLabel).join(' + '))
         class="pk-eface__half"
         :class="[`pk-eface__half--${h}`, { 'pk-eface__half--on': selectedHalf === h }]"
         :aria-pressed="selectedHalf === h"
-        :aria-label="`${label}-${h + 1}：${typeLabel(energies[h])}`"
+        :aria-label="`${label}-${h + 1}${t('site.labelSep')}${typeLabel(energies[h])}`"
         @click="$emit('pick-half', h)"
       >
         <img :src="energyGlyph(energies[h])" alt="">

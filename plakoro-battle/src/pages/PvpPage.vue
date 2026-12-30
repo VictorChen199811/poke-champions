@@ -544,7 +544,7 @@ const endNote = computed(() => {
       <div v-if="!(source && status === 'playing')" class="pvp__bar">
         <span class="pvp__code">{{ t('pvp.room') }} <strong>{{ code }}</strong></span>
         <span v-if="isSeries" class="pvp__match">{{ t('pvp.format.bo3') }}<template v-if="status !== 'waiting'"> · {{ gameText }} · {{ scoreText }}</template></span>
-        <span class="pvp__seat">{{ seatName(seat) }}{{ locale === 'en' ? ` (${t('plakoro.board.you')})` : `（${t('plakoro.board.you')}）` }}</span>
+        <span class="pvp__seat">{{ seatName(seat) }}{{ t('site.parenthetical', { text: t('plakoro.board.you') }) }}</span>
         <span class="pvp__vs">vs</span>
         <span class="pvp__seat">{{ pub.seats[foe] ? foeName : t('pvp.empty') }}</span>
         <RouterLink :to="{ name: 'pvp', params: { locale } }" class="pvp__leave">{{ t('pvp.leave') }}</RouterLink>
@@ -554,7 +554,7 @@ const endNote = computed(() => {
       <section v-if="status === 'waiting'" class="pvp__panel pvp__panel--center">
         <h2 class="pvp__h2">{{ t('pvp.waitingTitle') }}</h2>
         <p class="pvp__hint">{{ t('pvp.waitingDesc') }}</p>
-        <p v-if="isSeries" class="pvp__hint"><strong>{{ t('pvp.format.bo3') }}</strong>：{{ t('pvp.format.bo3Desc') }}</p>
+        <p v-if="isSeries" class="pvp__hint"><strong>{{ t('pvp.format.bo3') }}</strong>{{ t('site.labelSep') }}{{ t('pvp.format.bo3Desc') }}</p>
         <p class="pvp__bigcode" aria-live="off">{{ code }}</p>
         <div class="pvp__row">
           <PkButton v-if="canShare" variant="primary" @click="share">{{ t('pvp.share') }}</PkButton>
@@ -568,7 +568,7 @@ const endNote = computed(() => {
           <ul class="pvp__friendlist">
             <li v-for="f in friends.friends" :key="f.uid">
               <span class="pvp__dot" :class="{ 'pvp__dot--on': friends.online[f.uid] }" aria-hidden="true" />
-              <span class="pvp__friend">{{ f.name || t('friends.unnamed') }}<span class="sr-only">（{{ friends.online[f.uid] ? t('friends.online') : t('friends.offline') }}）</span></span>
+              <span class="pvp__friend">{{ f.name || t('friends.unnamed') }}<span class="sr-only">{{ t('site.parenthetical', { text: friends.online[f.uid] ? t('friends.online') : t('friends.offline') }) }}</span></span>
               <PkButton size="sm" :variant="invited.has(f.uid) ? 'ghost' : 'secondary'" :disabled="busy || invited.has(f.uid)" @click="inviteToRoom(f)">
                 {{ invited.has(f.uid) ? t('friends.room.invited') : t('friends.room.invite') }}
               </PkButton>
@@ -594,7 +594,7 @@ const endNote = computed(() => {
           <p class="pvp__hint">{{ t('pvp.teams.setupDesc') }}</p>
           <div class="pvp__progress">
             <strong>{{ t('pvp.teams.building', { n: Math.min(teams.length + 1, TEAM_COUNT), total: TEAM_COUNT }) }}</strong>
-            <span v-for="(team, i) in teams" :key="i" class="pvp__chip">{{ t('pvp.teams.team', { n: i + 1 }) }}：{{ text.pokemonLabel(team.pokemonId) }}</span>
+            <span v-for="(team, i) in teams" :key="i" class="pvp__chip">{{ t('pvp.teams.team', { n: i + 1 }) }}{{ t('site.labelSep') }}{{ text.pokemonLabel(team.pokemonId) }}</span>
             <PkButton v-if="teams.length" size="sm" variant="ghost" :disabled="busy" @click="resetTeams">{{ t('pvp.teams.reset') }}</PkButton>
           </div>
           <PlakoroSetup
@@ -628,7 +628,7 @@ const endNote = computed(() => {
               >
                 <img v-if="teamInfo(i)?.image" :src="teamInfo(i).image" alt="" width="56" height="56" loading="lazy" />
                 <span class="pvp__team-body">
-                  <span class="pvp__team-name">{{ t('pvp.teams.team', { n: i + 1 }) }}<template v-if="teamInfo(i)">：{{ teamInfo(i).name }}</template></span>
+                  <span class="pvp__team-name">{{ t('pvp.teams.team', { n: i + 1 }) }}<template v-if="teamInfo(i)">{{ t('site.labelSep') }}{{ teamInfo(i).name }}</template></span>
                   <span v-if="teamInfo(i)" class="pvp__team-moves">{{ teamInfo(i).moves }}</span>
                 </span>
                 <span v-if="myTeamPick === i" class="pvp__team-tag pvp__team-tag--on">{{ t('pvp.teams.chosen') }}</span>

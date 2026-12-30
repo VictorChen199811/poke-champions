@@ -273,8 +273,8 @@ const natureEffectSummary = computed(() => {
   }
   const upKeys = keys.filter((k) => mult[k] > 1)
   const downKeys = keys.filter((k) => mult[k] < 1)
-  const upStr = upKeys.map((k) => t('pokemon.stats.' + k)).join('、')
-  const downStr = downKeys.map((k) => t('pokemon.stats.' + k)).join('、')
+  const upStr = upKeys.map((k) => t('pokemon.stats.' + k)).join(t('common.listSep'))
+  const downStr = downKeys.map((k) => t('pokemon.stats.' + k)).join(t('common.listSep'))
   return t('pokemon.natureEffect', { name: t('pokemon.natures.' + id), up: upStr, down: downStr })
 })
 
@@ -421,7 +421,8 @@ async function load() {
     }
     learnedMoves.value = moves
   } catch (e) {
-    error.value = e?.response?.data?.message || e.message || t('pokemonDetail.loadFailed')
+    console.error('Failed to load pokemonDetail data', e?.response?.status)
+    error.value = t('pokemonDetail.loadFailed')
   } finally {
     loading.value = false
   }
@@ -527,8 +528,8 @@ watch(
       vgcMeta.value = null
       vgcMoveLookup.value = null
       vgcItemLookup.value = null
-      vgcMetaError.value =
-        e?.response?.data?.message || e?.message || t('pokemonDetail.vgcMeta.loadError')
+      console.error('Failed to load pokemonDetail data', e?.response?.status)
+      vgcMetaError.value = t('pokemonDetail.vgcMeta.loadError')
     } finally {
       if (id === vgcMetaReqId) vgcMetaLoading.value = false
     }
@@ -707,7 +708,7 @@ const matchupSections = computed(() => {
             <span>{{ t('pokemonDetail.natureSelect') }}</span>
             <span class="nature-current-wrap">
               <span class="nature-current">{{ currentNatureLabel }}</span>
-              <span v-if="!natureExpanded" class="nature-current-id">（{{ currentNature }}）</span>
+              <span v-if="!natureExpanded" class="nature-current-id">{{ t('common.parenthetical', { text: currentNature }) }}</span>
             </span>
             <span translate="no" class="material-symbols-rounded toggle-arrow" :class="{ expanded: natureExpanded }" aria-hidden="true">expand_more</span>
           </button>

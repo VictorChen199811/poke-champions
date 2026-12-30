@@ -162,8 +162,8 @@ async function onSubmit() {
       has_rental_code: Boolean(payload.rentalCode),
     })
   } catch (err) {
-    const msg = err.response?.data?.error
-    errorMsg.value = msg || t('teamShare.shareModal.genericError')
+    console.error('Team sharing failed', err.response?.status)
+    errorMsg.value = t('teamShare.shareModal.genericError')
   } finally {
     submitting.value = false
   }

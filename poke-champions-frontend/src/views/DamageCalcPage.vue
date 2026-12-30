@@ -918,7 +918,7 @@ function calcShareText() {
   const names = { attacker: pokeLabel(attacker.pokemon), defender: pokeLabel(defender.pokemon), move: moveLabel(selectedMove.value) }
   if (r.immune) return t('damageCalc.shareTextImmune', names)
   const base = t('damageCalc.shareText', { ...names, min: r.pctMin, max: r.pctMax })
-  return koText.value ? `${base}（${koText.value.text}）` : base
+  return koText.value ? base + t('common.parenthetical', { text: koText.value.text }) : base
 }
 function shareCalcOnX() {
   const intent = xIntentUrl({
@@ -1291,7 +1291,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
           {{ selectedSavedTeamError }}
         </p>
         <div v-if="teamImportCollapsed" class="team-collapsed-summary">
-          <span class="team-summary-chip">{{ t('damageCalc.importSourceLabel') }}: {{ selectedImportSourceLabel }}</span>
+          <span class="team-summary-chip">{{ t('damageCalc.importSourceLabel') }}{{ t('common.labelSep') }}{{ selectedImportSourceLabel }}</span>
           <span class="team-summary-chip">{{ t('damageCalc.importReadyCount', { filled: importedPokemonCount }) }}</span>
         </div>
         <div v-show="!teamImportCollapsed" class="team-import-grid">
@@ -1896,7 +1896,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
                   </button>
                 </th>
                 <template v-if="row.result && !row.result.immune">
-                  <td>{{ row.result.min }}–{{ row.result.max }}<span v-if="row.result.nHits > 1" class="hint-muted small">（{{ t('damageCalc.hitN', { n: row.result.nHits }) }}）</span></td>
+                  <td>{{ row.result.min }}–{{ row.result.max }}<span v-if="row.result.nHits > 1" class="hint-muted small">{{ t('common.parenthetical', { text: t('damageCalc.hitN', { n: row.result.nHits }) }) }}</span></td>
                   <td>{{ row.result.pctMin }}–{{ row.result.pctMax }}%</td>
                   <td :class="'ko-' + (row.ko?.level || 'none')">{{ row.ko?.text || '—' }}</td>
                 </template>

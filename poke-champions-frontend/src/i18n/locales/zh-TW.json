@@ -663,7 +663,8 @@
     "loginFailed": "登入沒有完成，請再試一次。",
     "deleted": "已刪除「{title}」。",
     "viewNamed": "查看「{title}」",
-    "deleteNamed": "刪除「{title}」"
+    "deleteNamed": "刪除「{title}」",
+    "unlisted": "未列出"
   },
   "localTeams": {
     "deviceLabel": "本機",
@@ -774,7 +775,10 @@
     "breadcrumb": "麵包屑導覽",
     "prevPage": "上一頁",
     "nextPage": "下一頁",
-    "pagination": "分頁"
+    "pagination": "分頁",
+    "listSep": "、",
+    "labelSep": "：",
+    "parenthetical": "（{text}）"
   },
   "rankedSource": {
     "providedBy": "排位資料提供："

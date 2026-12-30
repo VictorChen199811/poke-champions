@@ -94,7 +94,7 @@ function formatDate(raw) {
   if (!raw) return '-'
   const d = new Date(raw)
   if (Number.isNaN(d.getTime())) return '-'
-  return d.toLocaleDateString()
+  return d.toLocaleDateString(locale.value)
 }
 
 function wltLabel(row) {

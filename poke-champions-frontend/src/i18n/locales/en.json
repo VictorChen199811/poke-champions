@@ -98,8 +98,8 @@
     "tailwind": {
       "title": "Tailwind",
       "intro": "Choose Tailwind to get ahead on speed and attack type weaknesses.",
-      "t1": "Mega Evolve Charizard into Mega Y. Drought skips the charging turn. Use Tailwind to get ahead of Rotom Wash and its Electric attack.",
-      "t2": "If sun holds and Metagross stays in, attack with spread Fire damage. Without sun, the Grass attack needs a charging turn.",
+      "t1": "Mega Evolve Charizard into Mega Charizard Y. Drought brings out the sun so Solar Beam needs no charging turn. Use Whimsicott’s Tailwind to move before Wash Rotom and target it with Solar Beam.",
+      "t2": "If the sun stays up and Metagross stays in, use Heat Wave. Without sun, Solar Beam needs a charging turn.",
       "t3": "If Garchomp comes in, shield Charizard from Rock attacks. If Whimsicott is still active, hit back with a Fairy move.",
       "fail": "If Fake Out threatens Tailwind, lead two attackers with Protect. Guard the likely target and bring in the speed setter later."
     },
@@ -117,7 +117,7 @@
       "title": "Weaknesses to address",
       "preview": "Proposed change",
       "help": "Try one change at a time. Duels start at full HP with no extra speed control. Speed comparisons assume equal priority.",
-      "clear": "No priority issues found in the available data. Keeping this build.",
+      "clear": "No major weaknesses found in the available data. Keeping this build.",
       "types": "Type matchup",
       "duels": "Duel estimate",
       "problem": {
@@ -179,11 +179,11 @@
       "run": "Recalculate all picks",
       "reset": "Restore original picks",
       "wait": "Checking openings…",
-      "reference": "Testing {n} sample teams in this format. The opening uses the lowest-scoring matchup.",
+      "reference": "Sample teams tested in this format ({n}). The opening uses the lowest-scoring matchup.",
       "popular": "No complete reference teams. Popular Pokémon with estimated sets stand in as opponents.",
       "specified": "Picks use estimated sets for your opponents. The six builds and team scores are unchanged.",
       "roles": "No opponent sets available. Picks use team roles and the requested strategy.",
-      "rating": "Across {n} legal choices, this pick scores {mean} on average and {low} at worst.",
+      "rating": "Compared with all legal lineups ({n}), this pick scores {mean} on average and {low} at worst.",
       "alternate": "Alternative picks",
       "answer": "Expecting {foe} up front? Lead with {add} for a better matchup and leave {drop} out.",
       "core": "To bring your core pick {add}, leave {drop} out.",
@@ -197,7 +197,7 @@
       "caution": "No verified line. Check speed control, disruption and focus fire before staying in.",
       "ko": "{user} can move first with {move}. On a hit, {min}–{max}% is enough to KO even at the lowest roll.",
       "pressure": "{user} can use {move} for {min}–{max}%. A KO before retaliation is uncertain. {incoming} can deal up to {risk}%.",
-      "switch": "If you expect {incoming}, switch to {to} for {min}–{max}% damage. Staying in risks up to {risk}%.",
+      "switch": "If you expect {incoming}, switch to {to} to take {min}–{max}% damage. Staying in risks up to {risk}%.",
       "unsafe": "{incoming} can deal up to {risk}%. No reserve can safely resist it. Consider the alternative lead.",
       "speeds": "Speed is {own} vs. {foe}.",
       "tie": "A speed tie can reverse the order.",
@@ -207,7 +207,7 @@
       "actions": "Your moves",
       "fixed": "Fixed opposing moves",
       "support": "Self or field",
-      "area": "Area",
+      "area": "Spread",
       "tailwind": "Tailwind takes {user} from {before} to {after}, ahead of {foe} ({rival}) at equal priority. Keep the attacker safe if setup fails.",
       "trick-room": "With Trick Room, {user} ({before}) moves before {foe} ({rival}) at equal priority. Hold back if Trick Room ends.",
       "spread": "No ally damage in the three samples. Look for a single-target move if you expect Wide Guard.",
@@ -260,7 +260,7 @@
         "gap": "The team lacks a super-effective attack type against {opponent}.",
         "role": "This team lacks the {role} role.",
         "unanswered": "No member has a favorable matchup against the assumed {opponent} set.",
-        "bench": "You must leave {count} members on the bench."
+        "bench": "You must leave {count} Pokémon on the bench."
       },
       "improve": {
         "exposed": "Against frequent {type} attacks, look for a resistance in a flexible slot.",
@@ -280,7 +280,7 @@
     "compare": {
       "balanced": "Balanced",
       "offense": "Offense",
-      "counter": "Meta counter",
+      "counter": "Anti-meta",
       "alternative": "Alternative",
       "apply": "Apply {name}",
       "only": "Only here",
@@ -294,7 +294,7 @@
       "noMeta": "No usable opponent sets. Matchup and speed scores are omitted.",
       "metrics": "Compare all eight metrics",
       "scale": "Each metric is scored out of 100. A dash means the data is unavailable and the metric is excluded.",
-      "samples": "Pair frequency is based on {n} teams from the same season.",
+      "samples": "Pair frequency is based on {n} team from the same season. | Pair frequency is based on {n} teams from the same season.",
       "role": {
         "sustain": "Recovery",
         "physical": "Physical attack",
@@ -317,11 +317,11 @@
         "usage": "Meta usage"
       }
     },
-    "title": "Complete team",
+    "title": "Auto-fill team",
     "first": "Choose your first Pokémon",
-    "cores": "Fixed members {n} / 6",
+    "cores": "Locked Pokémon {n} / 6",
     "hint": "Select a member to change locks. Fixed members stay in their slots. You can still choose who battles.",
-    "keep": "Check fields to keep",
+    "keep": "Select what to keep",
     "confirm": "I’ve checked natures, items and points. Unlocked fields may be filled or changed.",
     "tactic": "Strategy",
     "megaSlots": "Mega slots",
@@ -346,7 +346,7 @@
     "preview": "Preview",
     "new": "Added",
     "fixed": "Fixed",
-    "fewer": "Found {n} distinct teams under these constraints. Try fewer exclusions or a different strategy.",
+    "fewer": "Found {n} distinct team. Try fewer exclusions or a different strategy. | Found {n} distinct teams. Try fewer exclusions or a different strategy.",
     "estimate": "Builds include estimates. Review before applying.",
     "back": "Edit conditions",
     "apply": "Use this team",
@@ -451,7 +451,7 @@
     "opening": "Opening speeds",
     "preview": "Simulate these leads",
     "unlock": "Unlock leads",
-    "foes": "Rival leads",
+    "foes": "Opposing leads",
     "pairs": "Compare {n}",
     "reset": "Suggested",
     "focus": "Focus",
@@ -483,13 +483,13 @@
     "failed": "Move failed",
     "missing": "No supported move",
     "synergy": "Team effects and risks",
-    "pin": "Lock leads and pick reserves",
+    "pin": "Lock leads and suggest reserves",
     "noBack": "Locking leads requires four eligible attackers in a legal team.",
     "need": "Bring two distinct species per side, at most one Mega each, and unique items on your side.",
     "partial": "Not enough attack data to rank this pair. Try different opponents or preview popular moves.",
     "how": "Ranking and builds",
     "method": "Ranks pairs against the selected foes using middle rolls, focus fire, split attacks and known support moves. Scores use KO differential, HP fractions and Tailwind. Opponents default to their best individual attacks. Manual edits affect only the preview.",
-    "limits": "Full HP at Lv.50. Numbers show speed when acting. Ties resolve left to right. Uses the chosen roll and default hit counts. Excludes accuracy, switches, recoil, secondary effects, end-of-turn effects and unsupported move effects."
+    "limits": "Full HP at Lv. 50. Numbers show speed when acting. Ties resolve left to right. Uses the chosen roll and default hit counts. Excludes accuracy, switches, recoil, secondary effects, end-of-turn effects and unsupported move effects."
   },
   "squad": {
     "gaps": "Only foes with no favorable matchup ({n})",
@@ -618,7 +618,7 @@
     "teamBuilder": "Team Builder",
     "battleLog": "Battle log",
     "battleAdvisor": "Battle Advisor",
-    "teams": "Team browser",
+    "teams": "Explore Teams",
     "tournaments": "Tournaments",
     "tournamentMenu": "Tournaments",
     "vgcMeta": "Usage stats",
@@ -628,7 +628,7 @@
     "teamMenu": "Teams",
     "toolsMenu": "Types & tools",
     "speedTiers": "Speed tiers",
-    "speedCompare": "Speed compare",
+    "speedCompare": "Compare Speed",
     "damageCalc": "Damage calc",
     "themeSystem": "System theme",
     "themeLight": "Light mode",
@@ -649,7 +649,7 @@
     "title": "My Teams",
     "createNew": "Create New Team",
     "createFirst": "Create your first team",
-    "empty": "You haven't shared any teams yet",
+    "empty": "No teams saved to your account yet.",
     "loadError": "Failed to load, please try again later",
     "view": "View",
     "delete": "Delete",
@@ -663,7 +663,8 @@
     "loginFailed": "Sign-in did not complete. Please try again.",
     "deleted": "Deleted “{title}”.",
     "viewNamed": "View “{title}”",
-    "deleteNamed": "Delete “{title}”"
+    "deleteNamed": "Delete “{title}”",
+    "unlisted": "Unlisted"
   },
   "localTeams": {
     "deviceLabel": "Device",
@@ -681,10 +682,10 @@
     "sectionSub": "No sign-in needed. Clearing browser data deletes them too, so save a backup file for teams you care about.",
     "backupSave": "Save backup file",
     "backupRestore": "Restore from backup",
-    "uploadBanner": "{n} team(s) exist only on this device. Upload them to your account to see them on other devices (uploaded as private).",
+    "uploadBanner": "Teams saved only on this device ({n}). Each successful upload moves a team to your account and removes its local copy. Uploaded teams are unlisted. Anyone with the link can see the team, your Google display name and your profile picture.",
     "uploadAll": "Upload all to account",
     "uploadError": "Upload failed. The team is still on this device. Please try again later.",
-    "uploaded": "Uploaded {n} team(s) to your account.",
+    "uploaded": "Moved {n} team to your account. | Moved {n} teams to your account.",
     "empty": "No teams saved on this device yet. Press \"Save team\" in the team builder and they appear here.",
     "open": "Open to edit",
     "openNamed": "Open \"{title}\" to edit",
@@ -692,7 +693,7 @@
     "uploadNamed": "Upload \"{title}\" to your account",
     "deleteConfirmMsg": "\"{title}\" will be deleted from this device. This cannot be undone.",
     "cloudTitle": "Teams in your account",
-    "restored": "Restored {teams} team(s) and {sets} set(s).",
+    "restored": "Restored teams ({teams}) · Restored sets ({sets})",
     "restoreInvalid": "This is not a Poké Champions backup file, or the file is damaged.",
     "replaceTitle": "Replace the team in the builder?",
     "replaceMsg": "The team currently in the builder will be replaced by \"{title}\". Save it first if you need it."
@@ -706,7 +707,7 @@
     "nameLabel": "Name (optional)",
     "namePlaceholder": "e.g. Scarf sweeper",
     "noteLabel": "Notes (optional)",
-    "notePlaceholder": "EV intent, checks, threats…",
+    "notePlaceholder": "Spread goals, checks, threats…",
     "saveSubmit": "Save",
     "pickTitle": "Use a saved set",
     "searchPlaceholder": "Search Pokémon or set name",
@@ -762,7 +763,7 @@
     "change": "Change",
     "export": "Export",
     "clear": "Clear",
-    "resultCount": "{count} results",
+    "resultCount": "{count} result | {count} results",
     "allTypes": "All Types",
     "allCategories": "All Categories",
     "cancel": "Cancel",
@@ -774,7 +775,10 @@
     "breadcrumb": "Breadcrumb",
     "prevPage": "Previous page",
     "nextPage": "Next page",
-    "pagination": "Pagination"
+    "pagination": "Pagination",
+    "listSep": ", ",
+    "labelSep": ": ",
+    "parenthetical": " ({text})"
   },
   "rankedSource": {
     "providedBy": "Battle data provided by"
@@ -1152,7 +1156,7 @@
     ]
   },
   "speedCompare": {
-    "title": "Speed compare",
+    "title": "Speed Comparison",
     "allyTitle": "Your team (6)",
     "foeTitle": "Opponent (6)",
     "slotEmpty": "Slot {n}",
@@ -1160,25 +1164,25 @@
     "sortBy": "Sort by",
     "sortExtreme": "+Speed nature",
     "sortMax": "Max Speed",
-    "sortNoEv": "No EVs",
+    "sortNoEv": "0 points",
     "sortBase": "Base Speed",
     "colSide": "Side",
     "colPokemon": "Pokémon",
     "colBase": "Base Speed",
-    "colNoEv": "No EV",
-    "colMax": "Max Spd",
+    "colNoEv": "0 pts",
+    "colMax": "Max Spe",
     "colExtreme": "+Spe",
     "colBar": "Relative",
     "sideAlly": "Yours",
     "sideFoe": "Foe",
-    "emptyHint": "Pick at least one Pokémon on either side (requires synced base Speed in the roster).",
+    "emptyHint": "Choose at least one Pokémon on either side to compare Speed.",
     "pickerTitle": "Choose Pokémon",
     "importTeamTitle": "Import from my team",
     "importSourceLabel": "Import source",
     "sourceBuilder": "Current team (Team Builder)",
     "teamSlot": "Slot {idx}",
     "importAlly": "Load to your side",
-    "importFoe": "Load to foe side",
+    "importFoe": "Load as opponent",
     "emptyTeamSlot": "No Pokémon in this slot",
     "loginForSavedTeams": "Sign in to import teams saved to your account.",
     "loadingTeams": "Loading your team list...",
@@ -1244,9 +1248,9 @@
     "cloud": "Account library",
     "local": "This device only",
     "loginHint": "Sign in to import saves and sync folders and comparisons across devices.",
-    "merge": "Import from device ({saved} teams, {folders} folders, {compare} comparisons)",
+    "merge": "Import from device · Teams ({saved}) · Folders ({folders}) · Comparisons ({compare})",
     "confirm": "Merge into {account}? Device data stays here. Matching folders are combined. Existing assignments and the first three comparisons take priority, starting with the account.",
-    "unavailable": "{n} saved teams unavailable",
+    "unavailable": "{n} saved team unavailable | {n} saved teams unavailable",
     "gone": "Team unavailable",
     "limit": "Check the folder name and limits of 30 folders, 300 saves and 3 comparisons.",
     "conflict": "Another device changed your library. Review the latest version before trying again.",
@@ -1326,16 +1330,16 @@
     "points": "Points",
     "actual": "Stat value",
     "working": "Finding the minimum…",
-    "ok": "All {count} goals met · {n} points free",
-    "optimal": "Already optimal · {n} points free",
-    "over": "{n} points over budget. Unlock a stat or deselect a goal.",
+    "ok": "All goals met ({count}) · Points available ({n})",
+    "optimal": "Already optimal · Points available ({n})",
+    "over": "Over budget by {n}. Unlock a stat or deselect a goal.",
     "empty": "Select at least one goal.",
     "impossible": "No spread meets these constraints. Review highlighted goals or unlock stats.",
     "unavailable": "Missing matchup data. Save the highlighted goals again.",
     "missing": "Equip the highlighted moves in the builder or deselect those goals.",
     "error": "Could not verify the spread. Reopen to retry.",
     "apply": "Apply spread",
-    "applied": "Applied · {n} points",
+    "applied": "Applied {n} point | Applied {n} points",
     "method": "Nature, moves, ability and item stay fixed. Minimize total points first, then changes. Applying replaces all six stats and leaves unused points free."
   },
   "plannerSync": {
@@ -1385,7 +1389,7 @@
     "manual": "Equal priority only. Set the combined multiplier for items, abilities and Tailwind manually.",
     "impossible": "Cannot move first under these conditions. Limit {n}",
     "points": "Speed points",
-    "short": "Free up {n} points from other stats first.",
+    "short": "Free up {n} point from other stats first. | Free up {n} points from other stats first.",
     "apply": "Apply points",
     "undo": "Undo",
     "ko": "OHKO",
@@ -1399,7 +1403,7 @@
     "savedGoal": "Goal saved",
     "savedRival": "Rival saved",
     "error": "Cannot access local data. Check browser storage.",
-    "removeLinked": "Remove this rival and {count} linked goals?",
+    "removeLinked": "Remove this rival and {count} linked goal? | Remove this rival and {count} linked goals?",
     "remove": "Remove this entry?",
     "koHint": "Your attacker must KO the rival on the lowest roll. Equip the move in the builder to meet this goal.",
     "surviveHint": "Your defender must retain at least 1 HP after the highest damage roll.",
@@ -1416,7 +1420,7 @@
     "sortByType": "By Type",
     "megaForm": "Form (incl. Mega)",
     "swap": "Swap sides",
-    "evPoints": "Effort points {used}/{total}",
+    "evPoints": "Stat Points {used}/{total}",
     "natureShort": "Nat.",
     "natureMultUp": "×1.1",
     "natureMultDown": "×0.9",
@@ -1438,7 +1442,7 @@
       "secondaryYes": "{move} has a secondary effect, so Sheer Force applies",
       "secondaryNo": "{move} has no secondary effect, so Sheer Force doesn't apply"
     },
-    "hiddenEvNote": "{n} points are assigned to other stats and count toward the 66-point limit.",
+    "hiddenEvNote": "The {n} point assigned to other stats counts toward the 66-point limit. | The {n} points assigned to other stats count toward the 66-point limit.",
     "evInputAria": "{stat} stat points (0–32)",
     "defAbilityTitle": "Ability",
     "berryResist": "{name} (super-effective {type} ×0.5)",
@@ -1462,7 +1466,7 @@
     "metaSpread": "Spread move",
     "metaScreen": "Screen",
     "koGuaranteed": "Guaranteed {n}-hit KO",
-    "koChance": "{pct}% chance to KO in {n} hits",
+    "koChance": "{pct}% chance of a {n}-hit KO",
     "koBeyond": "Takes {n}+ hits to KO",
     "koAfterStealthRock": " (after Stealth Rock)",
     "megaSuffix": " (Mega)",
@@ -1540,7 +1544,7 @@
     "importReadyCount": "Ready to import {filled}/6",
     "explainer": {
       "title": "How to use the damage calculator",
-      "lead": "The damage calculator estimates Lv.50 damage ranges so you can test common matchups, check knockout odds, and decide how much bulk or offense a Pokémon needs.",
+      "lead": "The damage calculator estimates Lv. 50 damage ranges so you can test common matchups, check knockout odds, and decide how much bulk or offense a Pokémon needs.",
       "sections": [
         {
           "title": "Choose both sides first",
@@ -1596,7 +1600,7 @@
     "categoryPhysical": "Physical",
     "categorySpecial": "Special",
     "hitCount": "Hits",
-    "hitN": "{n} hits",
+    "hitN": "{n} hit | {n} hits",
     "moveCond": {
       "movesLast": "Moves after the target (power ×2)",
       "movesFirst": "Moves before the target (power ×2)",
@@ -1726,7 +1730,7 @@
       "naive": "Naive"
     },
     "natureNeutral": "{name}: All non-HP stats have ×1.0 multiplier, no boost or reduction",
-    "natureEffect": "{name}: ↑ {up}　↓ {down}"
+    "natureEffect": "{name}: ↑ {up} · ↓ {down}"
   },
   "home": {
     "arena": {
@@ -1756,15 +1760,15 @@
       },
       "speedTiers": {
         "title": "Speed Tiers",
-        "desc": "Lv.50 benchmarks: no EVs, max Speed, +Spe nature, plus weather speed-doubling reference"
+        "desc": "Compare Lv. 50 Speed with 0 or 32 points, a Speed-boosting nature and effects that double Speed."
       },
       "speedCompare": {
-        "title": "Speed compare",
+        "title": "Speed Comparison",
         "desc": "Line up to six Pokémon on each side and compare speeds using the same assumptions as Speed tiers"
       },
       "damageCalc": {
         "title": "Damage calculator",
-        "desc": "Lv.50 damage ranges and KO chances with abilities, items, weather, terrain and doubles conditions"
+        "desc": "Lv. 50 damage ranges and KO chances with abilities, items, weather, terrain and doubles conditions"
       },
       "teamBuilder": {
         "title": "Team Builder",
@@ -1772,7 +1776,7 @@
       },
       "vgcMeta": {
         "title": "Usage stats",
-        "desc": "Ranked standings and popular moves, items and abilities"
+        "desc": "Pokémon usage rankings and popular moves, items and abilities in ranked battles"
       },
       "battleAdvisor": {
         "desc": "Import your team, pick the opponent’s six, and get recommended picks and leads"
@@ -1824,7 +1828,7 @@
       },
       "tournaments": {
         "title": "Recent tournaments",
-        "players": "{n} players"
+        "players": "{n} player | {n} players"
       }
     }
   },
@@ -1835,7 +1839,7 @@
     "newThisSeasonError": "The new Pokémon list is temporarily unavailable.",
     "searchPlaceholder": "Search by name or dex number...",
     "empty": "No Pokémon match your search",
-    "loadError": "Failed to load data. Please check if the backend is running.",
+    "loadError": "Couldn’t load the Pokédex. Please try again.",
     "showingCount": "Showing {shown} of {total}",
     "clearFilters": "Clear all filters",
     "expand": "Show",
@@ -1889,23 +1893,23 @@
       "stats": "Stats",
       "moves": "Learnable Moves",
       "matchup": "Type Matchups",
-      "meta": "Tournament meta"
+      "meta": "Usage stats"
     },
     "vgcMeta": {
       "footnote": "Aggregated from public Limitless tournaments.",
       "rankedFootnote": "Rankings and set distributions are ranked-battle snapshots (source credited above). The headline metric is rank, not pick rate.",
-      "loading": "Loading tournament stats…",
-      "loadError": "Could not load tournament stats",
-      "noData": "No aggregated data yet (run sync / recompute on the backend)",
+      "loading": "Loading usage stats…",
+      "loadError": "Couldn’t load usage stats.",
+      "noData": "No usage data is available yet.",
       "lowSample": "Low sample size — use as a rough guide",
-      "summary": "Format {format} · through {end} · {n} team samples",
+      "summary": "Format {format} · through {end} · {n} team sampled | Format {format} · through {end} · {n} teams sampled",
       "rankedSummary": "Source {source} · {mode} · season {season} · updated {updated} · {n} ranked Pokémon",
       "speciesKey": "Species id: {id}",
-      "bringTitle": "Team usage (Bring)",
+      "bringTitle": "Team inclusion rate",
       "bringValue": "About {pct} of teams included this Pokémon",
-      "rankTitle": "Ranked-battle ranking",
+      "rankTitle": "Usage rank",
       "rankValue": "Current rank #{rank}",
-      "movesTitle": "Move picks (when this Pokémon is brought)",
+      "movesTitle": "Common moves",
       "itemsTitle": "Held item distribution",
       "colMove": "Move",
       "colPresence": "Presence",
@@ -1913,9 +1917,9 @@
       "colItemRate": "Share",
       "itemNone": "No item",
       "teammatesTitle": "Common teammates (top 5)",
-      "teammatesFootnote": "Among teams that brought this Pokémon, the five most frequent other team members",
+      "teammatesFootnote": "The five most common teammates on teams that include this Pokémon.",
       "colTeammate": "Teammate",
-      "colTeammateRate": "Co-team rate"
+      "colTeammateRate": "Pairing rate"
     },
     "natureSelect": "Nature",
     "remainingPoints": "Remaining Points",
@@ -1961,7 +1965,7 @@
     },
     "baseTotal": "Base stat total",
     "baseShort": "Base",
-    "statsNote": "The large number in each row is the Lv.50 stat. Use the nature and points below to simulate a spread.",
+    "statsNote": "The large number in each row is the Lv. 50 stat. Use the nature and points below to simulate a spread.",
     "stepperLegend": "−− reset · − minus 1 · + plus 1 · ++ max (up to {max} per stat)",
     "stepAria": "{stat}: {action}",
     "stepDec": "minus 1 point",
@@ -1971,7 +1975,7 @@
       "summary": "Source MetaRoll · Doubles · Season {season} · captured {updated}",
       "beats": "Wins most against",
       "losesTo": "Loses most to",
-      "games": "{n} games",
+      "games": "Games ({n})",
       "beatsWith": "Moves it KOs with",
       "beatenBy": "Moves that KO it",
       "movesNote": "Percentages are shares of KOs in wins (or losses), not win rates.",
@@ -2071,9 +2075,9 @@
       "items": "Held Item"
     },
     "vgcMeta": {
-      "title": "Tournament hints",
+      "title": "Usage stats",
       "loading": "Loading…",
-      "loadError": "Could not load",
+      "loadError": "Couldn’t load usage stats.",
       "noData": "No data",
       "bring": "Team usage ~{pct}",
       "rank": "Ranked #{rank}",
@@ -2105,13 +2109,13 @@
     "summary": {
       "needTeam": "Add Pokémon to start analysis",
       "attackFull": "All 18 attack types covered",
-      "attackMissing": "{count} attack types still missing",
+      "attackMissing": "{count} attack type still missing | {count} attack types still missing",
       "defenseSafe": "No major shared defensive weakness",
-      "defenseWarning": "{count} members are weak to {type}",
+      "defenseWarning": "{count} Pokémon is weak to {type} | {count} Pokémon are weak to {type}",
       "metaOverview": "Hard {threats} / Good {good} / Risk moves {risks}"
     },
     "addPokemonFirst": "Add Pokémon to your team first",
-    "teamWeakness": "{count} members are weak to",
+    "teamWeakness": "{count} Pokémon is weak to | {count} Pokémon are weak to",
     "noCommonWeakness": "No significant common weakness",
     "weak": "Wk",
     "resist": "Rs",
@@ -2136,15 +2140,15 @@
       "noDangerMoves": "No high-risk moves detected",
       "none": "None",
       "threatenedPokemon": "Threatened members",
-      "advantageLine": "{attacker} uses {move} vs {target} for an advantage (*{multiplier})",
+      "advantageLine": "{attacker} can hit {target} with {move} for {multiplier}× damage.",
       "showMore": "Show more (+{count})",
       "showLess": "Show less",
-      "pressuredMembers": "Pressures up to {count} members",
+      "pressuredMembers": "Pressures up to {count} Pokémon",
       "conclusionNeutral": "Current matchup pressure looks manageable.",
       "conclusionTopThreat": "Your biggest current concern is the matchup into {target}.",
       "suggestionGeneric": "Consider adding one reliable hit option and one pivot slot for safer play.",
       "suggestionTypeCoverage": "Consider improving reliable damage or resist options against {type}.",
-      "mainPressuredMembers": "Main pressured members",
+      "mainPressuredMembers": "Most threatened Pokémon",
       "andMoreMembers": " +{count} more"
     },
     "removedMember": "Removed {name}",
@@ -2180,20 +2184,20 @@
       "evConverted": "{name}: EVs were converted to stat points (66 total, 32 per stat)",
       "done": "Done",
       "failed": "Import failed. Please try again later.",
-      "movesCount": "{count} moves"
+      "movesCount": "{count} move | {count} moves"
     },
     "missing": {
       "moves": "Moves {count}/4",
       "ability": "Ability",
       "item": "Item",
-      "points": "{count} points left"
+      "points": "{count} point left | {count} points left"
     },
     "incompleteBadge": "{count} to finish",
     "memberIncomplete": "Still missing: {items}",
     "memberComplete": "All set",
     "summaryBar": {
       "label": "Team summary",
-      "incomplete": "{count} members unfinished",
+      "incomplete": "{count} unfinished Pokémon",
       "allComplete": "All members finished",
       "details": "Full analysis"
     },
@@ -2203,7 +2207,7 @@
     "statHead": {
       "stat": "Stat",
       "base": "Base",
-      "actual": "Lv.50",
+      "actual": "Lv. 50",
       "points": "Points"
     },
     "loadingEditor": "Loading roster and move data…",
@@ -2341,11 +2345,11 @@
     "dataCollectionPlanner": "Signed-out rivals and goals stay in this browser. When signed in, builds and goals you save or explicitly import are stored privately under your account ID, including names, stat points, moves and battle conditions. Deletions sync across devices. Local originals must be removed separately.",
     "dataCollectionBattles": "Signed-out battles stay in your browser. New battles while signed in and battles you choose to import are stored privately on the server under your account ID. Builds, recommendations, picks, opponents, time, season, results and notes are used for sync and personal stats. Deleting a cloud battle leaves only identifiers and a revision for deletion sync. Local copies are managed separately.",
     "dataCollectionLogin": "Signing in with Google: “My Teams” and team sharing require sign-in. When you sign in, we receive and store your display name, email, profile picture URL and Google account ID (UID), plus when the account was created and last signed in, to identify the teams you share. We never receive your Google password.",
-    "dataCollectionShare": "Sharing a team: the title, description and rental code you enter, plus the full team data (Pokémon, moves, items, abilities, stat points, Natures, etc.), are stored on our server, along with view and report counts.",
+    "dataCollectionShare": "Sharing a team: the title, description and Team ID you enter, plus the full team data (Pokémon, moves, items, abilities, stat points, Natures, etc.), are stored on our server, along with view and report counts.",
     "sharing": "Who can see shared teams",
     "sharingItems": {
-      "public": "Teams marked “public” appear in the Team Explorer list and anyone can see them.",
-      "unlisted": "Teams not marked “public” do not appear in the list, but anyone with the share link can still see them.",
+      "public": "Public teams appear in Explore Teams, where anyone can view them.",
+      "unlisted": "Unlisted teams don’t appear in Explore Teams. Anyone with the link can view them.",
       "owner": "The team page shows the sharer’s Google display name and profile picture. If your Google display name is your real name, keep this in mind when sharing."
     },
     "thirdPartyItems": {
@@ -2479,8 +2483,8 @@
       ]
     },
     "ev_training": {
-      "title": "EV planning under the 66-point Champions rule",
-      "lead": "Poké Champions uses a different EV rule: 66 total points and 32 per stat. Every point needs a purpose, so copied 252/252 spreads from main-series formats do not translate directly.",
+      "title": "How to allocate 66 Stat Points in Pokémon Champions",
+      "lead": "Pokémon Champions gives each Pokémon up to 66 Stat Points, with a maximum of 32 per stat. A 252/252 EV spread from another format needs to be converted.",
       "sections": [
         {
           "title": "Define the Pokémon's job first",
@@ -2510,7 +2514,7 @@
           "title": "Validate bulk and damage with calculations",
           "body": [
             "Bulk investment should answer a concrete question, such as surviving a popular STAB attack or avoiding a guaranteed knockout. Offensive investment should confirm whether your main moves secure the knockout range you need.",
-            "After each EV adjustment, use the Damage calculator again. If four extra points do not change an important matchup, those points may be better spent on Speed or another defensive stat."
+            "After each change to your spread, use the Damage calculator again. If four extra points do not change an important matchup, those points may be better spent on Speed or another defensive stat."
           ],
           "bullets": [
             "Bulk goal: avoid important one-hit or two-hit knockouts.",
@@ -2532,7 +2536,7 @@
       ],
       "related": [
         {
-          "label": "Article: How EVs, Natures & held items affect damage",
+          "label": "Article: How Stat Points, natures and held items affect damage",
           "path": "/guide/damage-factors"
         },
         {
@@ -2547,18 +2551,18 @@
     },
     "speed_tiers": {
       "title": "Reading speed tiers: from numbers to turn order",
-      "lead": "Speed tiers are one of the most common references in competitive Pokémon. Their value comes from turning numbers into EV choices, pick decisions, and speed-control plans.",
+      "lead": "Speed tiers help you plan your stat investment, decide which Pokémon to bring and choose how to control turn order.",
       "sections": [
         {
           "title": "What the numbers represent",
           "body": [
-            "Speed tiers group Pokémon by base Speed and common benchmark spreads, letting you quickly see which threats are naturally faster and which need max or +Speed investment to pass you. Poké Champions shows simplified no-EV, max, and +Speed values for quick planning.",
-            "These numbers are not a full battle simulation. Nature, EVs, weather, speed control, items, stat stages, and priority can all change turn order."
+            "Speed tiers group Pokémon by base Speed and common stat spreads. Compare the values for no Speed investment, 32 points with a neutral nature (Max) and 32 points with a Speed-boosting nature (+Spe) to see which threats can outspeed you.",
+            "Stat Points, natures, weather, speed control, items, stat stages and move priority can all change turn order."
           ],
           "bullets": [
-            "No EVs at level 50 gives base Speed plus 20 with a neutral nature.",
+            "At Lv. 50, a neutral nature and no Speed investment give you base Speed plus 20.",
             "Max adds 32 Speed points with a neutral nature, giving base Speed plus 52.",
-            "+Speed uses all 32 points and a Speed-boosting nature. Multiply the Max value by 1.1 and round down."
+            "+Spe uses all 32 points and a Speed-boosting nature. Multiply the Max value by 1.1 and round down."
           ]
         },
         {
@@ -2573,14 +2577,14 @@
           ]
         },
         {
-          "title": "Using tiers for EV spreads",
+          "title": "Planning your stat spread",
           "body": [
             "Start with targets. If you only need to outrun the 80 to 90 base-Speed range, chasing base 120+ threats may waste bulk. Clear Speed goals leave more points for surviving attacks or improving damage.",
             "If the team relies on Tailwind, weather, or Unburden, check doubled-Speed values too. Many mid-speed Pokémon become faster than natural speedsters once the condition is active."
           ],
           "steps": [
             "Choose two or three threats to outrun and look up their Speed values.",
-            "Compare your no-investment, Max, and +Speed values to find the minimum investment that beats each target.",
+            "Compare your no-investment, Max, and +Spe values to find the minimum investment that beats each target.",
             "For targets out of reach, plan to use Tailwind, Speed drops, or priority moves. If you lack speed control, consider a naturally faster teammate.",
             "Spend the remaining points on bulk or offense and check the results in the damage calculator."
           ]
@@ -2615,7 +2619,7 @@
           "path": "/speed-tiers"
         },
         {
-          "label": "Speed compare",
+          "label": "Speed Comparison",
           "path": "/speed-compare"
         },
         {
@@ -2720,7 +2724,7 @@
     },
     "speed_control_doubles": {
       "title": "Speed control in doubles, with worked examples",
-      "lead": "Four Pokémon act every turn in doubles, and turn order decides whether focus fire connects and whether support moves go first. This guide covers the common speed control options in Champions doubles, runs the numbers with our speed formulas, and finishes with a pre-game rehearsal routine using the speed compare tool.",
+      "lead": "Four Pokémon act every turn in doubles, and turn order decides whether focus fire connects and whether support moves go first. This guide covers the common speed control options in Champions doubles, runs the numbers with our speed formulas, and finishes with a pre-game rehearsal routine using the Speed Comparison tool.",
       "updated": "2026-12-27",
       "sections": [
         {
@@ -2764,7 +2768,7 @@
           ],
           "example": [
             "A base 70 Speed Pokémon reaches 122 at max Speed — normally outsped by most mid-to-fast Pokémon. During Tailwind (Speed ×2) it becomes 244.",
-            "Compare the top of the speed tiers: a base 120 Speed Pokémon at max + Nature only reaches floor(172 × 1.1) = 189. In other words, during Tailwind even your mid-speed members outspeed the entire field."
+            "With 32 points and a Speed-boosting nature, a Pokémon with 120 base Speed reaches floor(172 × 1.1) = 189. At equal move priority, the Pokémon with 244 Speed under Tailwind moves before the one with 189 Speed."
           ],
           "bullets": [
             "Takeaway: during Tailwind the speed tiers are essentially reshuffled — your mid-speed members benefit the most.",
@@ -2772,9 +2776,9 @@
           ]
         },
         {
-          "title": "Pre-game rehearsal routine (speed compare)",
+          "title": "Pre-game rehearsal routine (Speed Comparison)",
           "steps": [
-            "Import your six Pokémon on the left side of the speed compare tool.",
+            "Import your six Pokémon on the left side of the Speed Comparison tool.",
             "Add the six from a hypothetical opponent or a published team on the right.",
             "Look at the normal-state ordering first and find which of your members get outsped.",
             "Then assume your speed control is active (e.g. Speed ×2 during Tailwind), re-sort, and confirm which matchups flip.",
@@ -2806,7 +2810,7 @@
       ],
       "related": [
         {
-          "label": "Speed compare",
+          "label": "Speed Comparison",
           "path": "/speed-compare"
         },
         {
@@ -2820,7 +2824,7 @@
       ]
     },
     "damage_factors": {
-      "title": "How EVs, Natures & held items affect damage",
+      "title": "How Stat Points, natures and held items affect damage",
       "lead": "Champions gives you only 66 stat points, so every point invested should buy a verifiable return. This guide explains where stat points, Natures, and held items each take effect in the damage formula, and shows how to A/B compare builds with the damage calculator.",
       "updated": "2026-09-09",
       "sections": [
@@ -2878,7 +2882,7 @@
           "path": "/damage-calc"
         },
         {
-          "label": "Article: EV planning under the 66-point Champions rule",
+          "label": "Article: How to allocate 66 Stat Points in Pokémon Champions",
           "path": "/guide/ev-training"
         },
         {
@@ -3396,7 +3400,7 @@
           "path": "/guide/ko-chance"
         },
         {
-          "label": "Article: How EVs, Natures & held items affect damage",
+          "label": "Article: How Stat Points, natures and held items affect damage",
           "path": "/guide/damage-factors"
         }
       ]
@@ -3477,7 +3481,7 @@
           "path": "/guide/damage-calc-usage"
         },
         {
-          "label": "Article: EV planning under the 66-point Champions rule",
+          "label": "Article: How to allocate 66 Stat Points in Pokémon Champions",
           "path": "/guide/ev-training"
         }
       ]
@@ -3684,7 +3688,7 @@
             "Import your team into Battle Advisor.",
             "Choose the opponent’s six Pokémon. A top team from a tournament page makes a useful practice opponent.",
             "Review the picks and leads shown under “Doubles: pick 4,” then compare them with your own plan.",
-            "Use Speed compare to see which of your four and the opponent’s Pokémon move first."
+            "Use Speed Comparison to see which of your four and the opponent’s Pokémon move first."
           ],
           "body": [
             "Battle Advisor offers suggestions, not certainty. The opponent’s moves and items are unknown, so read the reasons and use them to inform your own decision."
@@ -3715,7 +3719,7 @@
           "path": "/battle-advisor"
         },
         {
-          "label": "Speed compare",
+          "label": "Speed Comparison",
           "path": "/speed-compare"
         },
         {
@@ -3778,9 +3782,9 @@
           ]
         },
         {
-          "title": "Check turn order in Speed compare",
+          "title": "Check turn order in Speed Comparison",
           "steps": [
-            "Load your six Pokémon and a team that uses Tailwind or Trick Room into Speed compare.",
+            "Load your six Pokémon and a team that uses Tailwind or Trick Room into Speed Comparison.",
             "Check the usual move order.",
             "With the opponent’s Tailwind (their Speed doubled), check which of your Pokémon they now outspeed.",
             "For Trick Room, reverse the order and identify which of your Pokémon would move first."
@@ -3802,7 +3806,7 @@
       ],
       "related": [
         {
-          "label": "Speed compare",
+          "label": "Speed Comparison",
           "path": "/speed-compare"
         },
         {
@@ -3852,15 +3856,15 @@
     },
     "speedTiers": {
       "title": "Speed Tiers — Poké Champions",
-      "description": "Lv.50 speed benchmarks (no EVs, max Speed, +Speed nature) and common doubled-speed Pokémon in weather."
+      "description": "Compare Lv. 50 Speed with 0 or 32 points, a Speed-boosting nature and effects that double Speed."
     },
     "speedCompare": {
-      "title": "Speed compare — Poké Champions",
+      "title": "Speed Comparison — Poké Champions",
       "description": "Compare speeds for up to six Pokémon on your side and six on the opponent’s, using the same assumptions as Speed tiers."
     },
     "damageCalc": {
       "title": "Damage calculator — Poké Champions",
-      "description": "Champions Lv.50 damage calculator: stat points, nature, abilities, items, weather, terrain, screens and doubles conditions, with damage ranges and KO chances."
+      "description": "Champions Lv. 50 damage calculator: stat points, nature, abilities, items, weather, terrain, screens and doubles conditions, with damage ranges and KO chances."
     },
     "teamBuilder": {
       "title": "Team Builder — Poké Champions",
@@ -3884,7 +3888,7 @@
     },
     "guide": {
       "title": "Pokémon Champions Guides — Poké Champions",
-      "description": "Read beginner-friendly guides for Pokémon Champions rules, EV planning, speed tiers, and team-building decisions."
+      "description": "Read beginner-friendly guides to Pokémon Champions rules, Stat Points, Speed tiers and team building."
     },
     "privacy": {
       "title": "Privacy Policy — Poké Champions",
@@ -3900,7 +3904,7 @@
     },
     "metaTrends": {
       "title": "Meta Trends — Poké Champions",
-      "description": "Ranked rank changes this season versus last: which Pokémon climbed and which fell."
+      "description": "Compare Pokémon usage rankings this season and last to see which Pokémon rose or fell."
     },
     "teamList": {
       "title": "Explore Teams — Poké Champions",
@@ -3908,23 +3912,23 @@
     },
     "teamDetail": {
       "title": "Team Details — Poké Champions",
-      "description": "View shared team members, stats, and move sets."
+      "description": "View a shared team’s Pokémon, stats and movesets."
     },
     "myTeams": {
       "title": "My Teams — Poké Champions",
-      "description": "Manage and edit your shared Pokémon teams."
+      "description": "Manage and edit teams saved on this device or in your account."
     },
     "vgcMeta": {
       "title": "Usage Stats — Poké Champions",
-      "description": "Check Pokémon Champions ranked standings and popular moves, items and abilities. In doubles, compare inclusion rates among top-four tournament teams."
+      "description": "Check Pokémon usage rankings and popular moves, items and abilities in ranked battles. In doubles, compare how often each Pokémon appears on top-four tournament teams."
     },
     "tournamentList": {
       "title": "VGC Tournaments — Poké Champions",
-      "description": "Browse synced VGC tournaments and jump into standings."
+      "description": "Browse VGC tournaments and check the standings."
     },
     "tournamentDetail": {
       "title": "Tournament Standings — Poké Champions",
-      "description": "View tournament standings, W-L-T records, and decklists."
+      "description": "View tournament standings, win–loss–tie records and team lists."
     },
     "credits": {
       "title": "Data Sources & Credits — Poké Champions",
@@ -3951,7 +3955,7 @@
     "active": "Active · T{n}",
     "edit": "Switch · T{n}",
     "coach": "Tactical advice",
-    "evaluated": "Turn {turn} · {n} plans evaluated",
+    "evaluated": "Turn {turn} · {n} plan evaluated | Turn {turn} · {n} plans evaluated",
     "method": "Enemy orders stay fixed. Both sides use the same low, mid or high roll. Plans rank by the worst turn result, then the average. Outcome, survivor margin and team HP margin take priority in that order.",
     "incomplete": "Some foes lack attack data. Risk may be understated.",
     "stay": "Current orders",
@@ -3989,12 +3993,12 @@
     "library": "Tactical replays",
     "matches": "Battle history",
     "save": "Save simulation",
-    "default": "Doubles · {n} turns",
+    "default": "Doubles · {n} turn | Doubles · {n} turns",
     "title": "Title (optional)",
     "savedCloud": "Saved privately to your account.",
     "savedLocal": "Saved on this device.",
-    "toCloud": "Save {n} turns including this preview to your account. Private by default.",
-    "toDevice": "Save {n} turns including this preview locally. Sign in later to import.",
+    "toCloud": "Save {n} turn, including this preview, to your account. Private by default. | Save {n} turns, including this preview, to your account. Private by default.",
+    "toDevice": "Save {n} turn, including this preview, on this device. Sign in later to import. | Save {n} turns, including this preview, on this device. Sign in later to import.",
     "guest": "Replays stay in this browser. Sign in to import, sync and share.",
     "cloud": "Private replays sync across devices. Create a link to share one.",
     "note": "Replays show simulated results at the time of saving and do not affect your win rate.",
@@ -4010,7 +4014,7 @@
     "pause": "Pause",
     "order": "Action order",
     "all": "All replays",
-    "empty": "Open a doubles simulation in the selection advisor or team checkup and save from the turn report.",
+    "empty": "Run a doubles simulation in Battle Advisor or Team Checkup, then save a replay from the turn report.",
     "turns": "Turns · {n}",
     "watch": "Watch",
     "imports": "Local replays available to import · {n}",
@@ -4049,15 +4053,15 @@
     "sync": "Sync now",
     "syncing": "Syncing…",
     "lastSync": "Last sync {time}",
-    "available": "This browser has {n} battles available to import.",
+    "available": "You can import {n} battle from this browser. | You can import {n} battles from this browser.",
     "import": "Import local battles",
     "nothingNew": "No new local battles to import.",
-    "destination": "Import {n} battles with builds, picks, results and notes into {account}?",
+    "destination": "Import {n} battle with builds, picks, results and notes into {account}? | Import {n} battles with builds, picks, results and notes into {account}?",
     "importNotice": "Make sure these battles are yours. Local copies are kept. Existing and previously deleted battles are skipped.",
     "restoreCloud": "Restore to account",
     "restoreNotice": "Existing battles are kept. Deleted battles in the backup will be restored.",
     "confirmImport": "Confirm import",
-    "imported": "Imported {n} battles. Skipped {skipped}.",
+    "imported": "Imported {n} battle. Skipped {skipped}. | Imported {n} battles. Skipped {skipped}.",
     "importRetry": "Some battles may already be imported. A retry skips those battles.",
     "cloudError": "Cannot reach cloud battles. Check your connection and retry.",
     "localError": "Local battles unavailable. Check browser storage permissions.",
@@ -4072,7 +4076,7 @@
     "usePlan": "Use suggested order",
     "picks": "Your picks",
     "seen": "Opponents seen",
-    "order": "Starts with the suggested picks. Tap in order, first {n} lead. Tap again to remove.",
+    "order": "Start with the suggested picks or tap in order, choosing {n} lead first. Tap again to remove a pick. | Start with the suggested picks or tap in order, choosing {n} leads first. Tap again to remove a pick.",
     "seenHint": "Tap only confirmed opponents in order of appearance. Optional.",
     "teamName": "Team name",
     "autoName": "Use team members",
@@ -4106,7 +4110,7 @@
     "wins": "Wins",
     "losses": "Losses",
     "best": "Best streak",
-    "recent": "Last 10 win rate",
+    "recent": "Win rate over the last 10 battles",
     "recentNote": "Newest first. W wins, L losses. Pending battles excluded ({n}).",
     "empty": "Log your first battle",
     "guide": "Open Battle Advisor, load your team and add an opponent. Select “Log this battle” to confirm your picks.",
@@ -4132,21 +4136,21 @@
     "teamsHelp": "Roster, move, item, ability, nature or stat changes count as a new version.",
     "plans": "Suggested vs. actual",
     "plansHelp": "Both picks and leads must match. Small samples may be misleading.",
-    "pickRate": "Picked {rate} of {n} games",
+    "pickRate": "Pick rate {rate} · {n} eligible battle | Pick rate {rate} · {n} eligible battles",
     "split": "{w} W · {l} L",
     "backupHint": "Backups include all battles, builds and notes. Restore adds missing records only.",
     "export": "Export",
     "restore": "Restore",
-    "restored": "Added {n} battles. Duplicates skipped.",
+    "restored": "Added {n} battle. Duplicates skipped. | Added {n} battles. Duplicates skipped.",
     "invalid": "Select a JSON backup exported from Battle log."
   },
   "battleAdvisor": {
     "eyebrow": "Team Preview tool",
     "title": "Battle Advisor",
-    "subtitle": "Import your team, choose the opponent’s six Pokémon, and compare every matchup by actual damage and Speed to get recommended picks and leads.",
+    "subtitle": "Import your team and add the opposing Pokémon. Compare estimated damage and Speed to decide who to bring and who to lead with.",
     "singles": "Singles: pick 3",
     "doubles": "Doubles: pick 4",
-    "currentBuilder": "Current Team Builder team",
+    "currentBuilder": "Current team in Team Builder",
     "myTeam": "Your team",
     "importTeam": "Import team",
     "loginHint": "Sign in to import teams saved to your account.",
@@ -4154,15 +4158,15 @@
     "importError": "Failed to import this team. Please choose another team or try again later.",
     "loadTeamsError": "Failed to load your teams. Please try again later.",
     "emptySlot": "Slot {n} is empty",
-    "moveCount": "{n} moves set",
-    "opponentTeam": "Opponent team",
+    "moveCount": "{n} move set | {n} moves set",
+    "opponentTeam": "Opponent’s team",
     "opponentHint": "Type a name and press Enter to keep adding, or paste a whole list. Common ranked moves, items and abilities are applied automatically.",
     "pickOpponent": "Pick opponent slot {n}",
     "loadingMeta": "Loading common opponent sets...",
     "metaError": "Common set data failed to load; falling back to type estimates.",
     "typeFallback": "No set data; estimated with 80-power STAB moves",
     "resultTitle": "Recommendations",
-    "resultHint": "This format recommends {picks} picks with {leads} leading.",
+    "resultHint": "Bring {picks} Pokémon. Choose {leads} to lead.",
     "notReady": "Import at least {picks} of your Pokémon and choose at least 1 opponent Pokémon.",
     "pickOpponentTitle": "Choose opponent Pokémon",
     "searchPokemon": "Search Pokémon...",
@@ -4178,7 +4182,7 @@
     "typedMove": "{type}-type move",
     "statusNotCounted": "not counted: {names}",
     "noAttackMoves": "No attacking moves set",
-    "benchTitle": "Not recommended",
+    "benchTitle": "Left out of this lineup",
     "tableTitle": "Matchup table",
     "tableCorner": "You \\ Opponent",
     "tableHint": "“Deal” is your best move’s damage and “Take” is the most damaging common opponent move, both as a percentage of HP. Select a cell for moves, KO chances and Speed details.",
@@ -4219,7 +4223,7 @@
     "assumptions": "Opponent stat points and natures are estimates. Matchups assume one-on-one at full HP and include Intimidate and Fake Out. Doubles also estimates how much Tailwind, Trick Room, screens and redirection help allies. Switching, other status moves and the opponent’s own support moves are not included.",
     "sourceLink": "Data source: {name}",
     "andMore": "{names} +{n} more",
-    "supportNote": "{effect} improves {n} ally matchup(s)",
+    "supportNote": "{effect} improves {n} ally matchup | {effect} improves {n} ally matchups",
     "support": {
       "tailwind": "Tailwind",
       "trickRoom": "Trick Room",
@@ -4241,28 +4245,28 @@
     "screenshotReading": "Reading screenshot…",
     "screenshotNotFound": "Couldn't find the opponent's cards. Use a screenshot of the team preview screen with all 6 opposing Pokémon visible.",
     "screenshotDone": "Read {n} Pokémon from the screenshot.",
-    "screenshotMissing": "{n} slot(s) couldn't be recognized. Tap an empty slot to pick manually.",
-    "screenshotUnsure": "Slot {slots} may be wrong (dashed border). Tap it to change.",
+    "screenshotMissing": "Couldn’t recognize {n} slot. Tap the empty slot to choose a Pokémon. | Couldn’t recognize {n} slots. Tap an empty slot to choose a Pokémon.",
+    "screenshotUnsure": "Check the slots outlined with dashes — {slots}. Tap a slot to correct a match.",
     "screenshotFailed": "Couldn't read the screenshot. Please try another image.",
     "clearAll": "Clear all",
     "copyLink": "Copy link",
     "copied": "Copied",
     "goBuilder": "Go to Team Builder",
-    "planLabel": "Selection plan",
+    "planLabel": "Game plan",
     "plans": {
       "balanced": "Balanced",
       "safe": "Safe",
       "aggressive": "Aggressive"
     },
     "planDesc": {
-      "balanced": "Makes sure every opponent has an answer.",
-      "safe": "Avoids leaving an opponent nobody can handle, and favors sturdier picks.",
-      "aggressive": "Prioritizes moving first and KOing quickly."
+      "balanced": "Favors a lineup that covers a wide range of matchups.",
+      "safe": "Favors bulk and backup options for your toughest matchups.",
+      "aggressive": "Favors moving first and picking up early KOs."
     },
-    "backTag": "Back",
+    "backTag": "In the back",
     "toughTitle": "Toughest opponents",
     "answer": "best handled by {name} ({verdict})",
-    "friendlyFire": "{user}’s {move} also hits its lead partner {ally} for about {pct}%",
+    "friendlyFire": "{user}’s {move} also hits your ally {ally} for about {pct}% of its max HP.",
     "benchReasons": {
       "losing": "Behind in most matchups, especially against {names}",
       "mega": "Another Mega Evolution is already picked",
@@ -4333,15 +4337,15 @@
   "speedTiers": {
     "title": "Speed tiers",
     "formulaTitle": "Formulas",
-    "formulaNoEv": "No EVs = base Speed + 20",
+    "formulaNoEv": "0 points = base Speed + 20",
     "formulaMax": "Max Speed = base Speed + 52",
-    "formulaExtreme": "+Speed nature = floor(Max Speed × 1.1) (round down)",
-    "formulaMin": "−Speed nature = floor(No-EV Speed × 0.9) (round down)",
-    "formulaNote": "Matches common sheets: max Speed assumes 252 Speed EVs, 31 Speed IV, neutral nature; +Speed uses a boosting nature on Speed.",
+    "formulaExtreme": "+Spe = floor(Max Speed × 1.1)",
+    "formulaMin": "−Spe = floor((base Speed + 20) × 0.9)",
+    "formulaNote": "Max assumes 32 Stat Points in Speed and a neutral nature. +Spe uses the same investment with a Speed-boosting nature.",
     "abilitySectionTitle": "Weather / field / Unburden-style doubled Speed (×2)",
     "abilitySectionDesc": "Includes Swift Swim, Chlorophyll, Sand Rush, Slush Rush, plus Midday Lycanroc (Sand Rush in sand), Hawlucha and Sneasler (Unburden after consuming an item—the ×2 columns are for comparison with weather doubling). “Max×2” = 2×(base+52); “+Spe×2” = floor(Max×1.1)×2. Rows that do not use a ×2 Speed effect (single-line reference only) show “—” in the ×2 columns. Rows are sorted by effective top speed: +Spe×2 when doubling applies, otherwise +Spe. Rows are hidden if the form is not in the roster.",
     "explainer": {
-      "title": "How speed tiers affect picks and EVs",
+      "title": "How Speed tiers affect team selection and stat spreads",
       "lead": "Speed tiers are not just about who is faster. They help you decide how much Speed to invest, whether you need weather or speed control, and whether a matchup can be played from ahead.",
       "sections": [
         {
@@ -4360,12 +4364,12 @@
     },
     "colPokemon": "Pokémon",
     "colBase": "Base Spe",
-    "colNoEv": "No EVs",
+    "colNoEv": "0 pts",
     "colMax": "Max",
     "colExtreme": "+Spe",
     "colMaxDouble": "Max×2",
     "colExtremeDouble": "+Spe×2",
-    "shortNoEv": "No EV",
+    "shortNoEv": "0 pts",
     "shortMax": "Max",
     "shortExtreme": "+Spe",
     "viewLabel": "View",
@@ -4379,11 +4383,11 @@
       "spreads": {
         "extreme": "+Spe",
         "max": "Max",
-        "noEv": "No EVs",
+        "noEv": "0 points",
         "min": "−Spe"
       },
       "base": "Base {n}",
-      "showMore": "Show more ({n} Speed values left)",
+      "showMore": "Show more ({n} Speed value left) | Show more ({n} Speed values left)",
       "empty": "Select at least one spread and one Speed stage."
     },
     "tiers": {
@@ -4424,10 +4428,10 @@
       "copyId": "Copy Team ID",
       "reportBtn": "Report Expired",
       "alreadyReported": "Reported",
-      "reportTitle": "Report Expired Code",
-      "reportMsg": "Are you sure this rental code is no longer usable in-game? Your report helps other players identify valid teams.",
+      "reportTitle": "Report expired Team ID",
+      "reportMsg": "Does this Team ID no longer work in the game? Your report helps other players find teams they can use.",
       "reportConfirm": "Confirm Report",
-      "expiredWarning": "This team code has been marked as expired and may no longer work in-game.",
+      "expiredWarning": "This Team ID has been reported as expired and may no longer work in the game.",
       "pinExpired": "PIN expired, please verify again",
       "deleteConfirmTitle": "Delete this team?",
       "deleteConfirmMsg": "This action cannot be undone. The team will be permanently removed.",
@@ -4435,8 +4439,8 @@
       "battleFormatShort": "Format",
       "notOwner": "You are not the owner of this team",
       "editMember": "Edit Pokémon",
-      "rentalCodeLabel": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code",
+      "rentalCodeLabel": "Team ID (optional)",
+      "rentalCodePlaceholder": "Enter the in-game Team ID",
       "reportError": "Could not send the report. Please try again later.",
       "importToBuilder": "Import to Team Builder",
       "copyShowdown": "Copy Showdown text",
@@ -4444,7 +4448,7 @@
       "copyFailed": "Could not copy. Check that the browser allows clipboard access.",
       "importConfirmTitle": "Replace your current team?",
       "importConfirmMsg": "The Team Builder already has a team. Importing will replace it with this one.",
-      "shareText": "{title} | Pokémon Champions team"
+      "shareText": "{title} — Pokémon Champions team"
     },
     "shareModal": {
       "title": "Share Team",
@@ -4455,7 +4459,7 @@
       "pinConfirm": "Confirm PIN",
       "pinMismatch": "PINs do not match",
       "pinHint": "PIN is used for editing or deleting this team later",
-      "publicLabel": "List on public team explorer",
+      "publicLabel": "List this team in Explore Teams",
       "battleFormatSingles": "Singles",
       "battleFormatDoubles": "Doubles",
       "battleFormatHint": "Tag whether this team is mainly for singles or doubles.",
@@ -4465,8 +4469,8 @@
       "viewTeam": "View Team",
       "noTeamWarning": "No Pokémon in team. Add members in Team Builder first.",
       "loginRequired": "Please sign in with Google to share your team",
-      "rentalCodeOptional": "Rental code (optional)",
-      "rentalCodePlaceholder": "Enter in-game rental code",
+      "rentalCodeOptional": "Team ID (optional)",
+      "rentalCodePlaceholder": "Enter the in-game Team ID",
       "successHint": "Copy the link below and share it with friends or your community.",
       "shareLink": "Team share link",
       "copyLink": "Copy link",
@@ -4474,8 +4478,8 @@
       "shareCodeLabel": "Share code:",
       "previewLabel": "Team to share ({n} Pokémon)",
       "previewNote": "Moves, items, abilities, stat points and Natures are shared too.",
-      "publicHelpOn": "Public: the team appears in the Team Explorer list and anyone can see it.",
-      "publicHelpOff": "Not public: it won’t appear in the list, but anyone with the link can still see it.",
+      "publicHelpOn": "Anyone can view this team in Explore Teams.",
+      "publicHelpOff": "Unlisted. Anyone with the link can view this team, but it won’t appear in Explore Teams.",
       "ownerVisible": "The team page shows your Google name and profile picture."
     }
   },
@@ -4526,27 +4530,27 @@
     "modeLabel": "Battle mode",
     "modeSingle": "Singles",
     "modeDouble": "Doubles",
-    "summary": "Format {format} · through {end} · {n} team samples",
+    "summary": "Format {format} · through {end} · {n} team sampled | Format {format} · through {end} · {n} teams sampled",
     "rankedSummary": "Source {source} · {mode} · season {season} · updated {updated} · {n} ranked Pokémon",
     "rankValue": "#{rank}",
     "rankNew": "NEW",
     "tournamentRateShort": "Tournament usage",
     "tournamentRateTitle": "Share of top-4 Limitless tournament teams that include this Pokémon (not per-game pick rate)",
-    "tournamentRateNote": "Tournament usage: share of {n} top-4 Limitless teams from the last {days} days that include it. Not a per-game pick rate.",
+    "tournamentRateNote": "Tournament usage is the share of top-four teams that included this Pokémon, based on a {days}-day sample from Limitless (sample size {n}). It does not measure picks in individual games.",
     "sortLabel": "Sort",
     "sortByRank": "Ladder rank",
     "sortByTournament": "Tournament usage",
     "lowSample": "Low sample size — use as a rough guide",
-    "noData": "No aggregated data yet. Run sync on the backend first.",
+    "noData": "No usage data is available yet.",
     "searchPlaceholder": "Search Pokémon…",
     "usageTitle": "Pokémon ranking",
     "usageRate": "{pct}%",
-    "teamsCount": "{n} teams",
+    "teamsCount": "{n} team | {n} teams",
     "detailTitle": "Details for {name}",
     "abilitiesTitle": "Abilities",
     "colAbility": "Ability",
     "colAbilityRate": "Usage",
-    "movesTitle": "Move Picks",
+    "movesTitle": "Common moves",
     "itemsTitle": "Held Items",
     "teammatesTitle": "Top Teammates",
     "globalItemsTitle": "Global Item Usage",
@@ -4555,17 +4559,17 @@
     "movesUsageTitle": "Move Usage",
     "colCarryRate": "Carry rate",
     "smogonNote": "Move usage comes from Smogon's monthly public stats (Champions battles on Pokémon Showdown, not in-game ranked). Carry rate = share of Pokémon running the move.",
-    "smogonSummary": "Source: Smogon {month} stats · {format} · {rating}+ rating · {n} battles (Pokémon Showdown, updated monthly). Carry rate = share of Pokémon running the move.",
+    "smogonSummary": "Source: Smogon {month} stats · {format} · {rating}+ rating · Battles sampled ({n}, Pokémon Showdown, updated monthly). Carry rate = share of Pokémon running the move.",
     "colItem": "Item",
     "colItemRate": "Share",
     "colTeammate": "Teammate",
-    "colTeammateRate": "Co-team",
+    "colTeammateRate": "Pairing rate",
     "itemNone": "No item",
     "pokemonDetailLink": "Pokémon details",
-    "loadError": "Failed to load usage stats",
+    "loadError": "Couldn’t load usage stats.",
     "allTypes": "All",
     "showMoreLearners": "Show more (+{n})",
-    "showLessLearners": "Show less learners",
+    "showLessLearners": "Show fewer",
     "openDetail": "#{rank} {name}: open details",
     "rankUp": "Up {n} from last season",
     "rankDown": "Down {n} from last season",
@@ -4575,9 +4579,9 @@
   "tournaments": {
     "list": {
       "title": "VGC Tournaments",
-      "subtitle": "Synced from Limitless. Select one tournament to view standings and W-L-T records.",
+      "subtitle": "Select a tournament from Limitless to see the standings and win–loss–tie records.",
       "formatLabel": "Format",
-      "total": "{count} tournaments",
+      "total": "{count} tournament | {count} tournaments",
       "empty": "No tournaments found.",
       "loadError": "Failed to load tournaments.",
       "emptyForFormat": "No tournaments for {format} yet.",
@@ -4798,7 +4802,7 @@
       ],
       "related": [
         {
-          "label": "Article: How EVs, Natures & held items affect damage",
+          "label": "Article: How Stat Points, natures and held items affect damage",
           "path": "/guide/damage-factors"
         },
         {
@@ -4814,7 +4818,7 @@
     "speedTiers": {
       "purpose": [
         "The speed tiers page groups every eligible Pokémon in Champions (Lv. 50) by base Speed and lists the actual Speed of three common builds — no investment, max Speed, and max with a +Speed Nature — so you can judge turn order and set speed benchmarks.",
-        "Use this page to establish speed benchmarks while building a team or preparing for an event. To directly compare the speed relationships between two specific teams, the speed compare tool is more intuitive."
+        "Use this page to establish speed benchmarks while building a team or preparing for an event. To directly compare the speed relationships between two specific teams, the Speed Comparison tool is more intuitive."
       ],
       "method": [
         "No investment = base Speed + 20.",
@@ -4835,7 +4839,7 @@
       },
       "data": [
         "Pokémon roster and base stats: the official Champions roster and PokeAPI (synced regularly by our backend).",
-        "The speed formulas are simplified assumptions (see above), shared with the speed compare tool and the Pokémon detail pages.",
+        "The speed formulas are simplified assumptions (see above), shared with the Speed Comparison tool and the Pokémon detail pages.",
         "Applicable rules: the current Pokémon Champions format (Lv. 50, 66 total stat points, 32 max per stat)."
       ],
       "related": [
@@ -4844,7 +4848,7 @@
           "path": "/guide/speed-tiers"
         },
         {
-          "label": "Speed compare",
+          "label": "Speed Comparison",
           "path": "/speed-compare"
         },
         {
@@ -4855,7 +4859,7 @@
     },
     "speedCompare": {
       "purpose": [
-        "Speed compare puts your six Pokémon and your opponent's six side by side and compares turn order under the same assumptions as the speed tiers page. It simulates the 90 seconds of Team Preview: once you see the opponent's six, quickly work out who moves first and who gets outsped.",
+        "Speed Comparison puts your six Pokémon and your opponent's six side by side and compares turn order under the same assumptions as the speed tiers page. It simulates the 90 seconds of Team Preview: once you see the opponent's six, quickly work out who moves first and who gets outsped.",
         "It's best when you already have both team lists and want to rehearse a specific matchup. To browse the speed distribution of the whole metagame, use the speed tiers page instead."
       ],
       "method": [
@@ -5028,7 +5032,7 @@
         "Using the same formula as the Damage Calculator, it works out both sides’ best move, damage and number of hits to KO for every matchup.",
         "Opponent moves, items and abilities come from common ranked sets; stat points and natures are estimates, and turn order is judged from the possible Speed range.",
         "Each matchup is graded on five levels by who KOs first, and the combination that best handles the whole opposing team is recommended. Doubles also credits support moves for helping allies.",
-        "Offers balanced, safe and aggressive plans, each with leads, back picks, the toughest opponents, and why the others were left out.",
+        "Compare up to three plans — Balanced, Safe and Aggressive. Each shows who leads, who stays in the back, how to handle tough matchups and why other Pokémon were left out.",
         "It doesn't account for in-game psychology, unconventional builds, or your own play style; treat the output as a reference only."
       ],
       "example": {
@@ -5063,7 +5067,7 @@
     },
     "pokemonList": {
       "purpose": [
-        "The Pokédex lists every Pokémon eligible under the current Champions rules, with name search (Chinese, English, Japanese) and type filters. Click any entry to open its detail page — base stats, learnable moves, type matchups, tournament stats, and a speed tier reference — and simulate actual stat values under different stat points and Natures.",
+        "The Pokédex lists every Pokémon eligible under the current Champions rules, with name search (Chinese, English, Japanese) and type filters. Click any entry to open its detail page — base stats, learnable moves, type matchups, usage stats, and a speed tier reference — and simulate actual stat values under different stat points and Natures.",
         "It's ideal for shortlisting candidates early in team building, or for looking up the Pokémon your opponents used after a match."
       ],
       "method": [
@@ -5085,7 +5089,7 @@
       "data": [
         "Eligibility roster: official Champions announcements (synced by our backend).",
         "Names, base stats, and artwork: PokeAPI.",
-        "Tournament stats tab: public Limitless tournament data."
+        "The Usage stats tab shows ranked battle data or public tournament results from Limitless, depending on the data source."
       ],
       "related": [
         {

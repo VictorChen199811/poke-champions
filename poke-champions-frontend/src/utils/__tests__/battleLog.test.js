@@ -110,10 +110,16 @@ it('only accepts complete backups with valid stored revisions, labels, times and
 })
 
 it('keeps battle log translations and interpolation variables aligned', () => {
-  function tokens(locale) {
-    return Object.fromEntries(Object.entries({ ...locale.log, ...locale.routes.battleLog, nav: locale.nav.battleLog })
-      .map(([key, value]) => [key, value.match(/\{\w+\}/g)?.sort() || []]))
+  const entries = locale => ({ ...locale.log, ...locale.routes.battleLog, nav: locale.nav.battleLog })
+  const tokens = text => (text.match(/\{\w+\}/g) || []).sort()
+  const reference = entries(zh)
+  for (const [locale, messages] of Object.entries({ en, ja })) {
+    const translated = entries(messages)
+    expect(Object.keys(translated).sort()).toEqual(Object.keys(reference).sort())
+    for (const [key, value] of Object.entries(translated)) {
+      for (const form of value.split('|')) {
+        expect(tokens(form), `${locale} ${key}: ${form}`).toEqual(tokens(reference[key]))
+      }
+    }
   }
-  expect(tokens(en)).toEqual(tokens(zh))
-  expect(tokens(ja)).toEqual(tokens(zh))
 })

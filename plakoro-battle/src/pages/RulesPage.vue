@@ -118,7 +118,7 @@ function toggleAll() {
               <p v-if="!item.translated" class="qa__note">{{ t('rules.untranslated') }}</p>
               <p class="qa__answer" :lang="item.translated ? undefined : 'ja'">
                 <span class="qa__mark qa__mark--a" aria-hidden="true">A</span>
-                <span class="sr-only">{{ t('rules.answer') }}：</span>
+                <span class="sr-only">{{ t('rules.answer') }}{{ t('site.labelSep') }}</span>
                 <span class="qa__text"><RichText :text="item.answer" /></span>
               </p>
               <p v-if="item.cards.length" class="qa__cards">
@@ -129,7 +129,7 @@ function toggleAll() {
                   :to="{ name: 'pokemon-moves', params: { locale, pokemon: m.pokemon } }"
                   class="qa__card"
                 >
-                  {{ text.pokemonLabel(m.pokemon) }}・{{ text.moveLabel(m) }}
+                  {{ text.pokemonLabel(m.pokemon) }}{{ t('site.detailSep') }}{{ text.moveLabel(m) }}
                 </RouterLink>
               </p>
               <p class="qa__src">

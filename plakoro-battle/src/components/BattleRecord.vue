@@ -22,9 +22,9 @@ const pokemonRows = computed(() => (showAllPokemon.value ? stats.value.byPokemon
 const pct = (tally) => `${Math.round(winRate(tally) * 100)}%`
 const wl = (tally) => t('account.record.wl', { w: tally.wins, l: tally.games - tally.wins })
 const groups = computed(() => [
-  { key: 'easy', label: `${t('account.record.cpu')}・${t('plakoro.levelEasy')}`, tally: stats.value.byMode.easy },
-  { key: 'normal', label: `${t('account.record.cpu')}・${t('plakoro.levelNormal')}`, tally: stats.value.byMode.normal },
-  { key: 'hard', label: `${t('account.record.cpu')}・${t('plakoro.levelHard')}`, tally: stats.value.byMode.hard },
+  { key: 'easy', label: `${t('account.record.cpu')}${t('site.detailSep')}${t('plakoro.levelEasy')}`, tally: stats.value.byMode.easy },
+  { key: 'normal', label: `${t('account.record.cpu')}${t('site.detailSep')}${t('plakoro.levelNormal')}`, tally: stats.value.byMode.normal },
+  { key: 'hard', label: `${t('account.record.cpu')}${t('site.detailSep')}${t('plakoro.levelHard')}`, tally: stats.value.byMode.hard },
   { key: 'pvp', label: t('site.nav.pvp'), tally: stats.value.byMode.pvp },
   { key: 'first', label: t('account.record.first'), tally: stats.value.byOrder.first },
   { key: 'second', label: t('account.record.second'), tally: stats.value.byOrder.second },
@@ -39,7 +39,7 @@ const streakText = computed(() => {
 const dateFmt = computed(() => new Intl.DateTimeFormat(locale.value, { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' }))
 const modeLabel = (r) => (r.mode === 'pvp'
   ? (r.foeName ? t('account.record.vsFriend', { who: r.foeName }) : t('site.nav.pvp'))
-  : `${t('account.record.cpu')}・${t(LEVEL_KEY[r.level] ?? LEVEL_KEY.normal)}`)
+  : `${t('account.record.cpu')}${t('site.detailSep')}${t(LEVEL_KEY[r.level] ?? LEVEL_KEY.normal)}`)
 
 const clearing = ref(false)
 const failed = ref(false)

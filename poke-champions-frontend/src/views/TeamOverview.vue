@@ -362,7 +362,7 @@ function downloadShowdownTxt() {
               >{{ entry.typeZh }}</span>
             </div>
             <p v-if="uncoveredAttackTypes.length" class="coverage-note">
-              {{ t('teamOverview.missingAttack', { types: uncoveredAttackTypes.map(tp => tp.typeZh).join('、') }) }}
+              {{ t('teamOverview.missingAttack', { types: uncoveredAttackTypes.map(tp => tp.typeZh).join(t('common.listSep')) }) }}
             </p>
             <div v-else class="analysis-ok" style="margin-top:8px">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">check_circle</span>

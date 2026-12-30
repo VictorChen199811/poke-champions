@@ -62,7 +62,7 @@ const boxes = computed(() => {
     chips: energy.value.find((e) => e.pokemon === id)?.chips ?? null,
   }))
 })
-const dieCaption = (d) => [d.variant ? t('dice.variant', { v: d.variant }) : null, t(`dice.finish.${d.finish}`)].filter(Boolean).join('・')
+const dieCaption = (d) => [d.variant ? t('dice.variant', { v: d.variant }) : null, t(`dice.finish.${d.finish}`)].filter(Boolean).join(t('site.detailSep'))
 
 const contentLabel = (c) => {
   const base = terms.value.items[c.item] ?? c.nameJa

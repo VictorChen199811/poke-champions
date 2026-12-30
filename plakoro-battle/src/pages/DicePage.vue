@@ -194,7 +194,7 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
           class="dice__own"
           :class="{ 'dice__own--on': ownedIds.has(d.id) }"
           :aria-pressed="ownedIds.has(d.id)"
-          :aria-label="`${t('account.collection.have')}：${dieTitle(d)}`"
+          :aria-label="`${t('account.collection.have')}${t('site.labelSep')}${dieTitle(d)}`"
           @click="toggleOwned(d)"
         >
           <span aria-hidden="true">✓</span>
@@ -205,7 +205,7 @@ const dieTitle = (d) => `${d.name}${d.variant ? ` ${t('dice.variant', { v: d.var
     <PkModal :open="!!opened" :title="opened ? dieTitle(opened) : ''" @close="close">
       <template v-if="opened">
         <div class="dd">
-          <img class="dd__img" :src="diceImage(opened.image)" :alt="`${dieTitle(opened)}（${t(`dice.finish.${opened.finish}`)}）`" width="1000" height="1000">
+          <img class="dd__img" :src="diceImage(opened.image)" :alt="`${dieTitle(opened)}${t('site.parenthetical', { text: t(`dice.finish.${opened.finish}`) })}`" width="1000" height="1000">
           <dl class="dd__meta">
             <div><dt>{{ t('dice.finishTitle') }}</dt><dd>{{ t(`dice.finish.${opened.finish}`) }}</dd></div>
             <div v-if="opened.variant"><dt>{{ t('dice.variantTitle') }}</dt><dd>{{ t('dice.variant', { v: opened.variant }) }}</dd></div>

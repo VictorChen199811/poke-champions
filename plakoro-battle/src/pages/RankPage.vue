@@ -327,7 +327,7 @@ const changeText = computed(() => {
       <p class="rk__hint">{{ t('rankPage.buildDesc') }}</p>
       <div class="rk__progress">
         <strong>{{ t('pvp.teams.building', { n: Math.min(teams.length + 1, TEAM_SIZE), total: TEAM_SIZE }) }}</strong>
-        <span v-for="(team, i) in teams" :key="i" class="rk__chip">{{ t('pvp.teams.team', { n: i + 1 }) }}：{{ text.pokemonLabel(team.pokemonId) }}</span>
+        <span v-for="(team, i) in teams" :key="i" class="rk__chip">{{ t('pvp.teams.team', { n: i + 1 }) }}{{ t('site.labelSep') }}{{ text.pokemonLabel(team.pokemonId) }}</span>
         <PkButton size="sm" variant="ghost" @click="backHome">{{ t('rankPage.cancel') }}</PkButton>
       </div>
       <p v-if="buildError" class="rk__error" role="alert">{{ buildError }}</p>

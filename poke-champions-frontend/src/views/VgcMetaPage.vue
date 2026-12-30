@@ -192,7 +192,8 @@ async function loadSmogonMoves() {
   } catch (e) {
     if (id !== smogonReqId) return
     smogonMoves.value = null
-    smogonError.value = e?.response?.data?.message || e?.message || t('vgcMetaPage.loadError')
+    console.error('Failed to load vgcMetaPage data', e?.response?.status)
+    smogonError.value = t('vgcMetaPage.loadError')
   } finally {
     if (id === smogonReqId) smogonLoading.value = false
   }
@@ -205,7 +206,7 @@ const smogonSummary = computed(() => {
     month: d.month,
     format: d.formatId,
     rating: d.rating,
-    n: Number(d.battles || 0).toLocaleString(),
+    n: Number(d.battles || 0).toLocaleString(locale.value),
   })
 })
 
@@ -437,7 +438,7 @@ const windowEndFormatted = computed(() => {
   if (!val) return '—'
   const d = new Date(val)
   if (Number.isNaN(d.getTime())) return '—'
-  return d.toLocaleString()
+  return d.toLocaleString(locale.value)
 })
 
 function speciesDisplayName(speciesId) {
@@ -590,7 +591,8 @@ async function loadGlobalSnapshot() {
     snapshot.value = data
   } catch (e) {
     snapshot.value = null
-    error.value = e?.response?.data?.message || e?.message || t('vgcMetaPage.loadError')
+    console.error('Failed to load vgcMetaPage data', e?.response?.status)
+    error.value = t('vgcMetaPage.loadError')
   } finally {
     loading.value = false
   }
@@ -634,7 +636,8 @@ async function selectSpecies(speciesId) {
   } catch (e) {
     if (id !== detailReqId) return
     detailData.value = null
-    detailError.value = e?.response?.data?.message || e?.message || t('vgcMetaPage.loadError')
+    console.error('Failed to load vgcMetaPage data', e?.response?.status)
+    detailError.value = t('vgcMetaPage.loadError')
   } finally {
     if (id === detailReqId) detailLoading.value = false
   }
