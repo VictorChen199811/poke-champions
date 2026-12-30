@@ -5,11 +5,14 @@
  * 對手的配置看不到，因此招式、道具、特性取自排位常見配置，能力點數與性格則用
  * estimateOpponentSpread() 的假設；速度另外給「最慢～最快」的範圍，不只給一個猜測值。
  */
+import { isCommander, isHost } from './commander'
+import { reserveOrder } from './advisorFinish'
+import { projectReserve, supportLink, supportTiming, speedRoutes, scoreLineup } from './lineupScoring'
 import { calcStat } from './teamStats'
 import { calcScenario, moveHitRange } from './damageScenario'
 import { isStatusLikeMove } from './damageCalc'
 import { FIXED_POWERLESS, moveDrawbacks } from './moveTraits'
-import { isKnownStatusMove, isMegaPokemon, resolveTypesFromPayload } from './battleRules'
+import { isKnownStatusMove, isMegaPokemon, matchingMegaStone, resolveTypesFromPayload } from './battleRules'
 import { moveNameToSlug } from './moveSlug'
 import { moveFlagsOf } from '../data/moveFlags'
 import { speciesKey } from './teamCheckup'
@@ -36,6 +39,8 @@ export const TERRAIN_SETTERS = { 'grassy-surge': 'grassy', 'electric-surge': 'el
  */
 const SUPPORT_EFFECTS = {
   tailwind: { moves: ['tailwind'], weight: 0.45 },
+  paralysis: { moves: ['thunder-wave'], weight: 0.25 },
+  speedDrop: { moves: ['icy-wind', 'electroweb'], weight: 0.35 },
   trickRoom: { moves: ['trick-room'], weight: 0.4 },
   reflect: { moves: ['reflect'], weight: 0.35 },
   lightScreen: { moves: ['light-screen'], weight: 0.35 },
@@ -87,7 +92,7 @@ export function moveRate(move) {
 function isAttack(move) {
   if (!move || !moveType(move)) return false
   const slug = slugOf(move)
-  return !isStatusLikeMove(move) || FIXED_POWERLESS.includes(slug) ||
+  return slug === 'last-respects' || !isStatusLikeMove(move) || FIXED_POWERLESS.includes(slug) ||
     (!isKnownStatusMove(move) && Boolean(moveHitRange(slug)))
 }
 
@@ -255,9 +260,9 @@ function attackResult(move, attacker, defender, { doubles, field, ranks = null, 
       slug,
       type: moveType(move),
       category: physical ? 'physical' : 'special',
-      power: Number(move.power) || 0,
+      power: Number(move.power) || (slug === 'last-respects' ? 50 : 0),
     },
-    options: { atkSpeed: attacker.speed, defSpeed: defender.speed },
+    options: { atkSpeed: attacker.speed, defSpeed: defender.speed, lastRespectsFainted: attacker.alliesFainted },
     field: { ...field, screen },
   })
   if (!result || result.immune || !(result.max > 0)) return null
@@ -292,6 +297,17 @@ export function bestAttack(attacker, defender, ctx) {
     .map((m) => attackResult(m, attacker, defender, ctx))
     .filter(Boolean)
     .sort((a, b) => (a.turns - b.turns) || (a.major - b.major) || (b.priority - a.priority) || (b.avgPct - a.avgPct))[0] || null
+}
+
+export function fieldSpeedMultiplier(ability, field) {
+  const weather = { 'swift-swim': 'rain', chlorophyll: 'sun', 'sand-rush': 'sand', 'slush-rush': 'snow' }[ability]
+  return (weather && field.weather === weather) || (ability === 'surge-surfer' && field.terrain === 'electric') ? 2 : 1
+}
+
+function adjustedSpeed(fighter, multiplier) {
+  if (multiplier === 1) return fighter
+  const scale = speed => speed == null ? speed : Math.floor(speed * multiplier)
+  return { ...fighter, speed: scale(fighter.speed), speedMin: scale(fighter.speedMin), speedMax: scale(fighter.speedMax) }
 }
 
 /** 先手：sure / likely / tie / unlikely / never（以我方角度） */
@@ -329,10 +345,15 @@ export const isLosing = (duel) => VERDICT_LEVEL[duel.verdict] < 0
 /**
  * @param {object} mine buildMyFighter() 的結果
  * @param {object} opponent buildOpponentFighter() 的結果
- * @param {{ doubles?: boolean, support?: string|null }} [options] support：隊友提供的支援效果（SUPPORT_EFFECTS 的 key）
+ * @param {{ doubles?: boolean, support?: string|null, setter?: object, alliesFainted?: number }} [options]
  */
-export function evaluateDuel(mine, opponent, { doubles = false, support = null } = {}) {
-  const field = duelField(mine, opponent)
+export function evaluateDuel(mine, opponent, { doubles = false, support = null, setter = null, alliesFainted = 0 } = {}) {
+  const field = setter ? duelField(mine, opponent, setter) : duelField(mine, opponent)
+  // Field order uses entry speeds. Apply the resulting speed changes to damage and move order.
+  mine = adjustedSpeed(mine, fieldSpeedMultiplier(mine.ability, field) * (support === 'tailwind' ? 2 : 1))
+  const slow = support === 'speedDrop' ? 2 / 3 : support === 'paralysis' ? 0.5 : 1
+  opponent = adjustedSpeed(opponent, fieldSpeedMultiplier(opponent.ability, field) * slow)
+  if (alliesFainted) mine = { ...mine, alliesFainted }
   const intimidated = mine.ability === 'intimidate' || support === 'intimidate'
   const myCtx = { doubles, field, ranks: opponent.ability === 'intimidate' ? intimidateRanks(mine) : null }
   const screen = SCREEN_IDS[support] || null
@@ -351,8 +372,7 @@ export function evaluateDuel(mine, opponent, { doubles = false, support = null }
   }
   const attack = strike(mine, opponent, myCtx, myFakeOut)
   const threat = strike(opponent, mine, theirCtx, theirFakeOut)
-  const mySpeed = support === 'tailwind' ? mine.speed * 2 : mine.speed
-  let speed = speedVerdict(mySpeed, opponent)
+  let speed = speedVerdict(mine.speed, opponent)
   if (support === 'trickRoom') speed = REVERSED_SPEED[speed]
   const myPriority = Boolean(attack?.priority)
   const theirPriority = Boolean(threat?.priority)
@@ -394,57 +414,59 @@ export function combinations(items, size) {
 
 const average = (list) => (list.length ? list.reduce((sum, v) => sum + v, 0) / list.length : 0)
 
-/** 只靠擊掌奇襲掩護時，對幽靈屬性、精神力等對手無效 */
-function supportWorks(ally, key, i) {
-  return key !== 'cover' || ally.covers[i]
+function canParalyze(user, foe) {
+  const field = duelField(user, foe)
+  const grounded = !foe.types.includes('flying') && foe.ability !== 'levitate' && foe.item !== 'air-balloon'
+  if (grounded && field.terrain === 'misty') return false
+  if (user.ability === 'prankster' && (foe.types.includes('dark') ||
+    ['queenly-majesty', 'armor-tail', 'dazzling'].includes(foe.ability) || (grounded && field.terrain === 'psychic'))) return false
+  return !foe.types.some(t => t === 'electric' || t === 'ground') && foe.item !== 'lum-berry' &&
+    !['limber', 'purifying-salt', 'comatose', 'good-as-gold', 'volt-absorb', 'motor-drive', 'lightning-rod',
+      'quick-feet', 'magic-bounce'].includes(foe.ability) && !(foe.ability === 'leaf-guard' && field.weather === 'sun')
 }
 
-/**
- * 隊友支援後的對位數值：同一隻同時只算效果最大的一種支援，避免重複加總。
- * @param {(duel: object) => number} valueOf 取對位的哪個數值（預設為整體分數）
- */
-function supportedValue(row, i, team, valueOf = (d) => d.score) {
-  const own = valueOf(row.duels[i])
-  let gain = 0
-  for (const ally of team) {
-    if (ally === row) continue
-    for (const key of ally.fighter.supports) {
-      const boosted = row.supported[key]?.[i]
-      if (!boosted || !supportWorks(ally, key, i)) continue
-      const weight = SUPPORT_EFFECTS[key].weight +
-        (ally.fighter.ability === 'prankster' && key !== 'cover' && key !== 'intimidate' ? PRANKSTER_BONUS : 0)
-      gain = Math.max(gain, weight * (valueOf(boosted) - own))
+function supportWorks(ally, key, i) {
+  if (key === 'cover') return ally.covers[i]
+  if (key === 'speedDrop') return ally.slows[i]
+  if (key === 'paralysis') return ally.paralyzes[i]
+  return true
+}
+
+// Cache directed effects once per analysis, including the actual setter for
+// weather wars. Support belongs to the recipient only when both are selected.
+function preparePositions(rows, opponents, doubles, pickCount) {
+  for (const row of rows) {
+    const { fighter, duels } = row
+    row.links = []
+    // A KO-triggered stat boost only helps if the chosen attacks use that stat.
+    const physical = ['moxie', 'chilling-neigh', 'as-one-glastrier'].includes(fighter.ability)
+    const special = ['grim-neigh', 'as-one-spectrier'].includes(fighter.ability)
+    if (physical || special) {
+      row.cleanupBoost = duels.map(d => Boolean(d.attack && !d.attack.major && isPhysical(d.attack.move) === physical))
+    }
+    if (fighter.ability === 'supreme-overlord' || fighter.slugs.has('last-respects')) {
+      row.reserve = projectReserve(duels, pickCount, alliesFainted =>
+        opponents.map(o => evaluateDuel(fighter, o.fighter, { doubles, alliesFainted })))
+    }
+    if (!doubles) continue
+    for (const ally of rows) {
+      if (ally === row) continue
+      for (const key of ally.fighter.supports) {
+        const priority = ally.fighter.ability === 'prankster' && !['cover', 'intimidate', 'speedDrop'].includes(key)
+        const weight = SUPPORT_EFFECTS[key].weight + (priority ? PRANKSTER_BONUS : 0)
+        const boosted = row.supported[key].map((d, i) => supportWorks(ally, key, i) ? d : null)
+        row.links.push(supportLink(ally, row, key, boosted, weight))
+      }
+      const setter = ally.fighter
+      const field = WEATHER_SETTERS[setter.ability] || TERRAIN_SETTERS[setter.ability]
+      if (field) {
+        const boosted = opponents.map(o => evaluateDuel(fighter, o.fighter, { doubles, setter }))
+        row.links.push(supportLink(ally, row, field, boosted, 0.85))
+      }
     }
   }
-  return own + gain
 }
 
-/** 每個對手各看隊中最好與第二好（備案）的數值 */
-function bestTwo(rows, valueOf) {
-  return rows[0].duels.map((_, i) => {
-    const values = rows.map((r) => supportedValue(r, i, rows, valueOf)).sort((a, b) => b - a)
-    return { best: values[0], backup: values[1] ?? values[0], mean: average(values) }
-  })
-}
-
-/** 撐得住的程度：1 = 幾乎打不倒 */
-const durability = (d) => ((d.threat?.turns ?? MAX_TURNS) - 1) / (MAX_TURNS - 1)
-/** 壓制力：越快打倒、越可能先手越高 */
-const pressure = (d) => (d.attack ? (0.4 + 0.6 * d.first) / d.attack.turns : 0)
-
-/** 三種選出思路的評分方式 */
-const PLAN_STYLES = {
-  // 每個對手都要有人能處理
-  balanced: (rows) => average(bestTwo(rows).map((x) => x.best + 0.4 * x.backup + 0.3 * x.mean)),
-  // 不留下沒人能應付的對手，而且整體耐打
-  safe: (rows) => {
-    const list = bestTwo(rows)
-    return average(list.map((x) => x.best + 0.6 * x.backup)) + 0.8 * Math.min(...list.map((x) => x.best)) +
-      0.8 * average(bestTwo(rows, durability).map((x) => x.mean))
-  },
-  // 搶先手、快速打倒對手
-  aggressive: (rows) => average(bestTwo(rows, pressure).map((x) => x.best + 0.5 * x.backup + 0.3 * x.mean)),
-}
 /** 和該思路的最佳解差距在這個範圍內，才值得當成另一組方案列出來 */
 const PLAN_TOLERANCE = 0.25
 
@@ -455,6 +477,7 @@ const ALLY_DAMAGE_MIN = 15
 
 /** 首發兩隻互相誤傷的招式 */
 function friendlyFire(leads) {
+  if (leads.some(r => isHost(r.fighter)) && leads.some(r => isCommander(r.fighter))) return []
   const list = []
   for (const user of leads) {
     for (const ally of leads) {
@@ -470,25 +493,51 @@ function friendlyFire(leads) {
 }
 
 /** 每種支援效果讓幾個隊友對位升級（只列有幫助的） */
-function supportNotes(row, team) {
-  return row.fighter.supports
-    .map((key) => ({
-      key,
-      improved: team.filter((r) => r !== row).reduce((n, r) => n + r.duels
-        .filter((d, i) => r.supported[key] && supportWorks(row, key, i) && VERDICT_LEVEL[r.supported[key][i].verdict] > VERDICT_LEVEL[d.verdict]).length, 0),
-    }))
-    .filter((x) => x.improved > 0)
+function supportNotes(row, team, leads, excluded) {
+  const selected = team.includes(row)
+  const front = new Set(leads.map(r => r.index))
+  return row.fighter.supports.filter(key => !selected || !excluded.has(key)).map(key => {
+    let improved = 0
+    for (const target of team) {
+      const link = target.links?.find(link => link.from === row.index && link.key === key)
+      if (!link || (selected && !supportTiming(link, front))) continue
+      improved += target.duels.filter((base, i) => supportWorks(row, key, i) &&
+        VERDICT_LEVEL[target.supported[key][i].verdict] > VERDICT_LEVEL[base.verdict]).length
+    }
+    return { key, improved }
+  }).filter(note => note.improved > 0)
 }
 
-function pickLeads(picks, leadCount, score) {
-  const value = (rows) => {
-    // 單打首發不知道會遇到誰，不能有太糟的對位；雙打首發避免互相誤傷
-    if (rows.length === 1) return score(rows) + 0.3 * Math.min(...rows[0].duels.map((d) => d.score))
-    return score(rows) - 0.15 * friendlyFire(rows).reduce((sum, x) => sum + Math.min(1, x.pct / 100), 0)
+function positionNotes({ leads, setup }, back, fixedLeads) {
+  const notes = new Map()
+  for (const row of leads) {
+    const gives = setup.find(e => e.from === row.index)
+    const receives = setup.find(e => e.from !== row.index && e.now > 0)
+    const ranks = intimidateRanks(row.fighter)
+    const target = row.duels.findIndex(d => d.theirIntimidate && d.attack && isWinning(d) &&
+      ranks[isPhysical(d.attack.move) ? 'physical' : 'special'] > 0)
+    if (gives) notes.set(row.index, { key: gives.now > 0 ? 'setup' : 'carry', effect: gives.key })
+    else if (receives) notes.set(row.index, { key: 'benefit', effect: receives.key })
+    else if (fixedLeads?.length) notes.set(row.index, { key: 'locked' })
+    else if (target >= 0) {
+      notes.set(row.index, { key: 'counter', target })
+    } else notes.set(row.index, { key: 'lead' })
   }
-  return combinations(picks, leadCount)
-    .map((rows) => ({ rows, score: value(rows) }))
-    .sort((a, b) => b.score - a.score)[0].rows
+  for (const row of back) {
+    const target = row.duels.findIndex((d, i) => isWinning(d) && leads.every(r => !isWinning(r.duels[i])))
+    if (row.reserve?.gain > 0) {
+      notes.set(row.index, { key: row.fighter.ability === 'supreme-overlord' ? 'overlord' : 'respects' })
+    } else if (row.cleanupBoost?.some(Boolean)) notes.set(row.index, { key: 'snowball' })
+    else if (target >= 0) notes.set(row.index, { key: 'answer', target })
+    else notes.set(row.index, { key: row.duels.some(d => d.attack?.priority) ? 'priority' : 'back' })
+  }
+  const host = [...leads, ...back].find(r => isHost(r.fighter))
+  const commander = [...leads, ...back].find(r => isCommander(r.fighter))
+  if (leads.length === 2 && host && commander) {
+    notes.set(host.index, { key: 'commanded' })
+    notes.set(commander.index, { key: 'commander' })
+  }
+  return notes
 }
 
 /** 沒選上的原因 */
@@ -500,46 +549,146 @@ function benchReason(row, picks) {
   return covered ? 'covered' : 'overall'
 }
 
-function buildPlan(key, chosen, { rows, opponents, leadCount, doubles, fixedLeads }) {
-  const leads = fixedLeads?.length ? fixedLeads : pickLeads(chosen, leadCount, PLAN_STYLES[key])
-  const back = chosen.filter((r) => !leads.includes(r)).sort((a, b) => b.average - a.average)
+function buildPlan(key, option, { rows, opponents, doubles, fixedLeads, fixedBack }) {
+  const { leads, combo, cells } = option
+  const back = fixedBack?.length ? fixedBack : reserveOrder(option)
   const picks = [...leads, ...back]
   return {
     key,
     picks,
     leads,
     back,
-    supportNotes: new Map(doubles ? rows.map((r) => [r.index, supportNotes(r, picks)]) : []),
+    positionNotes: positionNotes(option, back, fixedLeads),
+    supportNotes: new Map(doubles ? rows.map((r) => [r.index, supportNotes(r, picks, leads, option.excluded)]) : []),
     friendlyFire: doubles ? friendlyFire(leads) : [],
     bench: rows.filter((r) => !picks.includes(r)).sort((a, b) => b.average - a.average)
       .map((row) => ({ row, reason: benchReason(row, picks) })),
     // 最難應付的對手排前面，並指出最適合應對的成員
     answers: opponents.map((opponent, i) => {
-      const best = picks.map((row) => ({ row, score: supportedValue(row, i, picks) })).sort((a, b) => b.score - a.score)[0]
+      const best = picks.map((row) => ({ row, score: cells.get(row.index)[i].score })).sort((a, b) => b.score - a.score)[0]
       return { opponent, row: best.row, duel: best.row.duels[i], score: best.score }
     }).sort((a, b) => a.score - b.score),
   }
 }
 
+// When a Mega stone is predicted or no item clears the display threshold,
+// test a common regular item too. Keep the displayed matchup unchanged.
+const SECONDARY_ITEM_RATE = 0.15
+const GAP_WEIGHT = { balanced: 0.02, safe: 0.08, aggressive: 0.06 }
+
+function alternateOpponent({ member, fighter }) {
+  if (!fighter.isMega && member.heldItem) return null
+  const pokemon = fighter.isMega ? member.basePokemon : member.pokemon
+  const ability = fighter.isMega ? member.baseAbility : member.ability
+  if (!pokemon || isMegaPokemon(pokemon) || !ability) return null
+  const item = member.itemRates?.find(({ slug, rate }) => slug && rate >= SECONDARY_ITEM_RATE &&
+    !matchingMegaStone({ pokemon, heldItem: { name: slug } }))
+  if (!item) return null
+  const variant = buildOpponentFighter({ pokemon, ability,
+    heldItem: item.slug, moves: member.moves?.slice(0, 4) })
+  return { ...variant, speedMin: variant.speed, speedMax: variant.speed }
+}
+
+// Check the unboosted matchups before any allies faint, so late-game
+// damage cannot hide a gap. A plausible secondary item gets half weight.
+function coverageCheck(rows, opponents, doubles) {
+  const threats = []
+  const losesDuel = duel => duel.margin <= -0.5
+  function add(loses, weight) {
+    const weak = new Set(rows.filter(loses))
+    if (weak.size >= (doubles ? 4 : 3)) threats.push({ weak, weight })
+  }
+  opponents.forEach((opponent, i) => {
+    add(r => losesDuel(r.duels[i]), 1)
+    const variant = alternateOpponent(opponent)
+    if (variant) add(r => losesDuel(evaluateDuel(r.fighter, variant, { doubles })), 0.5)
+
+    const { member, fighter } = opponent
+    // The speed interval can turn a losing speed check into a neutral one.
+    const estimate = buildMyFighter({ ...member, ...fighter.spread, moves: member.moves?.slice(0, 4) })
+    const target = { ...estimate, speedMin: estimate.speed, speedMax: estimate.speed }
+    if (estimate.moves.length) add(r => losesDuel(evaluateDuel(r.fighter, target, { doubles })), 1)
+  })
+  return combo => threats.filter(({ weak }) => combo.every(r => weak.has(r)))
+}
+
+function chooseReserves(key, options, first, gaps) {
+  const risk = combo => gaps(combo).reduce((sum, t) => sum + t.weight, 0)
+  const initialRisk = risk(first.combo)
+  if (!initialRisk) return first
+  let best = first
+  let value = first.scores[key]
+  for (const option of options) {
+    if (!first.leads.every(r => option.leads.includes(r))) continue
+    if (first.leads.length === 2 && option.combo.some(r => !first.combo.includes(r) && r.fighter.slugs.has('tailwind'))) continue
+    const saved = initialRisk - risk(option.combo)
+    const score = option.scores[key] + GAP_WEIGHT[key] * saved
+    if (saved > 0 && score > value) {
+      best = option
+      value = score
+    }
+  }
+  return best
+}
+
 /** 均衡、穩健、搶攻各一組；成員和前面的方案相同時換次佳解，差太多就不列 */
 export function buildPlans(combos, ctx) {
-  const plans = []
+  const selected = []
+  const compare = ctx.fixedLeads?.length ? null : ctx.compareOpenings
+  const pairKey = leads => leads.map(r => r.index).join(',')
   const used = new Set()
-  const idOf = (combo) => combo.map((r) => r.index).sort().join(',')
-  for (const [key, score] of Object.entries(PLAN_STYLES)) {
-    const ranked = combos.map((combo) => ({ combo, score: score(combo) })).sort((a, b) => b.score - a.score)
-    const option = ranked.find((x) => !used.has(idOf(x.combo)))
-    if (!option || ranked[0].score - option.score > PLAN_TOLERANCE) continue
-    used.add(idOf(option.combo))
-    plans.push(buildPlan(key, option.combo, ctx))
+  const penalties = new Map()
+  const candidates = combos.flatMap(combo => {
+    const splits = ctx.fixedLeads?.length ? [ctx.fixedLeads] : combinations(combo, ctx.leadCount)
+    return splits.flatMap(leads => {
+      const pair = pairKey(leads)
+      if (!penalties.has(pair)) {
+        const hits = ctx.doubles ? friendlyFire(leads) : []
+        penalties.set(pair, 0.15 * hits.reduce((sum, x) => sum + Math.min(1, x.pct / 100), 0))
+      }
+      const routes = ctx.projectPositions ? speedRoutes(leads) : [undefined]
+      return routes.map(excluded => scoreLineup(combo, leads, penalties.get(pair), !!ctx.projectPositions, excluded))
+    })
+  })
+  for (const key of ['balanced', 'safe', 'aggressive']) {
+    const ranked = [...candidates].sort((a, b) => b.scores[key] - a.scores[key] || b.leadScores[key] - a.leadScores[key])
+    const options = ranked.filter(x => !used.has(x.combo) && ranked[0].scores[key] - x.scores[key] <= PLAN_TOLERANCE)
+    if (!options.length) continue
+    let option = compare?.choose ? compare.choose(key, options) : options[0]
+    if (ctx.gaps && !ctx.fixedLeads?.length) option = chooseReserves(key, options, option, ctx.gaps)
+    used.add(option.combo)
+    selected.push({ key, option, ranked })
   }
-  return plans
+
+  // Reserve all three rosters before considering substitutions. An improved
+  // opening must not displace a later style through lineup deduplication.
+  return selected.map(({ key, option, ranked }) => {
+    if (compare?.refine) {
+      const available = ranked.filter(candidate => {
+        if (penalties.get(pairKey(candidate.leads))) return false
+        // Reordering an already selected four cannot steal a roster.
+        if (candidate.combo === option.combo) return true
+        return !used.has(candidate.combo) && ranked[0].scores[key] - candidate.scores[key] <= PLAN_TOLERANCE
+      })
+      option = compare.refine(key, option, available, PLAN_TOLERANCE)
+      used.add(option.combo)
+    }
+    if (compare?.finish && (ctx.doubles || key === 'aggressive')) {
+      const available = ranked.filter(candidate =>
+        !penalties.get(pairKey(candidate.leads)) &&
+        (candidate.combo === option.combo || !used.has(candidate.combo)) &&
+        ranked[0].scores[key] - candidate.scores[key] <= PLAN_TOLERANCE)
+      option = compare.finish(key, option, available)
+      used.add(option.combo)
+    }
+    return buildPlan(key, option, ctx)
+  })
 }
 
 /**
- * @param {{ format: 'singles'|'doubles', myTeam: object[], opponentTeam: object[], pinned?: number[] }} input
+ * @param {{ format: 'singles'|'doubles', myTeam: object[], opponentTeam: object[], pinned?: number[], knownOpponents?: boolean, openingCheck?: Function }} input
  */
-export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [], pinned = [], knownOpponents = false }) {
+export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam = [], pinned = [], knownOpponents = false, openingCheck = null }) {
   const doubles = format === 'doubles'
   const pickCount = doubles ? 4 : 3
   const leadCount = doubles ? 2 : 1
@@ -559,6 +708,7 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
   const fighters = members.map((x) => ({ ...x, fighter: buildMyFighter(x.member) }))
   const teamSupports = [...new Set(fighters.flatMap((x) => x.fighter.supports))]
   const rows = fighters.map(({ member, index, fighter }) => {
+    const slows = fighter.moves.filter(m => SUPPORT_EFFECTS.speedDrop.moves.includes(slugOf(m)))
     const redirects = fighter.slugs.has('follow-me') || fighter.slugs.has('rage-powder')
     const duels = opponents.map((o) => evaluateDuel(fighter, o.fighter, { doubles }))
     // 支援招式要有隊友同時在場才有意義，只在雙打計算
@@ -571,6 +721,11 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
       duels,
       average: average(duels.map((d) => d.score)),
       supported,
+      paralyzes: opponents.map(o => fighter.slugs.has('thunder-wave') && canParalyze(fighter, o.fighter)),
+      slows: opponents.map(({ fighter: foe }) =>
+        !['clear-body', 'white-smoke', 'full-metal-body', 'mirror-armor', 'contrary', 'shield-dust'].includes(foe.ability) &&
+        !['clear-amulet', 'covert-cloak'].includes(foe.item) &&
+        slows.some(move => attackResult(move, fighter, foe, { doubles, field: duelField(fighter, foe) }))),
       covers: opponents.map((o) => redirects || Boolean(fakeOutHit(fighter, o.fighter, { doubles, field: duelField(fighter, o.fighter) }))),
       good: duels.filter(isWinning).length,
       bad: duels.filter(isLosing).length,
@@ -581,6 +736,9 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
   })
   if (rows.length < pickCount) return { ...base, rows }
 
+  preparePositions(rows, opponents, doubles, pickCount)
+  const gaps = knownOpponents ? null : coverageCheck(rows, opponents, doubles)
+  const compareOpenings = !knownOpponents ? openingCheck?.(rows, opponents, gaps, doubles) : null
   const combos = combinations(rows, pickCount)
   // 一場只能超級進化一次，優先選最多 1 隻 Mega 的組合
   const legal = combos.filter((c) => c.filter((r) => r.fighter.isMega).length <= 1)
@@ -592,8 +750,9 @@ export function analyzeMatchups({ format = 'singles', myTeam = [], opponentTeam 
   const canLead = ids => doubles && [2,4].includes(ids.length) && new Set(ids).size===ids.length && valid.some(c => contains(c, ids))
   function plansWith(ids) {
     const fixedLeads = canLead(ids) ? ids.slice(0,2).map(i => rows.find(r => r.index === i)) : []
+    const fixedBack = fixedLeads.length ? ids.slice(2).map(i => rows.find(r => r.index === i)) : []
     const choices = fixedLeads.length ? eligible.filter(c => contains(c, ids)) : eligible
-    return buildPlans(choices, { rows, opponents, leadCount, doubles, fixedLeads })
+    return buildPlans(choices, { rows, opponents, leadCount, doubles, fixedLeads, fixedBack, projectPositions: true, gaps, compareOpenings })
   }
   return { ...base, ready: true, rows, plans:plansWith(pinned), canLead, plansWith }
 }

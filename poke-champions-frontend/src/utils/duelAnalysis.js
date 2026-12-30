@@ -2,11 +2,11 @@ import { STAT_KEYS as stats, MAX_PER, TOTAL_EV } from './teamStats'
 import { NATURE_DEFS } from '../constants/pokemonNatures'
 import { calcSpreadSpeed } from './speedTiersCalc'
 import { battleSpeed } from './goalChecks'
-import { buildMyFighter, duelField, intimidateRanks, slugOf } from './battleMatchup'
+import { buildMyFighter, duelField, fieldSpeedMultiplier, intimidateRanks, slugOf } from './battleMatchup'
 import { isMegaPokemon, resolveTypesFromPayload } from './battleRules'
 import { makeDamageScenario, withPercent, normalizeTypesFromPokemon } from './damageInputs'
 import { calcScenario } from './damageScenario'
-import { effectiveDefAbility, koChance } from './damageCalc'
+import { effectiveDefAbility, koChance, SPECIAL_VS_DEFENSE_MOVES } from './damageCalc'
 
 export function profileBox(pokemon, spread, ability, item, teamMoves) {
   const nature = Object.hasOwn(NATURE_DEFS, spread.nature) ? spread.nature : 'serious'
@@ -41,16 +41,12 @@ export function resolvedProfile(member) {
   return { member:data, fighter, box, nature, source:member.source || 'team' }
 }
 
-export function speedFor(profile, field, wind) {
-  const ability = profile.box.ability
-  const weather = { 'swift-swim':'rain', chlorophyll:'sun', 'sand-rush':'sand', 'slush-rush':'snow' }[ability]
-  const boost = (weather && field.weather === weather) ||
-    (ability === 'surge-surfer' && field.terrain === 'electric')
+export function speedFor(profile, field, wind, rank = 0) {
   const raw = calcSpreadSpeed(profile.box.pokemon.speed, {
     sps:profile.box.statPoints.speed, nature:10 + profile.box.natureBoost.speed,
   })
-  const multiplier = (profile.box.item === 'choice-scarf' ? 1.5 : 1) * (boost ? 2 : 1) * (wind ? 2 : 1)
-  return battleSpeed(raw, 0, multiplier)
+  const multiplier = (profile.box.item === 'choice-scarf' ? 1.5 : 1) * fieldSpeedMultiplier(profile.box.ability, field) * (wind ? 2 : 1)
+  return battleSpeed(raw, rank, multiplier)
 }
 
 export function rollsFor(attacker, defender, move, field, atkSpeed, defSpeed, turn) {
@@ -58,9 +54,11 @@ export function rollsFor(attacker, defender, move, field, atkSpeed, defSpeed, tu
   const defensiveRanks = turn ? turn.defensiveRanks : attacker.box.ability === 'intimidate' ? intimidateRanks(defender.fighter) : null
   const physical = String(move.category || 'PHYSICAL').toUpperCase() === 'PHYSICAL'
   const a = { ...attacker.box, rank:ranks?.[physical ? 'physical' : 'special'] ?? 0 }
-  const d = { ...defender.box, atkRank:defensiveRanks?.physical ?? 0 }
-  const scenario = makeDamageScenario(a,d,field,move,{ atkSpeed,defSpeed,moveCondition:turn?.condition },
-    { spreadHitsMultiple:turn?.multiple ?? true })
+  const defense = physical || SPECIAL_VS_DEFENSE_MOVES.includes(slugOf(move)) ? 'defense' : 'specialDefense'
+  const d = { ...defender.box, rank: defensiveRanks?.[defense] ?? defender.box.rank, atkRank:defensiveRanks?.physical ?? 0 }
+  const attack = slugOf(move) === 'last-respects' && !Number(move.power) ? { ...move, power: 50 } : move
+  const scenario = makeDamageScenario(a,d,field,attack,{ atkSpeed,defSpeed,moveCondition:turn?.condition },
+    { spreadHitsMultiple:turn?.multiple ?? true, lastRespects:a.alliesFainted })
   if (!scenario) return null
   const result = withPercent(calcScenario(scenario,{ firstTurnOnly:true }))
   if (!result || result.immuneReason === 'fail') return null

@@ -617,7 +617,7 @@
     "types": "Type chart",
     "teamBuilder": "Team Builder",
     "battleLog": "Battle log",
-    "battleAdvisor": "Battle Advisor",
+    "battleAdvisor": "Battle Advisor V2",
     "teams": "Explore Teams",
     "tournaments": "Tournaments",
     "tournamentMenu": "Tournaments",
@@ -3715,7 +3715,7 @@
       ],
       "related": [
         {
-          "label": "Battle Advisor",
+          "label": "Battle Advisor V2",
           "path": "/battle-advisor"
         },
         {
@@ -3879,7 +3879,7 @@
       "description": "Log picks and results, then review performance by format, season and team."
     },
     "battleAdvisor": {
-      "title": "Battle Advisor — Poké Champions",
+      "title": "Battle Advisor V2 — Poké Champions",
       "description": "Import your team, choose the opponent’s six Pokémon, and get singles or doubles pick recommendations."
     },
     "about": {
@@ -4146,8 +4146,8 @@
   },
   "battleAdvisor": {
     "eyebrow": "Team Preview tool",
-    "title": "Battle Advisor",
-    "subtitle": "Import your team and add the opposing Pokémon. Compare estimated damage and Speed to decide who to bring and who to lead with.",
+    "title": "Battle Advisor V2",
+    "subtitle": "Import your team and pick the opponent’s six Pokémon. Compare leads and reserves based on damage, Speed, and team synergy.",
     "singles": "Singles: pick 3",
     "doubles": "Doubles: pick 4",
     "currentBuilder": "Current team in Team Builder",
@@ -4220,11 +4220,29 @@
     "statSpAttack": "Sp. Atk",
     "statSpeed": "Speed",
     "statHp": "HP",
-    "assumptions": "Opponent stat points and natures are estimates. Matchups assume one-on-one at full HP and include Intimidate and Fake Out. Doubles also estimates how much Tailwind, Trick Room, screens and redirection help allies. Switching, other status moves and the opponent’s own support moves are not included.",
+    "assumptions": "Opponent stat points and natures are estimates. The matchup table assumes full HP, one-on-one battles and no fainted allies. Recommendations check coverage against common items and consider the late-game value of Last Respects and Supreme Overlord. Doubles plans compare opening turns. The safe plan also weighs the worst quarter of openings. For close calls, aggressive singles plans and some doubles combinations, such as Commander or Sand Stream with Sand Rush, compare up to three turns. These projections include replacements after a knockout and exclude voluntary switches.",
     "sourceLink": "Data source: {name}",
     "andMore": "{names} +{n} more",
+    "position": {
+      "setup": "Open with {effect} to support {partner}.",
+      "carry": "Set up {effect} early so reserves can benefit on entry.",
+      "benefit": "Lead alongside {partner} to benefit from {effect}.",
+      "counter": "Use Intimidate from {foe} to trigger an offensive boost.",
+      "commander": "Commander activates alongside Dondozo. Tatsugiri cannot act while inside.",
+      "commanded": "Pair with Tatsugiri to raise Attack, Defense, Sp. Atk, Sp. Def and Speed by two stages each.",
+      "snowball": "Save this attacker for a KO that boosts its next attack.",
+      "answer": "Keep in reserve to handle {foe}, a difficult matchup for the lead.",
+      "respects": "Save Last Respects for later. It gets stronger as allies faint.",
+      "overlord": "Keep in reserve so Supreme Overlord can boost damage as allies faint.",
+      "priority": "Save a priority attack to finish weakened opponents.",
+      "lead": "Handle opening threats while keeping the reserves fresh.",
+      "locked": "Locked in as a lead.",
+      "back": "Keep in reserve for a favorable switch."
+    },
     "supportNote": "{effect} improves {n} ally matchup | {effect} improves {n} ally matchups",
     "support": {
+      "paralysis": "Thunder Wave",
+      "speedDrop": "Speed reduction",
       "tailwind": "Tailwind",
       "trickRoom": "Trick Room",
       "reflect": "Reflect",
@@ -4265,7 +4283,7 @@
     },
     "backTag": "In the back",
     "toughTitle": "Toughest opponents",
-    "answer": "best handled by {name} ({verdict})",
+    "answer": "Use {name} (base matchup: {verdict})",
     "friendlyFire": "{user}’s {move} also hits your ally {ally} for about {pct}% of its max HP.",
     "benchReasons": {
       "losing": "Behind in most matchups, especially against {names}",
@@ -4893,7 +4911,7 @@
           "path": "/guide/speed-control-doubles"
         },
         {
-          "label": "Battle Advisor",
+          "label": "Battle Advisor V2",
           "path": "/battle-advisor"
         }
       ]

@@ -8,6 +8,7 @@ import { slugOf } from '../utils/battleMatchup'
 import { formatKoPercent } from '../utils/damageCalc'
 import { damageQuery } from '../utils/checkupBattle'
 import { squadPlans } from '../utils/squadAnalysis'
+import { commanderSlots } from '../utils/commander'
 import { autoOrders, focusDamage, isSupport, legalPairs, movesFor, rankLeads, simulateTurn, spreadMove, supportDeltas } from '../utils/doublesTurn'
 
 const BattleSequence = defineAsyncComponent(() => import('./BattleSequence.vue'))
@@ -63,6 +64,7 @@ function canLock(ids) {
 const orders = computed(() => edits.value || pair.value.orders)
 const result = computed(() => simulateTurn(team.value,orders.value,props.rule,roll.value))
 const focus = computed(() => [2,3].map(i => focusDamage(team.value,orders.value,props.rule,i)).filter(Boolean))
+const hidden = computed(() => commanderSlots(team.value,team.value.map(p=>p.fighter.stats.hp)))
 const options = computed(() => team.value.map(movesFor))
 const nick = i => name(team.value[i].box.pokemon)
 const percent = p => (p===1 ? 100 : p===0 ? 0 : formatKoPercent(p))+'%'
@@ -194,12 +196,13 @@ const synergy = computed(() => {
         <p v-if="pair.score==null" class="warning">{{ t(allowPin ? 'leads.partialAdvisor' : 'leads.partial') }}</p>
         <div class="commands">
           <button class="suggest" @click="edits=null">{{ t('leads.reset') }}</button>
-          <button v-for="i in [2,3]" :key="i" class="focus-btn" :disabled="team.slice(0,2).some(p=>!p.fighter.moves.length)"
+          <button v-for="i in [2,3].filter(j=>!hidden.has(j))" :key="i" class="focus-btn" :disabled="team.slice(0,2).some(p=>!p.fighter.moves.length)"
             @click="concentrate(i)">{{ t('leads.focus') }} {{ nick(i) }}</button>
         </div>
         <div v-for="(o,i) in orders" :key="i" class="order" :class="i<2?'mine':'foe'">
           <strong>{{ nick(i) }}</strong>
-          <template v-if="options[i].length">
+          <span v-if="hidden.has(i)">{{ t('battleAdvisor.position.commander') }}</span>
+          <template v-else-if="options[i].length">
             <select :aria-label="nick(i)+' '+t('leads.move')" class="move" :value="slugOf(o.move)"
               @change="edit(i,{move:options[i].find(m=>slugOf(m)===$event.target.value)})">
               <option v-for="m in options[i]" :key="slugOf(m)" :value="slugOf(m)">{{ moveName(m) }}</option>
@@ -207,7 +210,7 @@ const synergy = computed(() => {
             <span v-if="isSupport(o.move)">{{ t('leads.support') }}</span>
             <span v-else-if="spread(i)">{{ t('leads.spread') }}</span>
             <select v-else class="aim" :aria-label="nick(i)+' '+t('leads.target')" :value="o.target" @change="edit(i,{target:Number($event.target.value)})">
-              <option v-for="j in (i<2?[2,3]:[0,1])" :key="j" :value="j">{{ nick(j) }}</option>
+              <option v-for="j in (i<2?[2,3]:[0,1]).filter(j=>!hidden.has(j))" :key="j" :value="j">{{ nick(j) }}</option>
             </select>
           </template>
           <span v-else class="warning">{{ t('leads.missing') }}</span>

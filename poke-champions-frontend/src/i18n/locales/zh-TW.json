@@ -617,7 +617,7 @@
     "types": "屬性相剋",
     "teamBuilder": "組隊",
     "battleLog": "對戰紀錄",
-    "battleAdvisor": "選出推薦",
+    "battleAdvisor": "選出推薦 V2",
     "teams": "隊伍探索",
     "tournaments": "賽事列表",
     "tournamentMenu": "賽事",
@@ -3715,7 +3715,7 @@
       ],
       "related": [
         {
-          "label": "選出推薦",
+          "label": "選出推薦 V2",
           "path": "/battle-advisor"
         },
         {
@@ -3879,7 +3879,7 @@
       "description": "記錄出戰成員和勝負，依賽制、賽季與隊伍回顧個人戰績。"
     },
     "battleAdvisor": {
-      "title": "選出推薦 — Poké Champions",
+      "title": "選出推薦 V2 — Poké Champions",
       "description": "匯入我方隊伍並選擇對手 6 隻寶可夢，依單打或雙打賽制推薦出戰成員。"
     },
     "about": {
@@ -4146,8 +4146,8 @@
   },
   "battleAdvisor": {
     "eyebrow": "Team Preview 工具",
-    "title": "選出推薦",
-    "subtitle": "匯入我方隊伍，選擇對手 6 隻寶可夢，用實際傷害與速度比較每個對位，推薦出戰成員與首發。",
+    "title": "選出推薦 V2",
+    "subtitle": "匯入我方隊伍，選擇對手 6 隻寶可夢，依傷害、速度與隊友搭配比較首發和後排。",
     "singles": "單打：選 3 隻",
     "doubles": "雙打：選 4 隻",
     "currentBuilder": "目前組隊器隊伍",
@@ -4220,11 +4220,29 @@
     "statSpAttack": "特攻",
     "statSpeed": "速度",
     "statHp": "HP",
-    "assumptions": "對手的能力點數和性格是估算值。以雙方滿 HP、一對一互打計算，已計入威嚇與擊掌奇襲；雙打另外估算順風、戲法空間、牆與掩護對隊友的幫助。未計入換場、其他變化招式，以及對手隊伍的支援招式。",
+    "assumptions": "對手的能力點數與性格為估算值。對位表以雙方滿 HP、尚無隊友倒下的一對一對戰為準。推薦會檢查常見道具下的對位缺口，並估算掃墓與大將的收尾價值。雙打會試算首回合，穩健方案也考慮表現最差的四分之一開場。候選分數接近時，單打搶攻及部分雙打組合（如發號施令、揚沙與撥沙）會再比較最多三回合的結果，包含倒下後補位，不含主動換人。",
     "sourceLink": "資料來源：{name}",
     "andMore": "{names}，另外 {n} 隻",
+    "position": {
+      "setup": "開場用{effect}支援{partner}。",
+      "carry": "開場利用{effect}，讓後排接手時也能受益。",
+      "benefit": "搭配{partner}的{effect}，改善開場對位。",
+      "counter": "利用{foe}的威嚇觸發特性，提升開場火力。",
+      "commander": "與吃吼霸同場時發動發號施令，合體期間無法行動。",
+      "commanded": "與米立龍合體時，攻擊、防禦、特攻、特防與速度各提升兩階。",
+      "snowball": "保留攻擊手，擊倒對手後可提升火力，繼續進攻。",
+      "answer": "首發不易處理{foe}，留在後排接手。",
+      "respects": "保留掃墓，隊友倒下後再上場能提高威力。",
+      "overlord": "留到後排，讓大將依倒下的隊友數提升火力。",
+      "priority": "保留先制招式，收掉剩餘 HP 較少的對手。",
+      "lead": "優先應對開場威脅，保留後排的戰力。",
+      "locked": "已指定為首發。",
+      "back": "保留替換人選，等有利對位再上場。"
+    },
     "supportNote": "{effect}改善隊友 {n} 個對位",
     "support": {
+      "paralysis": "電磁波",
+      "speedDrop": "降速",
       "tailwind": "順風",
       "trickRoom": "戲法空間",
       "reflect": "反射壁",
@@ -4265,7 +4283,7 @@
     },
     "backTag": "後排",
     "toughTitle": "最難應付的對手",
-    "answer": "由{name}應對（{verdict}）",
+    "answer": "由{name}應對（基礎對位{verdict}）",
     "friendlyFire": "{user}的{move}會打到首發隊友{ally}，約 {pct}%",
     "benchReasons": {
       "losing": "多數對位處於劣勢，特別怕 {names}",
@@ -4893,7 +4911,7 @@
           "path": "/guide/speed-control-doubles"
         },
         {
-          "label": "選出推薦",
+          "label": "選出推薦 V2",
           "path": "/battle-advisor"
         }
       ]

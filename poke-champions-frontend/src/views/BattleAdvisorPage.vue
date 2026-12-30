@@ -27,7 +27,8 @@ import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { comparePokemonByFormId } from '../utils/pokemonSort'
 import { typeBadgeClasses } from '../utils/pokemonTypesDisplay'
 import { limitlessSpeciesIdFromPokemon } from '../utils/limitlessSpeciesId'
-import { analyzeMatchups, isLosing, isWinning, slugOf } from '../utils/battleMatchup'
+import { analyzeAdvisor } from '../utils/advisorAnalysis'
+import { isLosing, isWinning, slugOf } from '../utils/battleMatchup'
 import { buildMoveLookupMap, metaStringLookupKeys } from '../utils/moveCatalog'
 import { getItemLookupMap, itemFromMetaLabel } from '../utils/itemCatalog'
 import { getAbilityLookupMap } from '../utils/abilityCatalog'
@@ -44,7 +45,7 @@ import ToolInfoPanel from '../components/ToolInfoPanel.vue'
 const DoublesLab = defineAsyncComponent(() => import('../components/DoublesLab.vue'))
 const VGC_FORMAT = import.meta.env.VITE_VGC_META_FORMAT || 'M-D'
 
-const { t } = useI18n()
+const { t, te } = useI18n()
 const { user, isLoggedIn, waitForInit } = useAuth()
 const { teamMembers } = useTeamStore()
 const { fetchSnapshot, fetchSpeciesBatch } = useVgcMetaCached()
@@ -128,7 +129,7 @@ watch([format, myTeam, () => opponentTeam.value.map(m => (m?.basePokemon || m?.p
   pinned.value = []
   labOpen.value = false
 })
-const advisorResult = computed(() => analyzeMatchups({
+const advisorResult = computed(() => analyzeAdvisor({
   format: format.value,
   myTeam: myTeam.value,
   pinned: pinned.value,
@@ -204,6 +205,17 @@ function uncountedText(row) {
   if (!row.fighter.moves.length) return t('battleAdvisor.noAttackMoves')
   if (!row.uncountedMoves.length) return ''
   return t('battleAdvisor.statusNotCounted', { names: row.uncountedMoves.map(moveLabel).join(' · ') })
+}
+
+function positionText(row) {
+  const { key, effect, target } = plan.value.positionNotes.get(row.index)
+  const partner = plan.value.leads.find(lead => lead.index !== row.index)
+  const label = effect && (te(`battleAdvisor.support.${effect}`)
+    ? t(`battleAdvisor.support.${effect}`) : t(`rounds.${effect}`))
+  return t(`battleAdvisor.position.${key}`, {
+    foe: target == null ? '' : pokemonLabel(advisorResult.value.opponents[target].member.pokemon),
+    effect: label, partner: partner ? pokemonLabel(partner.member.pokemon) : '',
+  })
 }
 
 function benchText({ row, reason }) {
@@ -513,13 +525,13 @@ async function applyMeta(member, row) {
   const heldItem = items[0]?.rate >= ASSUMED_ITEM_RATE ? items[0].item : null
   const pokemon = resolveEffectivePokemon({ pokemon: base, heldItem }, megaByDex.value) || base
   const topAbility = row?.abilities?.[0]?.abilityName
-  const ability = pokemon !== base
-    ? await megaAbility(pokemon.apiName)
-    : topAbility ? lookup(abilityLookup.value, topAbility) || { name: topAbility, displayName: topAbility } : null
+  const baseAbility = topAbility ? lookup(abilityLookup.value, topAbility) || { name: topAbility, displayName: topAbility } : null
+  const ability = pokemon !== base ? await megaAbility(pokemon.apiName) : baseAbility
   const next = {
     ...member,
     pokemon,
     basePokemon: base,
+    baseAbility,
     types: pokemon === member.pokemon ? member.types : resolveTypes(pokemon),
     moves: (Array.isArray(row?.moves) ? row.moves : []).map(enrichMetaMove),
     heldItem,
@@ -847,6 +859,7 @@ onMounted(async () => {
                   <strong>{{ pokemonLabel(row.member.pokemon) }}</strong>
                   <span class="lead-tag" :class="{ back: !plan.leads.includes(row) }">{{ t(plan.leads.includes(row) ? 'battleAdvisor.leadTag' : 'battleAdvisor.backTag') }}</span>
                 </div>
+                <p class="line position-reason">{{ positionText(row) }}</p>
                 <p class="tally">{{ t('battleAdvisor.tally', { good: row.good, even: row.even, bad: row.bad }) }}</p>
                 <p v-if="row.good" class="line is-good">
                   <span translate="no" class="material-symbols-rounded" aria-hidden="true">check</span>
@@ -1053,6 +1066,7 @@ onMounted(async () => {
 .tally { margin: 2px 0 0; color: var(--text-secondary); font-size: var(--fs-sm); }
 .line { display: flex; align-items: flex-start; gap: 4px; margin: 4px 0 0; color: var(--text-primary); font-size: var(--fs-sm); line-height: 1.5; }
 .line .material-symbols-rounded { flex-shrink: 0; margin-top: 2px; font-size: 16px; }
+.line.position-reason { color: var(--text-primary); }
 .line.is-good .material-symbols-rounded { color: var(--success); }
 .line.is-bad .material-symbols-rounded { color: var(--danger); }
 .line.is-support { color: var(--text-secondary); }

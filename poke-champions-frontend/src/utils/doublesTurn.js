@@ -1,3 +1,4 @@
+import { boostHost, commanderSlots } from './commander'
 import { afterAttack, afterHit, ailments, applyAilment, canAct, grounded, statusMove } from './doublesEffects'
 import { combinations, duelField, FAKE_OUT_IMMUNE, HITS_ALLY, intimidateRanks, legalLineup, slugOf } from './battleMatchup'
 import { rollsFor, speedFor } from './duelAnalysis'
@@ -41,8 +42,11 @@ export function initial(team, rule) {
     const r = intimidateRanks(p.fighter)
     return { physical:n*r.physical,special:n*r.special }
   })
+  const hp = team.map(p => p.fighter.stats.hp)
+  const hidden = commanderSlots(team,hp)
+  for (const i of hidden) boostHost(ranks[mate(i)])
   return {
-    team, field, ranks, startHp:team.map(p => p.fighter.stats.hp), hp:team.map(p => p.fighter.stats.hp), items:team.map(p => p.box.item),
+    team, field, ranks, startHp:[...hp], hp, hidden, items:team.map(p => p.box.item),
     sides:[{wind:rule === 'wind'},{}], room:rule === 'room',
     helped:new Set(), blocked:new Set(), flinched:new Set(), acted:new Set(),
   }
@@ -50,7 +54,7 @@ export function initial(team, rule) {
 function speed(s,i) {
   const p = s.team[i]
   const current = s.items[i] === p.box.item ? p : { ...p,box:{ ...p.box,item:s.items[i] } }
-  const value = speedFor(current,s.field,s.sides[side(i)].wind)
+  const value = speedFor(current,s.field,s.sides[side(i)].wind,s.ranks[i].speed)
   const status = s.units?.[i].status
   if (status && p.box.ability==='quick-feet') return Math.floor(value*1.5)
   return status==='paralyze' ? Math.max(1,Math.floor(value/2)) : value
@@ -61,7 +65,8 @@ function liveProfile(s,i) {
   // The calculator floors HP from a percentage. Use an interior point.
   const hpPct = s.hp[i] === max ? 100 : (s.hp[i]+0.1)*100/max
   const status = s.units?.[i].status ?? p.box.status
-  return { ...p, box:{ ...p.box,hpPct,item:s.items[i],status:status==='toxic' ? 'poison' : status } }
+  const alliesFainted = (s.faintedBack?.[side(i)] ?? 0) + Number(!s.hp[mate(i)])
+  return { ...p, box:{ ...p.box,hpPct,alliesFainted,item:s.items[i],status:status==='toxic' ? 'poison' : status } }
 }
 function nextAction(s,orders,pending) {
   const list = pending.map(i => ({ i, speed:speed(s,i), priority:priority(s.team[i],orders[i]?.move,s.field,s.hp[i]===s.team[i].fighter.stats.hp) }))
@@ -70,10 +75,13 @@ function nextAction(s,orders,pending) {
   next.tie = next.speed === list[1]?.speed && next.priority === list[1]?.priority
   return next
 }
+// In Champions a hidden ally is not a spread target. Single-target
+// attacks aimed at it hit the host instead, until the host faints.
+const hidden = (s,i) => s.hidden.has(i) && s.hp[mate(i)] > 0
 function liveTargets(s,i,move) {
   const both = rivals(i)
   if (HITS_ALLY.has(slugOf(move))) both.push(mate(i))
-  return both.filter(j => s.hp[j] > 0)
+  return both.filter(j => s.hp[j] > 0 && !hidden(s,j))
 }
 function hitFor(s,i,j,move,multiple) {
   const ally = mate(j)
@@ -164,7 +172,7 @@ export function simulateTurn(team,orders,rule='normal',roll=7) {
 export function resolveActions(s,orders,roll,switched = new Set()) {
   const team = s.team
   const speeds = team.map((_,i) => speed(s,i))
-  const pending = [0,1,2,3].filter(i => !switched.has(i) && s.hp[i]), log = []
+  const pending = [0,1,2,3].filter(i => !switched.has(i) && s.hp[i] && !hidden(s,i)), log = []
   while (pending.length) {
     const action = nextAction(s,orders,pending)
     const { i } = action
@@ -188,7 +196,7 @@ export function resolveActions(s,orders,roll,switched = new Set()) {
       continue
     }
     const spread = spreadMove(move,liveProfile(s,i),s.field.terrain)
-    const original = s.hp[target] ? target : mate(target)
+    const original = s.hp[target] && !hidden(s,target) ? target : mate(target)
     const list = spread ? liveTargets(s,i,move) : [redirect(s,i,original)].filter(j => s.hp[j])
     if (!list.some(j => side(j)!==side(i))) { row.reason='noTarget'; continue }
     for (const j of list) {
@@ -213,6 +221,11 @@ export function resolveActions(s,orders,roll,switched = new Set()) {
       if (s.units && h.damage) afterHit(s,i,j,move)
       if (key==='fake-out' && damage && !FAKE_OUT_IMMUNE.has(team[j].box.ability) && s.items[j]!=='covert-cloak') s.flinched.add(j)
     }
+    if (key==='order-up' && hidden(s,mate(i)) && row.hits.some(h => h.damage)) {
+      const form = team[mate(i)].fighter.pokemon.apiName
+      const stat = form.endsWith('-droopy') ? 'defense' : form.endsWith('-stretchy') ? 'speed' : 'physical'
+      s.ranks[i][stat] = Math.min(6,s.ranks[i][stat]+1)
+    }
     if (recoilKO.has(key)) s.hp[i] = 0
     if (s.units) afterAttack(s,i,key,row.hits.reduce((n,h)=>n+h.damage,0))
   }
@@ -236,6 +249,8 @@ function distribution(hit,hp) {
 }
 export function focusDamage(team,orders,rule,target) {
   const s = initial(team,rule)
+  if (hidden(s,0) || hidden(s,1)) return null
+  if (hidden(s,target)) return null
   const aimed = [0,1].every(i => {
     const m = orders[i]?.move
     return m && !isSupport(m) && (orders[i].target===target || spreadMove(m,team[i],s.field.terrain))
@@ -244,7 +259,7 @@ export function focusDamage(team,orders,rule,target) {
   const first = nextAction(s,orders,[0,1]).i
   const second = mate(first)
   const hp = s.hp[target], item = s.items[target]
-  const hit = i => hitFor(s,i,target,orders[i].move,true)
+  const hit = i => hitFor(s,i,target,orders[i].move,liveTargets(s,i,orders[i].move).length>1)
   const opener = hit(first)
   s.acted.add(first)
   let min = hp, max = 0, chance = 0
@@ -272,10 +287,12 @@ export function focusDamage(team,orders,rule,target) {
 }
 
 export function bestAction(s,i,targets) {
+  if (hidden(s,i)) return {}
+  targets = [...new Set(targets.map(j => hidden(s,j) ? mate(j) : j))]
   let best = null
   for (const move of s.team[i].fighter.moves) for (const target of targets) {
     if (s.units?.[i].turns && ['fake-out','first-impression'].includes(slugOf(move))) continue
-    const hit = hitFor(s,i,target,move,!s.units || liveTargets(s,i,move).length>1)
+    const hit = hitFor(s,i,target,move,liveTargets(s,i,move).length>1)
     if (!hit) continue
     const score = hit.chance + Math.min(1,hit.result.min/hit.result.curHp) +
       (slugOf(move)==='fake-out' && hit.result.min ? 0.3 : 0)
@@ -313,13 +330,13 @@ export function rankLeads(own,foes,rule='normal') {
       const pair = [0,1].map(i => bestAction(state,i,[j]))
       candidates.push([...pair,...auto.slice(2)])
       for (const i of [0,1]) for (const move of movesFor(team[i])) {
-        if (!isSupport(move) && slugOf(move)!=='fake-out') continue
+        if (hidden(state,i) || (!isSupport(move) && slugOf(move)!=='fake-out')) continue
         const orders = [...pair,...auto.slice(2)]
         orders[i] = { move,target:j }
         candidates.push(orders)
       }
     }
-    const known = auto.every(a => a.move) && team.slice(0,2).some(p=>p.fighter.moves.length) && team.slice(2).every(p => p.fighter.moves.length)
+    const known = auto.every((a,i) => a.move || hidden(state,i)) && team.slice(0,2).some(p=>p.fighter.moves.length) && team.slice(2).every(p => p.fighter.moves.length)
     const seen = new Set()
     let best
     for (const orders of candidates) {

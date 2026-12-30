@@ -7,7 +7,7 @@ import { localizedName } from '../utils/localizedName'
 import { getPokemonImageUrl as sprite } from '../utils/pokemonImage'
 import { slugOf } from '../utils/battleMatchup'
 import { isSupport, spreadMove } from '../utils/doublesTurn'
-import { compareSwitches, forecast, prepareRound, projectReserves, recommendOrders, remaining, reserveGroups, reserves, roundMoves, startSequence } from '../utils/doublesBattle'
+import { commanderSeats, compareSwitches, forecast, prepareRound, projectReserves, recommendOrders, remaining, reserveGroups, reserves, roundMoves, startSequence } from '../utils/doublesBattle'
 import ReplaySave from './ReplaySave.vue'
 import { saveWorkshop, speedQuery, turnEntry } from '../utils/tacticBranches'
 import BranchReport from './BranchReport.vue'
@@ -74,13 +74,14 @@ const suggested = computed(() => {
   const fallback = recommendOrders(state.value)
   return props.initialOrders.map((o,i)=>o.move ? o : fallback[i])
 })
-const orders = computed(() => suggested.value.map((o,i)=>edits.value[i] ?? o))
+const hidden = computed(() => commanderSeats(state.value))
+const orders = computed(() => suggested.value.map((o,i)=>hidden.value.has(i) ? {} : edits.value[i] ?? o))
 const result = computed(() => forecast(state.value,orders.value,roll.value))
 const after = computed(() => result.value.next.units.slice(0,4))
 const advice = computed(() => compareSwitches(state.value,orders.value,roll.value,result.value))
 const nickname = i => name(after.value[i].profile)
 const status = i => active.value[i].status
-const targets = i => (i<2?[2,3]:[0,1]).filter(j=>active.value[j].hp)
+const targets = i => (i<2?[2,3]:[0,1]).filter(j=>active.value[j].hp && !hidden.value.has(j))
 const spread = i => spreadMove(orders.value[i].move,active.value[i].profile,state.value.field.terrain)
 const available = i => reserves(state.value,i).filter(k=>orders.value[i^1]?.swap!==k)
 const speedLink = computed(()=>({path:localePath('/speed-compare'),query:speedQuery(current.value)}))
@@ -284,7 +285,8 @@ function reset() {
       </label>
       <div class="line"><h4>{{ t('rounds.orders') }}</h4><button class="suggest" @click="edits={}">{{ t('leads.reset') }}</button></div>
       <template v-for="(u,i) in active" :key="i">
-        <div v-if="u.hp" class="command" :class="i<2?'mine':'foe'">
+        <div v-if="hidden.has(i)" class="command">{{ name(u.profile) }} · {{ t('battleAdvisor.position.commander') }}</div>
+        <div v-else-if="u.hp" class="command" :class="i<2?'mine':'foe'">
           <strong>{{ name(u.profile) }}</strong>
           <select class="action" :aria-label="name(u.profile)+' '+t('rounds.orders')" :value="orderKey(i)" @change="pick(i,$event.target.value)">
             <option v-if="!options[i].length || !orders[i].move" value="" disabled>{{ t('leads.missing') }}</option>

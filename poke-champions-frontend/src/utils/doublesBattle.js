@@ -1,3 +1,4 @@
+import { boostHost, commanderSlots } from './commander'
 import { combinations, intimidateRanks, legalLineup, slugOf, TERRAIN_SETTERS, WEATHER_SETTERS } from './battleMatchup'
 import { bestAction, initial, isSupport, movesFor, resolveActions } from './doublesTurn'
 import { setStatus, settle, statusMove } from './doublesEffects'
@@ -61,9 +62,25 @@ function enter(state,positions) {
       }
     }
   }
+  // Apply the boost once on pairing, including a replacement or switch.
+  for (const i of commanderSeats(state)) {
+    const host = units[i^1]
+    if (host.commanded) continue
+    host.commanded = true
+    boostHost(host.ranks)
+  }
+}
+
+export function commanderSeats(state) {
+  const active = state.units.slice(0,4)
+  return commanderSlots(active.map(u=>u.profile),active.map(u=>u.hp))
 }
 
 export function reserves(state,i) {
+  if (state.units[i].commanded || state.units[i^1].commanded) {
+    const hidden = commanderSeats(state)
+    if (hidden.has(i) || hidden.has(i^1)) return []
+  }
   return state.units.flatMap((u,k)=>k>=4 && u.side===side(i) && u.hp ? [k] : [])
 }
 export function remaining(state) {
@@ -85,7 +102,7 @@ function exchange(state,swaps,forced) {
     }
     if (outgoing.profile.box.ability==='natural-cure') setStatus(outgoing,null)
     if (outgoing.status==='toxic') outgoing.count = 0
-    Object.assign(outgoing,{ranks:zeroRanks(),turns:0,guarded:false})
+    Object.assign(outgoing,{commanded:false,ranks:zeroRanks(),turns:0,guarded:false})
     state.units[i] = incoming
     state.units[k] = outgoing
     events.push({i,k,from:outgoing.profile,to:incoming.profile,forced})
@@ -118,15 +135,16 @@ function workingState(state) {
   const units = state.units.slice(0,4)
   const s = initial(units.map(u=>u.profile),'normal')
   const hp = units.map(u=>u.hp)
-  return { ...s,units,events:[],hp,startHp:[...hp],items:units.map(u=>u.item),ranks:units.map(u=>u.ranks),
+  const faintedBack = [0,1].map(k => state.units.slice(4).filter(u => u.side===k && !u.hp).length)
+  return { ...s,units,events:[],hp,hidden:commanderSeats(state),faintedBack,startHp:[...hp],items:units.map(u=>u.item),ranks:units.map(u=>u.ranks),
     field:state.field,sides:state.sides,room:state.clock.room }
 }
 
 export function recommendOrders(state) {
   const s = workingState(state)
   return seats.map(i=>{
-    const enemies = rivals(i).filter(j=>s.hp[j])
-    if (!s.hp[i] || !enemies.length) return {}
+    const enemies = rivals(i).filter(j=>s.hp[j] && !s.hidden.has(j))
+    if (!s.hp[i] || s.hidden.has(i) || !enemies.length) return {}
     const order = bestAction(s,i,enemies)
     const u = s.units[i]
     const usable = m => !(u.turns && ['fake-out','first-impression'].includes(slugOf(m)))
@@ -201,14 +219,8 @@ export function projectReserves(team,pool,groups,opposing,rule,opening,condition
   return groups.map((ids,index)=>{
     let frame = startSequence(team,[ids.map(i=>pool[i]),opposing],rule)
     if (frame.units.some(u=>!roundMoves(u.profile).length)) return {index,score:null}
-    let turn
-    for (let n=0;n<3;n++) {
-      const {state} = prepareRound(frame,{},n ? {} : conditions)
-      const plan = n ? recommendOrders(state) : opening
-      turn = forecast(state,plan,roll)
-      frame = turn.next
-      if (turn.finished) break
-    }
+    const turn = threeTurns(frame, roll, opening, conditions)
+    frame = turn.next
     const hp = [0,1].map(k=>{
       const party = frame.units.filter(u=>u.side===k)
       return Math.round(100*party.reduce((sum,u)=>sum+fraction(u),0)/party.length)
@@ -216,4 +228,15 @@ export function projectReserves(team,pool,groups,opposing,rule,opening,condition
     const alive = turn.alive
     return {index,alive,hp,score:200*(alive[0]-alive[1])+hp[0]-hp[1]}
   }).sort((a,b)=>(b.score ?? -Infinity)-(a.score ?? -Infinity))
+}
+
+export function threeTurns(frame, roll = 7, opening, conditions = {}) {
+  let turn
+  for (let n = 0; n < 3; n++) {
+    const { state } = prepareRound(frame, {}, n ? {} : conditions)
+    turn = forecast(state, !n && opening ? opening : recommendOrders(state), roll)
+    if (turn.finished) break
+    frame = turn.next
+  }
+  return turn
 }
