@@ -799,6 +799,18 @@
     "badgeNew": "New",
     "versions": [
       {
+        "version": "v2.3.0",
+        "headline": "Battle Advisor V2 helps you pick leads and reserves",
+        "date": "2026-12-30",
+        "items": [
+          "Each pick now comes with a reason for its position. See who can support your opening and who can cover a tough matchup from the back.",
+          "In doubles, the advisor compares lead pairs and checks which teammates can move first with Tailwind or Trick Room.",
+          "The advisor considers when to pair Dondozo with Tatsugiri to activate Commander. On sand teams, it checks whether Sand Stream lets a teammate with Sand Rush move first.",
+          "To decide whether to save Basculegion or Kingambit for later, the advisor estimates the damage boost from Last Respects or Supreme Overlord as allies faint.",
+          "For close calls, the advisor looks up to three turns ahead to see if a reserve can finish off an opponent. This applies to the Aggressive plan in singles and some doubles pairings."
+        ]
+      },
+      {
         "version": "v2.2.0",
         "headline": "Protect or switch? Try both in doubles",
         "date": "2026-12-27",
