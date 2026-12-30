@@ -33,6 +33,24 @@ describe('screenshotTeam', () => {
     boxes.forEach((b, i) => expect(b.top - boxes[0].top).toBeCloseTo(i * pitch, -1))
   })
 
+  it('keeps the full card width when icons obscure the same columns in an uncropped preview', () => {
+    const frame = new PNG({ width: 1920, height: 884 })
+    const x = 1380
+    const y = 40
+    PNG.bitblt(screenshot, frame, 0, 0, screenshot.width, screenshot.height, x, y)
+    // 六張圖示重疊的欄位只剩約 24% 的整張圖高是底色。
+    for (const card of detectOpponentCards(screenshot)) {
+      const top = y + card.top
+      for (let row = top; row < top + 58; row++) {
+        const start = (row * frame.width + x + card.left + 78) * 4
+        frame.data.fill(0, start, start + 38 * 4)
+      }
+    }
+    const cards = detectOpponentCards(frame)
+    expect(cards).toHaveLength(6)
+    expect(cards[0]).toMatchObject({ left: x + 71, width: 243, top: y + 61 })
+  })
+
   it('reads the type badges on each card', () => {
     const boxes = detectOpponentCards(screenshot)
     expect(boxes.map((b) => readCardTypes(screenshot, b))).toEqual([

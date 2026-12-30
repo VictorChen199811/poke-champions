@@ -76,12 +76,22 @@ export function detectOpponentCards(image) {
     }
   }
 
-  // 桃紅色占整欄 3 成以上的連續欄位；有好幾段時取最長的（同長取最右邊，對手在右側）
-  const colRuns = mergeRuns(runsOf(colCount, (c) => c > 0.3 * H), Math.max(2, Math.round(H * 0.03)))
-  if (!colRuns.length) return null
-  const longest = Math.max(...colRuns.map((r) => r.end - r.start))
-  let band = colRuns.filter((r) => r.end - r.start >= 0.7 * longest).pop()
+  const columns = runsOf(colCount, (c) => c > 0.3 * H)
+  if (!columns.length) return null
+  // 完整截圖中，六隻圖示可能遮住同一段底色。原本的窄間距驗證失敗時，
+  // 再嘗試跨過圖示造成的缺口，仍需通過下方的卡片比例檢查。
+  for (const gap of [0.03, 0.07]) {
+    const bands = mergeRuns(columns, Math.max(2, Math.round(H * gap)))
+    const longest = Math.max(...bands.map((r) => r.end - r.start))
+    const band = bands.filter((r) => r.end - r.start >= 0.7 * longest).pop()
+    const cards = cardsInBand(red, W, H, band)
+    if (cards) return cards
+    if (bands.length === 1) break
+  }
+  return null
+}
 
+function cardsInBand(red, W, H, band) {
   const rowsIn = (b) => {
     const width = b.end - b.start + 1
     const rowCount = new Int32Array(H)

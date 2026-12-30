@@ -10,9 +10,9 @@
  */
 import { cleanMask, normalizeSprite, similarity } from './screenshotTeam'
 
-/** 卡片底色（藍紫色）。外框與標題列較淡，另外處理 */
+/** 卡片頂端的淡紫色也要計入高度，否則所有相對於卡片的 OCR 欄位都會偏移。 */
 function isCardPurple(r, g, b) {
-  return b > 160 && b - r > 40 && b - g > 50 && r > 90 && r < 200
+  return b > 160 && b - r > 32 && b - g > 40 && r > 90 && r < 200
 }
 
 /** 白色文字：卡片上的字是白色，底是藍紫色 */

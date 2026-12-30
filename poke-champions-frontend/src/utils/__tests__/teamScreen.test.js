@@ -66,6 +66,26 @@ describe('teamScreen', () => {
     }
   })
 
+  it.each([['ability', abilityShot], ['status', statusShot]])('includes the pale top edge of %s cards in the OCR bounds', (screen, shot) => {
+    const image = { ...shot, data: new Uint8ClampedArray(shot.data) }
+    // 較淡的紫色標題帶仍屬於卡片，漏算這段會讓第一招和能力值的讀取框往下偏。
+    for (const top of [146, 265, 384]) {
+      for (const left of [215, 655]) {
+        for (let y = top; y < top + 9; y++) {
+          for (let x = left; x < left + 410; x++) {
+            image.data.set([175, 166, 215, 255], (y * image.width + x) * 4)
+          }
+        }
+      }
+    }
+    const detected = detectTeamCards(image)
+    expect(detected.screen).toBe(screen)
+    for (const [i, card] of detected.cards.entries()) {
+      expect(Math.abs(card.top - [146, 265, 384][Math.floor(i / 2)])).toBeLessThanOrEqual(1)
+      expect(Math.abs(card.height - 104)).toBeLessThanOrEqual(1)
+    }
+  })
+
   it('scales text crops to a readable height', () => {
     const { cards } = detectTeamCards(statusShot)
     const crops = fieldCrops(statusShot, cards[0], 'status')
