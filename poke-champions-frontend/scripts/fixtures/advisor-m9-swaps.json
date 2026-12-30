@@ -1,0 +1,31 @@
+{
+  "single": {
+    "charizard": "charizard garchomp:2 mimikyu-disguised meowscarada archaludon hippowdon:1",
+    "gengar": "gengar garchomp:2 umbreon corviknight dondozo:3 gliscor:1",
+    "metagross": "metagross garchomp:2 dragonite hippowdon rotom-heat mimikyu-disguised:1",
+    "latias": "latias garchomp:2 heatran meowscarada gliscor mimikyu-disguised:1",
+    "gyarados": "gyarados garchomp:2 heatran archaludon tyranitar:3 hippowdon:1",
+    "gliscor": "gliscor golisopod gengar:2 dondozo heatran garchomp:3",
+    "regieleki": "regieleki golisopod garchomp:2 heatran clefable:2 dragonite:1",
+    "greninja-battle-bond": "greninja-battle-bond garchomp:2 dragonite mimikyu-disguised archaludon heatran:1",
+    "cinderace": "cinderace archaludon meowscarada hippowdon metagross garchomp:2",
+    "baxcalibur": "baxcalibur:2 heatran charizard hippowdon archaludon garchomp:4",
+    "dondozo": "dondozo garchomp gengar:2 gliscor meowscarada heatran:1",
+    "aegislash-shield": "aegislash-shield garchomp hippowdon meowscarada archaludon dragonite:3",
+    "rotom-wash": "rotom-wash heatran hippowdon meowscarada mawile garchomp:2",
+    "rotom-heat": "rotom-heat meowscarada metagross hippowdon mimikyu-disguised garchomp:2"
+  },
+  "double": {
+    "golisopod": "golisopod pelipper archaludon sneasler farigiraf basculegion-male:1",
+    "tyranitar": "tyranitar excadrill sinistcha milotic sneasler staraptor:2",
+    "ninetales-alola": "ninetales-alola heatran raichu basculegion-male garchomp:2 sneasler:1",
+    "sylveon": "sylveon farigiraf sneasler garchomp incineroar:2 basculegion-male:1",
+    "dondozo": "dondozo tatsugiri-curly:2 glimmora incineroar sneasler regieleki:2",
+    "milotic": "milotic tyranitar excadrill staraptor:2 gholdengo sinistcha:1",
+    "floette-eternal": "floette-eternal incineroar basculegion-male sneasler garchomp:2 heatran:1",
+    "tatsugiri-curly": "tatsugiri-curly:2 dondozo sneasler regieleki:2 farigiraf incineroar:2",
+    "grimmsnarl": "grimmsnarl archaludon pelipper golisopod basculegion-male sinistcha:1",
+    "latias": "latias heatran sneasler regieleki ninetales-alola primarina:1",
+    "latios": "latios heatran sneasler indeedee-female ninetales-alola armarouge:1"
+  }
+}
