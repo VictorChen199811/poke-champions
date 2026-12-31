@@ -13,7 +13,7 @@ import { buildMegaCandidatesByDex, isMegaPokemon, resolveEffectivePokemon, resol
 import PokemonPicker from '../components/ui/PokemonPicker.vue'
 import { journey, validAdvisorPlan } from '../utils/teamJourney'
 import { draftKey } from '../utils/teamGeneration/request'
-import { computed, defineAsyncComponent, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, nextTick, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { pokemonRosterApi } from '../api/pokemonRoster'
@@ -121,11 +121,18 @@ const requiredPickCount = computed(() => (format.value === 'doubles' ? 4 : 3))
 const requiredLeadCount = computed(() => (format.value === 'doubles' ? 2 : 1))
 const canAnalyze = computed(() => selectedCount.value >= requiredPickCount.value && opponentCount.value > 0)
 const recommendation = ref(null)
+async function showResults() {
+  await nextTick()
+  recommendation.value?.focus({ preventScroll: true })
+  recommendation.value?.scrollIntoView({ block: 'start' })
+}
 const pinned = ref([])
 const labOpen = ref(false)
 const labRule = ref('normal')
 const inSequence = ref(false)
+let opponentRevision = 0
 watch([format, myTeam, () => opponentTeam.value.map(m => (m?.basePokemon || m?.pokemon)?.apiName).join(',')], () => {
+  opponentRevision++
   pinned.value = []
   labOpen.value = false
 })
@@ -143,6 +150,15 @@ const plan = computed(() => {
   return plans.find((p) => p.key === planKey.value) || plans[0] || null
 })
 const planOptions = computed(() => advisorResult.value.plans.map((p) => ({ value: p.key, label: t(`battleAdvisor.plans.${p.key}`) })))
+const selectionSummary = computed(() => {
+  const current = plan.value
+  if (!canAnalyze.value || !current || metaLoading.value || importLoading.value) return ''
+  const names = rows => rows.map(row => pokemonLabel(row.member.pokemon)).join(t('common.listSep'))
+  return [
+    t('battleAdvisor.leadTag') + t('common.labelSep') + names(current.leads),
+    t('battleAdvisor.backTag') + t('common.labelSep') + names(current.picks.filter(row => !current.leads.includes(row))),
+  ].join(' · ')
+})
 
 const { options: sourceOptions, current: importSource } = useTeamSources(myTeams, selectedSource, 'battleAdvisor.currentBuilder')
 
@@ -396,9 +412,14 @@ async function importScreenshot(event) {
   event.target.value = ''
   if (!file || screenshotBusy.value) return
   screenshotBusy.value = true
+  const revision = opponentRevision
   inputNotice.value = t('battleAdvisor.screenshotReading')
   try {
     const result = await recognizeScreenshot(file, allPokemon.value, rosterSorted.value, resolveTypes)
+    if (revision !== opponentRevision) {
+      inputNotice.value = t('battleAdvisor.screenshotChanged')
+      return
+    }
     if (!result) {
       inputNotice.value = t('battleAdvisor.screenshotNotFound')
       return
@@ -415,6 +436,10 @@ async function importScreenshot(event) {
       found++
       if (!confident) unsure.add(i)
     })
+    if (!found) {
+      inputNotice.value = t('battleAdvisor.screenshotNotFound')
+      return
+    }
     opponentTeam.value = next
     unsureSlots.value = unsure
     inputNotice.value = [
@@ -551,6 +576,7 @@ function scheduleOpponentMeta() {
   metaTimer = setTimeout(loadOpponentMeta, 250)
 }
 onUnmounted(() => {
+  opponentRevision++
   clearTimeout(metaTimer)
   clearTimeout(copiedTimer)
 })
@@ -685,7 +711,7 @@ onMounted(async () => {
           stretch
         />
         <div class="log-actions">
-          <BaseButton v-if="canAnalyze" icon="south" class="jump" @click="recommendation?.scrollIntoView()">
+          <BaseButton v-if="canAnalyze" icon="south" class="jump" @click="showResults">
             {{ t('battleAdvisor.resultTitle') }}
           </BaseButton>
           <BaseButton icon="sports_score" :to="localePath('/battle-log')">{{ t('nav.battleLog') }}</BaseButton>
@@ -717,7 +743,7 @@ onMounted(async () => {
           </div>
         </div>
         <p v-if="!isLoggedIn" class="hint">{{ t('battleAdvisor.loginHint') }}</p>
-        <p v-if="importError" class="error-text">{{ importError }}</p>
+        <p v-if="importError" class="error-text" role="alert">{{ importError }}</p>
         <router-link v-if="!selectedCount" class="empty-team" :to="localePath('/team-builder')">
           <span translate="no" class="material-symbols-rounded" aria-hidden="true">group_add</span>
           {{ t('home.dashboard.team.start') }}
@@ -765,6 +791,8 @@ onMounted(async () => {
           :taken-dex="allOpponentDex"
           :rank-of="popularityOf"
           :full="opponentCount >= MAX_OPPONENTS"
+          :can-analyze="canAnalyze"
+          @results="showResults"
           @add="quickAdd"
           @paste="pasteOpponents"
         />
@@ -773,7 +801,7 @@ onMounted(async () => {
           <span translate="no" class="material-symbols-rounded spin" aria-hidden="true">progress_activity</span>
           {{ t('battleAdvisor.loadingMeta') }}
         </p>
-        <p v-if="metaError" class="error-text">{{ metaError }}</p>
+        <p v-if="metaError" class="error-text" role="alert">{{ metaError }}</p>
         <div class="team-grid">
           <article
             v-for="(member, idx) in opponentTeam"
@@ -820,7 +848,8 @@ onMounted(async () => {
         </div>
       </section>
 
-      <section ref="recommendation" class="panel result-panel">
+      <section ref="recommendation" class="panel result-panel" tabindex="-1" :aria-label="t('battleAdvisor.resultTitle')">
+        <span class="sr-only" role="status" aria-atomic="true">{{ selectionSummary }}</span>
         <div class="panel-header">
           <div>
             <h2>{{ t('battleAdvisor.resultTitle') }}</h2>
@@ -1002,7 +1031,7 @@ onMounted(async () => {
 .type-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin-block: 3px; }
 .type-badge { padding: 1px 6px; border-radius: 4px; color: white; font-size: var(--fs-2xs); font-weight: 700; }
 .clear-btn {
-  position: absolute; top: 0; right: 0; width: 36px; height: 36px;
+  position: absolute; top: 0; right: 0; width: 44px; height: 44px;
   display: grid; place-items: center; border: none; background: transparent; color: var(--text-secondary); cursor: pointer;
 }
 .clear-btn span { background: var(--arena-surface); border-radius: 50%; font-size: 18px; padding: 2px; }
@@ -1156,7 +1185,7 @@ onMounted(async () => {
   .pokemon-card .type-row, .pokemon-card small { display: none; }
   .opponent-side .team-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
   .result-list.singles { grid-template-columns: 1fr; }
-  .plan-switch :deep(.segment) { min-width: 0; white-space: normal; padding-inline: 6px; }
+  .plan-switch :deep(.segment) { min-width: 0; min-height: 44px; white-space: normal; padding-inline: 6px; }
 }
 @media (max-width: 580px) {
   .result-list.doubles { grid-template-columns: 1fr; }

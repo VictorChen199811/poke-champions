@@ -2,6 +2,7 @@
 import { computed, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useAppInstall } from '../composables/useAppInstall'
+import { vInstallView } from '../utils/installView'
 import BaseModal from './ui/BaseModal.vue'
 import BaseButton from './ui/BaseButton.vue'
 import SegmentedControl from './ui/SegmentedControl.vue'
@@ -39,7 +40,8 @@ const icons = {
           <span>{{ t(`install.${selected}.${index}`) }}</span>
         </li>
       </component>
-      <BaseButton v-if="canPrompt && selected === platform" variant="primary" icon="download" @click="install">
+      <p class="storage-note">{{ t('install.storageNote') }}</p>
+      <BaseButton v-if="canPrompt && selected === platform" v-install-view="'guide'" variant="primary" icon="download" @click="install('guide')">
         {{ t('install.action') }}
       </BaseButton>
     </div>
@@ -62,6 +64,7 @@ const icons = {
 .app-preview img { border-radius: var(--radius-md); }
 .app-preview strong { font-size: var(--fs-md); }
 .app-preview p { color: var(--text-secondary); text-wrap: pretty; }
+.storage-note { color: var(--text-secondary); line-height: 1.55; text-wrap: pretty; }
 .install-guide :deep(.segment) { flex: 1; min-height: 44px; padding-inline: 6px; }
 .steps li { padding-block: 12px; }
 .steps li + li { border-top: 1px solid var(--border); }

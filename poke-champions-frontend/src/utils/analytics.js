@@ -10,9 +10,28 @@
 import { shareAttribution, SHARE_METHODS, SHARE_CONTENT_TYPES } from './share'
 import { GUIDE_SLUGS, GUIDE_TOOLS } from '../constants/guides'
 import { CONSENT_STORAGE_KEY } from '../composables/useConsent'
+import { consentRevision } from './installSession'
 
-/** 事件 → 允許的參數。site_locale、debug_mode 由 trackEvent 自動加上。 */
+const installEvents = {
+  pwa_install_view: ['install_entry'],
+  pwa_install_click: ['install_entry'],
+  pwa_guide_view: ['install_entry'],
+  pwa_prompt_result: ['install_entry', 'prompt_result'],
+  pwa_installed: ['install_entry'],
+  pwa_launch: [],
+}
+const modeEvents = new Set(['advice_view', 'damage_calculate', 'tactic_run', 'battle_settled'])
+
+// An accepted prompt in a browser tab does not change its display mode.
+function displayMode(browser) {
+  const standalone = browser.navigator?.standalone === true ||
+    browser.matchMedia?.('(display-mode: standalone), (display-mode: minimal-ui)')?.matches
+  return standalone ? 'standalone' : 'browser'
+}
+
+/** 事件 → 允許的參數。site_locale、display_mode、debug_mode 由 trackEvent 自動加上。 */
 export const EVENT_PARAMS = Object.freeze({
+  ...installEvents,
   pokemon_search: ['search_location', 'query_length', 'query_script', 'result_count'],
   advanced_filter_apply: [
     'filter_types', 'filter_count', 'type', 'type2', 'move', 'ability', 'sort', 'result_count', 'apply_source',
@@ -133,6 +152,9 @@ export function sanitizeParams(name, params = {}) {
   const clean = {}
   for (const key of allowed) {
     const value = params[key]
+    if (key === 'install_entry' && !['home', 'footer', 'more', 'guide'].includes(value) &&
+        !(name === 'pwa_installed' && value === 'unknown')) continue
+    if (key === 'prompt_result' && !['accepted', 'dismissed', 'error'].includes(value)) continue
     if (name === 'team_share') {
       if (key === 'method' && !teamMethods.includes(value)) continue
       if (key === 'member_count' && !(Number.isInteger(value) && value >= 0 && value <= 6)) continue
@@ -165,6 +187,8 @@ export function trackEvent(name, params) {
   if (name === 'team_share' && !clean.method) return null
   if (name === 'content_share' && (!clean.method || !clean.content_type)) return null
   if (name === 'guide_tool_click' && (!clean.guide_slug || !clean.tool)) return null
+  const installEvent = Object.hasOwn(installEvents, name)
+  if (installEvent && installEvents[name].some(key => !clean[key])) return null
   if (typeof window === 'undefined' || typeof window.gtag !== 'function') return null
   if (!hasAnalyticsConsent()) return null
   if (window.location.pathname.startsWith('/admin')) return null
@@ -173,6 +197,15 @@ export function trackEvent(name, params) {
   if (locale) clean.site_locale = locale
   if (isDebugMode()) clean.debug_mode = true
   try {
+    if (installEvent || modeEvents.has(name)) clean.display_mode = displayMode(window)
+    if (installEvent) {
+      if (name === 'pwa_launch' && clean.display_mode !== 'standalone') return null
+      // The same footer can appear on a private team or a shared calculation.
+      window.gtag('event', name, {
+        ...clean, page_location: window.location.origin + '/', page_referrer: '', page_title: 'PWA',
+      })
+      return clean
+    }
     // Suppress automatic URL context (opponents, imports and share codes).
     const path = teamPagePath(window.location.pathname)
     const privateRoute = path || Object.hasOwn(journeyEvents, name) || name.startsWith('starter_')
@@ -224,13 +257,15 @@ export function createSettledTracker(delay = 1500) {
   return {
     schedule(key, send) {
       cancel()
-      if (!key) {
+      if (!key || !hasAnalyticsConsent()) {
         lastKey = null
         return
       }
       if (key === lastKey) return
+      const revision = consentRevision()
       timer = setTimeout(() => {
         timer = null
+        if (revision !== consentRevision() || !hasAnalyticsConsent()) return
         lastKey = key
         send()
       }, delay)

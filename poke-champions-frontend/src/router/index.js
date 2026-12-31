@@ -35,7 +35,9 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: () => `/${detectLocale()}`,
+      redirect: ({ query: { app_lang, ...query }, hash }) => ({
+        path: `/${detectLocale(app_lang)}`, query, hash,
+      }),
     },
     {
       path: `/:locale(${LOCALE_RE})`,
@@ -279,15 +281,16 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach(async (to) => {
+router.beforeEach(async (to, from) => {
   captureGaDebug(to.fullPath.split('?')[1]?.split('#')[0] || '')
   if (to.path.startsWith('/admin')) return
   const locale = to.params.locale
   if (locale && SUPPORTED_LOCALES.includes(locale)) {
-    // 語言檔是分開下載的：先等它載入再切換，下載失敗就維持原本的語言繼續導覽
-    await loadLocale(locale).catch(() => {})
-    if (i18n.global.locale.value !== locale) {
-      setLocale(locale)
+    // Keep the current page usable if the next language chunk is unavailable.
+    try {
+      await loadLocale(locale)
+    } catch {
+      if (from.name) return false
     }
   }
 
@@ -300,7 +303,10 @@ router.beforeEach(async (to) => {
   }
 })
 
-router.afterEach((to, from) => {
+router.afterEach((to, from, failure) => {
+  if (failure) return
+  const locale = to.params.locale
+  if (SUPPORTED_LOCALES.includes(locale) && i18n.global.locale.value !== locale) setLocale(locale)
   if (to.path.startsWith('/admin')) {
     applyAdminSeo()
     return

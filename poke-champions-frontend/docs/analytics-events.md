@@ -1,4 +1,4 @@
-# GA4 核心功能事件（Phase 8A、8B 與 9-QA）
+# GA4 核心功能事件（Phase 8A、8B、9-QA 與 Mobile M1-1）
 
 GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src/utils/analytics.js` 的 `trackEvent(name, params)` 送出；新增或修改事件時，同時更新該檔的 `EVENT_PARAMS` 與本文件。
 
@@ -14,6 +14,32 @@ GA4 資源：`G-MN3EEBL4Y1`（`index.html`）。所有核心事件都經過 `src
 | 去重 | 即時計算類（搜尋、篩選、傷害、速度）等狀態停止變動後才送，同一狀態不重複送（`createSettledTracker`）。 |
 
 `page_view` 仍由 `src/router/index.js` 送出，僅為三種已知介面語言加上 `site_locale`。它不經過 `trackEvent`，未同意時由 Consent Mode v2 以無 Cookie 訊號處理，本次保留這項行為。建構器、隊伍總覽、對戰、我的隊伍及隊伍列表／詳情的瀏覽事件會移除查詢字串與片段，詳情網址統一為語言下的 `/teams`，隱去分享碼與標題。圖鑑清單、傷害計算、速度比較也會在送出瀏覽事件時移除搜尋文字、計算內容、陣容及片段。分享頁只保留與該頁相符的 7B 來源、媒介、活動三項組合。
+
+## Mobile M1-1
+
+所有下列事件使用 `trackEvent`。只在同意分析後記錄當下可見或新發生的操作。撤回時清除曝光紀錄，忽略先前尚未完成的查詢及系統提示結果。六個事件的頁面一律為來源網域根路徑、空白來源頁、固定標題 `PWA`，不傳安裝物件、錯誤原文或網址參數。
+
+| 事件 | 計數條件 | 事件參數 |
+| --- | --- | --- |
+| `pwa_install_view` | 前景分頁內按鈕至少一半進入視窗。每個入口每個分析工作階段一次。沒有 IntersectionObserver 時不推估曝光 | `install_entry` |
+| `pwa_install_click` | 點擊可用的安裝按鈕。系統提示處理中忽略重複點按 | `install_entry` |
+| `pwa_guide_view` | 安裝說明從關閉變為開啟，包括無系統提示或呼叫失敗。切換平台教學不重計 | `install_entry` |
+| `pwa_prompt_result` | 系統提示回傳選擇或拋錯。單純閱讀安裝說明不送 | `install_entry`、`prompt_result` 為 `accepted`、`dismissed` 或 `error` |
+| `pwa_installed` | 瀏覽器觸發 `appinstalled`，每文件最多一次。未提供此訊號的平台留空，接受提示不等於安裝完成 | `install_entry`，無法歸因時為 `unknown` |
+| `pwa_launch` | 新文件啟動時已有分析同意，顯示模式為獨立視窗且導覽類型為 `navigate`。首次路由就緒後一次。重整、歷史返回、站內換頁及回到前景不重送 | 無額外參數 |
+
+- `install_entry` 分為 `home`（首頁）、`footer`（頁尾）、`more`（手機更多）、`guide`（說明內可用的系統安裝按鈕）。GA4 讀取工作階段編號有延遲，快速點按可能先收到點擊。按相同工作階段與入口對照，不要求曝光先抵達。
+- `display_mode` 由程式自動加入上述六事件及 `advice_view`、`damage_calculate`、`tactic_run`、`battle_settled`。獨立視窗、minimal-ui 或 iOS standalone 記為 `standalone`，其餘記為 `browser`。搭配既有 `site_locale` 和 GA4 裝置分類。顯示模式不代表是否已安裝，啟動事件也無法區分主畫面圖示和其他開啟獨立視窗的方式。
+- 沿用 [工作階段讀取](../src/utils/builderSession.js)。[曝光去重](../src/utils/installSession.js) 以 `poke-install-views` 在本機保留工作階段編號、入口代碼和時間。支援 Web Locks 時序列化跨分頁寫入。未取得編號時採分頁儲存，閒置 30 分鐘重算，無法寫入時只用記憶體。跨裝置及分離的瀏覽器儲存空間不合併。
+- 同分頁重整後，標籤恢復時會合併仍有效的暫存曝光。傷害計算等延遲事件只在操作及送出時皆有同意且期間未撤回才送出，重新同意不補送。
+- 正式報表需將 `install_entry`、`prompt_result`、`display_mode` 設為事件範圍自訂維度。以排除除錯的資料分平台計算，首次有效選出後七日回訪沿用 8B-2，按首次選出時的模式分組。
+
+### 真機量測與驗收
+
+1. 使用測試 API 與獨立的測試資料。執行 `npm run dev:impact`，開啟 `http://127.0.0.1:5211/ja/team-builder?mobile_qa=1`。Android 可依 PLAN 9-QA 使用 USB 轉發，iPhone 使用可連到同一測試站的開發環境。分別測試 ja、zh-TW、en。此站使用固定工作階段的模擬標籤，事件只顯示在本機。每組新樣本用全新測試環境或重設測試工作階段，勿清除玩家資料。
+2. 在建構器載入完成後點右上角「M1 ▶」開始，完成後再點一次，讀取點擊數及經過秒數。不含計時器本身、捲動或文字輸入。僅計瀏覽器產生的 click，記錄誤觸或原生控制項造成的差異。數字只留在本頁，重整前抄錄。冷啟與快取效能另用 [9-QA 量測頁](../scripts/team-generation-benchmark.html)。
+3. A 從空隊雙打開啟雨隊，捲到開局說明，確認 `opening_view`。B 從已有風妖精的雙打草稿開始，補隊、確認並套用，從隊伍選單進入選出建議，加入兩名熱門對手，確認首發及後排，採用建議並將測試勝負存入本機。核對 `team_complete`、`advice_view`（advisor / applied）及一次 `battle_settled`。每次記錄機型、系統、瀏覽器、語系、快取狀態、秒數、點按數、失敗步驟及重試。
+4. 在有真實 Google 標籤的測試建置用 `?ga_debug=1` 驗證。拒絕分析時檢查沒有六個 PWA 事件，同意後重新操作。依序檢查曝光、點擊、說明或系統提示，支援時再核對安裝完成。獨立視窗須保有偵錯設定才可在 DebugView 驗證冷啟，切回前景與重整不可重送。結束以 `?ga_debug=0` 關閉。勿把測試勝負寫入正式帳號。
 
 ## 事件表
 

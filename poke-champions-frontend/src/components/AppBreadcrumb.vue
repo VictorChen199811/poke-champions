@@ -76,6 +76,16 @@ const { t } = useI18n()
   text-decoration: underline;
 }
 
+@media (display-mode: standalone), (display-mode: minimal-ui) {
+  .crumbs-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
 .crumbs-current {
   overflow: hidden;
   color: var(--text-primary);

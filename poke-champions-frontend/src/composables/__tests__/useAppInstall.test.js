@@ -39,6 +39,7 @@ describe('app installation', () => {
     await Promise.all([state.install(), state.install()])
     expect(event.prompt).toHaveBeenCalledTimes(1)
     expect(state.installed.value).toBe(true)
+    expect(state.standalone.value).toBe(false)
     expect(state.guideOpen.value).toBe(false)
   })
 
@@ -75,12 +76,16 @@ describe('app installation', () => {
 
   it('suppresses prompts in standalone mode and removes listeners on disposal', async () => {
     const { state, offer } = setup(true)
+    expect(state.standalone.value).toBe(true)
     expect(offer().defaultPrevented).toBe(false)
     await state.install()
     expect(state.guideOpen.value).toBe(false)
     const desktop = setup()
     desktop.display.dispatchEvent(Object.assign(new Event('change'), { matches: true }))
     expect(desktop.state.installed.value).toBe(true)
+    expect(desktop.state.standalone.value).toBe(true)
+    desktop.display.dispatchEvent(Object.assign(new Event('change'), { matches: false }))
+    expect(desktop.state.standalone.value).toBe(false)
     desktop.state.dispose()
     expect(desktop.offer().defaultPrevented).toBe(false)
   })

@@ -17,6 +17,7 @@ import {
   teamCardIconFeature,
 } from '../teamScreen'
 import { decodeFeature } from '../screenshotTeam'
+import { readTeamScreens } from '../teamScreenImport'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const readPng = (file) => {
@@ -26,6 +27,13 @@ const readPng = (file) => {
 // 遊戲「隊伍」畫面（日文），iPhone 截圖縮到 1280 寬，玩家名稱已塗掉
 const statusShot = readPng('team-screen-status-ja.png')
 const abilityShot = readPng('team-screen-ability-ja.png')
+
+it('在解碼期間取消匯入，不再啟動 OCR 或回傳隊伍', async () => {
+  const controller = new AbortController()
+  const scan = readTeamScreens([abilityShot], { allPokemon: [], allItems: [], signal: controller.signal })
+  controller.abort()
+  await expect(scan).rejects.toMatchObject({ name: 'AbortError' })
+})
 
 const roster = [
   { apiName: 'golisopod', hp: 75, attack: 125, defense: 140, specialAttack: 60, specialDefense: 90, speed: 40 },

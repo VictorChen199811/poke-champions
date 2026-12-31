@@ -11,13 +11,15 @@ import { starterEnabled } from '../utils/teamFeatureFlags'
 import { useTeamStore } from '../composables/useTeamStore'
 import { getPokemonImageUrl } from '../utils/pokemonImage'
 import { useAppInstall } from '../composables/useAppInstall'
+import { vInstallView } from '../utils/installView'
 
-const { installed, prompting, install } = useAppInstall()
+const { standalone, installed, prompting, install } = useAppInstall()
 const { t, locale } = useI18n()
 const { localePath } = useLocalePath()
 const { mode, setMode } = useBattlePreference()
 const { teamMembers } = useTeamStore()
-const hasTeam = computed(() => teamMembers.some(member => member?.pokemon))
+const teamCount = computed(() => teamMembers.filter(member => member?.pokemon).length)
+const hasTeam = computed(() => teamCount.value > 0)
 const startPractice = computed(() => !hasTeam.value && starterEnabled(locale.value))
 const shortcuts = [
   { path: '/pokemon', key: 'pokedex', icon: 'menu_book' },
@@ -59,7 +61,13 @@ const groups = [
           <p class="tag">{{ t('home.arena.tag') }}</p>
           <h1 translate="no">Poké <span>Champions</span></h1>
         </div>
-        <p class="summary">{{ t('home.arena.summary') }}</p>
+        <p v-if="standalone && hasTeam" class="summary draft">
+          <span class="slots" aria-hidden="true">
+            <span v-for="(member, index) in teamMembers" :key="index" :class="{ filled: member.pokemon }"></span>
+          </span>
+          {{ t('install.draft', { count: teamCount }) }}
+        </p>
+        <p v-else class="summary">{{ t('home.arena.summary') }}</p>
         <div class="actions">
           <router-link class="primary" :to="{ path: localePath('/team-builder'), query: startPractice ? { starter: '1' } : {} }">
             <span class="material-symbols-rounded" translate="no" aria-hidden="true">groups</span>
@@ -69,11 +77,16 @@ const groups = [
             <span class="material-symbols-rounded" translate="no" aria-hidden="true">swords</span>
             {{ t('nav.battleAdvisor') }}
           </router-link>
-          <button v-if="!installed" type="button" class="install" aria-haspopup="dialog" :disabled="prompting" @click="install">
+          <button v-if="!installed" v-install-view="'home'" type="button" class="install" aria-haspopup="dialog" :disabled="prompting" @click="install('home')">
             <img src="/icon-192.png?v=2" width="24" height="24" alt="" />
             {{ t('install.action') }}
           </button>
         </div>
+        <router-link v-if="standalone && !hasTeam" class="recover"
+          :to="{ path: localePath('/team-builder'), query: { restore: 'showdown' } }">
+          <span class="material-symbols-rounded" translate="no" aria-hidden="true">upload</span>
+          {{ t('install.recover') }}
+        </router-link>
       </div>
     </section>
 
@@ -191,6 +204,16 @@ h1 {
 }
 h1 span { display: block; color: var(--red); }
 .summary { max-width: 43%; color: var(--text-secondary); font-size: var(--fs-md); font-weight: 500; }
+.draft, .recover { display: flex; align-items: center; gap: 10px; }
+.slots { display: inline-flex; gap: 3px; transform: skew(-12deg); }
+.slots span { width: 10px; height: 16px; background: var(--border-light); border: 1px solid var(--text-secondary); }
+.slots .filled { background: var(--red); border-color: var(--red); }
+.recover {
+  width: fit-content; min-height: 44px; margin-top: 10px;
+  color: var(--ink); font-size: var(--fs-sm); font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.recover span { font-size: 20px; }
 .actions { display: grid; grid-template-columns: auto auto; width: fit-content; gap: 14px; margin: 24px 0 0 5px; }
 .actions a, .actions .install {
   display: flex;

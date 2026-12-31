@@ -1,7 +1,7 @@
-import { speciesWeight } from '../data/speciesWeights'
-import { FIXED_POWERLESS } from './moveTraits'
-import { formatKoPercent } from './damageCalc'
-import { calcScenario } from './damageScenario'
+import { speciesWeight } from '../data/speciesWeights.js'
+import { FIXED_POWERLESS } from './moveTraits.js'
+import { formatKoPercent } from './damageCalc.js'
+import { calcScenario } from './damageScenario.js'
 
 export function moveTypeName(m) {
   const tp = m?.type

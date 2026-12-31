@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
-import { SUPPORTED_LOCALES } from './i18n/index.js'
+import { SUPPORTED_LOCALES, rememberLocale } from './i18n/index.js'
 import { theme, toggleTheme } from './theme.js'
 import { inBattle } from './game/battleMode.js'
 import { account, signIn, signOut } from './game/account/auth.js'
@@ -113,8 +113,17 @@ onBeforeUnmount(() => {
   document.removeEventListener('keydown', onDocKeydown)
 })
 
-function changeLocale(e) {
-  router.push({ name: route.name ?? 'home', params: { ...route.params, locale: e.target.value }, query: route.query })
+async function changeLocale(e) {
+  const select = e.target
+  const next = select.value
+  try {
+    const failure = await router.push({
+      name: route.name, params: { ...route.params, locale: next }, query: route.query, hash: route.hash,
+    })
+    if (!failure && route.params.locale === next) rememberLocale(next)
+  } finally {
+    select.value = locale.value
+  }
 }
 </script>
 
@@ -151,7 +160,8 @@ function changeLocale(e) {
         </button>
         <label class="top__lang">
           <span class="sr-only">{{ t('site.language') }}</span>
-          <select :value="locale" @change="changeLocale">
+          <!-- 等首次路由就緒，避免快速切換時丟失分享連結的頁面與參數。 -->
+          <select :value="locale" :disabled="!route.name" @change="changeLocale">
             <option v-for="l in SUPPORTED_LOCALES" :key="l" :value="l" :aria-label="LOCALE_NAMES[l]">{{ LOCALE_LABELS[l] }}</option>
           </select>
         </label>

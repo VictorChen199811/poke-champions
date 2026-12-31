@@ -47,6 +47,48 @@ it('detaches the save target, persists immediately, then restores the original l
   expect(change.undo().error).toBe('stale')
 })
 
+it('applies a partial screenshot in one save and restores the original draft on undo', () => {
+  const id = local.saveTeam({ title: 'saved', battleFormat: 'singles' }, [])
+  local.setActiveLocalTeam(id)
+  store.restoreSlot(5, members[1])
+  const slots = Array.from({ length: 6 }, store.emptyMember)
+  slots[0] = members[0]
+  const change = draft.importMembers(draft.capture(), slots)
+  expect(change.error).toBeUndefined()
+  expect(local.activeLocalTeamId.value).toBe(id)
+  expect(prefs.teamFormat.value).toBe('singles')
+  const read = () => JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY)).map(m => m.pokemon)
+  expect(read()).toEqual([members[0].pokemon, null, null, null, null, null])
+  expect(change.undo().error).toBeUndefined()
+  expect(read()).toEqual([null, null, null, null, null, members[1].pokemon])
+})
+
+it('rejects empty screenshots and protects edits during recognition and after import', () => {
+  const before = draft.capture()
+  expect(draft.importMembers(before, Array.from({ length: 6 }, store.emptyMember)).error).toBe('invalid')
+  store.restoreSlot(0, members[1])
+  expect(draft.importMembers(before, members).error).toBe('stale')
+  expect(store.teamMembers[0].pokemon).toEqual(members[1].pokemon)
+  const change = draft.importMembers(draft.capture(), members)
+  store.clearSlot(0)
+  expect(change.undo().error).toBe('stale')
+  expect(store.teamMembers[0].pokemon).toBeNull()
+})
+
+it('recovers only into an empty draft, including storage populated before mounting', () => {
+  const stamp = draft.capture()
+  localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(members))
+  expect(draft.importMembers(stamp, members, { emptyOnly: true }).error).toBe('stale')
+  expect(store.teamMembers.every(m => !m.pokemon)).toBe(true)
+  expect(JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY))).toEqual(members)
+  localStorage.removeItem(DRAFT_STORAGE_KEY)
+  const change = draft.importMembers(stamp, members, { emptyOnly: true })
+  expect(change.error).toBeUndefined()
+  expect(draft.importMembers(draft.capture(), members, { emptyOnly: true }).error).toBe('stale')
+  expect(change.undo().error).toBeUndefined()
+  expect(store.teamMembers.every(m => !m.pokemon)).toBe(true)
+})
+
 it('refuses a late response even if an intervening edit was reverted', () => {
   const stamp = draft.capture()
   store.restoreSlot(4, members[1])

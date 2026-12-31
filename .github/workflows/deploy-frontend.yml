@@ -3,6 +3,7 @@
 # GCP 認證走 Workload Identity Federation，repo 內不存任何金鑰。
 # 需要的 GitHub 設定（Settings → Secrets and variables → Actions）：
 #   variables: GCP_WIF_PROVIDER, GCP_DEPLOY_SA, VITE_API_BASE_URL, VITE_VGC_META_FORMAT, VITE_META_SOURCE
+#   production variables: VITE_OFFLINE=on, VITE_OFFLINE_DAMAGE=off
 #   secrets:   VITE_API_KEY
 name: Deploy frontend
 
@@ -44,6 +45,20 @@ jobs:
       - run: npm ci
       - run: npm test
 
+      # 正式建置和檔案檢查共用同一組值。只有明確設定 off 才發布清理 Worker。
+      - name: Resolve production offline settings
+        env:
+          OFFLINE: ${{ vars.VITE_OFFLINE || 'on' }}
+          DAMAGE: ${{ vars.VITE_OFFLINE_DAMAGE || 'off' }}
+        run: |
+          case "$OFFLINE" in
+            on|off) ;;
+            *) echo "::error::VITE_OFFLINE 必須為 on 或 off"; exit 1 ;;
+          esac
+          test "$DAMAGE" = off || { echo "::error::正式站不允許離線傷害試作"; exit 1; }
+          echo "VITE_OFFLINE=$OFFLINE" >> "$GITHUB_ENV"
+          echo "VITE_OFFLINE_DAMAGE=off" >> "$GITHUB_ENV"
+
       - name: Build
         run: npm run build
         env:
@@ -68,6 +83,10 @@ jobs:
         run: grep -q "/pokemon/" dist/sitemap.xml || echo "::warning::sitemap.xml 沒有寶可夢詳情頁（建置時取不到名冊 API）"
 
       # PLAKORO 對戰站：獨立專案，建置結果輸出到 dist/plakoro，和主站一起部署到同一個網域
+      # Firebase Web SDK 需要 Node >=24.12，後面的 Functions 仍使用 Node 22。
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '>=24.12.0 <25'
       - name: Build PLAKORO site
         working-directory: plakoro-battle
         env:
@@ -79,6 +98,12 @@ jobs:
           npm test
           npm run build
           test -f ../poke-champions-frontend/dist/plakoro/index.html
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify mobile release
+        run: npm run mobile:check
 
       - uses: google-github-actions/auth@v2
         with:

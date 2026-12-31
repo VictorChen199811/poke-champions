@@ -1,0 +1,206 @@
+{
+  "pokemon": {
+    "garchomp": {
+      "displayName": "Garchomp",
+      "chineseName": "烈咬陸鯊",
+      "japaneseName": "ガブリアス",
+      "apiName": "garchomp",
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "hp": 108,
+      "attack": 130,
+      "defense": 95,
+      "specialAttack": 80,
+      "specialDefense": 85,
+      "speed": 102,
+      "typeCount": 2,
+      "ability": "rough-skin",
+      "move": "earthquake"
+    },
+    "metagross": {
+      "displayName": "Metagross",
+      "chineseName": "巨金怪",
+      "japaneseName": "メタグロス",
+      "apiName": "metagross",
+      "types": [
+        "steel",
+        "psychic"
+      ],
+      "hp": 80,
+      "attack": 135,
+      "defense": 130,
+      "specialAttack": 95,
+      "specialDefense": 90,
+      "speed": 70,
+      "typeCount": 2,
+      "ability": "clear-body"
+    },
+    "milotic": {
+      "displayName": "Milotic",
+      "chineseName": "美納斯",
+      "japaneseName": "ミロカロス",
+      "apiName": "milotic",
+      "types": [
+        "water"
+      ],
+      "hp": 95,
+      "attack": 60,
+      "defense": 79,
+      "specialAttack": 100,
+      "specialDefense": 125,
+      "speed": 81,
+      "typeCount": 1,
+      "ability": "competitive",
+      "move": "ice-beam"
+    },
+    "sylveon": {
+      "displayName": "Sylveon",
+      "chineseName": "仙子伊布",
+      "japaneseName": "ニンフィア",
+      "apiName": "sylveon",
+      "types": [
+        "fairy"
+      ],
+      "hp": 95,
+      "attack": 65,
+      "defense": 65,
+      "specialAttack": 110,
+      "specialDefense": 130,
+      "speed": 60,
+      "typeCount": 1,
+      "ability": "pixilate",
+      "move": "hyper-voice"
+    },
+    "dragonite": {
+      "displayName": "Dragonite",
+      "chineseName": "快龍",
+      "japaneseName": "カイリュー",
+      "apiName": "dragonite",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "hp": 91,
+      "attack": 134,
+      "defense": 95,
+      "specialAttack": 100,
+      "specialDefense": 100,
+      "speed": 80,
+      "typeCount": 2,
+      "ability": "multiscale"
+    },
+    "rotom-wash": {
+      "displayName": "Rotom (Wash Rotom)",
+      "chineseName": "洛托姆 (清洗洛托姆)",
+      "japaneseName": "ロトム",
+      "apiName": "rotom-wash",
+      "types": [
+        "electric",
+        "water"
+      ],
+      "hp": 50,
+      "attack": 65,
+      "defense": 107,
+      "specialAttack": 105,
+      "specialDefense": 107,
+      "speed": 86,
+      "typeCount": 2,
+      "ability": "levitate"
+    }
+  },
+  "moves": {
+    "earthquake": {
+      "displayName": "Earthquake",
+      "chineseName": "地震",
+      "japaneseName": "じしん",
+      "name": "earthquake",
+      "type": "ground",
+      "power": 100,
+      "category": "PHYSICAL"
+    },
+    "ice-beam": {
+      "displayName": "Ice Beam",
+      "chineseName": "冰凍光束",
+      "japaneseName": "れいとうビーム",
+      "name": "ice-beam",
+      "type": "ice",
+      "power": 90,
+      "category": "SPECIAL"
+    },
+    "hyper-voice": {
+      "displayName": "Hyper Voice",
+      "chineseName": "巨聲",
+      "japaneseName": "ハイパーボイス",
+      "name": "hyper-voice",
+      "type": "normal",
+      "power": 90,
+      "category": "SPECIAL"
+    }
+  },
+  "abilities": {
+    "rough-skin": {
+      "displayName": "Rough Skin",
+      "chineseName": "粗糙皮膚",
+      "japaneseName": "さめはだ"
+    },
+    "clear-body": {
+      "displayName": "Clear Body",
+      "chineseName": "恆淨之軀",
+      "japaneseName": "クリアボディ"
+    },
+    "competitive": {
+      "displayName": "Competitive",
+      "chineseName": "好勝",
+      "japaneseName": "かちき"
+    },
+    "pixilate": {
+      "displayName": "Pixilate",
+      "chineseName": "妖精皮膚",
+      "japaneseName": "フェアリースキン"
+    },
+    "multiscale": {
+      "displayName": "Multiscale",
+      "chineseName": "多重鱗片",
+      "japaneseName": "マルチスケイル"
+    },
+    "levitate": {
+      "displayName": "Levitate",
+      "chineseName": "飄浮",
+      "japaneseName": "ふゆう"
+    }
+  },
+  "items": {
+    "soft-sand": {
+      "displayName": "Soft Sand",
+      "chineseName": "柔軟沙子",
+      "japaneseName": "やわらかいすな"
+    },
+    "shuca-berry": {
+      "displayName": "Shuca Berry",
+      "chineseName": "腰木果",
+      "japaneseName": "シュカのみ"
+    },
+    "choice-specs": {
+      "displayName": "Choice Specs",
+      "chineseName": "講究眼鏡",
+      "japaneseName": "こだわりメガネ"
+    },
+    "yache-berry": {
+      "displayName": "Yache Berry",
+      "chineseName": "番荔果",
+      "japaneseName": "ヤチェのみ"
+    },
+    "life-orb": {
+      "displayName": "Life Orb",
+      "chineseName": "生命寶珠",
+      "japaneseName": "いのちのたま"
+    },
+    "assault-vest": {
+      "displayName": "Assault Vest",
+      "chineseName": "突擊背心",
+      "japaneseName": "とつげきチョッキ"
+    }
+  }
+}

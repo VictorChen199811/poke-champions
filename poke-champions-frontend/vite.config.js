@@ -3,6 +3,9 @@ import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { collectIconNames, iconFontUrl } from './scripts/materialIcons.mjs'
 import { seoBuildPlugin } from './scripts/seoBuild.mjs'
+import { appManifestPlugin } from './scripts/appManifest.mjs'
+import { offlinePlugin } from './scripts/offlineBuild.mjs'
+import { dataVersion } from './scripts/typeData.mjs'
 
 /**
  * 圖示字型只下載網站用到的圖示（見 scripts/materialIcons.mjs）。
@@ -22,7 +25,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_')
   return {
     // seoBuildPlugin：建置後預渲染固定頁面的 HTML 並產生 sitemap.xml（見 scripts/seoBuild.mjs）
-    plugins: [vue(), materialIconsPlugin(), seoBuildPlugin(env)],
+    plugins: [vue(), materialIconsPlugin(), appManifestPlugin(), offlinePlugin(env), seoBuildPlugin(env)],
+    define: { __TYPE_DATA_VERSION__: JSON.stringify(dataVersion) },
     test: {
       setupFiles: ['./src/test/setup.js'],
     },

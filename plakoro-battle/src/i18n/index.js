@@ -31,6 +31,11 @@ export function setLocale(locale) {
   if (!SUPPORTED_LOCALES.includes(locale)) return
   i18n.global.locale.value = locale
   document.documentElement.lang = locale
+}
+
+// 兩站共用偏好，開啟外語分享網址只影響當頁，不改變主畫面啟動語言。
+export function rememberLocale(locale) {
+  if (!SUPPORTED_LOCALES.includes(locale)) return
   try {
     localStorage.setItem(STORAGE_KEY, locale)
   } catch {

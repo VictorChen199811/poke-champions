@@ -54,7 +54,6 @@ async function submit(result) {
     error.value = t(battleError(err, props.uid))
     await nextTick()
     errorMessage.value?.focus()
-  } finally {
     busy.value = false
   }
 }
@@ -115,8 +114,9 @@ async function submit(result) {
       <p class="hint">{{ t(uid ? 'log.cloudHint' : 'log.local') }}</p>
     </div>
     <template #footer>
-      <div class="save">
+      <div class="save" :aria-busy="busy">
         <p v-if="error" ref="errorMessage" role="alert" tabindex="-1">{{ error }}</p>
+        <p v-else-if="busy" role="status">{{ t('common.loading') }}</p>
         <p v-else-if="!ready" role="status">{{ t('log.incomplete', { n: limit }) }}</p>
         <p v-else>{{ t(uid ? 'log.saveCloud' : 'log.saveHint') }}</p>
         <div class="results">

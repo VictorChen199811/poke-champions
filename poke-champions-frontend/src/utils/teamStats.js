@@ -1,4 +1,4 @@
-import { getNatureMultiplier } from '../constants/pokemonNatures'
+import { getNatureMultiplier } from '../constants/pokemonNatures.js'
 
 export const ALL_TYPES = [
   'normal','fire','water','electric','grass','ice',

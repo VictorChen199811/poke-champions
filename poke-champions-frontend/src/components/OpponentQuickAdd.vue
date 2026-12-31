@@ -17,8 +17,9 @@ const props = defineProps({
   /** (pokemon) => 熱門排名；沒有排名時回傳 Infinity */
   rankOf: { type: Function, default: () => Infinity },
   full: { type: Boolean, default: false },
+  canAnalyze: Boolean,
 })
-const emit = defineEmits(['add', 'paste'])
+const emit = defineEmits(['add', 'paste', 'results'])
 const { t } = useI18n()
 
 const LIMIT = 8
@@ -26,6 +27,9 @@ const uid = useId()
 const listId = `quick-add-${uid}`
 const optionId = (i) => `${listId}-${i}`
 const input = ref(null)
+const finishButton = ref(null)
+const root = ref(null)
+const list = ref(null)
 const query = ref('')
 const open = ref(false)
 const active = ref(0)
@@ -43,7 +47,54 @@ const options = computed(() => {
   return ranked.slice(0, LIMIT).map((x) => x.p)
 })
 const expanded = computed(() => open.value && !props.full && (options.value.length > 0 || query.value.trim() !== ''))
-watch([query, () => props.takenDex], () => { active.value = 0 })
+watch([query, () => props.takenDex], () => {
+  active.value = 0
+  if (list.value) list.value.scrollTop = 0
+})
+
+function finish() {
+  open.value = false
+  input.value?.blur()
+  if (props.canAnalyze) emit('results')
+}
+
+watch(() => props.full, full => {
+  if (full) {
+    query.value = ''
+    open.value = false
+    input.value?.blur()
+  }
+})
+
+// Keep the input and a few suggestions above the software keyboard. Only
+// reposition when opening or resizing, never while scrolling through results.
+function fitSuggestions() {
+  if (!expanded.value || !root.value) return
+  const viewport = window.visualViewport
+  const height = viewport?.height ?? window.innerHeight
+  root.value.style.setProperty('--list-height', Math.max(96, height - 204) + 'px')
+  if (document.activeElement !== input.value) return
+  const rect = root.value.getBoundingClientRect()
+  const top = (viewport?.offsetTop ?? 0) + 64
+  const bottom = top + height - 136
+  const delta = Math.min(rect.top - top, Math.max(0, rect.bottom - bottom))
+  if (delta) window.scrollBy({ top: delta, behavior: 'instant' })
+}
+
+watch(open, (shown, _, cleanup) => {
+  if (!shown) return
+  // Collapsing on blur moves the next target between pointerdown and click.
+  function outside(event) {
+    if (!root.value?.contains(event.target)) open.value = false
+  }
+  document.addEventListener('click', outside, true)
+  window.visualViewport?.addEventListener('resize', fitSuggestions)
+  cleanup(() => {
+    document.removeEventListener('click', outside, true)
+    window.visualViewport?.removeEventListener('resize', fitSuggestions)
+  })
+})
+watch(expanded, fitSuggestions, { flush: 'post' })
 
 function onInput(e) {
   // 不用 v-model：中日文輸入法組字時也要即時更新清單
@@ -75,6 +126,14 @@ function onKeydown(e) {
   } else if (e.key === 'Escape' && open.value) {
     e.stopPropagation()
     open.value = false
+  } else if (e.key === 'Tab' && !e.altKey && !e.ctrlKey && !e.metaKey) {
+    // WebKit can skip native buttons during tab navigation, leaving the list open.
+    if (!e.shiftKey && expanded.value && finishButton.value) {
+      e.preventDefault()
+      finishButton.value.focus()
+    } else {
+      open.value = false
+    }
   }
 }
 
@@ -84,12 +143,13 @@ function onPaste(e) {
   e.preventDefault()
   query.value = ''
   open.value = false
+  input.value?.blur()
   emit('paste', text)
 }
 </script>
 
 <template>
-  <div class="quick-add">
+  <div class="quick-add" ref="root">
     <span translate="no" class="material-symbols-rounded quick-icon" aria-hidden="true">search</span>
     <input
       ref="input"
@@ -110,12 +170,15 @@ function onPaste(e) {
       @input="onInput"
       @focus="open = true"
       @click="open = true"
-      @blur="open = false"
       @keydown="onKeydown"
       @paste="onPaste"
     />
+    <button v-if="expanded" ref="finishButton" class="finish" type="button" @click="finish"
+      @keydown.tab.exact="open = false" @keydown.esc="input?.focus(); open = false">
+      {{ t(canAnalyze ? 'battleAdvisor.quickResults' : 'common.close') }}
+    </button>
     <!-- mousedown.prevent：點選項時輸入框不失焦，才能連續選 -->
-    <div v-show="expanded" :id="listId" class="quick-list" role="listbox" :aria-label="t('battleAdvisor.quickAddLabel')" @mousedown.prevent>
+    <div v-show="expanded" ref="list" :id="listId" class="quick-list" role="listbox" :aria-label="t('battleAdvisor.quickAddLabel')" @mousedown.prevent>
       <p v-if="!query.trim()" class="quick-title" role="presentation">{{ t('battleAdvisor.popular') }}</p>
       <div
         v-for="(p, i) in options"
@@ -137,10 +200,19 @@ function onPaste(e) {
 </template>
 
 <style scoped>
-.quick-add { position: relative; margin-bottom: 12px; }
+.quick-add {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px; margin-bottom: 12px;
+}
+.finish {
+  min-width: 44px; min-height: 46px; padding-inline: 12px; border-radius: var(--radius-sm);
+  background: var(--accent-strong); color: var(--on-accent); border: 0;
+  font: inherit; font-size: var(--fs-sm); font-weight: 700; cursor: pointer;
+}
 .quick-icon { position: absolute; top: 12px; left: 14px; color: var(--text-secondary); font-size: 20px; pointer-events: none; }
 input {
   width: 100%;
+  min-width: 0;
   min-height: 46px;
   padding: 10px 14px 10px 42px;
   border: 1px solid var(--border);
@@ -154,22 +226,18 @@ input {
 input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 input:disabled { opacity: 0.7; cursor: not-allowed; }
 .quick-list {
-  position: absolute;
-  z-index: 20;
-  top: calc(100% + 4px);
-  right: 0;
-  left: 0;
-  max-height: 320px;
+  grid-column: 1 / -1;
+  max-height: min(222px, var(--list-height, 36dvh));
   overflow-y: auto;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--bg-secondary);
-  box-shadow: var(--shadow-lg);
 }
 .quick-title { margin: 0; padding: 8px 10px; color: var(--text-secondary); font-size: var(--fs-xs); }
 .quick-option { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 4px 10px; border-radius: var(--radius-sm); color: var(--text-primary); cursor: pointer; }
 /* 不只靠底色：目前項目左側加強調線 */
 .quick-option.active { background: var(--bg-glass); box-shadow: inset 3px 0 0 var(--accent); }
 .quick-option img { width: 36px; height: 36px; object-fit: contain; }
+.quick-option span { overflow-wrap: anywhere; }
 </style>

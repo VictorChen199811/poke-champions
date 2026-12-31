@@ -1,7 +1,7 @@
 /**
  * 招式的「代價」與特殊計算分類，傷害計算頁的出招推薦與選出推薦的對位表共用。
  */
-import { MOVE_SELF_DROPS, moveFlagsOf } from '../data/moveFlags'
+import { MOVE_SELF_DROPS, moveFlagsOf } from '../data/moveFlags.js'
 
 /** 後端沒有威力、但可以計算的招式（固定傷害、依體重或速度決定威力） */
 export const FIXED_POWERLESS = ['seismic-toss', 'night-shade', 'super-fang', 'final-gambit', 'endeavor',

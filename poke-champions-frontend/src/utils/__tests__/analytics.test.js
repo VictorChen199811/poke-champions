@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { EVENT_PARAMS, captureGaDebug, createSettledTracker, queryScript, sanitizeParams, trackEvent } from '../analytics'
-import { CONSENT_STORAGE_KEY } from '../../composables/useConsent'
+import { CONSENT_STORAGE_KEY, useConsent } from '../../composables/useConsent'
 
 function stubWindow({ pathname = '/ja/pokemon', search = '' } = {}) {
   const gtag = vi.fn()
@@ -128,8 +128,32 @@ describe('queryScript', () => {
 })
 
 describe('createSettledTracker', () => {
-  beforeEach(() => vi.useFakeTimers())
-  afterEach(() => vi.useRealTimers())
+  beforeEach(() => {
+    vi.useFakeTimers()
+    useConsent().accept()
+  })
+  afterEach(() => {
+    useConsent().decline()
+    localStorage.clear()
+    vi.useRealTimers()
+  })
+
+  it('does not backfill calculations across a consent change', () => {
+    const tracker = createSettledTracker(1000)
+    const send = vi.fn()
+    useConsent().decline()
+    tracker.schedule('denied', send)
+    useConsent().accept()
+    vi.advanceTimersByTime(1000)
+    tracker.schedule('withdrawn', send)
+    useConsent().decline()
+    useConsent().accept()
+    vi.advanceTimersByTime(1000)
+    expect(send).not.toHaveBeenCalled()
+    tracker.schedule('withdrawn', send)
+    vi.advanceTimersByTime(1000)
+    expect(send).toHaveBeenCalledOnce()
+  })
 
   it('連續變動只送最後一次，同一個 key 不重複送', () => {
     const tracker = createSettledTracker(1000)

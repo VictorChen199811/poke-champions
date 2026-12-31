@@ -3,7 +3,7 @@
     "site": "poke-champions",
     "public": "dist",
     "cleanUrls": true,
-    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/*.bak.png"],
     "redirects": [
       { "source": "/zh-TW/moves", "destination": "/zh-TW/meta?tab=moves", "type": 301 },
       { "source": "/en/moves", "destination": "/en/meta?tab=moves", "type": 301 },
@@ -23,6 +23,21 @@
       { "source": "**", "destination": "/index.html" }
     ],
     "headers": [
+      {
+        "source": "/manifest*.json",
+        "headers": [
+          { "key": "Content-Type", "value": "application/manifest+json; charset=utf-8" },
+          { "key": "Cache-Control", "value": "no-cache" }
+        ]
+      },
+      {
+        "source": "/poke-offline-sw.js",
+        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+      },
+      {
+        "source": "/offline/**",
+        "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+      },
       {
         "source": "**/!(*.*)",
         "headers": [{ "key": "Cache-Control", "value": "no-cache" }]

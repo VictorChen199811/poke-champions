@@ -84,6 +84,22 @@ watch(teamMembers, () => {
   saveTimer = setTimeout(saveNow, 300)
 }, { deep: true })
 
+// Mobile browsers can suspend the 300 ms timer when opening the photo picker.
+function flushDraft() {
+  if (saveStatus.value === 'saving') saveNow()
+}
+function flushWhenHidden() {
+  if (document.hidden) flushDraft()
+}
+if (typeof document !== 'undefined' && typeof window !== 'undefined') {
+  document.addEventListener('visibilitychange', flushWhenHidden)
+  window.addEventListener('pagehide', flushDraft)
+  import.meta.hot?.dispose(() => {
+    document.removeEventListener('visibilitychange', flushWhenHidden)
+    window.removeEventListener('pagehide', flushDraft)
+  })
+}
+
 // GA4 team_create：組隊建構器從空隊變成有成員時算開始一支新隊伍。
 // 進站時從 localStorage 還原的隊伍不算（那不是變動）。來源預設 manual，匯入前用 markTeamSource 標記。
 let nextTeamSource = 'manual'

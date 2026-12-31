@@ -12,6 +12,7 @@ import BaseToast from '../components/ui/BaseToast.vue'
 import PageHeader from '../components/ui/PageHeader.vue'
 import BaseButton from '../components/ui/BaseButton.vue'
 import { useDraftReplacement } from '../composables/useDraftReplacement'
+import { useAppInstall } from '../composables/useAppInstall'
 import { starterEnabled, generationEnabled, rainPreviewEnabled } from '../utils/teamFeatureFlags'
 import { useBuilderJourney } from '../composables/useBuilderJourney'
 import { trackEvent } from '../utils/analytics'
@@ -250,6 +251,10 @@ onMounted(async () => {
     console.error('TeamBuilder 資料載入失敗', e)
   } finally {
     dataLoading.value = false
+  }
+  if (route.name === 'team-builder' && route.query.restore === 'showdown' && Object.keys(route.query).length === 1) {
+    router.replace({ path: route.path, hash: route.hash })
+    if (standalone.value && !filledCount.value && allPokemon.value.length) openImport(true)
   }
   await applyAddFromQuery()
   if (route.query.checkup && filledCount.value) {
@@ -517,7 +522,7 @@ let undoTimer = null
 function showUndo(message, restore) {
   clearTimeout(undoTimer)
   undoToast.value = { message, restore }
-  undoTimer = setTimeout(dismissUndo, UNDO_MS)
+  resumeUndo()
 }
 
 function dismissUndo() {
@@ -531,7 +536,7 @@ function pauseUndo() {
 }
 
 function resumeUndo() {
-  if (!undoToast.value) return
+  if (!undoToast.value || document.hidden) return
   clearTimeout(undoTimer)
   undoTimer = setTimeout(dismissUndo, UNDO_MS)
 }
@@ -543,7 +548,17 @@ function runUndo() {
   dismissUndo()
 }
 
-onBeforeUnmount(() => clearTimeout(undoTimer))
+function onVisibilityChange() {
+  if (document.hidden) pauseUndo()
+  else resumeUndo()
+}
+onMounted(() => document.addEventListener('visibilitychange', onVisibilityChange))
+onBeforeUnmount(() => {
+  document.removeEventListener('visibilitychange', onVisibilityChange)
+  clearTimeout(undoTimer)
+  screenshotOpen.value = false
+  importOpen.value = false
+})
 
 function removeMember(idx) {
   const member = teamMembers[idx]
@@ -582,12 +597,11 @@ async function hydrateMember(member) {
   await syncMemberAbilities(member)
 }
 
-async function applySetToSlot(idx, set) {
+function savedMember(set) {
   const fresh = allPokemon.value.find((p) => p.apiName === set.member.pokemon.apiName)
   const data = JSON.parse(JSON.stringify(set.member))
   if (fresh) data.pokemon = { ...data.pokemon, ...fresh }
-  restoreSlot(idx, data)
-  await hydrateMember(teamMembers[idx])
+  return data
 }
 
 async function pickSavedSet(set) {
@@ -597,7 +611,8 @@ async function pickSavedSet(set) {
   const before = snapshotMember(teamMembers[idx])
   const hadPokemon = Boolean(before.pokemon)
   markTeamSource('saved_set')
-  await applySetToSlot(idx, set)
+  restoreSlot(idx, savedMember(set))
+  await hydrateMember(teamMembers[idx])
   const name = set.name || pokemonDisplayName(set.member.pokemon)
   showUndo(t('savedSets.applied', { name, slot: idx + 1 }), () => {
     if (hadPokemon) restoreSlot(idx, before)
@@ -614,10 +629,14 @@ function onSetSaved({ title }) {
 // ═══════════════════════════════════════════════════
 const screenshotOpen = ref(false)
 const screenshotApplying = ref(false)
+let screenshotStamp
+function openScreenshot() {
+  screenshotStamp = replacement.capture()
+  screenshotOpen.value = true
+}
 
-async function fillBareSlot(idx, pokemon) {
-  restoreSlot(idx, { pokemon })
-  const member = teamMembers[idx]
+async function screenshotMember({ pokemon, details: d }) {
+  const member = { ...emptyMember(), pokemon }
   try {
     const res = await pokemonRosterApi.getPokemonTypes(pokemon.apiName)
     member.types = resolveTypesFromPayload(res?.data)
@@ -627,11 +646,7 @@ async function fillBareSlot(idx, pokemon) {
   await hydrateMember(member)
   // 和手動選一樣，預設第一個特性
   if (!member.ability && member._availableAbilities?.length) member.ability = member._availableAbilities[0]
-}
-
-async function fillDetailedSlot(idx, pokemon, d) {
-  await fillBareSlot(idx, pokemon)
-  const member = teamMembers[idx]
+  if (!d) return member
   if (d.ability) {
     const ability = member._availableAbilities?.find((a) => a.name === d.ability.name) || d.ability
     member.ability = ability
@@ -646,39 +661,41 @@ async function fillDetailedSlot(idx, pokemon, d) {
     // 超級石會換特性清單，和匯入 Showdown 一樣重新同步
     await syncMemberAbilities(member)
   }
+  return member
 }
 
 async function confirmScreenshot({ slots, useSets }) {
-  if (screenshotApplying.value) return
+  if (!screenshotOpen.value || screenshotApplying.value) return
   screenshotApplying.value = true
   try {
-    const before = teamMembers.map((m) => snapshotMember(m))
+    const before = screenshotStamp
+    let fromSets = 0
+    const members = await Promise.all(teamMembers.map(async (_, i) => {
+      const slot = slots[i]
+      if (!slot?.pokemon) return emptyMember()
+      const set = !slot.details && useSets && latestFor(slot.pokemon)
+      if (!set) return screenshotMember(slot)
+      fromSets++
+      const member = { ...emptyMember(), ...savedMember(set) }
+      await hydrateMember(member)
+      return member
+    }))
+    if (!screenshotOpen.value || before !== screenshotStamp) return
+    const result = replacement.importMembers(before, members)
+    if (result.error) {
+      showUndo(t(result.error === 'save' ? 'starter.saveError' : 'starter.stale'))
+      return
+    }
     markTeamSource('screenshot')
     completionSource('import')
-    let fromSets = 0
-    await Promise.all(teamMembers.map(async (_, i) => {
-      const slot = slots[i]
-      if (!slot?.pokemon) {
-        clearSlot(i)
-        return
-      }
-      if (slot.details) {
-        await fillDetailedSlot(i, slot.pokemon, slot.details)
-        return
-      }
-      const set = useSets ? latestFor(slot.pokemon) : null
-      if (set) {
-        fromSets++
-        await applySetToSlot(i, set)
-      } else {
-        await fillBareSlot(i, slot.pokemon)
-      }
-    }))
     activeSlot.value = 0
     screenshotOpen.value = false
     showUndo(t('screenshotTeam.applied', { n: slots.filter(Boolean).length, sets: fromSets }), () => {
-      before.forEach((snap, i) => restoreSlot(i, snap))
+      const { error } = result.undo()
+      if (error) nextTick(() => showUndo(t(error === 'save' ? 'starter.saveError' : 'starter.stale')))
     })
+  } catch {
+    showUndo(t('screenshotTeam.failed'))
   } finally {
     screenshotApplying.value = false
   }
@@ -688,6 +705,9 @@ async function confirmScreenshot({ slots, useSets }) {
 //  匯入 Showdown
 // ═══════════════════════════════════════════════════
 const importOpen = ref(false)
+const { standalone } = useAppInstall()
+const recovering = ref(false)
+let importStamp
 const importText = ref('')
 const importing = ref(false)
 const importWarnings = ref([]) // 匯入完成後需要使用者確認的事項
@@ -723,7 +743,9 @@ const importPreview = computed(() => {
   return { rows, importable, tooMany: rows.filter((r) => r.pokemon).length > MAX_TEAM_SIZE }
 })
 
-function openImport() {
+function openImport(recover = false) {
+  recovering.value = recover
+  importStamp = replacement.capture()
   importText.value = ''
   importWarnings.value = []
   importError.value = ''
@@ -788,17 +810,21 @@ async function confirmImport() {
   try {
     // 先全部準備好再一次寫入，避免匯入到一半失敗留下半套隊伍
     const built = await Promise.all(rows.map(buildImportedMember))
-    const before = teamMembers.map((m) => snapshotMember(m))
+    const members = teamMembers.map((_, i) => built[i]?.member || emptyMember())
+    // 有帶超級石時，特性要依超級進化後的形態重新同步
+    await Promise.all(members.map(m => m.pokemon && m.heldItem ? syncMemberAbilities(m) : null))
+    if (!importOpen.value) return
+    const result = replacement.importMembers(importStamp, members, { emptyOnly: recovering.value })
+    if (result.error) {
+      importError.value = t(result.error === 'save' ? 'starter.saveError' : 'starter.stale')
+      return
+    }
     markTeamSource('showdown_import')
     completionSource('import')
-    teamMembers.forEach((_, i) => {
-      Object.assign(teamMembers[i], emptyMember(), built[i]?.member || {})
-    })
-    // 有帶超級石時，特性要依超級進化後的形態重新同步
-    await Promise.all(teamMembers.map(m => m.pokemon && m.heldItem ? syncMemberAbilities(m) : null))
     activeSlot.value = 0
     showUndo(t('teamBuilder.import.imported', { count: built.length }), () => {
-      before.forEach((snap, i) => restoreSlot(i, snap))
+      const { error } = result.undo()
+      if (error) nextTick(() => showUndo(t(error === 'save' ? 'starter.saveError' : 'starter.stale')))
     })
     const warnings = built.flatMap((b) => b.warnings)
     importWarnings.value = warnings
@@ -856,7 +882,7 @@ function trapFocus(e) {
   if (!focusables.length) return
   const first = focusables[0]
   const last = focusables[focusables.length - 1]
-  if (e.shiftKey && document.activeElement === first) {
+  if (e.shiftKey && (document.activeElement === first || !focusables.includes(document.activeElement))) {
     e.preventDefault()
     last.focus()
   } else if (!e.shiftKey && document.activeElement === last) {
@@ -868,7 +894,11 @@ function trapFocus(e) {
 function onPickerOpened() {
   focusBeforePicker = document.activeElement
   pickerActiveIndex.value = 0
-  nextTick(() => pickerSearchEl.value?.focus())
+  nextTick(() => {
+    // Leave the transfer instructions visible until the user is ready to paste.
+    if (importOpen.value && recovering.value) document.getElementById('import-title')?.focus()
+    else pickerSearchEl.value?.focus()
+  })
 }
 
 function onPickerClosed() {
@@ -1835,10 +1865,10 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
             :to="{ path:localePath('/teams'), query:{ pokemon:active.pokemon.apiName, format:teamFormat } }">
             {{ t('explore.findTeams') }}
           </BaseButton>
-          <BaseButton icon="upload" :disabled="dataLoading" @click="openImport">
+          <BaseButton icon="upload" :disabled="dataLoading" @click="openImport()">
             {{ t('teamBuilder.import.button') }}
           </BaseButton>
-          <BaseButton icon="add_photo_alternate" :disabled="dataLoading" @click="screenshotOpen = true">
+          <BaseButton icon="add_photo_alternate" :disabled="dataLoading" @click="openScreenshot">
             {{ t('screenshotTeam.button') }}
           </BaseButton>
           <BaseButton v-if="filledCount" :icon="isLoggedIn ? 'share' : 'save'" @click="saveTeamOpen = true">
@@ -2635,8 +2665,8 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
           @keydown="trapFocus"
         >
           <div class="picker-header">
-            <h3 id="import-title">{{ t('teamBuilder.import.title') }}</h3>
-            <button type="button" class="picker-close" :aria-label="t('common.close')" @click="closeImport">
+            <h3 id="import-title" tabindex="-1">{{ t('teamBuilder.import.title') }}</h3>
+            <button type="button" class="picker-close" :disabled="importing" :aria-label="t('common.close')" @click="closeImport">
               <span translate="no" class="material-symbols-rounded" aria-hidden="true">close</span>
             </button>
           </div>
@@ -2653,16 +2683,16 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
             </template>
 
             <template v-else>
-              <p class="import-desc">{{ t('teamBuilder.import.desc') }}</p>
+              <p class="import-desc">{{ t(recovering ? 'install.transfer' : 'teamBuilder.import.desc') }}</p>
               <textarea
                 ref="pickerSearchEl"
                 v-model="importText"
+                :readonly="importing"
                 class="import-textarea"
                 rows="9"
                 spellcheck="false"
                 :aria-label="t('teamBuilder.import.label')"
                 :placeholder="IMPORT_PLACEHOLDER"
-                autofocus
               ></textarea>
 
               <div class="import-preview" aria-live="polite">
@@ -2720,7 +2750,7 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
 
     <!-- ═══ 可復原提示 ═══ -->
     <BaseToast
-      :message="undoToast?.message || ''"
+      :message="undoToast?.restore && (generatorOpen || starterOpen || screenshotOpen) ? '' : undoToast?.message || ''"
       :action-label="undoToast?.restore ? t('teamBuilder.undo') : ''"
       closable
       @action="runUndo"
@@ -2829,7 +2859,8 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
 .duplicate-warning .material-symbols-rounded { color: var(--warning); font-size: 20px; }
 
 /* ═══ 匯入 Showdown ═══ */
-.import-modal { max-width: 560px; max-height: 88vh; }
+.modal-content.import-modal { max-width: 560px; max-height: 88vh; max-height: 88dvh; }
+.import-modal .picker-close { min-width: 44px; min-height: 44px; }
 
 .import-body {
   display: flex;
@@ -2864,6 +2895,9 @@ watch([moveSearch, itemSearch, movePickerSortKey], () => {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+@media (max-width: 768px) {
+  .import-textarea { font-size: 16px; max-height: 32dvh; }
 }
 
 .import-preview-title {

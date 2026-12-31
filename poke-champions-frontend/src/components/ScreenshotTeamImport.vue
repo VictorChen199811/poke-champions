@@ -30,6 +30,7 @@ const GAME_LANGS = ['ja', 'zh-TW', 'en']
 const { t, locale } = useI18n()
 const { latestFor } = useSavedSets()
 const reading = ref(false)
+let scan
 const progress = ref(0)
 const error = ref('')
 /** [{ pokemon, confident, candidates, ability, item, moves, nature, statPoints, apiName }] */
@@ -58,6 +59,8 @@ const dragOver = ref('')
 let pickToken = 0
 
 function dropShot(key) {
+  slots.value = []
+  screens.value = []
   const shot = shots.value[key]
   if (shot?.url) URL.revokeObjectURL(shot.url)
   shots.value = { ...shots.value, [key]: null }
@@ -67,21 +70,20 @@ function resetShots() {
   SHOTS.forEach(dropShot)
 }
 
-watch(() => props.open, (open) => {
-  if (open) {
-    slots.value = []
-    screens.value = []
-    error.value = ''
-    useSets.value = true
-    resetShots()
-  } else if (!reading.value) {
-    void releaseOcr()
-  }
-})
-onBeforeUnmount(() => {
+function discardImport() {
+  scan?.abort()
+  reading.value = false
   resetShots()
   void releaseOcr()
+}
+
+watch(() => props.open, (open) => {
+  if (open) {
+    error.value = ''
+    useSets.value = true
+  } else discardImport()
 })
+onBeforeUnmount(discardImport)
 
 async function listOf(fn, apiName) {
   const res = await fn(apiName)
@@ -90,10 +92,9 @@ async function listOf(fn, apiName) {
 
 /** 放進某一格：先看是不是隊伍畫面、是哪個分頁；放錯格且另一格空著就換過去 */
 async function setShot(key, file) {
-  if (!file || reading.value) return
+  if (!props.open || !file || reading.value || props.busy) return
   if (!file.type.startsWith('image/')) return
   error.value = ''
-  slots.value = []
   dropShot(key)
   const token = ++pickToken
   const shot = { file, url: URL.createObjectURL(file), image: null, state: 'checking', token }
@@ -138,6 +139,8 @@ const checking = computed(() => SHOTS.some((k) => shots.value[k]?.state === 'che
 
 async function startReading() {
   if (reading.value || !usableShots.value.length) return
+  scan = new AbortController()
+  const { signal } = scan
   reading.value = true
   progress.value = 0
   error.value = ''
@@ -145,13 +148,15 @@ async function startReading() {
   screens.value = []
   try {
     const result = await readTeamScreens(usableShots.value.map((s) => s.image), {
+      signal,
       allPokemon: props.allPokemon,
       allItems: props.allItems,
       gameLang: gameLang.value,
       getMoves: (apiName) => listOf(pokemonRosterApi.getPokemonMoves, apiName),
       getAbilities: (apiName) => listOf(pokemonRosterApi.getPokemonAbilities, apiName),
-      onProgress: (step, total) => { progress.value = Math.round((step / total) * 100) },
+      onProgress: (step, total) => { if (!signal.aborted) progress.value = Math.round((step / total) * 100) },
     })
+    if (signal.aborted) return
     if (!result) {
       error.value = t('screenshotTeam.notFound')
       return
@@ -159,11 +164,11 @@ async function startReading() {
     screens.value = result.screens
     slots.value = result.slots.map((s) => ({ ...s, apiName: s.pokemon?.apiName || '' }))
   } catch (e) {
+    if (signal.aborted) return
     console.error('讀取截圖失敗', e)
     error.value = t('screenshotTeam.failed')
   } finally {
-    reading.value = false
-    if (!props.open) void releaseOcr()
+    if (!signal.aborted) reading.value = false
   }
 }
 
@@ -220,12 +225,12 @@ function confirm() {
 </script>
 
 <template>
-  <BaseModal :open="open" :title="t('screenshotTeam.title')" max-width="560px" :persistent="busy || reading" @close="emit('close')">
+  <BaseModal :open="open" :title="t('screenshotTeam.title')" max-width="560px" :persistent="busy" @close="emit('close')">
     <div class="shot-import">
       <p class="shot-hint">{{ t('screenshotTeam.hint') }}</p>
       <label class="shot-lang">
         <span>{{ t('screenshotTeam.gameLang') }}</span>
-        <select v-model="gameLang" :disabled="reading">
+        <select v-model="gameLang" :disabled="reading || busy">
           <option value="ja">日本語</option>
           <option value="zh-TW">中文（繁體）</option>
           <option value="en">English</option>
@@ -248,7 +253,7 @@ function confirm() {
             <span class="shot-slot-sub">{{ t(`screenshotTeam.${key}Reads`) }}</span>
           </button>
           <p v-if="shots[key]" class="shot-slot-state" role="status">{{ t(`screenshotTeam.state.${shots[key].state}`) }}</p>
-          <button v-if="shots[key] && !reading" type="button" class="shot-slot-remove" :aria-label="t('common.remove')" @click="dropShot(key)">
+          <button v-if="shots[key] && !reading" type="button" class="shot-slot-remove" :disabled="busy" :aria-label="t('common.remove')" @click="dropShot(key)">
             <span class="material-symbols-rounded" aria-hidden="true">close</span>
           </button>
           <input :ref="(el) => { inputs[key].value = el }" type="file" accept="image/*" hidden @change="onPick(key, $event)" />
@@ -270,7 +275,7 @@ function confirm() {
               <span class="shot-num">{{ i + 1 }}</span>
               <img v-if="pokemonFor(slot)" :src="getPokemonImageUrl(pokemonFor(slot))" alt="" />
               <span v-else class="shot-blank" aria-hidden="true">?</span>
-              <select v-model="slot.apiName" :aria-label="t('screenshotTeam.slotLabel', { n: i + 1 })">
+              <select v-model="slot.apiName" :disabled="busy" :aria-label="t('screenshotTeam.slotLabel', { n: i + 1 })">
                 <option value="">{{ t('screenshotTeam.none') }}</option>
                 <option v-for="p in slot.candidates" :key="p.apiName" :value="p.apiName">{{ localizedName(p) }}</option>
               </select>
@@ -283,14 +288,14 @@ function confirm() {
           </li>
         </ol>
         <label v-if="setCount" class="shot-check">
-          <input v-model="useSets" type="checkbox" />
+          <input v-model="useSets" type="checkbox" :disabled="busy" />
           <span>{{ t('screenshotTeam.useSets', { n: setCount }) }}</span>
         </label>
         <p class="shot-note">{{ t('screenshotTeam.note') }}</p>
       </template>
 
       <div class="modal-actions">
-        <BaseButton variant="ghost" :disabled="busy || reading" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>
+        <BaseButton variant="ghost" :disabled="busy" @click="emit('close')">{{ t('common.cancel') }}</BaseButton>
         <BaseButton v-if="slots.length" variant="primary" :disabled="!foundCount || busy || reading" @click="confirm">
           {{ busy ? t('common.loading') : t('screenshotTeam.confirm', { n: foundCount }) }}
         </BaseButton>
@@ -321,6 +326,10 @@ function confirm() {
 .shot-slot.bad .shot-slot-state { color: var(--danger); }
 .shot-slot-remove { position: absolute; top: 4px; right: 4px; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: none; border-radius: 50%; background: rgba(0, 0, 0, 0.55); color: #fff; cursor: pointer; }
 .shot-slot-remove .material-symbols-rounded { font-size: 18px; }
+@media (max-width: 768px) {
+  .shot-slot-remove { min-width: 44px; min-height: 44px; }
+  .shot-lang select, .shot-main select { min-height: 44px; font-size: 16px; }
+}
 .shot-result { margin: 4px 0 0; font-weight: 600; color: var(--text-primary); }
 .shot-list { display: flex; flex-direction: column; gap: 6px; width: 100%; margin: 0; padding: 0; list-style: none; }
 .shot-row { display: flex; flex-direction: column; gap: 4px; padding: 6px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--bg-card); }

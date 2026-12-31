@@ -12,7 +12,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "seo:check": "node scripts/seo-check.mjs"
+    "seo:check": "node scripts/seo-check.mjs",
+    "mobile:check": "node scripts/check-mobile-release.mjs"
   },
   "dependencies": {
     "@fontsource/barlow-condensed": "^6.0.0",

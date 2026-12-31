@@ -71,5 +71,22 @@ export function useDraftReplacement(beforeSlot = () => {}) {
         !Array.from(members).every(m => m?.pokemon)) return { error: 'invalid' }
     return commit(before, { members, format, id: starter ? null : before.id })
   }
-  return { capture, matches, replace }
+  // A confirmed import may contain empty slots. Keep the completeness
+  // requirement for generated teams and share the same atomic save and undo.
+  function importMembers(before, members, { emptyOnly = false } = {}) {
+    if (!Array.isArray(members) || members.length !== 6 ||
+        !Array.from(members).every(m => m && typeof m === 'object') ||
+        !members.some(m => m.pokemon)) return { error: 'invalid' }
+    if (emptyOnly) {
+      // Another tab can populate storage before the builder even mounts.
+      try {
+        const persisted = JSON.parse(localStorage.getItem(DRAFT_STORAGE_KEY) || '[]')
+        if (store.teamMembers.some(m => m.pokemon) || persisted.some(m => m?.pokemon)) return { error: 'stale' }
+      } catch {
+        return { error: 'save' }
+      }
+    }
+    return commit(before, { members, format: local.draftFormat.value, id: before.id })
+  }
+  return { capture, matches, replace, importMembers }
 }

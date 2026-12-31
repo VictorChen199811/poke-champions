@@ -383,7 +383,7 @@ const problem = computed(() => {
       </template>
     </div>
     <template #footer>
-      <BaseButton v-if="progress" @click="cancel">{{ t(progress.phase === 'recheck' ? 'common.cancel' : 'generation.cancel') }}</BaseButton>
+      <BaseButton v-if="progress" class="cancel-generation" @click="cancel">{{ t(progress.phase === 'recheck' ? 'common.cancel' : 'generation.cancel') }}</BaseButton>
       <BaseButton v-else-if="stale" @click="emit('close')">{{ t('generation.close') }}</BaseButton>
       <template v-else-if="review">
         <BaseButton class="preview-button" @click="review = false">{{ t('generation.notes.return') }}</BaseButton>
@@ -431,6 +431,12 @@ button:hover, [aria-pressed="true"], [aria-expanded="true"], .confirm { border-c
 input[type="checkbox"] { flex: none; width: 17px; height: 17px; accent-color: var(--accent-strong); }
 select, input[type="search"] { display: block; width: 100%; margin-top: 5px; min-height: 42px; }
 .language { width: auto; margin: 0; min-height: 36px; }
+/* Keep cancel away from the review/apply button that replaces it. */
+.cancel-generation { margin-inline-end: auto; }
+@media (max-width: 768px) {
+  button, .pins label, .confirm, select, input[type="search"], .language { min-height: 44px; }
+  select, input[type="search"] { font-size: 16px; }
+}
 @media (max-width: 520px) {
   .preview-button { padding-inline: 10px; }
   .panel { padding: 12px; gap: 10px; }

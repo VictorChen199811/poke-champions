@@ -83,6 +83,6 @@ function select(value, current) {
 @media (max-width: 768px) {
   .segmented.stretch { display: flex; }
   .stretch .segment { flex: 1; padding: 0 8px; }
-  .size-sm .segment { min-height: 40px; }
+  .segment, .size-sm .segment { min-height: 44px; min-width: 44px; }
 }
 </style>

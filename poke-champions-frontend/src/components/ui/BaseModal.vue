@@ -223,4 +223,8 @@ defineExpose({ titleId })
   .base-modal-backdrop { padding: 8px; align-items: flex-end; }
   .base-modal { max-height: 92vh; }
 }
+@media (max-width: 768px) {
+  .base-modal-backdrop { padding-bottom: max(8px, env(safe-area-inset-bottom, 0px)); }
+  .base-modal { max-height: min(92dvh, 760px); }
+}
 </style>

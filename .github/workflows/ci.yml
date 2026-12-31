@@ -29,6 +29,12 @@ jobs:
       - run: npm run build
       # 預渲染的 HTML（title、canonical、hreflang、JSON-LD）與 sitemap 是否符合 src/seo/site.js
       - run: npm run seo:check -- --all
+      - run: npm run mobile:check
+      - name: Verify offline build without damage preview
+        run: npm run build && npm run mobile:check
+        env:
+          VITE_OFFLINE: 'on'
+          VITE_OFFLINE_DAMAGE: 'off'
 
   plakoro:
     runs-on: ubuntu-latest
@@ -39,13 +45,16 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: '>=24.12.0 <25'
           cache: npm
           cache-dependency-path: plakoro-battle/package-lock.json
       - run: npm ci
       - run: npm test
       - run: npm run build
       # 好友對戰的 Cloud Functions：確認打包得起來（不部署）
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
       - run: npm ci
         working-directory: plakoro-battle/functions
       - run: npm run build

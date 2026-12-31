@@ -27,6 +27,14 @@ describe('locale shells for dynamic urls', () => {
     expect(meta(html, 'name', 'twitter:image')).toBe(OG_IMAGES.ja)
   })
 
+  it.each(LOCALES)('links the %s app manifest from both static and dynamic pages', locale => {
+    const shell = LOCALE_SHELLS.find(s => s.file === 'team-detail')
+    const html = renderLocaleShell(template, shell, locale, translator(locale))
+    expect(html).toContain(`rel="manifest" href="/manifest-${locale}.json"`)
+    const home = renderPage(template, findStaticPage('home'), locale, translator(locale))
+    expect(home).toContain(`rel="manifest" href="/manifest-${locale}.json"`)
+  })
+
   it.each(LOCALES)('keeps %s team previews generic and out of the search index', locale => {
     const shell = LOCALE_SHELLS.find(s => s.file === 'team-detail')
     const html = renderLocaleShell(template, shell, locale, translator(locale))

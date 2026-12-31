@@ -2293,10 +2293,6 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   .team-import-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .calc-grid { grid-template-columns: minmax(0, 1fr); }
   .guide-grid { grid-template-columns: 1fr; }
-  .swap-col {
-    justify-content: center; padding: 4px 0;
-    transform: rotate(90deg);
-  }
 }
 @media (max-width: 640px) {
   .team-import-source-row {
@@ -2314,7 +2310,7 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   padding: 0 6px; padding-top: 52px;
 }
 .btn-swap {
-  width: 38px; height: 38px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   border: 1px solid var(--border); background: var(--bg-glass);
   color: var(--accent-text); font-size: var(--fs-lg); font-weight: 700;
   cursor: pointer; display: flex; align-items: center; justify-content: center;
@@ -2678,6 +2674,8 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
 .calc-jumps { display: none; }
 .team-collapse-btn, .field-select, .field-search { min-height: var(--control-h); }
 @media(max-width: 1024px) {
+  .swap-col { padding: 0; }
+  .btn-swap { rotate: 90deg; }
   .calc-jumps {
     display: flex; position: sticky; top: 64px; z-index: 15;
     background: var(--bg-primary); padding-block: 6px; margin-bottom: 8px;
@@ -2685,11 +2683,18 @@ const defAdvancedOpen = computed(() => defender.hpPct < 100 || !!defender.status
   .calc-jumps :deep(button) { flex: 1; padding-inline: 4px; }
   .damage-calc-page .side-card[id] { scroll-margin-top: 136px; }
   .field-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 238px), 1fr)); }
-  .toggle-chips .toggle-chip, .move-chip, .field-card-head .toggle-chip { min-height: 40px; }
+  .toggle-chips .toggle-chip, .move-chip, .field-card-head .toggle-chip { min-height: 44px; }
   .side-card .toggle-chips { gap: 6px; }
 }
 @media(max-width: 768px) {
   .calc-jumps { top: 56px; }
+  .calc-jumps :deep(button), .result-actions .toggle-chip { min-height: 44px; }
+  .result-sticky { max-height: min(40dvh, 220px); }
+  .damage-calc-page:not(.compact) { padding-bottom: calc(232px + var(--tabbar-h)); }
+  .damage-calc-page:has(input:focus:not([type="checkbox"], [type="radio"]), textarea:focus) .result-sticky { position: static; }
+  .damage-calc-page :is(input, select, textarea) { font-size: 16px; }
+  .damage-calc-page :is(input, select, button) { scroll-margin-block: 128px min(35dvh, calc(228px + var(--tabbar-h))); }
+  .move-sort-select, .weight-input { min-height: 44px; }
   .team-import-card .team-import-hint { overflow-wrap: anywhere; }
 }
 @media(max-width: 560px) {

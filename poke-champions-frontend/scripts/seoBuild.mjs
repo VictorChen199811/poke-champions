@@ -49,6 +49,7 @@ import { calcDoubled, calcSpeeds } from '../src/utils/speedTiersCalc.js'
 import { guideRelated } from '../src/constants/guides.js'
 import { rainPreviewEnabled } from '../src/utils/teamFeatureFlags.js'
 import { HANDOFF_ACTIONS } from '../src/utils/pokemonHandoff.js'
+import { manifestPath } from '../src/utils/appLaunch.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -171,7 +172,7 @@ function localizeSocialMeta(html, { title, description }, locale) {
 }
 
 /**
- * 動態網址的語系外殼（見 src/seo/site.js 的 LOCALE_SHELLS）。只換語言、標題、說明與分享預覽標記：
+ * 動態網址的語系外殼（見 src/seo/site.js 的 LOCALE_SHELLS）。只換語言、Manifest、標題、說明與分享預覽標記：
  * - 同一份檔案會回應許多不同的網址，所以拿掉 og:url（社群平台改用實際被分享的網址）；
  * - canonical／hreflang 沿用 index.html 的首屏腳本，依實際網址寫入；#app 維持空的。
  */
@@ -180,8 +181,7 @@ export function renderLocaleShell(template, shell, locale, { t }, { localeChunk 
     title: t(`routes.${shell.routeKey}.title`),
     description: t(`routes.${shell.routeKey}.description`),
   }
-  let html = template
-  html = replaceOnce(html, /<html lang="[^"]*">/, `<html lang="${locale}">`, '<html lang>')
+  let html = localizeDocument(template, locale)
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, '<title>')
   html = metaContent(html, 'name', 'description', seo.description)
   html = localizeSocialMeta(html, seo, locale)
@@ -194,12 +194,15 @@ export function renderLocaleShell(template, shell, locale, { t }, { localeChunk 
   return html
 }
 
+function localizeDocument(template, locale) {
+  const html = replaceOnce(template, /<html lang="[^"]*">/, `<html lang="${locale}">`, '<html lang>')
+  return replaceOnce(html, /href="\/manifest\.json"/, `href="${manifestPath(locale)}"`, 'manifest')
+}
+
 /** 把一份 SEO 資料（describeStaticPage／describePokemonPage 的回傳值）和 #app 的內容套進 dist/index.html */
 export function renderHtml(template, seo, shell, { localeChunk = '', homeAssets = [] } = {}) {
   const { locale } = seo
-  let html = template
-
-  html = replaceOnce(html, /<html lang="[^"]*">/, `<html lang="${locale}">`, '<html lang>')
+  let html = localizeDocument(template, locale)
   html = replaceOnce(html, /<title>[^<]*<\/title>/, `<title>${escapeHtml(seo.title)}</title>`, '<title>')
   html = metaContent(html, 'name', 'robots', seo.robots)
   html = metaContent(html, 'name', 'description', seo.description)

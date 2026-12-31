@@ -29,15 +29,17 @@ const workers = new Map()
 async function getWorker(lang, params) {
   const key = `${lang}:${JSON.stringify(params)}`
   if (!workers.has(key)) {
-    workers.set(key, (async () => {
+    const pending = (async () => {
       const { createWorker } = await import('tesseract.js')
       const worker = await createWorker(lang, 1)
       await worker.setParameters(params)
       return worker
     })().catch((e) => {
-      workers.delete(key)
+      // Closing and reopening the dialog may already have started another scan.
+      if (workers.get(key) === pending) workers.delete(key)
       throw e
-    }))
+    })
+    workers.set(key, pending)
   }
   return workers.get(key)
 }
@@ -55,7 +57,8 @@ function toImageData(img) {
   return new ImageData(img.data, img.width, img.height)
 }
 
-async function ocr(worker, img) {
+async function ocr(worker, img, signal) {
+  signal?.throwIfAborted()
   const canvas = document.createElement('canvas')
   canvas.width = img.width
   canvas.height = img.height
@@ -80,8 +83,10 @@ function baseRoster(allPokemon) {
  * @returns {Promise<{ slots: object[], screens: string[] } | null>} null：兩張都不是隊伍畫面
  */
 export async function readTeamScreens(files, ctx) {
-  const { allPokemon, allItems, gameLang = 'ja', getMoves, getAbilities, onProgress = () => {} } = ctx
+  const { allPokemon, allItems, gameLang = 'ja', getMoves, getAbilities, onProgress = () => {}, signal } = ctx
+  signal?.throwIfAborted()
   const images = await Promise.all(files.map((f) => (f instanceof Blob ? readImageFile(f) : f)))
+  signal?.throwIfAborted()
   const found = images
     .map((image) => ({ image, detected: detectTeamCards(image) }))
     .filter((x) => x.detected)
@@ -97,6 +102,7 @@ export async function readTeamScreens(files, ctx) {
 
   const roster = baseRoster(allPokemon)
   const library = await loadIconLibrary()
+  signal?.throwIfAborted()
   const rosterIds = new Set(roster.map((p) => p.apiName))
   const byApi = new Map(roster.map((p) => [p.apiName, p]))
 
@@ -105,10 +111,12 @@ export async function readTeamScreens(files, ctx) {
   const tick = () => onProgress(++step, totalSteps)
 
   const numWorker = status ? await getWorker('eng', { tessedit_pageseg_mode: '7', tessedit_char_whitelist: '0123456789' }) : null
+  signal?.throwIfAborted()
   const textWorker = ability ? await getWorker(OCR_LANGS[gameLang] || 'jpn', { tessedit_pageseg_mode: '7' }) : null
 
   const slots = []
   for (let k = 0; k < 6; k++) {
+    signal?.throwIfAborted()
     // 1. 圖示（兩張都有，哪張都可以）
     const iconSource = ability || status
     const icons = iconScores(teamCardIconFeature(iconSource.image, iconSource.detected.cards[k]), library, rosterIds)
@@ -120,8 +128,8 @@ export async function readTeamScreens(files, ctx) {
       const reads = {}
       for (const key of STAT_ORDER) {
         reads[key] = {
-          value: parseNumber(await ocr(numWorker, crops[`${key}Value`])),
-          points: parseNumber(await ocr(numWorker, crops[`${key}Points`])) ?? 0,
+          value: parseNumber(await ocr(numWorker, crops[`${key}Value`], signal)),
+          points: parseNumber(await ocr(numWorker, crops[`${key}Points`], signal)) ?? 0,
         }
       }
       statRank = rankSpeciesByStats(reads, roster)
@@ -133,7 +141,7 @@ export async function readTeamScreens(files, ctx) {
     if (ability) {
       const crops = fieldCrops(ability.image, ability.detected.cards[k], 'ability')
       texts = {}
-      for (const name of ['ability', 'item', 'move1', 'move2', 'move3', 'move4']) texts[name] = await ocr(textWorker, crops[name])
+      for (const name of ['ability', 'item', 'move1', 'move2', 'move3', 'move4']) texts[name] = await ocr(textWorker, crops[name], signal)
       tick()
     }
 
@@ -155,6 +163,7 @@ export async function readTeamScreens(files, ctx) {
     const abilityLists = new Map()
     if (texts?.ability && candidates.length > 1) {
       for (const c of candidates.slice(0, 4)) {
+        signal?.throwIfAborted()
         const list = await safeList(getAbilities, c.pokemon.apiName)
         abilityLists.set(c.pokemon.apiName, list)
         const hit = bestTextMatch(texts.ability, list)
@@ -172,6 +181,7 @@ export async function readTeamScreens(files, ctx) {
     let abilityEntry = null
     let item = null
     if (top && texts) {
+      signal?.throwIfAborted()
       const [learnable, abilities] = await Promise.all([
         safeList(getMoves, top.pokemon.apiName),
         abilityLists.get(top.pokemon.apiName) || safeList(getAbilities, top.pokemon.apiName),
@@ -193,6 +203,7 @@ export async function readTeamScreens(files, ctx) {
       statPoints: top?.solved ? pointsFromSolved(top.solved) : null,
     })
   }
+  signal?.throwIfAborted()
   return { slots, screens: [ability && 'ability', status && 'status'].filter(Boolean) }
 }
 

@@ -30,7 +30,8 @@ def get(d, path):
 
 
 PATHS = [
-    'install', 'support',
+    'typesPage', 'pokemon.types', 'pokemonDetail.matchup', 'offlineDamage',
+    'install', 'offlineApp', 'support', 'battleAdvisor',
     'starter', 'generation', 'share', 'teamShareCard',
     'footer.credits',
     'home.unofficialNote', 'home.introTitle', 'home.introBody1', 'home.introBody2',

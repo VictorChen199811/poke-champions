@@ -1,14 +1,16 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 import { useAppInstall } from '../composables/useAppInstall'
+import { vInstallView } from '../utils/installView'
 
+defineProps({ entry: { type: String, required: true } })
 const { t } = useI18n()
 const { installed, prompting, install } = useAppInstall()
 </script>
 
 <template>
   <div class="site-actions">
-    <button v-if="!installed" type="button" aria-haspopup="dialog" :disabled="prompting" @click="install">
+    <button v-if="!installed" v-install-view="entry" type="button" aria-haspopup="dialog" :disabled="prompting" @click="install(entry)">
       <span class="material-symbols-rounded" translate="no" aria-hidden="true">download</span>
       {{ t('install.action') }}
     </button>

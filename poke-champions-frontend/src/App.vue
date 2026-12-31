@@ -14,10 +14,12 @@ import MobileTabBar from './components/MobileTabBar.vue'
 import AppBreadcrumb from './components/AppBreadcrumb.vue'
 import SiteActions from './components/SiteActions.vue'
 import InstallGuide from './components/InstallGuide.vue'
+import OfflineNotice from './components/OfflineNotice.vue'
 import { useConsent } from './composables/useConsent'
 import { trackEvent } from './utils/analytics'
 
 const { t, locale } = useI18n()
+const production = import.meta.env.PROD
 const { openSettings: openConsentSettings } = useConsent()
 const router = useRouter()
 const route = useRoute()
@@ -62,18 +64,34 @@ watch(isLoggedIn, async (val) => {
   }
 })
 
-async function switchLocale(newLocale) {
-  const currentPath = route.path
-  const stripped = currentPath.replace(/^\/(zh-TW|en|ja)/, '') || '/'
-  if (newLocale !== locale.value) trackEvent('language_switch', { from_locale: locale.value, to_locale: newLocale })
-  // 先下載新語言的文字再切換，避免畫面露出翻譯 key
-  await loadLocale(newLocale).catch(() => {})
-  setLocale(newLocale)
-  router.push({
-    path: `/${newLocale}${stripped === '/' ? '' : stripped}`,
-    query: route.query,
-    hash: route.hash,
-  })
+const localeError = ref(false)
+const switchingLocale = ref(false)
+watch(() => route.fullPath, () => { localeError.value = false })
+async function switchLocale(event) {
+  const select = event.target
+  const newLocale = select.value
+  const previous = locale.value
+  const original = route.fullPath
+  const stripped = route.path.replace(/^\/(zh-TW|en|ja)/, '') || '/'
+  localeError.value = false
+  switchingLocale.value = true
+  try {
+    await loadLocale(newLocale)
+    if (original !== route.fullPath) return
+    const failure = await router.push({
+      path: `/${newLocale}${stripped === '/' ? '' : stripped}`,
+      query: route.query,
+      hash: route.hash,
+    })
+    if (failure || route.params.locale !== newLocale) return
+    setLocale(newLocale, { remember: true })
+    trackEvent('language_switch', { from_locale: previous, to_locale: newLocale })
+  } catch {
+    localeError.value = original === route.fullPath
+  } finally {
+    switchingLocale.value = false
+    select.value = locale.value
+  }
 }
 
 const isAdminRoute = computed(() => route.path.startsWith('/admin'))
@@ -404,7 +422,7 @@ onUnmounted(() => {
           <button type="button" class="theme-toggle pref-desktop" :title="themeLabel" :aria-label="themeLabel" @click="cycleTheme">
             <span translate="no" class="material-symbols-rounded" aria-hidden="true">{{ themeIcon }}</span>
           </button>
-          <select :value="locale" @change="switchLocale($event.target.value)" class="lang-select pref-desktop" :aria-label="t('nav.language')">
+          <select :value="locale" :disabled="switchingLocale" @change="switchLocale" class="lang-select pref-desktop" :aria-label="t('nav.language')">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
           </select>
 
@@ -446,6 +464,8 @@ onUnmounted(() => {
       </div>
     </header>
 
+    <p v-if="localeError" class="language-error desktop-error" role="alert">{{ t('offlineApp.languageError') }}</p>
+    <OfflineNotice v-if="production && !isAdminRoute" />
     <main id="main" :data-route="route.name" tabindex="-1" :class="{ 'main-content': !isAdminRoute, 'main-home': route.name === 'home' }">
       <AppBreadcrumb v-if="!isAdminRoute" />
       <!-- Changing team codes must discard the previous card, edit form and share state. -->
@@ -457,7 +477,7 @@ onUnmounted(() => {
         <div class="footer-brand">
           <span class="footer-logo">Poké Champions</span>
           <p>{{ t('footer.subtitle') }}</p>
-          <SiteActions />
+          <SiteActions entry="footer" />
         </div>
         <div class="footer-links">
           <router-link v-for="link in footerLinks" :key="link.path + link.name" :to="link.path">{{ link.name }}</router-link>
@@ -472,17 +492,18 @@ onUnmounted(() => {
     </footer>
     <MobileTabBar v-if="!isAdminRoute" :tabs="mobileTabs">
       <template #extra="{ tab }">
-        <SiteActions v-if="tab.id === 'more'" />
+        <SiteActions v-if="tab.id === 'more'" entry="more" />
         <!-- 主題與語言放在「更多」分頁 -->
         <div v-if="tab.id === 'more'" class="nav-prefs">
           <button type="button" class="nav-pref-btn" @click="cycleTheme">
             <span translate="no" class="material-symbols-rounded nav-icon" aria-hidden="true">{{ themeIcon }}</span>
             <span>{{ themeLabel }}</span>
           </button>
-          <select :value="locale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale($event.target.value)">
+          <select :value="locale" :disabled="switchingLocale" class="lang-select" :aria-label="t('nav.language')" @change="switchLocale">
             <option v-for="loc in SUPPORTED_LOCALES" :key="loc" :value="loc">{{ t(`langSwitcher.${loc}`) }}</option>
           </select>
         </div>
+        <p v-if="tab.id === 'more' && localeError" class="language-error" role="alert">{{ t('offlineApp.languageError') }}</p>
       </template>
     </MobileTabBar>
     <InstallGuide v-if="!isAdminRoute" />
@@ -740,6 +761,8 @@ onUnmounted(() => {
   font-size: 22px;
 }
 
+.language-error { color: var(--text-primary); background: var(--bg-card); padding: 10px 16px; font-size: var(--fs-sm); }
+@media (max-width: 768px) { .desktop-error { display: none; } }
 .lang-select {
   height: 36px;
   padding: 0 10px;
